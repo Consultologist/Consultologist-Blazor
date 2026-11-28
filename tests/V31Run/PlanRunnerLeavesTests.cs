@@ -306,6 +306,52 @@ public class PlanRunnerLeavesTests
         Assert.Equal(1, result.AgentCalls);
     }
 
+    private static Dictionary<string, byte[]> WithRendered(string format) => Minimal()
+        .With("nodes/index.json", Index(["plan", "headline"]))
+        .With("nodes/headline.md", Md(
+            SourceFixture.Node("rendered", "Headline", format, true, false, "\"if\": null"),
+            "Seen by Margaret Okafor.\n"));
+
+    [Fact]
+    public async Task ARenderedInlineNode_WhoseTextHoldsALineEnding_Fails()
+    {
+        // #1549 ruling 12 (D10): a rendered markdown_inline text is held to one line as a reply is (A10-052).
+        var plan = RunFixture.Plan(WithRendered("\"markdown_inline\""), MinimalReads());
+        var host = new FakeRunHost(auto: true).Render("node.headline", new RenderOutcome("Seen by Margaret Okafor\nin clinic.\n", false, null));
+
+        var result = await new PlanRunner(plan, new RunLimits(), host, new ListRecorder()).RunAsync(Inputs(), FakeRunHost.Start);
+
+        Assert.Equal(RunState.Failed, result.State);
+        Assert.Equal("node.headline", result.FailedKey);
+        Assert.Equal("Node 'headline' rendered a text that isn't markdown_inline: markdown_inline text sits inside a line and holds no line ending.", result.Sentence);
+        V31Contract.AssertSentence(new SourceRefusal("A10-052", result.Sentence!, ""));
+    }
+
+    [Fact]
+    public async Task ARenderedInlineNode_EndingWithItsFilesLineEnding_Completes_WithoutIt()
+    {
+        // Review Focus 2: a body is what follows the front matter, so it ends with its file's one line ending.
+        var plan = RunFixture.Plan(WithRendered("\"markdown_inline\""), MinimalReads());
+        var host = new FakeRunHost(auto: true).Render("node.headline", new RenderOutcome("Seen by Margaret Okafor.\n", false, null));
+
+        var result = await new PlanRunner(plan, new RunLimits(), host, new ListRecorder()).RunAsync(Inputs(), FakeRunHost.Start);
+
+        Assert.Equal(RunState.Completed, result.State);
+        Assert.Equal("Seen by Margaret Okafor.", (string?)result.Values["node.headline"]!["content"]);
+    }
+
+    [Fact]
+    public async Task ARenderedBlockNode_IsUnchanged()
+    {
+        var plan = RunFixture.Plan(WithRendered("\"markdown_block\""), MinimalReads());
+        var host = new FakeRunHost(auto: true).Render("node.headline", new RenderOutcome("Seen by Margaret Okafor.\n\nIn clinic.\n", false, null));
+
+        var result = await new PlanRunner(plan, new RunLimits(), host, new ListRecorder()).RunAsync(Inputs(), FakeRunHost.Start);
+
+        Assert.Equal(RunState.Completed, result.State);
+        Assert.Equal("Seen by Margaret Okafor.\n\nIn clinic.\n", (string?)result.Values["node.headline"]!["content"]);
+    }
+
     [Fact]
     public void AReaderOfAKeyInAFrameNotYetOpened_WaitsForTheFlowNodeThatHoldsIt()
     {

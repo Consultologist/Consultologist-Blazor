@@ -271,6 +271,36 @@ public class DeliverableFormatsTests
         AssertRefusal(OverALoop("plaintext", "Dear Margaret Okafor,\n\n{{ node.drafts.content }}\n", "plaintext"),
             "S06-021", "Deliverable 'note' is plaintext, and reads node.drafts.content (markdown_block) at line 3. Convert it in a node.");
 
+    [Fact]
+    public void AnUntypedReadInAPlaintextDeliverable_IsRefused() =>
+        // #1549 ruling 12 (D11): an interpolated string has no format publish can name, so a plain-text deliverable may not
+        // take it unchecked: model text in it could be Markdown.
+        AssertRefusal(WithNote("plaintext", "Dear Margaret Okafor,\n\n{{ $\"{node.plan.content}\" }}\n"),
+            "S06-021", "Deliverable 'note' is plaintext, and reads $\"{node.plan.content}\" (no single format) at line 3. Convert it in a node.");
+
+    [Fact]
+    public void TheSameReadThroughARenderer_IsAccepted() =>
+        Accepted(WithNote("plaintext", "Dear Margaret Okafor,\n\n{{ node.plan.value | renderer.plan_text }}\n"));
+
+    [Fact]
+    public void TheSameReadInAMarkdownDeliverable_IsEscaped_AsBefore()
+    {
+        var check = Accepted(WithNote("markdown_block", "## Plan\n\n{{ $\"{node.plan.content}\" }}\n"));
+        Assert.Equal([(null, "3:1")], check.Templates!.Escapes(NoteKey));
+    }
+
+    [Fact]
+    public void AUnionThatMayHoldMarkdown_InAPlaintextDeliverable_IsRefused() =>
+        // #1549 ruling 12 (D11), the same hole: a member of a union with no single text kind was passed unchecked as an
+        // untyped read was.
+        AssertRefusal(WithNote("plaintext", "Dear Margaret Okafor,\n\n{{ node.mixed.value.text }}\n")
+                .Listed("formats/index.json", "mixed_text")
+                .With("formats/mixed_text.json", Json(
+                    "{ \"$schema\": \"urn:consultologist:spec:31:dialect\", \"type\": \"object\", \"required\": [\"text\"], \"additionalProperties\": false, \"properties\": { \"text\": "
+                    + "{ \"title\": \"Text\", \"anyOf\": [{ \"$ref\": \"markdown_block\" }, { \"$ref\": \"plaintext\" }] } } }"))
+                .WithAgent("mixed", "Write the plan.\n\n{{ node.plan.content }}\n", "\"mixed_text\""),
+            "S06-021", "Deliverable 'note' is plaintext, and reads node.mixed.value.text (no single format) at line 3. Convert it in a node.");
+
     [Theory]
     [InlineData("{{ node.plan.value }}", "node.plan.value (section_plan)")]
     [InlineData("{{ input.sections.value }}", "input.sections.value (list<section_request>)")]

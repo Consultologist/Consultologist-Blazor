@@ -329,7 +329,7 @@ internal static class V31Contract
         ["A10-049"] = "<file>: <flags> <is | are> written false without the bodies that need a hand edit; check <it | them> once the edits are made.",
         ["A10-050"] = "<file>, <member>: '<comparison>' became <rule>; it now <also holds | no longer holds> when <path> is null.",
         ["A10-051"] = "macro '<id>' is placed at line <n>, but a snippet folder's item read in a loop places no macro at 31; place it in the prompt that loops over the folder.",
-        ["A10-052"] = "<Node '<id>' gave a reply | Input '<id>' was given a value> that isn't <format>: markdown_inline text sits inside a line and holds no line ending.",
+        ["A10-052"] = "<Node '<id>' gave a reply | Node '<id>' rendered a text | Input '<id>' was given a value> that isn't <format>: markdown_inline text sits inside a line and holds no line ending.",
         ["A10-053"] = "the <if | case> '<id>' that a deliverable composes returns Markdown from one branch and plain text from another, which the deliverable would escape as one string; give its branches one text format, then write that format here and on each flow that returns this one.",
         ["A10-054"] = "no document password",
         ["A10-055"] = "attachments over the budget",
