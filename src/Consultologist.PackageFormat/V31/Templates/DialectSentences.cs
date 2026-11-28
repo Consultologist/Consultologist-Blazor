@@ -161,9 +161,13 @@ public static class DialectSentences
     /// <summary>
     /// S05-065 (W-3; #1510, the owner's third fix-first group, item 4; G-D11), a warning: a single line ending inside a
     /// paragraph of a Markdown body a reader sees, at <paramref name="line"/>, which 31 does not break (<see cref="MarkdownLineEndings"/>).
+    /// One id, a choice (#1549, ruling 1, D1): a <see cref="LineEndingKind.Break"/> may end with a <c>\</c> or a blank line; beside
+    /// a block read (<see cref="LineEndingKind.BesideABlockRead"/>) only a blank line, since a <c>\</c> there fails when the value
+    /// starts or ends with a list, a quote, a table, a heading or a code fence.
     /// </summary>
-    public static SourceRefusal SingleLineEnding(string subject, int line, string path) =>
-        new("S05-065", $"{subject} has a single line ending inside a paragraph at line {Line(line)}: a single line ending is not a break; end the line with \\ or leave a blank line.", path);
+    public static SourceRefusal SingleLineEnding(string subject, int line, string path, LineEndingKind kind) =>
+        new("S05-065", $"{subject} has a single line ending inside a paragraph at line {Line(line)}: a single line ending is not a break; "
+            + (kind == LineEndingKind.BesideABlockRead ? "leave a blank line." : "end the line with \\ or leave a blank line."), path);
 
     /// <summary>
     /// S05-066 (#1543 ruling 2, D5, D6): a <c>markdown_block</c> read with text before it on its line, in a Markdown body;

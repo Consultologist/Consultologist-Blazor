@@ -27,6 +27,10 @@ public class LineEndingWarningTests
     private static string Sentence(string subject, int line) =>
         $"{subject} has a single line ending inside a paragraph at line {line}: a single line ending is not a break; end the line with \\ or leave a blank line.";
 
+    /// <summary>The wording beside a block read (#1549, ruling 1, D1): no \, which fails when the value starts or ends with a block.</summary>
+    private static string BesideSentence(string subject, int line) =>
+        $"{subject} has a single line ending inside a paragraph at line {line}: a single line ending is not a break; leave a blank line.";
+
     /// <summary>The S05-065 warnings of <paramref name="files"/>, which the dialect accepts.</summary>
     private static List<SourceRefusal> Warned(Dictionary<string, byte[]> files)
     {
@@ -78,8 +82,22 @@ public class LineEndingWarningTests
         var files = Package().WithDeliverable("Sincerely,\n{{ profile.closing }}\n\n{{ node.plan.content }}\n");
 
         var warning = Assert.Single(Warned(files));
-        Assert.Equal(Sentence("Deliverable 'note'", 1), warning.Sentence);
+        Assert.Equal(BesideSentence("Deliverable 'note'", 1), warning.Sentence);
         V31Contract.AssertSentence(warning);
+    }
+
+    [Fact]
+    public void EachKindOfHit_GetsItsOwnSentence()
+    {
+        // #1549 (ruling 1, D1): one id, a choice: a line ending inside a paragraph says to end the line with \ or leave a blank
+        // line; the line above a line of only a block read says only to leave a blank line, and holds no \.
+        var files = Package().WithDeliverable("Seen by Dr A. Sample\nat Sample Oncology Clinic.\n\nSincerely,\n{{ profile.signature }}\n\n{{ node.plan.content }}\n");
+
+        var warnings = Warned(files);
+
+        Assert.Equal([Sentence("Deliverable 'note'", 1), BesideSentence("Deliverable 'note'", 4)], warnings.Select(w => w.Sentence));
+        Assert.DoesNotContain('\\', warnings[1].Sentence);
+        Assert.All(warnings, V31Contract.AssertSentence);
     }
 
     [Fact]
@@ -89,9 +107,11 @@ public class LineEndingWarningTests
         // read, so each single line ending beside it is warned: above it and below it.
         var files = Package().WithDeliverable("Sincerely,\n{{ profile.closing }}\nDr A. Sample\n\n{{ node.plan.content }}\n");
 
-        Assert.Equal([Sentence("Deliverable 'note'", 1), Sentence("Deliverable 'note'", 2)], Warned(files).Select(w => w.Sentence));
+        var both = Warned(files);
+        Assert.Equal([BesideSentence("Deliverable 'note'", 1), BesideSentence("Deliverable 'note'", 2)], both.Select(w => w.Sentence));
+        Assert.All(both, V31Contract.AssertSentence);
         var below = Assert.Single(Warned(Package().WithDeliverable("{{ profile.closing }}\nDr A. Sample\n\n{{ node.plan.content }}\n")));
-        Assert.Equal(Sentence("Deliverable 'note'", 1), below.Sentence);
+        Assert.Equal(BesideSentence("Deliverable 'note'", 1), below.Sentence);
         V31Contract.AssertSentence(below);
     }
 

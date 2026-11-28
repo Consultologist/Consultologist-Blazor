@@ -312,6 +312,7 @@ public class DialectRulesTests
         var arguments = info.GetParameters()
             .Select(p => p.ParameterType == typeof(int) ? (object)7
                 : p.ParameterType == typeof(IReadOnlyList<string>) ? new[] { "x", "y" }
+                : p.ParameterType.IsEnum ? Enum.GetValues(p.ParameterType).GetValue(0)!
                 : p.Name == "subject" ? Subject : p.Name == "path" ? File : "x")
             .ToArray();
 
