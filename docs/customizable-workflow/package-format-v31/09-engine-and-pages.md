@@ -241,14 +241,18 @@ time. **A `maxParallel: null` loop counts its list's length when publish knows i
 folder), **and otherwise counts as unbounded,** which the note says
 ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1392#issuecomment-6963556118)). Requiring a non-null `maxParallel` is #1474 (Milestone 40).
 
-> *"Up to <n> agent calls could run at once; this engine runs at most <ceiling> per job, so the
-> rest wait their turn."*
+> *"Up to <n> agent calls could run at once; this engine runs at most <N> per job, so the
+> rest wait their turn."* (S04-072)
 
 For an unbounded worst case:
 
-> *"An unbounded number of agent calls could run at once, since <loop key> has no maxParallel and
-> reads a list of unknown length; this engine runs at most <ceiling> per job, so the rest wait
-> their turn."*
+> *"An unbounded number of agent calls could run at once (loop '<id>' has no cap over a list
+> known only at run time); this engine runs at most <N> per job, so the rest wait their turn."*
+> (S04-073)
+
+These are the sentences of [part 04 § 10.2](04-loops-and-functions.md#102-notes-and-warnings-at-publish), the one wording an engine
+writes; this part words the note no second time (S09-002 and S09-003 are retired, by the owner's ruling
+on [#1549](https://github.com/Consultologist/Consultologist-Blazor/issues/1549)).
 
 The ceiling quoted is the publishing engine's setting. A package valid on one deployment is
 valid on every deployment; only the note's numbers differ.

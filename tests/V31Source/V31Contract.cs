@@ -274,7 +274,8 @@ internal static class V31Contract
     /// would break out of its Markdown block (a list item, a quote, a heading or indented text), a hand edit's reason, the
     /// same amendment's item 4 as the controller extended it for the owner, area 14 Task A5 fix round 1; A10-079, A10-084 and
     /// A10-086 reworded for a deliverable with any source that may not run, its terms joined by and, #1543 ruling 3, area 14
-    /// Task A6).
+    /// Task A6). The sentence ids S09-002 and S09-003, a second wording of the publish note, are retired and unused: the note is S04-072 and
+    /// S04-073, #1549 ruling 9, area 15 Task A2.
     /// </summary>
     private static readonly Dictionary<string, string> MigrationAreaSentences = new()
     {

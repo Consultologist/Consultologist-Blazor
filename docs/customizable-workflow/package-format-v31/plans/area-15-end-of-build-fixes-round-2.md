@@ -74,9 +74,9 @@ Each goes in the PR body under *Decisions made during build*.
 
 **Files:** content repo `v31/sentences.json`, `scripts/check-v31.py` (`"09": 17`), `package-format-v31.md` (the table, § 8.8), `v31/conformance/README.md` (the "worded twice" note). Here: `D/refusal-sentences.md` (rows, counts 17 and 376), `D/09-engine-and-pages.md` § 3.5, the comment in `tests/V31Source/V31Contract.cs` that lists retired ids.
 
-- [ ] **Step 1:** confirm nothing under `src/` or `tests/` says S09-002 or S09-003 (`grep -rn`), and that `PublishNotesTests` pins S04-072 and S04-073 in full; add the full-sentence assertion if either is missing.
-- [ ] **Step 2:** remove the two rows everywhere above; § 3.5 and § 8.8 quote S04-072 and S04-073. `check-v31.py` ok; content commit, push, pin.
-- [ ] **Step 3:** `--filter "FullyQualifiedName~V31ContractsTests|FullyQualifiedName~PublishNotesTests"` and `dotnet test tests/Consultologist.Web.Tests --filter "FullyQualifiedName~SentenceMirror31Tests"`: green. Commit, push.
+- [x] **Step 1:** confirm nothing under `src/` or `tests/` says S09-002 or S09-003 (`grep -rn`), and that `PublishNotesTests` pins S04-072 and S04-073 in full; add the full-sentence assertion if either is missing.
+- [x] **Step 2:** remove the two rows everywhere above; § 3.5 and § 8.8 quote S04-072 and S04-073. `check-v31.py` ok; content commit, push, pin.
+- [x] **Step 3:** `--filter "FullyQualifiedName~V31ContractsTests|FullyQualifiedName~PublishNotesTests"` and `dotnet test tests/Consultologist.Web.Tests --filter "FullyQualifiedName~SentenceMirror31Tests"`: green. Commit, push.
 
 ### Task A3: `plain` separates table cells (ruling 8, D6)
 
@@ -213,3 +213,5 @@ Depends on D1. **Step 1** reads PR #1539's *For the owner* 8 and area 12's F-D3 
 (Each task adds its lines here.)
 
 - **A1:** the ruling-16 tests need an object read, so `ExpressionCheckerTypesTests`' scope gains `input.row` and `input.other_row` (`summary_row`); both sides passed as built. The new `matches` vector is `[\p{L}]` against U+10400 (false); `matches.json` and the conformance README's counts (607 cases, 155 in operation-goldens) moved. The content repo's `package-format-v31.md` also gains the numeric-enum rows (type table, widget table) and § 8.4 now says the decision is stored.
+
+- **A2:** the retired `S` ids are noted in the comment above `MigrationAreaSentences` in `tests/V31Source/V31Contract.cs` and in the content README beside the retired `A` ids. S09-013 (S09-002's words) is left, as D7 says: it is quoted only in `refusal-sentences.md` and the content repo's `sentences.json` and table, and no code says it.
