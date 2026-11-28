@@ -42,6 +42,119 @@ internal class StillClock(DateTimeOffset now) : TimeProvider
 }
 
 /// <summary>
+/// A clock a test steps (#1549, ruling 2): its time and its timers move only when <see cref="Advance"/> is called, which
+/// fires every timer whose due time it passes, in due order (a period reschedules the timer).
+/// </summary>
+internal sealed class SteppedClock(DateTimeOffset now) : TimeProvider
+{
+    private readonly object _gate = new();
+    private readonly List<SteppedTimer> _timers = [];
+    private DateTimeOffset _now = now;
+
+    public override DateTimeOffset GetUtcNow()
+    {
+        lock (_gate)
+        {
+            return _now;
+        }
+    }
+
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+    {
+        var timer = new SteppedTimer(this, callback, state);
+        timer.Change(dueTime, period);
+        return timer;
+    }
+
+    /// <summary>The timers waiting on a due time: a test advances once the page has one to wait on.</summary>
+    public int PendingTimers
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _timers.Count(t => t.Due is not null);
+            }
+        }
+    }
+
+    public void Advance(TimeSpan by)
+    {
+        DateTimeOffset target;
+        lock (_gate)
+        {
+            target = _now + by;
+        }
+
+        while (true)
+        {
+            SteppedTimer? next;
+            lock (_gate)
+            {
+                next = _timers.Where(t => t.Due is { } due && due <= target).MinBy(t => t.Due);
+                if (next is null)
+                {
+                    _now = target;
+                    return;
+                }
+
+                if (next.Due > _now)
+                {
+                    _now = next.Due!.Value;
+                }
+
+                next.Due = next.Period > TimeSpan.Zero ? _now + next.Period : null;
+            }
+
+            next.Fire();
+        }
+    }
+
+    private sealed class SteppedTimer(SteppedClock clock, TimerCallback callback, object? state) : ITimer
+    {
+        public DateTimeOffset? Due { get; set; }
+
+        public TimeSpan Period { get; private set; }
+
+        public bool Change(TimeSpan dueTime, TimeSpan period)
+        {
+            lock (clock._gate)
+            {
+                clock._timers.Remove(this);
+                Period = period;
+                if (dueTime == Timeout.InfiniteTimeSpan)
+                {
+                    Due = null;
+                    return true;
+                }
+
+                Due = clock._now + dueTime;
+                clock._timers.Add(this);
+            }
+
+            return true;
+        }
+
+        public void Fire() => callback(state);
+
+        public void Dispose()
+        {
+            lock (clock._gate)
+            {
+                clock._timers.Remove(this);
+                Due = null;
+            }
+        }
+
+        public ValueTask DisposeAsync()
+        {
+            Dispose();
+            return ValueTask.CompletedTask;
+        }
+    }
+}
+
+/// <summary>
 /// Task 16 (#1509; part 09 §§ 6.2 to 6.4; D9, D10, R6, R7): History opens a storage 12 job through <c>RecordView31</c>:
 /// its header with the resolve and lock hashes and the ten limits, the migration line, the banners at the top, the five
 /// sections in the order the job runs, the stored status (or "Delivering…", or "Stopped" with A12-001), the record's
@@ -52,6 +165,7 @@ public class History31PageTests : ClientRenderTestContext
     private const string JobId = "31aa31aa31aa31aa31aa31aa31aa31aa";
     private static readonly DateTimeOffset Now = new(2026, 11, 16, 16, 0, 0, TimeSpan.Zero);
     private static readonly TimeSpan Settle = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan FastPoll = TimeSpan.FromMilliseconds(20);
 
     private static readonly IReadOnlyDictionary<string, int> TenLimits = new Dictionary<string, int>
     {
@@ -632,16 +746,46 @@ public class History31PageTests : ClientRenderTestContext
     [Fact]
     public void ARunningJob_IsListedAgain_WhenADecisionIsWrittenWithNoNewRow()
     {
-        // Final review D6 (R4): a decision under a node that never ran adds no row; the decisions count moves alone
+        // Final review D6 (R4): a decision under a node that never ran adds no row; the decisions count moves alone.
+        // The poll waits on the injected clock (#1549, ruling 2): the test steps it, one poll per step.
         var before = Header("Running") with { StartedAtUtc = Now.AddMinutes(-5), Rows = 5, Decisions = 1 };
         var after = before with { Decisions = 2 };
         With31(before);
         AIService.GetConsultGenerationJobAsync(JobId).Returns(before, before, before, before, after);
+        var clock = new SteppedClock(Now);
+        Services.AddSingleton<TimeProvider>(clock);
 
-        var page = Open(TimeSpan.FromMilliseconds(20));
+        var page = Open(FastPoll);
 
-        page.WaitForAssertion(() => Assert.True(FetchesOf(JobId) >= 8), Settle);
-        Assert.Equal(2, RowListings());
+        for (var fetches = 2; fetches <= 5; fetches++)
+        {
+            StepOnePoll(page, clock, fetches);
+        }
+
+        page.WaitForAssertion(() => Assert.Equal(2, RowListings()), Settle);
+    }
+
+    [Fact]
+    public void ThePoll_WaitsOnTheInjectedClock()
+    {
+        With31(Header("Running") with { StartedAtUtc = Now.AddMinutes(-5) });
+        var clock = new SteppedClock(Now);
+        Services.AddSingleton<TimeProvider>(clock);
+
+        var page = Open(FastPoll);
+        page.WaitForAssertion(() => Assert.Equal(1, clock.PendingTimers), Settle);
+
+        Assert.Equal(1, FetchesOf(JobId));
+        StepOnePoll(page, clock, 2);
+        Assert.Equal(2, FetchesOf(JobId));
+    }
+
+    // the page has one fetch (the load) and waits on the clock; one step of the fast interval gives it exactly one more
+    private void StepOnePoll(IRenderedComponent<History> page, SteppedClock clock, int fetchesAfter)
+    {
+        page.WaitForAssertion(() => Assert.Equal(1, clock.PendingTimers), Settle);
+        clock.Advance(FastPoll);
+        page.WaitForAssertion(() => Assert.Equal(fetchesAfter, FetchesOf(JobId)), Settle);
     }
 
     [Fact]
