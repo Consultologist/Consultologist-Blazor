@@ -439,7 +439,7 @@ are content** meant to be read or composed, and always carry a media type
 
 Each is the same format whether a model or a template wrote the value (§ 1.3); 30's `prose` becomes
 `plaintext`, or `markdown_block` where a deliverable composes it (§ 11, [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7082078968)). A `block` Markdown text stands on its own lines; an `inline` one sits inside a
-line.
+line. A `markdown_inline` value holds no line ending, whoever wrote it: a model's reply, an input's value and a `rendered` node's text that holds one do not fit the format, and the reply is asked again, the input refuses the start and the node fails (A10-052). A `rendered` node's text is the body of its file, which ends with the file's one line ending: that one is taken off a `markdown_inline` text, as it is off a reply, before it is checked.
 
 ### 5.1 The annotations
 

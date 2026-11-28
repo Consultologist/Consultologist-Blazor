@@ -2205,7 +2205,7 @@ source is typed as a node's or a check's `.items` and whose `TemplateFor.FixedTe
 branches), literal text beyond white space (a raw block included), an output reading no path, or a path rooted elsewhere
 than at the variable or at a `for` variable over a path rooted there.
 
-A union is escaped as data in a Markdown deliverable and never S06-021; an enum or a date is escaped as a string;
+A union is escaped as data in a Markdown deliverable and never S06-021 (a `plaintext` deliverable refuses an untyped read, and a union with a Markdown member, as `(no single format)`: #1549 ruling 12, D11, `SourceTemplates.Reads`); an enum or a date is escaped as a string;
 an output of several paths or an unknown snippet is neither judged nor escaped; `null` is never escaped. #1507 (R10,
 formats fail closed): `SourceTemplates.Escaped` escapes every output whose format is not known to be Markdown
 (`markdown_block` or `markdown_inline`, alone or with `null`), an object or a list, so an untyped output (an
@@ -2216,7 +2216,7 @@ refused; an output at the line's start is no marker. Where a `markdown_inline` o
 value holds no line ending (D21): `CorvusFormatValueValidator.ValidateExpanded` holds every `markdown_inline` text of
 a value to no `\n` or `\r` (`FormatValueResult.BreaksALine`; the rule is typed `string`, so a nullable one takes `null`), so a reply fails with A10-052
 once `PlanFormats.Read` has taken one trailing line ending off a `markdown_inline` reply (#1508)
-(`RunSentences.ReplyBreaksALine`) and an input refuses the start with it (`InputBreaksALine`).
+(`RunSentences.ReplyBreaksALine`), an input refuses the start with it (`InputBreaksALine`), and a `rendered` node's text is read the same way (#1549 ruling 12, D10: `PlanRunner.RenderedAsync` reads it through `PlanFormats.Read`, which takes off the one line ending that ends the node's file, and validates it; `RenderedBreaksALine`).
 
 ### The escape (D7, R9)
 
@@ -2851,7 +2851,7 @@ line would break the read's line out of its Markdown block; #1543 also reworded 
 ruling 3, and gave A10-091 a singular form), listed in the plans' tables and in
 `V31Contract.MigrationAreaSentences`. Area 10's rulings also
 added sentences said outside the migration: A10-043 and A10-044 at a 31 start (`MacroChoices`), A10-052 (a
-`markdown_inline` value that breaks a line), A10-054 to A10-057 (the link-only email), A10-058 and A10-059 (the weekly
+`markdown_inline` reply, input or rendered text that breaks a line), A10-054 to A10-057 (the link-only email), A10-058 and A10-059 (the weekly
 summary). No sentence, notice or report entry carries a value from an input, a model or a profile.
 
 ### Rulings applied outside the migration
