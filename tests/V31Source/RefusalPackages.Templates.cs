@@ -367,8 +367,9 @@ internal static partial class RefusalPackages
         yield return new RefusalCase("A07-013",
             "A folder item's body is rendered only where a template reads it as item.content in its loop; passed to a function "
             + "(or read by a computed node's expression) it is carried as written, so there it is plain text, no tag and no raw "
-            + "block (chapter 5 § 5.6.2; chapter 4 § 4.7.7; this implementation's sentence). The loop standards' call section "
-            + "passes item to the function draft_section as param.standard. Invalid: hpi's body writes item.value.title. "
+            + "block (chapter 5 § 5.6.2; chapter 4 § 4.7.7; this implementation's sentence), at every depth of loops over .items. "
+            + "The loop third, two loops over the loop standards' items, has a call section that passes item.item.value.item (the "
+            + "folder item, three loops deep) to the function draft_section as param.standard. Invalid: hpi's body writes item.value.title. "
             + "Valid: it writes only text.",
             StandardsCalled(),
             StandardsCalled().Edit("snippets/standards/hpi.md", "Open with a one-sentence", "Open the {{ item.value.title }} with a one-sentence"));
@@ -606,22 +607,35 @@ internal static partial class RefusalPackages
                 "Write the section '{{ item.value.title }}' of the note for Margaret Okafor, following this standard:\n\n{{ item.content }}\n"));
 
     /// <summary>
-    /// <see cref="WithSnippetFolder"/> with the loop <c>standards</c> over it, whose call <c>section</c> passes <c>item</c>
-    /// to the function <c>draft_section</c> as <c>param.standard</c> (part 04 § 7.7), which reads its body as
-    /// <c>param.standard.content</c>.
+    /// <see cref="WithSnippetFolder"/> with the loop <c>standards</c> over it (its node a fixed text), the loop <c>again</c>
+    /// over <c>node.standards.items</c>, and the loop <c>third</c> over <c>node.again.items</c>, whose call <c>section</c>
+    /// passes the folder item (<c>item.item.value.item</c>, three loops deep) to the function <c>draft_section</c> as
+    /// <c>param.standard</c> (part 04 § 7.7), which reads its body as <c>param.standard.content</c>. Every depth of two loops
+    /// or more takes the same route (#1505 ruling 5), so this is the case's one route; a call in the folder loop itself is
+    /// the unit tests' (<c>FolderItemTests</c>).
     /// </summary>
     private static Dictionary<string, byte[]> StandardsCalled()
     {
-        const string standard = "{ \"type\": \"object\", \"required\": [\"title\"], \"additionalProperties\": false, "
-            + "\"properties\": { \"title\": { \"$ref\": \"plaintext\" } } }";
+        const string standard = "{ \"type\": \"object\", \"required\": [\"id\", \"value\"], \"additionalProperties\": false, "
+            + "\"properties\": { \"id\": { \"type\": \"string\" }, \"value\": { \"type\": \"object\", \"required\": [\"title\"], "
+            + "\"additionalProperties\": false, \"properties\": { \"title\": { \"$ref\": \"plaintext\" } } } } }";
+        const string step = "\"if\": null, \"expression\": \"Next.\"";
         var files = WithSnippetFolder()
-            .Edit("nodes/index.json", "\"items\": [\"plan\"]", "\"items\": [\"plan\", \"standards\"]")
-            .With("nodes/standards/index.json", Json(Node("for", "Standards", ArrayOf(Plain), false, true,
+            .Edit("nodes/index.json", "\"items\": [\"plan\"]", "\"items\": [\"plan\", \"standards\", \"again\", \"third\"]")
+            .With("nodes/standards/index.json", Json(Node("for", "Standards", ArrayOf(Plain), true, false,
                 "\"in\": \"snippet.standards\", \"parallel\": true, \"maxParallel\": 4, \"until\": null, \"max\": null, "
-                + "\"itemLabel\": \"title\", \"nodes\": [\"section\"], \"ret\": \"node.standards.section\"")))
-            .With("nodes/standards/section.md", Md(
+                + "\"itemLabel\": \"title\", \"nodes\": [\"step\"], \"ret\": \"node.standards.step\"")))
+            .With("nodes/standards/step.md", Md(Node("computed", "Step standards", Plain, true, false, step), ""))
+            .With("nodes/again/index.json", Json(Node("for", "Again", ArrayOf(Plain), true, false,
+                "\"in\": \"node.standards.items\", \"parallel\": true, \"maxParallel\": null, \"until\": null, \"max\": null, "
+                + "\"itemLabel\": null, \"nodes\": [\"step\"], \"ret\": \"node.again.step\"")))
+            .With("nodes/again/step.md", Md(Node("computed", "Step again", Plain, true, false, step), ""))
+            .With("nodes/third/index.json", Json(Node("for", "Third", ArrayOf(Plain), false, true,
+                "\"in\": \"node.again.items\", \"parallel\": true, \"maxParallel\": null, \"until\": null, \"max\": null, "
+                + "\"itemLabel\": null, \"nodes\": [\"section\"], \"ret\": \"node.third.section\"")))
+            .With("nodes/third/section.md", Md(
                 Node("call", "Drafting the section", Plain, false, true,
-                    "\"if\": null, \"function\": \"draft_section\", \"with\": { \"standard\": \"item\" }"),
+                    "\"if\": null, \"function\": \"draft_section\", \"with\": { \"standard\": \"item.item.value.item\" }"),
                 ""))
             .Edit("functions/index.json", "\"items\": []", "\"items\": [\"draft_section\"]")
             .With("functions/draft_section/index.json", Json(
@@ -630,8 +644,7 @@ internal static partial class RefusalPackages
                 + "\"uses\": { \"snippets\": [], \"macros\": [], \"formats\": [], \"renderers\": [] }, "
                 + "\"nodes\": [\"standard_draft\"], \"ret\": \"node.standard_draft\", \"format\": \"plaintext\" }"))
             .With("functions/draft_section/standard_draft.md", Agent("Drafting from the standard", Plain,
-                "Draft the section '{{ param.standard.value.title }}' of the note for Margaret Okafor, following this standard:\n\n"
-                + "{{ param.standard.content }}\n"));
+                "Draft a section of the note for Margaret Okafor, following this standard:\n\n{{ param.standard.content }}\n"));
         foreach (var folder in new[] { "snippets", "macros", "formats", "renderers" })
             files.With($"functions/draft_section/{folder}/index.json", SourceFixture.Index([]));
         return files;
