@@ -358,10 +358,10 @@ Task<AgentAttempt> TryPromptOnceAsync(string stage, string userMessage, string a
 | a reply | `Completed`, with `AgentTurn.Finish`'s value: unwrapped from the envelope, its macro markers checked and replaced, and the row's detail; with marker faults, the reply as it came and the faults (`Invalid`) |
 | an empty reply (`SendPromptAsync`'s *"No assistant response found"*) | `Completed` with `""`, so the node's `onInvalid` and `failIfEmpty` decide it; its token counts are lost |
 | HTTP 429 | `Throttled`, waiting `retry-after-ms`, else `retry-after` (seconds or an HTTP date) |
-| a 5xx | `ServiceFailure` `error` |
+| a 5xx, a 401 or a 403 (ruling 10 on #1549) | `ServiceFailure` `error` |
 | a time-out | `ServiceFailure` `timeout` |
 | no connection | `ServiceFailure` `unreachable` |
-| any other status (401, 403, 404, …) | propagates, and the job fails with A06-010 |
+| any other status (400, 404, …) | propagates, and the job fails with A06-010 |
 | a call that cannot be made | `Failed`, and nothing is sent: `plan` (the plan is not the job's, or lacks the entry or its binding, or the 31 agents catalogue lacks the agent), `steps` (the body passed `renderSteps`), `compose` (the body could not be composed) |
 
 When the service gives no wait, the wait is `AgentBackoff.Wait(attempt, jitter)`: 5 seconds, doubling, capped at

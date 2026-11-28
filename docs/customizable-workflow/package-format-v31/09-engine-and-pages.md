@@ -201,9 +201,11 @@ alone: a throttled job is slower, but it isn't kept waiting without end.
 - **A 429 from the model deployment is retried** after the response's `retry-after` (or
   `retry-after-ms`) when present; otherwise with back-off from 5 seconds, doubling, capped at
   60 seconds, with jitter. **The node fails after 10 minutes** of waiting on 429s in total.
-- **Other service failures** (a 5xx response, a timeout, no connection) are retried with the same
+- **Other service failures** (a 5xx response, a 401 or a 403 from the model deployment, a timeout,
+  no connection) are retried with the same
   back-off, **5 attempts** in all; then the node fails. The record keeps the last error's kind,
-  never its content. This replaces the activity's three attempts today
+  never its content: for a 401 or a 403 the kind is `5xx`, the closed set's value for an error
+  response ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), ruling 10). This replaces the activity's three attempts today
   (`AgentActivityRetryOptions`) for agent calls at 31.
 - **A job fails if it hasn't finished 30 minutes after its orchestration started**
   (`startedAtUtc`), not after its creation or scheduling, so time spent queued or waiting behind a
