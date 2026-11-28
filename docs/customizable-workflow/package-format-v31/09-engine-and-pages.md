@@ -646,6 +646,10 @@ A new card on the Profile page for the profile fields that have no home today:
   has no preview. The hint *"End a line with \ or leave a blank line."* stands under the previews, and the
   same hint under the signature block's text area, where the signature is typed (until the rich-text editor
   writes the breaks itself).
+  **The previews and both hints show only when the engine admits 31** (#1549, ruling 5): `Public/Engine`'s
+  accepted or preview versions hold 31, as Create learns it (§ 2.1). Otherwise, or when the engine cannot be
+  read, the card has its three fields and no previews or hints, and the signature text area has no hint, since every
+  production letter is 5–30 and still breaks the signature's lines.
 - **A blank value is not set:** an empty or whitespace-only value counts as not set
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1395#issuecomment-6978700251)), so saving whitespace clears the field, and a package reading it is
   refused at start rather than printing nothing (#1408: no empty substitute).
