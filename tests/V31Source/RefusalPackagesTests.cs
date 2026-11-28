@@ -314,6 +314,8 @@ public class RefusalPackagesTests
         var t when t == typeof(LineageValue) => new LineageValue(true, "x"),
         var t when t == typeof(IReadOnlyList<string>) => new[] { "resolve.json" },
         var t when t == typeof(IEnumerable<string>) => new[] { "x" },
+        // An enum argument (S05-065's LineEndingKind, #1549 D1) is its first value: the id is the same for each.
+        var t when t.IsEnum => Enum.GetValues(t).GetValue(0)!,
         _ => "x",
     };
 }
