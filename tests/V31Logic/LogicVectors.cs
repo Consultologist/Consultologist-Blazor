@@ -284,7 +284,7 @@ internal static class LogicVectors
             C("§ 3.5.4 object: a field may yield null.", """{"object":{"feedback":{"var":"node.review.value"}}}""", """{"node":{"review":{"value":null,"content":null,"state":"skipped"}}}"""),
             C("§ 3.5.4 object: a field name that is not an identifier is kept as written.", """{"object":{"my field":"x","b":1}}"""));
 
-        yield return File(F, "matches", "matches: I-Regexp (RFC 9485) with search semantics, translated to .NET and counted in code points (§ 3.5.3).",
+        yield return File(F, "matches", "matches: I-Regexp (RFC 9485) with search semantics, translated to .NET; literals, . and classes match whole code points, \\p{…} and \\P{…} are judged on Basic Multilingual Plane code points only (§ 3.5.3).",
             C("§ 3.5.3 matches: true when the pattern occurs anywhere in the text.", """{"matches":["started femara today","letrozole|femara"]}"""),
             C("§ 3.5.3 matches: always case-sensitive.", """{"matches":["started Femara","letrozole|femara"]}"""),
             C("§ 3.5.3 matches: false when the pattern does not occur.", """{"matches":["started tamoxifen","letrozole|femara"]}"""),
@@ -302,6 +302,7 @@ internal static class LogicVectors
             C("§ 3.5.3 matches: a Unicode category matches a letter of the Basic Multilingual Plane.", """{"matches":["Élan","\\p{Lu}"]}"""),
             C("§ 3.5.3 matches: categories are judged on Basic Multilingual Plane code points only, so the Deseret letter U+10400 is in no \\p{L}.", """{"matches":["𐐀","\\p{L}"]}"""),
             C("§ 3.5.3 matches: and in every \\P{L}.", """{"matches":["𐐀","\\P{L}"]}"""),
+            C("§ 3.5.3 matches: so a class holding \\p{L} does not match it either.", """{"matches":["𐐀","[\\p{L}]"]}"""),
             C("§ 3.5.3 matches: on Markdown it searches the source.", """{"matches":["**letrozole**","\\*\\*letrozole"]}"""),
             C("§ 3.6.2 matches: a number, data that escaped validation, reads as null, so false.", """{"matches":[5,"5"]}"""));
 
