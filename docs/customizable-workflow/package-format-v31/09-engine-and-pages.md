@@ -160,7 +160,8 @@ option D.
   deliverables take no slot: they call no model.
 - **With `maxParallel`:** each loop's `maxParallel` still limits its own items, **per loop
   instance**, so nested caps multiply. The effective limit on any one call is the smaller of the
-  caps along its nesting path and the per-job ceiling. `maxParallel` is 2–15, or `null` for no cap
+  per-job ceiling and the product of the caps along its nesting path (part 04 § 2.3: an inner loop's cap
+  applies within each outer item). `maxParallel` is 2–15, or `null` for no cap
   of its own (`FormatBounds.parallel`, part 01), in which case only the ceiling applies.
 - **Which call waits when the ceiling is reached** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6984396609)). Ready calls are dispatched in a
   fixed order: by the node's position in `graph.order`, then by item path (outer items first,
@@ -386,8 +387,8 @@ public sealed record WorkflowPackageInputResponse(
 | `Id` | the input's key in `manifest.json`'s `inputs` object |
 | `Label` | its `label` |
 | `Required` | its `required` |
-| `Type` | its format, mapped ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6962669466)): a text format (`plaintext`, `markdown_block`) → `text`; `string` with `enum` or a labelled `oneOf` → `enum`; a plain `string` → `text`; `date` → `date`; `boolean` → `boolean`; `number` and `integer` → `number`; an object → `object`; an array → `array` |
-| `Values` | for an enum, the `enum` values, or the `const` of each `oneOf` entry, in order (titles are in `Format`) |
+| `Type` | its format, mapped ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6962669466)): a text format (`plaintext`, `markdown_block`) → `text`; `string` with `enum` or a labelled `oneOf` → `enum`; a plain `string` → `text`; `date` → `date`; `boolean` → `boolean`; `number` and `integer` → `number`, a numeric `enum` included (it has no `Values`: the field is a number field, and the start check refuses a number the `enum` does not list, A06-012); an object → `object`; an array → `array` |
+| `Values` | for a string enum, the `enum` values, or the `const` of each `oneOf` entry, in order (titles are in `Format`) |
 | `Items` | for an array, its `items` mapped the same way, at every depth |
 | `Fields` | for an object, one per entry in `properties`, in written order (the object's `propertyOrder` in `resolve.json`, part 07 § 2.2, [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1508#issuecomment-7179739459), since canonical JSON sorts the properties): `Id` the property name, `Label` its `title` (the property name when there is none), `Required` as part 02 defines a required field, the rest mapped the same way |
 | `ExpectedContent` | its `channel` (part 02) |
@@ -431,6 +432,7 @@ in written order, each with its `label` and its `description` as help text:
 | `string` | a single-line field |
 | `string` with `enum` | a select showing each value as written |
 | `string` with a labelled `oneOf` | a select showing each entry's `title`, sending its `const` |
+| `number` or `integer` with a numeric `enum` | a number field; the start check refuses an unlisted number (A06-012) |
 | `plaintext` | a text area |
 | `markdown_block` | a rich-text editor, stored as Markdown |
 | `date` | a date picker |

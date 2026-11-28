@@ -232,6 +232,7 @@ nullables, objects and enums
 | `{ "type": ["string", "null"] }`, `{ "anyOf": [ { "$ref": "x" }, { "type": "null" } ] }` | `string \| null`, `x \| null` |
 | an inline object | `{ title: string, notes: plaintext \| null }` |
 | an `enum`, or a labelled `oneOf` | `string {narrative, table, omit}` |
+| a numeric `enum` (§ 9) | `number` or `integer`, printed without its values |
 
 The Editor's picker also says what a format is, for example "plain text"
 ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6878601823));
@@ -255,7 +256,7 @@ formats. **The dialect's id is `urn:consultologist:spec:31:dialect`.**
 | `properties`, `required` | on an object | `required` lists **every** declared property, and nothing else (§ 3.3) |
 | `additionalProperties` | on every object | must be `false` |
 | `items` | on an array | one schema |
-| `enum` | on a string | the plain enum (§ 9) |
+| `enum` | on a string, an integer or a number | the plain enum (§ 9); its values are all of that one kind (a nullable type may list `null`) |
 | `oneOf`, `const` | on a string, only in the labelled-enum form (§ 9) | every branch is exactly `{ "const": …, "title": … }` |
 | `anyOf` | unions and nullable references | not at the root of a format sent to a model (§ 3.3) |
 | `$ref` | anywhere | a bare format id, or `#/$defs/<name>` within the file (§ 6.3); beside it, only `title` and `description` |
@@ -735,6 +736,7 @@ order. Every member is present
 | `string` with a labelled `oneOf` (§ 9) | a select, showing each value's `title` |
 | `string` with a plain `enum` (§ 9) | a select, showing each bare value |
 | `number`, `boolean` | a number field; a checkbox (an optional boolean: three choices, § 10) |
+| `number` or `integer` with a numeric `enum` | a number field, not a select; the start check refuses a number the `enum` does not list (`A06-012`) |
 | `date` | a date picker |
 | `plaintext` | a multi-line text area |
 | `markdown_block` | a rich-text editor (toolbar, preview), **stored as Markdown, not HTML** |
@@ -971,7 +973,7 @@ The satellites are updated before the cutover, so they work with 30 and 31 alike
 | `Label` | `label` |
 | `Required` | `required` |
 | `Type` | derived from `format` (below) |
-| `Values` | the `enum` values, or the labelled `oneOf`'s `const`s, in order; `null` otherwise |
+| `Values` | the `enum` values, or the labelled `oneOf`'s `const`s, in order; `null` otherwise (a numeric `enum` has none) |
 | `Items` | for an array, its `items` mapped by the same rules |
 | `Fields` | for an object, one `WorkflowPackageFieldResponse` per property: `Id` the property name, `Label` its `title`, `Required` whether its type is not nullable (every field is listed in `required`, § 8), and `Type`, `Values`, `Items`, `Fields` by the same rules |
 | `ExpectedContent` | `channel` |
@@ -987,7 +989,7 @@ The satellites are updated before the cutover, so they work with 30 and 31 alike
 | `string` with `enum` or a labelled `oneOf` | `enum` |
 | `string` with no values | `text` (30 has no single-line string type; the satellite's text field takes it) |
 | `date` | `date` |
-| `number`, `integer` | `number` |
+| `number`, `integer` | `number`, a numeric `enum` included (with no `Values`) |
 | `boolean` | `boolean` |
 | an object | `object` |
 | an array | `array` |
