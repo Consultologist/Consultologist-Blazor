@@ -269,6 +269,9 @@ a list item or a heading, inside a tag, or where a tag's `~}}` removes it.
 Beside a block read the warning says only to leave a blank line: between a line of text and a line whose only reads are
 `markdown_block` reads, a `\` fails whenever the value starts or ends with a list, a quote, a table, a heading or a code fence
 ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), ruling 1). The author may keep the `\`: it is a warning.
+There, an author's own `\` or two spaces is counted too, though it is a hard line ending, for the same reason; the
+migration leaves it as written ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), ruling 6).
+A `\` inside a paragraph that is not next to such a line is the one line-ending rule, and is not counted.
 
 A line of only tags and white space is judged by its tags' **roles**, each from publish's own typing of the body
 ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1543), ruling 2): a *statement* (`if`, `for`,
@@ -299,8 +302,16 @@ comment, or an inline read; a statement, a comment, a placement, a renderer-ende
 it is not text and is stepped over, so `{{ value }}{{ end }}` and
 `{{ node.a.content | string.strip }}{{ profile.signature | renderer.signature_after_blank_line }}` are accepted, and
 `Referred for: {{ if x }}{{ read }}{{ end }} (…)` has text on both sides. An indent alone is not text; a Markdown
-marker is (`- {{ node.plan.content }}`, `> {{ … }}`, `**Plan:** {{ … }}` are refused). A `~` or `-` on the tag does
-not change the judgement: it is about the line as written. A prompt and a part are not judged. A renderer whose
+marker is (`- {{ node.plan.content }}`, `> {{ … }}`, `**Plan:** {{ … }}` are refused). The line is judged **as the
+engine renders it** ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), ruling 6): `~}}`
+removes the line ending of its line, so the text that begins the next line is text after the read when the read, or a
+tag stepped over after it on its line, closes `~}}` with only spaces and tabs up to the line's end
+(`{{ profile.signature ~}}` above `Sample Oncology Clinic` is refused, S05-067); and the text of the line above is text
+before it when that line's last tag closes `~}}` with only spaces and tabs after it and the read is the first thing on its
+line but for stepped-over tags, spaces and tabs (`Dear {{# … ~}}` above the signature, S05-066). The line named is the
+read's own. `{{~` removes no line ending (the composer's test pins it), so `{{~ x }}` with only white space before it is
+accepted, and `Sincerely,` above `{{~ profile.signature }}` is W-3's blank-line warning, not a refusal; a `~}}` before a
+blank line, or at the body's end, trims nothing that is text. A prompt and a part are not judged. A renderer whose
 `format` is `markdown_block` piped inside a line is still only warned (W-2, § 5.4): its output begins with its own
 line endings. This is the mistake the two formats exist to catch: a letter puts `Sincerely,` and the signature each on
 its own line. The migration separates such a read from the text beside it by a blank line ([part 10 § 1.2](10-migration-and-tools.md#12-what-the-rewrite-does-mechanically)).
