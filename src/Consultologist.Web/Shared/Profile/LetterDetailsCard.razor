@@ -67,20 +67,23 @@
                   disabled="@requestInProgress"
                   placeholder="The closing line, exactly as it should appear"
                   aria-label="Closing line"></textarea>
-        @if (!string.IsNullOrWhiteSpace(closingInput))
+        @if (Previews && !string.IsNullOrWhiteSpace(closingInput))
         {
             <div class="letter-closing-preview" aria-label="Closing preview">
                 @((MarkupString)MarkdownPreview.Render(closingInput, PreviewSpecVersion))
             </div>
         }
-        @if (!string.IsNullOrWhiteSpace(Signature))
+        @if (Previews)
         {
-            <span class="muted-text">Signature</span>
-            <div class="letter-signature-preview" aria-label="Signature preview">
-                @((MarkupString)MarkdownPreview.Render(Signature, PreviewSpecVersion))
-            </div>
+            @if (!string.IsNullOrWhiteSpace(Signature))
+            {
+                <span class="muted-text">Signature</span>
+                <div class="letter-signature-preview" aria-label="Signature preview">
+                    @((MarkupString)MarkdownPreview.Render(Signature, PreviewSpecVersion))
+                </div>
+            }
+            <p class="muted-text letter-details-hint">End a line with \ or leave a blank line.</p>
         }
-        <p class="muted-text letter-details-hint">End a line with \ or leave a blank line.</p>
 
         <div class="action-row">
             <FluentButton Appearance="Appearance.Accent"
@@ -99,6 +102,10 @@
 
     /// <summary>The chosen signature block's text, as the signature blocks card holds it; none when no block is chosen.</summary>
     [Parameter] public string? Signature { get; set; }
+
+    /// <summary>#1549 (ruling 5, D15): whether the previews and the hint show: only when the engine admits 31, since every
+    /// production letter is 5–30 and still breaks the signature's lines.</summary>
+    [Parameter] public bool Previews { get; set; }
 
     private string? savedCredentials;
     private string? savedOrganisation;
