@@ -44,6 +44,15 @@ public class AgentAttemptTests
         Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "error"), AgentAttempt.Of(Failed(status), CancellationToken.None, Now));
     }
 
+    [Theory]
+    [InlineData(401)]
+    [InlineData(403)]
+    public void A401OrA403_IsAServiceFailure(int status)
+    {
+        // ruling 10 on #1549 (D8): the model deployment refusing the service's credentials is said as S09-011, as kind "error"
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "error"), AgentAttempt.Of(Failed(status), CancellationToken.None, Now));
+    }
+
     [Fact]
     public void ATimeOut_IsAServiceFailure_Timeout()
     {
