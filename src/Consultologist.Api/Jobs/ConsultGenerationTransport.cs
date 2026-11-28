@@ -381,7 +381,8 @@ public sealed class ConsultGenerationJobs
             jobId,
             account.AppUserId);
 
-        // #1506 (D13): a 31 job's record, sealed best-effort; never a 5–30 job's
+        // #1506 (D13), #1549 (D12): a 31 job's record, sealed before the route answers once the entity takes the Cancel
+        // (at most CancelSealWait); a failure never fails the cancel; never a 5–30 job's
         await SealCancelledAsync(_recordSealers?.For(client), response.SchemaVersion, jobId, _logger, cancellationToken);
 
         await TrySendCancellationReplyAsync(jobId, account.Email, cancellationToken);
@@ -850,19 +851,45 @@ public sealed class ConsultGenerationJobs
     internal static string? RefusalForHold(IJobIntakeHold hold) => hold.IsHeld ? JobIntakeHold.Sentence : null;
 
     /// <summary>
-    /// #1506 (specVersion 31, area 09; D13): a cancelled 31 job (record storage 12) has no orchestration step left to seal
-    /// its record, so the cancel route asks for it. Best-effort: <c>Cancel</c> was signalled, so the entity may not be
-    /// terminal yet, and the sealer then answers null; the read of the job and the retention sweep seal it after. A failure
-    /// is logged by its type, never thrown: the cancel already happened. A 5–30 job is never asked about.
+    /// #1549 (ruling 13; D12): the longest the cancel route waits for the entity to take its <c>Cancel</c> signal before it
+    /// answers: 10 seconds, as long as the stream waits for a job's first response (<see cref="SseInitialJobResponseTimeout"/>).
     /// </summary>
-    internal static async Task SealCancelledAsync(V31.IRecordSealer? sealer, int? schemaVersion, string jobId, ILogger logger, CancellationToken cancellationToken)
+    internal static readonly TimeSpan CancelSealWait = TimeSpan.FromSeconds(10);
+
+    /// <summary>#1549 (D12): how often the cancel route reads the entity while it waits: every 250 ms, as the stream's first read does.</summary>
+    internal static readonly TimeSpan CancelSealPollInterval = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>
+    /// #1506 (specVersion 31, area 09; D13), #1549 (ruling 13; D12): a cancelled 31 job (record storage 12) has no
+    /// orchestration step left to seal its record, so the cancel route seals it before it answers. <c>Cancel</c> is a signal,
+    /// so the entity is usually not terminal yet, and the sealer answers null until it is: it is asked again every
+    /// <see cref="CancelSealPollInterval"/> for at most <paramref name="wait"/> (<see cref="CancelSealWait"/>), and seals the
+    /// job's own cancelled state, the record its first read would have sealed. A job still not terminal then, and a failure,
+    /// are logged, never thrown: the cancel already happened, and the read of the job or the retention sweep seals it after.
+    /// A 5–30 job is never asked about.
+    /// </summary>
+    internal static async Task SealCancelledAsync(
+        V31.IRecordSealer? sealer, int? schemaVersion, string jobId, ILogger logger, CancellationToken cancellationToken, TimeSpan? wait = null)
     {
         if (sealer == null || schemaVersion is not >= 12)
             return;
 
+        var bound = wait ?? CancelSealWait;
+        var waited = Stopwatch.StartNew();
         try
         {
-            await sealer.EnsureSealedAsync(jobId, cancellationToken);
+            while (await sealer.EnsureSealedAsync(jobId, cancellationToken) == null)
+            {
+                if (waited.Elapsed >= bound)
+                {
+                    logger.LogWarning(
+                        "V31 record not sealed at cancel: the job was not terminal within {WaitMs} ms. JobId={JobId}",
+                        (long)bound.TotalMilliseconds, jobId);
+                    return;
+                }
+
+                await Task.Delay(CancelSealPollInterval, cancellationToken);
+            }
         }
         catch (Exception ex)
         {
