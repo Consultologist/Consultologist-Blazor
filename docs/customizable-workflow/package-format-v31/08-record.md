@@ -89,8 +89,10 @@ moves** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issue
 - **Rows don't record a build.** Every deploy is preceded by a drain (part 09 § 3.6), so no job
   spans two builds; the header's `engineCommit` and `engineRelease` hold for every row.
 - **Sealing is one idempotent operation** (decided in the build, #1506), reached whichever way a job
-  ends: its orchestration's last step, a cancel, the retention sweep before it drops text, or the
-  first read of a terminal job that has no `recordHash`. Sealing twice gives the same document and
+  ends: its orchestration's last step, the cancel route before it answers
+  ([#1549](https://github.com/Consultologist/Consultologist-Blazor/issues/1549) ruling 13), the
+  retention sweep before it drops text, or the first read of a terminal job that has no
+  `recordHash`. Sealing twice gives the same document and
   the same hash, and the first hash written is the one kept.
 - **A row key too long, or holding a character a table refuses, is kept whole as the `key`
   property;** two different keys never share a stored row key.

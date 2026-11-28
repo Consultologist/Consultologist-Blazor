@@ -543,8 +543,14 @@ below storage 12 or is not terminal (`delivering` is not terminal), and sealing 
 reached four ways:
 
 - the orchestration's end, `seal-record-v31` (above);
-- the cancel route, after it signals `Cancel`. Only a `Scheduled` job can be cancelled, and the signal is processed
-  after the route reads, so in practice this seals nothing and the next two do;
+- the cancel route, after it signals `Cancel` and before it answers (#1549 ruling 13, D12). Only a `Scheduled` job can
+  be cancelled, and the signal is processed after the route reads, so `SealCancelledAsync` asks the sealer again every
+  250 ms (`CancelSealPollInterval`) until the entity is terminal, for at most 10 seconds (`CancelSealWait`, the stream's
+  wait for a first response): the record sealed is the entity's own cancelled state, the one the first read would seal,
+  and a later read or sweep finds it stamped. A job still not terminal then is logged
+  `V31 record not sealed at cancel: the job was not terminal within <n> ms. JobId` and left to the next two; a failure
+  is logged `V31 record not sealed at cancel. JobId, ExceptionType`. Neither fails the cancel, and a 5–30 job is never
+  asked about;
 - the retention sweep, before it drops the text: a job it cannot seal keeps its text, is not counted as dropped, and
   is tried again at the next pass (`RecordNotSealedException`, logged with the job id and the exception's type);
 - the first read of a terminal job that has no `recordHash`: `GET ConsultGenerationJobs/{jobId}/Record`.
