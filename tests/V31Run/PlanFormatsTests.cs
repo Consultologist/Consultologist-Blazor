@@ -142,6 +142,40 @@ public class PlanFormatsTests
         Assert.Equal("false", BundleOf(tooLarge).Expand(Ref("record")).ToJsonString());
     }
 
+    /// <summary>Whether <paramref name="format"/> (a name, a <c>$ref</c> or a file's own schema) expands among package format files <c>record</c> and <c>outer</c>.</summary>
+    private static bool ExpandsAmong(JsonObject record, JsonNode format)
+    {
+        var files = new[]
+        {
+            new SourceFormat("record", "formats/record.json", (JsonObject)record.DeepClone()),
+            new SourceFormat("outer", "formats/outer.json", new JsonObject { ["$ref"] = "record" }),
+        };
+        return FormatTypes.Expands(format, FormatSet.ForPackage(TypeFixture.Published(), files));
+    }
+
+    [Fact]
+    public void AFormatOfExactlyTenThousandSchemas_IsAcceptedByFileByNameAndAtRun_AndOneMoreIsRefusedByAll()
+    {
+        var exact = Record(FormatTypes.SchemaBudget - 1);
+        Assert.True(ExpandsAmong(exact, exact)); // by file
+        Assert.True(ExpandsAmong(exact, JsonValue.Create("record")!)); // by name, from a node's format
+        Assert.True(ExpandsAmong(exact, JsonValue.Create("outer")!)); // by name, through another format's $ref
+        Assert.True(ExpandsAmong(exact, new JsonObject { ["$ref"] = "record" })); // by $ref object
+        Assert.True(Publishes(exact));
+        var formats = BundleOf(exact);
+        Assert.IsType<JsonObject>(formats.Expand(Ref("record")));
+        Assert.True(formats.Validate(new JsonObject { ["f0"] = "Margaret Okafor" }, Ref("record")).Valid);
+
+        var over = Record(FormatTypes.SchemaBudget);
+        Assert.False(ExpandsAmong(over, over));
+        Assert.False(ExpandsAmong(over, JsonValue.Create("record")!));
+        Assert.False(ExpandsAmong(over, JsonValue.Create("outer")!));
+        Assert.False(ExpandsAmong(over, new JsonObject { ["$ref"] = "record" }));
+        var overFormats = BundleOf(over);
+        Assert.Equal("false", overFormats.Expand(Ref("record")).ToJsonString());
+        Assert.False(overFormats.Validate(new JsonObject { ["f0"] = "Margaret Okafor" }, Ref("record")).Valid);
+    }
+
     [Fact]
     public void AFormatThatDoublesAtEveryLevel_ExpandsToFalse()
     {

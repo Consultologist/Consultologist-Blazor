@@ -413,6 +413,7 @@ public static class FormatTypes
         /// </summary>
         public bool Incomplete { get; private set; }
 
+        /// <summary>One more schema within the bound; a reference is not one (it is replaced by what it names, which is), so it is judged by <see cref="Shallow"/>.</summary>
         private bool Within(int depth)
         {
             if (depth > SourceBounds.JsonDepth || budget-- <= 0)
@@ -423,6 +424,21 @@ public static class FormatTypes
 
             return true;
         }
+
+        /// <summary>A reference within the depth bound, spending none of the schema budget.</summary>
+        private bool Shallow(int depth)
+        {
+            if (depth > SourceBounds.JsonDepth)
+            {
+                Incomplete = true;
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>Whether <paramref name="obj"/> is read as a reference: a <c>$ref</c> with only annotations beside it.</summary>
+        private static bool IsReference(JsonObject obj) => Text(obj["$ref"]) is not null && OnlyAnnotationsBeside(obj);
 
         private JsonNode? Unexpanded(JsonNode node)
         {
@@ -438,7 +454,7 @@ public static class FormatTypes
                 return Ref(name);
             }
 
-            if (node is not JsonObject obj || !Within(depth))
+            if (node is not JsonObject obj || !(IsReference(obj) ? Shallow(depth) : Within(depth)))
             {
                 return node?.DeepClone();
             }
@@ -546,7 +562,8 @@ public static class FormatTypes
         /// </summary>
         public JsonNode? Full(JsonNode? node, JsonObject? defs, int depth, bool root)
         {
-            if (!Within(depth))
+            var spendsNothing = node is JsonValue && FormatSet.NameOf(node) is not null || node is JsonObject site && IsReference(site);
+            if (!(spendsNothing ? Shallow(depth) : Within(depth)))
             {
                 return node?.DeepClone();
             }
