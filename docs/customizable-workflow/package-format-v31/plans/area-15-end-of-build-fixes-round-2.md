@@ -107,7 +107,7 @@ Each goes in the PR body under *Decisions made during build*.
 
 - [x] **Step 1: failing tests:** `EachKindOfHit_GetsItsOwnSentence` (one deliverable with both: a line ending inside a paragraph says *"…; end the line with \\ or leave a blank line."*; the line above a line of only `{{ profile.signature }}` says *"…; leave a blank line."* and holds no `\`); `TheLineAboveABlockReadAlone_Warns` and `ALineOnEachSideOfABlockReadAlone_Warns` take the second wording.
 - [x] **Step 2:** run the class: they fail. **Step 3:** implement; change the row in both repos; `check-v31.py` ok; content commit, push, pin.
-- [ ] **Step 4:** `--filter "FullyQualifiedName~LineEndingWarningTests|FullyQualifiedName~V31ContractsTests|FullyQualifiedName~DialectRulesTests"`: green. Commit, push.
+- [x] **Step 4:** `--filter "FullyQualifiedName~LineEndingWarningTests|FullyQualifiedName~V31ContractsTests|FullyQualifiedName~DialectRulesTests"`: green. Commit, push.
 
 ### Task B2: two more ways a block read ends up inside a line (ruling 6, D2, D3, D4)
 
