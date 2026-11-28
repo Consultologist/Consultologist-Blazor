@@ -528,6 +528,15 @@ internal static class MigrationSentences
         string.Create(CultureInfo.InvariantCulture, $"the read {read} at line {line} stands in a line that a blank line would break out of its Markdown block (a list item, a quote, a heading or indented text), and at specVersion 31 a markdown_block read stands alone on its line; rewrite the line.");
 
     /// <summary>
+    /// A10-094's second reason (#1549, ruling 6, D4): the <c>markdown_block</c> read <paramref name="read"/> at line
+    /// <paramref name="line"/> of the body is joined to the text beside it by a <c>~</c> (part 05 § 2.6: a <c>~}}</c> that
+    /// removes the line ending between them, or the one a separation would write), so the migration leaves the line as 30
+    /// wrote it. S10-002 gives it.
+    /// </summary>
+    public static string ReadJoinedByATilde(string read, int line) =>
+        string.Create(CultureInfo.InvariantCulture, $"the read {read} at line {line} is joined to the text beside it by a ~, and at specVersion 31 a markdown_block read stands alone on its line; remove the ~ or rewrite the line.");
+
+    /// <summary>
     /// A10-084 (#1508, the final review of Part F; Q3, R15; #1543, ruling 3, D11): a reason: the deliverable's 30 condition is
     /// a hand edit (the converter refused it), and a source may not run, so A10-079's <paramref name="term"/> (the canonical
     /// JSON Logic that says each source that may not run ran: <c>&lt;source&gt;.state === "completed"</c>, <c>and</c> over

@@ -26,12 +26,16 @@ namespace Consultologist.PackageFormat.V31.Templates;
 /// (<c>Sincerely,</c> above <c>{{ profile.name }}</c>) is a break, and each line of a letterhead of single reads. A line
 /// ending after a <c>\</c> or two spaces is already a hard break, and a blank line ends the paragraph, so
 /// <see cref="WithHardBreaks"/> and <see cref="WithBlockReadsSeparated"/> written twice write nothing the second time.
+/// #1549 (ruling 6, D2): such a hard line ending beside a line whose only reads are block reads is found too, as a
+/// <see cref="LineEndingKind.BesideABlockRead"/> hit that is <see cref="LineEndingHit.Hard"/> (a value may start or end
+/// with a block, which a <c>\</c> does not separate from the text); neither migration pass writes anything there.
 /// </summary>
 public static class MarkdownLineEndings
 {
     /// <summary>
     /// The line endings in <paramref name="body"/> 31 would join where 30 broke them (each a <c>\n</c>, or the <c>\r</c> of a
-    /// <c>\r\n</c>), in order, each with its kind (<see cref="LineEndingKind"/>); none for a body whose tags do not close,
+    /// <c>\r\n</c>), in order, each with its kind (<see cref="LineEndingKind"/>), and the hard line endings beside a block
+    /// read's line (<see cref="LineEndingHit.Hard"/>, #1549 D2); none for a body whose tags do not close,
     /// or that Markdig refuses to parse (nested too deeply). <paramref name="role"/> gives each tag's role
     /// (<see cref="TemplateTags.Scan"/>'s tags; a comment is not asked).
     /// </summary>
@@ -55,7 +59,7 @@ public static class MarkdownLineEndings
 
         // Lines are read in the masked text, where a line ending inside a tag is none.
         var text = new string(masked);
-        var found = new Dictionary<int, LineEndingKind>();
+        var found = new Dictionary<int, LineEndingHit>();
         MarkdownDocument document;
         try
         {
@@ -76,28 +80,35 @@ public static class MarkdownLineEndings
 
         foreach (var lineBreak in document.Descendants<LineBreakInline>())
         {
-            if (lineBreak.IsHard || !InParagraph(lineBreak) || LineEndingAt(text, lineBreak.Span.Start) is not { } at)
+            // A hard line ending's \ stands before it: the line ending is the one after it, and the \ is no text of its line.
+            var backslash = lineBreak.IsHard && lineBreak.IsBackslash && lineBreak.Span.Start < text.Length && text[lineBreak.Span.Start] == '\\';
+            if (!InParagraph(lineBreak) || LineEndingAt(text, lineBreak.Span.Start + (backslash ? 1 : 0)) is not { } at)
                 continue;
             if (RemovedByATag(text, tags, at))
                 continue;
-            var before = OnlyTags(text, byStart, LineStart(text, at), at);
+            var before = OnlyTags(text, byStart, LineStart(text, at), backslash ? lineBreak.Span.Start : at);
             var next = NextLine(text, at);
             var after = OnlyTags(text, byStart, next, LineEnd(text, next));
             if ((TextLine(before) && BlockReadLine(after)) || (BlockReadLine(before) && TextLine(after)))
             {
-                found.TryAdd(at, LineEndingKind.BesideABlockRead);
+                // #1549 (ruling 6, D2): an author's \ or two spaces beside a block read's line is found too, Hard: the
+                // value may start or end with a block, which a hard line ending does not separate from the text.
+                found.TryAdd(at, new LineEndingHit(at, LineEndingKind.BesideABlockRead, lineBreak.IsHard));
                 continue;
             }
 
+            // Any other hard line ending is already a break.
+            if (lineBreak.IsHard)
+                continue;
             if (before is not null && before.Any(t => roles[t.Start] != TagRole.InlineRead))
                 continue;
             if (after is not null && after.Any(t => roles[t.Start] is TagRole.Statement or TagRole.Placement or TagRole.Renderer))
                 continue;
 
-            found.TryAdd(at, LineEndingKind.Break);
+            found.TryAdd(at, new LineEndingHit(at, LineEndingKind.Break));
         }
 
-        return found.OrderBy(f => f.Key).Select(f => new LineEndingHit(f.Key, f.Value)).ToList();
+        return found.OrderBy(f => f.Key).Select(f => f.Value).ToList();
     }
 
     /// <summary>
@@ -128,8 +139,12 @@ public static class MarkdownLineEndings
     /// <paramref name="body"/>) has text before it and after it on its own line. Text is any character but a space or a
     /// tab outside every tag and comment, or a tag whose role (<paramref name="role"/>) is <see cref="TagRole.InlineRead"/>;
     /// a statement, a comment, a placement, a renderer or a block read beside it is not, and the scan steps over it. A tag
-    /// beside it that spans lines ends the scan there: what stands past its line ending is another line's. Neither, for a
-    /// body whose tags do not close.
+    /// beside it that spans lines ends the scan there: what stands past its line ending is another line's. #1549 (ruling 6,
+    /// D3): the line is the line as the engine renders it. A line ending a <c>~}}</c> removes (on the read, or on the last
+    /// tag stepped over after it, with only spaces and tabs up to the line's end) does not end the scan after the read: the
+    /// next line's text is after it. A line ending removed by the line above's last tag closed <c>~}}</c> does not end the
+    /// scan before it: that line's text is before it. <c>{{~</c> removes no line ending, and a <c>\</c> the parse reads as
+    /// a hard line ending is no text. Neither, for a body whose tags do not close.
     /// </summary>
     public static (bool Before, bool After) TextBeside(string body, TemplateTag tag, Func<TemplateTag, TagRole> role)
     {
@@ -179,29 +194,43 @@ public static class MarkdownLineEndings
     /// publish still warns there (S05-065). <c>Separated</c> is each block read with a blank line written
     /// beside it, in order; both lists hold the tags of <paramref name="body"/> as given. The line endings written are
     /// <c>\n</c> (the migration's bodies are normalised) but where one is doubled, which keeps its own. Written again, it
-    /// writes nothing: a blank line already there is left.
+    /// writes nothing: a blank line already there is left. #1549 (ruling 6, D2, D4): a hard line ending the author wrote
+    /// beside a block read's line (a <see cref="LineEndingHit.Hard"/> hit) gets no blank line. A read a <c>~</c> joins to the
+    /// text beside it (<see cref="TextBeside"/>), or whose <c>~}}</c> would remove a line ending the separation writes
+    /// (<c>{{ r ~}} (dictated)</c>), is not moved and gets no blank line beside its line: it is in <c>Joined</c>, in order.
     /// </summary>
-    public static (string Text, IReadOnlyList<TemplateTag> Separated, IReadOnlyList<TemplateTag> Marked) WithBlockReadsSeparated(
+    public static (string Text, IReadOnlyList<TemplateTag> Separated, IReadOnlyList<TemplateTag> Marked, IReadOnlyList<TemplateTag> Joined) WithBlockReadsSeparated(
         string body, Func<TemplateTag, TagRole> role)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(role);
         if (Neighbours.Of(body) is not { } neighbours)
-            return (body, [], []);
+            return (body, [], [], []);
         var separated = new HashSet<TemplateTag>();
         var marked = new List<TemplateTag>();
+        var joined = new HashSet<TemplateTag>();
         var writes = new SortedDictionary<int, string>();
         var besides = neighbours.Scanned.Where(t => role(t) == TagRole.BlockRead)
             .Select(t => (Tag: t, Side: Beside(body, t, role, neighbours)))
             .Where(t => t.Side.Before || t.Side.After)
             .ToList();
+        // #1549 (ruling 6, D4): a read a ~ joins to the text beside it, or whose ~ would remove a line ending the separation
+        // writes, is left as written: nothing of it is moved.
+        foreach (var (tag, beside) in besides)
+        {
+            if (beside.Joined || TrimsTheSeparation(body, beside, neighbours))
+                joined.Add(tag);
+        }
+
         // Nothing on a line that a blank line would break out of its block is moved, another read on it included: a line
         // the parse places inside a container (a table, a list item, a quote, ...), or whose markers say it would.
         var parsed = Parsed(body);
-        var left = besides.Where(t => InAContainer(parsed, t.Tag.Start) == true || BreaksItsBlock(body, t.Side))
+        var left = besides.Where(t => !joined.Contains(t.Tag) && (InAContainer(parsed, t.Tag.Start) == true || BreaksItsBlock(body, t.Side)))
             .Select(t => LineStart(body, t.Tag.Start)).ToHashSet();
         foreach (var (tag, beside) in besides)
         {
+            if (joined.Contains(tag))
+                continue;
             if (left.Contains(LineStart(body, tag.Start)))
             {
                 marked.Add(tag);
@@ -226,13 +255,17 @@ public static class MarkdownLineEndings
         var blankLines = new SortedDictionary<int, string>();
         var byStart = now.Concat(TemplateTags.Comments(moved)).GroupBy(t => t.Start).ToDictionary(g => g.Key, g => g.First());
         var movedParsed = Parsed(moved);
-        foreach (var hit in Find(moved, Role).Where(h => h.Kind == LineEndingKind.BesideABlockRead))
+        // #1549 (ruling 6, D2): an author's own \ or two spaces (a Hard hit) is left as written.
+        foreach (var hit in Find(moved, Role).Where(h => h.Kind == LineEndingKind.BesideABlockRead && !h.Hard))
         {
             var next = NextLine(moved, hit.At);
             var line = OnlyTags(moved, byStart, LineStart(moved, hit.At), hit.At) is { } above && above.Any(t => Role(t) == TagRole.BlockRead) && !above.Any(t => Role(t) == TagRole.InlineRead)
                 ? above
                 : OnlyTags(moved, byStart, next, LineEnd(moved, next)) ?? [];
             var reads = line.Where(t => Role(t) == TagRole.BlockRead).Select(t => given[index[t.Start]]).ToList();
+            // A read a ~ joins to its text is left, its line as written: no blank line goes beside it either.
+            if (reads.Any(joined.Contains))
+                continue;
             // A blank line inside a container's paragraph (a list item's lazy line, a quote's) would end the container:
             // none is written, and the read is marked, as publish still warns there (S05-065).
             if (InAContainer(movedParsed, hit.At) == true)
@@ -246,7 +279,26 @@ public static class MarkdownLineEndings
                 separated.Add(read);
         }
 
-        return (Written(moved, blankLines), separated.OrderBy(t => t.Start).ToList(), marked.Distinct().OrderBy(t => t.Start).ToList());
+        return (Written(moved, blankLines), separated.OrderBy(t => t.Start).ToList(), marked.Distinct().OrderBy(t => t.Start).ToList(), joined.OrderBy(t => t.Start).ToList());
+    }
+
+    /// <summary>
+    /// #1549 (ruling 6, D4): whether a <c>~}}</c> would remove a line ending the separation of the read
+    /// <paramref name="beside"/> describes writes, so its blank line would be a single line ending again: after the read,
+    /// the tag that ends where the line endings go (the read, or the last tag stepped over after it) closes <c>~}}</c>;
+    /// before it, the text before the line endings ends with a tag closed <c>~}}</c>, with only spaces and tabs between.
+    /// <c>{{~</c> removes no line ending, so a <c>~</c> on the read's left never does.
+    /// </summary>
+    private static bool TrimsTheSeparation(string body, (bool Before, bool After, int From, int To, bool Joined) beside, Neighbours neighbours)
+    {
+        if (beside.After && neighbours.ByEnd.TryGetValue(beside.To, out var last) && last.Tag.TildeRight)
+            return true;
+        if (!beside.Before)
+            return false;
+        var end = beside.From;
+        while (end > 0 && body[end - 1] is ' ' or '\t')
+            end--;
+        return neighbours.ByEnd.TryGetValue(end, out var text) && text.Tag.TildeRight;
     }
 
     /// <summary>
@@ -328,7 +380,7 @@ public static class MarkdownLineEndings
     /// item, the quote or the heading. Or the text after it would itself start a block on its new line: after its leading
     /// white space it starts with such a marker, or it is led by a tab or by four or more spaces (an indented code block).
     /// </summary>
-    private static bool BreaksItsBlock(string body, (bool Before, bool After, int From, int To) beside)
+    private static bool BreaksItsBlock(string body, (bool Before, bool After, int From, int To, bool Joined) beside)
     {
         if (beside.Before && StartsABlock.IsMatch(body[LineStart(body, beside.From)..beside.From].TrimStart(' ', '\t')))
             return true;
@@ -399,11 +451,15 @@ public static class MarkdownLineEndings
     private static int LineEndBefore(string body, int lineStart) =>
         lineStart >= 2 && body[lineStart - 1] == '\n' && body[lineStart - 2] == '\r' ? lineStart - 2 : lineStart - 1;
 
-    /// <summary>A body's tags (<see cref="TemplateTags.Scan"/>'s, asked their role) and comments (never text), by where each starts and ends.</summary>
+    /// <summary>
+    /// A body's tags (<see cref="TemplateTags.Scan"/>'s, asked their role) and comments (never text), by where each starts
+    /// and ends, and the offsets of the <c>\</c>s the parse of the masked body reads as a hard line ending (no text).
+    /// </summary>
     private sealed record Neighbours(
         IReadOnlyList<TemplateTag> Scanned,
         IReadOnlyDictionary<int, (TemplateTag Tag, bool Asked)> ByStart,
-        IReadOnlyDictionary<int, (TemplateTag Tag, bool Asked)> ByEnd)
+        IReadOnlyDictionary<int, (TemplateTag Tag, bool Asked)> ByEnd,
+        IReadOnlySet<int> HardBackslashes)
     {
         /// <summary>The neighbours of <paramref name="body"/>; none for a body whose tags do not close.</summary>
         public static Neighbours? Of(string body)
@@ -412,24 +468,37 @@ public static class MarkdownLineEndings
             if (unclosed is not null)
                 return null;
             var tags = scanned.Select(t => (Tag: t, Asked: true)).Concat(TemplateTags.Comments(body).Select(c => (Tag: c, Asked: false))).ToList();
+            var backslashes = Parsed(body)?.Descendants<LineBreakInline>()
+                .Where(b => b.IsHard && b.IsBackslash && InParagraph(b) && b.Span.Start < body.Length && body[b.Span.Start] == '\\')
+                .Select(b => b.Span.Start)
+                .ToHashSet() ?? [];
             return new(
                 scanned,
                 tags.GroupBy(t => t.Tag.Start).ToDictionary(g => g.Key, g => g.First()),
-                tags.GroupBy(t => t.Tag.End).ToDictionary(g => g.Key, g => g.First()));
+                tags.GroupBy(t => t.Tag.End).ToDictionary(g => g.Key, g => g.First()),
+                backslashes);
         }
     }
 
     /// <summary>
     /// Whether <paramref name="tag"/> has text before and after it on its line (<see cref="TextBeside"/>), and where the
-    /// tags the scan stepped over begin before it (<c>From</c>: its own start when none) and end after it (<c>To</c>).
+    /// tags the scan stepped over begin before it (<c>From</c>: its own start when none) and end after it (<c>To</c>), on
+    /// its own line. #1549 (ruling 6, D3): the line is read as a <c>~</c> renders it. <c>~}}</c> removes the spaces and tabs
+    /// after it and the one line ending (part 05 § 2.6), so where the read, or the last tag stepped over after it on its
+    /// line, closes <c>~}}</c> with only spaces and tabs up to the line's end, the scan goes on at the next line; where the
+    /// read is the first thing on its line but for stepped-over tags, spaces and tabs, and the line above's last tag closes
+    /// <c>~}}</c> with only spaces and tabs after it, the scan goes on at that tag. <c>{{~</c> removes no line ending.
+    /// <c>Joined</c>: the text found on a side is another line's, which a <c>~</c> joins to the read's. A <c>\</c> the parse
+    /// reads as a hard line ending is no text.
     /// </summary>
-    private static (bool Before, bool After, int From, int To) Beside(string body, TemplateTag tag, Func<TemplateTag, TagRole> role, Neighbours neighbours)
+    private static (bool Before, bool After, int From, int To, bool Joined) Beside(string body, TemplateTag tag, Func<TemplateTag, TagRole> role, Neighbours neighbours)
     {
         bool IsText((TemplateTag Tag, bool Asked) other) => other.Asked && role(other.Tag) == TagRole.InlineRead;
         bool SpansLines(TemplateTag other) => body.AsSpan(other.Start, other.End - other.Start).IndexOfAny('\n', '\r') >= 0;
 
         var before = false;
         var from = tag.Start;
+        var crossedBefore = false;
         for (var i = tag.Start; i > 0 && !before;)
         {
             if (neighbours.ByEnd.TryGetValue(i, out var other) && other.Tag.Start < i)
@@ -437,14 +506,22 @@ public static class MarkdownLineEndings
                 before = IsText(other);
                 if (before)
                     break;
-                from = other.Tag.Start;
+                if (!crossedBefore)
+                    from = other.Tag.Start;
                 if (SpansLines(other.Tag))
                     break;
                 i = other.Tag.Start;
             }
             else if (body[i - 1] is '\n' or '\r')
             {
-                break;
+                // The line above, whose last tag closes ~}}: its line ending is removed.
+                var end = LineEndBefore(body, i);
+                while (end > 0 && body[end - 1] is ' ' or '\t')
+                    end--;
+                if (!neighbours.ByEnd.TryGetValue(end, out var above) || !above.Tag.TildeRight)
+                    break;
+                crossedBefore = true;
+                i = end;
             }
             else
             {
@@ -455,6 +532,8 @@ public static class MarkdownLineEndings
 
         var after = false;
         var to = tag.End;
+        var crossedAfter = false;
+        var tilde = tag.TildeRight;
         for (var i = tag.End; i < body.Length && !after;)
         {
             if (neighbours.ByStart.TryGetValue(i, out var other) && other.Tag.End > i)
@@ -462,23 +541,36 @@ public static class MarkdownLineEndings
                 after = IsText(other);
                 if (after)
                     break;
-                to = other.Tag.End;
+                if (!crossedAfter)
+                    to = other.Tag.End;
+                tilde = other.Tag.TildeRight;
                 if (SpansLines(other.Tag))
                     break;
                 i = other.Tag.End;
             }
             else if (body[i] is '\n' or '\r')
             {
-                break;
+                // The read, or the last tag after it, closes ~}}: this line ending is removed, and the next line follows.
+                if (!tilde)
+                    break;
+                crossedAfter = true;
+                tilde = false;
+                i = NextLine(body, i);
             }
             else
             {
-                after = body[i] is not (' ' or '\t');
+                // A \ the parse reads as a hard line ending is no text, but a ~ trims nothing past it.
+                if (body[i] is not (' ' or '\t'))
+                {
+                    after = !neighbours.HardBackslashes.Contains(i);
+                    tilde = false;
+                }
+
                 i++;
             }
         }
 
-        return (before, after, from, to);
+        return (before, after, from, to, (before && crossedBefore) || (after && crossedAfter));
     }
 
     /// <summary>Whether <paramref name="inline"/> sits in a paragraph's inlines (not a heading's, a table cell's or any other leaf's).</summary>
@@ -576,8 +668,12 @@ public enum LineEndingKind
     BesideABlockRead,
 }
 
-/// <summary>A line ending <see cref="MarkdownLineEndings.Find"/> names: its offset (a <c>\n</c>, or the <c>\r</c> of a <c>\r\n</c>) and its kind.</summary>
-public readonly record struct LineEndingHit(int At, LineEndingKind Kind);
+/// <summary>
+/// A line ending <see cref="MarkdownLineEndings.Find"/> names: its offset (a <c>\n</c>, or the <c>\r</c> of a <c>\r\n</c>)
+/// and its kind; <paramref name="Hard"/> when it is already a hard line ending (a <c>\</c> or two spaces before it, the
+/// author's), beside a block read's line (#1549, ruling 6, D2): publish warns, and the migration writes nothing there.
+/// </summary>
+public readonly record struct LineEndingHit(int At, LineEndingKind Kind, bool Hard = false);
 
 /// <summary>
 /// #1543 (D8): a read separated from a line of text by a blank line (<see cref="MarkdownLineEndings.Separations"/>): the

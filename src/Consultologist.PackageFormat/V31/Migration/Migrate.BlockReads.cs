@@ -16,7 +16,9 @@ namespace Consultologist.PackageFormat.V31.Migration;
 /// parse places it; the text before it starts a list item, a quote or a heading, <c>- Seen: {{ … }}</c>; the text after
 /// it would start one, or indented code), nothing on the line is moved, no blank line is written beside it, and it is a
 /// hand edit (A10-094; the owner's item 4 as the controller extended it in Task A5's review and in the final review,
-/// for the owner). The sites are the
+/// for the owner). #1549 (ruling 6, D2, D4): an author's own <c>\</c> or two spaces beside a line of only block reads is
+/// left as written (publish warns there); a read a <c>~</c> joins to the text beside it, or whose <c>~}}</c> would remove the
+/// line ending a separation writes, is left as written too, and is a hand edit (A10-094, its second reason). The sites are the
 /// hard-breaks pass's, and the reads are found as publish finds them (<see cref="MarkdownLineEndings.BlockReadsBeside"/>,
 /// <see cref="MarkdownLineEndings.Find"/>, each tag's role publish's own, read from the 31 set written so far: every body
 /// the checker typed, a file refused before the line rules typing none), so a migrated package with no hand edit is
@@ -29,7 +31,7 @@ internal static partial class Migrate
     /// the lines as separated, its roles typed again). Each site whose body has a block read with text beside it, or a line
     /// of text next to a line of only block reads, gets its blank lines, the reads counted in
     /// <see cref="Migrated.MovedReads"/> and said once per file (A10-093); a read on a line that a blank line would break
-    /// out of its block is a hand edit (A10-094). Run again, it writes nothing.
+    /// out of its block, or that a <c>~</c> joins to its text, is a hand edit (A10-094). Run again, it writes nothing.
     /// </summary>
     public static void BlockReads(Migrated m)
     {
@@ -65,10 +67,10 @@ internal static partial class Migrate
         {
             var file = m.Sources[path];
             var body = file.Body!;
-            var (text, separated, marked) = MarkdownLineEndings.WithBlockReadsSeparated(body, roles.Of(path, body));
+            var (text, separated, marked, joined) = MarkdownLineEndings.WithBlockReadsSeparated(body, roles.Of(path, body));
             string Read(TemplateTag t) => roles.ReadOf(path, body, t) ?? body[t.Start..t.End];
-            foreach (var tag in marked)
-                m.HandEdit(path, "body", MigrationSentences.ReadBreaksItsBlock(Read(tag), tag.Line));
+            foreach (var (tag, tilde) in marked.Select(t => (t, false)).Concat(joined.Select(t => (t, true))).OrderBy(p => p.t.Start))
+                m.HandEdit(path, "body", tilde ? MigrationSentences.ReadJoinedByATilde(Read(tag), tag.Line) : MigrationSentences.ReadBreaksItsBlock(Read(tag), tag.Line));
             if (separated.Count == 0)
                 continue;
             file.Body = text;

@@ -170,8 +170,59 @@ public class MarkdownLineEndingsTests
     /// <summary><see cref="MarkdownLineEndings.WithBlockReadsSeparated"/>'s text, the tags it separated and those it marked (each list joined by a space).</summary>
     private static (string Text, string Separated, string Marked) Separated(string body)
     {
-        var (text, separated, marked) = MarkdownLineEndings.WithBlockReadsSeparated(body, t => RoleOf(body[t.Start..t.End]));
+        var (text, separated, marked, _) = MarkdownLineEndings.WithBlockReadsSeparated(body, t => RoleOf(body[t.Start..t.End]));
         return (text, string.Join(" ", separated.Select(t => body[t.Start..t.End])), string.Join(" ", marked.Select(t => body[t.Start..t.End])));
+    }
+
+    /// <summary><see cref="MarkdownLineEndings.WithBlockReadsSeparated"/>'s text, the tags it separated and those a <c>~</c> joins to their text (each list joined by a space).</summary>
+    private static (string Text, string Separated, string Joined) Joined(string body)
+    {
+        var (text, separated, _, joined) = MarkdownLineEndings.WithBlockReadsSeparated(body, t => RoleOf(body[t.Start..t.End]));
+        return (text, string.Join(" ", separated.Select(t => body[t.Start..t.End])), string.Join(" ", joined.Select(t => body[t.Start..t.End])));
+    }
+
+    [Theory]
+    [InlineData("{{ profile.signature ~}}\nSample Oncology Clinic", false, true)]
+    [InlineData("{{ profile.signature }}{{ end ~}}\nSample Oncology Clinic", false, true)]
+    [InlineData("{{ profile.signature ~}}\n{{ if x ~}}\nSample Oncology Clinic", false, true)]
+    [InlineData("{{ profile.signature ~}}\r\nSample Oncology Clinic", false, true)]
+    [InlineData("Dear {{# c ~}}\n{{ profile.signature }}", true, false)]
+    [InlineData("Sincerely, {{ profile.name ~}}  \n  {{ profile.signature }}", true, false)]
+    [InlineData("Dear {{ if x ~}}\n{{ profile.signature }}{{ end }}", true, false)]
+    [InlineData("Sincerely,\n{{~ profile.signature }}", false, false)]
+    [InlineData("Sincerely,\n\n  {{~ profile.signature }}", false, false)]
+    [InlineData("{{ profile.signature ~}}\n", false, false)]
+    [InlineData("{{ profile.signature ~}}", false, false)]
+    [InlineData("{{ profile.signature ~}}\n\nSample Oncology Clinic", false, false)]
+    [InlineData("Dear {{ profile.name ~}} x\n{{ profile.signature }}", false, false)]
+    [InlineData("{{ profile.signature ~}} x\n{{ profile.name }}", false, true)]
+    public void TextBeside_ReadsTheLineAsATildeRendersIt(string body, bool before, bool after)
+    {
+        // #1549 (ruling 6, D3): ~}} removes the spaces and tabs after it and the one line ending, so the text that begins the
+        // next line is after the read when the read, or a tag stepped over after it on its line, closes ~}}; the text of the
+        // line above is before it when that line's last tag closes ~}} and the read is the first thing on its line but for
+        // stepped-over tags. {{~ removes no line ending: it trims nothing here. A blank line, or the body's end, stops the scan.
+        Assert.Equal((before, after), TextBeside(body, "profile.signature"));
+    }
+
+    [Fact]
+    public void WithBlockReadsSeparated_LeavesAReadATildeJoinsToItsText()
+    {
+        // #1549 (ruling 6, D4): a read a ~ joins to the text beside it (D3), or whose ~}} would remove the line ending the
+        // separation writes (its blank line would be a single line ending again), is left as written, nothing on its line
+        // moved and no blank line written beside it, and named.
+        Assert.Equal(("{{ profile.signature ~}} (dictated)", "", "{{ profile.signature ~}}"), Joined("{{ profile.signature ~}} (dictated)"));
+        Assert.Equal(("{{ profile.signature ~}}\nSample Oncology Clinic", "", "{{ profile.signature ~}}"), Joined("{{ profile.signature ~}}\nSample Oncology Clinic"));
+        Assert.Equal(
+            ("Sincerely,\n{{ profile.signature ~}}\nSample Oncology Clinic", "", "{{ profile.signature ~}}"),
+            Joined("Sincerely,\n{{ profile.signature ~}}\nSample Oncology Clinic"));
+        Assert.Equal(("Dear {{# c ~}}\n{{ profile.signature }}", "", "{{ profile.signature }}"), Joined("Dear {{# c ~}}\n{{ profile.signature }}"));
+        Assert.Equal(("{{ profile.name ~}} {{ profile.signature }}", "", "{{ profile.signature }}"), Joined("{{ profile.name ~}} {{ profile.signature }}"));
+        Assert.Equal(("Seen {{ profile.signature }}{{ end ~}} x", "", "{{ profile.signature }}"), Joined("Seen {{ profile.signature }}{{ end ~}} x"));
+        // {{~ removes no line ending, so the blank line written before it stays one; a ~}} with a tag after it trims
+        // nothing the separation writes.
+        Assert.Equal(("Regards, \n\n{{~ profile.signature }}\n\n (dictated)", "{{~ profile.signature }}", ""), Joined("Regards, {{~ profile.signature }} (dictated)"));
+        Assert.Equal(("Regards, \n\n{{ profile.signature ~}}{{ end }}\n\n x", "{{ profile.signature ~}}", ""), Joined("Regards, {{ profile.signature ~}}{{ end }} x"));
     }
 
     [Fact]
@@ -330,6 +381,28 @@ public class MarkdownLineEndingsTests
     {
         Assert.Empty(Find("Margaret Okafor\\\n12 Sample Street  \nSampletown"));
         Assert.Equal([16], Find("Margaret Okafor \n12 Sample Street"));
+    }
+
+    [Fact]
+    public void AHardLineEndingBesideABlockRead_IsAHardHit_TheMigrationLeaves()
+    {
+        // #1549 (ruling 6, D2): an author's \ or two spaces beside a line of only a block read is a hit, Hard, beside it,
+        // above or below; neither migration pass writes anything there.
+        Assert.Equal([new LineEndingHit(11, LineEndingKind.BesideABlockRead, true)], Hits("Sincerely,\\\n{{ profile.closing }}"));
+        Assert.Equal([new LineEndingHit(12, LineEndingKind.BesideABlockRead, true)], Hits("Sincerely,  \n{{ profile.closing }}"));
+        Assert.Equal([new LineEndingHit(24, LineEndingKind.BesideABlockRead, true)], Hits("{{ profile.signature }}\\\nSample Oncology Clinic"));
+        Assert.Equal([new LineEndingHit(25, LineEndingKind.BesideABlockRead, true)], Hits("{{ profile.signature }}  \nSample Oncology Clinic"));
+        Assert.Equal(
+            [new LineEndingHit(11, LineEndingKind.BesideABlockRead, true), new LineEndingHit(35, LineEndingKind.BesideABlockRead)],
+            Hits("Sincerely,\\\n{{ profile.signature }}\nSample Oncology Clinic"));
+        foreach (var body in new[] { "Sincerely,\\\n{{ profile.closing }}", "{{ profile.signature }}  \nSample Oncology Clinic" })
+        {
+            Assert.Equal((body, 0), WithHardBreaks(body));
+            Assert.Equal((body, "", ""), Separated(body));
+        }
+
+        // Beside a line of text or of an inline read, a hard line ending is still no hit.
+        Assert.Empty(Hits("Sincerely,\\\n{{ profile.name }}"));
     }
 
     [Fact]

@@ -147,6 +147,38 @@ public class LineEndingWarningTests
         Assert.Empty(Warned(files));
     }
 
+    [Theory]
+    [InlineData("Sincerely,\\\n{{ profile.closing }}\n")]
+    [InlineData("Sincerely,  \n{{ profile.closing }}\n")]
+    [InlineData("{{ profile.closing }}\\\nDr A. Sample\n")]
+    [InlineData("{{ profile.closing }}  \nDr A. Sample\n")]
+    public void AnAuthorsBackslashAboveABlockRead_Warns_WithTheBlankLineSentence(string lines)
+    {
+        // #1549 (ruling 6, D2): an author's own \ (or two spaces) beside a line of only a block read is a hard line ending,
+        // and is warned as the single one there is (ruling 1's sentence: leave a blank line), above the read or below it.
+        // It is a warning: the author may keep the \.
+        var warning = Assert.Single(Warned(Package().WithDeliverable(lines + "\n{{ node.plan.content }}\n")));
+
+        Assert.Equal(BesideSentence("Deliverable 'note'", 1), warning.Sentence);
+        Assert.Equal("deliverables/note.md", warning.Path);
+        V31Contract.AssertSentence(warning);
+    }
+
+    [Theory]
+    [InlineData("Seen by Dr A. Sample\\\nat Sample Oncology Clinic.\n")]
+    [InlineData("Seen by Dr A. Sample  \nat Sample Oncology Clinic.\n")]
+    [InlineData("Sincerely,\\\n{{ profile.name }}\n")]
+    [InlineData("Sincerely,\\\n{{ profile.closing | renderer.closing }}\n")]
+    public void ABackslashInsideAParagraph_NotBesideABlockRead_DoesNotWarn(string lines)
+    {
+        // #1549 (ruling 6): a \ inside a paragraph that is not next to a line of only a block read (an inline read, a
+        // renderer's output) is the one line-ending rule, and gets no warning.
+        var files = Package().WithRenderer("closing", "\"markdown_block\"", "{{ value }}\n")
+            .WithDeliverable(lines + "\n{{ node.plan.content }}\n");
+
+        Assert.Empty(Warned(files));
+    }
+
     [Fact]
     public void ASnippetAPromptPlaces_Warns()
     {

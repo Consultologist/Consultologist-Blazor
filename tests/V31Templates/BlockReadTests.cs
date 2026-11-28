@@ -216,6 +216,81 @@ public class BlockReadTests
     }
 
     [Theory]
+    [InlineData("Sincerely,\n{{~ profile.signature }}\n", "Sincerely,\nDr A. Sample\n")]
+    [InlineData("{{ profile.signature ~}}\nSample Oncology Clinic\n", "Dr A. SampleSample Oncology Clinic\n")]
+    [InlineData("Dear {{# c ~}}\n{{ profile.signature }}\n", "Dear Dr A. Sample\n")]
+    [InlineData("\n  {{~ profile.signature }}\n", "\nDr A. Sample\n")]
+    public void WhatATildeRemoves_IsWhatTheCheckReads(string body, string composed)
+    {
+        // #1549 (ruling 6, D3): the real composer's ground truth, which the checks below follow. {{~ removes the spaces and
+        // tabs before it on its line, never the line ending above it; ~}} removes the spaces and tabs after it and the one
+        // line ending. A prompt may not read the profile (S05-021) and a deliverable with the two joining shapes is refused,
+        // so the read is the consult draft (a markdown_block) in a prompt, which is not judged: the trim is the same.
+        var plan = V31Run.RunFixture.Plan(Package().WithAgent("draft", body.Replace("profile.signature", "input.consult_draft.content", StringComparison.Ordinal)));
+
+        var composition = V31Run.BodyComposerTests.Compose(plan, "node.draft", V31Run.BodyComposerTests.Scope(("input.consult_draft.content", "Dr A. Sample")));
+
+        Assert.Equal(composed, V31Run.BodyComposerTests.Composed(composition));
+    }
+
+    [Theory]
+    [InlineData("{{ profile.signature ~}}\nSample Oncology Clinic\n")]
+    [InlineData("{{ profile.signature ~}}  \r\nSample Oncology Clinic\r\n")]
+    [InlineData("{{ profile.signature ~}}\n  {{ profile.name }}\n")]
+    public void ATildeThatJoinsTextAfterTheRead_IsRefused(string lines)
+    {
+        // #1549 (ruling 6, D3): ~}} removes the line ending, so the next line's text renders on the read's line. The line
+        // named is the read's own.
+        var refusal = Assert.Single(BlockReads(WithLetter("{{ node.plan.content }}\n\n" + lines)));
+
+        Assert.Equal("S05-067", refusal.Id);
+        Assert.Equal(Letter, refusal.Path);
+        Assert.Equal(After("Deliverable 'letter'", "profile.signature", 3), refusal.Sentence);
+    }
+
+    [Theory]
+    [InlineData("Dear {{# c ~}}\n{{ profile.signature }}\n")]
+    [InlineData("Sincerely, {{ profile.name ~}}\n  {{ profile.signature }}\n")]
+    public void ATildeThatJoinsTextBeforeTheRead_IsRefused(string lines)
+    {
+        // #1549 (ruling 6, D3): the shape Step 1 shows joins is a ~}} closing the line above (a comment's, an inline
+        // read's): {{~ on the read removes no line ending. The line named is the read's own.
+        var refusal = Assert.Single(BlockReads(WithLetter("{{ node.plan.content }}\n\n" + lines)));
+
+        Assert.Equal("S05-066", refusal.Id);
+        Assert.Equal(Before("Deliverable 'letter'", "profile.signature", 4), refusal.Sentence);
+    }
+
+    [Theory]
+    [InlineData("{{ node.plan.content }}\n\n{{~ profile.signature }}\n")]
+    [InlineData("{{ node.plan.content }}\n\n{{ profile.signature ~}}")]
+    [InlineData("{{ node.plan.content }}\n\n{{ profile.signature ~}}\n")]
+    [InlineData("{{ node.plan.content }}\n\n{{ profile.signature ~}}\n\nSample Oncology Clinic\n")]
+    [InlineData("{{ node.plan.content }}\n\n  {{~ profile.signature }}\n")]
+    public void ATildeWithOnlyWhiteSpaceToTrim_IsAccepted(string body)
+    {
+        // Review Focus 1: {{~ at a line's start, ~}} at the body's end, ~}} before a blank line, and #1412's {{~ x }} with only
+        // white space before it: no refusal, and no warning.
+        var check = Check(WithLetter(body));
+
+        Assert.True(check.Refusals.Count == 0, Said(check.Refusals));
+        Assert.DoesNotContain(check.Warnings, w => w.Id is "S05-065" or "S05-066" or "S05-067");
+    }
+
+    [Theory]
+    [InlineData("{{ if check.coverage.value.pass }}{{ profile.signature }}{{ end ~}}\nSample Oncology Clinic\n", "S05-067", 3)]
+    [InlineData("{{ profile.signature }}{{# signed ~}}\nSample Oncology Clinic\n", "S05-067", 3)]
+    [InlineData("Dear {{ if check.coverage.value.pass ~}}\n{{ profile.signature }}{{ end }}\n", "S05-066", 4)]
+    public void ATildeOnAStatementBesideTheRead_IsReadToo(string lines, string id, int line)
+    {
+        // #1549 (ruling 6, D3): a statement or a comment the scan steps over beside the read, closed ~}}, joins the line too.
+        var refusal = Assert.Single(BlockReads(WithLetter("{{ node.plan.content }}\n\n" + lines).WithCheck()));
+
+        Assert.Equal(id, refusal.Id);
+        Assert.Equal(id == "S05-066" ? Before("Deliverable 'letter'", "profile.signature", line) : After("Deliverable 'letter'", "profile.signature", line), refusal.Sentence);
+    }
+
+    [Theory]
     [MemberData(nameof(MigratedPackagesTests.Packages), MemberType = typeof(MigratedPackagesTests))]
     public void EveryMigratedPackage_WithNoHandEdit_IsNotRefused(string package)
     {

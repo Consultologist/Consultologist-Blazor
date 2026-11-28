@@ -239,6 +239,54 @@ public class MigrateBlockReadsTests
         Assert.Empty(Judged(result, HouseStyle));
     }
 
+    [Theory]
+    [InlineData("Sincerely,\\\n{{ profile.signature }}")]
+    [InlineData("Sincerely,  \n{{ profile.signature }}")]
+    [InlineData("{{ profile.signature }}\\\nSample Oncology Clinic")]
+    [InlineData("{{ profile.signature }}  \nSample Oncology Clinic")]
+    public void AnAuthorsBackslashBesideABlockRead_IsLeftAsWritten(string line)
+    {
+        // #1549 (ruling 6, D2): the author's \ (or two spaces) beside a line of only a block read is left: no blank line, no
+        // notice, no hand edit. Publish warns there (S05-065, the blank-line sentence), and the author may keep it.
+        var result = WithHouseStyle(line);
+
+        Assert.Equal(Given(line), MigrateNodesTests.Md(result, HouseStyle).Body);
+        Assert.Empty(result.MovedReads);
+        Assert.Empty(result.SeparatedReads);
+        Assert.DoesNotContain(result.Notices, n => n.Contains("after a blank line", StringComparison.Ordinal));
+        Assert.DoesNotContain(result.HandEdits, e => e.Contains(HouseStyle, StringComparison.Ordinal));
+        Assert.False(result.HardBreaks.ContainsKey(HouseStyle));
+        Assert.Equal("S05-065", Assert.Single(Judged(result, HouseStyle)).Id);
+    }
+
+    [Theory]
+    [InlineData("{{ profile.signature ~}} (dictated)", "{{ profile.signature ~}} (dictated)", 1, "S05-067")]
+    [InlineData("{{ profile.signature ~}}\nSample Oncology Clinic", "{{ profile.signature ~}}\nSample Oncology Clinic", 1, "S05-067")]
+    [InlineData("{{ profile.signature -}}\nSample Oncology Clinic", "{{ profile.signature ~}}\nSample Oncology Clinic", 1, "S05-067")]
+    [InlineData("Sincerely,\n{{ profile.signature ~}}\nSample Oncology Clinic", "Sincerely,\n{{ profile.signature ~}}\nSample Oncology Clinic", 2, "S05-067")]
+    [InlineData("Dear {{ profile.name ~}}\n{{ profile.signature }}", "Dear {{ profile.name ~}}\n{{ profile.signature }}", 2, "S05-066")]
+    [InlineData("{{ profile.name ~}} {{ profile.signature }}", "{{ profile.name ~}} {{ profile.signature }}", 1, "S05-066")]
+    public void ATildeThatWouldJoinASeparatedRead_IsAHandEdit(string line, string migrated, int at, string judged)
+    {
+        // #1549 (ruling 6, D4): the read's ~ joins it to the text beside it (D3), or would remove the line ending the
+        // separation writes: the line is left as written (30's - is 31's ~), and the read is a hand edit (A10-094, its
+        // second reason). Publish refuses it until the line is rewritten.
+        var result = WithHouseStyle(line);
+
+        Assert.Equal(Given(migrated), MigrateNodesTests.Md(result, HouseStyle).Body);
+        Assert.Empty(result.MovedReads);
+        Assert.Empty(result.SeparatedReads);
+        Assert.DoesNotContain(result.Notices, n => n.Contains("after a blank line", StringComparison.Ordinal));
+        var reason = MigrationSentences.ReadJoinedByATilde("profile.signature", at);
+        Assert.Equal(
+            $"the read profile.signature at line {at} is joined to the text beside it by a ~, and at specVersion 31 a markdown_block read stands alone on its line; remove the ~ or rewrite the line.",
+            reason);
+        V31Contract.AssertSentence(new SourceRefusal("A10-094", reason, ""));
+        var edit = Assert.Single(result.HandEdits, e => e.Contains(HouseStyle, StringComparison.Ordinal));
+        Assert.Equal(MigrationSentences.HandEdit(HouseStyle, "body", reason), edit);
+        Assert.Contains(Judged(result, HouseStyle), r => r.Id == judged);
+    }
+
     [Fact]
     public void ABlankLineAlreadyThere_IsLeft()
     {
