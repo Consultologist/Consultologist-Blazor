@@ -28,6 +28,10 @@ public static class RunSentences
     public static string ReplyBreaksALine(string id, string format) =>
         $"Node '{id}' gave a reply that isn't {format}: markdown_inline text sits inside a line and holds no line ending.";
 
+    /// <summary>#1549 (ruling 12, D10) A10-052: a rendered node's text that fits <paramref name="format"/> but for a line ending in a <c>markdown_inline</c> text.</summary>
+    public static string RenderedBreaksALine(string id, string format) =>
+        $"Node '{id}' rendered a text that isn't {format}: markdown_inline text sits inside a line and holds no line ending.";
+
     /// <summary>#1507 (area 10; R10, D21) A10-052: an input's value that fits <paramref name="format"/> but for a line ending in a <c>markdown_inline</c> text.</summary>
     public static string InputBreaksALine(string id, string format) =>
         $"Input '{id}' was given a value that isn't {format}: markdown_inline text sits inside a line and holds no line ending.";

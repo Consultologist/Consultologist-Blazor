@@ -126,8 +126,20 @@ public static partial class SourceTemplates
         {
             foreach (var write in body.Writes)
             {
+                // #1549 ruling 12 (D11): an untyped write (an interpolated string: no path, no literal) is model text no format
+                // vouches for: refused in a plaintext deliverable, which reads no Markdown (a markdown_block one escapes it,
+                // `Escaped`). A path that failed typing is said where it is read.
                 if (write.Format is not { } format)
+                {
+                    if (name == "plaintext" && !write.Rendered && write.Output is { Path: null, HeadType: null })
+                    {
+                        Refusals.Add(DeliverableSentences.ReadsFormat(
+                            deliverable.Id, name, write.Expression, "no single format", write.Output.Tag.Line, "Convert it in a node", deliverable.Path));
+                    }
+
                     continue;
+                }
+
                 var fix = FormatTypes.Shape(format, formats) is FormatShape.Object or FormatShape.List ? "Use a renderer or a node"
                     : name == "plaintext" && TextKindOf(format, formats) is "markdown_block" or "markdown_inline" ? "Convert it in a node"
                     : null;
@@ -135,6 +147,13 @@ public static partial class SourceTemplates
                 {
                     Refusals.Add(DeliverableSentences.ReadsFormat(
                         deliverable.Id, name, write.Expression, TypeStrings.Print(format, formats), write.Output.Tag.Line, fix, deliverable.Path));
+                }
+                else if (name == "plaintext" && MayHoldMarkdown(format, formats))
+                {
+                    // #1549 ruling 12 (D11): a union with no single text kind (markdown_block | plaintext) is no more vouched for
+                    // than an untyped read.
+                    Refusals.Add(DeliverableSentences.ReadsFormat(
+                        deliverable.Id, name, write.Expression, "no single format", write.Output.Tag.Line, "Convert it in a node", deliverable.Path));
                 }
             }
         }
@@ -211,6 +230,20 @@ public static partial class SourceTemplates
             return (schema?["anyOf"] as JsonArray)?
                 .Select(member => FormatTypes.KindOf(FormatTypes.Follow(member, defs, formats).Schema))
                 .FirstOrDefault(found => found != null);
+        }
+
+        /// <summary>
+        /// D11: whether <paramref name="format"/> is a union (<see cref="FormatShape.Union"/>) one of whose members, at any depth
+        /// of nested unions, is a Markdown text format.
+        /// </summary>
+        private static bool MayHoldMarkdown(JsonNode? format, FormatSet formats)
+        {
+            if (FormatTypes.Shape(format, formats) != FormatShape.Union)
+                return false;
+            var (schema, _) = FormatTypes.Follow(format, FormatTypes.Defs(format), formats);
+            return (schema?["anyOf"] as JsonArray)?.Any(member =>
+                FormatTypes.TextKind(member, formats) is "markdown_block" or "markdown_inline"
+                || MayHoldMarkdown(member, formats)) == true;
         }
 
         /// <summary>
