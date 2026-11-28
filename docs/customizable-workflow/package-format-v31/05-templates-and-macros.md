@@ -266,6 +266,10 @@ and a part are never warned: they are not Markdown values (a node's format descr
 them. A line ending is not counted in a fence, indented code, a table or a heading, at a paragraph's last line, before
 a list item or a heading, inside a tag, or where a tag's `~}}` removes it.
 
+Beside a block read the warning says only to leave a blank line: between a line of text and a line whose only reads are
+`markdown_block` reads, a `\` fails whenever the value starts or ends with a list, a quote, a table, a heading or a code fence
+([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), ruling 1). The author may keep the `\`: it is a warning.
+
 A line of only tags and white space is judged by its tags' **roles**, each from publish's own typing of the body
 ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1543), ruling 2): a *statement* (`if`, `for`,
 `else`, `end`, an assignment; a comment counts as one), a *placement* (above), a *renderer* (an output whose pipe ends
@@ -976,7 +980,7 @@ rest are this part's wording.
 **Warnings** (publish and the Editor; not refusals)
 - W-1: *"<Subject> reads <run.fact or run-dependent value> at line <n>. Its main hash differs between runs; runs are compared on the run-neutral hash."* (For a macro body the subject is the macro; its row's `runNeutralHash` is the one runs are compared on.)
 - W-2: *"<Subject> pipes renderer.<id>, a markdown_block, inside a line at line <n>."*
-- W-3: *"<Subject> has a single line ending inside a paragraph at line <n>: a single line ending is not a break; end the line with \ or leave a blank line."*
+- W-3: *"<Subject> has a single line ending inside a paragraph at line <n>: a single line ending is not a break; <end the line with \ or leave a blank line | leave a blank line>."*
 
 ## Proposed in this part
 

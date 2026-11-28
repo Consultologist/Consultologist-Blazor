@@ -324,7 +324,7 @@ Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-
 | S05-062 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> stopped rendering: it took more than \<limit\> steps."* | author | |
 | S05-063 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> reads \<path\>[\<n\>] at line \<n\>, a position in a list; lists are read whole, with a for, or by identity through .items."* | author | |
 | S05-064 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> reads \<path\> at line \<n\>, which carries profile text through macro '\<id\>'; a prompt or a part doesn't read profile text. Read it in a deliverable."* | author | |
-| S05-065 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> has a single line ending inside a paragraph at line \<n\>: a single line ending is not a break; end the line with \ or leave a blank line."* | author | |
+| S05-065 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> has a single line ending inside a paragraph at line \<n\>: a single line ending is not a break; \<end the line with \ or leave a blank line \| leave a blank line\>."* | author | |
 | S05-066 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> has text before {{ \<read\> }}, a markdown_block, at line \<n\>; a markdown_block read stands alone on its line."* | author | |
 | S05-067 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> has text after {{ \<read\> }}, a markdown_block, at line \<n\>; a markdown_block read stands alone on its line."* | author | |
 
