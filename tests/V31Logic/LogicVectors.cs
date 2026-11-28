@@ -267,7 +267,7 @@ internal static class LogicVectors
             C("§ 3.5.2 plain: emphasis is removed.", """{"plain":["**Letrozole** 2.5 mg daily"]}"""),
             C("§ 3.5.2 plain: a heading and a paragraph are two lines, a link is its text.", """{"plain":["# Plan\n\nContinue [letrozole](https://example.org)."]}"""),
             C("§ 3.5.2 plain: a list's items are lines, without their markers.", """{"plain":["- hot flushes\n- joint pain"]}"""),
-            C("§ 3.5.2 plain: a table's cells run together, separated by spaces.", """{"plain":["| Drug | Dose |\n|---|---|\n| Letrozole | 2.5 mg |"]}"""),
+            C("§ 3.5.2 plain: a table's cells are separated by a space.", """{"plain":["| Drug | Dose |\n|---|---|\n| Letrozole | 2.5 mg |"]}"""),
             C("§ 3.5.2 plain: empty text stays empty.", """{"plain":[""]}"""),
             C("§ 3.5.2 plain: text with no Markdown marks is unchanged.", """{"plain":["plain text, no marks"]}"""),
             C("§ 3.5.2 plain: \\r\\n becomes \\n, and line breaks and spaces at the very end are removed.", """{"plain":["Seen today.\r\n\r\nReview in 6 weeks.  \r\n"]}"""),
@@ -319,7 +319,8 @@ internal static class LogicVectors
             C("§ 3.5.3 has_word: an occurrence beside an accented letter does not count, a later one standing alone does.", """{"has_word":["painé pain","pain"]}"""),
             C("§ 3.5.3 has_word: the letter U+1D4B3 outside the Basic Multilingual Plane is a word character.", """{"has_word":["𝒳pain","pain"]}"""),
             C("§ 3.5.3 has_word: an emoji is not a word character.", """{"has_word":["😀pain😀","pain"]}"""),
-            C("§ 3.6.2 has_word: a number, data that escaped validation, reads as null, so false.", """{"has_word":[5,"5"]}"""));
+            C("§ 3.6.2 has_word: a number, data that escaped validation, reads as null, so false.", """{"has_word":[5,"5"]}"""),
+            C("§ 3.5.3 has_word: over plain of a table, the end of one cell and the start of the next are not one word.", """{"has_word":[{"plain":["| Head | Other |\n|---|---|\n| Spa | in |"]},"Spain"]}"""));
 
         yield return File(F, "terms_subset", "terms_subset: passes when every codable concept of the first list has its id in the second (§ 3.5.4); uncovered and untested are null when empty.",
             C("§ 3.5.4 terms_subset: an empty first list passes.", Subset, Terms(Concepts(), Concepts(Flushes))),

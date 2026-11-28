@@ -82,9 +82,9 @@ Each goes in the PR body under *Decisions made during build*.
 
 **Files:** `tests/V31Logic/PlainConversionTests.cs`, `tests/V31Logic/LogicVectors.cs`; `src/Consultologist.PackageFormat/V31/PlainConversion.cs` only if a case fails. Docs: `D/03-expressions.md` (the `plain` row: a table's cells are separated by a space), its twin, the conformance README's D13 row.
 
-- [ ] **Step 1: tests.** `ATablesCells_AreSeparatedByASpace` (theory, each asserting the exact text and that `has_word(plain(table), w)` is false for a word made of the end of one cell and the start of the next): two plain cells; an empty cell between two; a cell ending in `**bold**` beside one starting with `` `code` ``; the last cell of a row and the first of the next; a one-column table's two rows. Add one operation vector for the cross-cell word search.
-- [ ] **Step 2:** run `--filter "FullyQualifiedName~PlainConversionTests|FullyQualifiedName~LogicVectorsTests"`. A case that fails is fixed in `ToPlain` by writing the space; then list every `ToPlain` golden and operation vector that moves in *Recorded in the build*. `PlainConversionTests.Version_IsTheContractsVersion` stays green.
-- [ ] **Step 3:** export the vectors, docs, `check-v31.py` ok, content commit, push, pin. Commit, push.
+- [x] **Step 1: tests.** `ATablesCells_AreSeparatedByASpace` (theory, each asserting the exact text and that `has_word(plain(table), w)` is false for a word made of the end of one cell and the start of the next): two plain cells; an empty cell between two; a cell ending in `**bold**` beside one starting with `` `code` ``; the last cell of a row and the first of the next; a one-column table's two rows. Add one operation vector for the cross-cell word search.
+- [x] **Step 2:** run `--filter "FullyQualifiedName~PlainConversionTests|FullyQualifiedName~LogicVectorsTests"`. A case that fails is fixed in `ToPlain` by writing the space; then list every `ToPlain` golden and operation vector that moves in *Recorded in the build*. `PlainConversionTests.Version_IsTheContractsVersion` stays green.
+- [x] **Step 3:** export the vectors, docs, `check-v31.py` ok, content commit, push, pin. Commit, push.
 
 ### Task A4: two checks before the conformance cases freeze (ruling 11, D9)
 
@@ -215,3 +215,5 @@ Depends on D1. **Step 1** reads PR #1539's *For the owner* 8 and area 12's F-D3 
 - **A1:** the ruling-16 tests need an object read, so `ExpressionCheckerTypesTests`' scope gains `input.row` and `input.other_row` (`summary_row`); both sides passed as built. The new `matches` vector is `[\p{L}]` against U+10400 (false); `matches.json` and the conformance README's counts (607 cases, 155 in operation-goldens) moved. The content repo's `package-format-v31.md` also gains the numeric-enum rows (type table, widget table) and § 8.4 now says the decision is stored.
 
 - **A2:** the retired `S` ids are noted in the comment above `MigrationAreaSentences` in `tests/V31Source/V31Contract.cs` and in the content README beside the retired `A` ids. S09-013 (S09-002's words) is left, as D7 says: it is quoted only in `refusal-sentences.md` and the content repo's `sentences.json` and table, and no code says it.
+
+- **A3:** every case passed as built, so `ToPlain` is unchanged and no `ToPlain` golden or operation vector moved; one operation vector was added (`has_word` over `plain` of a table, in `has_word.json`: 608 cases, 156 in operation-goldens), and the `plain` table vector's description now says the cells are separated by a space. An empty cell leaves two spaces (`Spa  in`), still a separation.
