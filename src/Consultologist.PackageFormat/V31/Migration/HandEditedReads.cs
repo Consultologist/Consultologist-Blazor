@@ -52,24 +52,12 @@ public static class HandEditedReads
     }
 
     /// <summary>
-    /// #1549 (D14): the file <paramref name="notice"/> names when it is A10-093 (either wording), as
-    /// a stored migration report holds it; otherwise null. For a rerun's answer, which has no migration result.
+    /// #1549 (D14): the file <paramref name="notice"/> names when it is A10-093 (either wording), as a stored migration report
+    /// holds it (<c>MigrationSentences.FileOfBlockReadsMoved</c>, built from the sentence's own pieces); otherwise null.
+    /// For a rerun's answer, which has no migration result. It names the files the migration moved: the operator's hand
+    /// edits are not counted again.
     /// </summary>
-    public static string? FileOfNotice(string notice)
-    {
-        const string Tail = ": at specVersion 31 a markdown_block read stands alone on its line.";
-        if (!notice.StartsWith("In '", StringComparison.Ordinal) || !notice.EndsWith(Tail, StringComparison.Ordinal))
-            return null;
-        foreach (var middle in new[] { "', the read ", "', the reads " })
-        {
-            var at = notice.IndexOf(middle, StringComparison.Ordinal);
-            if (at > 4 && (notice.Contains(" now starts its own line, after a blank line", StringComparison.Ordinal)
-                || notice.Contains(" now start their own lines, after a blank line", StringComparison.Ordinal)))
-                return notice[4..at];
-        }
-
-        return null;
-    }
+    public static string? FileOfNotice(string notice) => MigrationSentences.FileOfBlockReadsMoved(notice);
 
     /// <summary>The roles of every site's tags in <paramref name="result"/> as publish reads them; none when the reader, the type rules or the resolver refuse the package.</summary>
     private static SiteRoles? RolesOf(Migration31Result result, TypeRegistry registry)

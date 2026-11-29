@@ -513,8 +513,32 @@ internal static class MigrationSentences
     /// one read or several.
     /// </summary>
     public static string BlockReadsMoved(string file, IReadOnlyList<string> reads) => reads.Count == 1
-        ? $"In '{file}', the read {reads[0]} now starts its own line, after a blank line: at specVersion 31 a markdown_block read stands alone on its line."
-        : $"In '{file}', the reads {string.Join(", ", reads)} now start their own lines, after a blank line: at specVersion 31 a markdown_block read stands alone on its line.";
+        ? $"In '{file}{OneRead}{reads[0]}{OneReadThen}{BlockReadsMovedTail}"
+        : $"In '{file}{SeveralReads}{string.Join(", ", reads)}{SeveralReadsThen}{BlockReadsMovedTail}";
+
+    private const string OneRead = "', the read ", OneReadThen = " now starts its own line, after a blank line";
+    private const string SeveralReads = "', the reads ", SeveralReadsThen = " now start their own lines, after a blank line";
+    private const string BlockReadsMovedTail = ": at specVersion 31 a markdown_block read stands alone on its line.";
+
+    /// <summary>
+    /// #1549 (D14): the file <paramref name="notice"/> names when it is <see cref="BlockReadsMoved"/>'s sentence (either wording,
+    /// built from the same pieces), as a stored migration report holds it; otherwise null. The file is what stands between
+    /// <c>In '</c> and the first <c>', the read</c>, so a name holding an apostrophe is read whole.
+    /// </summary>
+    public static string? FileOfBlockReadsMoved(string notice)
+    {
+        const string Start = "In '";
+        if (!notice.StartsWith(Start, StringComparison.Ordinal) || !notice.EndsWith(BlockReadsMovedTail, StringComparison.Ordinal))
+            return null;
+        foreach (var (middle, then) in new[] { (OneRead, OneReadThen), (SeveralReads, SeveralReadsThen) })
+        {
+            var at = notice.IndexOf(middle, Start.Length, StringComparison.Ordinal);
+            if (at >= 0 && notice.Contains(then + BlockReadsMovedTail, StringComparison.Ordinal))
+                return notice[Start.Length..at];
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// A10-094 (#1543, ruling 2, D7, as the owner amended it on 2026-11-27, item 4, as the controller extended it in Task
