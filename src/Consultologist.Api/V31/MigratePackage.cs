@@ -257,6 +257,9 @@ public sealed class MigratePackage(
         if (!migrated.Succeeded)
             return answer.NotMigrated(migrated.Refusals[0]);
 
+        // #1549 (D14): wherever a migration result exists, the files where a read moved to its own paragraph
+        answer.MovedReads = MovedFiles(migrated);
+
         // a hand edit is made only when the file it names is among the edits (edited, or deleted); any other is left
         var left = migrated.HandEdits
             .Where((_, i) => i >= migrated.HandEditFiles.Count || !request.HandEdits.ContainsKey(migrated.HandEditFiles[i]))
@@ -270,7 +273,8 @@ public sealed class MigratePackage(
         var edited = migrated;
         if (request.HandEdits.Count > 0)
         {
-            edited = Overlay(migrated, request.HandEdits);
+            edited = HandEditedReads.Recount(migrated, Overlay(migrated, request.HandEdits), request.HandEdits.Keys, types);
+            answer.MovedReads = MovedFiles(edited);
             var snapshot = WorkflowPackageMigration30To31.Snapshot(edited.ManifestJson, edited.Files, options);
             if (!snapshot.Succeeded)
                 return answer.NotMigrated(snapshot.Refusals[0]);
@@ -324,6 +328,8 @@ public sealed class MigratePackage(
         answer.NewVersion = already.Version;
         answer.Notices = already.MigrationReport?["notices"] is JsonArray notices ? [.. notices.Select(Text).OfType<string>()] : [];
         answer.Options = already.MigrationReport?["options"] as JsonObject;
+        // #1549 (D14): no migration result here; the stored notices hold A10-093 for each file the migration moved a read in
+        answer.MovedReads = [.. answer.Notices.Select(HandEditedReads.FileOfNotice).OfType<string>().Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
         answer.Report = already.PublishReport;
         if (request.Options is null)
             answer.Defaults = MigrationOptionsFile.Defaults;
@@ -388,6 +394,9 @@ public sealed class MigratePackage(
         return migrated with { ManifestJson = manifest, Files = files };
     }
 
+    private static IReadOnlyList<string> MovedFiles(Migration31Result result) =>
+        [.. result.MovedReads.Where(r => r.Value > 0).Select(r => r.Key).Order(StringComparer.Ordinal)];
+
     private static string? Text(JsonNode? node) =>
         node is JsonValue value && value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : null;
 
@@ -412,6 +421,7 @@ public sealed class MigratePackage(
         public JsonObject? Options { get; set; }
         public string? Defaults { get; set; }
         public IReadOnlyList<string> AccountNotices { get; set; } = [];
+        public IReadOnlyList<string> MovedReads { get; set; } = [];
 
         public JsonObject NotMigrated(string sentence) => As(MigratePackage.NotMigrated + sentence);
 
@@ -434,6 +444,10 @@ public sealed class MigratePackage(
             // #1543 (D9): last and optional, so an answer without it reads as before (the script reads it tolerantly)
             if (AccountNotices.Count > 0)
                 answer["accountNotices"] = new JsonArray([.. AccountNotices.Select(s => (JsonNode?)JsonValue.Create(s))]);
+
+            // #1549 (D14): after it, and as optional: the files where the migration moved a read to its own paragraph
+            if (MovedReads.Count > 0)
+                answer["movedReads"] = new JsonArray([.. MovedReads.Select(s => (JsonNode?)JsonValue.Create(s))]);
             return answer;
         }
     }
