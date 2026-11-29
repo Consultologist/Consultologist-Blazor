@@ -301,6 +301,19 @@ public class DeliverableFormatsTests
                 .WithAgent("mixed", "Write the plan.\n\n{{ node.plan.content }}\n", "\"mixed_text\""),
             "S06-021", "Deliverable 'note' is plaintext, and reads node.mixed.value.text (no single format) at line 3. Convert it in a node.");
 
+    [Fact]
+    public void AUnionWhoseMarkdownMemberIsALocalDef_InAPlaintextDeliverable_IsRefused() =>
+        // #1549 ruling 12 (D11; Task B3's review): the union's member is read through the format's own $defs, as any
+        // reference of the format is.
+        AssertRefusal(WithNote("plaintext", "Dear Margaret Okafor,\n\n{{ node.mixed.value.text }}\n")
+                .Listed("formats/index.json", "mixed_text")
+                .With("formats/mixed_text.json", Json(
+                    "{ \"$schema\": \"urn:consultologist:spec:31:dialect\", \"type\": \"object\", \"required\": [\"text\"], \"additionalProperties\": false, "
+                    + "\"$defs\": { \"block\": { \"$ref\": \"markdown_block\" } }, \"properties\": { \"text\": "
+                    + "{ \"title\": \"Text\", \"anyOf\": [{ \"$ref\": \"#/$defs/block\" }, { \"$ref\": \"plaintext\" }] } } }"))
+                .WithAgent("mixed", "Write the plan.\n\n{{ node.plan.content }}\n", "\"mixed_text\""),
+            "S06-021", "Deliverable 'note' is plaintext, and reads node.mixed.value.text (no single format) at line 3. Convert it in a node.");
+
     [Theory]
     [InlineData("{{ node.plan.value }}", "node.plan.value (section_plan)")]
     [InlineData("{{ input.sections.value }}", "input.sections.value (list<section_request>)")]
