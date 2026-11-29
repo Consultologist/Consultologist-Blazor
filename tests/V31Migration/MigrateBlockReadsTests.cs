@@ -33,6 +33,24 @@ public class MigrateBlockReadsTests
 
     private static string Notice(string file, params string[] reads) => MigrationSentences.BlockReadsMoved(file, reads);
 
+    [Theory]
+    [InlineData("snippets/clinic_line.md", "{{ input.clinic.content }}")]
+    [InlineData("snippets/clinic_line.md", "{{ input.clinic.content }}", "{{ profile.closing }}", "{{ input.a.content }}")]
+    [InlineData("snippets/Dr A. Sample's line.md", "{{ input.clinic.content }}")]
+    [InlineData("snippets/Dr A. Sample's line.md", "{{ input.clinic.content }}", "{{ profile.closing }}")]
+    public void TheFileOfAStoredNotice_IsTheFileBlockReadsMovedWrote_InEitherWording(string file, params string[] reads)
+    {
+        // #1549 (D14): a rerun names the files from the stored notices; the reader is built from the sentence's own pieces
+        Assert.Equal(file, HandEditedReads.FileOfNotice(Notice(file, reads)));
+    }
+
+    [Fact]
+    public void TheFileOfAStoredNotice_IsNullForAnyOtherNotice()
+    {
+        Assert.Null(HandEditedReads.FileOfNotice(Consultologist.PackageFormat.V31.Harness.MigrationReport.OneMessageEach));
+        Assert.Null(HandEditedReads.FileOfNotice(MigrationSentences.ReadBreaksItsBlock("{{ r }}", 3)));
+    }
+
     [Fact]
     public void TextBeforeTheSignature_IsFollowedByABlankLine_AndTheReadStartsItsOwnLine()
     {
