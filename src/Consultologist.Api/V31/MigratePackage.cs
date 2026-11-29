@@ -139,6 +139,12 @@ public sealed class MigratePackage(
     EngineLimitSettings limits,
     ILogger<MigratePackage> logger)
 {
+    /// <summary>
+    /// #1549 (the final review): how the reads the migration moved are counted again over the operator's hand edits
+    /// (<see cref="HandEditedReads.Recount"/>); the tests' seam for a fault in it.
+    /// </summary>
+    internal Func<Migration31Result, Migration31Result, IEnumerable<string>, TypeRegistry, Migration31Result> Recount { get; init; } = HandEditedReads.Recount;
+
     /// <summary>The outcome of a package published at 31.</summary>
     public const string Published = "published";
 
@@ -273,7 +279,18 @@ public sealed class MigratePackage(
         var edited = migrated;
         if (request.HandEdits.Count > 0)
         {
-            edited = HandEditedReads.Recount(migrated, Overlay(migrated, request.HandEdits), request.HandEdits.Keys, types);
+            // #1549 (the final review): the count runs publish's parser and type rules over the operator's edits, so a
+            // fault in it is answered as a fault in the migration is, never thrown to the host (a 500, the row unknown).
+            try
+            {
+                edited = Recount(migrated, Overlay(migrated, request.HandEdits), request.HandEdits.Keys, types);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+            {
+                logger.LogError("Bulk publish: counting the moved reads over the hand edits failed on a package. Package={Package}, ExceptionType={ExceptionType}", request.Name, ex.GetType().FullName);
+                return answer.NotMigrated(PackagePublishSentences.EngineFailed().Sentence);
+            }
+
             answer.MovedReads = MovedFiles(edited);
             var snapshot = WorkflowPackageMigration30To31.Snapshot(edited.ManifestJson, edited.Files, options);
             if (!snapshot.Succeeded)
