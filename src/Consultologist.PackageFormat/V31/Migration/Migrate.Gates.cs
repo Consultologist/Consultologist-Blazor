@@ -10,7 +10,7 @@ namespace Consultologist.PackageFormat.V31.Migration;
 internal sealed record DeliverableGate(JsonNode Rule, IReadOnlyList<string> Deliverables);
 
 /// <summary>
-/// #1508 (ruled by the owner, 2026-11-26, item 1; F-D1 to F-D5; part 10 § 1.2) and #1549 (ruling 3, D16): the nodes only
+/// #1508 (ruled by the owner, 2026-11-26, item 1; F-D1 to F-D5; part 10 § 1.2) and #1549 (rulings 3 and 14, D16): the nodes only
 /// deliverables with a condition need. 30 ran only what an applicable deliverable needed
 /// (<c>ConsultGenerationJobStarter.DecideFireSet</c>: the firing deliverables' closure, classifiers and gating reads
 /// always); 31 runs every node, so the migration writes the condition on each leaf of such a node
@@ -29,13 +29,14 @@ internal static partial class Migrate
     /// The gates the package as written gives, by leaf (F-D2; #1549, ruling 3): read after every pass, from each
     /// deliverable's <c>if</c> in <see cref="Migrated.Sources"/>, area 14's terms on its sources included (A10-079), so a
     /// pass that writes a deliverable's condition is covered with no wiring of its own. K, what 30 ran whatever the
-    /// deliverables, is the closure over 30's edges (and each flow's edge to its children) of every classifier, every node a
-    /// deliverable's written condition reads (a source flow whose <c>state</c> a term reads among them, so no leaf is gated
-    /// by the state of the flow it is in), every top-level <c>if</c>/<c>case</c> flow's decision reads, and the roots of
-    /// every deliverable with no condition or one not yet written (30's text, a hand edit). A top-level node outside K, not a
-    /// check, whose subtree holds no <c>while</c> (F-D3), that a deliverable with a written condition reaches, is gated by
-    /// those deliverables' conditions in 30's order (one, or joined by <c>or</c>), for each leaf of it (F-D1) that is not a
-    /// check and not in K.
+    /// deliverables, is the closure over 30's edges (and each flow's edge to its children) of every classifier as 30 took one
+    /// (<see cref="IsClassifier30"/>, ruling 14), every node a deliverable's written condition reads (a source flow whose
+    /// <c>state</c> a term reads among them, so no leaf is gated by the state of the flow it is in), every top-level
+    /// <c>if</c>/<c>case</c> flow's decision reads, and the roots of every deliverable with no condition or one not yet
+    /// written (30's text, a hand edit). A top-level node outside K, not a check, that a deliverable with a written condition
+    /// reaches, is gated by those deliverables' conditions in 30's order (one, or joined by <c>or</c>), for each leaf of it
+    /// (F-D1) that is not a check and not in K: a leaf in K inside it runs as 30 ran it, and a <c>while</c> in it (ruling 14,
+    /// where F-D3 left it ungated) runs its passes with its leaves skipped, as 30 ran none of them.
     /// </summary>
     public static Dictionary<string, DeliverableGate> GatesAsWritten(Migrated m)
     {
@@ -54,7 +55,7 @@ internal static partial class Migrate
         var always = new List<string>();
         foreach (var (id, node) in tree.ById)
         {
-            if (!WorkflowImpliedPaths.IsFlow(node) && node.Let is null && node.Format == "classification")
+            if (IsClassifier30(m, node))
                 always.Add(id);
         }
 
@@ -96,7 +97,7 @@ internal static partial class Migrate
         var ran = WorkflowNodeClosure.Reachable(always, edges);
         foreach (var id in tree.Top)
         {
-            if (IsCheck(m, tree.ById[id]) || ran.Contains(id) || HoldsAWhile(tree, id, 0))
+            if (IsCheck(m, tree.ById[id]) || ran.Contains(id))
                 continue;
             var by = gating.Where(g => g.Reach.Contains(id)).ToList();
             if (by.Count == 0)
@@ -127,11 +128,16 @@ internal static partial class Migrate
             && gate.Value.Deliverables.SequenceEqual(same.Deliverables, StringComparer.Ordinal));
     }
 
-    /// <summary>Whether node <paramref name="id"/> is a <c>while</c> or holds one in its bodies, at any depth.</summary>
-    private static bool HoldsAWhile(NodeTree tree, string id, int depth) =>
-        depth <= SourceBounds.JsonDepth && tree.ById.TryGetValue(id, out var node)
-        && (node.While is not null
-            || (WorkflowImpliedPaths.IsFlow(node) && NodeTree.Children(node).Any(c => HoldsAWhile(tree, c, depth + 1))));
+    /// <summary>
+    /// #1549 (ruling 14): whether 30 took <paramref name="node"/> for a classifier, as its engine did
+    /// (<c>WorkflowNodeRoles.IsClassifierOf</c>): a node of kind <c>classifier</c>, or one whose format is of type
+    /// <c>enum</c>, whatever its name. A package's own format is <c>custom</c>, which is an object, so only a catalogue
+    /// format can be one.
+    /// </summary>
+    private static bool IsClassifier30(Migrated m, WorkflowNodeSpec node) =>
+        WorkflowNodeKinds.IsClassifier(node)
+        || (node.Format is { } format && m.Manifest30.Formats?.Any(f => f.Id == format) != true
+            && m.Options.Formats30.TryGet(format, out var entry) && entry!.Spec.Type == WorkflowInputTypes.Enum);
 
     /// <summary>The leaves of node <paramref name="id"/>: itself when it is a leaf, else every leaf of its bodies, at any depth; never a check.</summary>
     private static IEnumerable<string> Leaves(Migrated m, NodeTree tree, string id, int depth)

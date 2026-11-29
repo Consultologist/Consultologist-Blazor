@@ -204,16 +204,7 @@ internal static partial class Migrate
             if (classifiers.Count > 1)
                 m.HandEdit(file, "if", MigrationSentences.SplitPerPlacer(key, [.. classifiers.Select(c => c["node.".Length..])]));
             if (answers.Count > 0)
-            {
-                List<JsonNode> parts = gate switch
-                {
-                    null => [],
-                    JsonObject { Count: 1 } all when all["and"] is JsonArray joined => [.. joined.Select(p => p!.DeepClone())],
-                    _ => [gate],
-                };
-                parts.AddRange(answers);
-                gate = parts.Count == 1 ? parts[0] : new JsonObject { ["and"] = new JsonArray([.. parts]) };
-            }
+                gate = AllOf([gate, .. answers]);
         }
 
         return new JsonObject
