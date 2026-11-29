@@ -282,11 +282,14 @@ public class EdgeCasePackagesTests
         // No text only 31 has, but each item of the problem loop as the node that strips it renders it (#1510,
         // loop-item-strip-node), in both scenarios; and no text only 30 has.
         var report = await EquivalenceFixture.Report(package);
-        Assert.All(report.Texts.Where(t => !t.Site.Contains("#renders/node.problem_loop.problem_draft_stripped:", StringComparison.Ordinal)), t =>
+        var stripped = report.Texts.Where(t => t.Site.Contains("#renders/node.problem_loop.problem_draft_stripped:", StringComparison.Ordinal)).ToList();
+        Assert.Equal(4, stripped.Count);
+        Assert.All(stripped, t =>
         {
-            var hashes = JsonNode.Parse(report.ToJson())!["texts"]!.AsArray().Single(x => (string?)x!["site"] == t.Site)!;
-            Assert.True(hashes["oldHash"] is not null && hashes["newHash"] is not null, t.Site);
+            Assert.Equal(Equivalence.EmptyHash, t.OldHash);
+            Assert.Equal(["loop-item-strip-node"], t.Rules);
         });
+        Assert.All(report.Texts.Except(stripped), t => Assert.True(t.OldHash != Equivalence.EmptyHash && t.NewHash != Equivalence.EmptyHash, t.Site));
 
         // The branch taken: 31 sends cover_note the prompt 30 sent it, and both compose the same urgent_letter.
         var (taken30, taken, takenTexts) = await EquivalenceFixture.Compared(package, "branch-taken");
@@ -306,6 +309,9 @@ public class EdgeCasePackagesTests
         var refused = outcome.Report.Refusals.Single(r => r.Path == TestFile);
         Assert.Equal("Test 'edge' has no stub for node.cover_note, which runs. Add it to outputs.", refused.Sentence);
         V31Contract.AssertSentence(refused);
+        var snapshot = outcome.Report.Refusals.Single(r => r.Path == "tests/migration_snapshot.json");
+        Assert.Equal("Test 'migration_snapshot' has no stub for node.cover_note, which runs. Add it to outputs.", snapshot.Sentence);
+        V31Contract.AssertSentence(snapshot);
     }
 
     // ---- edge-items-not-run --------------------------------------------------------------------------------------

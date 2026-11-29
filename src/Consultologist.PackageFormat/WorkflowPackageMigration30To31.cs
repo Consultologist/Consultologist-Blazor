@@ -380,8 +380,11 @@ public static class WorkflowPackageMigration30To31
                     return migrated.Result(at30.Notices);
                 }
 
-                // A deliverable's condition reads only what always runs, so the gates it gives are those of the second run
-                // too; a package whose gates never settle is one the passes were not written for (A10-020, as any fault).
+                // Why the runs settle: a deliverable's condition reads only nodes that always run (what it reads is never
+                // gated), and its term on a source is judged by 30's always-valued, so the written conditions, and the gates
+                // they give, are the same in every run: the second run is given the gates it writes. Past the bound the
+                // package is one the passes were not written for: the fault is A10-020, as any fault in a pass, and
+                // nothing is written.
                 if (run == GateRuns)
                     throw new InvalidOperationException("The deliverables' gates did not settle.");
                 gates = written;

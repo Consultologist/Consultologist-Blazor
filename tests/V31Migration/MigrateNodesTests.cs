@@ -1241,6 +1241,7 @@ public class MigrateNodesTests
                 "Hand edit needed in checks/letter_coverage.md, expression: Computed node 'node.extract_input_terms.value' yields concept_list | null; it declares concept_list.",
             ],
             result.HandEdits);
+        Assert.All(result.HandEdits, e => V31Contract.AssertSentence(new SourceRefusal("S10-002", e, "")));
 
         // As for leaves that 30's own condition gates: but for the condition itself, the same files, notices and hand edits.
         var at30 = WithReadsOfTheGatedLeaf("node.triage.value == \"urgent\"");
@@ -1286,12 +1287,11 @@ public class MigrateNodesTests
         }
 
         // The notices of the ruling's shape, each once, in pass order.
-        Assert.Equal(
-            [
-                "nodes/cover_note.md, if: written so that the node runs only when deliverable urgent_letter applies, as 30 ran only what an applicable deliverable needed.",
-                "deliverables/urgent_letter.md, if: written to skip the deliverable when a source did not run (node.urgent_plan), as 30 skipped it.",
-            ],
-            Migrated(GatedLeaf).Notices.Where(n => n.Contains(", if: written ", StringComparison.Ordinal)));
+        const string gated = "nodes/cover_note.md, if: written so that the node runs only when deliverable urgent_letter applies, as 30 ran only what an applicable deliverable needed.";
+        const string skipped = "deliverables/urgent_letter.md, if: written to skip the deliverable when a source did not run (node.urgent_plan), as 30 skipped it.";
+        Assert.Equal([gated, skipped], Migrated(GatedLeaf).Notices.Where(n => n.Contains(", if: written ", StringComparison.Ordinal)));
+        V31Contract.AssertSentence(new SourceRefusal("A10-087", gated, ""));
+        V31Contract.AssertSentence(new SourceRefusal("A10-079", skipped, ""));
     }
 
     [Theory]

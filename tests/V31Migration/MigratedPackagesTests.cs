@@ -11,7 +11,7 @@ namespace Consultologist.Api.Tests.V31Migration;
 
 /// <summary>
 /// #1507 (specVersion 31, area 10; part 10 § 1.4; the invariant of the plan's Global Constraints): the sixteen packages
-/// (area 01's thirteen vendored and its three composer fixtures), and (#1508, Task 35) the seven edge-case fixtures, through the migration and the 31 checker. With no
+/// (area 01's thirteen vendored and its three composer fixtures), and (#1508, Task 35; #1543; #1549) the nine edge-case fixtures, through the migration and the 31 checker. With no
 /// hand-edit notice, <see cref="CompiledPackage.Publish"/> refuses nothing; with one, it refuses something. Each migrated
 /// package is frozen under <c>migrated/&lt;package&gt;/</c> with its <c>notices.json</c> (<c>{ "notices", "handEdits",
 /// "refusals" }</c>); the migration gives the same bytes twice and never writes an unknown member. With
