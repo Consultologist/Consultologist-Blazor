@@ -495,12 +495,12 @@ public class MigratePackageTests
     /// account settings throw on the pin's write and the call throws (the route's 500, the script's <c>unknown</c> row).
     /// Then the settings store answers again and the calls so far are forgotten. The version published.
     /// </summary>
-    private static async Task<string> APublishWhosePinMoveFaults(Rig rig)
+    private static async Task<string> APublishWhosePinMoveFaults(Rig rig, MigratePackageRequest? request = null)
     {
         rig.Settings.SaveAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new RequestFailedException(503, "The account settings could not be written."));
 
-        await Assert.ThrowsAsync<RequestFailedException>(() => rig.RunAsync(Request()));
+        await Assert.ThrowsAsync<RequestFailedException>(() => rig.RunAsync(request ?? Request()));
 
         var (version, _, stamp) = Assert.Single(rig.Writes);
         Assert.Equal("v2026.12.1", version);
@@ -565,6 +565,102 @@ public class MigratePackageTests
         await rig.Writer.Received(1).SetLatestPointerAsync(Kind, Name, published, Arg.Any<CancellationToken>());
         await rig.Settings.Received(1).SaveAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, $"{Name}@{published}", "text/plain", Arg.Any<CancellationToken>());
         Assert.Single(rig.Settings.ReceivedCalls(), c => c.GetMethodInfo().Name == nameof(IAccountSettingsStore.SaveAsync));
+    }
+
+    // ---- where a read moved to its own paragraph (#1549, ruling 4, D14) ----------------------------------------------
+
+    private const string MovedPackage = "edge-unruled-whitespace";
+    private const string MovedFile = "snippets/clinic_line.md";
+
+    /// <summary>The migrated snippet as the migration wrote it: its header, then <c>Seen at: </c>, a blank line and the read.</summary>
+    private static string MigratedClinicLine() =>
+        ByteEquivalenceFixtures.ReadText(Path.Combine(ByteEquivalenceFixtures.Root, "migrated", MovedPackage, "snippets", "clinic_line.md"));
+
+    [Fact]
+    public async Task APackageWhoseReadsMoved_AnswersTheirFiles()
+    {
+        var rig = new Rig(MovedPackage, "v2026.11.1");
+        var options = OptionsOf(MovedPackage);
+        var all = HandEditsOf(MovedPackage);
+
+        // a dry run, last member after the others
+        var dry = await rig.RunAsync(Request(options, all, publish: false));
+        Assert.Equal(MigratePackage.WouldPublish, (string?)dry["outcome"]);
+        Assert.Equal("movedReads", dry.Last().Key);
+        Assert.Equal([MovedFile], Strings(dry["movedReads"]));
+
+        // a publish
+        var published = await rig.RunAsync(Request(options, all));
+        Assert.Equal(MigratePackage.Published, (string?)published["outcome"]);
+        Assert.Equal([MovedFile], Strings(published["movedReads"]));
+
+        // a hand edit left: not migrated, and the files are still said
+        var left = await new Rig(MovedPackage, "v2026.11.1").RunAsync(Request(options, new Dictionary<string, string?> { ["nodes/follow_up_applies.md"] = all["nodes/follow_up_applies.md"] }));
+        Assert.StartsWith(MigratePackage.NotMigrated, (string?)left["outcome"], StringComparison.Ordinal);
+        Assert.Equal("movedReads", left.Last().Key);
+        Assert.Equal([MovedFile], Strings(left["movedReads"]));
+    }
+
+    [Fact]
+    public async Task AccountNoticesComeBeforeMovedReads()
+    {
+        var rig = new Rig(MovedPackage, "v2026.11.1");
+        rig.Profile(signature: "Dr A. Sample\nSample Oncology Clinic\nMargaret Okafor Unit");
+
+        var answer = await rig.RunAsync(Request(OptionsOf(MovedPackage), HandEditsOf(MovedPackage), publish: false));
+
+        Assert.Equal(["accountNotices", "movedReads"], answer.Select(p => p.Key).TakeLast(2));
+    }
+
+    [Fact]
+    public async Task APackageWithNoMovedRead_HasNoSuchMember()
+    {
+        var rig = new Rig();
+
+        var answer = await rig.RunAsync(Request());
+
+        Assert.Equal(MigratePackage.Published, (string?)answer["outcome"]);
+        Assert.False(answer.ContainsKey("movedReads"));
+    }
+
+    [Fact]
+    public async Task AFileTheOperatorsHandEditRewrote_IsNamedOnlyIfItsReadIsStillSeparated()
+    {
+        var options = OptionsOf(MovedPackage);
+
+        // rewritten with its text and its separating blank line as the migration wrote them (an edit of the header only): named
+        var kept = HandEditsOf(MovedPackage);
+        kept[MovedFile] = MigratedClinicLine().Replace("Clinic line", "Where the patient was seen");
+        var keeping = await new Rig(MovedPackage, "v2026.11.1").RunAsync(Request(options, kept, publish: false));
+        Assert.Equal(MigratePackage.WouldPublish, (string?)keeping["outcome"]);
+        Assert.Equal([MovedFile], Strings(keeping["movedReads"]));
+
+        // rewritten to the read alone: nothing beside it, so nothing moved
+        var alone = HandEditsOf(MovedPackage);
+        alone[MovedFile] = MigratedClinicLine().Replace("Seen at: \n\n", "");
+        Assert.NotEqual(kept[MovedFile], alone[MovedFile]);
+        var aloneAnswer = await new Rig(MovedPackage, "v2026.11.1").RunAsync(Request(options, alone, publish: false));
+        Assert.Equal(MigratePackage.WouldPublish, (string?)aloneAnswer["outcome"]);
+        Assert.False(aloneAnswer.ContainsKey("movedReads"));
+
+        // the file deleted: not named
+        var deleted = HandEditsOf(MovedPackage);
+        deleted[MovedFile] = null;
+        var gone = await new Rig(MovedPackage, "v2026.11.1").RunAsync(Request(options, deleted, publish: false));
+        Assert.False(gone.ContainsKey("movedReads"), (string?)gone["outcome"]);
+    }
+
+    [Fact]
+    public async Task ARerunAfterAPinMoveFault_SaysTheFilesTheStoredNoticesName()
+    {
+        var rig = new Rig(MovedPackage);
+        var request = Request(OptionsOf(MovedPackage), HandEditsOf(MovedPackage));
+        await APublishWhosePinMoveFaults(rig, request);
+
+        var answer = await rig.RunAsync(request);
+
+        Assert.Equal(MigratePackage.Published, (string?)answer["outcome"]);
+        Assert.Equal([MovedFile], Strings(answer["movedReads"]));
     }
 
     [Fact]

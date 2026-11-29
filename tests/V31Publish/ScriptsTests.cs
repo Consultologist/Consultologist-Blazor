@@ -298,6 +298,9 @@ public class ScriptsTests
         /// <summary>The account notices the engine says for each owner (#1543, D9); an owner not named has none, and its answer no member.</summary>
         public Dictionary<string, string[]> AccountNotices { get; } = new(StringComparer.Ordinal);
 
+        /// <summary>The files where the migration moved a read, for each package name (#1549, D14); a package not named has none, and its answer no member.</summary>
+        public Dictionary<string, string[]> MovedReads { get; } = new(StringComparer.Ordinal);
+
         /// <summary>A name whose POST is answered with a 500.</summary>
         public string? Faulting { get; set; }
 
@@ -336,6 +339,8 @@ public class ScriptsTests
             };
             if (AccountNotices.TryGetValue((string)body["owner"]!, out var notices))
                 answer["accountNotices"] = new JsonArray([.. notices.Select(n => (JsonNode?)JsonValue.Create(n))]);
+            if (MovedReads.TryGetValue(name, out var moved))
+                answer["movedReads"] = new JsonArray([.. moved.Select(n => (JsonNode?)JsonValue.Create(n))]);
             return Json(HttpStatusCode.OK, answer);
         }
 
@@ -511,6 +516,56 @@ public class ScriptsTests
 
         Assert.Equal(["A sentence."], owners[Owner1]!["account"]!.AsArray().Select(n => (string)n!));
         Assert.False(owners[Owner2]!.AsObject().ContainsKey("account"));
+    }
+
+    [Fact]
+    public async Task TheOwnersList_NamesEachPackagesMovedFiles()
+    {
+        // #1549 (ruling 4, D14): one A11-020 sentence per package that has moved files, after account, whatever its row's outcome
+        var engine = new FakeEngine();
+        engine.AccountNotices[Owner1] = ["A sentence."];
+        engine.MovedReads[Letters] = ["snippets/clinic_line.md", "deliverables/letter.md"];
+        engine.MovedReads[Nested] = ["snippets/seen.md"];
+        var folder = OperatorFolder();
+        try
+        {
+            await BulkAsync(engine, folder, publish: true);
+
+            var owners = ReadJson(folder, BulkPublishScript.OwnersFile);
+            Assert.Equal(["published", "notMigrated", "unknown", "account", "movedReads"], owners[Owner1]!.AsObject().Select(p => p.Key));
+            Assert.Equal(
+                [
+                    $"In '{Letters}', a value now starts its own paragraph in deliverables/letter.md, snippets/clinic_line.md: at specVersion 31 a markdown_block value stands alone on its line. To keep a value inside a line, read it from a markdown_inline input, which refuses a line ending.",
+                    $"In '{Nested}', a value now starts its own paragraph in snippets/seen.md: at specVersion 31 a markdown_block value stands alone on its line. To keep a value inside a line, read it from a markdown_inline input, which refuses a line ending.",
+                ],
+                owners[Owner1]!["movedReads"]!.AsArray().Select(n => (string)n!));
+            Assert.All(owners[Owner1]!["movedReads"]!.AsArray(), n => V31Contract.AssertSentence(new SourceRefusal("A11-020", (string)n!, "")));
+
+            // an owner with none has no member
+            Assert.Equal(["published", "notMigrated", "unknown"], owners[Owner2]!.AsObject().Select(p => p.Key));
+            var rows = ReadJson(folder, BulkPublishScript.RecordFile)["rows"]!.AsArray();
+            Assert.All(rows.Where(r => (string?)r!["name"] == Letters), r => Assert.Equal(2, r!["movedReads"]!.AsArray().Count));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void TheOwnersList_ReadsMovedReadsTolerantly()
+    {
+        // an answer from a build without the member names nothing; one that is not an array of text, or an empty one, likewise
+        var rows = new JsonArray(
+            new JsonObject { ["owner"] = Owner1, ["name"] = Letters, ["outcome"] = "published" },
+            new JsonObject { ["owner"] = Owner1, ["name"] = Nested, ["outcome"] = "published", ["movedReads"] = "not a list" },
+            new JsonObject { ["owner"] = Owner1, ["name"] = Other, ["outcome"] = "would publish", ["movedReads"] = new JsonArray() },
+            new JsonObject { ["owner"] = Owner2, ["name"] = Other, ["outcome"] = "published", ["movedReads"] = new JsonArray(3, null, "snippets/a.md") });
+
+        var owners = BulkPublishScript.Owners(rows);
+
+        Assert.False(owners[Owner1]!.AsObject().ContainsKey("movedReads"));
+        Assert.Equal([PackagePublishSentences.ReadsMoved(Other, ["snippets/a.md"])], owners[Owner2]!["movedReads"]!.AsArray().Select(n => (string)n!));
     }
 
     private const string A11017 = "The engine did not answer for this package; check whether it was published before sending this list.";

@@ -137,7 +137,9 @@ internal static class V31Contract
     /// flag among them, comment 5 item 3 and comment 6 item 3; A11-015 and A11-016, Task 36: the bulk publish's deadline for a
     /// package it cannot publish, comment 8, R11, and a package that is not the account's active account package, R21; A11-017,
     /// the final review of Part F: a package the engine did not answer for, in the bulk publish's owners' list; A11-018 and
-    /// A11-019, #1543 Task B5: an owner whose signature or closing has several lines, in the owners' list, ruling 2, D9).
+    /// A11-019, #1543 Task B5: an owner whose signature or closing has several lines, in the owners' list, ruling 2, D9; A11-020,
+    /// #1549 ruling 4, D14: the files of an account package where the migration moved a read to its own paragraph, in the
+    /// owners' list).
     /// </summary>
     private static readonly Dictionary<string, string> PublishAreaSentences = new()
     {
@@ -160,6 +162,7 @@ internal static class V31Contract
         ["A11-017"] = "The engine did not answer for this package; check whether it was published before sending this list.",
         ["A11-018"] = "Your signature has <n> lines. From specVersion 31, end each line with \\, or leave a blank line between them.",
         ["A11-019"] = "Your closing has <n> lines. From specVersion 31, end each line with \\, or leave a blank line between them.",
+        ["A11-020"] = "In '<package>', a value now starts its own paragraph in <files>: at specVersion 31 a markdown_block value stands alone on its line. To keep a value inside a line, read it from a markdown_inline input, which refuses a line ending.",
     };
 
     /// <summary>
@@ -167,7 +170,7 @@ internal static class V31Contract
     /// gives it: A08-006 is logged for the operator; A11-008 is shown to the clinician, who is told to tell the operator;
     /// A11-015 is the owner's, in the bulk publish's owners' list, and A11-016 the operator's, in its record (Task 36); A11-017 the
     /// operator's, in the owners' list, to check before it is sent (the final review of Part F); A11-018 and A11-019 the
-    /// owner's, in the owners' list (#1543, D9).
+    /// owner's, in the owners' list (#1543, D9); A11-020 the owner's, likewise (#1549, D14).
     /// </summary>
     public static readonly IReadOnlyDictionary<string, string> AreaSentenceAudiences = new Dictionary<string, string>
     {
@@ -178,6 +181,7 @@ internal static class V31Contract
         ["A11-017"] = "operator",
         ["A11-018"] = "clinician",
         ["A11-019"] = "clinician",
+        ["A11-020"] = "clinician",
         ["A12-001"] = "clinician",
         ["A12-002"] = "clinician",
         ["A12-003"] = "clinician",
