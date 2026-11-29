@@ -117,6 +117,20 @@ public class V31RegistryWriterTests
     }
 
     [Fact]
+    public async Task AFileOfAVersion_ReadsAsItsText_OrNullWhenAbsent()
+    {
+        // #1549 (D13): the rerun reads a version's stamp and its stored reports
+        var registry = new FakeRegistry();
+        var writer = new V31RegistryWriter(registry);
+        var publish = Of();
+
+        Assert.Null(await writer.ReadFileAsync(Kind, publish.Name, publish.Version, PublishedStamp.FileName, CancellationToken.None));
+        Assert.True(await Write(writer, publish));
+        Assert.Equal(publish.Stamp.ToJson(), await writer.ReadFileAsync(Kind, publish.Name, publish.Version, PublishedStamp.FileName, CancellationToken.None));
+        Assert.Null(await writer.ReadFileAsync(Kind, publish.Name, "v2026.12.99", PublishedStamp.FileName, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task AnyPublishJson_IsAStamp_SoA530StampedFolderIsPublishedToo()
     {
         var registry = new FakeRegistry();

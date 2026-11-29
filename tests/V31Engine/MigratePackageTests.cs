@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
+using Azure;
 using Consultologist.Api.Agents;
 using Consultologist.Api.Auth;
 using Consultologist.Api.Jobs;
@@ -17,6 +18,7 @@ using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 using PublishedTypeRegistry = Consultologist.Api.V31.PublishedTypeRegistry;
 
 namespace Consultologist.Api.Tests.V31Engine;
@@ -64,13 +66,18 @@ public class MigratePackageTests
         /// <summary>What each <see cref="IV31RegistryWriter.WriteAsync"/> was given, in order.</summary>
         public List<(string Version, IReadOnlyList<PublishFile> Files, PublishedStamp Stamp)> Writes { get; } = [];
 
+        /// <summary>The version the name's latest pointer holds: the last one set, null before any (#1549, D13).</summary>
+        public string? Latest { get; set; }
+
         public Rig(string package = "example-two-documents", string version = "v2026.11.3")
         {
             Accounts.GetAccountKindAsync(OwnerId, Arg.Any<CancellationToken>()).Returns(Kind);
             Pins.ResolvePinAsync(OwnerId, Arg.Any<CancellationToken>()).Returns(new WorkflowPackageRef(Name, "latest"));
             Stored(package, version);
-            // NSubstitute answers "" for an unstubbed string: the name has no latest pointer
-            Writer.ReadLatestVersionAsync(Arg.Any<string?>(), Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns((string?)null);
+            // NSubstitute answers "" for an unstubbed string: the name has no latest pointer until one is set
+            Writer.ReadLatestVersionAsync(Arg.Any<string?>(), Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(_ => Latest);
+            Writer.When(w => w.SetLatestPointerAsync(Arg.Any<string?>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>()))
+                .Do(call => Latest = (string)call[2]);
             Registry.WriteAsync(Arg.Any<string?>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<IReadOnlyList<PublishFile>>(),
                     Arg.Any<PublishedStamp>(), Arg.Any<CancellationToken>())
                 .Returns(call =>
@@ -78,6 +85,21 @@ public class MigratePackageTests
                     Writes.Add(((string)call[2], (IReadOnlyList<PublishFile>)call[3], (PublishedStamp)call[4]));
                     return true;
                 });
+            // a version's files are what its write gave, its stamp included; a version never written has none
+            Registry.ReadFileAsync(Arg.Any<string?>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+                .Returns(call => Placed.GetValueOrDefault(((string)call[2], (string)call[3])) ?? WrittenFile((string)call[2], (string)call[3]));
+        }
+
+        /// <summary>A version's file put in the registry by a test, not by a write (a hand publish, another migration's): by version and path.</summary>
+        public Dictionary<(string Version, string Path), string> Placed { get; } = [];
+
+        private string? WrittenFile(string version, string path)
+        {
+            if (Writes.LastOrDefault(w => w.Version == version) is not { Files: not null } write)
+                return null;
+            if (path == PublishedStamp.FileName)
+                return write.Stamp.ToJson();
+            return write.Files.FirstOrDefault(f => f.Path == path) is { } file ? Text(file.Bytes) : null;
         }
 
         /// <summary>The owner's pinned package, as the store reads it: a vendored 30 package at <paramref name="version"/>.</summary>
@@ -462,6 +484,124 @@ public class MigratePackageTests
         Assert.Contains(nameof(InvalidOperationException), rig.Log.Everything, StringComparison.Ordinal);
         Assert.DoesNotContain("Margaret Okafor", rig.Log.Everything, StringComparison.Ordinal);
         rig.AssertNothingWritten();
+    }
+
+    // ---- a rerun after a fault (#1549, ruling 13, D13) ------------------------------------------------------------------
+
+    private static string Hash(char digit) => "sha256:" + new string(digit, 64);
+
+    /// <summary>
+    /// A first run whose pin move faults (#1549, D13): the version is stamped and the latest pointer names it, then the
+    /// account settings throw on the pin's write and the call throws (the route's 500, the script's <c>unknown</c> row).
+    /// Then the settings store answers again and the calls so far are forgotten. The version published.
+    /// </summary>
+    private static async Task<string> APublishWhosePinMoveFaults(Rig rig)
+    {
+        rig.Settings.SaveAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(new RequestFailedException(503, "The account settings could not be written."));
+
+        await Assert.ThrowsAsync<RequestFailedException>(() => rig.RunAsync(Request()));
+
+        var (version, _, stamp) = Assert.Single(rig.Writes);
+        Assert.Equal("v2026.12.1", version);
+        Assert.Equal("v2026.11.3", stamp.MigratedFrom);
+        Assert.Equal(version, rig.Latest);
+        rig.Settings.SaveAsync(default!, default!, default!, default!, default).ReturnsForAnyArgs(Task.CompletedTask);
+        foreach (var substitute in new object[] { rig.Registry, rig.Writer, rig.Settings, rig.Ownership, rig.Alerts })
+            substitute.ClearReceivedCalls();
+        return version;
+    }
+
+    [Fact]
+    public async Task ARerunAfterAPinMoveFault_MovesThePinToTheVersionAlreadyPublished_AndPublishesNothing()
+    {
+        var rig = new Rig();
+        var version = await APublishWhosePinMoveFaults(rig);
+
+        var answer = await rig.RunAsync(Request());
+
+        Assert.Equal(MigratePackage.Published, (string?)answer["outcome"]);
+        Assert.Equal(["owner", "name", "oldVersion", "newVersion", "outcome", "handEditsLeft", "notices", "report", "options", "defaults"], answer.Select(p => p.Key));
+        Assert.Equal("v2026.11.3", (string?)answer["oldVersion"]);
+        Assert.Equal(version, (string?)answer["newVersion"]);
+        Assert.Empty(Strings(answer["handEditsLeft"]));
+
+        // nothing published again: no write, no new version, the pointer as it was; the pin moves to the version
+        Assert.Single(rig.Writes);
+        await rig.Registry.DidNotReceiveWithAnyArgs().WriteAsync(default, default!, default!, default!, default!, default);
+        await rig.Writer.DidNotReceiveWithAnyArgs().SetLatestPointerAsync(default, default!, default!, default);
+        await rig.Ownership.DidNotReceiveWithAnyArgs().RecordAsync(default!, default!, default);
+        await rig.Settings.Received(1).SaveAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, $"{Name}@{version}", "text/plain", Arg.Any<CancellationToken>());
+        Assert.Single(rig.Settings.ReceivedCalls(), c => c.GetMethodInfo().Name == nameof(IAccountSettingsStore.SaveAsync));
+
+        // the answer is the publish's, as the version stores it: its notices and choices, its publish report
+        var (_, files, _) = rig.Writes[0];
+        var migration = JsonNode.Parse(Text(files.Single(f => f.Path == PackagePublish.MigrationReportFile).Bytes))!;
+        Assert.Contains(MigrationReport.OneMessageEach, Strings(answer["notices"]));
+        Assert.Equal(Strings(migration["notices"]), Strings(answer["notices"]));
+        Assert.True(JsonNode.DeepEquals(migration["options"], answer["options"]));
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(Text(files.Single(f => f.Path == PublishReport.FileName).Bytes)), answer["report"]));
+        Assert.Equal(version, (string?)answer["report"]!["package"]!["version"]);
+        Assert.Equal(MigrationOptionsFile.Defaults, (string?)answer["defaults"]);
+    }
+
+    [Theory]
+    [InlineData("v2026.12.1", "v2026.11.2", "v2026.12.2")] // another version's migration
+    [InlineData("v2026.12.1", null, "v2026.12.2")] // a hand publish: no migratedFrom
+    [InlineData("v2026.11.3", "v2026.11.3", "v2026.12.1")] // the pinned version itself, whatever its stamp says
+    public async Task ALatestVersionMigratedFromAnotherVersion_OrPublishedByHand_IsNotTaken(string latest, string? migratedFrom, string published)
+    {
+        var rig = new Rig { Latest = latest };
+        rig.Placed[(latest, PublishedStamp.FileName)] = new PublishedStamp(Hash('a'), Hash('b'), migratedFrom).ToJson();
+
+        var answer = await rig.RunAsync(Request());
+
+        // migrated and published as before, as the next version; the pin moves only to it
+        Assert.Equal(MigratePackage.Published, (string?)answer["outcome"]);
+        Assert.Equal(published, (string?)answer["newVersion"]);
+        var (version, _, stamp) = Assert.Single(rig.Writes);
+        Assert.Equal(published, version);
+        Assert.Equal("v2026.11.3", stamp.MigratedFrom);
+        await rig.Writer.Received(1).SetLatestPointerAsync(Kind, Name, published, Arg.Any<CancellationToken>());
+        await rig.Settings.Received(1).SaveAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, $"{Name}@{published}", "text/plain", Arg.Any<CancellationToken>());
+        Assert.Single(rig.Settings.ReceivedCalls(), c => c.GetMethodInfo().Name == nameof(IAccountSettingsStore.SaveAsync));
+    }
+
+    [Fact]
+    public async Task AStorageFaultInThePublish_IsNotCaught()
+    {
+        // ruling 13: the route answers 500 (the exception reaches the host), so the script records the row unknown
+        var writing = new Rig();
+        writing.Registry.WriteAsync(default, default!, default!, default!, default!, default)
+            .ThrowsAsyncForAnyArgs(new RequestFailedException(503, "The registry could not be written."));
+        var reading = new Rig();
+        reading.Writer.ReadLatestVersionAsync(default, default!, default).ThrowsAsyncForAnyArgs(new RequestFailedException(503, "The latest pointer could not be read."));
+
+        foreach (var rig in new[] { writing, reading })
+        {
+            await Assert.ThrowsAsync<RequestFailedException>(() => new Route(rig).PostAsync(Body(publish: true)));
+            await rig.Writer.DidNotReceiveWithAnyArgs().SetLatestPointerAsync(default, default!, default!, default);
+            await rig.Settings.DidNotReceiveWithAnyArgs().SaveAsync(default!, default!, default!, default!, default);
+        }
+    }
+
+    [Fact]
+    public async Task ADryRun_OverAPackageAlreadyPublished_SaysWouldPublish_ThatVersion_AndWritesNothing()
+    {
+        var rig = new Rig();
+        var version = await APublishWhosePinMoveFaults(rig);
+
+        var answer = await rig.RunAsync(Request(publish: false));
+
+        Assert.Equal(MigratePackage.WouldPublish, (string?)answer["outcome"]);
+        Assert.Equal(version, (string?)answer["newVersion"]);
+        Assert.Equal("published", (string?)answer["report"]!["outcome"]);
+        Assert.Single(rig.Writes);
+        await rig.Registry.DidNotReceiveWithAnyArgs().WriteAsync(default, default!, default!, default!, default!, default);
+        await rig.Writer.DidNotReceiveWithAnyArgs().SetLatestPointerAsync(default, default!, default!, default);
+        await rig.Settings.DidNotReceiveWithAnyArgs().SaveAsync(default!, default!, default!, default!, default);
+        await rig.Ownership.DidNotReceiveWithAnyArgs().RecordAsync(default!, default!, default);
+        Assert.Empty(rig.Alerts.ReceivedCalls());
     }
 
     // ---- the owner's account: a signature or a closing of several lines (#1543, ruling 2, D9) --------------------------

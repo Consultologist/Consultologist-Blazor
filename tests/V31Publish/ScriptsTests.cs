@@ -736,6 +736,41 @@ public class ScriptsTests
     }
 
     [Fact]
+    public async Task AStorageFaultsFiveHundred_IsStillTheRowUnknown_AndTheRerunsAnswer_ReplacesIt_WithItsNotices()
+    {
+        // #1549 (ruling 13, D13): a storage fault in the publish is the route's 500, so the row is unknown and the run stops;
+        // the rerun's answer (the pin moved to the version already published) is a published row like any other
+        var folder = OperatorFolder();
+        try
+        {
+            var engine = new FakeEngine { Faulting = Letters };
+            engine.Outcomes.Clear();
+            var (exit, _, _) = await BulkAsync(engine, folder, publish: true);
+            Assert.Equal(BulkPublishScript.Fault, exit);
+            var row = Assert.Single(ReadJson(folder, BulkPublishScript.RecordFile)["rows"]!.AsArray())!;
+            Assert.Equal("unknown: the engine answered 500", (string?)row["outcome"]);
+            Assert.Equal([Letters], ReadJson(folder, BulkPublishScript.OwnersFile)[Owner1]!["unknown"]!.AsArray().Select(p => (string)p!["name"]!));
+
+            var rerun = new FakeEngine();
+            rerun.Outcomes.Clear();
+            (exit, _, _) = await BulkAsync(rerun, folder, publish: true);
+
+            Assert.Equal(BulkPublishScript.Clean, exit);
+            var rows = ReadJson(folder, BulkPublishScript.RecordFile)["rows"]!.AsArray();
+            Assert.Equal([(Letters, "published"), (Nested, "published"), (Other, "published")], rows.Select(r => ((string)r!["name"]!, (string)r["outcome"]!)));
+            var owners = ReadJson(folder, BulkPublishScript.OwnersFile);
+            Assert.Empty(owners[Owner1]!["unknown"]!.AsArray());
+            var letters = owners[Owner1]!["published"]!.AsArray().Single(p => (string)p!["name"]! == Letters)!;
+            Assert.Equal("v2026.12.1", (string?)letters["newVersion"]);
+            Assert.Equal([FlagNotice], letters["notices"]!.AsArray().Select(n => (string)n!));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task ADryRunAfterAPublish_KeepsThePublishedRows()
     {
         var folder = OperatorFolder();
