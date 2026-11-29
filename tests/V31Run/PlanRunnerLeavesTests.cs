@@ -315,16 +315,26 @@ public class PlanRunnerLeavesTests
     [Fact]
     public async Task ARenderedInlineNode_WhoseTextHoldsALineEnding_Fails()
     {
-        // #1549 ruling 12 (D10): a rendered markdown_inline text is held to one line as a reply is (A10-052).
-        var plan = RunFixture.Plan(WithRendered("\"markdown_inline\""), MinimalReads());
+        // #1549 ruling 12 (D10): a rendered markdown_inline text is held to one line as a reply is (A10-052); as after any
+        // failure, the run ends there, so the deliverable that reads it is never run (no row, no value).
+        var reads = new StubTemplates(new Dictionary<string, string[]>
+        {
+            ["node.plan"] = ["input.consult_draft.content"],
+            ["deliverable.note"] = ["node.plan.content", "node.headline.content"],
+        });
+        var plan = RunFixture.Plan(WithRendered("\"markdown_inline\""), reads);
         var host = new FakeRunHost(auto: true).Render("node.headline", new RenderOutcome("Seen by Margaret Okafor\nin clinic.\n", false, null));
+        var recorder = new ListRecorder();
 
-        var result = await new PlanRunner(plan, new RunLimits(), host, new ListRecorder()).RunAsync(Inputs(), FakeRunHost.Start);
+        var result = await new PlanRunner(plan, new RunLimits(), host, recorder).RunAsync(Inputs(), FakeRunHost.Start);
 
         Assert.Equal(RunState.Failed, result.State);
         Assert.Equal("node.headline", result.FailedKey);
         Assert.Equal("Node 'headline' rendered a text that isn't markdown_inline: markdown_inline text sits inside a line and holds no line ending.", result.Sentence);
         V31Contract.AssertSentence(new SourceRefusal("A10-052", result.Sentence!, ""));
+        Assert.Equal(RowState.Failed, recorder.Row("node.headline").State);
+        Assert.DoesNotContain(recorder.Rows, r => r.Key == "deliverable.note");
+        Assert.False(result.Values.ContainsKey("deliverable.note"));
     }
 
     [Fact]

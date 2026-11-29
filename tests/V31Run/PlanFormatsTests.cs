@@ -171,6 +171,7 @@ public class PlanFormatsTests
         Assert.False(ExpandsAmong(over, JsonValue.Create("record")!));
         Assert.False(ExpandsAmong(over, JsonValue.Create("outer")!));
         Assert.False(ExpandsAmong(over, new JsonObject { ["$ref"] = "record" }));
+        Assert.False(Publishes(over));
         var overFormats = BundleOf(over);
         Assert.Equal("false", overFormats.Expand(Ref("record")).ToJsonString());
         Assert.False(overFormats.Validate(new JsonObject { ["f0"] = "Margaret Okafor" }, Ref("record")).Valid);

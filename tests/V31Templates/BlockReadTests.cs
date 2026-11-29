@@ -220,6 +220,7 @@ public class BlockReadTests
     [InlineData("{{ profile.signature ~}}\nSample Oncology Clinic\n", "Dr A. SampleSample Oncology Clinic\n")]
     [InlineData("Dear {{# c ~}}\n{{ profile.signature }}\n", "Dear Dr A. Sample\n")]
     [InlineData("\n  {{~ profile.signature }}\n", "\nDr A. Sample\n")]
+    [InlineData("{{ profile.signature ~}}\n\nSample Oncology Clinic\n", "Dr A. Sample\nSample Oncology Clinic\n")]
     public void WhatATildeRemoves_IsWhatTheCheckReads(string body, string composed)
     {
         // #1549 (ruling 6, D3): the real composer's ground truth, which the checks below follow. {{~ removes the spaces and
@@ -275,6 +276,24 @@ public class BlockReadTests
 
         Assert.True(check.Refusals.Count == 0, Said(check.Refusals));
         Assert.DoesNotContain(check.Warnings, w => w.Id is "S05-065" or "S05-066" or "S05-067");
+    }
+
+    [Fact]
+    public void ATildeBeforeTheReadUnderALineOfText_Publishes_WithOneBesideWarning()
+    {
+        // #1549 (ruling 6, D3, recorded for the owner): {{~ removes no line ending, so Sincerely, above {{~ profile.signature }}
+        // stays on its own line: the package publishes, warned once that the line beside the block read wants a blank line
+        // (S05-065), and is not refused as text before the read (S05-066).
+        var files = WithLetter("{{ node.plan.content }}\n\nSincerely,\n{{~ profile.signature }}\n");
+
+        var (refusals, compiled) = CompiledPackage.Publish(files, ResolveFixture.Published(), CompiledGoldenTests.Fixed);
+
+        Assert.True(refusals.Count == 0, Said(refusals));
+        Assert.DoesNotContain(compiled!.Warnings, w => w.Id is "S05-066" or "S05-067");
+        var warning = Assert.Single(compiled.Warnings, w => w.Id == "S05-065");
+        Assert.Equal("Deliverable 'letter' has a single line ending inside a paragraph at line 3: a single line ending is not a break; leave a blank line.", warning.Sentence);
+        Assert.Equal(Letter, warning.Path);
+        V31Contract.AssertSentence(warning);
     }
 
     [Theory]

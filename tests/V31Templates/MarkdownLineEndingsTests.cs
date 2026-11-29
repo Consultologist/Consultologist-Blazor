@@ -205,6 +205,21 @@ public class MarkdownLineEndingsTests
         Assert.Equal((before, after), TextBeside(body, "profile.signature"));
     }
 
+    [Theory]
+    [InlineData("{{ profile.signature }}\\\nSample Oncology Clinic", false, false)]
+    [InlineData("{{ profile.signature }}{{ end }}\\\nSample Oncology Clinic", false, false)]
+    [InlineData("{{ profile.signature }}\\\r\nSample Oncology Clinic", false, false)]
+    [InlineData("{{ profile.signature }}\\ (signed)\nSample Oncology Clinic", false, true)]
+    [InlineData("{{ profile.signature }} \\\nSample Oncology Clinic", false, false)]
+    [InlineData("{{ profile.signature ~}}\\\nSample Oncology Clinic", false, false)]
+    public void TextBeside_AfterTheRead_AHardLineEndingsBackslashIsNotText(string body, bool before, bool after)
+    {
+        // #1549 (ruling 6, D2; Task B2's review): a \ the parse reads as a hard line ending (the line's last character, after
+        // the read or after spaces) is no text after the read: the line beside it is D2's warning. A ~}} before it trims
+        // nothing past it, so the next line's text is not joined. A \ with text after it on the line is text.
+        Assert.Equal((before, after), TextBeside(body, "profile.signature"));
+    }
+
     [Fact]
     public void WithBlockReadsSeparated_LeavesAReadATildeJoinsToItsText()
     {

@@ -567,6 +567,27 @@ public class MigratePackageTests
         Assert.Single(rig.Settings.ReceivedCalls(), c => c.GetMethodInfo().Name == nameof(IAccountSettingsStore.SaveAsync));
     }
 
+    [Theory]
+    [InlineData("{\"specVersion\":30,\"migratedFrom\":\"v2026.11.3\"}")] // a 5–30 stamp that names the pinned version
+    [InlineData("{\"specVersion\":31,\"resolveHash\":\"sha256:x\",\"lockHash\":\"sha256:y\",\"migratedFrom\":\"v2026.11.3\"}")] // not a 31 stamp: its hashes are not hashes
+    [InlineData(null)] // no stamp: a folder the engine does not load
+    public async Task ALatestVersionWithNo31Stamp_IsNotTaken(string? stamp)
+    {
+        // #1549 (D13; Task C5's review): only a 31 stamp (PublishedStamp.TryRead) is read for migratedFrom
+        var rig = new Rig { Latest = "v2026.12.1" };
+        if (stamp != null)
+            rig.Placed[("v2026.12.1", PublishedStamp.FileName)] = stamp;
+
+        var answer = await rig.RunAsync(Request());
+
+        Assert.Equal(MigratePackage.Published, (string?)answer["outcome"]);
+        Assert.Equal("v2026.12.2", (string?)answer["newVersion"]);
+        var (version, _, written) = Assert.Single(rig.Writes);
+        Assert.Equal("v2026.12.2", version);
+        Assert.Equal("v2026.11.3", written.MigratedFrom);
+        await rig.Settings.Received(1).SaveAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, $"{Name}@v2026.12.2", "text/plain", Arg.Any<CancellationToken>());
+    }
+
     // ---- where a read moved to its own paragraph (#1549, ruling 4, D14) ----------------------------------------------
 
     private const string MovedPackage = "edge-unruled-whitespace";
