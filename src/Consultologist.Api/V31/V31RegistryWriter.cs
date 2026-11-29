@@ -50,6 +50,14 @@ public sealed class V31RegistryWriter(IRegistryFiles registry) : IV31RegistryWri
         return await registry.TryReadAsync(name, Folder(name, version) + PublishedStamp.FileName, ct) != null;
     }
 
+    public async Task<string?> ReadFileAsync(string? accountKind, string name, string version, string file, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(version);
+        ArgumentNullException.ThrowIfNull(file);
+        return await registry.TryReadAsync(name, Folder(name, version) + file, ct) is { } bytes ? Utf8.GetString(bytes) : null;
+    }
+
     public async Task<bool> WriteAsync(
         string? accountKind, string name, string version, IReadOnlyList<PublishFile> files, PublishedStamp stamp, CancellationToken ct)
     {

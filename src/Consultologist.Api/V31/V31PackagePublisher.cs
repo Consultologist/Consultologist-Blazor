@@ -21,12 +21,21 @@ public interface IV31RegistryWriter
     /// <summary>Whether <paramref name="name"/>@<paramref name="version"/> has a stamped folder (<c>publish.json</c>).</summary>
     Task<bool> IsPublishedAsync(string? accountKind, string name, string version, CancellationToken ct);
 
+    /// <summary>#1549 (D13): the text of <paramref name="file"/> in <paramref name="name"/>@<paramref name="version"/>'s folder (<c>publish.json</c> the stamp), or null when it is absent.</summary>
+    Task<string?> ReadFileAsync(string? accountKind, string name, string version, string file, CancellationToken ct);
+
     /// <summary>
     /// Writes <paramref name="files"/> in their order into the version's folder, then <paramref name="stamp"/>. False: lost the
     /// race (the version was stamped by another publish), and nothing of ours is stamped.
     /// </summary>
     Task<bool> WriteAsync(string? accountKind, string name, string version, IReadOnlyList<PublishFile> files, PublishedStamp stamp, CancellationToken ct);
 }
+
+/// <summary>
+/// #1549 (D13): a version the operator's migration published already: its version, and its stored
+/// <c>migration-report.json</c> and <c>publish-report.json</c> (null when absent or not JSON).
+/// </summary>
+public sealed record PublishedMigration(string Version, JsonNode? MigrationReport, JsonNode? PublishReport);
 
 /// <summary>
 /// #1508 (specVersion 31, area 11; part 07 §§ 5, 9; D2 to D5): <c>WorkflowPackages/Publish</c> for a 31 package, entered by
@@ -267,13 +276,63 @@ public sealed class V31PackagePublisher(
         return document.RootElement.Clone();
     }
 
+    /// <summary>
+    /// #1549 (ruling 13, D13): the version <paramref name="name"/>'s latest pointer names, when the operator's migration of
+    /// <paramref name="name"/>@<paramref name="migratedFrom"/> published it (its 31 stamp's <c>migratedFrom</c> is that
+    /// version), with the migration report and the publish report it stores (each null when absent or not JSON); else null:
+    /// no pointer, a pointer naming <paramref name="migratedFrom"/> itself, a version with no 31 stamp, or one published by
+    /// hand or migrated from another version. A pointer the publish did not move (its write faulted) names an earlier
+    /// version, so that publish is not found. Reads only; a storage fault is thrown.
+    /// </summary>
+    public async Task<PublishedMigration?> FindMigrationAsync(string? accountKind, string name, string migratedFrom, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(migratedFrom);
+        var latest = await writer.ReadLatestVersionAsync(accountKind, name, ct);
+        if (string.IsNullOrWhiteSpace(latest) || latest == migratedFrom)
+            return null;
+
+        var stamp = await registry.ReadFileAsync(accountKind, name, latest, PublishedStamp.FileName, ct);
+        if (PublishedStamp.TryRead(stamp) is null || V31PackageContent.MigratedFrom(stamp!) != migratedFrom)
+            return null;
+
+        return new PublishedMigration(
+            latest,
+            Json(await registry.ReadFileAsync(accountKind, name, latest, PackagePublish.MigrationReportFile, ct)),
+            Json(await registry.ReadFileAsync(accountKind, name, latest, PublishReport.FileName, ct)));
+    }
+
+    /// <summary>#1549 (D13): moves the account's pin to <paramref name="name"/>@<paramref name="version"/>, a version already published and named by the latest pointer, as <see cref="PublishAsync"/> moves it.</summary>
+    public async Task MovePinAsync(string appUserId, string name, string version, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(version);
+        await SavePinAsync(appUserId, $"{name}@{version}", ct);
+        logger.LogInformation("Moved the pin to a 31 version already published. Ref={Ref}", $"{name}@{version}");
+    }
+
+    private Task SavePinAsync(string appUserId, string concreteRef, CancellationToken ct) =>
+        settings.SaveAsync(appUserId, WorkflowPackagePinResolver.PackagePinSettingKey, concreteRef, "text/plain", ct);
+
+    private static JsonNode? Json(string? text)
+    {
+        try
+        {
+            return text is null ? null : JsonNode.Parse(text);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>The latest pointer and the pin, after the stamp, as at 5–30; the response.</summary>
     private async Task<WorkflowPackagePublishResponse> ActivateAsync(
         string appUserId, string? accountKind, string name, string version, PublishReport report, CancellationToken ct)
     {
         await writer.SetLatestPointerAsync(accountKind, name, version, ct);
         var concreteRef = $"{name}@{version}";
-        await settings.SaveAsync(appUserId, WorkflowPackagePinResolver.PackagePinSettingKey, concreteRef, "text/plain", ct);
+        await SavePinAsync(appUserId, concreteRef, ct);
 
         logger.LogInformation(
             "Published a 31 workflow package and flipped the pin. Ref={Ref}, ResolveHash={ResolveHash}, PublishedBy={PublishedBy}",

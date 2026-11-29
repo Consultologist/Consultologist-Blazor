@@ -119,7 +119,12 @@ public sealed record AccountPackageBelow31(string Owner, string Name, string Ver
 /// migration itself is answered (A11-007, logged by its type); a failure of the account settings (reading the profile), of
 /// the account store or of the registry's storage while publishing is not
 /// caught here, and reaches the route as a 500: before the stamp nothing is published (an unstamped folder does not
-/// exist for any reader); after it the version is stamped, and the pointer or the pin may not have moved.
+/// exist for any reader); after it the version is stamped, and the pointer or the pin may not have moved. #1549 (ruling
+/// 13, D13): so before migrating, the package's latest version is read (<see cref="V31PackagePublisher.FindMigrationAsync"/>,
+/// its storage faults not caught either); when its stamp says this migration published it from the pinned version (the
+/// pin move faulted), the package is not migrated or published again: the pin moves to that version and the answer is
+/// <c>published</c> with it. When the pointer's write itself faulted, the pointer names no such version, and the rerun
+/// publishes the package again as a new version.
 /// </summary>
 public sealed class MigratePackage(
     IAccountStore accounts,
@@ -188,6 +193,14 @@ public sealed class MigratePackage(
         }
 
         answer.OldVersion = Split(source.Ref).Version;
+        var kind = await accounts.GetAccountKindAsync(request.Owner, ct);
+        if (string.IsNullOrWhiteSpace(kind))
+            kind = null;
+
+        // #1549 (D13): a rerun after a publish whose pin move faulted: the version that publish stamped is not published
+        // again; the pin moves to it (a dry run moves nothing), and the answer is that publish's, as the version stores it
+        if (await publisher.FindMigrationAsync(kind, request.Name, answer.OldVersion, ct) is { } already)
+            return await AlreadyPublishedAsync(request, answer, already, ct);
 
         // the choices: the package's options.json, or the defaults (said)
         TypeRegistry types;
@@ -277,9 +290,6 @@ public sealed class MigratePackage(
         var publishRequest = new WorkflowPackagePublishRequest(
             Source: null, Manifest: null, Files: files, Target: request.Name, NewPackageSlug: null, FromUpload: false,
             MigrationReport: migration.RootElement.Clone());
-        var kind = await accounts.GetAccountKindAsync(request.Owner, ct);
-        if (string.IsNullOrWhiteSpace(kind))
-            kind = null;
 
         if (!request.Publish)
         {
@@ -300,6 +310,30 @@ public sealed class MigratePackage(
             "Bulk publish: an account package was migrated and published. Package={Package}, From={From}, To={To}",
             request.Name, answer.OldVersion, published.Version);
         answer.NewVersion = published.Version;
+        return answer.As(Published);
+    }
+
+    /// <summary>
+    /// #1549 (D13): the answer for a package <paramref name="already"/> published from its pinned version: <c>published</c>
+    /// (or, in a dry run, <c>would publish</c>) with that version, the pin moved to it unless a dry run, nothing else
+    /// written; <c>notices</c> and <c>options</c> its stored migration report's, <c>report</c> its stored publish report,
+    /// <c>defaults</c> said when the request gives no options, as a publish answers them. The package is not migrated again.
+    /// </summary>
+    private async Task<JsonObject> AlreadyPublishedAsync(MigratePackageRequest request, Answer answer, PublishedMigration already, CancellationToken ct)
+    {
+        answer.NewVersion = already.Version;
+        answer.Notices = already.MigrationReport?["notices"] is JsonArray notices ? [.. notices.Select(Text).OfType<string>()] : [];
+        answer.Options = already.MigrationReport?["options"] as JsonObject;
+        answer.Report = already.PublishReport;
+        if (request.Options is null)
+            answer.Defaults = MigrationOptionsFile.Defaults;
+        if (!request.Publish)
+            return answer.As(WouldPublish);
+
+        await publisher.MovePinAsync(request.Owner, request.Name, already.Version, ct);
+        logger.LogInformation(
+            "Bulk publish: an account package was published from its pinned version already; the pin moved to it. Package={Package}, From={From}, To={To}",
+            request.Name, answer.OldVersion, already.Version);
         return answer.As(Published);
     }
 
@@ -353,6 +387,9 @@ public sealed class MigratePackage(
 
         return migrated with { ManifestJson = manifest, Files = files };
     }
+
+    private static string? Text(JsonNode? node) =>
+        node is JsonValue value && value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : null;
 
     private static string FirstOf(PublishReport report) =>
         report.Refusals.Count > 0 ? report.Refusals[0].Sentence : PackagePublishSentences.EngineFailed().Sentence;
