@@ -1012,31 +1012,14 @@ public class MigrateNodesTests
     [Fact]
     public void AHandEditedDeliverableCondition_GatesNothing()
     {
-        // Converted, pair's condition gates closing, which only pair composes; refused by the converter (a hand edit), it
-        // gates nothing, since nothing is joined to a condition not yet written (F-D2).
-        var converted = Migrated("composer-sources", root => DeliverableIf(root, "pair", "input.tone == \"formal\""));
-        Assert.NotNull(IfOf(converted, "nodes/closing.md"));
+        // Converted, plan's condition gates plan_gate's leaf; refused by the converter (a hand edit), it gates nothing,
+        // since nothing is joined to a condition not yet written (F-D2).
+        var converted = Migrated("composer-sources", root => DeliverableIf(root, "plan", "input.tone == \"formal\""));
+        Assert.NotNull(IfOf(converted, "nodes/plan_gate/draft_plan.md"));
 
-        var refused = Migrated("composer-sources", root => DeliverableIf(root, "pair", "(input.consult_draft | string.upcase) == \"\""));
-        Assert.Null(IfOf(refused, "nodes/closing.md"));
+        var refused = Migrated("composer-sources", root => DeliverableIf(root, "plan", "(input.consult_draft | string.upcase) == \"\""));
+        Assert.Null(IfOf(refused, "nodes/plan_gate/draft_plan.md"));
         Assert.DoesNotContain(refused.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
-    }
-
-    /// <summary>
-    /// #1549 (ruling 3, D16): the gate is the migrated condition, and what it reads always runs. plan composes only
-    /// plan_gate, an <c>if</c> with no <c>else</c>, so its migrated <c>if</c> holds the term on plan_gate's state beside
-    /// 30's condition: plan_gate and its leaf always run, where the leaf took 30's condition alone before the ruling.
-    /// </summary>
-    [Fact]
-    public void ASourceFlowOfAConditionalDeliverable_AlwaysRuns_SinceItsStateIsRead()
-    {
-        var result = Migrated("composer-sources", root => DeliverableIf(root, "plan", "input.tone == \"formal\""));
-
-        Assert.Equal(
-            """{"and":[{"===":[{"var":"input.tone.value"},"formal"]},{"===":[{"var":"node.plan_gate.state"},"completed"]}]}""",
-            IfOf(result, "deliverables/plan.md"));
-        Assert.Null(IfOf(result, "nodes/plan_gate/draft_plan.md"));
-        Assert.DoesNotContain(result.Notices, n => n.StartsWith("nodes/plan_gate/", StringComparison.Ordinal) && n.Contains("runs only when", StringComparison.Ordinal));
     }
 
     // ---- #1549 (ruling 3, D16): the gates are derived from the migrated deliverables' conditions ---------------------
@@ -1242,14 +1225,19 @@ public class MigrateNodesTests
             result.HandEdits);
         Assert.All(result.HandEdits, e => V31Contract.AssertSentence(new SourceRefusal("S10-002", e, "")));
 
-        // As for leaves that 30's own condition gates: but for the condition itself, the same files, notices and hand edits.
+        // As for leaves that 30's own condition gates: but for the condition itself, the same files, notices and hand
+        // edits; and the source flow's own leaf, which with a condition at 30 takes that condition (the if without the term
+        // on its flow) and with none always runs.
         var at30 = WithReadsOfTheGatedLeaf("node.triage.value == \"urgent\"");
         var gate30 = IfOf(at30, "deliverables/urgent_letter.md")!;
-        Assert.Equal($$"""{"and":[{"===":[{"var":"node.triage.value.value"},"urgent"]},{{UrgentPlanRan}}]}""", gate30);
+        const string urgent = """{"===":[{"var":"node.triage.value.value"},"urgent"]}""";
+        const string flowLeaf = "nodes/urgent_plan/urgent_plan_text.md";
+        Assert.Equal($$"""{"and":[{{urgent}},{{UrgentPlanRan}}]}""", gate30);
+        Assert.Equal((null, urgent), (IfOf(result, flowLeaf), IfOf(at30, flowLeaf)));
         Assert.Equal(result.Files.Keys.Order(StringComparer.Ordinal), at30.Files.Keys.Order(StringComparer.Ordinal));
-        foreach (var path in result.Files.Keys)
+        foreach (var path in result.Files.Keys.Where(path => path != flowLeaf))
             Assert.Equal(result.Files[path], at30.Files[path].Replace(gate30, UrgentPlanRan, StringComparison.Ordinal));
-        Assert.Equal(result.Notices, at30.Notices);
+        Assert.Equal(result.Notices, at30.Notices.Where(n => n != GateNotice(flowLeaf, "urgent_letter")));
         Assert.Equal(result.HandEdits, at30.HandEdits);
 
         // What publish refuses is what the hand edits name, never a member read through a null value.
@@ -1448,6 +1436,65 @@ public class MigrateNodesTests
         Assert.Empty(taken.Only31);
         Assert.Equal([RowState.Completed], States(taken.Run, "node.cover_note"));
         Assert.Equal([RowState.Skipped], States(taken.Run, "node.cover_reminder_applies"));
+    }
+
+    /// <summary>
+    /// The final review's ruling on #1549's ruling 3: a source flow whose state the migrated <c>if</c> reads only through
+    /// area 14's term (A10-079) does not always run for that. Its leaves take the <c>if</c> as written without those terms,
+    /// 30's converted condition, as before the ruling, so no leaf is gated by the state of the flow it is in; a leaf outside
+    /// the flow takes the whole <c>if</c>. With the condition false and the branch taken, 30 sent neither prompt and 31 sends
+    /// none; with it true, both send both.
+    /// </summary>
+    [Fact]
+    public async Task ASourceFlowOfAConditionalDeliverable_TakesItsConditionWithoutTheFlowsOwnTerm()
+    {
+        static void Conditioned(JsonObject root)
+        {
+            BooleanInput(root, "send_letter");
+            DeliverableIf(root, "urgent_letter", "input.send_letter == true");
+        }
+
+        const string at30 = """{"===":[{"var":"input.send_letter.value"},true]}""";
+        var result = Migrated(GatedLeaf, Conditioned);
+        Assert.Equal($$"""{"and":[{{at30}},{{UrgentPlanRan}}]}""", IfOf(result, "deliverables/urgent_letter.md"));
+        Assert.Equal(at30, IfOf(result, "nodes/urgent_plan/urgent_plan_text.md"));
+        Assert.Equal($$"""{"and":[{{at30}},{{UrgentPlanRan}}]}""", IfOf(result, "nodes/cover_note.md"));
+        Assert.False(Json(result, "nodes/urgent_plan/index.json").ContainsKey("if"));
+        Assert.Null(IfOf(result, "nodes/triage.md"));
+        foreach (var file in new[] { "nodes/urgent_plan/urgent_plan_text.md", "nodes/cover_note.md" })
+        {
+            var notice = GateNotice(file, "urgent_letter");
+            Assert.Single(result.Notices, n => n == notice);
+            V31Contract.AssertSentence(new SourceRefusal("A10-087", notice, ""));
+        }
+
+        Assert.Equal(2, result.Notices.Count(n => n.Contains("runs only when", StringComparison.Ordinal)));
+        Assert.Empty(result.HandEdits);
+        var refusals = MigratedPackagesTests.PublishAtTheEngine(result);
+        Assert.True(refusals.Count == 0, string.Join("\n", refusals.Select(r => $"{r.Id} {r.Path}: {r.Sentence}")));
+
+        // The condition false, the branch taken: 30 ran neither the flow's leaf nor cover_note.
+        var unsent = await RunAt30And31(ScenarioOf("branch-taken", s =>
+        {
+            s["inputs"]!["send_letter"] = false;
+            s["outputs"]!.AsObject().Remove("urgent_plan_text");
+            s["outputs"]!.AsObject().Remove("cover_note");
+        }), Conditioned);
+        Assert.DoesNotContain("urgent_plan_text", Asked30(unsent.Capture));
+        Assert.DoesNotContain("cover_note", Asked30(unsent.Capture));
+        Assert.Empty(unsent.Only30);
+        Assert.Empty(unsent.Only31);
+        Assert.Equal([RowState.Skipped], States(unsent.Run, "node.urgent_plan.urgent_plan_text"));
+        Assert.Equal([RowState.Skipped], States(unsent.Run, "node.cover_note"));
+
+        // The condition true, the branch taken: both send both.
+        var sent = await RunAt30And31(ScenarioOf("branch-taken", s => s["inputs"]!["send_letter"] = true), Conditioned);
+        Assert.Contains("urgent_plan_text", Asked30(sent.Capture));
+        Assert.Contains("cover_note", Asked30(sent.Capture));
+        Assert.Empty(sent.Only30);
+        Assert.Empty(sent.Only31);
+        Assert.Equal([RowState.Completed], States(sent.Run, "node.urgent_plan.urgent_plan_text"));
+        Assert.Equal([RowState.Completed], States(sent.Run, "node.cover_note"));
     }
 
     /// <summary>

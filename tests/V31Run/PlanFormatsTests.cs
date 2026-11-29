@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Consultologist.Api.Tests.V31Source;
 using Consultologist.Api.Tests.V31Types;
 using Consultologist.PackageFormat.V31;
 using Consultologist.PackageFormat.V31.Run;
@@ -175,6 +176,64 @@ public class PlanFormatsTests
         var overFormats = BundleOf(over);
         Assert.Equal("false", overFormats.Expand(Ref("record")).ToJsonString());
         Assert.False(overFormats.Validate(new JsonObject { ["f0"] = "Margaret Okafor" }, Ref("record")).Valid);
+    }
+
+    /// <summary>
+    /// What publish's check of the format files (<see cref="TypeFixture.CheckTypes"/>) refuses of a package with the format
+    /// files <c>row</c>, 98 text fields (99 schemas); <c>table</c>, 99 properties that each refer to <c>row</c> and
+    /// <paramref name="more"/> text fields; and, with <paramref name="outer"/>, <c>outer</c>, whose one property refers to
+    /// <c>table</c> by its name. No file is near the reader's size bound, which one record of 10,000 fields is past (S01-038).
+    /// </summary>
+    private static IReadOnlyList<SourceRefusal> PublishRefuses(int more, bool outer)
+    {
+        static string File(JsonObject properties) => new JsonObject
+        {
+            ["$schema"] = "urn:consultologist:spec:31:dialect",
+            ["type"] = "object",
+            ["properties"] = properties,
+            ["required"] = new JsonArray([.. properties.Select(p => (JsonNode?)JsonValue.Create(p.Key))]),
+            ["additionalProperties"] = false,
+        }.ToJsonString();
+
+        var fields = new JsonObject();
+        for (var i = 0; i < 98; i++)
+            fields[$"f{i}"] = new JsonObject { ["type"] = "string" };
+        var columns = new JsonObject();
+        for (var i = 0; i < 99; i++)
+            columns[$"r{i}"] = new JsonObject { ["$ref"] = "row" };
+        for (var i = 0; i < more; i++)
+            columns[$"m{i}"] = new JsonObject { ["type"] = "string" };
+
+        var files = SourceFixture.Minimal()
+            .With("formats/index.json", SourceFixture.Index(outer ? ["row", "table", "outer"] : ["row", "table"]))
+            .With("formats/row.json", File(fields))
+            .With("formats/table.json", File(columns));
+        if (outer)
+            files.With("formats/outer.json", File(new JsonObject { ["t"] = new JsonObject { ["$ref"] = "table" } }));
+        return TypeFixture.CheckTypes(files).Refusals;
+    }
+
+    [Fact]
+    public void AtTenThousandAndOneSchemas_PublishSaysA03011_ByFileAndByName()
+    {
+        // #1549 (ruling 11, D9; the final review): the refusal's words at publish, by each route. By file: table is itself,
+        // 99 references to row (each the reference and row's 99 schemas) and its own text fields, so with 99 of them it is
+        // 1 + 99 x 100 + 99 = 10,000 schemas, accepted, and with 100 it is 10,001, refused.
+        Assert.Empty(PublishRefuses(99, outer: false));
+        var byFile = Assert.Single(PublishRefuses(100, outer: false));
+        Assert.Equal(
+            ("A03-011", "formats/table.json", "Format 'table' expands to more than 10,000 schemas through the formats it refers to; refer to fewer."),
+            (byFile.Id, byFile.Path, byFile.Sentence));
+        V31Contract.AssertSentence(byFile);
+
+        // By name: outer is itself, its reference to table, and table. With table at 9,998 it is 10,000, accepted; with
+        // table at 9,999, itself accepted, outer is 10,001 and it alone is refused.
+        Assert.Empty(PublishRefuses(97, outer: true));
+        var byName = Assert.Single(PublishRefuses(98, outer: true));
+        Assert.Equal(
+            ("A03-011", "formats/outer.json", "Format 'outer' expands to more than 10,000 schemas through the formats it refers to; refer to fewer."),
+            (byName.Id, byName.Path, byName.Sentence));
+        V31Contract.AssertSentence(byName);
     }
 
     [Fact]

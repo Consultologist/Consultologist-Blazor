@@ -568,11 +568,10 @@ public class RecordSealerTests
         var job = V31Job.Of("nested-note");
         job.State.Status = ConsultGenerationJobStatuses.Scheduled;
         var log = new CapturingLogger<ConsultGenerationJobs>();
-        using var gone = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+        var gone = new CancellationToken(canceled: true);
 
-        await ConsultGenerationJobs.SealCancelledAsync(job.Sealer, 12, V31Job.JobId, log, gone.Token);
+        await ConsultGenerationJobs.SealCancelledAsync(job.Sealer, 12, V31Job.JobId, log, gone);
 
-        Assert.True(gone.IsCancellationRequested);
         Assert.Null(job.State.RecordHash);
         Assert.DoesNotContain(log.Entries, e => e.Level >= LogLevel.Warning);
         Assert.Equal(

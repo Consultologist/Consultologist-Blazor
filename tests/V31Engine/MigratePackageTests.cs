@@ -63,6 +63,9 @@ public class MigratePackageTests
         /// <summary>Stands in for <see cref="PackagePublish.RunAsync"/> when set.</summary>
         public Func<IReadOnlyDictionary<string, byte[]>, PublishOptions, Task<PublishOutcome>>? Pipeline { get; set; }
 
+        /// <summary>#1549 (the final review): the count of the moved reads over the hand edits, when a test replaces it.</summary>
+        public Func<Migration31Result, Migration31Result, IEnumerable<string>, TypeRegistry, Migration31Result>? Recount { get; set; }
+
         /// <summary>What each <see cref="IV31RegistryWriter.WriteAsync"/> was given, in order.</summary>
         public List<(string Version, IReadOnlyList<PublishFile> Files, PublishedStamp Stamp)> Writes { get; } = [];
 
@@ -146,8 +149,13 @@ public class MigratePackageTests
             {
                 Pipeline = (upload, options) => Pipeline?.Invoke(upload, options) ?? PackagePublish.RunAsync(upload, options),
             };
-            return new MigratePackage(
+            var operation = new MigratePackage(
                 Accounts, Settings, Pins, Sources, publisher, Types.Value, V31Job.Toolchain.Value, TestFormats.Catalog, OutputContractCatalog.Load(), Limits, Log);
+            return Recount is null ? operation : new MigratePackage(
+                Accounts, Settings, Pins, Sources, publisher, Types.Value, V31Job.Toolchain.Value, TestFormats.Catalog, OutputContractCatalog.Load(), Limits, Log)
+            {
+                Recount = Recount,
+            };
         }
 
         public Task<JsonObject> RunAsync(MigratePackageRequest request) => Operation().RunAsync(request, CancellationToken.None);
@@ -355,6 +363,24 @@ public class MigratePackageTests
         Assert.Equal(MigratePackage.Published, (string?)published["outcome"]);
         Assert.Empty(Strings(published["handEditsLeft"]));
         Assert.Single(rig.Writes);
+    }
+
+    [Fact]
+    public async Task AFaultCountingTheMovedReadsOverTheHandEdits_IsNotMigrated_AsAMigrationFaultIs()
+    {
+        // #1549 (the final review): the count runs the checker over the operator's edits; a fault in it is answered, not
+        // thrown (a 500 would leave the script's row unknown), with the sentence a fault in the migration gets.
+        const string package = "edge-unruled-whitespace";
+        var rig = new Rig(package, "v2026.11.1") { Recount = (_, _, _, _) => throw new InvalidOperationException("The checker faulted.") };
+
+        var answer = await rig.RunAsync(Request(OptionsOf(package), HandEditsOf(package)));
+
+        Assert.Equal(MigratePackage.NotMigrated + "The workflow couldn't be published because the engine failed. Tell the operator.", (string?)answer["outcome"]);
+        V31Contract.AssertSentence(PackagePublishSentences.EngineFailed());
+        Assert.Null((string?)answer["newVersion"]);
+        Assert.Null(answer["report"]);
+        Assert.Empty(Strings(answer["handEditsLeft"]));
+        rig.AssertNothingWritten();
     }
 
     [Fact]
