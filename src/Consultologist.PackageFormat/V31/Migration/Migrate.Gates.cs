@@ -30,8 +30,9 @@ internal static partial class Migrate
     /// deliverable's <c>if</c> in <see cref="Migrated.Sources"/>, area 14's terms on its sources included (A10-079), so a
     /// pass that writes a deliverable's condition is covered with no wiring of its own. K, what 30 ran whatever the
     /// deliverables, is the closure over 30's edges (and each flow's edge to its children) of every classifier as 30 took one
-    /// (<see cref="IsClassifier30"/>, ruling 14), every node a deliverable's written condition reads (a source flow whose
-    /// <c>state</c> a term reads among them, so no leaf is gated by the state of the flow it is in), every top-level
+    /// (<see cref="IsClassifier30"/>, ruling 14), every node a deliverable's written condition reads but through the terms on its
+    /// sources (<see cref="WithoutSourceRanTerms"/>: a source flow such a term names, and what it reaches, take the condition
+    /// without those terms, so no leaf is gated by the state of the flow it is in; with nothing left it is in K), every top-level
     /// <c>if</c>/<c>case</c> flow's decision reads, and the roots of every deliverable with no condition or one not yet
     /// written (30's text, a hand edit). A top-level node outside K, not a check, that a deliverable with a written condition
     /// reaches, is gated by those deliverables' conditions in 30's order (one, or joined by <c>or</c>), for each leaf of it
@@ -65,7 +66,7 @@ internal static partial class Migrate
                 always.AddRange(m.Walk30.EdgesOf(id));
         }
 
-        var gating = new List<(string Id, JsonNode Rule, HashSet<string> Reach)>();
+        var gating = new List<(string Id, JsonNode Rule, HashSet<string> Reach, JsonNode? At30, HashSet<string> Sources)>();
         foreach (var deliverable in m.Manifest30.EffectiveDeliverables)
         {
             var roots = new List<string>();
@@ -83,14 +84,20 @@ internal static partial class Migrate
                 continue;
             }
 
-            foreach (var path in JsonLogicShape.Paths(rule))
+            // The final review's ruling: a source the condition reads only through the term that says it ran (A10-079) does
+            // not always run for that. It, and what it reaches, take the condition as written without those terms (30's own
+            // part); with no such part, the source runs whatever the deliverables, as it did before the term was a gate.
+            var (at30, terms) = WithoutSourceRanTerms(m, deliverable.Id, rule);
+            if (at30 is null)
+                always.AddRange(terms);
+            foreach (var path in JsonLogicShape.Paths(terms.Count == 0 ? rule : at30 ?? new JsonObject()))
             {
                 var segments = path.Split('.');
                 if (segments.Length > 1 && segments[0] is "node" or "check")
                     always.Add(segments[1]);
             }
 
-            gating.Add((deliverable.Id, rule, WorkflowNodeClosure.Reachable(roots, edges)));
+            gating.Add((deliverable.Id, rule, WorkflowNodeClosure.Reachable(roots, edges), at30, WorkflowNodeClosure.Reachable(terms, edges)));
         }
 
         var gates = new Dictionary<string, DeliverableGate>(StringComparer.Ordinal);
@@ -103,19 +110,52 @@ internal static partial class Migrate
             if (by.Count == 0)
                 continue;
 
+            // A node outside K that a term's source reaches has 30's part to take: with none, the source is in K.
+            var rules = by.Select(g => g.Sources.Contains(id) ? g.At30! : g.Rule).ToList();
             var ids = by.Select(g => g.Id).ToList();
             foreach (var leaf in Leaves(m, tree, id, 0).Where(l => !ran.Contains(l)))
             {
                 gates[leaf] = new DeliverableGate(
-                    by.Count == 1
-                        ? by[0].Rule.DeepClone()
-                        : new JsonObject { ["or"] = new JsonArray([.. by.Select(g => g.Rule.DeepClone())]) },
+                    rules.Count == 1
+                        ? rules[0].DeepClone()
+                        : new JsonObject { ["or"] = new JsonArray([.. rules.Select(r => r.DeepClone())]) },
                     ids);
             }
         }
 
         return gates;
     }
+
+    /// <summary>
+    /// The final review's ruling on #1549's ruling 3: <paramref name="rule"/> (deliverable <paramref name="id"/>'s
+    /// <c>if</c> as written) without the terms the deliverables pass joined for its sources that may not run
+    /// (<see cref="Migrated.SourceRanTerms"/>), and those sources' ids. The terms are the last of the written <c>and</c>, in
+    /// the order joined, or the whole rule: what is left is 30's condition as written (one term, or their <c>and</c>), or
+    /// <c>null</c> when the deliverable had none. A rule whose end is not those terms is read whole, with no source named.
+    /// </summary>
+    private static (JsonNode? At30, List<string> Sources) WithoutSourceRanTerms(Migrated m, string id, JsonObject rule)
+    {
+        if (!m.SourceRanTerms.TryGetValue(id, out var joined) || joined.Count == 0)
+            return (rule, []);
+        var sources = joined.Select(j => j.Source).ToList();
+        var written = rule is { Count: 1 } && rule["and"] is JsonArray all ? all.ToList() : [rule];
+        if (written.Count < joined.Count
+            || !joined.Select(j => j.Term).SequenceEqual(written.Skip(written.Count - joined.Count), JsonNodeComparer))
+        {
+            return (rule, []);
+        }
+
+        var left = written.Take(written.Count - joined.Count).ToList();
+        return left.Count switch
+        {
+            0 => (null, sources),
+            1 => (left[0]!.DeepClone(), sources),
+            _ => (new JsonObject { ["and"] = new JsonArray([.. left.Select(t => t?.DeepClone())]) }, sources),
+        };
+    }
+
+    private static readonly IEqualityComparer<JsonNode?> JsonNodeComparer =
+        EqualityComparer<JsonNode?>.Create(JsonNode.DeepEquals, node => node?.GetValueKind().GetHashCode() ?? 0);
 
     /// <summary>Whether <paramref name="one"/> and <paramref name="other"/> gate the same leaves, each by the same rule of the same deliverables.</summary>
     public static bool SameGates(IReadOnlyDictionary<string, DeliverableGate> one, IReadOnlyDictionary<string, DeliverableGate> other)

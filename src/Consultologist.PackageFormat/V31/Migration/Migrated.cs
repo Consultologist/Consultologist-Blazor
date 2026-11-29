@@ -165,6 +165,14 @@ internal sealed class Migrated
     public IReadOnlyDictionary<string, DeliverableGate> Gates { get; set; } = Migrate.NoDeliverableGates;
 
     /// <summary>
+    /// #1549 (ruling 3, the final review's ruling): the terms the deliverables pass joined to a deliverable's <c>if</c>
+    /// for its sources that may not run (A10-079, <see cref="Migrate.Deliverables"/>), by deliverable id: each source's 30
+    /// id and its term as written, in the order joined. <see cref="Migrate.GatesAsWritten"/> reads the written <c>if</c>
+    /// without them for what such a source reaches.
+    /// </summary>
+    public Dictionary<string, List<(string Source, JsonNode Term)>> SourceRanTerms { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>
     /// #1508 (item 1; F-D4): the 30 node ids always valued at 30, ignoring the gates (<see cref="ConversionRead.AlwaysValued"/>
     /// counts a gated leaf as not), by which R15 judges a deliverable's source.
     /// </summary>
