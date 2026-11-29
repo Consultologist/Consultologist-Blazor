@@ -891,6 +891,11 @@ public sealed class ConsultGenerationJobs
                 await Task.Delay(CancelSealPollInterval, cancellationToken);
             }
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The caller went away while the route waited: no sealing fault; the read or the sweep seals it after.
+            logger.LogInformation("V31 record not sealed at cancel: the request ended while the route waited. JobId={JobId}", jobId);
+        }
         catch (Exception ex)
         {
             logger.LogWarning(
