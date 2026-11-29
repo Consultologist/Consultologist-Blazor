@@ -233,7 +233,11 @@ Each notice reads:
   answer for is recorded *"unknown: <fault>"*, since it may have been published, and listed for the operator to check
   (A11-017: *"The engine did not answer for this package; check whether it was published before sending this
   list."*); and a rerun carries the earlier record's published and unknown rows forward, so no package that was or may
-  have been published drops out of the owners' list.
+  have been published drops out of the owners' list. A storage fault in the publish is the route's 500, so the row
+  is `unknown`; a rerun after one that came once the version was stamped and the latest pointer moved, but before the
+  pin did, publishes nothing again: the pin moves to the version whose stamp says it was migrated from the pinned
+  version, and the answer is `published` with it ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549),
+  ruling 13).
 - **Recorded as a migration:** the version's publish record says *"migrated by the operator from
   <old version>"*, with the byte-equivalence report and the list of hand edits attached. The
   Editor and History show it ([part 09](09-engine-and-pages.md#62-the-job-header)).

@@ -1043,7 +1043,15 @@ or gives a member of the wrong shape (or deletes `manifest.json`) is a 400 with 
    fault of the account settings is a 500, as before.
 1. **The package the account's pin names**, as stored (`IWorkflowPackageSources`). A name that is not an account
    package, or that the pin does not name: A11-016. A stored package that cannot be read: A11-007 (the fault logged by
-   its type).
+   its type). **A version already published from it** (#1549, ruling 13, D13: a rerun after a publish whose pin move
+   faulted): the package's latest version is read (`V31PackagePublisher.FindMigrationAsync`: the latest pointer, then
+   that version's stamp); when its stamp's `migratedFrom` is the version the pin names, nothing is migrated or
+   published again. The pin moves to that version (`MovePinAsync`; the pointer names it already) and the answer is
+   `published` with it as `newVersion`; `notices` and `options` are the version's stored migration report's,
+   `report` its stored publish report, and `defaults` is said when no `options` are given, as for a publish. A dry run
+   answers `would publish` with it and moves nothing. A latest version that is the pinned one, that has no 31 stamp,
+   that was published by hand (no `migratedFrom`) or migrated from another version is not taken: the steps below run
+   as before. A fault reading the pointer or the version's files is a 500, as a storage fault of the publish is.
 2. **The choices:** `options` read with `Migration31Options.FromJson` (A10-070 to A10-072, A10-082), or the defaults,
    said in the answer's `defaults` (A10-083).
 3. **The migration** (`WorkflowPackageMigration30To31.Migrate`, with the 24 → 25 rung's contract resolver): a refusal is
@@ -1076,8 +1084,10 @@ or gives a member of the wrong shape (or deletes `manifest.json`) is a 400 with 
 
 A package that is not migrated has nothing written: its 30 version and its pin are as they were (comment 8 on #1508).
 A fault of the account store, the account settings or the registry's storage is not answered as `not migrated`: it reaches
-the route as a 500. Before the stamp nothing is published; after it the version is stamped and the pointer or the pin
-may not have moved.
+the route as a 500 (ruling 13 on #1549: the script records the row `unknown`). Before the stamp nothing is published;
+after it the version is stamped and the pointer or the pin may not have moved. A rerun after a pin move that faulted
+moves the pin to the version (step 1); after a pointer write that faulted the pointer names no such version, and the
+rerun publishes the package again as a new version, the earlier one left stamped and named by no pointer or pin.
 
 **The answer** (200): `{ "owner", "name", "oldVersion", "newVersion", "outcome", "handEditsLeft", "notices", "report",
 "options", "defaults", "accountNotices" }`, the last only when it has a sentence (an older engine's answer has none,
