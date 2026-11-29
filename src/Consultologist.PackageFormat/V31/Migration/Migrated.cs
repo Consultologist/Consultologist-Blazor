@@ -157,14 +157,12 @@ internal sealed class Migrated
     public Dictionary<string, ConversionRead> NodeReads { get; } = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// #1508 (2026-11-26, item 1; F-D1, F-D2): each 30 leaf only deliverables with a condition need, by id, to its gate
-    /// (those deliverables' converted conditions, one or joined by <c>or</c>, canonical JSON Logic), which the nodes pass
-    /// writes as its <c>if</c>; filled before any node is written.
+    /// #1508 (2026-11-26, item 1; F-D1, F-D2) and #1549 (ruling 3, D16): each 30 leaf only deliverables with a condition
+    /// need, by id, to its gate, which the nodes pass writes as its <c>if</c> with A10-087. It is given to the run before
+    /// any pass: what the run before it wrote gives (<see cref="Migrate.GatesAsWritten"/>), and none in a migration's first
+    /// run. No pass adds to it.
     /// </summary>
-    public Dictionary<string, JsonNode> DeliverableGates { get; } = new(StringComparer.Ordinal);
-
-    /// <summary>Each leaf of <see cref="DeliverableGates"/>, by id, to the deliverables whose conditions gate it, in 30's order (A10-087).</summary>
-    public Dictionary<string, IReadOnlyList<string>> GatingDeliverables { get; } = new(StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, DeliverableGate> Gates { get; set; } = Migrate.NoDeliverableGates;
 
     /// <summary>
     /// #1508 (item 1; F-D4): the 30 node ids always valued at 30, ignoring the gates (<see cref="ConversionRead.AlwaysValued"/>

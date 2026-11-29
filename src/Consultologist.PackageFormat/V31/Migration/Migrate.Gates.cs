@@ -3,25 +3,44 @@ using System.Text.Json.Nodes;
 namespace Consultologist.PackageFormat.V31.Migration;
 
 /// <summary>
-/// #1508 (ruled by the owner, 2026-11-26, item 1; F-D1 to F-D5; part 10 § 1.2): the nodes only deliverables with a
-/// condition need. 30 ran only what an applicable deliverable needed (<c>ConsultGenerationJobStarter.DecideFireSet</c>: the
-/// firing deliverables' closure, classifiers and gating reads always); 31 runs every node, so the migration writes the
-/// condition on each leaf of such a node (<see cref="Migrated.DeliverableGates"/>), which <see cref="WriteNode"/> puts in
-/// the leaf's <c>if</c> with A10-087.
+/// #1549 (ruling 3, D16): one leaf's gate: <paramref name="Rule"/>, the migrated conditions of the deliverables that need
+/// it (one, or joined by <c>or</c>; canonical JSON Logic), which the nodes pass writes as its <c>if</c>, and
+/// <paramref name="Deliverables"/>, those deliverables in 30's order (A10-087).
+/// </summary>
+internal sealed record DeliverableGate(JsonNode Rule, IReadOnlyList<string> Deliverables);
+
+/// <summary>
+/// #1508 (ruled by the owner, 2026-11-26, item 1; F-D1 to F-D5; part 10 § 1.2) and #1549 (ruling 3, D16): the nodes only
+/// deliverables with a condition need. 30 ran only what an applicable deliverable needed
+/// (<c>ConsultGenerationJobStarter.DecideFireSet</c>: the firing deliverables' closure, classifiers and gating reads
+/// always); 31 runs every node, so the migration writes the condition on each leaf of such a node
+/// (<see cref="Migrated.Gates"/>), which <see cref="WriteNode"/> puts in the leaf's <c>if</c> with A10-087. The condition
+/// is the deliverable's <b>migrated</b> one, read from the deliverable as written once every pass has run
+/// (<see cref="GatesAsWritten"/>): the passes that read the gates run before the deliverables are written, so the
+/// migration runs its passes again on the gates the run before it gave, until they are the ones it was given
+/// (<c>WorkflowPackageMigration30To31.Migrate</c>).
 /// </summary>
 internal static partial class Migrate
 {
+    /// <summary>No leaf gated: the gates of a migration's first run, which knows no deliverable's migrated condition yet.</summary>
+    public static IReadOnlyDictionary<string, DeliverableGate> NoDeliverableGates { get; } = new Dictionary<string, DeliverableGate>(StringComparer.Ordinal);
+
     /// <summary>
-    /// Fills <see cref="Migrated.DeliverableGates"/> and <see cref="Migrated.GatingDeliverables"/> (F-D2). K, what 30 ran
-    /// whatever the deliverables, is the closure over 30's edges (and each flow's edge to its children) of every
-    /// classifier, every node a deliverable's condition reads, every top-level <c>if</c>/<c>case</c> flow's decision reads,
-    /// and the roots of every deliverable with no condition or one the converter refused. A top-level node outside K, not a
-    /// check, whose subtree holds no <c>while</c> (F-D3), that a deliverable with a converted condition reaches, is gated by
-    /// those deliverables' conditions in 30's order (one, or joined by <c>or</c>), written for each leaf of it (F-D1) that is
-    /// not a check and not in K.
+    /// The gates the package as written gives, by leaf (F-D2; #1549, ruling 3): read after every pass, from each
+    /// deliverable's <c>if</c> in <see cref="Migrated.Sources"/>, area 14's terms on its sources included (A10-079), so a
+    /// pass that writes a deliverable's condition is covered with no wiring of its own. K, what 30 ran whatever the
+    /// deliverables, is the closure over 30's edges (and each flow's edge to its children) of every classifier, every node a
+    /// deliverable's written condition reads (a source flow whose <c>state</c> a term reads among them, so no leaf is gated
+    /// by the state of the flow it is in), every top-level <c>if</c>/<c>case</c> flow's decision reads, and the roots of
+    /// every deliverable with no condition or one not yet written (30's text, a hand edit). A top-level node outside K, not a
+    /// check, whose subtree holds no <c>while</c> (F-D3), that a deliverable with a written condition reaches, is gated by
+    /// those deliverables' conditions in 30's order (one, or joined by <c>or</c>), for each leaf of it (F-D1) that is not a
+    /// check and not in K.
     /// </summary>
-    private static void DeliverableGates(Migrated m, NodeTree tree)
+    public static Dictionary<string, DeliverableGate> GatesAsWritten(Migrated m)
     {
+        ArgumentNullException.ThrowIfNull(m);
+        var tree = new NodeTree(m.Manifest30.Nodes ?? []);
         var edges = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         foreach (var (id, targets) in WorkflowNodeClosure.Edges(m.Manifest30.Nodes ?? [], m.Walk30.Edges))
             edges[id] = new HashSet<string>(targets, StringComparer.Ordinal);
@@ -46,7 +65,6 @@ internal static partial class Migrate
         }
 
         var gating = new List<(string Id, JsonNode Rule, HashSet<string> Reach)>();
-        var scope = m.Scope((string?)null);
         foreach (var deliverable in m.Manifest30.EffectiveDeliverables)
         {
             var roots = new List<string>();
@@ -57,9 +75,8 @@ internal static partial class Migrate
             if (deliverable.Check is { } check)
                 roots.Add(check.StartsWith("node.", StringComparison.Ordinal) ? check["node.".Length..] : check);
 
-            var condition = deliverable.If ?? deliverable.When;
-            var rule = condition is null ? null : WorkflowConditionConverter.FromScriban(condition, scope, ConversionKind.Condition).Logic;
-            if (rule is null)
+            // The condition as the deliverables pass wrote it: JSON Logic, or nothing to gate by (none, or 30's text).
+            if (!m.Sources.TryGetValue($"deliverables/{deliverable.Id}.md", out var written) || written.Json["if"] is not JsonObject rule)
             {
                 always.AddRange(roots);
                 continue;
@@ -75,6 +92,7 @@ internal static partial class Migrate
             gating.Add((deliverable.Id, rule, WorkflowNodeClosure.Reachable(roots, edges)));
         }
 
+        var gates = new Dictionary<string, DeliverableGate>(StringComparer.Ordinal);
         var ran = WorkflowNodeClosure.Reachable(always, edges);
         foreach (var id in tree.Top)
         {
@@ -87,12 +105,26 @@ internal static partial class Migrate
             var ids = by.Select(g => g.Id).ToList();
             foreach (var leaf in Leaves(m, tree, id, 0).Where(l => !ran.Contains(l)))
             {
-                m.DeliverableGates[leaf] = by.Count == 1
-                    ? by[0].Rule.DeepClone()
-                    : new JsonObject { ["or"] = new JsonArray([.. by.Select(g => g.Rule.DeepClone())]) };
-                m.GatingDeliverables[leaf] = ids;
+                gates[leaf] = new DeliverableGate(
+                    by.Count == 1
+                        ? by[0].Rule.DeepClone()
+                        : new JsonObject { ["or"] = new JsonArray([.. by.Select(g => g.Rule.DeepClone())]) },
+                    ids);
             }
         }
+
+        return gates;
+    }
+
+    /// <summary>Whether <paramref name="one"/> and <paramref name="other"/> gate the same leaves, each by the same rule of the same deliverables.</summary>
+    public static bool SameGates(IReadOnlyDictionary<string, DeliverableGate> one, IReadOnlyDictionary<string, DeliverableGate> other)
+    {
+        ArgumentNullException.ThrowIfNull(one);
+        ArgumentNullException.ThrowIfNull(other);
+        return one.Count == other.Count && one.All(gate =>
+            other.TryGetValue(gate.Key, out var same)
+            && JsonNode.DeepEquals(gate.Value.Rule, same.Rule)
+            && gate.Value.Deliverables.SequenceEqual(same.Deliverables, StringComparer.Ordinal));
     }
 
     /// <summary>Whether node <paramref name="id"/> is a <c>while</c> or holds one in its bodies, at any depth.</summary>

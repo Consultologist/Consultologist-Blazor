@@ -269,7 +269,9 @@ public static class WorkflowPackageMigration30To31
     /// macros and their choices (<see cref="V31.Migration.Migrate.Macros"/>), the checks
     /// (<see cref="V31.Migration.Migrate.Checks"/>), the deliverables (<see cref="V31.Migration.Migrate.Deliverables"/>) and,
     /// last, every header's derived flags (<see cref="V31.Migration.Migrate.Derived"/>, D15). The files are serialised once,
-    /// at the end.
+    /// at the end. #1549 (ruling 3): when the deliverables as written gate a leaf the passes did not gate
+    /// (<see cref="V31.Migration.Migrate.GatesAsWritten"/>), the passes run again on those gates, on a working set read
+    /// anew, and the last run is the result.
     /// </summary>
     public static Migration31Result Migrate(string manifestJson, IReadOnlyDictionary<string, string> files, Migration31Options options) =>
         Migrate(manifestJson, files, options, V31.SourceBounds.FileBytes);
@@ -328,38 +330,64 @@ public static class WorkflowPackageMigration30To31
         if (!result.Succeeded)
             return result;
 
+        // #1549 (ruling 3, D16): a leaf only deliverables with a condition need is gated by their migrated conditions,
+        // which the deliverables pass writes after the passes that read the gates (the nodes, the templates, the macros and
+        // the checks). So the passes run on the gates they are given (none at first), the gates are then read from the
+        // deliverables as written, and while those differ from the ones given, every pass runs again on them, on a working
+        // set read anew: only the last run's files, notices and hand edits are the result, each said once, in pass order.
+        // A package no deliverable of which gates a leaf is migrated by the first run alone.
         Migration31Result Passes()
         {
-            // § 1.9: the reserved and long ids are renamed on the 30 package before any 31 file is written.
-            var (migrated, renameRefusals) = V31.Migration.Migrate.Renames.Apply(read);
-            if (migrated is null)
+            var gates = V31.Migration.Migrate.NoDeliverableGates;
+            var working = read;
+            for (var run = 1; ; run++)
             {
-                return Refused(manifestJson, files, renameRefusals);
-            }
+                // § 1.9: the reserved and long ids are renamed on the 30 package before any 31 file is written.
+                var (migrated, renameRefusals) = V31.Migration.Migrate.Renames.Apply(working);
+                if (migrated is null)
+                {
+                    return Refused(manifestJson, files, renameRefusals);
+                }
 
-            // A10-026: a lone \r became a line end (part 01 § 2.4 refuses one), so the file's bytes changed there.
-            if (Migrated.HasLoneCarriageReturn(manifestJson))
-            {
-                migrated.Notice(MigrationSentences.LoneCarriageReturn("manifest.json"));
-            }
+                migrated.Gates = gates;
 
-            foreach (var file in files.Keys.Where(k => Migrated.HasLoneCarriageReturn(files[k])).Order(StringComparer.Ordinal))
-            {
-                migrated.Notice(MigrationSentences.LoneCarriageReturn(file));
-            }
+                // A10-026: a lone \r became a line end (part 01 § 2.4 refuses one), so the file's bytes changed there.
+                if (Migrated.HasLoneCarriageReturn(manifestJson))
+                {
+                    migrated.Notice(MigrationSentences.LoneCarriageReturn("manifest.json"));
+                }
 
-            V31.Migration.Migrate.Layout(migrated);
-            V31.Migration.Migrate.Inputs(migrated);
-            V31.Migration.Migrate.Nodes(migrated);
-            V31.Migration.Migrate.Templates(migrated);
-            V31.Migration.Migrate.Macros(migrated);
-            V31.Migration.Migrate.Checks(migrated);
-            V31.Migration.Migrate.Deliverables(migrated);
-            V31.Migration.Migrate.StripLoopItems(migrated);
-            V31.Migration.Migrate.LineEndings(migrated);
-            V31.Migration.Migrate.Derived(migrated);
-            PastTheInstanceLimit(migrated);
-            return migrated.Result(at30.Notices);
+                foreach (var file in files.Keys.Where(k => Migrated.HasLoneCarriageReturn(files[k])).Order(StringComparer.Ordinal))
+                {
+                    migrated.Notice(MigrationSentences.LoneCarriageReturn(file));
+                }
+
+                V31.Migration.Migrate.Layout(migrated);
+                V31.Migration.Migrate.Inputs(migrated);
+                V31.Migration.Migrate.Nodes(migrated);
+                V31.Migration.Migrate.Templates(migrated);
+                V31.Migration.Migrate.Macros(migrated);
+                V31.Migration.Migrate.Checks(migrated);
+                V31.Migration.Migrate.Deliverables(migrated);
+                V31.Migration.Migrate.StripLoopItems(migrated);
+                V31.Migration.Migrate.LineEndings(migrated);
+                V31.Migration.Migrate.Derived(migrated);
+
+                var written = V31.Migration.Migrate.GatesAsWritten(migrated);
+                if (V31.Migration.Migrate.SameGates(written, gates))
+                {
+                    PastTheInstanceLimit(migrated);
+                    return migrated.Result(at30.Notices);
+                }
+
+                // A deliverable's condition reads only what always runs, so the gates it gives are those of the second run
+                // too; a package whose gates never settle is one the passes were not written for (A10-020, as any fault).
+                if (run == GateRuns)
+                    throw new InvalidOperationException("The deliverables' gates did not settle.");
+                gates = written;
+                working = Migrated.Read(at30.ManifestJson, at30.Files, options).Migrated
+                    ?? throw new InvalidOperationException("The 30 package did not read a second time.");
+            }
         }
 
         // Part 10 § 4, D13: a package with no hand edit gets its snapshot test; one with hand edits gets A10-011, and
@@ -371,6 +399,13 @@ public static class WorkflowPackageMigration30To31
         var (snapshot, why, _) = WithSnapshot(result.ManifestJson, result.Files, options, snapshotFileBytes);
         return snapshot is not null ? result with { Files = snapshot } : result with { Notices = [.. result.Notices, why!] };
     }
+
+    /// <summary>
+    /// #1549 (ruling 3, D16): how many times the passes may run before the gates they are given are the gates their
+    /// deliverables give. Two runs settle every package (a deliverable's condition reads nothing a gate changes); the
+    /// bound keeps a package the passes were not written for from running without end.
+    /// </summary>
+    private const int GateRuns = 4;
 
     /// <summary>
     /// #1508 (ruled by the owner, B2 of 2026-11-26 and its clarification; R11): publish refuses a package whose worst case

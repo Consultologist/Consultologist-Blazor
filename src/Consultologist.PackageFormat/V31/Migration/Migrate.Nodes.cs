@@ -16,8 +16,8 @@ internal static partial class Migrate
     /// <summary>
     /// The nodes pass: the tree and the nodes a deliverable composes (<see cref="ComposedNodes"/>, R9), then every
     /// node's key, read and place (<see cref="PlaceNodes"/>), the cases' branches (<see cref="CaseBranches"/>, after
-    /// which what is always valued is known), the leaves only deliverables with a condition need and their gates
-    /// (<see cref="DeliverableGates"/>, #1508 item 1, after which a gated leaf is not always valued), then each top-level node in 30's order
+    /// which what is always valued is known), the leaves only deliverables with a condition need, as the run was given them
+    /// (<see cref="Migrated.Gates"/>, #1508 item 1; #1549 ruling 3: a gated leaf is not always valued), then each top-level node in 30's order
     /// (listed in <c>nodes/index.json</c>), each flow's children inside it; then each single snippet's <c>if</c>.
     /// </summary>
     public static void Nodes(Migrated m)
@@ -38,8 +38,7 @@ internal static partial class Migrate
         // as nullable.
         foreach (var id in tree.ById.Keys.Where(id => m.NodeReads[id].AlwaysValued))
             m.AlwaysValued30.Add(id);
-        DeliverableGates(m, tree);
-        var gated = m.DeliverableGates.Keys.ToHashSet(StringComparer.Ordinal);
+        var gated = m.Gates.Keys.ToHashSet(StringComparer.Ordinal);
         foreach (var id in tree.ById.Keys)
             m.NodeReads[id] = m.NodeReads[id] with { AlwaysValued = AlwaysValued(tree, id, cases, 0, gated) };
 
@@ -78,10 +77,10 @@ internal static partial class Migrate
             ["modelDerived"] = false,
             ["runDependent"] = false,
             ["profileCarrying"] = false,
-            ["if"] = m.DeliverableGates.GetValueOrDefault(id)?.DeepClone(),
+            ["if"] = m.Gates.GetValueOrDefault(id)?.Rule.DeepClone(),
         };
-        if (m.GatingDeliverables.TryGetValue(id, out var gating))
-            m.Notice(MigrationSentences.RunsOnlyWhen(file, gating));
+        if (m.Gates.TryGetValue(id, out var gate))
+            m.Notice(MigrationSentences.RunsOnlyWhen(file, gate.Deliverables));
 
         switch (kind)
         {
