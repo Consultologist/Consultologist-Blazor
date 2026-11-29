@@ -116,6 +116,26 @@
       "listed": []
     },
     {
+      "id": "edge-gated-leaf.urgent_plan.case",
+      "kind": "case",
+      "converted": true,
+      "noticeIds": [],
+      "cases": 3,
+      "agreed": 2,
+      "listed": [
+        {
+          "case": 0,
+          "scope": {
+            "node.triage": "<absent>"
+          },
+          "at30": null,
+          "error30": "Node 'edge-gated-leaf.urgent_plan.case' case must yield a declared value; it yields nothing.",
+          "at31": "null",
+          "reason": null
+        }
+      ]
+    },
+    {
       "id": "edge-no-branch.plan_gate.if",
       "kind": "condition",
       "converted": true,

@@ -999,14 +999,31 @@ public class MigrateNodesTests
     [Fact]
     public void AHandEditedDeliverableCondition_GatesNothing()
     {
-        // Converted, plan's condition gates plan_gate's leaf; refused by the converter (a hand edit), it gates nothing,
-        // since nothing is joined to a condition not yet written (F-D2).
-        var converted = Migrated("composer-sources", root => DeliverableIf(root, "plan", "input.tone == \"formal\""));
-        Assert.NotNull(IfOf(converted, "nodes/plan_gate/draft_plan.md"));
+        // Converted, pair's condition gates closing, which only pair composes; refused by the converter (a hand edit), it
+        // gates nothing, since nothing is joined to a condition not yet written (F-D2).
+        var converted = Migrated("composer-sources", root => DeliverableIf(root, "pair", "input.tone == \"formal\""));
+        Assert.NotNull(IfOf(converted, "nodes/closing.md"));
 
-        var refused = Migrated("composer-sources", root => DeliverableIf(root, "plan", "(input.consult_draft | string.upcase) == \"\""));
-        Assert.Null(IfOf(refused, "nodes/plan_gate/draft_plan.md"));
+        var refused = Migrated("composer-sources", root => DeliverableIf(root, "pair", "(input.consult_draft | string.upcase) == \"\""));
+        Assert.Null(IfOf(refused, "nodes/closing.md"));
         Assert.DoesNotContain(refused.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// #1549 (ruling 3, D16): the gate is the migrated condition, and what it reads always runs. plan composes only
+    /// plan_gate, an <c>if</c> with no <c>else</c>, so its migrated <c>if</c> holds the term on plan_gate's state beside
+    /// 30's condition: plan_gate and its leaf always run, where the leaf took 30's condition alone before the ruling.
+    /// </summary>
+    [Fact]
+    public void ASourceFlowOfAConditionalDeliverable_AlwaysRuns_SinceItsStateIsRead()
+    {
+        var result = Migrated("composer-sources", root => DeliverableIf(root, "plan", "input.tone == \"formal\""));
+
+        Assert.Equal(
+            """{"and":[{"===":[{"var":"input.tone.value"},"formal"]},{"===":[{"var":"node.plan_gate.state"},"completed"]}]}""",
+            IfOf(result, "deliverables/plan.md"));
+        Assert.Null(IfOf(result, "nodes/plan_gate/draft_plan.md"));
+        Assert.DoesNotContain(result.Notices, n => n.StartsWith("nodes/plan_gate/", StringComparison.Ordinal) && n.Contains("runs only when", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -1021,6 +1038,260 @@ public class MigrateNodesTests
 
         Assert.Null(IfOf(result, "nodes/refine/draft_summary.md"));
         Assert.Null(IfOf(result, "nodes/refine/judge.md"));
+    }
+
+    // ---- #1549 (ruling 3, D16): the gates are derived from the migrated deliverables' conditions ---------------------
+
+    /// <summary>The ruling's shape (<c>fixture-packages/edge-gated-leaf</c>): <c>urgent_letter</c> reads the case <c>urgent_plan</c> and the leaf <c>cover_note</c>.</summary>
+    private const string GatedLeaf = "edge-gated-leaf";
+
+    /// <summary>A6's term on <c>urgent_plan</c>, the whole migrated <c>if</c> of <c>urgent_letter</c>, which has no condition at 30.</summary>
+    private const string UrgentPlanRan = """{"===":[{"var":"node.urgent_plan.state"},"completed"]}""";
+
+    /// <summary>Adds the required boolean input <paramref name="id"/> to <paramref name="root"/>.</summary>
+    private static void BooleanInput(JsonObject root, string id) =>
+        root["inputs"]!.AsArray().Add(new JsonObject { ["id"] = id, ["label"] = "A choice", ["required"] = true, ["type"] = "boolean" });
+
+    /// <summary>The 30 deliverable <paramref name="id"/> of <paramref name="root"/>.</summary>
+    private static JsonObject Deliverable(JsonObject root, string id) =>
+        root["deliverables"]!.AsArray().OfType<JsonObject>().Single(d => (string?)d["id"] == id);
+
+    /// <summary>
+    /// #1549 (ruling 3): 30 skipped <c>urgent_letter</c> when its source <c>urgent_plan</c> took no branch, so
+    /// <c>cover_note</c>, which only it reads, did not run. The deliverable has no condition at 30: its migrated <c>if</c>
+    /// is area 14's term alone, and that is the leaf's gate. With a condition at 30 too, the gate is the whole migrated
+    /// <c>if</c>, the term included, not 30's condition alone.
+    /// </summary>
+    [Fact]
+    public void ALeafOnlyAGatedDeliverableReads_IsGatedByItsMigratedCondition()
+    {
+        var result = Migrated(GatedLeaf);
+
+        Assert.Equal(UrgentPlanRan, IfOf(result, "deliverables/urgent_letter.md"));
+        Assert.Equal(UrgentPlanRan, IfOf(result, "nodes/cover_note.md"));
+        var notice = GateNotice("nodes/cover_note.md", "urgent_letter");
+        Assert.Equal("nodes/cover_note.md, if: written so that the node runs only when deliverable urgent_letter applies, as 30 ran only what an applicable deliverable needed.", notice);
+        Assert.Single(result.Notices, n => n == notice);
+        Assert.Single(result.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
+        V31Contract.AssertSentence(new SourceRefusal("A10-087", notice, ""));
+        Assert.Empty(MigratedPackagesTests.PublishAtTheEngine(result));
+
+        var conditioned = Migrated(GatedLeaf, root =>
+        {
+            BooleanInput(root, "send_letter");
+            DeliverableIf(root, "urgent_letter", "input.send_letter == true");
+        });
+        var written = IfOf(conditioned, "deliverables/urgent_letter.md");
+        Assert.Equal($$"""{"and":[{"===":[{"var":"input.send_letter.value"},true]},{{UrgentPlanRan}}]}""", written);
+        Assert.Equal(written, IfOf(conditioned, "nodes/cover_note.md"));
+        Assert.Single(conditioned.Notices, n => n == notice);
+    }
+
+    [Fact]
+    public void ANodeWhoseEveryReaderIsGated_GetsTheOrOfTheirConditions()
+    {
+        // urgent_copy, with a condition of its own, reads cover_note too: both readers are gated, so the leaf runs when
+        // either applies, in 30's order.
+        void WithACopy(JsonObject root)
+        {
+            BooleanInput(root, "send_copy");
+            root["deliverables"]!.AsArray().Add(new JsonObject
+            {
+                ["id"] = "urgent_copy",
+                ["label"] = "Urgent copy",
+                ["sources"] = new JsonArray("node.cover_note"),
+                ["if"] = "input.send_copy == true",
+            });
+        }
+
+        var result = Migrated(GatedLeaf, WithACopy);
+
+        const string copy = """{"===":[{"var":"input.send_copy.value"},true]}""";
+        Assert.Equal(UrgentPlanRan, IfOf(result, "deliverables/urgent_letter.md"));
+        Assert.Equal(copy, IfOf(result, "deliverables/urgent_copy.md"));
+        Assert.Equal($$"""{"or":[{{UrgentPlanRan}},{{copy}}]}""", IfOf(result, "nodes/cover_note.md"));
+        var notice = GateNotice("nodes/cover_note.md", "urgent_letter", "urgent_copy");
+        Assert.Single(result.Notices, n => n == notice);
+        Assert.Single(result.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
+        V31Contract.AssertSentence(new SourceRefusal("A10-087", notice, ""));
+
+        // Every reader: once summary_note, which always applies, reads it too, 30 ran it whatever the others, and so does 31.
+        var always = Migrated(GatedLeaf, root =>
+        {
+            WithACopy(root);
+            Deliverable(root, "summary_note")["sources"]!.AsArray().Add("node.cover_note");
+        });
+        Assert.Null(IfOf(always, "nodes/cover_note.md"));
+        Assert.DoesNotContain(always.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Review Focus 5: a migrated <c>if</c> reads its source flow's own state (A6's term), and a node a deliverable's
+    /// condition reads always runs, with its subtree: the flow's leaves are not gated by the state of the flow they are in.
+    /// </summary>
+    [Fact]
+    public void AFlowsOwnLeaves_AreNotGatedByItsState()
+    {
+        var result = Migrated(GatedLeaf);
+
+        Assert.Equal(UrgentPlanRan, IfOf(result, "deliverables/urgent_letter.md"));
+        Assert.Null(IfOf(result, "nodes/urgent_plan/urgent_plan_text.md"));
+        Assert.False(Json(result, "nodes/urgent_plan/index.json").ContainsKey("if"));
+        Assert.Null(IfOf(result, "nodes/triage.md"));
+        Assert.DoesNotContain(result.Notices, n => n.StartsWith("nodes/urgent_plan/", StringComparison.Ordinal) && n.Contains("runs only when", StringComparison.Ordinal));
+
+        // A deliverable whose only source is the flow (edge-no-branch's plan over plan_gate): nothing is gated.
+        var alone = Migrated("edge-no-branch");
+        Assert.Equal("""{"===":[{"var":"node.plan_gate.state"},"completed"]}""", IfOf(alone, "deliverables/plan.md"));
+        Assert.Null(IfOf(alone, "nodes/plan_gate/plan_note.md"));
+        Assert.DoesNotContain(alone.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// <see cref="GatedLeaf"/> with what reads a newly gated leaf: <c>cover_facts</c> (an object, which only
+    /// <c>cover_note</c>'s prompt reads, by a member) and, unless <paramref name="promptOnly"/>, the macro
+    /// <c>cover_line</c> the engine places after <c>cover_note</c>'s reply when a member of it is not empty, and the check
+    /// <c>letter_coverage</c> on <c>urgent_letter</c>, over two <c>concept_list</c> leaves. With <paramref name="at30"/>,
+    /// <c>urgent_letter</c> has that condition at 30.
+    /// </summary>
+    private static Migration31Result WithReadsOfTheGatedLeaf(string? at30 = null, bool promptOnly = false) => Migrated(GatedLeaf, root =>
+    {
+        root["formats"] = new JsonArray(new JsonObject { ["id"] = "cover", ["file"] = "formats/cover.json" });
+        var nodes = root["nodes"]!.AsArray();
+        nodes.Add(new JsonObject { ["id"] = "cover_facts", ["label"] = "Reading the urgency", ["format"] = "cover", ["onInvalid"] = "fail" });
+        if (at30 is not null)
+            DeliverableIf(root, "urgent_letter", at30);
+        if (promptOnly)
+            return;
+
+        root["macros"] = new JsonArray("cover_line");
+        Node(root, "cover_note")["macros"] = new JsonArray(new JsonObject { ["id"] = "cover_line", ["at"] = "after" });
+        nodes.Add(new JsonObject { ["id"] = "extract_input_terms", ["label"] = "Extracting the draft's terms", ["format"] = "concept_list", ["onInvalid"] = "fail" });
+        nodes.Add(new JsonObject { ["id"] = "extract_cover_terms", ["label"] = "Extracting the cover note's terms", ["format"] = "concept_list", ["onInvalid"] = "fail" });
+        nodes.Add(new JsonObject
+        {
+            ["id"] = "letter_coverage",
+            ["label"] = "Letter coverage check",
+            ["format"] = "terms_subset",
+            ["with"] = new JsonObject
+            {
+                ["of"] = "node.extract_cover_terms",
+                ["in"] = "node.extract_input_terms",
+                ["failWith"] = "The cover note names a clinical term the draft does not.",
+            },
+            ["onInvalid"] = "fail",
+        });
+        Deliverable(root, "urgent_letter")["check"] = "node.letter_coverage";
+    }, files =>
+    {
+        files["formats/cover.json"] = """
+            {
+              "type": "object",
+              "producer": "custom",
+              "outputMacros": false,
+              "description": "How urgent the referral is, in one line.",
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["line"],
+                "properties": { "line": { "type": "string" } }
+              }
+            }
+            """;
+        files["prompts/cover_facts.md"] = "Say how urgent this referral is, in one line.\n{{ input.consult_draft }}\n";
+        files["prompts/cover_note.md"] = "Write a short cover note for an urgent letter from these problem paragraphs.\n{{ node.problem_loop.content }}\nUrgency: {{ node.cover_facts.value.line }}\n";
+        if (promptOnly)
+            return;
+
+        files["macros/cover_line.md"] = "{\n  \"label\": \"Cover line\",\n  \"if\": \"node.cover_facts.value.line != \\\"\\\"\"\n}\nEnclosed with the urgent letter (fictional).\n";
+        files["prompts/extract_input_terms.md"] = "Extract the clinical terms as concept-list JSON: {{ input.consult_draft }}\n";
+        files["prompts/extract_cover_terms.md"] = "Extract the clinical terms as concept-list JSON: {{ node.cover_note.content }}\n";
+    });
+
+    /// <summary>
+    /// The passes that read the gated set run on the final one: a prompt (<c>Templates</c>), a macro's condition
+    /// (<c>Macros</c>) and a check (<c>Checks</c>) that read a leaf gated by the migrated condition alone are written exactly
+    /// as they are for a leaf 30's own condition gates: the prompt's member read inside its null guard (R17), the macro's
+    /// condition as typed over a value that can be null, and the check's operands, which can be null and so do not type as
+    /// <c>concept_list</c>, left as 30 wrote them with their hand edit (as for any gated deliverable with a check, since
+    /// #1508). No member is read through a value that can be null (A11-009), and with the prompt alone the package publishes.
+    /// </summary>
+    [Fact]
+    public void ANewlyGatedLeafsReads_AreGuarded()
+    {
+        var result = WithReadsOfTheGatedLeaf();
+
+        Assert.Equal(UrgentPlanRan, IfOf(result, "deliverables/urgent_letter.md"));
+        foreach (var leaf in new[] { "cover_note", "cover_facts", "extract_input_terms", "extract_cover_terms" })
+        {
+            Assert.Equal(UrgentPlanRan, IfOf(result, $"nodes/{leaf}.md"));
+            Assert.Single(result.Notices, n => n == GateNotice($"nodes/{leaf}.md", "urgent_letter"));
+        }
+
+        const string guarded = "Urgency: {{ if node.cover_facts.value }}{{ node.cover_facts.value.line }}{{ end }}\n";
+        Assert.Contains(guarded, Md(result, "nodes/cover_note.md").Body, StringComparison.Ordinal);
+        Assert.Equal("""{"!==":[{"var":"node.cover_facts.value.line"},""]}""", IfOf(result, "macros/cover_line.md"));
+        Assert.Equal(
+            """{"terms_subset":["node.extract_cover_terms.value","node.extract_input_terms.value","The cover note names a clinical term the draft does not."]}""",
+            Md(result, "checks/letter_coverage.md").Header["expression"]!.ToJsonString());
+        Assert.Equal(
+            [
+                "Hand edit needed in macros/cover_line.md, instruction: macro 'cover_line' was placed after the reply by the engine; say in its instruction where the model writes its marker.",
+                "Hand edit needed in checks/letter_coverage.md, expression: Computed node 'node.extract_cover_terms.value' yields concept_list | null; it declares concept_list.",
+                "Hand edit needed in checks/letter_coverage.md, expression: Computed node 'node.extract_input_terms.value' yields concept_list | null; it declares concept_list.",
+            ],
+            result.HandEdits);
+
+        // As for leaves that 30's own condition gates: but for the condition itself, the same files, notices and hand edits.
+        var at30 = WithReadsOfTheGatedLeaf("node.triage.value == \"urgent\"");
+        var gate30 = IfOf(at30, "deliverables/urgent_letter.md")!;
+        Assert.Equal($$"""{"and":[{"===":[{"var":"node.triage.value.value"},"urgent"]},{{UrgentPlanRan}}]}""", gate30);
+        Assert.Equal(result.Files.Keys.Order(StringComparer.Ordinal), at30.Files.Keys.Order(StringComparer.Ordinal));
+        foreach (var path in result.Files.Keys)
+            Assert.Equal(result.Files[path], at30.Files[path].Replace(gate30, UrgentPlanRan, StringComparison.Ordinal));
+        Assert.Equal(result.Notices, at30.Notices);
+        Assert.Equal(result.HandEdits, at30.HandEdits);
+
+        // What publish refuses is what the hand edits name, never a member read through a null value.
+        Assert.Equal(["A04-001", "A04-001"], MigratedPackagesTests.PublishAtTheEngine(result).Select(r => r.Id));
+
+        // The prompt alone: no hand edit, and the migrated package publishes.
+        var prompt = WithReadsOfTheGatedLeaf(promptOnly: true);
+        Assert.Contains(guarded, Md(prompt, "nodes/cover_note.md").Body, StringComparison.Ordinal);
+        Assert.Equal(UrgentPlanRan, IfOf(prompt, "nodes/cover_facts.md"));
+        Assert.Empty(prompt.HandEdits);
+        var refusals = MigratedPackagesTests.PublishAtTheEngine(prompt);
+        Assert.True(refusals.Count == 0, string.Join("\n", refusals.Select(r => $"{r.Id} {r.Path}: {r.Sentence}")));
+    }
+
+    /// <summary>
+    /// D16: the passes run again on the final gate set, on a fresh working set each time, so each notice and hand edit is
+    /// said once, in pass order, and a second migration of the same package gives the same files and says the same.
+    /// </summary>
+    [Fact]
+    public void ThePassesThatRanAgain_SayNothingTwice_AndMigratingTwiceWritesNothingMore()
+    {
+        foreach (var migrate in new Func<Migration31Result>[] { () => Migrated(GatedLeaf), () => WithReadsOfTheGatedLeaf(), () => Migrated("example-structured-intake") })
+        {
+            var first = migrate();
+            var second = migrate();
+
+            Assert.Contains(first.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
+            Assert.Equal(first.Notices.Distinct(StringComparer.Ordinal), first.Notices);
+            Assert.Equal(first.HandEdits.Distinct(StringComparer.Ordinal), first.HandEdits);
+            Assert.Equal(first.Notices, second.Notices);
+            Assert.Equal(first.HandEdits, second.HandEdits);
+            Assert.Equal(first.ManifestJson, second.ManifestJson);
+            Assert.Equal(first.Files.OrderBy(f => f.Key, StringComparer.Ordinal), second.Files.OrderBy(f => f.Key, StringComparer.Ordinal));
+        }
+
+        // The notices of the ruling's shape, each once, in pass order.
+        Assert.Equal(
+            [
+                "nodes/cover_note.md, if: written so that the node runs only when deliverable urgent_letter applies, as 30 ran only what an applicable deliverable needed.",
+                "deliverables/urgent_letter.md, if: written to skip the deliverable when a source did not run (node.urgent_plan), as 30 skipped it.",
+            ],
+            Migrated(GatedLeaf).Notices.Where(n => n.Contains(", if: written ", StringComparison.Ordinal)));
     }
 
     [Theory]

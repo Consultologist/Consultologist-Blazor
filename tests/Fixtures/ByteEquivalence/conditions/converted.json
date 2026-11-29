@@ -253,6 +253,22 @@
       "notices": []
     },
     {
+      "id": "edge-gated-leaf.urgent_plan.case",
+      "logic": {
+        "var": "node.triage.value.value"
+      },
+      "resultFormat": "string | null",
+      "reads": [
+        "node.triage.value.value"
+      ],
+      "blankConversions": [],
+      "blanks": [],
+      "trimBlanks": [],
+      "textLiterals": [],
+      "emptyComparisons": [],
+      "notices": []
+    },
+    {
       "id": "edge-no-branch.plan_gate.if",
       "logic": {
         "===": [

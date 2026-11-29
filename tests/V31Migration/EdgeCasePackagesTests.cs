@@ -29,6 +29,7 @@ public class EdgeCasePackagesTests
     {
         ["edge-answer-outside-set"] = "answer-outside-set",
         ["edge-flag"] = "reply-does-not-fit",
+        ["edge-gated-leaf"] = "no-branch",
         ["edge-items-not-run"] = "third-problem-not-run",
         ["edge-missing-marker"] = "reply-leaves-macro-out",
         ["edge-no-branch"] = "plan-left-out",
@@ -37,8 +38,8 @@ public class EdgeCasePackagesTests
         ["edge-unset-object"] = "intake-unset",
     };
 
-    /// <summary>The six whose migrated package publishes with its pinned test: the other two pin a reply 31 refuses (D6).</summary>
-    private static readonly string[] Publishing = ["edge-items-not-run", "edge-missing-marker", "edge-no-branch", "edge-source-no-branch", "edge-unruled-whitespace", "edge-unset-object"];
+    /// <summary>The seven whose migrated package publishes with its pinned test: the other two pin a reply 31 refuses (D6).</summary>
+    private static readonly string[] Publishing = ["edge-gated-leaf", "edge-items-not-run", "edge-missing-marker", "edge-no-branch", "edge-source-no-branch", "edge-unruled-whitespace", "edge-unset-object"];
 
     /// <summary>The folder of the pinned tests, beside <c>scenarios/</c> and <c>captures/</c>.</summary>
     private const string TestsFolder = "edge-tests";
@@ -258,6 +259,53 @@ public class EdgeCasePackagesTests
         var outcome = await PackagePublish.CheckAsync(files, Options());
         Assert.Equal(new TestMismatch("decisions", "deliverable.note/if:self", "false", "not run"), outcome.Report.Tests.Single(t => t.Id == "edge").FirstMismatch);
         Assert.All(outcome.Report.Refusals, r => Assert.Equal("S07-007", r.Id));
+    }
+
+    // ---- edge-gated-leaf -----------------------------------------------------------------------------------------
+
+    [Fact]
+    public async Task ALeafOnlyASkippedDeliverableReads_IsNotRun_As30DidNotRunIt()
+    {
+        // #1549 (ruling 3, D16): urgent_letter reads the case urgent_plan, which takes its branch only when triage answers
+        // urgent, and the leaf cover_note, which nothing else reads. With no branch taken 30 skipped urgent_letter and sent
+        // cover_note no prompt; the migration's gate (urgent_letter's migrated if, the term on urgent_plan's state) skips
+        // cover_note at 31 too, so the report holds no text of it.
+        const string package = "edge-gated-leaf";
+        var (capture, run, texts) = await EquivalenceFixture.Compared(package, "no-branch");
+        var letter30 = capture["deliverables"]!.AsArray().OfType<JsonObject>().Single(d => (string?)d["id"] == "urgent_letter");
+        Assert.Equal(("skipped", "source node.urgent_plan took no branch"), ((string)letter30["state"]!, (string?)letter30["reason"]));
+        Assert.DoesNotContain(capture["prompts"]!.AsArray(), p => (string?)p!["key"] == "cover_note");
+        Assert.Equal(DeliverableState.Skipped, run.Deliverables.Single(d => d.Key == "deliverable.urgent_letter").State);
+        Assert.Equal(RowState.Skipped, run.Rows.Single(r => r.Key == "node.cover_note").State);
+        Assert.DoesNotContain(texts, t => t.Site.Contains("cover_note", StringComparison.Ordinal) || t.Site.Contains("urgent_letter", StringComparison.Ordinal));
+
+        // No text only 31 has, but each item of the problem loop as the node that strips it renders it (#1510,
+        // loop-item-strip-node), in both scenarios; and no text only 30 has.
+        var report = await EquivalenceFixture.Report(package);
+        Assert.All(report.Texts.Where(t => !t.Site.Contains("#renders/node.problem_loop.problem_draft_stripped:", StringComparison.Ordinal)), t =>
+        {
+            var hashes = JsonNode.Parse(report.ToJson())!["texts"]!.AsArray().Single(x => (string?)x!["site"] == t.Site)!;
+            Assert.True(hashes["oldHash"] is not null && hashes["newHash"] is not null, t.Site);
+        });
+
+        // The branch taken: 31 sends cover_note the prompt 30 sent it, and both compose the same urgent_letter.
+        var (taken30, taken, takenTexts) = await EquivalenceFixture.Compared(package, "branch-taken");
+        var composed = (string)taken30["deliverables"]!.AsArray().OfType<JsonObject>().Single(d => (string?)d["id"] == "urgent_letter")["text"]!;
+        var letter31 = taken.Deliverables.Single(d => d.Key == "deliverable.urgent_letter");
+        Assert.Equal((DeliverableState.Released, composed), (letter31.State, letter31.Text));
+        Assert.True(takenTexts.Single(t => t.Site == $"{package}/branch-taken#deliverables/deliverable.urgent_letter").Equal);
+        Assert.True(takenTexts.Single(t => t.Site == $"{package}/branch-taken#prompts/node.cover_note").Equal);
+
+        // Without the migration's gate, 31 runs cover_note where 30 sent it no prompt: the pinned test, which holds the
+        // capture's replies and so none for it, is refused (S07-008), as is the migration's snapshot.
+        var files = Upload(Edged(package));
+        Edit(files, "nodes/cover_note.md", "\"if\":{\"===\":[{\"var\":\"node.urgent_plan.state\"},\"completed\"]}", "\"if\":null");
+        var outcome = await PackagePublish.CheckAsync(files, Options());
+        Assert.False(outcome.Report.Tests.Single(t => t.Id == "edge").Pass);
+        Assert.Equal(["S07-008", "S07-008"], outcome.Report.Refusals.Select(r => r.Id));
+        var refused = outcome.Report.Refusals.Single(r => r.Path == TestFile);
+        Assert.Equal("Test 'edge' has no stub for node.cover_note, which runs. Add it to outputs.", refused.Sentence);
+        V31Contract.AssertSentence(refused);
     }
 
     // ---- edge-items-not-run --------------------------------------------------------------------------------------
