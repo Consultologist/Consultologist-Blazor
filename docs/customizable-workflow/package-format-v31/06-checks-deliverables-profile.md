@@ -380,7 +380,7 @@ node with `plain`, or a renderer); the only automatic step is escaping
 | Deliverable `format` | May read | Refused |
 |---|---|---|
 | `markdown_block` | `markdown_block`, on its own line; `markdown_inline` inside a line; plain-text formats (escaped); `string` and `number` data (escaped) | objects (use a renderer or a node); a `markdown_block` read with text before or after it on its line (S05-066, S05-067, [part 05 § 2.6](05-templates-and-macros.md#26-placement-forms-and-whitespace)) |
-| `plaintext` | plain-text formats; `string` and `number` data | any Markdown (convert in a node) |
+| `plaintext` | plain-text formats; `string` and `number` data | any Markdown (convert in a node); a read no single format describes: an interpolated string (`{{ $"{node.x.content}" }}`, which publish cannot type) or a union with a Markdown member, said as *no single format* (convert in a node) |
 | an object format | exactly that format, as `{{ node.x.value }}` and nothing else | everything else |
 
 - **Escaping:** plain text and data read into Markdown are escaped, protecting only the
@@ -731,7 +731,7 @@ it's recorded ([decided](https://github.com/Consultologist/Consultologist-Blazor
   under text retention.
 - **A block of several lines keeps them only when each ends with `\` or a blank line stands between them,** as
   any `markdown_block` text (a single line ending inside a paragraph is a space at 31); the bulk publish tells an
-  owner whose chosen block or closing would be joined (A11-018, A11-019; [part 10 § 1.5](10-migration-and-tools.md#15-account-packages-by-the-operator)).
+  owner whose chosen block or closing would be joined (A11-018, A11-019; [part 10 § 1.5](10-migration-and-tools.md#15-account-packages-by-the-operator)); and the files where a read moved to its own paragraph, A11-020).
 
 ### 10.4 A missing field refuses the job
 

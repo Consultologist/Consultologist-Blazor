@@ -358,10 +358,10 @@ Task<AgentAttempt> TryPromptOnceAsync(string stage, string userMessage, string a
 | a reply | `Completed`, with `AgentTurn.Finish`'s value: unwrapped from the envelope, its macro markers checked and replaced, and the row's detail; with marker faults, the reply as it came and the faults (`Invalid`) |
 | an empty reply (`SendPromptAsync`'s *"No assistant response found"*) | `Completed` with `""`, so the node's `onInvalid` and `failIfEmpty` decide it; its token counts are lost |
 | HTTP 429 | `Throttled`, waiting `retry-after-ms`, else `retry-after` (seconds or an HTTP date) |
-| a 5xx | `ServiceFailure` `error` |
+| a 5xx, a 401 or a 403 (ruling 10 on #1549) | `ServiceFailure` `error` |
 | a time-out | `ServiceFailure` `timeout` |
 | no connection | `ServiceFailure` `unreachable` |
-| any other status (401, 403, 404, …) | propagates, and the job fails with A06-010 |
+| any other status (400, 404, …) | propagates, and the job fails with A06-010 |
 | a call that cannot be made | `Failed`, and nothing is sent: `plan` (the plan is not the job's, or lacks the entry or its binding, or the 31 agents catalogue lacks the agent), `steps` (the body passed `renderSteps`), `compose` (the body could not be composed) |
 
 When the service gives no wait, the wait is `AgentBackoff.Wait(attempt, jitter)`: 5 seconds, doubling, capped at
@@ -543,8 +543,16 @@ below storage 12 or is not terminal (`delivering` is not terminal), and sealing 
 reached four ways:
 
 - the orchestration's end, `seal-record-v31` (above);
-- the cancel route, after it signals `Cancel`. Only a `Scheduled` job can be cancelled, and the signal is processed
-  after the route reads, so in practice this seals nothing and the next two do;
+- the cancel route, after it signals `Cancel` and before it answers (#1549 ruling 13, D12). Only a `Scheduled` job can
+  be cancelled, and the signal is processed after the route reads, so `SealCancelledAsync` asks the sealer again every
+  250 ms (`CancelSealPollInterval`) until the entity is terminal, for at most 10 seconds (`CancelSealWait`, the stream's
+  wait for a first response): the record sealed is the entity's own cancelled state, the one the first read would seal,
+  and a later read or sweep finds it stamped. A job still not terminal then is logged
+  `V31 record not sealed at cancel: the job was not terminal within <n> ms. JobId` and left to the next two; a failure
+  is logged `V31 record not sealed at cancel. JobId, ExceptionType`; a caller that goes away during the wait (the
+  request's token cancelled) is no fault, logged at information as
+  `V31 record not sealed at cancel: the request ended while the route waited. JobId`. None fails the cancel, and a 5–30 job is never
+  asked about;
 - the retention sweep, before it drops the text: a job it cannot seal keeps its text, is not counted as dropped, and
   is tried again at the next pass (`RecordNotSealedException`, logged with the job id and the exception's type);
 - the first read of a terminal job that has no `recordHash`: `GET ConsultGenerationJobs/{jobId}/Record`.
@@ -1037,7 +1045,15 @@ or gives a member of the wrong shape (or deletes `manifest.json`) is a 400 with 
    fault of the account settings is a 500, as before.
 1. **The package the account's pin names**, as stored (`IWorkflowPackageSources`). A name that is not an account
    package, or that the pin does not name: A11-016. A stored package that cannot be read: A11-007 (the fault logged by
-   its type).
+   its type). **A version already published from it** (#1549, ruling 13, D13: a rerun after a publish whose pin move
+   faulted): the package's latest version is read (`V31PackagePublisher.FindMigrationAsync`: the latest pointer, then
+   that version's stamp); when its stamp's `migratedFrom` is the version the pin names, nothing is migrated or
+   published again. The pin moves to that version (`MovePinAsync`; the pointer names it already) and the answer is
+   `published` with it as `newVersion`; `notices` and `options` are the version's stored migration report's,
+   `report` its stored publish report, and `defaults` is said when no `options` are given, as for a publish. A dry run
+   answers `would publish` with it and moves nothing. A latest version that is the pinned one, that has no 31 stamp,
+   that was published by hand (no `migratedFrom`) or migrated from another version is not taken: the steps below run
+   as before. A fault reading the pointer or the version's files is a 500, as a storage fault of the publish is.
 2. **The choices:** `options` read with `Migration31Options.FromJson` (A10-070 to A10-072, A10-082), or the defaults,
    said in the answer's `defaults` (A10-083).
 3. **The migration** (`WorkflowPackageMigration30To31.Migrate`, with the 24 → 25 rung's contract resolver): a refusal is
@@ -1050,7 +1066,11 @@ or gives a member of the wrong shape (or deletes `manifest.json`) is a 400 with 
    a text whose lines end with `\` or are separated by a blank line is not told. These are about the owner, not the
    package, so every outcome carries them, a dry run's and a `not migrated` one's too, A11-016 and A11-007 among them.
    They reach only the owners the script visits, those with an active account package below 31; an account pinned to a
-   public package is not visited (for the owner). **A hand edit is left** unless the
+   public package is not visited (for the owner). **The files where a read moved** (#1549, ruling 4, D14): the answer's
+   `movedReads` is the files of `Migration31Result.MovedReads` (after the hand edits are laid over, counted again by
+   `HandEditedReads.Recount`, which the fixtures' `Edited` shares), in ordinal order, wherever a migration result exists
+   (a dry run, a hand edit left); a rerun that finds its version already published has none, so it names the files its
+   stored notices' A10-093 name (`HandEditedReads.FileOfNotice`, built from the sentence's own pieces), the files the migration moved: hand edits are not recounted. **A hand edit is left** unless the
    file its notice names (`Migration31Result.HandEditFiles`, one per notice) is among `handEdits`' paths, edited or null:
    any left is its first S10-002 notice, every left one in `handEditsLeft`. An operator who answers a notice in another
    file still sends the named file, unchanged if need be, as the acknowledgement. The migration counts its package
@@ -1070,16 +1090,18 @@ or gives a member of the wrong shape (or deletes `manifest.json`) is a 400 with 
 
 A package that is not migrated has nothing written: its 30 version and its pin are as they were (comment 8 on #1508).
 A fault of the account store, the account settings or the registry's storage is not answered as `not migrated`: it reaches
-the route as a 500. Before the stamp nothing is published; after it the version is stamped and the pointer or the pin
-may not have moved.
+the route as a 500 (ruling 13 on #1549: the script records the row `unknown`). Before the stamp nothing is published;
+after it the version is stamped and the pointer or the pin may not have moved. A rerun after a pin move that faulted
+moves the pin to the version (step 1); after a pointer write that faulted the pointer names no such version, and the
+rerun publishes the package again as a new version, the earlier one left stamped and named by no pointer or pin.
 
 **The answer** (200): `{ "owner", "name", "oldVersion", "newVersion", "outcome", "handEditsLeft", "notices", "report",
-"options", "defaults", "accountNotices" }`, the last only when it has a sentence (an older engine's answer has none,
+"options", "defaults", "accountNotices", "movedReads" }`, the last two only when they have a sentence or a file (an older engine's answer has none,
 and the script reads it so). `outcome` is `published`, `would publish` or `not migrated: <sentence>`; `newVersion` is the
 version published (or that would be), else null; `notices` the migration's notices that need no edit (A10-013, `flag`
 becoming `retry`, among them), as the migration report lists them; `report` the publish report (null when no publish
 ran); `options` the choices used, as `options.json` writes them; `defaults` A10-083 or null; `accountNotices` A11-018 and
-A11-019 as above. No member carries input, model or profile text: ids, versions, sentences, counts, hashes and the
+A11-019 as above; `movedReads` the files where a read moved to its own paragraph, as above. No member carries input, model or profile text: ids, versions, sentences, counts, hashes and the
 choices; the signature and the closing are read, never logged or answered.
 
 ## Sizing the deployment-wide limits (D10)

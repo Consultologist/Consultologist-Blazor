@@ -426,6 +426,7 @@ public class RecordSealerTests
     public async Task TheCancelRoute_SealsA31Job_BestEffort(int? schemaVersion, bool seals)
     {
         var sealer = Substitute.For<IRecordSealer>();
+        sealer.EnsureSealedAsync(V31Job.JobId, Arg.Any<CancellationToken>()).Returns(new SealedRecord("sha256:aaaa", 10, 0));
         await ConsultGenerationJobs.SealCancelledAsync(sealer, schemaVersion, V31Job.JobId, NullLogger.Instance, CancellationToken.None);
         await sealer.Received(seals ? 1 : 0).EnsureSealedAsync(V31Job.JobId, Arg.Any<CancellationToken>());
 
@@ -438,6 +439,144 @@ public class RecordSealerTests
 
         // no sealer (a host without one): nothing
         await ConsultGenerationJobs.SealCancelledAsync(null, schemaVersion, V31Job.JobId, logger, CancellationToken.None);
+    }
+
+    // ---- #1549 (ruling 13; D12): the cancel route seals the record before it answers ---------------------------------------
+
+    [Fact]
+    public async Task CancellingAScheduled31Job_SealsItsRecord_BeforeTheRouteAnswers()
+    {
+        // as in the host: the Cancel signal returns before the entity has taken it, so the route's first read finds the job
+        // still scheduled
+        var job = V31Job.Of("nested-note");
+        job.State.Status = ConsultGenerationJobStatuses.Scheduled;
+        var route = new CancelRoute(job);
+
+        var answer = await route.CancelAsync();
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, answer.StatusCode);
+        Assert.Equal($"{{\"jobId\":\"{V31Job.JobId}\",\"status\":\"Cancelled\"}}", FakeHttp.BodyOf(answer));
+        Assert.True(route.ReadsBeforeCancelLanded >= 1, "The entity took the Cancel before the route read it.");
+        Assert.Empty(route.Pending);
+
+        // sealed once, by the route, with the end state the cancel left
+        var header = await AssertSealedAsync(job);
+        Assert.Equal(ConsultGenerationJobStatuses.Cancelled, (string?)header["status"]);
+        Assert.NotNull((string?)header["completedAtUtc"]);
+        var seal = Assert.Single(route.Seals);
+        Assert.Equal((job.State.RecordHash, job.State.RecordBytes), (seal.RecordHash, (long?)seal.Bytes));
+        Assert.Empty(job.RecordJobs.Stamps);
+
+        // the record is the one the first read would have sealed: a later read serves it, and seals nothing more
+        var document = await DocumentOf(job);
+        Assert.Equal(document, await job.Sealer.ReadSealedAsync(V31Job.JobId, CancellationToken.None));
+        Assert.Single(route.Seals);
+        Assert.Empty(job.RecordJobs.Stamps);
+    }
+
+    [Fact]
+    public async Task ASealThatFaults_DoesNotFailTheCancel()
+    {
+        var job = V31Job.Of("nested-note");
+        job.State.Status = ConsultGenerationJobStatuses.Scheduled;
+        var blobs = Substitute.For<IRecordBlobStore>();
+        blobs.WriteRecordAsync(default, default!, default!, default!, default).ReturnsForAnyArgs<Task<bool>>(_ => throw new InvalidOperationException("The record's container is down."));
+        var log = new CapturingLogger<ConsultGenerationJobs>();
+        var route = new CancelRoute(job, blobs, log);
+
+        var answer = await route.CancelAsync();
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, answer.StatusCode);
+        Assert.Equal($"{{\"jobId\":\"{V31Job.JobId}\",\"status\":\"Cancelled\"}}", FakeHttp.BodyOf(answer));
+        Assert.Equal(ConsultGenerationJobStatuses.Cancelled, job.State.Status);
+        Assert.Null(job.State.RecordHash);
+        Assert.Empty(route.Seals);
+        Assert.Equal(
+            $"V31 record not sealed at cancel. JobId={V31Job.JobId}, ExceptionType={typeof(InvalidOperationException).FullName}",
+            Assert.Single(log.Entries, e => e.Level == LogLevel.Warning).Message);
+    }
+
+    [Fact]
+    public async Task CancellingA5To30Job_SealsNothing()
+    {
+        // a storage-11 job: the route reads the entity once (its own read), asks no sealer, writes no record
+        var job = V31Job.Of("nested-note");
+        job.State.SchemaVersion = 11;
+        job.State.PackageSpecVersion = 30;
+        job.State.Status = ConsultGenerationJobStatuses.Scheduled;
+        var blobs = Substitute.For<IRecordBlobStore>();
+        var route = new CancelRoute(job, blobs);
+
+        var answer = await route.CancelAsync();
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, answer.StatusCode);
+        Assert.Equal($"{{\"jobId\":\"{V31Job.JobId}\",\"status\":\"Cancelled\"}}", FakeHttp.BodyOf(answer));
+        Assert.Equal(1, route.Reads);
+        Assert.Equal([nameof(ConsultGenerationJobEntity.Cancel)], route.Signals);
+        Assert.Empty(blobs.ReceivedCalls());
+        Assert.Equal(0, job.Rows.Table.Calls);
+    }
+
+    [Fact]
+    public async Task ASecondCancel_SealsNothingMore()
+    {
+        var job = V31Job.Of("nested-note");
+        job.State.Status = ConsultGenerationJobStatuses.Scheduled;
+        var route = new CancelRoute(job);
+        Assert.Equal(System.Net.HttpStatusCode.OK, (await route.CancelAsync()).StatusCode);
+        var document = await DocumentOf(job);
+        var stamp = (job.State.RecordHash, job.State.RecordBytes);
+        var calls = (job.Rows.Table.Calls, job.Blobs.Blobs.Calls);
+
+        var again = await route.CancelAsync();
+
+        Assert.Equal(System.Net.HttpStatusCode.Conflict, again.StatusCode);
+        Assert.Equal("{\"error\":\"This consult is already cancelled.\"}", FakeHttp.BodyOf(again));
+        Assert.Single(route.Seals);
+        Assert.Equal(stamp, (job.State.RecordHash, job.State.RecordBytes));
+        Assert.Equal(calls, (job.Rows.Table.Calls, job.Blobs.Blobs.Calls));
+        Assert.Equal(document, await DocumentOf(job));
+    }
+
+    [Fact]
+    public async Task ACancelTheEntityNeverTakes_IsWaitedOnNoLongerThanTheBound()
+    {
+        // the route's bound, shortened: a job that never turns terminal is read until the bound, then left to the read or
+        // the sweep, with a warning; the cancel is not failed
+        Assert.Equal(TimeSpan.FromSeconds(10), ConsultGenerationJobs.CancelSealWait);
+        Assert.Equal(TimeSpan.FromMilliseconds(250), ConsultGenerationJobs.CancelSealPollInterval);
+        var job = V31Job.Of("nested-note");
+        job.State.Status = ConsultGenerationJobStatuses.Scheduled;
+        var log = new CapturingLogger<ConsultGenerationJobs>();
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+
+        await ConsultGenerationJobs.SealCancelledAsync(job.Sealer, 12, V31Job.JobId, log, CancellationToken.None, TimeSpan.FromMilliseconds(600));
+
+        Assert.InRange(waited.Elapsed, TimeSpan.FromMilliseconds(600), TimeSpan.FromSeconds(5));
+        Assert.InRange(job.RecordJobs.Reads, 2, 5);
+        Assert.Null(job.State.RecordHash);
+        Assert.Equal(
+            $"V31 record not sealed at cancel: the job was not terminal within 600 ms. JobId={V31Job.JobId}",
+            Assert.Single(log.Entries, e => e.Level == LogLevel.Warning).Message);
+    }
+
+    [Fact]
+    public async Task ACallerThatGoesAwayWhileTheRouteWaits_IsNoSealingFault()
+    {
+        // #1549 (D12; Task C4's review): the request's token cancelled during the wait ends it quietly: no warning, nothing
+        // thrown, nothing sealed; the read or the sweep seals the record after
+        var job = V31Job.Of("nested-note");
+        job.State.Status = ConsultGenerationJobStatuses.Scheduled;
+        var log = new CapturingLogger<ConsultGenerationJobs>();
+        var gone = new CancellationToken(canceled: true);
+
+        await ConsultGenerationJobs.SealCancelledAsync(job.Sealer, 12, V31Job.JobId, log, gone);
+
+        Assert.Null(job.State.RecordHash);
+        Assert.DoesNotContain(log.Entries, e => e.Level >= LogLevel.Warning);
+        Assert.Equal(
+            $"V31 record not sealed at cancel: the request ended while the route waited. JobId={V31Job.JobId}",
+            Assert.Single(log.Entries, e => e.Level == LogLevel.Information).Message);
     }
 
     // ---- #1506 (Task 15): a sealed record whose document is gone is restored from its rows -------------------------------
@@ -682,6 +821,101 @@ public class RecordSealerTests
 
     private static ConsultGenerationJobInitialize Initialize(int specVersion) => new(
         V31Job.JobId, UserId, Array.Empty<IReadOnlyDictionary<string, string>>(), "nested-note@1.0.0", PackageSpecVersion: specVersion);
+
+    /// <summary>
+    /// #1549 (D12): the cancel route (<see cref="ConsultGenerationJobs.CancelAsync"/>) over the job's entity as the Durable
+    /// client gives it. A <c>Cancel</c> signal is queued, as the host queues it, and the entity takes it only at the second
+    /// read after it, so the route's first read after its signal still finds the job scheduled; the seal's signal is taken
+    /// at once. The account signed in is the job's; the host sends no reply (no mailbox is configured).
+    /// </summary>
+    private sealed class CancelRoute
+    {
+        private readonly V31Job _job;
+        private readonly ConsultGenerationJobs _functions;
+        private int _readsSinceCancel;
+
+        public CancelRoute(V31Job job, IRecordBlobStore? blobs = null, ILogger<ConsultGenerationJobs>? log = null)
+        {
+            _job = job;
+            var authorizer = Substitute.For<Consultologist.Api.Auth.IAccountAuthorizer>();
+            authorizer.AuthorizeAsync(Arg.Any<Microsoft.Azure.Functions.Worker.Http.HttpRequestData>(), Arg.Any<CancellationToken>())
+                .Returns(_ => AdminDrainTests.Admin.Account(UserId));
+            var accounts = Substitute.For<Consultologist.Api.Auth.IAccountStore>();
+            accounts.GetAccountKindAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(V31Job.AccountKind);
+
+            var entities = Substitute.For<Microsoft.DurableTask.Client.Entities.DurableEntityClient>("test");
+            Client.Entities.Returns(entities);
+            entities.GetEntityAsync<ConsultGenerationJobState>(Arg.Any<Microsoft.DurableTask.Entities.EntityInstanceId>(), Arg.Any<CancellationToken>())
+                .Returns(call =>
+                {
+                    Reads++;
+                    if (Pending.Count > 0 && ++_readsSinceCancel >= 2)
+                    {
+                        Pending.Clear();
+                        _job.Entity.Cancel().GetAwaiter().GetResult();
+                    }
+                    else if (Pending.Count > 0)
+                    {
+                        ReadsBeforeCancelLanded++;
+                    }
+
+                    return new Microsoft.DurableTask.Client.Entities.EntityMetadata<ConsultGenerationJobState>(
+                        (Microsoft.DurableTask.Entities.EntityInstanceId)call[0], _job.State);
+                });
+            // the route signals Cancel with no input, the sealer its seal with one: two of the client's overloads
+            entities.SignalEntityAsync(Arg.Any<Microsoft.DurableTask.Entities.EntityInstanceId>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+                .Returns(call => Signal((string)call[1], null));
+            entities.SignalEntityAsync(
+                    Arg.Any<Microsoft.DurableTask.Entities.EntityInstanceId>(), Arg.Any<string>(), Arg.Any<object?>(),
+                    Arg.Any<Microsoft.DurableTask.Entities.SignalEntityOptions?>(), Arg.Any<CancellationToken>())
+                .Returns(call => Signal((string)call[1], call[2]));
+
+            _functions = new ConsultGenerationJobs(
+                log ?? NullLogger<ConsultGenerationJobs>.Instance, authorizer, Substitute.For<IConsultGenerationJobEventStore>(),
+                Substitute.For<IConsultGenerationJobStarter>(), Substitute.For<Consultologist.Api.Email.IGraphMailClient>(),
+                new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), Substitute.For<Consultologist.Api.Auth.IAccountSettingsStore>(),
+                Substitute.For<IJobOutputsBlobStore>(), Substitute.For<IJobInputsBlobStore>(), Substitute.For<IConsultGenerationLinkStore>(),
+                new RecordSealers(job.Rows, blobs ?? job.Blobs, accounts, NullLogger<RecordSealer>.Instance));
+        }
+
+        public Microsoft.DurableTask.Client.DurableTaskClient Client { get; } = Substitute.For<Microsoft.DurableTask.Client.DurableTaskClient>("test");
+
+        private Task Signal(string operation, object? input)
+        {
+            Signals.Add(operation);
+            if (operation == nameof(ConsultGenerationJobEntity.Cancel))
+            {
+                Pending.Add(operation);
+                _readsSinceCancel = 0;
+                return Task.CompletedTask;
+            }
+
+            Assert.Equal(nameof(ConsultGenerationJobEntity.RecordV31Seal), operation);
+            var seal = (ConsultGenerationV31Seal)input!;
+            Seals.Add(seal);
+            return _job.Entity.RecordV31Seal(seal);
+        }
+
+        /// <summary>The entity's reads, by the route and its sealer.</summary>
+        public int Reads { get; private set; }
+
+        /// <summary>The reads that found the <c>Cancel</c> signalled and not yet taken.</summary>
+        public int ReadsBeforeCancelLanded { get; private set; }
+
+        /// <summary>The signals sent and not yet taken by the entity.</summary>
+        public List<string> Pending { get; } = [];
+
+        /// <summary>Every operation signalled, in order.</summary>
+        public List<string> Signals { get; } = [];
+
+        /// <summary>The seals signalled.</summary>
+        public List<ConsultGenerationV31Seal> Seals { get; } = [];
+
+        public Task<Microsoft.Azure.Functions.Worker.Http.HttpResponseData> CancelAsync() =>
+            _functions.CancelAsync(
+                FakeHttp.Request("POST", null, new Uri($"https://api.example.test/api/ConsultGenerationJobs/{V31Job.JobId}/Cancel")),
+                Client, V31Job.JobId);
+    }
 
     /// <summary>A blob store whose first read of <c>record.json</c> finds nothing: a restorer that read before another wrote.</summary>
     private sealed class ReadsMissingOnce(IRecordBlobStore inner) : IRecordBlobStore

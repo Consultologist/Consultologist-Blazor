@@ -54,6 +54,8 @@ public class ExpressionCheckerTypesTests
         ["input.prior_notes"] = LogicFixture.FormatHead("""{"type":"array","items":{"$ref":"plaintext"}}"""),
         ["input.date_of_birth"] = LogicFixture.FormatHead("date"),
         ["input.summary"] = LogicFixture.FormatHead("markdown_block"),
+        ["input.row"] = LogicFixture.FormatHead("summary_row"),
+        ["input.other_row"] = LogicFixture.FormatHead("summary_row"),
         ["input.flags"] = LogicFixture.FormatHead("""{"type":"array","items":{"type":"string"}}"""),
         ["input.codes"] = LogicFixture.FormatHead("""{"$defs":{"code":{"type":"string","enum":["a","b"]}},"type":"array","items":{"$ref":"#/$defs/code"}}"""),
         ["node.draft"] = LogicFixture.Deferred(),
@@ -180,6 +182,41 @@ public class ExpressionCheckerTypesTests
 
         Assert.Equal(kind == ExpressionSiteKind.Expression ? "nodes/total.md" : "nodes/gate.md", refusal.Path);
     }
+
+    /// <summary>Ruling 16 (#1549): on text, lists and objects only the test against <c>null</c> is accepted.</summary>
+    [Theory]
+    [InlineData("===", """[{"var":"input.summary.content"},null]""")]
+    [InlineData("===", """[null,{"var":"input.summary.content"}]""")]
+    [InlineData("!==", """[{"var":"input.summary.content"},null]""")]
+    [InlineData("!==", """[null,{"var":"input.summary.content"}]""")]
+    [InlineData("===", """[{"var":"input.prior_notes.value"},null]""")]
+    [InlineData("===", """[null,{"var":"input.prior_notes.value"}]""")]
+    [InlineData("!==", """[{"var":"input.prior_notes.value"},null]""")]
+    [InlineData("!==", """[null,{"var":"input.prior_notes.value"}]""")]
+    [InlineData("===", """[{"var":"input.row.value"},null]""")]
+    [InlineData("===", """[null,{"var":"input.row.value"}]""")]
+    [InlineData("!==", """[{"var":"input.row.value"},null]""")]
+    [InlineData("!==", """[null,{"var":"input.row.value"}]""")]
+    public void ANullTest_IsAccepted_OnTextListsAndObjects(string op, string operands) =>
+        Assert.Equal("boolean", TypeOf(Check($$"""{"{{op}}":{{operands}}}""")));
+
+    [Theory]
+    [InlineData("===", """[{"var":"input.consult_draft.content"},"Dr Smith"]""", "S03-002",
+        "Node 'gate' compares input.consult_draft.content (plaintext) with a literal; text is tested by whether it is blank, its size, or in.")]
+    [InlineData("!==", """[{"var":"input.consult_draft.content"},"Dr Smith"]""", "S03-002",
+        "Node 'gate' compares input.consult_draft.content (plaintext) with a literal; text is tested by whether it is blank, its size, or in.")]
+    [InlineData("===", """[{"var":"input.consult_draft.content"},{"var":"input.summary.content"}]""", "S03-003",
+        "Node 'gate' compares input.consult_draft.content (plaintext) with input.summary.content (markdown_block); text is tested by whether it is blank, its size, or in.")]
+    [InlineData("!==", """[{"var":"input.consult_draft.content"},{"var":"input.summary.content"}]""", "S03-003",
+        "Node 'gate' compares input.consult_draft.content (plaintext) with input.summary.content (markdown_block); text is tested by whether it is blank, its size, or in.")]
+    [InlineData("===", """[{"var":"input.prior_notes.value"},{"var":"input.prior_notes.value"}]""", "A04-002", "Node 'gate' compares input.prior_notes.value (list<plaintext>) with input.prior_notes.value (list<plaintext>); = and ≠ compare two values of one type.")]
+    [InlineData("!==", """[{"var":"input.prior_notes.value"},{"var":"input.prior_notes.value"}]""", "A04-002", "Node 'gate' compares input.prior_notes.value (list<plaintext>) with input.prior_notes.value (list<plaintext>); = and ≠ compare two values of one type.")]
+    [InlineData("===", """[{"var":"input.prior_notes.value"},"a"]""", "A04-002", "Node 'gate' compares input.prior_notes.value (list<plaintext>) with \"a\" (string); = and ≠ compare two values of one type.")]
+    [InlineData("!==", """["a",{"var":"input.prior_notes.value"}]""", "A04-002", "Node 'gate' compares \"a\" (string) with input.prior_notes.value (list<plaintext>); = and ≠ compare two values of one type.")]
+    [InlineData("===", """[{"var":"input.row.value"},{"var":"input.other_row.value"}]""", "A04-002", "Node 'gate' compares input.row.value (summary_row) with input.other_row.value (summary_row); = and ≠ compare two values of one type.")]
+    [InlineData("!==", """[{"var":"input.row.value"},{"var":"input.other_row.value"}]""", "A04-002", "Node 'gate' compares input.row.value (summary_row) with input.other_row.value (summary_row); = and ≠ compare two values of one type.")]
+    public void ATwoValueComparison_IsRefused_OnTextListsAndObjects(string op, string operands, string id, string sentence) =>
+        OneRefusal(Check($$"""{"{{op}}":{{operands}}}"""), id, sentence);
 
     public static TheoryData<ExpressionSiteKind, string?, string, string> AcceptedRows => new()
     {

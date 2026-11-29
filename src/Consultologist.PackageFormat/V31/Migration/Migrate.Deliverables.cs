@@ -78,6 +78,7 @@ internal static partial class Migrate
     {
         var reads = new List<string>();
         var ran = new List<JsonNode>();
+        var sources = new List<string>();
         var unread = new List<string>();
         var scope = m.Scope((string?)null);
         foreach (var source in (deliverable.Sources ?? []).Where(s => s is not null))
@@ -90,6 +91,7 @@ internal static partial class Migrate
             {
                 reads.Add(read.Path);
                 ran.Add(one);
+                sources.Add(id);
             }
             else
             {
@@ -113,6 +115,7 @@ internal static partial class Migrate
         }
 
         m.Notice(MigrationSentences.SkippedUnlessASourceRan(file, reads));
+        m.SourceRanTerms[deliverable.Id] = [.. sources.Zip(ran, (source, term) => (source, term.DeepClone()))];
         if (rule is null)
             return term;
         List<JsonNode?> terms = rule is JsonObject { Count: 1 } both && both["and"] is JsonArray own

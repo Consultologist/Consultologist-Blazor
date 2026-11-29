@@ -99,6 +99,14 @@
       "reads": { "node.triage": { "type": "classification", "values": ["routine", "urgent"] } }
     },
     {
+      "id": "edge-gated-leaf.urgent_plan.case",
+      "kind": "case",
+      "expression": "node.triage.value",
+      "letType": null,
+      "origin": "package edge-gated-leaf, node urgent_plan, case",
+      "reads": { "node.triage": { "type": "classification", "values": ["routine", "urgent"] } }
+    },
+    {
       "id": "edge-no-branch.plan_gate.if",
       "kind": "condition",
       "expression": "input.include_plan == true",

@@ -35,7 +35,7 @@ public static partial class SourceTemplates
             foreach (var (subject, path, text) in Sites())
             {
                 foreach (var hit in MarkdownLineEndings.Find(text, roles.Of(path, text)))
-                    Warnings.Add(DialectSentences.SingleLineEnding(subject, LineOf(text, hit.At), path));
+                    Warnings.Add(DialectSentences.SingleLineEnding(subject, LineOf(text, hit.At), path, hit.Kind));
             }
         }
 

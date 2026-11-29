@@ -318,23 +318,33 @@ public static class BulkPublishScript
     /// each with A11-017 for the operator, who settles it before the list is sent. #1543 (ruling 2, D9): then <c>account</c>,
     /// the distinct sentences the engine said about the owner's account (A11-018, A11-019: a signature or a closing of several
     /// lines) with any of its rows, in the order first said; absent when none. A row's <c>accountNotices</c> is read
-    /// tolerantly: an older engine's answer has none, and a member that is not an array of text names nothing.
+    /// tolerantly: an older engine's answer has none, and a member that is not an array of text names nothing. #1549 (D14):
+    /// last, <c>movedReads</c>, one A11-020 sentence per package whose row (of any outcome) names files where a read moved to
+    /// its own paragraph; absent when none, and a row's <c>movedReads</c> is read as tolerantly.
     /// </summary>
     public static JsonObject Owners(JsonArray rows)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        var owners = new SortedDictionary<string, (JsonArray Published, JsonArray NotMigrated, JsonArray Unknown, List<string> Account)>(StringComparer.Ordinal);
+        var owners = new SortedDictionary<string, (JsonArray Published, JsonArray NotMigrated, JsonArray Unknown, List<string> Account, List<string> Moved)>(StringComparer.Ordinal);
         foreach (var row in rows)
         {
             if (Text(row?["owner"]) is not { } owner || Text(row?["name"]) is not { } name || Text(row?["outcome"]) is not { } outcome)
                 continue;
             if (!owners.TryGetValue(owner, out var lists))
-                owners[owner] = lists = ([], [], [], []);
+                owners[owner] = lists = ([], [], [], [], []);
             if (row!["accountNotices"] is JsonArray accountNotices)
             {
                 foreach (var notice in accountNotices.Select(Text).OfType<string>())
                     if (!lists.Account.Contains(notice, StringComparer.Ordinal))
                         lists.Account.Add(notice);
+            }
+
+            // #1549 (D14): likewise the files where the migration moved a read, whatever the row's outcome; one sentence per package
+            if (row["movedReads"] is JsonArray movedReads && movedReads.Select(Text).OfType<string>().Order(StringComparer.Ordinal).ToList() is { Count: > 0 } moved)
+            {
+                var sentence = PackagePublishSentences.ReadsMoved(name, moved);
+                if (!lists.Moved.Contains(sentence, StringComparer.Ordinal))
+                    lists.Moved.Add(sentence);
             }
 
             if (outcome.StartsWith(UnknownPrefix, StringComparison.Ordinal))
@@ -367,11 +377,13 @@ public static class BulkPublishScript
         }
 
         var json = new JsonObject();
-        foreach (var (owner, (published, notMigrated, unknown, account)) in owners)
+        foreach (var (owner, (published, notMigrated, unknown, account, moved)) in owners)
         {
             var lists = new JsonObject { ["published"] = published, ["notMigrated"] = notMigrated, ["unknown"] = unknown };
             if (account.Count > 0)
                 lists["account"] = new JsonArray([.. account.Select(n => (JsonNode?)JsonValue.Create(n))]);
+            if (moved.Count > 0)
+                lists["movedReads"] = new JsonArray([.. moved.Select(n => (JsonNode?)JsonValue.Create(n))]);
             json[owner] = lists;
         }
 

@@ -596,10 +596,19 @@ another package, A11-016, or a package that cannot be read, A11-007: the account
 signature or closing text is in the record or the list. **It reaches only the accounts the run visits**, those with an
 active account package below 31: an account pinned to a public package (`general`, say) has no package for the route
 to migrate, so the script never calls it for that owner, and the owner is not told by the bulk publish (for the owner). A row of an engine that predates them has no `accountNotices`, and its owner
-no `account`.
+no `account`. Last, `movedReads` (#1549, ruling 4): one A11-020 per package that has files where the migration moved a read to its own paragraph (A10-093's files), from any row's `movedReads`, named in the package's own words: *"In '<package>', a value now starts its own paragraph in <files, joined by ", ">: at specVersion 31 a markdown_block value stands alone on its line. To keep a value inside a line, read it from a markdown_inline input, which refuses a line ending."* Omitted when none, and read tolerantly: a row of an engine that predates it has none. Only file names are written.
 
-**An `unknown` row.** Check the package's version on the engine (its account's pin, and whether a 31 version of it is
-stamped), then rerun. A package the engine still lists is sent again, and its answer replaces the `unknown` row. One the
+**An `unknown` row.** A storage fault in the engine's publish (the account settings, the account store, the registry's
+storage) is a 500, so its row is `unknown` (ruling 13 on #1549). Check the package's version on the engine (its
+account's pin, and whether a 31 version of it is stamped), then rerun. A package the engine still lists is sent again,
+and its answer replaces the `unknown` row. **A rerun moves the pin to the version already published** when the earlier
+publish stamped the version and set the latest pointer but faulted moving the pin: the engine reads the package's latest
+version first, and when its stamp's `migratedFrom` is the version the pin names, it publishes nothing again, moves the
+pin to that version and answers `published` with it, with the notices, choices and publish report that version stores
+(a dry run answers `would publish` with it and moves nothing). A latest version migrated from another version, or
+published by hand, is not taken: the package is migrated and published as before. When the fault came at the latest
+pointer's own write, the pointer does not name the stamped version, and the rerun publishes the package again as a new
+version; the earlier one is left stamped, named by no pointer and no pin. One the
 engine no longer lists is at 31: it was published, and its row stays `unknown`, and every run exits 2 for it, until the
 operator writes `"published"` as that row's `outcome` in the record (its notices are not known: tell its owner from
 the 31 version's report). Send `owners.json` only when it lists no `unknown` package.

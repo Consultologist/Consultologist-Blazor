@@ -1554,7 +1554,7 @@
 
                 // #1509 (R7, D9): a 31 job delivering is followed as closely; a 31 job shown as stopped is not.
                 var fastCadence = active.Any(job => job.Status is "Queued" or "Running" or JobLiveness31.DeliveringStatus && !IsStopped31(job));
-                await Task.Delay(fastCadence ? FastPollInterval : SlowPollInterval, cts.Token);
+                await Task.Delay(fastCadence ? FastPollInterval : SlowPollInterval, Clock, cts.Token);
 
                 if (jobsLoading)
                 {

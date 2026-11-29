@@ -1,10 +1,16 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Consultologist.Api.Jobs;
 using Consultologist.Api.Tests.ByteEquivalence;
+using Consultologist.Api.Tests.V31Resolve;
 using Consultologist.Api.Tests.V31Source;
+using Consultologist.Api.Workflow;
 using Consultologist.PackageFormat;
 using Consultologist.PackageFormat.V31;
+using Consultologist.PackageFormat.V31.Harness;
 using Consultologist.PackageFormat.V31.Migration;
+using Consultologist.PackageFormat.V31.Run;
+using Equivalence = Consultologist.PackageFormat.V31.Harness.ByteEquivalence;
 
 namespace Consultologist.Api.Tests.V31Migration;
 
@@ -28,14 +34,21 @@ public class MigrateNodesTests
     /// <summary><paramref name="package"/> with its manifest reshaped and its files changed, migrated with its options.</summary>
     internal static Migration31Result Migrated(string package, Action<JsonObject> reshape, Action<Dictionary<string, string>>? change = null)
     {
+        var (json, files) = Reshaped(package, reshape, change);
+        var result = WorkflowPackageMigration30To31.Migrate(json, files, MigrationFixture.Options(package));
+        Assert.True(result.Succeeded, string.Join("\n", result.Refusals));
+        return result;
+    }
+
+    /// <summary><paramref name="package"/>'s 30 manifest, reshaped, and its files, changed.</summary>
+    private static (string Json, Dictionary<string, string> Files) Reshaped(string package, Action<JsonObject> reshape, Action<Dictionary<string, string>>? change)
+    {
         var (json, read) = ByteEquivalenceFixtures.ReadPackage(package);
         var root = JsonNode.Parse(json)!.AsObject();
         var files = new Dictionary<string, string>(read, StringComparer.Ordinal);
         reshape(root);
         change?.Invoke(files);
-        var result = WorkflowPackageMigration30To31.Migrate(root.ToJsonString(), files, MigrationFixture.Options(package));
-        Assert.True(result.Succeeded, string.Join("\n", result.Refusals));
-        return result;
+        return (root.ToJsonString(), files);
     }
 
     /// <summary>The 30 node <paramref name="id"/> of <paramref name="root"/>.</summary>
@@ -144,7 +157,7 @@ public class MigrateNodesTests
         // Converted, not left as 30's text (D3's hand-edit form, a JSON string holding the let as written); a text let's
         // logic is a JSON string too, without 30's quotes.
         Assert.NotEqual(JsonValue.Create(let).ToJsonString(), header["expression"]!.ToJsonString());
-        Assert.Empty(result.HandEdits.Where(e => !MigratedPackagesTests.PastTheInstanceLimit(e))); // #1508 (R11): nested-note's one edit, the instances limit
+        Assert.DoesNotContain(result.HandEdits, e => !MigratedPackagesTests.PastTheInstanceLimit(e)); // #1508 (R11): nested-note's one edit, the instances limit
     }
 
     [Theory]
@@ -284,7 +297,7 @@ public class MigrateNodesTests
 
         const string notice = "Node 'judge' kept a reply that did not fit its format (onInvalid: flag); 31 makes one more attempt with the validation error, then the node fails.";
         Assert.Equal([notice], result.Notices.Where(n => n.StartsWith("Node 'judge'", StringComparison.Ordinal)));
-        Assert.Empty(result.HandEdits.Where(e => !MigratedPackagesTests.PastTheInstanceLimit(e))); // #1508 (R11): nested-note's one edit, the instances limit
+        Assert.DoesNotContain(result.HandEdits, e => !MigratedPackagesTests.PastTheInstanceLimit(e)); // #1508 (R11): nested-note's one edit, the instances limit
         V31Contract.AssertSentence(new SourceRefusal("A10-013", notice, ""));
     }
 
@@ -1009,18 +1022,801 @@ public class MigrateNodesTests
         Assert.DoesNotContain(refused.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
     }
 
+    // ---- #1549 (ruling 3, D16): the gates are derived from the migrated deliverables' conditions ---------------------
+
+    /// <summary>The ruling's shape (<c>fixture-packages/edge-gated-leaf</c>): <c>urgent_letter</c> reads the case <c>urgent_plan</c> and the leaf <c>cover_note</c>.</summary>
+    private const string GatedLeaf = "edge-gated-leaf";
+
+    /// <summary>A6's term on <c>urgent_plan</c>, the whole migrated <c>if</c> of <c>urgent_letter</c>, which has no condition at 30.</summary>
+    private const string UrgentPlanRan = """{"===":[{"var":"node.urgent_plan.state"},"completed"]}""";
+
+    /// <summary>Adds the required boolean input <paramref name="id"/> to <paramref name="root"/>.</summary>
+    private static void BooleanInput(JsonObject root, string id) =>
+        root["inputs"]!.AsArray().Add(new JsonObject { ["id"] = id, ["label"] = "A choice", ["required"] = true, ["type"] = "boolean" });
+
+    /// <summary>The 30 deliverable <paramref name="id"/> of <paramref name="root"/>.</summary>
+    private static JsonObject Deliverable(JsonObject root, string id) =>
+        root["deliverables"]!.AsArray().OfType<JsonObject>().Single(d => (string?)d["id"] == id);
+
+    /// <summary>
+    /// #1549 (ruling 3): 30 skipped <c>urgent_letter</c> when its source <c>urgent_plan</c> took no branch, so
+    /// <c>cover_note</c>, which only it reads, did not run. The deliverable has no condition at 30: its migrated <c>if</c>
+    /// is area 14's term alone, and that is the leaf's gate. With a condition at 30 too, the gate is the whole migrated
+    /// <c>if</c>, the term included, not 30's condition alone.
+    /// </summary>
     [Fact]
-    public void AWhile_IsNeverGated()
+    public void ALeafOnlyAGatedDeliverableReads_IsGatedByItsMigratedCondition()
     {
-        // F-D3: a gated body would leave the while's condition reading skipped nodes.
-        var result = Migrated("composer-sources", root =>
+        var result = Migrated(GatedLeaf);
+
+        Assert.Equal(UrgentPlanRan, IfOf(result, "deliverables/urgent_letter.md"));
+        Assert.Equal(UrgentPlanRan, IfOf(result, "nodes/cover_note.md"));
+        var notice = GateNotice("nodes/cover_note.md", "urgent_letter");
+        Assert.Equal("nodes/cover_note.md, if: written so that the node runs only when deliverable urgent_letter applies, as 30 ran only what an applicable deliverable needed.", notice);
+        Assert.Single(result.Notices, n => n == notice);
+        Assert.Single(result.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
+        V31Contract.AssertSentence(new SourceRefusal("A10-087", notice, ""));
+        Assert.Empty(MigratedPackagesTests.PublishAtTheEngine(result));
+
+        var conditioned = Migrated(GatedLeaf, root =>
+        {
+            BooleanInput(root, "send_letter");
+            DeliverableIf(root, "urgent_letter", "input.send_letter == true");
+        });
+        var written = IfOf(conditioned, "deliverables/urgent_letter.md");
+        Assert.Equal($$"""{"and":[{"===":[{"var":"input.send_letter.value"},true]},{{UrgentPlanRan}}]}""", written);
+        Assert.Equal(written, IfOf(conditioned, "nodes/cover_note.md"));
+        Assert.Single(conditioned.Notices, n => n == notice);
+    }
+
+    [Fact]
+    public void ANodeWhoseEveryReaderIsGated_GetsTheOrOfTheirConditions()
+    {
+        // urgent_copy, with a condition of its own, reads cover_note too: both readers are gated, so the leaf runs when
+        // either applies, in 30's order.
+        void WithACopy(JsonObject root)
+        {
+            BooleanInput(root, "send_copy");
+            root["deliverables"]!.AsArray().Add(new JsonObject
+            {
+                ["id"] = "urgent_copy",
+                ["label"] = "Urgent copy",
+                ["sources"] = new JsonArray("node.cover_note"),
+                ["if"] = "input.send_copy == true",
+            });
+        }
+
+        var result = Migrated(GatedLeaf, WithACopy);
+
+        const string copy = """{"===":[{"var":"input.send_copy.value"},true]}""";
+        Assert.Equal(UrgentPlanRan, IfOf(result, "deliverables/urgent_letter.md"));
+        Assert.Equal(copy, IfOf(result, "deliverables/urgent_copy.md"));
+        Assert.Equal($$"""{"or":[{{UrgentPlanRan}},{{copy}}]}""", IfOf(result, "nodes/cover_note.md"));
+        var notice = GateNotice("nodes/cover_note.md", "urgent_letter", "urgent_copy");
+        Assert.Single(result.Notices, n => n == notice);
+        Assert.Single(result.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
+        V31Contract.AssertSentence(new SourceRefusal("A10-087", notice, ""));
+
+        // Every reader: once summary_note, which always applies, reads it too, 30 ran it whatever the others, and so does 31.
+        var always = Migrated(GatedLeaf, root =>
+        {
+            WithACopy(root);
+            Deliverable(root, "summary_note")["sources"]!.AsArray().Add("node.cover_note");
+        });
+        Assert.Null(IfOf(always, "nodes/cover_note.md"));
+        Assert.DoesNotContain(always.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Review Focus 5: a migrated <c>if</c> reads its source flow's own state (A6's term), and a node a deliverable's
+    /// condition reads always runs, with its subtree: the flow's leaves are not gated by the state of the flow they are in.
+    /// </summary>
+    [Fact]
+    public void AFlowsOwnLeaves_AreNotGatedByItsState()
+    {
+        var result = Migrated(GatedLeaf);
+
+        Assert.Equal(UrgentPlanRan, IfOf(result, "deliverables/urgent_letter.md"));
+        Assert.Null(IfOf(result, "nodes/urgent_plan/urgent_plan_text.md"));
+        Assert.False(Json(result, "nodes/urgent_plan/index.json").ContainsKey("if"));
+        Assert.Null(IfOf(result, "nodes/triage.md"));
+        Assert.DoesNotContain(result.Notices, n => n.StartsWith("nodes/urgent_plan/", StringComparison.Ordinal) && n.Contains("runs only when", StringComparison.Ordinal));
+
+        // A deliverable whose only source is the flow (edge-no-branch's plan over plan_gate): nothing is gated.
+        var alone = Migrated("edge-no-branch");
+        Assert.Equal("""{"===":[{"var":"node.plan_gate.state"},"completed"]}""", IfOf(alone, "deliverables/plan.md"));
+        Assert.Null(IfOf(alone, "nodes/plan_gate/plan_note.md"));
+        Assert.DoesNotContain(alone.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// <see cref="GatedLeaf"/> with what reads a newly gated leaf: <c>cover_facts</c> (an object, which only
+    /// <c>cover_note</c>'s prompt reads, by a member) and, unless <paramref name="promptOnly"/>, the macro
+    /// <c>cover_line</c> the engine places after <c>cover_note</c>'s reply when a member of it is not empty, and the check
+    /// <c>letter_coverage</c> on <c>urgent_letter</c>, over two <c>concept_list</c> leaves. With <paramref name="at30"/>,
+    /// <c>urgent_letter</c> has that condition at 30.
+    /// </summary>
+    private static Migration31Result WithReadsOfTheGatedLeaf(string? at30 = null, bool promptOnly = false) => Migrated(GatedLeaf, root =>
+    {
+        root["formats"] = new JsonArray(new JsonObject { ["id"] = "cover", ["file"] = "formats/cover.json" });
+        var nodes = root["nodes"]!.AsArray();
+        nodes.Add(new JsonObject { ["id"] = "cover_facts", ["label"] = "Reading the urgency", ["format"] = "cover", ["onInvalid"] = "fail" });
+        if (at30 is not null)
+            DeliverableIf(root, "urgent_letter", at30);
+        if (promptOnly)
+            return;
+
+        root["macros"] = new JsonArray("cover_line");
+        Node(root, "cover_note")["macros"] = new JsonArray(new JsonObject { ["id"] = "cover_line", ["at"] = "after" });
+        nodes.Add(new JsonObject { ["id"] = "extract_input_terms", ["label"] = "Extracting the draft's terms", ["format"] = "concept_list", ["onInvalid"] = "fail" });
+        nodes.Add(new JsonObject { ["id"] = "extract_cover_terms", ["label"] = "Extracting the cover note's terms", ["format"] = "concept_list", ["onInvalid"] = "fail" });
+        nodes.Add(new JsonObject
+        {
+            ["id"] = "letter_coverage",
+            ["label"] = "Letter coverage check",
+            ["format"] = "terms_subset",
+            ["with"] = new JsonObject
+            {
+                ["of"] = "node.extract_cover_terms",
+                ["in"] = "node.extract_input_terms",
+                ["failWith"] = "The cover note names a clinical term the draft does not.",
+            },
+            ["onInvalid"] = "fail",
+        });
+        Deliverable(root, "urgent_letter")["check"] = "node.letter_coverage";
+    }, files =>
+    {
+        files["formats/cover.json"] = """
+            {
+              "type": "object",
+              "producer": "custom",
+              "outputMacros": false,
+              "description": "How urgent the referral is, in one line.",
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["line"],
+                "properties": { "line": { "type": "string" } }
+              }
+            }
+            """;
+        files["prompts/cover_facts.md"] = "Say how urgent this referral is, in one line.\n{{ input.consult_draft }}\n";
+        files["prompts/cover_note.md"] = "Write a short cover note for an urgent letter from these problem paragraphs.\n{{ node.problem_loop.content }}\nUrgency: {{ node.cover_facts.value.line }}\n";
+        if (promptOnly)
+            return;
+
+        files["macros/cover_line.md"] = "{\n  \"label\": \"Cover line\",\n  \"if\": \"node.cover_facts.value.line != \\\"\\\"\"\n}\nEnclosed with the urgent letter (fictional).\n";
+        files["prompts/extract_input_terms.md"] = "Extract the clinical terms as concept-list JSON: {{ input.consult_draft }}\n";
+        files["prompts/extract_cover_terms.md"] = "Extract the clinical terms as concept-list JSON: {{ node.cover_note.content }}\n";
+    });
+
+    /// <summary>
+    /// The passes that read the gated set run on the final one: a prompt (<c>Templates</c>), a macro's condition
+    /// (<c>Macros</c>) and a check (<c>Checks</c>) that read a leaf gated by the migrated condition alone are written exactly
+    /// as they are for a leaf 30's own condition gates: the prompt's member read inside its null guard (R17), the macro's
+    /// condition as typed over a value that can be null, and the check's operands, which can be null and so do not type as
+    /// <c>concept_list</c>, left as 30 wrote them with their hand edit (as for any gated deliverable with a check, since
+    /// #1508). No member is read through a value that can be null (A11-009), and with the prompt alone the package publishes.
+    /// </summary>
+    [Fact]
+    public void ANewlyGatedLeafsReads_AreGuarded()
+    {
+        var result = WithReadsOfTheGatedLeaf();
+
+        Assert.Equal(UrgentPlanRan, IfOf(result, "deliverables/urgent_letter.md"));
+        foreach (var leaf in new[] { "cover_note", "cover_facts", "extract_input_terms", "extract_cover_terms" })
+        {
+            Assert.Equal(UrgentPlanRan, IfOf(result, $"nodes/{leaf}.md"));
+            Assert.Single(result.Notices, n => n == GateNotice($"nodes/{leaf}.md", "urgent_letter"));
+        }
+
+        const string guarded = "Urgency: {{ if node.cover_facts.value }}{{ node.cover_facts.value.line }}{{ end }}\n";
+        Assert.Contains(guarded, Md(result, "nodes/cover_note.md").Body, StringComparison.Ordinal);
+        Assert.Equal("""{"!==":[{"var":"node.cover_facts.value.line"},""]}""", IfOf(result, "macros/cover_line.md"));
+        Assert.Equal(
+            """{"terms_subset":["node.extract_cover_terms.value","node.extract_input_terms.value","The cover note names a clinical term the draft does not."]}""",
+            Md(result, "checks/letter_coverage.md").Header["expression"]!.ToJsonString());
+        Assert.Equal(
+            [
+                "Hand edit needed in macros/cover_line.md, instruction: macro 'cover_line' was placed after the reply by the engine; say in its instruction where the model writes its marker.",
+                "Hand edit needed in checks/letter_coverage.md, expression: Computed node 'node.extract_cover_terms.value' yields concept_list | null; it declares concept_list.",
+                "Hand edit needed in checks/letter_coverage.md, expression: Computed node 'node.extract_input_terms.value' yields concept_list | null; it declares concept_list.",
+            ],
+            result.HandEdits);
+        Assert.All(result.HandEdits, e => V31Contract.AssertSentence(new SourceRefusal("S10-002", e, "")));
+
+        // As for leaves that 30's own condition gates: but for the condition itself, the same files, notices and hand
+        // edits; and the source flow's own leaf, which with a condition at 30 takes that condition (the if without the term
+        // on its flow) and with none always runs.
+        var at30 = WithReadsOfTheGatedLeaf("node.triage.value == \"urgent\"");
+        var gate30 = IfOf(at30, "deliverables/urgent_letter.md")!;
+        const string urgent = """{"===":[{"var":"node.triage.value.value"},"urgent"]}""";
+        const string flowLeaf = "nodes/urgent_plan/urgent_plan_text.md";
+        Assert.Equal($$"""{"and":[{{urgent}},{{UrgentPlanRan}}]}""", gate30);
+        Assert.Equal((null, urgent), (IfOf(result, flowLeaf), IfOf(at30, flowLeaf)));
+        Assert.Equal(result.Files.Keys.Order(StringComparer.Ordinal), at30.Files.Keys.Order(StringComparer.Ordinal));
+        foreach (var path in result.Files.Keys.Where(path => path != flowLeaf))
+            Assert.Equal(result.Files[path], at30.Files[path].Replace(gate30, UrgentPlanRan, StringComparison.Ordinal));
+        Assert.Equal(result.Notices, at30.Notices.Where(n => n != GateNotice(flowLeaf, "urgent_letter")));
+        Assert.Equal(result.HandEdits, at30.HandEdits);
+
+        // What publish refuses is what the hand edits name, never a member read through a null value.
+        Assert.Equal(["A04-001", "A04-001"], MigratedPackagesTests.PublishAtTheEngine(result).Select(r => r.Id));
+
+        // The prompt alone: no hand edit, and the migrated package publishes.
+        var prompt = WithReadsOfTheGatedLeaf(promptOnly: true);
+        Assert.Contains(guarded, Md(prompt, "nodes/cover_note.md").Body, StringComparison.Ordinal);
+        Assert.Equal(UrgentPlanRan, IfOf(prompt, "nodes/cover_facts.md"));
+        Assert.Empty(prompt.HandEdits);
+        var refusals = MigratedPackagesTests.PublishAtTheEngine(prompt);
+        Assert.True(refusals.Count == 0, string.Join("\n", refusals.Select(r => $"{r.Id} {r.Path}: {r.Sentence}")));
+    }
+
+    /// <summary>
+    /// D16: the passes run again on the final gate set, on a fresh working set each time, so each notice and hand edit is
+    /// said once, in pass order, and a second migration of the same package gives the same files and says the same.
+    /// </summary>
+    [Fact]
+    public void ThePassesThatRanAgain_SayNothingTwice_AndMigratingTwiceWritesNothingMore()
+    {
+        foreach (var migrate in new Func<Migration31Result>[] { () => Migrated(GatedLeaf), () => WithReadsOfTheGatedLeaf(), () => Migrated("example-structured-intake") })
+        {
+            var first = migrate();
+            var second = migrate();
+
+            Assert.Contains(first.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
+            Assert.Equal(first.Notices.Distinct(StringComparer.Ordinal), first.Notices);
+            Assert.Equal(first.HandEdits.Distinct(StringComparer.Ordinal), first.HandEdits);
+            Assert.Equal(first.Notices, second.Notices);
+            Assert.Equal(first.HandEdits, second.HandEdits);
+            Assert.Equal(first.ManifestJson, second.ManifestJson);
+            Assert.Equal(first.Files.OrderBy(f => f.Key, StringComparer.Ordinal), second.Files.OrderBy(f => f.Key, StringComparer.Ordinal));
+        }
+
+        // The notices of the ruling's shape, each once, in pass order.
+        const string gated = "nodes/cover_note.md, if: written so that the node runs only when deliverable urgent_letter applies, as 30 ran only what an applicable deliverable needed.";
+        const string skipped = "deliverables/urgent_letter.md, if: written to skip the deliverable when a source did not run (node.urgent_plan), as 30 skipped it.";
+        Assert.Equal([gated, skipped], Migrated(GatedLeaf).Notices.Where(n => n.Contains(", if: written ", StringComparison.Ordinal)));
+        V31Contract.AssertSentence(new SourceRefusal("A10-087", gated, ""));
+        V31Contract.AssertSentence(new SourceRefusal("A10-079", skipped, ""));
+    }
+
+    // ---- #1549 (ruling 14, D16): the gate rule covers area 12's edges (PR #1539, For the owner 8) ---------------------
+
+    /// <summary>The prompts one scenario's runs sent that the other did not (the comparison's sites), the 30 capture and the 31 run.</summary>
+    private sealed record Ran(IReadOnlyList<string> Only30, IReadOnlyList<string> Only31, JsonObject Capture, OfflineResult Run);
+
+    /// <summary>The name the constructed scenarios run under.</summary>
+    private const string Constructed = "constructed";
+
+    /// <summary>The comparison's site of the prompt 31 sends at row <paramref name="key"/>.</summary>
+    private static string PromptSite(string key) => $"{GatedLeaf}/{Constructed}#prompts/{key}";
+
+    /// <summary><see cref="GatedLeaf"/>'s scenario <paramref name="scenario"/> (<c>no-branch</c>, <c>branch-taken</c>), changed by <paramref name="change"/>.</summary>
+    private static JsonObject ScenarioOf(string scenario, Action<JsonObject> change)
+    {
+        var json = EquivalenceFixture.Scenario(GatedLeaf, scenario);
+        change(json);
+        return json;
+    }
+
+    /// <summary>The 30 package <paramref name="package"/> run on <paramref name="scenario"/> by the real engine (<see cref="CaptureRun"/>), as a capture.</summary>
+    private static async Task<JsonObject> RunAt30(WorkflowPackage package, JsonObject scenario)
+    {
+        var run = await CaptureRun.StartAsync(package, CaptureScenario.Read(scenario.ToJsonString()));
+        var capture = JsonNode.Parse(PackageCapture.Write(GatedLeaf, null, Constructed, run))!.AsObject();
+        Assert.Equal("Completed", (string?)capture["status"]);
+        return capture;
+    }
+
+    /// <summary>
+    /// <see cref="GatedLeaf"/> reshaped, run on <paramref name="scenario"/> at 30 by the real engine (<see cref="RunAt30"/>)
+    /// and, migrated (<paramref name="edit"/> making its hand edits), at 31 offline on the request the comparison builds from
+    /// that capture (<see cref="Equivalence.RequestFor"/>: 30's replies, and a generated one for a node 30 never ran).
+    /// </summary>
+    private static async Task<Ran> RunAt30And31(
+        JsonObject scenario, Action<JsonObject> reshape, Action<Dictionary<string, string>>? change = null, Func<Migration31Result, Migration31Result>? edit = null)
+    {
+        var (json, files) = Reshaped(GatedLeaf, reshape, change);
+        var capture = await RunAt30(ByteEquivalenceFixtures.Load(GatedLeaf, json, files), scenario);
+
+        var migrated = WorkflowPackageMigration30To31.Migrate(json, files, MigrationFixture.Options(GatedLeaf));
+        Assert.True(migrated.Succeeded, string.Join("\n", migrated.Refusals));
+        migrated = edit?.Invoke(migrated) ?? migrated;
+        var (refusals, compiled) = CompiledPackage.Publish(MigratedPackagesTests.Upload(migrated), V31Contract.PublishedTypes(), CompiledGoldenTests.Fixed);
+        Assert.True(compiled != null, string.Join("\n", refusals.Select(r => $"{r.Id} {r.Path}: {r.Sentence}")));
+        var (plan, refusal) = RunPlan.Build(compiled!.Resolve, compiled.ResolveHash, compiled.LockHash, null);
+        Assert.True(plan != null, refusal?.Sentence);
+        var request = Equivalence.RequestFor(scenario, capture, migrated, plan!);
+        var run = await OfflineRun.RunAsync(plan!, request);
+        var texts = Equivalence.Compare(GatedLeaf, Constructed, capture, run, migrated, plan!, request);
+        Assert.True(texts.Single(t => t.Site.EndsWith("#status", StringComparison.Ordinal)).Equal);
+
+        var prompts = texts.Where(t => t.Site.Contains("#prompts", StringComparison.Ordinal)).ToList();
+        return new Ran(
+            [.. prompts.Where(t => t.OldHash != Equivalence.EmptyHash && t.NewHash == Equivalence.EmptyHash).Select(t => t.Site)],
+            [.. prompts.Where(t => t.OldHash == Equivalence.EmptyHash && t.NewHash != Equivalence.EmptyHash).Select(t => t.Site)],
+            capture,
+            run);
+    }
+
+    /// <summary>The 30 keys of the prompts <paramref name="capture"/> holds, in order.</summary>
+    private static List<string?> Asked30(JsonObject capture) => [.. capture["prompts"]!.AsArray().Select(p => (string?)p!["key"])];
+
+    /// <summary>The state of row <paramref name="key"/> in <paramref name="run"/>, each instance's in order (an item's <c>:</c>, a pass's <c>#</c>).</summary>
+    private static List<RowState> States(OfflineResult run, string key) =>
+        [.. run.Rows.Where(r => r.Key == key || r.Key.StartsWith(key + ":", StringComparison.Ordinal) || r.Key.StartsWith(key + "#", StringComparison.Ordinal)).Select(r => r.State)];
+
+    /// <summary>The migrated offer condition of <see cref="WithAReminder"/>'s macro.</summary>
+    private const string ReminderOffered = """{"===":[{"var":"input.send_reminder.value"},true]}""";
+
+    /// <summary>The <c>if</c> that reads judgement node <paramref name="key"/>'s answer.</summary>
+    private static string Answer(string key) => $$"""{"===":[{"var":"{{key}}.value.answer"},true]}""";
+
+    /// <summary>
+    /// <see cref="GatedLeaf"/> with the macro <c>cover_reminder</c>, offered when the boolean input <c>send_reminder</c> holds,
+    /// whose instruction leaves the choice to the model (so 31 asks a judgement node first, R13). <see cref="ReminderPlaced"/>
+    /// places it.
+    /// </summary>
+    private static void WithAReminder(JsonObject root)
+    {
+        BooleanInput(root, "send_reminder");
+        root["macros"] = new JsonArray("cover_reminder");
+    }
+
+    /// <summary><c>cover_reminder</c>'s file, the macro placed by <c>cover_note</c>'s prompt and, with <paramref name="bySummary"/>, by <c>summary</c>'s, which always runs.</summary>
+    private static Action<Dictionary<string, string>> ReminderPlaced(bool bySummary = false) => files =>
+    {
+        files["macros/cover_reminder.md"] =
+            "{\n  \"label\": \"Review reminder\",\n  \"instruction\": \"If the cover note names a review, write the reminder at its end; otherwise nothing.\",\n"
+            + "  \"if\": \"input.send_reminder == true\"\n}\nPlease book the review with Sample Oncology Clinic (fictional).\n";
+        files["prompts/cover_note.md"] += "{{ macro.cover_reminder.prompt }}\n";
+        if (bySummary)
+            files["prompts/summary.md"] += "{{ macro.cover_reminder.prompt }}\n";
+    };
+
+    /// <summary>The judgement's question written (A10-077's hand edit), so the migrated package publishes.</summary>
+    private static Migration31Result Asked(Migration31Result result)
+    {
+        const string file = "nodes/cover_reminder_applies.md";
+        Assert.Contains(result.HandEdits, e => e.StartsWith($"Hand edit needed in {file}, body:", StringComparison.Ordinal));
+        return result with { Files = new Dictionary<string, string>(result.Files, StringComparer.Ordinal) { [file] = result.Files[file] + "Does the cover note name a review?\n" } };
+    }
+
+    /// <summary>The id listed just before <paramref name="id"/> in <c>nodes/index.json</c> of <paramref name="result"/>.</summary>
+    private static string Before(Migration31Result result, string id)
+    {
+        var items = Json(result, "nodes/index.json")["items"]!.AsArray().Select(i => (string)i!).ToList();
+        return items[items.IndexOf(id) - 1];
+    }
+
+    /// <summary>
+    /// Ruling 14 (D16): 30's model chose a macro inside the placing prompt, so where the placing node did not run 30 made no
+    /// choice. The judgement node R13 writes beside it is gated with it: its <c>if</c> is the macro's offer <c>if</c> and the
+    /// placing node's gate (the macro's own <c>if</c> stays the offer and the answer). With no branch taken, 30 sent
+    /// <c>cover_note</c> no prompt, and 31 asks no judgement; with the branch taken, 31 asks it beside <c>cover_note</c>.
+    /// R13 writes one judgement per placing node, so each takes its own placer's gate: one beside a prompt that always runs
+    /// is not gated.
+    /// </summary>
+    [Fact]
+    public async Task TheAppliesJudgementOfAGatedPrompt_IsGatedWithIt()
+    {
+        var result = Migrated(GatedLeaf, WithAReminder, ReminderPlaced());
+        Assert.Equal("cover_reminder_applies", Before(result, "cover_note"));
+        Assert.Equal(UrgentPlanRan, IfOf(result, "nodes/cover_note.md"));
+        Assert.Equal($$"""{"and":[{{ReminderOffered}},{{UrgentPlanRan}}]}""", IfOf(result, "nodes/cover_reminder_applies.md"));
+        Assert.Equal($$"""{"and":[{{ReminderOffered}},{{Answer("node.cover_reminder_applies")}}]}""", IfOf(result, "macros/cover_reminder.md"));
+        Assert.Single(result.Notices, n => n.Contains("runs only when", StringComparison.Ordinal));
+
+        var none = await RunAt30And31(ScenarioOf("no-branch", s => s["inputs"]!["send_reminder"] = true), WithAReminder, ReminderPlaced(), Asked);
+        Assert.Empty(none.Only30);
+        Assert.Empty(none.Only31);
+        Assert.Equal([RowState.Skipped], States(none.Run, "node.cover_reminder_applies"));
+
+        var taken = await RunAt30And31(ScenarioOf("branch-taken", s => s["inputs"]!["send_reminder"] = true), WithAReminder, ReminderPlaced(), Asked);
+        Assert.Empty(taken.Only30);
+        Assert.Equal([PromptSite("node.cover_reminder_applies")], taken.Only31);
+
+        // Two placing prompts: summary's judgement keeps the offer alone; cover_note's takes cover_note's gate too.
+        var two = Migrated(GatedLeaf, WithAReminder, ReminderPlaced(bySummary: true));
+        Assert.Equal(ReminderOffered, IfOf(two, $"nodes/{Before(two, "summary")}.md"));
+        Assert.Equal($$"""{"and":[{{ReminderOffered}},{{UrgentPlanRan}}]}""", IfOf(two, $"nodes/{Before(two, "cover_note")}.md"));
+    }
+
+    /// <summary>
+    /// Ruling 14: the judgement's own offer <c>if</c> still comes first. With the branch taken <c>cover_note</c> runs, but the
+    /// reminder is not offered: 30's model was offered no macro, and 31 asks no judgement.
+    /// </summary>
+    [Fact]
+    public async Task TheMacrosOfferIf_WhenFalse_StillSkipsTheJudgement()
+    {
+        var taken = await RunAt30And31(ScenarioOf("branch-taken", s => s["inputs"]!["send_reminder"] = false), WithAReminder, ReminderPlaced(), Asked);
+
+        Assert.Empty(taken.Only30);
+        Assert.Empty(taken.Only31);
+        Assert.Equal([RowState.Completed], States(taken.Run, "node.cover_note"));
+        Assert.Equal([RowState.Skipped], States(taken.Run, "node.cover_reminder_applies"));
+    }
+
+    /// <summary>
+    /// The final review's ruling on #1549's ruling 3: a source flow whose state the migrated <c>if</c> reads only through
+    /// area 14's term (A10-079) does not always run for that. Its leaves take the <c>if</c> as written without those terms,
+    /// 30's converted condition, as before the ruling, so no leaf is gated by the state of the flow it is in; a leaf outside
+    /// the flow takes the whole <c>if</c>. With the condition false and the branch taken, 30 sent neither prompt and 31 sends
+    /// none; with it true, both send both.
+    /// </summary>
+    [Fact]
+    public async Task ASourceFlowOfAConditionalDeliverable_TakesItsConditionWithoutTheSourceRanTerms()
+    {
+        static void Conditioned(JsonObject root)
+        {
+            BooleanInput(root, "send_letter");
+            DeliverableIf(root, "urgent_letter", "input.send_letter == true");
+        }
+
+        const string at30 = """{"===":[{"var":"input.send_letter.value"},true]}""";
+        var result = Migrated(GatedLeaf, Conditioned);
+        Assert.Equal($$"""{"and":[{{at30}},{{UrgentPlanRan}}]}""", IfOf(result, "deliverables/urgent_letter.md"));
+        Assert.Equal(at30, IfOf(result, "nodes/urgent_plan/urgent_plan_text.md"));
+        Assert.Equal($$"""{"and":[{{at30}},{{UrgentPlanRan}}]}""", IfOf(result, "nodes/cover_note.md"));
+        Assert.False(Json(result, "nodes/urgent_plan/index.json").ContainsKey("if"));
+        Assert.Null(IfOf(result, "nodes/triage.md"));
+        foreach (var file in new[] { "nodes/urgent_plan/urgent_plan_text.md", "nodes/cover_note.md" })
+        {
+            var notice = GateNotice(file, "urgent_letter");
+            Assert.Single(result.Notices, n => n == notice);
+            V31Contract.AssertSentence(new SourceRefusal("A10-087", notice, ""));
+        }
+
+        Assert.Equal(2, result.Notices.Count(n => n.Contains("runs only when", StringComparison.Ordinal)));
+        Assert.Empty(result.HandEdits);
+        var refusals = MigratedPackagesTests.PublishAtTheEngine(result);
+        Assert.True(refusals.Count == 0, string.Join("\n", refusals.Select(r => $"{r.Id} {r.Path}: {r.Sentence}")));
+
+        // The condition false, the branch taken: 30 ran neither the flow's leaf nor cover_note.
+        var unsent = await RunAt30And31(ScenarioOf("branch-taken", s =>
+        {
+            s["inputs"]!["send_letter"] = false;
+            s["outputs"]!.AsObject().Remove("urgent_plan_text");
+            s["outputs"]!.AsObject().Remove("cover_note");
+        }), Conditioned);
+        Assert.DoesNotContain("urgent_plan_text", Asked30(unsent.Capture));
+        Assert.DoesNotContain("cover_note", Asked30(unsent.Capture));
+        Assert.Empty(unsent.Only30);
+        Assert.Empty(unsent.Only31);
+        Assert.Equal([RowState.Skipped], States(unsent.Run, "node.urgent_plan.urgent_plan_text"));
+        Assert.Equal([RowState.Skipped], States(unsent.Run, "node.cover_note"));
+
+        // The condition true, the branch taken: both send both.
+        var sent = await RunAt30And31(ScenarioOf("branch-taken", s => s["inputs"]!["send_letter"] = true), Conditioned);
+        Assert.Contains("urgent_plan_text", Asked30(sent.Capture));
+        Assert.Contains("cover_note", Asked30(sent.Capture));
+        Assert.Empty(sent.Only30);
+        Assert.Empty(sent.Only31);
+        Assert.Equal([RowState.Completed], States(sent.Run, "node.urgent_plan.urgent_plan_text"));
+        Assert.Equal([RowState.Completed], States(sent.Run, "node.cover_note"));
+    }
+
+    /// <summary>
+    /// The final review's ruling, across deliverables: two deliverables, each with a condition at 30 and a source flow that may
+    /// take no branch, each reaching the other's flow through a leaf's prompt. A flow one deliverable names in a source-ran term
+    /// takes, from every deliverable that reaches it, the condition without those terms: neither flow's leaves read the other
+    /// flow's state, so neither waits on the other, and the migrated package publishes.
+    /// </summary>
+    [Fact]
+    public void TwoSourceFlowsThatReachEachOther_TakeEachDeliverablesConditionWithoutTheSourceRanTerms()
+    {
+        var result = Migrated(GatedLeaf, root =>
+        {
+            BooleanInput(root, "send_urgent");
+            BooleanInput(root, "send_routine");
+            var nodes = root["nodes"]!.AsArray();
+            nodes.Add(new JsonObject
+            {
+                ["id"] = "routine_plan",
+                ["label"] = "The plan, when the referral is routine",
+                ["case"] = "node.triage.value",
+                ["branches"] = new JsonArray(new JsonObject
+                {
+                    ["when"] = new JsonArray("routine"),
+                    ["nodes"] = new JsonArray("routine_plan_text"),
+                    ["ret"] = "node.routine_plan_text",
+                }),
+            });
+            nodes.Add(new JsonObject { ["id"] = "routine_plan_text", ["label"] = "Drafting the routine plan", ["format"] = "prose" });
+            nodes.Add(new JsonObject { ["id"] = "routine_note", ["label"] = "Drafting the routine note", ["format"] = "prose" });
+            DeliverableIf(root, "urgent_letter", "input.send_urgent == true");
+            root["deliverables"]!.AsArray().Add(new JsonObject
+            {
+                ["id"] = "routine_letter",
+                ["label"] = "Routine letter",
+                ["sources"] = new JsonArray("node.routine_plan", "node.routine_note"),
+                ["if"] = "input.send_routine == true",
+            });
+        }, files =>
+        {
+            files["prompts/routine_plan_text.md"] = "Write the plan for a routine referral from this draft.\n{{ input.consult_draft }}\n";
+            // Each deliverable's plain leaf reads the other deliverable's source flow.
+            files["prompts/cover_note.md"] += "{{ node.routine_plan.content }}\n";
+            files["prompts/routine_note.md"] = "Write a short note for a routine letter from these problem paragraphs.\n{{ node.problem_loop.content }}\n{{ node.urgent_plan.content }}\n";
+        });
+
+        const string urgent = """{"===":[{"var":"input.send_urgent.value"},true]}""";
+        const string routine = """{"===":[{"var":"input.send_routine.value"},true]}""";
+        const string routineRan = """{"===":[{"var":"node.routine_plan.state"},"completed"]}""";
+        Assert.Equal($$"""{"and":[{{urgent}},{{UrgentPlanRan}}]}""", IfOf(result, "deliverables/urgent_letter.md"));
+        Assert.Equal($$"""{"and":[{{routine}},{{routineRan}}]}""", IfOf(result, "deliverables/routine_letter.md"));
+
+        // Each flow's leaf: either deliverable's own condition, no source-ran term of either.
+        Assert.Equal($$"""{"or":[{{urgent}},{{routine}}]}""", IfOf(result, "nodes/urgent_plan/urgent_plan_text.md"));
+        Assert.Equal($$"""{"or":[{{urgent}},{{routine}}]}""", IfOf(result, "nodes/routine_plan/routine_plan_text.md"));
+        // Each plain leaf, which no flow reaches: its deliverable's whole if.
+        Assert.Equal($$"""{"and":[{{urgent}},{{UrgentPlanRan}}]}""", IfOf(result, "nodes/cover_note.md"));
+        Assert.Equal($$"""{"and":[{{routine}},{{routineRan}}]}""", IfOf(result, "nodes/routine_note.md"));
+        Assert.Null(IfOf(result, "nodes/triage.md"));
+
+        Assert.DoesNotContain(result.HandEdits, e => e.Contains(", if: ", StringComparison.Ordinal));
+        Assert.Empty(result.HandEdits);
+        var refusals = MigratedPackagesTests.PublishAtTheEngine(result);
+        Assert.True(refusals.Count == 0, string.Join("\n", refusals.Select(r => $"{r.Id} {r.Path}: {r.Sentence}")));
+    }
+
+    /// <summary>
+    /// <see cref="GatedLeaf"/> with <c>cover_note</c> redrafted in the <c>while</c> <c>cover_redraft</c> (checked after each
+    /// pass, while the boolean input <c>redraft</c> holds, at most two passes), which <c>urgent_letter</c> reads in its place.
+    /// </summary>
+    private static void WithARedraft(JsonObject root)
+    {
+        BooleanInput(root, "redraft");
+        root["nodes"]!.AsArray().Add(new JsonObject
+        {
+            ["id"] = "cover_redraft",
+            ["label"] = "Redrafting the cover note",
+            ["while"] = "input.redraft == true",
+            ["max"] = 2,
+            ["nodes"] = new JsonArray("cover_note"),
+            ["ret"] = "node.cover_note",
+        });
+        var sources = Deliverable(root, "urgent_letter")["sources"]!.AsArray();
+        sources[1] = "node.cover_redraft";
+    }
+
+    /// <summary>
+    /// Ruling 14 (F-D3): 30 ran a subtree holding a <c>while</c> only when a deliverable that needs it applied, as any other
+    /// (the while's body joins the fire set whole, <c>DecideFireSet</c>). The body's leaves take the gate: with no branch
+    /// taken, 30 sent <c>cover_note</c> no prompt in any pass, and 31 sends none (the while's passes run, each leaf skipped);
+    /// with the branch taken, both send it twice.
+    /// </summary>
+    [Fact]
+    public async Task ASubtreeHoldingAWhile_RunsWhat30Ran()
+    {
+        var result = Migrated(GatedLeaf, WithARedraft);
+        Assert.Equal(UrgentPlanRan, IfOf(result, "nodes/cover_redraft/cover_note.md"));
+        var notice = GateNotice("nodes/cover_redraft/cover_note.md", "urgent_letter");
+        Assert.Equal("nodes/cover_redraft/cover_note.md, if: written so that the node runs only when deliverable urgent_letter applies, as 30 ran only what an applicable deliverable needed.", notice);
+        Assert.Single(result.Notices, n => n == notice);
+        V31Contract.AssertSentence(new SourceRefusal("A10-087", notice, ""));
+        Assert.False(Json(result, "nodes/cover_redraft/index.json").ContainsKey("if"));
+
+        void Redraft(JsonObject scenario)
+        {
+            scenario["inputs"]!["redraft"] = true;
+            scenario["outputs"]!.AsObject().Remove("cover_note");
+        }
+
+        var none = await RunAt30And31(ScenarioOf("no-branch", Redraft), WithARedraft);
+        Assert.Empty(none.Only30);
+        Assert.Empty(none.Only31);
+        Assert.Equal([RowState.Skipped, RowState.Skipped], States(none.Run, "node.cover_redraft.cover_note"));
+
+        var taken = await RunAt30And31(ScenarioOf("branch-taken", Redraft), WithARedraft);
+        Assert.Empty(taken.Only30);
+        Assert.Empty(taken.Only31);
+        Assert.Equal([RowState.Completed, RowState.Completed], States(taken.Run, "node.cover_redraft.cover_note"));
+
+        // composer-sources' refine, a while whose until reads its body's judge: both leaves take the or of the two
+        // deliverables' conditions that read the while.
+        var refine = Migrated("composer-sources", root =>
         {
             DeliverableIf(root, "summary", "input.tone == \"formal\"");
             DeliverableIf(root, "summary_then_opening", "input.tone == \"plain\"");
         });
+        var gate = $$"""{"or":[{{IfOf(refine, "deliverables/summary.md")}},{{IfOf(refine, "deliverables/summary_then_opening.md")}}]}""";
+        Assert.Equal(gate, IfOf(refine, "nodes/refine/draft_summary.md"));
+        Assert.Equal(gate, IfOf(refine, "nodes/refine/judge.md"));
+    }
 
-        Assert.Null(IfOf(result, "nodes/refine/draft_summary.md"));
-        Assert.Null(IfOf(result, "nodes/refine/judge.md"));
+    /// <summary>
+    /// <see cref="WithARedraft"/> in <c>composer-sources</c>' <c>refine</c> shape: each pass also judges the note
+    /// (<c>cover_judge</c>, of the package format <c>verdict</c>, good or revise), and the <c>while</c> stops at its
+    /// <c>until</c>, which reads the judge, or at three passes.
+    /// </summary>
+    private static void WithAJudgedRedraft(JsonObject root)
+    {
+        WithARedraft(root);
+        root["formats"] = new JsonArray(new JsonObject { ["id"] = "verdict", ["file"] = "formats/verdict.json" });
+        root["nodes"]!.AsArray().Add(new JsonObject { ["id"] = "cover_judge", ["label"] = "Judging the cover note", ["format"] = "verdict", ["onInvalid"] = "fail" });
+        var redraft = Node(root, "cover_redraft");
+        redraft["nodes"]!.AsArray().Add("cover_judge");
+        redraft["until"] = "node.cover_judge.value.verdict == \"good\"";
+        redraft["max"] = 3;
+    }
+
+    /// <summary><see cref="WithAJudgedRedraft"/>'s format (<c>composer-sources</c>' <c>verdict</c>) and the judge's prompt.</summary>
+    private static void JudgedRedraftFiles(Dictionary<string, string> files)
+    {
+        files["formats/verdict.json"] = ByteEquivalenceFixtures.ReadPackage("composer-sources").Files["formats/verdict.json"];
+        files["prompts/cover_judge.md"] = "Is this cover note good, or should it be revised? Say why in one sentence.\n{{ node.cover_note.content }}\n";
+    }
+
+    /// <summary>
+    /// Ruling 14 (F-D3's risk): a gated <c>while</c> whose <c>until</c> reads a gated leaf of its body. The migrated package
+    /// has no hand edit and publishes with no refusal; with no branch taken, 30 sent neither leaf a prompt, and 31 sends
+    /// none: the <c>until</c> reads the skipped judge as null, which is not <c>good</c>, so the passes run to the bound,
+    /// each leaf skipped.
+    /// </summary>
+    [Fact]
+    public async Task AGatedWhileWhoseUntilReadsAGatedLeaf_RunsWhat30Ran()
+    {
+        var result = Migrated(GatedLeaf, WithAJudgedRedraft, JudgedRedraftFiles);
+        foreach (var leaf in new[] { "cover_note", "cover_judge" })
+        {
+            Assert.Equal(UrgentPlanRan, IfOf(result, $"nodes/cover_redraft/{leaf}.md"));
+            var notice = GateNotice($"nodes/cover_redraft/{leaf}.md", "urgent_letter");
+            Assert.Single(result.Notices, n => n == notice);
+            V31Contract.AssertSentence(new SourceRefusal("A10-087", notice, ""));
+        }
+
+        Assert.Equal("""{"===":[{"var":"node.cover_judge.value.verdict"},"good"]}""", Json(result, "nodes/cover_redraft/index.json")["until"]!.ToJsonString());
+        Assert.Empty(result.HandEdits);
+        var refusals = MigratedPackagesTests.PublishAtTheEngine(result);
+        Assert.True(refusals.Count == 0, string.Join("\n", refusals.Select(r => $"{r.Id} {r.Path}: {r.Sentence}")));
+
+        void Redraft(JsonObject scenario)
+        {
+            scenario["inputs"]!["redraft"] = true;
+            scenario["outputs"]!.AsObject().Remove("cover_note");
+        }
+
+        var none = await RunAt30And31(ScenarioOf("no-branch", Redraft), WithAJudgedRedraft, JudgedRedraftFiles);
+        Assert.DoesNotContain(Asked30(none.Capture), k => k!.StartsWith("cover_", StringComparison.Ordinal));
+        Assert.Empty(none.Only30);
+        Assert.Empty(none.Only31);
+        Assert.Equal([RowState.Skipped, RowState.Skipped, RowState.Skipped], States(none.Run, "node.cover_redraft.cover_note"));
+        Assert.Equal([RowState.Skipped, RowState.Skipped, RowState.Skipped], States(none.Run, "node.cover_redraft.cover_judge"));
+
+        // The while's own row, where 30 had none: it completes at its bound, as part 04 § 3.2 names the state.
+        var row = none.Run.Rows.Single(r => r.Key == "node.cover_redraft");
+        Assert.Equal(RowState.Completed, row.State);
+        Assert.Equal((3, "bound", "stopped at its bound of 3; the check never stopped holding"),
+            ((int)row.Detail["passes"]!, (string?)row.Detail["stopped"], (string?)row.Detail["reason"]));
+
+        // The branch taken: both send each pass's note and judge.
+        var taken = await RunAt30And31(ScenarioOf("branch-taken", Redraft), WithAJudgedRedraft, JudgedRedraftFiles);
+        Assert.Empty(taken.Only30);
+        Assert.Empty(taken.Only31);
+        Assert.Contains(States(taken.Run, "node.cover_redraft.cover_judge"), s => s == RowState.Completed);
+    }
+
+    /// <summary>
+    /// <see cref="GatedLeaf"/> with the loop <c>cover_loop</c> over the problems, which <c>urgent_letter</c> reads too: per
+    /// problem, the classifier <c>cover_kind</c> (brief or full) and the line <c>cover_line</c>, which reads its answer.
+    /// </summary>
+    private static void WithACoverLoop(JsonObject root)
+    {
+        var nodes = root["nodes"]!.AsArray();
+        nodes.Add(new JsonObject
+        {
+            ["id"] = "cover_loop",
+            ["label"] = "Cover lines",
+            ["for"] = "item in input.problems",
+            ["nodes"] = new JsonArray("cover_kind", "cover_line"),
+            ["ret"] = "node.cover_line",
+        });
+        nodes.Add(new JsonObject
+        {
+            ["id"] = "cover_kind",
+            ["label"] = "Is the problem brief?",
+            ["format"] = "classification",
+            ["with"] = new JsonObject { ["values"] = new JsonArray("brief", "full") },
+            ["onInvalid"] = "fail",
+        });
+        nodes.Add(new JsonObject { ["id"] = "cover_line", ["label"] = "Drafting a cover line", ["format"] = "prose" });
+        Deliverable(root, "urgent_letter")["sources"]!.AsArray().Add("node.cover_loop");
+    }
+
+    /// <summary>The prompts of <see cref="WithACoverLoop"/>'s two leaves.</summary>
+    private static void CoverLoopPrompts(Dictionary<string, string> files)
+    {
+        files["prompts/cover_kind.md"] = "Decide whether the problem \"{{ item.value }}\" is brief or full.\n";
+        files["prompts/cover_line.md"] = "Write one cover line on the problem \"{{ item.value }}\" ({{ node.cover_kind.value }}).\n";
+    }
+
+    /// <summary>
+    /// Ruling 14: a leaf 30 ran whatever the deliverables (a classifier, kept by <c>DecideFireSet</c> beside the firing
+    /// closure), inside a node only a gated deliverable needs, runs at 31 as 30 ran it; its siblings take the gate.
+    /// </summary>
+    [Fact]
+    public async Task ALeaf30AlwaysRanInsideAGatedNode_RunsWhat30Ran()
+    {
+        var result = Migrated(GatedLeaf, WithACoverLoop, CoverLoopPrompts);
+        Assert.Equal(UrgentPlanRan, IfOf(result, "nodes/cover_loop/cover_line.md"));
+        Assert.Null(IfOf(result, "nodes/cover_loop/cover_kind.md"));
+
+        foreach (var (scenario, line) in new[] { ("no-branch", RowState.Skipped), ("branch-taken", RowState.Completed) })
+        {
+            // Both ask cover_kind for each problem; with no branch taken, 30 drafted no cover line, and 31 skips each.
+            var ran = await RunAt30And31(ScenarioOf(scenario, _ => { }), WithACoverLoop, CoverLoopPrompts);
+            Assert.Empty(ran.Only30);
+            Assert.Empty(ran.Only31);
+            Assert.Equal(2, Asked30(ran.Capture).Count(k => k!.StartsWith("cover_kind:", StringComparison.Ordinal)));
+            Assert.Equal([RowState.Completed, RowState.Completed], States(ran.Run, "node.cover_loop.cover_kind"));
+            Assert.Equal([line, line], States(ran.Run, "node.cover_loop.cover_line"));
+        }
+    }
+
+    /// <summary>A 30 catalogue that also publishes <c>letter_kind</c>, an <c>enum</c> format of answers like <c>classification</c>.</summary>
+    private static WorkflowFormatCatalog WithAnEnumFormat() =>
+        TestFormats.Catalog with
+        {
+            Formats = new Dictionary<string, WorkflowFormatCatalogFormat>(TestFormats.Catalog.Formats, StringComparer.Ordinal)
+            {
+                ["letter_kind"] = TestFormats.Catalog.Formats["classification"] with { Id = "letter_kind" },
+            },
+        };
+
+    /// <summary>
+    /// <see cref="GatedLeaf"/> with <c>cover_kind</c>, of the format <paramref name="format"/> (its answers brief or full; with
+    /// none, prose), whose reply only <c>cover_note</c>'s prompt reads.
+    /// </summary>
+    private static void WithACoverKind(JsonObject root, string? format) =>
+        root["nodes"]!.AsArray().Add(format is null
+            ? new JsonObject { ["id"] = "cover_kind", ["label"] = "Is the letter brief?", ["format"] = "prose" }
+            : new JsonObject
+            {
+                ["id"] = "cover_kind",
+                ["label"] = "Is the letter brief?",
+                ["format"] = format,
+                ["with"] = new JsonObject { ["values"] = new JsonArray("brief", "full") },
+                ["onInvalid"] = "fail",
+            });
+
+    /// <summary><c>cover_kind</c>'s prompt, and <c>cover_note</c>'s reading its answer (its text when it is prose, <paramref name="prose"/>).</summary>
+    private static Action<Dictionary<string, string>> CoverKindPrompts(bool prose = false) => files =>
+    {
+        files["prompts/cover_kind.md"] = "Decide whether the urgent letter should be brief or full.\n{{ input.consult_draft }}\n";
+        files["prompts/cover_note.md"] += $"Make it {{{{ node.cover_kind.{(prose ? "content" : "value")} }}}}.\n";
+    };
+
+    /// <summary>
+    /// Ruling 14: 30 took a node for a classifier by its format's type, any <c>enum</c> format
+    /// (<c>WorkflowNodeRoles.IsClassifierOf</c>), not by the name <c>classification</c>, and ran it whatever the
+    /// deliverables. A node of such a format that only a gated prompt reads is not gated, as one of <c>classification</c>
+    /// is not; one of a format that is no <c>enum</c> is. (The migrated package does not publish at 31, whose catalogue has
+    /// no <c>letter_kind</c>, so 30's run is the evidence: with no branch taken, it still asks <c>cover_kind</c>.)
+    /// </summary>
+    [Fact]
+    public async Task AClassifierByAnyEnumFormat_IsRecognisedAs30RecognisedIt()
+    {
+        var catalog = WithAnEnumFormat();
+        var (json, files) = Reshaped(GatedLeaf, root => WithACoverKind(root, "letter_kind"), CoverKindPrompts());
+        var manifest = WorkflowPackageManifestJson.Read(json, $"{GatedLeaf}@v2026.11.1", WorkflowPackageValidator.AcceptedSpecVersions);
+        var package = WorkflowPackageStore.PackageOf(WorkflowPackageStore.Materialise(
+            $"{GatedLeaf}@v2026.11.1", manifest, files, null, V29Catalog.Catalog, catalog, WorkflowPackageValidator.AcceptedSpecVersions));
+        Assert.True(WorkflowNodeRoles.IsClassifierOf(package.Nodes!.Single(n => n.Id == "cover_kind"), package));
+
+        var asked = Asked30(await RunAt30(package, ScenarioOf("no-branch", _ => { })));
+        Assert.Contains("cover_kind", asked);
+        Assert.DoesNotContain("cover_note", asked);
+
+        var migrated = WorkflowPackageMigration30To31.Migrate(json, files, MigrationFixture.Options(GatedLeaf) with { Formats30 = catalog });
+        Assert.True(migrated.Succeeded, string.Join("\n", migrated.Refusals));
+        Assert.Null(IfOf(migrated, "nodes/cover_kind.md"));
+        Assert.Equal(UrgentPlanRan, IfOf(migrated, "nodes/cover_note.md"));
+
+        // The same node of classification, as before; of prose, which is no enum, it is gated with what reads it.
+        Assert.Null(IfOf(Migrated(GatedLeaf, root => WithACoverKind(root, "classification"), CoverKindPrompts()), "nodes/cover_kind.md"));
+        Assert.Equal(UrgentPlanRan, IfOf(Migrated(GatedLeaf, root => WithACoverKind(root, null), CoverKindPrompts(prose: true)), "nodes/cover_kind.md"));
     }
 
     [Theory]

@@ -595,7 +595,21 @@ public sealed partial class PlanRunner
                 return;
             }
 
-            await CompleteAsync(instance, JsonValue.Create(outcome.Text ?? ""), outcome.NeutralText);
+            // #1549 (ruling 12, D10): the text is checked against the node's format as a reply is, after one trailing line
+            // ending (the one that ends its file) is taken off a markdown_inline text as a reply's is; a text that breaks a
+            // line fails the node, A10-052.
+            var (text, parsed) = plan.Formats.Read(outcome.Text ?? "", instance.Entry.Format);
+            var fits = parsed ? plan.Formats.Validate(text, instance.Entry.Format) : null;
+            if (fits is not { Valid: true })
+            {
+                var name = FormatName(instance.Entry.Format);
+                await FailAsync(instance, fits is { BreaksALine: true }
+                    ? RunSentences.RenderedBreaksALine(instance.Entry.Id, name)
+                    : $"Node '{instance.Entry.Id}' rendered a text that isn't {name}.");
+                return;
+            }
+
+            await CompleteAsync(instance, text, outcome.NeutralText);
         }
 
         // ---- settling -----------------------------------------------------------------------

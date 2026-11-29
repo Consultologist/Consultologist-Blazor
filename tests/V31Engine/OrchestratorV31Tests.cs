@@ -90,6 +90,26 @@ public class OrchestratorV31Tests
     }
 
     [Fact]
+    public async Task AModelThatAnswers401EveryTime_FailsTheNodeWithS09_011_NotTheEngineFault()
+    {
+        // ruling 10 on #1549 (D8): the deployment's 401 is classified as a service failure of kind "error"
+        var job = V31Job.Of("nested-note");
+        var stub = job.Agent;
+        var refused = AgentAttempt.Of(AgentAttemptTests.Failed(401), CancellationToken.None, DateTimeOffset.UtcNow)!;
+        job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(refused.Kind, null, 5000, refused.ErrorKind) : stub(call);
+        var context = job.Context();
+
+        await V31Job.RunAsync(context);
+
+        Assert.Equal(ConsultGenerationJobStatuses.Failed, job.State.Status);
+        var sentence = job.State.FailureError!;
+        V31Contract.AssertSentence(new SourceRefusal("S09-011", sentence, ""));
+        Assert.Equal("The model service returned an error 5 times in a row. Run the workflow again later.", sentence);
+        Assert.NotEqual(ConsultGenerationOrchestratorV31.EngineFault, sentence);
+        Assert.Equal(0, context.PendingTimers);
+    }
+
+    [Fact]
     public async Task AnEmptyReply_IsModelOutput_RepairedByTheNodesOnInvalid_NeverAnEngineFault()
     {
         // node.plan is onInvalid: retry; an empty reply is invalid, so its repair is asked for, and the repaired reply settles it

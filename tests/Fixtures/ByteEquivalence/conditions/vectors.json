@@ -357,6 +357,33 @@
       ]
     },
     {
+      "id": "edge-gated-leaf.urgent_plan.case",
+      "refused": null,
+      "cases": [
+        {
+          "scope": {
+            "node.triage": "<absent>"
+          },
+          "result": null,
+          "error": "Node 'edge-gated-leaf.urgent_plan.case' case must yield a declared value; it yields nothing."
+        },
+        {
+          "scope": {
+            "node.triage": "routine"
+          },
+          "result": "routine",
+          "error": null
+        },
+        {
+          "scope": {
+            "node.triage": "urgent"
+          },
+          "result": "urgent",
+          "error": null
+        }
+      ]
+    },
+    {
       "id": "edge-no-branch.plan_gate.if",
       "refused": null,
       "cases": [

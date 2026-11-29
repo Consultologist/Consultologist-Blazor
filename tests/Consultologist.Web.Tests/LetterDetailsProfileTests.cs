@@ -2,6 +2,7 @@ using Bunit;
 using ApiKeys = Consultologist.Api.Auth.AccountSettingKeys;
 using Consultologist.Web.Pages;
 using Consultologist.Web.Services.Accounts;
+using Consultologist.Web.Services.Workflow;
 using NSubstitute;
 
 namespace Consultologist.Web.Tests;
@@ -30,6 +31,12 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
             : new AccountSettingResponse(key, value, "text/plain", DateTimeOffset.UtcNow));
 
     private IRenderedComponent<Profile> RenderProfile() => Render<Profile>();
+
+    /// <summary>#1549 (ruling 5, D15): an engine that admits 31, as a preview version by default.</summary>
+    private void WithEngineAdmitting31(bool asPreview = true) =>
+        WorkflowService.GetEngineAsync().Returns(new EngineView("abc", null, null,
+            AcceptedSpecVersions: asPreview ? new[] { 5, 30 } : new[] { 30, 31 },
+            PreviewSpecVersions: asPreview ? new[] { 31 } : Array.Empty<int>()));
 
     private static string State(IRenderedComponent<Profile> page, string field) =>
         page.Find($".letter-{field}-state").TextContent.Trim();
@@ -231,6 +238,7 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
     [Fact]
     public void TheClosingsPreview_RendersWhatIsTyped_ThroughThe31Pipeline()
     {
+        WithEngineAdmitting31();
         WithSaved();
         var page = RenderProfile();
 
@@ -243,8 +251,62 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
     }
 
     [Fact]
+    public void Without31Admitted_TheCardHasNoPreviewAndNoHint()
+    {
+        WithSaved(closing: "Kind regards,\nDr A. Sample");
+        WithChosenSignature("Dr A. Sample\\\nSample Oncology Clinic");
+
+        // The engine cannot be read (the default), then an engine whose lists hold no 31.
+        AssertNoPreviewNoHint(RenderProfile());
+
+        WorkflowService.GetEngineAsync().Returns(new EngineView("abc", null, null,
+            AcceptedSpecVersions: new[] { 5, 30 }, PreviewSpecVersions: Array.Empty<int>()));
+        AssertNoPreviewNoHint(RenderProfile());
+    }
+
+    private static void AssertNoPreviewNoHint(IRenderedComponent<Profile> page)
+    {
+        Assert.Empty(page.FindAll(".letter-closing-preview"));
+        Assert.Empty(page.FindAll(".letter-signature-preview"));
+        Assert.Empty(page.FindAll(".letter-details-hint"));
+        Assert.Equal("input", page.Find(".letter-credentials-input").TagName.ToLowerInvariant());
+        Assert.Equal("input", page.Find(".letter-organisation-input").TagName.ToLowerInvariant());
+        Assert.Equal("textarea", page.Find(".letter-closing-input").TagName.ToLowerInvariant());
+        Assert.NotEmpty(page.FindAll(".signature-text-input"));
+    }
+
+    [Fact]
+    public void With31InThePreviewVersions_ThePreviewsAndTheHintShow()
+    {
+        WithEngineAdmitting31(asPreview: true);
+        WithSaved(closing: "Kind regards,\nDr A. Sample");
+        WithChosenSignature("Dr A. Sample");
+
+        var page = RenderProfile();
+
+        Assert.Single(page.FindAll(".letter-closing-preview"));
+        Assert.Single(page.FindAll(".letter-signature-preview"));
+        Assert.Equal(2, page.FindAll(".letter-details-hint").Count);
+    }
+
+    [Fact]
+    public void With31InTheAcceptedVersions_TheyShowToo()
+    {
+        WithEngineAdmitting31(asPreview: false);
+        WithSaved(closing: "Kind regards,\nDr A. Sample");
+        WithChosenSignature("Dr A. Sample");
+
+        var page = RenderProfile();
+
+        Assert.Single(page.FindAll(".letter-closing-preview"));
+        Assert.Single(page.FindAll(".letter-signature-preview"));
+        Assert.Equal(2, page.FindAll(".letter-details-hint").Count);
+    }
+
+    [Fact]
     public void TheSignaturesPreview_RendersTheChosenBlock()
     {
+        WithEngineAdmitting31();
         WithSaved();
         WithChosenSignature("Dr A. Sample\\\nSample Oncology Clinic");
 
@@ -270,6 +332,7 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
     [Fact]
     public void TheHint_SaysHowToBreakALine()
     {
+        WithEngineAdmitting31();
         WithSaved();
 
         var page = RenderProfile();
@@ -281,6 +344,7 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
     [Fact]
     public void APreviewsLinkWithAnotherScheme_IsText()
     {
+        WithEngineAdmitting31();
         WithSaved(closing: "[see here](javascript:alert(1))");
         WithChosenSignature("[call](tel:+15550100) or [write](mailto:a@example.com)");
 

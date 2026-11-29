@@ -43,7 +43,16 @@ public interface IWorkflowEndpointService
 /// <summary>The deployed engine's attestation, the three refs History resolves numbers through.</summary>
 public record EngineView(string? Commit, string? PackageFormat, string? Provenance, string? ApiHost = null, string? Release = null,
     // #1063: the deployment's capabilities (Public/Engine `features`); null from a build before.
-    EngineFeaturesView? Features = null);
+    EngineFeaturesView? Features = null,
+    // #1549 (ruling 5, D15): the versions the engine accepts and the preview versions it admits beside them
+    // (Public/Engine `acceptedSpecVersions`, `previewSpecVersions`); null from a build before.
+    IReadOnlyList<int>? AcceptedSpecVersions = null,
+    IReadOnlyList<int>? PreviewSpecVersions = null)
+{
+    /// <summary>Whether the engine admits the specVersion: its accepted or its preview versions hold it.</summary>
+    public bool Admits(int specVersion) =>
+        AcceptedSpecVersions?.Contains(specVersion) == true || PreviewSpecVersions?.Contains(specVersion) == true;
+}
 
 /// <summary>#1063: mirrors the Api's EngineFeatures — today whether recordings are transcribed.</summary>
 public record EngineFeaturesView(bool SpeechToText);

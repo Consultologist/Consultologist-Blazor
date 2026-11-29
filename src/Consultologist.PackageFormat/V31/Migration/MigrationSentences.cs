@@ -468,7 +468,8 @@ internal static class MigrationSentences
     /// <summary>
     /// A10-087 (#1508, 2026-11-26, item 1; F-D6; part 10 § 1.2): the leaf <paramref name="file"/> was given the <c>if</c> of
     /// <paramref name="deliverables"/> (in 30's order), the deliverables with a condition that need it: 30 ran only what an
-    /// applicable deliverable needed, where 31 runs every node.
+    /// applicable deliverable needed, where 31 runs every node. #1549 (ruling 3): the <c>if</c> is each deliverable's
+    /// migrated one, as written (the term on a source that may not run included, A10-079).
     /// </summary>
     public static string RunsOnlyWhen(string file, IReadOnlyList<string> deliverables) =>
         $"{file}, if: written so that the node runs only when deliverable {string.Join(" or ", deliverables)} applies, as 30 ran only what an applicable deliverable needed.";
@@ -513,8 +514,32 @@ internal static class MigrationSentences
     /// one read or several.
     /// </summary>
     public static string BlockReadsMoved(string file, IReadOnlyList<string> reads) => reads.Count == 1
-        ? $"In '{file}', the read {reads[0]} now starts its own line, after a blank line: at specVersion 31 a markdown_block read stands alone on its line."
-        : $"In '{file}', the reads {string.Join(", ", reads)} now start their own lines, after a blank line: at specVersion 31 a markdown_block read stands alone on its line.";
+        ? $"In '{file}{OneRead}{reads[0]}{OneReadThen}{BlockReadsMovedTail}"
+        : $"In '{file}{SeveralReads}{string.Join(", ", reads)}{SeveralReadsThen}{BlockReadsMovedTail}";
+
+    private const string OneRead = "', the read ", OneReadThen = " now starts its own line, after a blank line";
+    private const string SeveralReads = "', the reads ", SeveralReadsThen = " now start their own lines, after a blank line";
+    private const string BlockReadsMovedTail = ": at specVersion 31 a markdown_block read stands alone on its line.";
+
+    /// <summary>
+    /// #1549 (D14): the file <paramref name="notice"/> names when it is <see cref="BlockReadsMoved"/>'s sentence (either wording,
+    /// built from the same pieces), as a stored migration report holds it; otherwise null. The file is what stands between
+    /// <c>In '</c> and the first <c>', the read</c>, so a name holding an apostrophe is read whole.
+    /// </summary>
+    public static string? FileOfBlockReadsMoved(string notice)
+    {
+        const string Start = "In '";
+        if (!notice.StartsWith(Start, StringComparison.Ordinal) || !notice.EndsWith(BlockReadsMovedTail, StringComparison.Ordinal))
+            return null;
+        foreach (var (middle, then) in new[] { (OneRead, OneReadThen), (SeveralReads, SeveralReadsThen) })
+        {
+            var at = notice.IndexOf(middle, Start.Length, StringComparison.Ordinal);
+            if (at >= 0 && notice.Contains(then + BlockReadsMovedTail, StringComparison.Ordinal))
+                return notice[Start.Length..at];
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// A10-094 (#1543, ruling 2, D7, as the owner amended it on 2026-11-27, item 4, as the controller extended it in Task
@@ -526,6 +551,15 @@ internal static class MigrationSentences
     /// </summary>
     public static string ReadBreaksItsBlock(string read, int line) =>
         string.Create(CultureInfo.InvariantCulture, $"the read {read} at line {line} stands in a line that a blank line would break out of its Markdown block (a list item, a quote, a heading or indented text), and at specVersion 31 a markdown_block read stands alone on its line; rewrite the line.");
+
+    /// <summary>
+    /// A10-094's second reason (#1549, ruling 6, D4): the <c>markdown_block</c> read <paramref name="read"/> at line
+    /// <paramref name="line"/> of the body is joined to the text beside it by a <c>~</c> (part 05 § 2.6: a <c>~}}</c> that
+    /// removes the line ending between them, or the one a separation would write), so the migration leaves the line as 30
+    /// wrote it. S10-002 gives it.
+    /// </summary>
+    public static string ReadJoinedByATilde(string read, int line) =>
+        string.Create(CultureInfo.InvariantCulture, $"the read {read} at line {line} is joined to the text beside it by a ~, and at specVersion 31 a markdown_block read stands alone on its line; remove the ~ or rewrite the line.");
 
     /// <summary>
     /// A10-084 (#1508, the final review of Part F; Q3, R15; #1543, ruling 3, D11): a reason: the deliverable's 30 condition is

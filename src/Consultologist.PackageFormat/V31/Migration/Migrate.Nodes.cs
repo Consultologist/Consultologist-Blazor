@@ -16,8 +16,8 @@ internal static partial class Migrate
     /// <summary>
     /// The nodes pass: the tree and the nodes a deliverable composes (<see cref="ComposedNodes"/>, R9), then every
     /// node's key, read and place (<see cref="PlaceNodes"/>), the cases' branches (<see cref="CaseBranches"/>, after
-    /// which what is always valued is known), the leaves only deliverables with a condition need and their gates
-    /// (<see cref="DeliverableGates"/>, #1508 item 1, after which a gated leaf is not always valued), then each top-level node in 30's order
+    /// which what is always valued is known), the leaves only deliverables with a condition need, as the run was given them
+    /// (<see cref="Migrated.Gates"/>, #1508 item 1; #1549 ruling 3: a gated leaf is not always valued), then each top-level node in 30's order
     /// (listed in <c>nodes/index.json</c>), each flow's children inside it; then each single snippet's <c>if</c>.
     /// </summary>
     public static void Nodes(Migrated m)
@@ -38,8 +38,7 @@ internal static partial class Migrate
         // as nullable.
         foreach (var id in tree.ById.Keys.Where(id => m.NodeReads[id].AlwaysValued))
             m.AlwaysValued30.Add(id);
-        DeliverableGates(m, tree);
-        var gated = m.DeliverableGates.Keys.ToHashSet(StringComparer.Ordinal);
+        var gated = m.Gates.Keys.ToHashSet(StringComparer.Ordinal);
         foreach (var id in tree.ById.Keys)
             m.NodeReads[id] = m.NodeReads[id] with { AlwaysValued = AlwaysValued(tree, id, cases, 0, gated) };
 
@@ -78,10 +77,10 @@ internal static partial class Migrate
             ["modelDerived"] = false,
             ["runDependent"] = false,
             ["profileCarrying"] = false,
-            ["if"] = m.DeliverableGates.GetValueOrDefault(id)?.DeepClone(),
+            ["if"] = m.Gates.GetValueOrDefault(id)?.Rule.DeepClone(),
         };
-        if (m.GatingDeliverables.TryGetValue(id, out var gating))
-            m.Notice(MigrationSentences.RunsOnlyWhen(file, gating));
+        if (m.Gates.TryGetValue(id, out var gate))
+            m.Notice(MigrationSentences.RunsOnlyWhen(file, gate.Deliverables));
 
         switch (kind)
         {
@@ -146,7 +145,9 @@ internal static partial class Migrate
     /// a prompt's own, or the agents whose prompts place the snippet holding it; a snippet folder's item places none at 31,
     /// A10-051), written as the placing node's sibling immediately before it (inside its loop or branch when it is in one):
     /// <c>&lt;macro id&gt;_applies</c>, fitted to 64 characters (A10-034) and numbered when a node already has the id
-    /// (S10-006), its <c>if</c> <paramref name="offer"/>, its prompt the reads the placing node's prompt makes outside any
+    /// (S10-006), its <c>if</c> <paramref name="offer"/> and the placing node's gate (<see cref="Migrated.Gates"/>; #1549,
+    /// ruling 14: 30's model chose inside the placing prompt, so where that node does not run, nothing is asked), joined by
+    /// <c>and</c> in that order (<see cref="AllOf"/>), its prompt the reads the placing node's prompt makes outside any
     /// <c>if</c> or <c>for</c> (each on a line of its own, in order, once) followed by an empty question line, which is a
     /// hand edit (A10-077). Returns each node's read where the macro is placed (<c>node.&lt;id&gt;</c>, its sibling's read: the
     /// macro's <c>if</c> is evaluated in the placing scope, part 05 § 8.2), in order.
@@ -182,7 +183,7 @@ internal static partial class Migrate
                 ["modelDerived"] = false,
                 ["runDependent"] = false,
                 ["profileCarrying"] = false,
-                ["if"] = offer?.DeepClone(),
+                ["if"] = AllOf(offer, m.Gates.GetValueOrDefault(placer)?.Rule),
                 ["onInvalid"] = WorkflowOnInvalid.Fail,
                 ["failIfEmpty"] = null,
                 ["parts"] = null,
@@ -194,6 +195,29 @@ internal static partial class Migrate
         }
 
         return keys;
+    }
+
+    /// <summary>
+    /// The conditions <paramref name="parts"/> that are not null, joined by <c>and</c> in order, each that is itself an
+    /// <c>and</c> taken apart; the one alone; <c>null</c> when there is none. Each is copied.
+    /// </summary>
+    private static JsonNode? AllOf(params JsonNode?[] parts)
+    {
+        var all = new List<JsonNode>();
+        foreach (var part in parts)
+        {
+            if (part is JsonObject { Count: 1 } joined && joined["and"] is JsonArray terms)
+                all.AddRange(terms.Select(t => t!.DeepClone()));
+            else if (part is not null)
+                all.Add(part.DeepClone());
+        }
+
+        return all.Count switch
+        {
+            0 => null,
+            1 => all[0],
+            _ => new JsonObject { ["and"] = new JsonArray([.. all]) },
+        };
     }
 
     /// <summary>The agents whose 30 prompts place snippet (or snippet folder) <paramref name="snippet"/>, by id (<see cref="PlacersOf"/>' nodes).</summary>

@@ -230,9 +230,9 @@ public class ConditionConverterTests
         ],
     };
 
-    /// <summary>Forty-four, and (#1508, Task 35) the two of the edge-case packages: edge-no-branch's plan_gate and edge-answer-outside-set's note; and (#1543, Task A6) edge-source-no-branch's letter_case.</summary>
+    /// <summary>Forty-four, and (#1508, Task 35) the two of the edge-case packages: edge-no-branch's plan_gate and edge-answer-outside-set's note; and (#1543, Task A6) edge-source-no-branch's letter_case; and (#1549, Task D1) edge-gated-leaf's urgent_plan.</summary>
     [Fact]
-    public void ThePackageExpressions_AreFortySeven() => Assert.Equal(47, PackageIds().Count);
+    public void ThePackageExpressions_AreFortyEight() => Assert.Equal(48, PackageIds().Count);
 
     [Theory]
     [MemberData(nameof(PackageIds))]

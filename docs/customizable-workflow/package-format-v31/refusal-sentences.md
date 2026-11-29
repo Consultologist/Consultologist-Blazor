@@ -14,9 +14,9 @@ Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-
 | [06 Checks, deliverables and the profile](#06-checks-deliverables-and-the-profile) | 38 |
 | [07 The compiled documents](#07-the-compiled-documents) | 17 |
 | [08 The record](#08-the-record) | 9 |
-| [09 The engine and the pages](#09-the-engine-and-the-pages) | 19 |
+| [09 The engine and the pages](#09-the-engine-and-the-pages) | 17 |
 | [10 Migration and tools](#10-migration-and-tools) | 6 |
-| **Total** | **378** |
+| **Total** | **376** |
 
 ## 01 Files and scopes
 
@@ -324,7 +324,7 @@ Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-
 | S05-062 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> stopped rendering: it took more than \<limit\> steps."* | author | |
 | S05-063 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> reads \<path\>[\<n\>] at line \<n\>, a position in a list; lists are read whole, with a for, or by identity through .items."* | author | |
 | S05-064 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> reads \<path\> at line \<n\>, which carries profile text through macro '\<id\>'; a prompt or a part doesn't read profile text. Read it in a deliverable."* | author | |
-| S05-065 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> has a single line ending inside a paragraph at line \<n\>: a single line ending is not a break; end the line with \ or leave a blank line."* | author | |
+| S05-065 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> has a single line ending inside a paragraph at line \<n\>: a single line ending is not a break; \<end the line with \ or leave a blank line \| leave a blank line\>."* | author | |
 | S05-066 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> has text before {{ \<read\> }}, a markdown_block, at line \<n\>; a markdown_block read stands alone on its line."* | author | |
 | S05-067 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> has text after {{ \<read\> }}, a markdown_block, at line \<n\>; a markdown_block read stands alone on its line."* | author | |
 
@@ -417,8 +417,6 @@ Said in a refusal's place when the engine fails reading a template in a way no t
 | Id | Section | Sentence | Audience | Review |
 |---|---|---|---|---|
 | S09-001 | [1.3 Which spec versions an engine admits](09-engine-and-pages.md#13-which-spec-versions-an-engine-admits) | *"specVersion 31 is not supported: this engine accepts specVersion \<list\> (pre-v5 packages are archived; see registry-operations.md)."* | author | |
-| S09-002 | [3.5 The publish note](09-engine-and-pages.md#35-the-publish-note) | *"Up to \<n\> agent calls could run at once; this engine runs at most \<ceiling\> per job, so the rest wait their turn."* | author | |
-| S09-003 | [3.5 The publish note](09-engine-and-pages.md#35-the-publish-note) | *"An unbounded number of agent calls could run at once, since \<loop key\> has no maxParallel and reads a list of unknown length; this engine runs at most \<ceiling\> per job, so the rest wait their turn."* | author | |
 | S09-004 | [6.2 The job header](09-engine-and-pages.md#62-the-job-header) | *"migrated by the operator from \<old version\>"* | author | |
 | S09-005 | [6.3 Banners](09-engine-and-pages.md#63-banners) | *"\<deliverable label\> was blocked: check '\<check id\>' failed (\<check detail\>)."* | author | |
 | S09-006 | [6.4 The sections, in the order the job runs](09-engine-and-pages.md#64-the-sections-in-the-order-the-job-runs) | *"16 November 2026"* | author | |
@@ -488,6 +486,7 @@ The build's area sentences for area 11, which are not rows of `sentences.json` a
 | A11-017 | [1.5 Account packages, by the operator](10-migration-and-tools.md#15-account-packages-by-the-operator) | *"The engine did not answer for this package; check whether it was published before sending this list."* | operator | |
 | A11-018 | [1.5 Account packages, by the operator](10-migration-and-tools.md#15-account-packages-by-the-operator) | *"Your signature has \<n\> lines. From specVersion 31, end each line with \\, or leave a blank line between them."* | clinician | |
 | A11-019 | [1.5 Account packages, by the operator](10-migration-and-tools.md#15-account-packages-by-the-operator) | *"Your closing has \<n\> lines. From specVersion 31, end each line with \\, or leave a blank line between them."* | clinician | |
+| A11-020 | [1.5 Account packages, by the operator](10-migration-and-tools.md#15-account-packages-by-the-operator) | *"In '\<package\>', a value now starts its own paragraph in \<files\>: at specVersion 31 a markdown_block value stands alone on its line. To keep a value inside a line, read it from a markdown_inline input, which refuses a line ending."* | clinician | |
 
 A11-013 is said of a `judgement` node whose prompt, with its parts' text, the text of the snippets it places and of the
 snippet folder items it reads as `item.content`, holds nothing outside its tags but white space: a question only an

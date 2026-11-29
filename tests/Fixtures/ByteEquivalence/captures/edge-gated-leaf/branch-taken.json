@@ -1,0 +1,66 @@
+{
+  "package": "edge-gated-leaf",
+  "tag": null,
+  "scenario": "branch-taken",
+  "status": "Completed",
+  "failure": null,
+  "outputs": {
+    "triage": {
+      "value": "urgent"
+    },
+    "problem_draft:0": "Diabetes paragraph: HbA1c 71 mmol/mol.",
+    "problem_draft:1": "Medication paragraph: metformin continued.",
+    "urgent_plan_text": "Urgent plan: review Margaret Okafor in clinic this week.",
+    "summary": "Summary: diabetes above target on metformin.",
+    "cover_note": "Cover note: an urgent letter for Margaret Okafor is enclosed."
+  },
+  "prompts": [
+    {
+      "key": "triage",
+      "hash": "sha256:eada0a52b122c44a07a20dd2c065454c52dab2999153f8a4e98c4e5ad9ef0429",
+      "text": "Decide whether this referral is routine or urgent.\nMargaret Okafor, 58, referred for review of type 2 diabetes with an HbA1c of 71 mmol/mol. (Fictional.)\n\n\nAnswer with exactly one of: routine, urgent."
+    },
+    {
+      "key": "problem_draft:0",
+      "hash": "sha256:9d5a5387e264016ad03eba6e01928799585db0e39ca7026684dad022373e1739",
+      "text": "Write one paragraph on the problem \"Type 2 diabetes with an HbA1c of 71 mmol/mol (fictional)\" from this draft.\nMargaret Okafor, 58, referred for review of type 2 diabetes with an HbA1c of 71 mmol/mol. (Fictional.)\n"
+    },
+    {
+      "key": "problem_draft:1",
+      "hash": "sha256:17c408294f7c43a3da21cbf5ea139487491aae2254d7dfd1c0844065572ff877",
+      "text": "Write one paragraph on the problem \"Metformin 1 g twice daily, continued (fictional)\" from this draft.\nMargaret Okafor, 58, referred for review of type 2 diabetes with an HbA1c of 71 mmol/mol. (Fictional.)\n"
+    },
+    {
+      "key": "urgent_plan_text",
+      "hash": "sha256:bf67bf31737ceb3c2378a1f9125a4dbd71214000155e1cde3b64b34a540cf0b4",
+      "text": "Write the plan for an urgent referral from this draft.\nMargaret Okafor, 58, referred for review of type 2 diabetes with an HbA1c of 71 mmol/mol. (Fictional.)\n"
+    },
+    {
+      "key": "summary",
+      "hash": "sha256:04ddfeee3290960aba822149d1bc02fffb06faeb433149d79f6d3f6df4393ff8",
+      "text": "Write the summary of a clinic note from these problem paragraphs.\n## Problem list 1\n\nDiabetes paragraph: HbA1c 71 mmol/mol.\n\n## Problem list 2\n\nMedication paragraph: metformin continued.\n"
+    },
+    {
+      "key": "cover_note",
+      "hash": "sha256:3ffb87e3d7625b58163007e62523fb6c983960be7470e2db26126c2de0526a51",
+      "text": "Write a short cover note for an urgent letter from these problem paragraphs.\n## Problem list 1\n\nDiabetes paragraph: HbA1c 71 mmol/mol.\n\n## Problem list 2\n\nMedication paragraph: metformin continued.\n"
+    }
+  ],
+  "renders": [],
+  "deliverables": [
+    {
+      "id": "summary_note",
+      "state": "composed",
+      "reason": null,
+      "hash": "sha256:e4fc6823b2635674fdf8f18f2910c15ddc4093e511bd979485983d40dfa1263a",
+      "text": "## Problem list 1\n\nDiabetes paragraph: HbA1c 71 mmol/mol.\n\n## Problem list 2\n\nMedication paragraph: metformin continued.\n\nSummary: diabetes above target on metformin."
+    },
+    {
+      "id": "urgent_letter",
+      "state": "composed",
+      "reason": null,
+      "hash": "sha256:5523d4d3398d5f78a47a2c92ca3b5f4abb461ba2dc08548b7c067e71a53e5922",
+      "text": "Urgent plan: review Margaret Okafor in clinic this week.\n\nCover note: an urgent letter for Margaret Okafor is enclosed."
+    }
+  ]
+}

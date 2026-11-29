@@ -309,7 +309,7 @@ nullable; "text" is any text format (`plaintext`, `markdown_block`, `markdown_in
 | `if` | 3 or more, odd count: `[c1, a1, c2, a2, …, else]` | conditions, then branches of one type | the branches' type | a `null` condition is false | lazy; an even count (no else) is refused, since every member is explicit (#1394) |
 | `and`, `or` | 2 or more | `boolean` (nullable allowed) | `boolean` | `null` is false | short-circuits; standard JSON Logic returns an operand, which is a boolean here because operands are typed boolean |
 | `!` | 1 | `boolean` (nullable allowed) | `boolean` | `!null` is `true` | refused on text, numbers, lists and objects (not a blank test, [decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1386#issuecomment-6878721006)) |
-| `===`, `!==` | 2 | two data values of one type, or either `null` | `boolean` | `null` is compared as a value: `null === null` is true | refused on text, lists and objects; an enum literal must be a value of the enum |
+| `===`, `!==` | 2 | two data values of one type, or either `null` | `boolean` | `null` is compared as a value: `null === null` is true | on text, lists and objects, only a comparison with `null` (`x === null`, `x !== null`) is accepted, as the test that tells absent from empty; comparing two values (`x === "Dr Smith"`) is refused; an enum literal must be a value of the enum |
 | `<`, `>`, `<=`, `>=` | exactly 2 | two `number`s, or two `date`s | `boolean` | **false** when either operand is `null` (no coercion to 0) | dates compare chronologically; the 3-operand "between" form is refused (one spelling: `and` of two comparisons) |
 | `+`, `*` | 2 or more | `number` | `number` | `null` if any operand is `null` | strings are never coerced |
 | `-` | 1 (negation) or 2 | `number` | `number` | `null` if any operand is `null` | |
@@ -353,7 +353,7 @@ definitions and null behaviour)
 | `trim` | `trim(x)` | text-like (see below) | leading and trailing whitespace removed | `null` |
 | `starts_with` | `starts_with(x, prefix)` | `boolean` | ordinal, case-sensitive prefix test; on Markdown, of the source | `false` if either is `null` |
 | `ends_with` | `ends_with(x, suffix)` | `boolean` | ordinal, case-sensitive suffix test | `false` if either is `null` |
-| `plain` | `plain(x)` | `plaintext` | Markdown converted to plain text by the same conversion as plain-text output (#1397; Markdig with the listed extensions, [#1385](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6924903111): the 31 bundle of [part 02 § 5.2](02-types-and-inputs.md), HTML off, so raw HTML and a generic attribute's `{…}` stay as text); a plain-text operand is returned unchanged | `null` |
+| `plain` | `plain(x)` | `plaintext` | Markdown converted to plain text by the same conversion as plain-text output (#1397; Markdig with the listed extensions, [#1385](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6924903111): the 31 bundle of [part 02 § 5.2](02-types-and-inputs.md), HTML off, so raw HTML and a generic attribute's `{…}` stay as text); a table's cells are separated by a space, so a word search over the result cannot match across two cells; a plain-text operand is returned unchanged | `null` |
 | `matches` | `matches(x, pattern)` | `boolean` | § 5.3 | `false` if `x` is `null` |
 | `has_word` | `has_word(x, word)` | `boolean` | § 5.3 | `false` if `x` is `null` |
 
@@ -386,14 +386,20 @@ definitions and null behaviour)
 - **Typing:** `x` is a text format or `string` data. On Markdown it searches the source.
 - **Engine:** the I-Regexp pattern is translated to .NET per RFC 9485 § 5 (for example `.`
   becomes `[^\n\r]`) and run with `RegexOptions.NonBacktracking | RegexOptions.CultureInvariant`.
-- **`matches` doesn't depend on the clock** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)): there is no wall-clock time-out, so a
-  replay gives the same decision. Each pattern is compiled at publish with the engine's exact
+- **Each evaluation has a time limit, and its decision is stored** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1503), [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1505#issuecomment-7064144103), 3):
+  an evaluation of `matches` or `has_word` that takes longer than the engine's setting
+  (`ConsultGeneration__RegexMilliseconds`, 2 seconds by default) fails the node or the condition
+  that owns it, said as `A06-001` at run time. So a result can differ between a run and its
+  replay, and a rule that holds either is evaluated in an activity whose outcome is stored in the
+  orchestration's history; a replay reads the decision and never times the pattern again (part 09
+  § 3.1). Each pattern is compiled at publish with the engine's exact
   options; a counted repetition (`{n,m}`) is at most **100**; the text searched is at most
   **1 MiB** (longer text fails the node that owns the condition, § 11.3). .NET's non-backtracking
   matching is linear in the text, so these bounds bound the work. Decision times come from the
-  orchestration's replay-safe clock. (.NET matches UTF-16
-  units, so the conformance suite carries vectors with characters outside the Basic
-  Multilingual Plane to prove the translation counts code points.)
+  orchestration's replay-safe clock. (.NET matches UTF-16 units. The translation makes literals,
+  `.` and classes match whole code points. `\p{…}` and `\P{…}` are judged on Basic Multilingual
+  Plane code points only, so a code point outside it is in no `\p{…}` and in every `\P{…}`.
+  The fix is Milestone 40's, [#1554](https://github.com/Consultologist/Consultologist-Blazor/issues/1554), a major version of `matches`. The conformance vectors pin the behaviour.)
 - **The record** keeps the pattern (package text, part of the printed condition) and the true or
   false result. **The matched text is never recorded.**
 

@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Consultologist.PackageFormat.V31;
 
 namespace Consultologist.Api.Tests.V31Logic;
@@ -57,6 +58,21 @@ public class PlainConversionTests
     {
         var plain = PlainConversion.ToPlain(markdown);
         Assert.Null(plain);
+    }
+
+    // #1549 (ruling 8, D6): a table's cells are separated by a space, so a word search over plain never matches across two cells.
+    [Theory]
+    [InlineData("| Head | Other |\n|---|---|\n| Spa | in |", "Head Other Spa in", "Spain")]
+    [InlineData("| Head | Mid | Other |\n|---|---|---|\n| Spa |  | in |", "Head Mid Other Spa  in", "Spain")]
+    [InlineData("| Head | Other |\n|---|---|\n| **Spa** | `in` |", "Head Other Spa in", "Spain")]
+    [InlineData("| First | Second |\n|---|---|\n| one | Spa |\n| in | two |", "First Second one Spa in two", "Spain")]
+    [InlineData("| Col |\n|---|\n| Spa |\n| in |", "Col Spa in", "Spain")]
+    public void ATablesCells_AreSeparatedByASpace(string markdown, string plain, string joinedWord)
+    {
+        var converted = PlainConversion.ToPlain(markdown);
+        Assert.Equal(plain, converted);
+        var found = JsonLogicFunctions.Apply("has_word", [JsonValue.Create(converted), JsonValue.Create(joinedWord)]);
+        Assert.False(found!.GetValue<bool>());
     }
 
     [Fact]

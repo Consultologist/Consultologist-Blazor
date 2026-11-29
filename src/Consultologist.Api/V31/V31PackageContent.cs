@@ -89,7 +89,7 @@ public static class V31PackageContent
     }
 
     /// <summary>The stamp's <c>migratedFrom</c>, when it is text (D5; <see cref="PublishedStamp.TryRead"/> ignores it).</summary>
-    private static string? MigratedFrom(string stampText) =>
+    internal static string? MigratedFrom(string stampText) =>
         JsonNode.Parse(stampText) is JsonObject stamp ? SourceLayout.Text(stamp["migratedFrom"]) : null;
 
     private static string? Member(JsonElement manifest, string name) =>

@@ -103,6 +103,14 @@ public static class PackagePublishSentences
     /// <summary>A11-019 (#1543, D9): <see cref="SignatureHasLines"/> for the account's closing.</summary>
     public static string ClosingHasLines(int lines) => SeveralLines("closing", lines);
 
+    /// <summary>
+    /// A11-020 (#1549, ruling 4, D14): the bulk publish tells the owner of <paramref name="package"/> the
+    /// <paramref name="files"/> where the migration moved a read to its own paragraph (A10-093's files), and what keeps a
+    /// value inside a line. Files only, never a read's text.
+    /// </summary>
+    public static string ReadsMoved(string package, IReadOnlyList<string> files) =>
+        $"In '{package}', a value now starts its own paragraph in {string.Join(", ", files)}: at specVersion 31 a markdown_block value stands alone on its line. To keep a value inside a line, read it from a markdown_inline input, which refuses a line ending.";
+
     private static string SeveralLines(string what, int lines) =>
         string.Create(CultureInfo.InvariantCulture, $"Your {what} has {lines} lines. From specVersion 31, end each line with \\, or leave a blank line between them.");
 

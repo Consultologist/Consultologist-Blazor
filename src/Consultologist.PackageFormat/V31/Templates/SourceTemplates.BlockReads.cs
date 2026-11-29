@@ -8,6 +8,9 @@ namespace Consultologist.PackageFormat.V31.Templates;
 /// with text before it on its line is refused (S05-066), and with text after it (S05-067). What is text is
 /// <see cref="MarkdownLineEndings.TextBeside"/>'s: any character but a space or a tab outside every tag and comment, or an
 /// inline read; a statement, a comment, a placement, a renderer-ended output or another block read beside it is not.
+/// #1549 (ruling 6, D3): the line is read as the engine renders it, so a <c>~}}</c> that removes the line ending between the
+/// read and a line of text puts that text beside it (<c>{{ profile.signature ~}}</c> above a line of text, S05-067); the
+/// line named is the read's own.
 /// </summary>
 public static partial class SourceTemplates
 {

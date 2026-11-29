@@ -1,0 +1,29 @@
+{
+  "description": [
+    "triage pinned urgent: urgent_plan takes its urgent branch, urgent_plan_text and cover_note run,",
+    "and urgent_letter is composed from the case's text and the cover note, joined by one blank line;",
+    "summary_note is the problem loop's and summary's."
+  ],
+  "inputs": {
+    "consult_draft": "Margaret Okafor, 58, referred for review of type 2 diabetes with an HbA1c of 71 mmol/mol. (Fictional.)",
+    "problems": [
+      "Type 2 diabetes with an HbA1c of 71 mmol/mol (fictional)",
+      "Metformin 1 g twice daily, continued (fictional)"
+    ]
+  },
+  "profile": {
+    "name": "Dr A. Sample",
+    "signature": "Dr A. Sample\nInternal Medicine"
+  },
+  "macroChoices": {},
+  "outputs": {
+    "triage": {
+      "value": "urgent"
+    },
+    "problem_draft:0": "Diabetes paragraph: HbA1c 71 mmol/mol.",
+    "problem_draft:1": "Medication paragraph: metformin continued.",
+    "summary": "Summary: diabetes above target on metformin.",
+    "urgent_plan_text": "Urgent plan: review Margaret Okafor in clinic this week.",
+    "cover_note": "Cover note: an urgent letter for Margaret Okafor is enclosed."
+  }
+}

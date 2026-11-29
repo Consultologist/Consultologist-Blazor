@@ -138,11 +138,22 @@ public class RunAgentNodeV31ActivityTests
     }
 
     [Fact]
-    public async Task AnyOtherFailure_Propagates()
+    public async Task A401_IsAnsweredAsAServiceFailure()
     {
-        // as today (the brief): a 401 is not a service failure a 31 call retries; the orchestration fails the job with A06-010
         var (activity, agent, job) = Activity("nested-note");
         agent.Throw = AgentAttemptTests.Failed(401);
+
+        var outcome = await activity.RunAsync(Input(job, Plan(1)), CancellationToken.None);
+
+        Assert.Equal((AgentOutcomeKind.ServiceFailure, "error"), (outcome.Kind, outcome.ErrorKind));
+    }
+
+    [Fact]
+    public async Task AnyOtherFailure_Propagates()
+    {
+        // a 400 is not a service failure a 31 call retries; the orchestration fails the job with A06-010
+        var (activity, agent, job) = Activity("nested-note");
+        agent.Throw = AgentAttemptTests.Failed(400);
 
         await Assert.ThrowsAsync<System.ClientModel.ClientResultException>(() => activity.RunAsync(Input(job, Plan(1)), CancellationToken.None));
     }

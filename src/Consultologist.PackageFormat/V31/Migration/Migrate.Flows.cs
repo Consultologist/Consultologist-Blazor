@@ -219,7 +219,7 @@ internal static partial class Migrate
     /// at 30, whose node <c>when</c> is retired since 26) and a <c>for</c>, always; a <c>while</c> that checks after its
     /// first pass; an <c>if</c> with an <c>else</c>, a <c>case</c> with no empty branch, when every <c>ret</c> is. A
     /// <c>case</c> not yet in <paramref name="cases"/> is not. #1508 (item 1; F-D4): a leaf in <paramref name="gated"/> (it
-    /// carries a deliverable's <c>if</c>, <see cref="Migrated.DeliverableGates"/>) is not.
+    /// carries a deliverable's <c>if</c>, <see cref="Migrated.Gates"/>) is not.
     /// </summary>
     private static bool AlwaysValued(NodeTree tree, string id, Dictionary<string, CaseShape> cases, int depth, IReadOnlySet<string> gated)
     {
