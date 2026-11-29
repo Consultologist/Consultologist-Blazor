@@ -1064,7 +1064,11 @@ or gives a member of the wrong shape (or deletes `manifest.json`) is a 400 with 
    a text whose lines end with `\` or are separated by a blank line is not told. These are about the owner, not the
    package, so every outcome carries them, a dry run's and a `not migrated` one's too, A11-016 and A11-007 among them.
    They reach only the owners the script visits, those with an active account package below 31; an account pinned to a
-   public package is not visited (for the owner). **A hand edit is left** unless the
+   public package is not visited (for the owner). **The files where a read moved** (#1549, ruling 4, D14): the answer's
+   `movedReads` is the files of `Migration31Result.MovedReads` (after the hand edits are laid over, counted again by
+   `HandEditedReads.Recount`, which the fixtures' `Edited` shares), in ordinal order, wherever a migration result exists
+   (a dry run, a hand edit left); a rerun that finds its version already published has none, so it names the files its
+   stored notices' A10-093 name (`HandEditedReads.FileOfNotice`). **A hand edit is left** unless the
    file its notice names (`Migration31Result.HandEditFiles`, one per notice) is among `handEdits`' paths, edited or null:
    any left is its first S10-002 notice, every left one in `handEditsLeft`. An operator who answers a notice in another
    file still sends the named file, unchanged if need be, as the acknowledgement. The migration counts its package
@@ -1090,12 +1094,12 @@ moves the pin to the version (step 1); after a pointer write that faulted the po
 rerun publishes the package again as a new version, the earlier one left stamped and named by no pointer or pin.
 
 **The answer** (200): `{ "owner", "name", "oldVersion", "newVersion", "outcome", "handEditsLeft", "notices", "report",
-"options", "defaults", "accountNotices" }`, the last only when it has a sentence (an older engine's answer has none,
+"options", "defaults", "accountNotices", "movedReads" }`, the last two only when they have a sentence or a file (an older engine's answer has none,
 and the script reads it so). `outcome` is `published`, `would publish` or `not migrated: <sentence>`; `newVersion` is the
 version published (or that would be), else null; `notices` the migration's notices that need no edit (A10-013, `flag`
 becoming `retry`, among them), as the migration report lists them; `report` the publish report (null when no publish
 ran); `options` the choices used, as `options.json` writes them; `defaults` A10-083 or null; `accountNotices` A11-018 and
-A11-019 as above. No member carries input, model or profile text: ids, versions, sentences, counts, hashes and the
+A11-019 as above; `movedReads` the files where a read moved to its own paragraph, as above. No member carries input, model or profile text: ids, versions, sentences, counts, hashes and the
 choices; the signature and the closing are read, never logged or answered.
 
 ## Sizing the deployment-wide limits (D10)
