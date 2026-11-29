@@ -234,16 +234,20 @@ public static partial class SourceTemplates
 
         /// <summary>
         /// D11: whether <paramref name="format"/> is a union (<see cref="FormatShape.Union"/>) one of whose members, at any depth
-        /// of nested unions, is a Markdown text format.
+        /// of nested unions, is a Markdown text format. Each member is read through the <c>$defs</c> its union's references
+        /// read (a member <c>#/$defs/…</c> is the format's own entry).
         /// </summary>
-        private static bool MayHoldMarkdown(JsonNode? format, FormatSet formats)
+        private static bool MayHoldMarkdown(JsonNode? format, FormatSet formats) =>
+            FormatTypes.Shape(format, formats) == FormatShape.Union && HoldsMarkdown(format, FormatTypes.Defs(format), formats, 0);
+
+        /// <summary><see cref="MayHoldMarkdown"/>: whether <paramref name="node"/>, read through <paramref name="defs"/>, is a Markdown text format or a union with one among its members.</summary>
+        private static bool HoldsMarkdown(JsonNode? node, JsonObject? defs, FormatSet formats, int depth)
         {
-            if (FormatTypes.Shape(format, formats) != FormatShape.Union)
+            if (depth > SourceBounds.JsonDepth)
                 return false;
-            var (schema, _) = FormatTypes.Follow(format, FormatTypes.Defs(format), formats);
-            return (schema?["anyOf"] as JsonArray)?.Any(member =>
-                FormatTypes.TextKind(member, formats) is "markdown_block" or "markdown_inline"
-                || MayHoldMarkdown(member, formats)) == true;
+            var (schema, inner) = FormatTypes.Follow(node, defs, formats);
+            return FormatTypes.KindOf(schema) is "markdown_block" or "markdown_inline"
+                || (schema?["anyOf"] as JsonArray)?.Any(member => HoldsMarkdown(member, inner, formats, depth + 1)) == true;
         }
 
         /// <summary>
