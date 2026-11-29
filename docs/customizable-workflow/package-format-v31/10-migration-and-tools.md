@@ -267,8 +267,10 @@ Each notice reads:
   starts its own paragraph in <files, joined by ", ">: at specVersion 31 a markdown_block value stands alone on its
   line. To keep a value inside a line, read it from a markdown_inline input, which refuses a line ending."* Only file
   names are written, never a read's text. The answer for a rerun that finds its version already published has no
-  migration result; it names the files its stored notices' A10-093 name, for the files the migration moved, which an
-  edit made then is not counted again (for the owner).
+  migration result; it names the files its stored notices' A10-093 name, the files the migration moved: the operator's
+  hand edits are not counted again, so a file a hand edit of the first run rewrote so that no read stands apart is named
+  by the rerun though the first run's answer did not name it (for the owner: the migration report is a published
+  contract, `additionalProperties: false`, and holds no member for it).
 - **A package that can't be migrated faithfully may stay at 30** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)): its pin is unchanged,
   and its owner is told why, until the Milestone 41 Editor lets them migrate it themselves. It
   keeps 30's load path until retirement (#1450).

@@ -1068,7 +1068,7 @@ or gives a member of the wrong shape (or deletes `manifest.json`) is a 400 with 
    `movedReads` is the files of `Migration31Result.MovedReads` (after the hand edits are laid over, counted again by
    `HandEditedReads.Recount`, which the fixtures' `Edited` shares), in ordinal order, wherever a migration result exists
    (a dry run, a hand edit left); a rerun that finds its version already published has none, so it names the files its
-   stored notices' A10-093 name (`HandEditedReads.FileOfNotice`). **A hand edit is left** unless the
+   stored notices' A10-093 name (`HandEditedReads.FileOfNotice`, built from the sentence's own pieces), the files the migration moved: hand edits are not recounted. **A hand edit is left** unless the
    file its notice names (`Migration31Result.HandEditFiles`, one per notice) is among `handEdits`' paths, edited or null:
    any left is its first S10-002 notice, every left one in `handEditsLeft`. An operator who answers a notice in another
    file still sends the named file, unchanged if need be, as the acknowledgement. The migration counts its package
