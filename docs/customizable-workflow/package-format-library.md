@@ -2588,11 +2588,14 @@ said once, in pass order. A deliverable's condition reads only what always runs,
 with no gate is migrated by the first run alone, byte for byte as before; past four runs the migration is refused
 (A10-020), as for any fault in a pass. What a written condition reads always runs, with its subtree, but for what it
 reads only through area 14's terms: the deliverables pass records the terms it joins (`Migrated.SourceRanTerms`), and
-`GatesAsWritten` takes them off the end of the written `if` (`WithoutSourceRanTerms`). A source flow such a term names,
-and what it reaches, take what is left, 30's own condition as written (with none left, the flow always runs, as before
-the term was a gate); every other node the deliverable reaches takes the whole `if`. So no leaf is gated by the state of
-the flow it is in, no two flows wait on each other, and a flow that is the source of a deliverable with a condition runs
-its leaves only when that condition holds, as 30 did. #1549 (ruling 14):
+`GatesAsWritten` takes them off the end of the written `if` (`WithoutSourceRanTerms`). The rule is across deliverables:
+a node that the source named by any deliverable's term reaches (the flow, its body, what its leaves read) takes what is
+left, 30's own condition as written, from **every** deliverable that reaches it, one or joined by `or`; when one of
+those deliverables has none left, the node always runs (as before the term was a gate). A node no such source reaches
+takes each deliverable's whole `if`. So no node under a source flow reads any source flow's state: no leaf is gated by
+the state of the flow it is in, and two flows that reach each other through two deliverables do not wait on each other
+(`TwoSourceFlowsThatReachEachOther_…`). A flow that is the source of a deliverable with a condition runs its leaves only
+when a condition of a deliverable that reaches it holds, as 30 did. #1549 (ruling 14):
 a subtree holding a `while` is gated as any other (its leaves take the `if`); a classifier, which 30 always ran beside
 the firing closure, is never gated, and is recognised as 30's `WorkflowNodeRoles.IsClassifierOf` recognises one (kind
 `classifier`, or any format whose type is `enum`: `IsClassifier30`); and a `<macro>_applies` judgement takes its
