@@ -1446,7 +1446,7 @@ public class MigrateNodesTests
     /// none; with it true, both send both.
     /// </summary>
     [Fact]
-    public async Task ASourceFlowOfAConditionalDeliverable_TakesItsConditionWithoutTheFlowsOwnTerm()
+    public async Task ASourceFlowOfAConditionalDeliverable_TakesItsConditionWithoutTheSourceRanTerms()
     {
         static void Conditioned(JsonObject root)
         {
@@ -1495,6 +1495,70 @@ public class MigrateNodesTests
         Assert.Empty(sent.Only31);
         Assert.Equal([RowState.Completed], States(sent.Run, "node.urgent_plan.urgent_plan_text"));
         Assert.Equal([RowState.Completed], States(sent.Run, "node.cover_note"));
+    }
+
+    /// <summary>
+    /// The final review's ruling, across deliverables: two deliverables, each with a condition at 30 and a source flow that may
+    /// take no branch, each reaching the other's flow through a leaf's prompt. A flow one deliverable names in a source-ran term
+    /// takes, from every deliverable that reaches it, the condition without those terms: neither flow's leaves read the other
+    /// flow's state, so neither waits on the other, and the migrated package publishes.
+    /// </summary>
+    [Fact]
+    public void TwoSourceFlowsThatReachEachOther_TakeEachDeliverablesConditionWithoutTheSourceRanTerms()
+    {
+        var result = Migrated(GatedLeaf, root =>
+        {
+            BooleanInput(root, "send_urgent");
+            BooleanInput(root, "send_routine");
+            var nodes = root["nodes"]!.AsArray();
+            nodes.Add(new JsonObject
+            {
+                ["id"] = "routine_plan",
+                ["label"] = "The plan, when the referral is routine",
+                ["case"] = "node.triage.value",
+                ["branches"] = new JsonArray(new JsonObject
+                {
+                    ["when"] = new JsonArray("routine"),
+                    ["nodes"] = new JsonArray("routine_plan_text"),
+                    ["ret"] = "node.routine_plan_text",
+                }),
+            });
+            nodes.Add(new JsonObject { ["id"] = "routine_plan_text", ["label"] = "Drafting the routine plan", ["format"] = "prose" });
+            nodes.Add(new JsonObject { ["id"] = "routine_note", ["label"] = "Drafting the routine note", ["format"] = "prose" });
+            DeliverableIf(root, "urgent_letter", "input.send_urgent == true");
+            root["deliverables"]!.AsArray().Add(new JsonObject
+            {
+                ["id"] = "routine_letter",
+                ["label"] = "Routine letter",
+                ["sources"] = new JsonArray("node.routine_plan", "node.routine_note"),
+                ["if"] = "input.send_routine == true",
+            });
+        }, files =>
+        {
+            files["prompts/routine_plan_text.md"] = "Write the plan for a routine referral from this draft.\n{{ input.consult_draft }}\n";
+            // Each deliverable's plain leaf reads the other deliverable's source flow.
+            files["prompts/cover_note.md"] += "{{ node.routine_plan.content }}\n";
+            files["prompts/routine_note.md"] = "Write a short note for a routine letter from these problem paragraphs.\n{{ node.problem_loop.content }}\n{{ node.urgent_plan.content }}\n";
+        });
+
+        const string urgent = """{"===":[{"var":"input.send_urgent.value"},true]}""";
+        const string routine = """{"===":[{"var":"input.send_routine.value"},true]}""";
+        const string routineRan = """{"===":[{"var":"node.routine_plan.state"},"completed"]}""";
+        Assert.Equal($$"""{"and":[{{urgent}},{{UrgentPlanRan}}]}""", IfOf(result, "deliverables/urgent_letter.md"));
+        Assert.Equal($$"""{"and":[{{routine}},{{routineRan}}]}""", IfOf(result, "deliverables/routine_letter.md"));
+
+        // Each flow's leaf: either deliverable's own condition, no source-ran term of either.
+        Assert.Equal($$"""{"or":[{{urgent}},{{routine}}]}""", IfOf(result, "nodes/urgent_plan/urgent_plan_text.md"));
+        Assert.Equal($$"""{"or":[{{urgent}},{{routine}}]}""", IfOf(result, "nodes/routine_plan/routine_plan_text.md"));
+        // Each plain leaf, which no flow reaches: its deliverable's whole if.
+        Assert.Equal($$"""{"and":[{{urgent}},{{UrgentPlanRan}}]}""", IfOf(result, "nodes/cover_note.md"));
+        Assert.Equal($$"""{"and":[{{routine}},{{routineRan}}]}""", IfOf(result, "nodes/routine_note.md"));
+        Assert.Null(IfOf(result, "nodes/triage.md"));
+
+        Assert.DoesNotContain(result.HandEdits, e => e.Contains(", if: ", StringComparison.Ordinal));
+        Assert.Empty(result.HandEdits);
+        var refusals = MigratedPackagesTests.PublishAtTheEngine(result);
+        Assert.True(refusals.Count == 0, string.Join("\n", refusals.Select(r => $"{r.Id} {r.Path}: {r.Sentence}")));
     }
 
     /// <summary>

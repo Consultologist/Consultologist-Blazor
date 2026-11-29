@@ -149,12 +149,10 @@ public class MigratePackageTests
             {
                 Pipeline = (upload, options) => Pipeline?.Invoke(upload, options) ?? PackagePublish.RunAsync(upload, options),
             };
-            var operation = new MigratePackage(
-                Accounts, Settings, Pins, Sources, publisher, Types.Value, V31Job.Toolchain.Value, TestFormats.Catalog, OutputContractCatalog.Load(), Limits, Log);
-            return Recount is null ? operation : new MigratePackage(
+            return new MigratePackage(
                 Accounts, Settings, Pins, Sources, publisher, Types.Value, V31Job.Toolchain.Value, TestFormats.Catalog, OutputContractCatalog.Load(), Limits, Log)
             {
-                Recount = Recount,
+                Recount = Recount ?? Consultologist.PackageFormat.V31.Migration.HandEditedReads.Recount,
             };
         }
 
