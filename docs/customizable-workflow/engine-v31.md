@@ -549,7 +549,9 @@ reached four ways:
   wait for a first response): the record sealed is the entity's own cancelled state, the one the first read would seal,
   and a later read or sweep finds it stamped. A job still not terminal then is logged
   `V31 record not sealed at cancel: the job was not terminal within <n> ms. JobId` and left to the next two; a failure
-  is logged `V31 record not sealed at cancel. JobId, ExceptionType`. Neither fails the cancel, and a 5–30 job is never
+  is logged `V31 record not sealed at cancel. JobId, ExceptionType`; a caller that goes away during the wait (the
+  request's token cancelled) is no fault, logged at information as
+  `V31 record not sealed at cancel: the request ended while the route waited. JobId`. None fails the cancel, and a 5–30 job is never
   asked about;
 - the retention sweep, before it drops the text: a job it cannot seal keeps its text, is not counted as dropped, and
   is tried again at the next pass (`RecordNotSealedException`, logged with the job id and the exception's type);

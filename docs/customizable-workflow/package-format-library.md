@@ -2587,7 +2587,11 @@ a working set read anew (`Migrated.Read`). Only the last run's files, notices an
 said once, in pass order. A deliverable's condition reads only what always runs, so the second run settles; a package
 with no gate is migrated by the first run alone, byte for byte as before; past four runs the migration is refused
 (A10-020), as for any fault in a pass. What a written condition reads always runs, with its subtree, so a source flow
-whose `state` the term reads is not gated and no leaf is gated by the state of the flow it is in.
+whose `state` the term reads is not gated and no leaf is gated by the state of the flow it is in. #1549 (ruling 14):
+a subtree holding a `while` is gated as any other (its leaves take the `if`); a classifier, which 30 always ran beside
+the firing closure, is never gated, and is recognised as 30's `WorkflowNodeRoles.IsClassifierOf` recognises one (kind
+`classifier`, or any format whose type is `enum`: `IsClassifier30`); and a `<macro>_applies` judgement takes its
+placing node's gate (the macros row). The edge package `edge-gated-leaf` pins the rule.
 
 | Pass | File | What it writes |
 |---|---|---|
@@ -2614,8 +2618,9 @@ migration says, one method each.
 **Hand edits and the invariant (§ 1.4).** What the rewrite cannot decide is written where the 31 checker refuses it
 (D3: an unconvertible condition stays a JSON string in its member, a body construct stays in the body, a conditional
 deliverable macro is `{{ macro.<id>.fixed_text }}`), with exactly one notice, S10-002: `Hand edit needed in <file>,
-<member>: <reason>.` So a hand edit is never silently dropped, and the invariant holds over the twenty-three packages (area 01's
-sixteen and the seven edge-case packages, #1508)
+<member>: <reason>.` So a hand edit is never silently dropped, and the invariant holds over the twenty-five packages (area 01's
+sixteen and the nine edge-case packages: seven from #1508, `edge-source-no-branch` from #1543, and `edge-gated-leaf`
+from #1549, ruling 3, a leaf skipped with the deliverable 30 skipped)
 (`MigratedPackagesTests.NoHandEdit_MeansPublishRefusesNothing`, `AHandEdit_MeansPublishRefuses`): **no hand-edit
 notice ⇔ `CompiledPackage.Publish` refuses nothing.** The same tests hold that the migration writes no unknown member
 (`NothingUnknownIsWritten`) and gives the same bytes twice (`MigratingTwice_GivesTheSameBytes`).

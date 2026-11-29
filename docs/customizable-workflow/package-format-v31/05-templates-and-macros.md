@@ -311,7 +311,9 @@ before it when that line's last tag closes `~}}` with only spaces and tabs after
 line but for stepped-over tags, spaces and tabs (`Dear {{# … ~}}` above the signature, S05-066). The line named is the
 read's own. `{{~` removes no line ending (the composer's test pins it), so `{{~ x }}` with only white space before it is
 accepted, and `Sincerely,` above `{{~ profile.signature }}` is W-3's blank-line warning, not a refusal; a `~}}` before a
-blank line, or at the body's end, trims nothing that is text. A prompt and a part are not judged. A renderer whose
+blank line, or at the body's end, trims nothing that is text, and is accepted; before a blank line it still removes
+one of the two line endings, so once rendered the value and the text below it are one line ending apart, not a blank
+line (leave the `~` off to keep the blank line). A prompt and a part are not judged. A renderer whose
 `format` is `markdown_block` piped inside a line is still only warned (W-2, § 5.4): its output begins with its own
 line endings. This is the mistake the two formats exist to catch: a letter puts `Sincerely,` and the signature each on
 its own line. The migration separates such a read from the text beside it by a blank line ([part 10 § 1.2](10-migration-and-tools.md#12-what-the-rewrite-does-mechanically)).
