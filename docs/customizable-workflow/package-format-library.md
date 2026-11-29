@@ -2586,8 +2586,13 @@ may not run included), and while they differ from the ones given (`Migrate.SameG
 a working set read anew (`Migrated.Read`). Only the last run's files, notices and hand edits are the result, so each is
 said once, in pass order. A deliverable's condition reads only what always runs, so the second run settles; a package
 with no gate is migrated by the first run alone, byte for byte as before; past four runs the migration is refused
-(A10-020), as for any fault in a pass. What a written condition reads always runs, with its subtree, so a source flow
-whose `state` the term reads is not gated and no leaf is gated by the state of the flow it is in. #1549 (ruling 14):
+(A10-020), as for any fault in a pass. What a written condition reads always runs, with its subtree, but for what it
+reads only through area 14's terms: the deliverables pass records the terms it joins (`Migrated.SourceRanTerms`), and
+`GatesAsWritten` takes them off the end of the written `if` (`WithoutSourceRanTerms`). A source flow such a term names,
+and what it reaches, take what is left, 30's own condition as written (with none left, the flow always runs, as before
+the term was a gate); every other node the deliverable reaches takes the whole `if`. So no leaf is gated by the state of
+the flow it is in, no two flows wait on each other, and a flow that is the source of a deliverable with a condition runs
+its leaves only when that condition holds, as 30 did. #1549 (ruling 14):
 a subtree holding a `while` is gated as any other (its leaves take the `if`); a classifier, which 30 always ran beside
 the firing closure, is never gated, and is recognised as 30's `WorkflowNodeRoles.IsClassifierOf` recognises one (kind
 `classifier`, or any format whose type is `enum`: `IsClassifier30`); and a `<macro>_applies` judgement takes its
