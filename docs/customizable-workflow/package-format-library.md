@@ -2576,6 +2576,19 @@ fault in one is A10-020 (D34). A refusal writes nothing: the result holds the in
 the end: one object per JSON file, every member present (`null` for none), in `SourceShapes`' member order, with `\n`
 line endings, a JSON Logic value in canonical order.
 
+#1549 (ruling 3, D16): the pass list may run more than once. A leaf only deliverables with a condition need is gated
+by their **migrated** conditions (A10-087), which the deliverables pass writes after the passes that read the gates:
+the nodes pass (each gated leaf's `if`, its notice, and what is always valued), and through that the templates, the
+macros and the checks. So `WorkflowPackageMigration30To31.Migrate` runs the passes on the gates it gives them
+(`Migrated.Gates`; none in the first run), reads the gates the written deliverables give (`Migrate.GatesAsWritten`, in
+`Migrate.Gates.cs`, the one place a gate is derived: each deliverable's `if` as written, area 14's term on a source that
+may not run included), and while they differ from the ones given (`Migrate.SameGates`) runs every pass again on them, on
+a working set read anew (`Migrated.Read`). Only the last run's files, notices and hand edits are the result, so each is
+said once, in pass order. A deliverable's condition reads only what always runs, so the second run settles; a package
+with no gate is migrated by the first run alone, byte for byte as before; past four runs the migration is refused
+(A10-020), as for any fault in a pass. What a written condition reads always runs, with its subtree, so a source flow
+whose `state` the term reads is not gated and no leaf is gated by the state of the flow it is in.
+
 | Pass | File | What it writes |
 |---|---|---|
 | renames | `Migrate.Renames.cs` | on the 30 package, before any 31 file: every reserved id, every name Windows reserves, every package format named like a 31 built-in or catalogue format (S01-034; A10-065) and every id past 64 characters, renamed by `Renames`, else with its kind as a suffix (`parts_for`, `test_snippet`, `judgement_format`; A10-006), the first free number when that is taken (S10-006), cut to 64 (A10-034). A hand choice that cannot be made refuses the run (A10-033), and so does a `FolderFormats` choice that is no 31 id or already a format (A10-069). Every reference is rewritten by token, never by text search |
