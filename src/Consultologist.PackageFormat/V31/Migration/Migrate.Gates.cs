@@ -31,8 +31,9 @@ internal static partial class Migrate
     /// pass that writes a deliverable's condition is covered with no wiring of its own. K, what 30 ran whatever the
     /// deliverables, is the closure over 30's edges (and each flow's edge to its children) of every classifier as 30 took one
     /// (<see cref="IsClassifier30"/>, ruling 14), every node a deliverable's written condition reads but through the terms on its
-    /// sources (<see cref="WithoutSourceRanTerms"/>: a source flow such a term names, and what it reaches, take the condition
-    /// without those terms, so no leaf is gated by the state of the flow it is in; with nothing left it is in K), every top-level
+    /// sources (<see cref="WithoutSourceRanTerms"/>: what a source any such term names reaches takes, from every deliverable
+    /// that reaches it, the condition without those terms, so it reads no source's state; when one of those deliverables has
+    /// nothing left, it is in K), every top-level
     /// <c>if</c>/<c>case</c> flow's decision reads, and the roots of every deliverable with no condition or one not yet
     /// written (30's text, a hand edit). A top-level node outside K, not a check, that a deliverable with a written condition
     /// reaches, is gated by those deliverables' conditions in 30's order (one, or joined by <c>or</c>), for each leaf of it
@@ -100,6 +101,16 @@ internal static partial class Migrate
             gating.Add((deliverable.Id, rule, WorkflowNodeClosure.Reachable(roots, edges), at30, WorkflowNodeClosure.Reachable(terms, edges)));
         }
 
+        // Across deliverables: what any deliverable's term sources reach takes, from every deliverable that reaches it, the
+        // condition without the terms, so no such node reads a source's state (two flows that reach each other would each
+        // wait on the other's). One such deliverable with no condition of its own left needs it whatever the others: K.
+        var underATermSource = new HashSet<string>(gating.SelectMany(g => g.Sources), StringComparer.Ordinal);
+        foreach (var id in tree.Top.Where(underATermSource.Contains))
+        {
+            if (gating.Any(g => g.At30 is null && g.Reach.Contains(id)))
+                always.Add(id);
+        }
+
         var gates = new Dictionary<string, DeliverableGate>(StringComparer.Ordinal);
         var ran = WorkflowNodeClosure.Reachable(always, edges);
         foreach (var id in tree.Top)
@@ -110,8 +121,8 @@ internal static partial class Migrate
             if (by.Count == 0)
                 continue;
 
-            // A node outside K that a term's source reaches has 30's part to take: with none, the source is in K.
-            var rules = by.Select(g => g.Sources.Contains(id) ? g.At30! : g.Rule).ToList();
+            // A node outside K that a term's source reaches has 30's part to take from each: with none, it is in K.
+            var rules = by.Select(g => underATermSource.Contains(id) ? g.At30! : g.Rule).ToList();
             var ids = by.Select(g => g.Id).ToList();
             foreach (var leaf in Leaves(m, tree, id, 0).Where(l => !ran.Contains(l)))
             {
