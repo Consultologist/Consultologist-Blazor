@@ -1481,7 +1481,10 @@ public class MigrateNodesTests
     {
         var result = Migrated(GatedLeaf, WithARedraft);
         Assert.Equal(UrgentPlanRan, IfOf(result, "nodes/cover_redraft/cover_note.md"));
-        Assert.Single(result.Notices, n => n == GateNotice("nodes/cover_redraft/cover_note.md", "urgent_letter"));
+        var notice = GateNotice("nodes/cover_redraft/cover_note.md", "urgent_letter");
+        Assert.Equal("nodes/cover_redraft/cover_note.md, if: written so that the node runs only when deliverable urgent_letter applies, as 30 ran only what an applicable deliverable needed.", notice);
+        Assert.Single(result.Notices, n => n == notice);
+        V31Contract.AssertSentence(new SourceRefusal("A10-087", notice, ""));
         Assert.False(Json(result, "nodes/cover_redraft/index.json").ContainsKey("if"));
 
         void Redraft(JsonObject scenario)
@@ -1510,6 +1513,78 @@ public class MigrateNodesTests
         var gate = $$"""{"or":[{{IfOf(refine, "deliverables/summary.md")}},{{IfOf(refine, "deliverables/summary_then_opening.md")}}]}""";
         Assert.Equal(gate, IfOf(refine, "nodes/refine/draft_summary.md"));
         Assert.Equal(gate, IfOf(refine, "nodes/refine/judge.md"));
+    }
+
+    /// <summary>
+    /// <see cref="WithARedraft"/> in <c>composer-sources</c>' <c>refine</c> shape: each pass also judges the note
+    /// (<c>cover_judge</c>, of the package format <c>verdict</c>, good or revise), and the <c>while</c> stops at its
+    /// <c>until</c>, which reads the judge, or at three passes.
+    /// </summary>
+    private static void WithAJudgedRedraft(JsonObject root)
+    {
+        WithARedraft(root);
+        root["formats"] = new JsonArray(new JsonObject { ["id"] = "verdict", ["file"] = "formats/verdict.json" });
+        root["nodes"]!.AsArray().Add(new JsonObject { ["id"] = "cover_judge", ["label"] = "Judging the cover note", ["format"] = "verdict", ["onInvalid"] = "fail" });
+        var redraft = Node(root, "cover_redraft");
+        redraft["nodes"]!.AsArray().Add("cover_judge");
+        redraft["until"] = "node.cover_judge.value.verdict == \"good\"";
+        redraft["max"] = 3;
+    }
+
+    /// <summary><see cref="WithAJudgedRedraft"/>'s format (<c>composer-sources</c>' <c>verdict</c>) and the judge's prompt.</summary>
+    private static void JudgedRedraftFiles(Dictionary<string, string> files)
+    {
+        files["formats/verdict.json"] = ByteEquivalenceFixtures.ReadPackage("composer-sources").Files["formats/verdict.json"];
+        files["prompts/cover_judge.md"] = "Is this cover note good, or should it be revised? Say why in one sentence.\n{{ node.cover_note.content }}\n";
+    }
+
+    /// <summary>
+    /// Ruling 14 (F-D3's risk): a gated <c>while</c> whose <c>until</c> reads a gated leaf of its body. The migrated package
+    /// has no hand edit and publishes with no refusal; with no branch taken, 30 sent neither leaf a prompt, and 31 sends
+    /// none: the <c>until</c> reads the skipped judge as null, which is not <c>good</c>, so the passes run to the bound,
+    /// each leaf skipped.
+    /// </summary>
+    [Fact]
+    public async Task AGatedWhileWhoseUntilReadsAGatedLeaf_RunsWhat30Ran()
+    {
+        var result = Migrated(GatedLeaf, WithAJudgedRedraft, JudgedRedraftFiles);
+        foreach (var leaf in new[] { "cover_note", "cover_judge" })
+        {
+            Assert.Equal(UrgentPlanRan, IfOf(result, $"nodes/cover_redraft/{leaf}.md"));
+            var notice = GateNotice($"nodes/cover_redraft/{leaf}.md", "urgent_letter");
+            Assert.Single(result.Notices, n => n == notice);
+            V31Contract.AssertSentence(new SourceRefusal("A10-087", notice, ""));
+        }
+
+        Assert.Equal("""{"===":[{"var":"node.cover_judge.value.verdict"},"good"]}""", Json(result, "nodes/cover_redraft/index.json")["until"]!.ToJsonString());
+        Assert.Empty(result.HandEdits);
+        var refusals = MigratedPackagesTests.PublishAtTheEngine(result);
+        Assert.True(refusals.Count == 0, string.Join("\n", refusals.Select(r => $"{r.Id} {r.Path}: {r.Sentence}")));
+
+        void Redraft(JsonObject scenario)
+        {
+            scenario["inputs"]!["redraft"] = true;
+            scenario["outputs"]!.AsObject().Remove("cover_note");
+        }
+
+        var none = await RunAt30And31(ScenarioOf("no-branch", Redraft), WithAJudgedRedraft, JudgedRedraftFiles);
+        Assert.DoesNotContain(Asked30(none.Capture), k => k!.StartsWith("cover_", StringComparison.Ordinal));
+        Assert.Empty(none.Only30);
+        Assert.Empty(none.Only31);
+        Assert.Equal([RowState.Skipped, RowState.Skipped, RowState.Skipped], States(none.Run, "node.cover_redraft.cover_note"));
+        Assert.Equal([RowState.Skipped, RowState.Skipped, RowState.Skipped], States(none.Run, "node.cover_redraft.cover_judge"));
+
+        // The while's own row, where 30 had none: it completes at its bound, as part 04 § 3.2 names the state.
+        var row = none.Run.Rows.Single(r => r.Key == "node.cover_redraft");
+        Assert.Equal(RowState.Completed, row.State);
+        Assert.Equal((3, "bound", "stopped at its bound of 3; the check never stopped holding"),
+            ((int)row.Detail["passes"]!, (string?)row.Detail["stopped"], (string?)row.Detail["reason"]));
+
+        // The branch taken: both send each pass's note and judge.
+        var taken = await RunAt30And31(ScenarioOf("branch-taken", Redraft), WithAJudgedRedraft, JudgedRedraftFiles);
+        Assert.Empty(taken.Only30);
+        Assert.Empty(taken.Only31);
+        Assert.Contains(States(taken.Run, "node.cover_redraft.cover_judge"), s => s == RowState.Completed);
     }
 
     /// <summary>
