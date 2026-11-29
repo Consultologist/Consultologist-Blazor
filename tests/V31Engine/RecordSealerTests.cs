@@ -560,6 +560,26 @@ public class RecordSealerTests
             Assert.Single(log.Entries, e => e.Level == LogLevel.Warning).Message);
     }
 
+    [Fact]
+    public async Task ACallerThatGoesAwayWhileTheRouteWaits_IsNoSealingFault()
+    {
+        // #1549 (D12; Task C4's review): the request's token cancelled during the wait ends it quietly: no warning, nothing
+        // thrown, nothing sealed; the read or the sweep seals the record after
+        var job = V31Job.Of("nested-note");
+        job.State.Status = ConsultGenerationJobStatuses.Scheduled;
+        var log = new CapturingLogger<ConsultGenerationJobs>();
+        using var gone = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+
+        await ConsultGenerationJobs.SealCancelledAsync(job.Sealer, 12, V31Job.JobId, log, gone.Token);
+
+        Assert.True(gone.IsCancellationRequested);
+        Assert.Null(job.State.RecordHash);
+        Assert.DoesNotContain(log.Entries, e => e.Level >= LogLevel.Warning);
+        Assert.Equal(
+            $"V31 record not sealed at cancel: the request ended while the route waited. JobId={V31Job.JobId}",
+            Assert.Single(log.Entries, e => e.Level == LogLevel.Information).Message);
+    }
+
     // ---- #1506 (Task 15): a sealed record whose document is gone is restored from its rows -------------------------------
 
     [Fact]
