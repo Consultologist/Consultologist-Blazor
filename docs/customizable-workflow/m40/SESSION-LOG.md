@@ -70,15 +70,30 @@ in use, `grounded`, `extracted` and `attention` reserved. #1438, #1439, #1440 an
 retitled to the `producer` values, and #1415, #1416, #1430, #1444, #1445, #1448, #1478 and #1479
 each got a note mapping the old names. Their bodies are left as written.
 
-**Not done:** Milestone 40's description on GitHub does not list the ten new issues.
+**Milestone 40's description** on GitHub now lists the ten new issues and #1538.
+
+**#1538's reading half is done,** in [`layout-model.md`](layout-model.md). Nothing was run, and
+the library facts come from project pages read by a lookup agent. What it found:
+
+- **No option of the layout model writes Markdown tables,** and it also writes figures as HTML
+  tags and formulas in `$` syntax. Lists are not among its documented elements.
+- **Content Understanding, the newer service, has a `tableFormat` setting** (`html` or
+  `markdown`), is offered in Canada Central and counts a DOCX by its own pages. What it does with
+  merged cells is not confirmed.
+- **No .NET library was found that writes grid tables,** and no in-process library clearly keeps
+  a DOCX's tables and lists.
+- **Not confirmed:** the prices (the pricing pages loaded without figures), the layout model's
+  Markdown output in the Canadian region, and whether output is stable over time.
+
+Decided from it: Content Understanding in Canada Central is a candidate to measure; a figure is
+written as a Markdig figure block, without its picture; a formula is kept as the characters
+written; the extraction row counts both.
 
 **Next session:**
 
 1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
-2. Do #1538's reading half: documentation, pricing, regions, and which libraries exist for DOCX and
-   for HTML tables. Nothing is run.
-3. Grill the owner on the next group, extraction and production (#1438, #1439 and its sub-issues,
-   #1415, #1416, #1445), unless they choose another.
+2. Grill the owner on the next group, extraction and production (#1438, #1439 and its sub-issues,
+   #1415, #1416, #1445), unless they choose another. #1538's measuring half waits for building.
 
 ## Session 2 (2026-11-26 and 2026-11-27): the inputs group, eight rounds
 

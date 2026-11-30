@@ -5,7 +5,7 @@ which the inputs group chose for turning PDFs and scanned pages into Markdown
 ([`input-kinds.md`](input-kinds.md) § The converter). The investigation that follows from it is
 [#1538](https://github.com/Consultologist/Consultologist-Blazor/issues/1538).
 
-Everything here was read from Microsoft's documentation. Nothing was run.
+Everything here was read from documentation and project pages. Nothing was run.
 
 ## What was found
 
@@ -44,15 +44,116 @@ Everything here was read from Microsoft's documentation. Nothing was run.
   extraction's record row says how many were dropped.
 - **The higher price is accepted.** A `plaintext` extraction keeps using `prebuilt-read`, so an
   author who does not need structure does not pay for it.
+- **Content Understanding in Canada Central is accepted as a candidate to measure** (2026-11-30).
+  It is the only service option that may give Markdown tables without a step of the engine's own.
+- **A figure is written as a Markdig figure block** (2026-11-30): the text detected inside it in
+  the block, and its caption as the block's caption, so a reader can tell chart labels from body
+  text. The figures extension is in 31's pipeline and both surfaces draw it. The picture itself is
+  not carried; that waits for images in deliverables (#1430).
+- **A formula is kept as the characters written** (2026-11-30). If a later spec version adds
+  mathematics to the pipeline (tied to #1540), drawing it is a new converter version, and showing
+  the characters should stay a choice: the LaTeX is the OCR model's reading of an image.
+- **Figures and formulas are counted on the extraction row,** like dropped headers.
 - **A PDF with a text layer** goes to the layout model for `markdown_block`, since its text layer
   has no headings or tables to read; for `plaintext` it is parsed locally, as today.
 
-## To investigate (#1538)
+## The reading half (2026-11-30)
 
-In two halves. The reading half (documentation, pricing, regions, which libraries exist) is done in
-the next planning session. The measuring half (calls to the service and throwaway scripts, on
+Read from documentation and project pages only. Nothing was run. "Not confirmed" means no primary
+source was found, not that the answer is no.
+
+### The layout model (Document Intelligence 4.0, API 2024-11-30)
+
+- **No option writes Markdown tables.** Tables are HTML at this version, with `rowspan`, `colspan`
+  and a `<caption>`. A table's footnote follows as an ordinary paragraph.
+- **More than tables is not plain Markdown.** Figures are wrapped in `<figure>` and `<figcaption>`
+  tags; formulas are written as `$…$` and `$$…$$`; barcodes as images; selection marks as ☒ and ☐.
+- **Lines inside a paragraph are kept as single line endings,** which the engine's Markdown reads
+  as spaces.
+- **Lists are not among the documented elements.** How a bulleted or numbered list comes out is
+  not confirmed.
+- **A DOCX is billed by characters:** each 3,000 characters is one page. Embedded images are not
+  read. Page-header and page-footer roles are detected in DOCX; page numbers are not.
+- **The price is still not confirmed on the pricing page,** whose figures did not load. Microsoft's
+  Q&A answers say about US$10 for 1,000 pages for layout against about US$1.50 for read, with one
+  answer giving US$1.50 for layout. Nothing found is specific to a Canadian region.
+- **The region is not confirmed either, but the API version is already in use.** The engine's SDK
+  (1.0.0) defaults to 2024-11-30 and calls `prebuilt-read` on a Canadian resource today. The
+  documentation limits only the preview versions to three regions and says nothing for the GA
+  version. Whether `prebuilt-layout` with Markdown output answers on that resource needs one call.
+- **Nothing is said about the same file giving the same output over time.** A layout container
+  for 4.0 exists (April 2025), which would pin the model by its image tag; its price and hosting
+  were not read.
+
+### Content Understanding, the newer service
+
+Microsoft is bringing Document Intelligence and Content Understanding together in Foundry. It has
+its own `prebuilt-layout` analyzer, and three things differ:
+
+- **It has a `tableFormat` setting,** `html` (the default) or `markdown`. The documentation
+  recommends `markdown` for "simple tables"; what it does with merged cells is not confirmed.
+- **It is offered in Canada Central,** not Canada East, and data at rest stays in the chosen
+  region. The engine's speech resource is already in Canada Central.
+- **A DOCX is counted by its own pages,** and `.doc` is accepted too.
+
+Also: content-extraction analyzers such as `prebuilt-layout` use no language model. The pricing
+explainer's worked example uses US$5 for 1,000 pages of content extraction; the pricing page's own
+figures did not load. Page headers, footers, numbers and breaks are still HTML comments. Detected
+hyperlinks are written as Markdown links. Annotations (highlights, comments) can be left out with
+`annotationFormat: none`.
+
+### Libraries
+
+| Component | Licence | Runs | What was found |
+|---|---|---|---|
+| Mammoth for .NET 1.13.0 | BSD-2-Clause | in process | DOCX to HTML only. Its author deprecates Markdown output in the Python version and recommends HTML followed by a separate converter. Merged cells: not confirmed. |
+| DocSharp.Docx 0.21.0 | MIT | in process, on the Open XML SDK | DOCX to Markdown. Tables keep "only basic cell content"; most list formatting is lost; merged cells: not confirmed. |
+| MarkItDown (Microsoft) | MIT | Python | Mammoth to HTML, then its own HTML-to-Markdown step. Needs a second runtime. |
+| Pandoc | not read | an external binary | Reads DOCX, accepting tracked changes by default and dropping comments. Its grid tables can span rows and columns; how its writer handles a spanned table: not confirmed. |
+| Aspose.Words | commercial, from about US$1,175 | in process | Its Markdown output was not confirmed. |
+| ReverseMarkdown 6.3.1 | MIT | in process | HTML to Markdown. Header column spans are handled; body-cell spans: not confirmed. Its defaults pass unknown tags and lists in cells through as raw HTML, so it would need configuring. |
+| Html2Markdown 8.1.2 | Apache-2.0 | in process | HTML to pipe tables when asked. A spanned position becomes an empty cell. A cell with several lines leaves the whole table as raw HTML. |
+| Markdig 0.41.3 | BSD-2-Clause | in process | Has a `NormalizeTableRenderer`; whether it writes grid tables or spans: not confirmed. |
+
+- **No .NET library was found that writes grid tables.** Pandoc is the only candidate, and its
+  behaviour on spans is not confirmed.
+- **No library states that its output is the same bytes on every run.**
+
+### What this means for the decisions
+
+- **The grid-table half has no off-the-shelf writer in .NET,** as far as was found. Writing a
+  merged-cell table as a grid table is likely a small piece of the engine's own code whichever
+  source the table comes from: the layout model's structured cells, its HTML, or a DOCX.
+- **For DOCX, no in-process library clearly keeps tables and lists.** The candidates to measure
+  are the layout service, DocSharp, Mammoth followed by an HTML step, and own code on the Open XML
+  SDK.
+- **Content Understanding is a third candidate for PDF and scans,** beside the layout model's
+  Markdown and its structured result. It moves the resource to Canada Central.
+- **Figures and formulas needed a rule** like the one for page headers: the layout model writes
+  HTML tags for one and `$` syntax for the other. The owner gave both the same day (above).
+
+### Sources for the reading half
+
+| Fact | Source |
+|---|---|
+| The layout model's Markdown elements | [Markdown output format](https://learn.microsoft.com/azure/ai-services/document-intelligence/concept/markdown-elements?view=doc-intel-4.0.0) |
+| Page units by file type; roles by file type | [the layout model](https://learn.microsoft.com/azure/ai-services/document-intelligence/prebuilt/layout?view=doc-intel-4.0.0) |
+| Preview versions limited to three regions; the 4.0 layout container | [What's new in Document Intelligence](https://learn.microsoft.com/azure/ai-services/document-intelligence/whats-new?view=doc-intel-4.0.0) |
+| `tableFormat` | [Content Understanding analyzer reference](https://learn.microsoft.com/azure/ai-services/content-understanding/concepts/analyzer-reference) |
+| Content Understanding's Markdown | [Document analysis: Markdown representation](https://learn.microsoft.com/azure/ai-services/content-understanding/document/markdown) |
+| Its regions | [Region and language support](https://learn.microsoft.com/azure/ai-services/content-understanding/language-region-support) |
+| Its page counting and file types | [Service quotas and limits](https://learn.microsoft.com/azure/ai-services/content-understanding/service-limits) |
+| Its pricing example | [Pricing explainer](https://learn.microsoft.com/azure/ai-services/content-understanding/pricing-explainer) |
+| The engine's OCR resource and region rule | `docs/CONFIGURATION.md` on `m39-build`, § OCR for image-only PDFs |
+| The libraries | each project's repository and NuGet page: [Mammoth](https://github.com/mwilliamson/dotnet-mammoth), [DocSharp](https://github.com/manfromarce/DocSharp), [MarkItDown](https://github.com/microsoft/markitdown), [Pandoc](https://pandoc.org/MANUAL.html), [ReverseMarkdown](https://github.com/mysticmind/reversemarkdown-net), [Html2Markdown](https://github.com/baynezy/Html2Markdown), [Markdig](https://github.com/xoofx/markdig) |
+
+## To investigate (#1538): the measuring half
+
+The reading half is above. The measuring half (calls to the service and throwaway scripts, on
 fictional documents) waits for Milestone 40's building to start, as the first task of the converter
-slice.
+slice. To the list below the reading half adds: one call to confirm `prebuilt-layout` with Markdown
+output in the Canadian region; Content Understanding's `tableFormat: markdown` on merged cells; how
+each service writes lists; and the prices, read from the portal.
 
 - The smallest step from the service's output to the engine's Markdown: its Markdown with the HTML
   tables rewritten and the comments removed, by an off-the-shelf library if one keeps spans; or

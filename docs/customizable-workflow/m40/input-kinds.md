@@ -101,6 +101,12 @@ unasked.
   version of `plain()`, and goldens for the Web and the PDF.
 - **Page headers, footers, numbers and breaks are dropped,** and the extraction's record row says
   how many.
+- **A figure is written as a Markdig figure block,** its detected text inside and its caption as
+  the block's caption, without the picture. **A formula is kept as the characters written.** The
+  row counts both.
+- **Three candidates are measured for PDF and scans:** the layout model's Markdown, its structured
+  result, and Content Understanding's `prebuilt-layout` in Canada Central, which has a setting for
+  Markdown tables.
 - **The service or an off-the-shelf component is preferred over custom code.** What was found about
   the layout model is in [`layout-model.md`](layout-model.md).
 
