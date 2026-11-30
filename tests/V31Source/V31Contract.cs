@@ -277,7 +277,9 @@ internal static class V31Contract
     /// as the owner amended it on 2026-11-27, area 14 Task A5; A10-094: a markdown_block read on a line that a blank line
     /// would break out of its Markdown block (a list item, a quote, a heading or indented text), a hand edit's reason, the
     /// same amendment's item 4 as the controller extended it for the owner, area 14 Task A5 fix round 1, its second reason a
-    /// read a ~ joins to the text beside it, #1549 ruling 6, area 15 Task B2; A10-079, A10-084 and
+    /// read a ~ joins to the text beside it, #1549 ruling 6, area 15 Task B2; A10-095: a deliverable with a source that may
+    /// not run whose decision cannot be written as a condition a node reads, so the nodes that source reaches run whenever
+    /// the rest of the condition holds, a notice, #1556 ruling 4, area 16 Task B1; A10-079, A10-084 and
     /// A10-086 reworded for a deliverable with any source that may not run, its terms joined by and, #1543 ruling 3, area 14
     /// Task A6). The sentence ids S09-002 and S09-003, a second wording of the publish note, are retired and unused: the note is S04-072 and
     /// S04-073, #1549 ruling 9, area 15 Task A2.
@@ -375,6 +377,7 @@ internal static class V31Contract
         ["A10-091"] = "In '<file>', <n> line endings inside a paragraph end with \\ (an explicit hard break), where specVersion 30 broke the line.",
         ["A10-093"] = "In '<file>', the read <read> now starts its own line, after a blank line: at specVersion 31 a markdown_block read stands alone on its line.",
         ["A10-094"] = "the read <read> at line <n> <stands in a line that a blank line would break out of its Markdown block (a list item, a quote, a heading or indented text) | is joined to the text beside it by a ~>, and at specVersion 31 a markdown_block read stands alone on its line; <rewrite the line | remove the ~ or rewrite the line>.",
+        ["A10-095"] = "In '<file>', whether the source <reads> ran can't be written as a condition its nodes can read: the nodes it reaches run whenever the rest of the condition holds.",
     };
 
     /// <summary>The repository's root: the folder holding <c>Consultologist.sln</c> above the build output.</summary>
