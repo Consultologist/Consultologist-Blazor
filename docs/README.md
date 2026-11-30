@@ -7,12 +7,16 @@ Everything in this repository is **public by design** — the engine, its
 design records, and these notes. What is not here is the operator's material
 (the private storage account's recipes, roles, repair), which lives in a
 private operations repository and is named, never linked, where a public page
-would otherwise have carried it (#397).
+would otherwise have carried it (#397). The operator's guide to model-service
+errors, [model-service-errors.md](model-service-errors.md), is public: it says
+what to check for each cause an alert names (#1556), and holds no recipe and no
+secret.
 
 ## Consult generation & jobs
 
 - [CONSULT_GENERATION_WORKFLOW.md](CONSULT_GENERATION_WORKFLOW.md) — end-to-end consult generation workflow
 - [CONSULT_GENERATION_EVENTS.md](CONSULT_GENERATION_EVENTS.md) — consult generation event flow
+- [model-service-errors.md](model-service-errors.md) — the operator's guide to a 31 job the model service failed: one section per kind the `job-failed` alert names, what the clinician was told and what to check (#1556)
 - [DURABLE_JOBS.md](DURABLE_JOBS.md) — durable jobs, server-sent events, and .NET version notes
 - [ASYNC_DELIVERY.md](ASYNC_DELIVERY.md) — design record for the async-delivery arc: scheduled runs, email intake, encrypted document delivery (#157–#159; implemented 2026-07-25)
 - [DOCUMENT_INPUT.md](DOCUMENT_INPUT.md) — design record for reading documents into declared inputs: one parser, two sources (#234)
