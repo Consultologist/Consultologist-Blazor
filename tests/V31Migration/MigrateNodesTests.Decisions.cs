@@ -351,4 +351,55 @@ public partial class MigrateNodesTests
 
         AssertRanWhat30Ran(ran, follow);
     }
+
+    /// <summary>
+    /// A known gap, recorded for the owner on #1556: a model call whose result nothing uses, outside ruling 4's definition
+    /// of a decision. <c>urgent_plan</c> has two branches (<c>urgent</c>, <c>soon</c>) and misses <c>routine</c>;
+    /// <c>plan_facts</c>, a top-level node, is read only by the <c>urgent</c> branch's leaf. A <c>case</c>'s decision is
+    /// at flow level (the <c>or</c> of every value a 30 branch lists), so with <c>soon</c> taken 31 still asks
+    /// <c>plan_facts</c>, where 30 pruned the untaken branch and never asked it. This test pins today's behaviour: when
+    /// the gap is fixed, its expectation for <c>soon</c> changes to an empty <c>Only31</c>.
+    /// </summary>
+    [Theory]
+    [InlineData("soon")]
+    [InlineData("urgent")]
+    public async Task KnownGap_ANodeOnlyOneBranchReads_StillRunsWhenAnotherBranchIsTaken(string answer)
+    {
+        static void Shape(JsonObject root)
+        {
+            Node(root, "triage")["with"]!["values"] = new JsonArray("routine", "urgent", "soon");
+            Node(root, "urgent_plan")["branches"]!.AsArray().Add(new JsonObject
+            {
+                ["when"] = new JsonArray("soon"),
+                ["nodes"] = new JsonArray("soon_plan_text"),
+                ["ret"] = "node.soon_plan_text",
+            });
+            root["nodes"]!.AsArray().Add(new JsonObject { ["id"] = "soon_plan_text", ["label"] = "Drafting the plan for a referral to see soon", ["format"] = "prose" });
+            root["nodes"]!.AsArray().Add(new JsonObject { ["id"] = "plan_facts", ["label"] = "Drafting the facts the plan needs", ["format"] = "prose" });
+        }
+
+        static void Prompts(Dictionary<string, string> files)
+        {
+            files["prompts/soon_plan_text.md"] = "Write the plan for a referral to see soon from this draft.\n{{ input.consult_draft }}\n";
+            files["prompts/plan_facts.md"] = "List the facts an urgent plan needs from this draft.\n{{ input.consult_draft }}\n";
+            files["prompts/urgent_plan_text.md"] += "{{ node.plan_facts.content }}\n";
+        }
+
+        var urgent = answer == "urgent";
+        Follow[] follow =
+        [
+            new("urgent_plan_text", "node.urgent_plan.urgent_plan_text", urgent),
+            new("soon_plan_text", "node.urgent_plan.soon_plan_text", !urgent),
+            new("cover_note", "node.cover_note", true),
+        ];
+
+        var ran = await RunAt30And31(Mix(answer, Inputs(), follow), Shape, Prompts);
+
+        Assert.Empty(ran.Only30);
+        string[] gap = urgent ? [] : [PromptSite("node.plan_facts")];
+        Assert.Equal(gap, ran.Only31);
+        AssertFollowed(ran, follow);
+        Assert.Equal(urgent, Asked30(ran.Capture).Contains("plan_facts"));
+        Assert.Contains(RowState.Completed, States(ran.Run, "node.plan_facts"));
+    }
 }
