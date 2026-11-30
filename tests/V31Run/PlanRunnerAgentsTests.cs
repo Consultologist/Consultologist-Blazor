@@ -338,16 +338,19 @@ public class PlanRunnerAgentsTests
         Assert.Equal(result.Sentence, row.Reason);
         Assert.Equal(10, row.Detail["retries"]!.AsArray().Count);
         Assert.Equal(1, result.AgentCalls);
+        // #1556 ruling 3 (D10): the capacity that ran out is the step's failure, with the 429 it was
+        Assert.Equal(Failure("capacity", 429), row.Detail["failure"]!.ToJsonString());
+        Assert.Equal(new ModelFailure("capacity", 429), result.Failure);
     }
 
     [Theory]
-    [InlineData("timeout", "timed out", "timeout")]
-    [InlineData("error", "returned an error", "5xx")]
-    [InlineData("unreachable", "couldn't be reached", "connection")]
-    public async Task AFailingService_FailsAfterFiveAttempts(string kind, string words, string recorded)
+    [InlineData("timeout", "timed out", null)]
+    [InlineData("server-error", "returned an error", 503)]
+    [InlineData("connection", "couldn't be reached", null)]
+    public async Task AFailingService_FailsAfterFiveAttempts(string kind, string words, int? status)
     {
         var plan = RunFixture.Plan(Planned(), StubTemplates.Empty());
-        var host = new FakeRunHost(auto: true).Agent("node.plan", new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, kind));
+        var host = new FakeRunHost(auto: true).Agent("node.plan", new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, kind, Status: status));
         var recorder = new ListRecorder();
         var runner = new PlanRunner(plan, new RunLimits(), host, recorder);
 
@@ -368,9 +371,109 @@ public class PlanRunnerAgentsTests
         Assert.All(retries, r =>
         {
             Assert.Equal("service", (string?)r!["kind"]);
-            Assert.Equal(recorded, (string?)r["error"]);
+            Assert.Equal(kind, (string?)r["error"]); // #1556 ruling 3 (D6): one word names one cause
             Assert.Equal(5000, (int)r["waitMs"]!);
         });
+        // #1556 ruling 3 (D10): the last error, which ended the step, with the last answer's status
+        Assert.Equal(Failure(kind, status), recorder.Row("node.plan").Detail["failure"]!.ToJsonString());
+        Assert.Equal(new ModelFailure(kind, status), result.Failure);
+    }
+
+    /// <summary>
+    /// #1556 ruling 3 (D6, D9, D10): a failure no retry can help (the service refused the engine's access, couldn't find
+    /// what the workflow needs, filtered the step, found its text too long, or rejected its request) fails the node at
+    /// once, with its kind's sentence; the row's <c>failure</c> is its kind and the answer's status, and <c>retries</c> is empty.
+    /// </summary>
+    [Theory]
+    [InlineData("access", 401, "S09-020", "The model service refused this engine's access. Tell the operator.")]
+    [InlineData("access", 403, "S09-020", "The model service refused this engine's access. Tell the operator.")]
+    [InlineData("not-found", 404, "S09-021", "The model service couldn't find something this workflow needs. Tell the operator.")]
+    [InlineData("filtered", 400, "S09-022", "The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator.")]
+    [InlineData("filtered", 200, "S09-022", "The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator.")]
+    [InlineData("too-long", 400, "S09-023", "This step's text is too long for the model. Shorten the inputs and run the workflow again.")]
+    [InlineData("rejected", 422, "S09-024", "The model service rejected this step's request. Tell the operator.")]
+    public async Task AFailureNoRetryCanHelp_FailsTheNodeAtOnce(string kind, int status, string id, string sentence)
+    {
+        var plan = RunFixture.Plan(Planned(), StubTemplates.Empty());
+        var host = new FakeRunHost(auto: true).Agent("node.plan", new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, kind, Status: status));
+        var recorder = new ListRecorder();
+
+        var result = await new PlanRunner(plan, new RunLimits(), host, recorder).RunAsync(PlanRunnerLeavesTests.Inputs(), FakeRunHost.Start);
+
+        Assert.Equal(RunState.Failed, result.State);
+        Assert.Equal("node.plan", result.FailedKey);
+        Assert.Equal(sentence, result.Sentence);
+        V31Contract.AssertSentence(new SourceRefusal(id, result.Sentence!, ""));
+        Assert.Equal(sentence, RunSentences.ModelFailure(kind));
+        Assert.Single(host.Calls);
+        var row = recorder.Row("node.plan");
+        Assert.Equal(RowState.Failed, row.State);
+        Assert.Equal(sentence, row.Reason);
+        Assert.Empty(row.Detail["retries"]!.AsArray());
+        Assert.Equal(Failure(kind, status), row.Detail["failure"]!.ToJsonString());
+        Assert.Equal(new ModelFailure(kind, status), result.Failure);
+        Assert.True(ModelFailureKinds.IsFinal(kind));
+    }
+
+    /// <summary>#1556 ruling 3 (D6): an error kind that is none of the nine is a server error: tried again, and named so.</summary>
+    [Fact]
+    public async Task AnUnknownKind_IsAServerError()
+    {
+        var plan = RunFixture.Plan(Planned(), StubTemplates.Empty());
+        var host = new FakeRunHost(auto: true).Agent("node.plan", new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "error", Status: 500));
+        var recorder = new ListRecorder();
+        var runner = new PlanRunner(plan, new RunLimits(), host, recorder);
+
+        var result = await FakeRunHost.Drive(() =>
+        {
+            var run = runner.RunAsync(PlanRunnerLeavesTests.Inputs(), FakeRunHost.Start);
+            for (var wait = 1; wait <= 4; wait++)
+                host.Advance(TimeSpan.FromSeconds(5));
+            return run;
+        });
+
+        Assert.Equal(RunState.Failed, result.State);
+        Assert.Equal("The model service returned an error 5 times in a row. Run the workflow again later.", result.Sentence);
+        V31Contract.AssertSentence(new SourceRefusal("S09-011", result.Sentence!, ""));
+        Assert.Equal(5, host.Calls.Count);
+        var row = recorder.Row("node.plan");
+        Assert.All(row.Detail["retries"]!.AsArray(), r => Assert.Equal("server-error", (string?)r!["error"]));
+        Assert.Equal(Failure("server-error", 500), row.Detail["failure"]!.ToJsonString());
+        Assert.Equal(new ModelFailure("server-error", 500), result.Failure);
+    }
+
+    /// <summary>#1556 ruling 3 (D10): a call that completes, or fails for a reason not the model service's, has no failure.</summary>
+    [Fact]
+    public async Task ACallThatCompletes_OrFailsForAnotherReason_HasNoFailure()
+    {
+        // completed
+        var plan = RunFixture.Plan(Planned(), StubTemplates.Empty());
+        var completed = new ListRecorder();
+        var done = await new PlanRunner(plan, new RunLimits(), new FakeRunHost(auto: true).Agent("node.plan", Reply(ThreeSections)), completed)
+            .RunAsync(PlanRunnerLeavesTests.Inputs(), FakeRunHost.Start);
+        Assert.Equal(RunState.Completed, done.State);
+        Assert.True(completed.Row("node.plan").Detail.ContainsKey("failure"));
+        Assert.Null(completed.Row("node.plan").Detail["failure"]);
+        Assert.Null(done.Failure);
+
+        // failed on an invalid reply
+        var invalidPlan = RunFixture.Plan(Planned(onInvalid: "fail"), StubTemplates.Empty());
+        var invalid = new ListRecorder();
+        var refused = await new PlanRunner(invalidPlan, new RunLimits(), new FakeRunHost(auto: true).Agent("node.plan", Reply("not json")), invalid)
+            .RunAsync(PlanRunnerLeavesTests.Inputs(), FakeRunHost.Start);
+        Assert.Equal(RunState.Failed, refused.State);
+        Assert.True(invalid.Row("node.plan").Detail.ContainsKey("failure"));
+        Assert.Null(invalid.Row("node.plan").Detail["failure"]);
+        Assert.Null(refused.Failure);
+
+        // a call that could not be made
+        var steps = new ListRecorder();
+        var stopped = await new PlanRunner(plan, new RunLimits(), new FakeRunHost(auto: true).Agent("node.plan", new AgentOutcome(AgentOutcomeKind.Failed, null, 0, "steps")), steps)
+            .RunAsync(PlanRunnerLeavesTests.Inputs(), FakeRunHost.Start);
+        Assert.Equal(RunState.Failed, stopped.State);
+        Assert.True(steps.Row("node.plan").Detail.ContainsKey("failure"));
+        Assert.Null(steps.Row("node.plan").Detail["failure"]);
+        Assert.Null(stopped.Failure);
     }
 
     [Theory]
@@ -542,7 +645,7 @@ public class PlanRunnerAgentsTests
             case "fails":
                 // node.n1 is waiting to retry when node.n2 fails the job.
                 host.Agent("node.n1", Throttled(60_000));
-                host.Agent("node.n2", new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 1000, "error"));
+                host.Agent("node.n2", new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 1000, "server-error", Status: 503));
                 limits = limits with { ServiceAttempts = 1 };
                 break;
             default:
@@ -583,6 +686,9 @@ public class PlanRunnerAgentsTests
     private static AgentOutcome Reply(string reply) => new(AgentOutcomeKind.Completed, reply, 0, null);
 
     private static AgentOutcome Throttled(int waitMilliseconds) => new(AgentOutcomeKind.Throttled, null, waitMilliseconds, null);
+
+    /// <summary>#1556 ruling 3 (D10): a row's <c>failure</c>, <c>{ kind, status }</c>.</summary>
+    private static string Failure(string kind, int? status) => new JsonObject { ["kind"] = kind, ["status"] = status }.ToJsonString();
 
     /// <summary>
     /// <see cref="SourceFixture.Minimal"/> with its agent <c>plan</c> of format <paramref name="format"/> under

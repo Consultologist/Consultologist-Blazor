@@ -7,8 +7,8 @@ namespace Consultologist.Api.Tests.V31Engine;
 
 /// <summary>
 /// #1503 (specVersion 31, area 06; part 09 § 3.4; D7): how one attempt of an agent call ends, from what the SDK throws: a 429
-/// is throttled, with the response's <c>retry-after-ms</c> or <c>retry-after</c>; a 5xx, a time-out and no connection are
-/// service failures of their kind; anything else, and the host's own cancellation, propagate as today. And the back-off when
+/// is throttled, with the response's <c>retry-after-ms</c> or <c>retry-after</c>; a 5xx response, a time-out and no
+/// connection are service failures of their kind (#1556 ruling 3, D6: <c>server-error</c>, <c>timeout</c>, <c>connection</c>); anything else, and the host's own cancellation, propagate as today. And the back-off when
 /// the service names no wait.
 /// </summary>
 public class AgentAttemptTests
@@ -39,9 +39,9 @@ public class AgentAttemptTests
     [Theory]
     [InlineData(500)]
     [InlineData(503)]
-    public void A5xx_IsAServiceFailure_Error(int status)
+    public void A5xxResponse_IsAServiceFailure_ServerError(int status)
     {
-        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "error"), AgentAttempt.Of(Failed(status), CancellationToken.None, Now));
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "server-error"), AgentAttempt.Of(Failed(status), CancellationToken.None, Now));
     }
 
     [Theory]
@@ -49,8 +49,8 @@ public class AgentAttemptTests
     [InlineData(403)]
     public void A401OrA403_IsAServiceFailure(int status)
     {
-        // ruling 10 on #1549 (D8): the model deployment refusing the service's credentials is said as S09-011, as kind "error"
-        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "error"), AgentAttempt.Of(Failed(status), CancellationToken.None, Now));
+        // ruling 10 on #1549 (D8): the model deployment refusing the service's credentials is said as S09-011, as kind "server-error" (until #1556 ruling 3 names it access)
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "server-error"), AgentAttempt.Of(Failed(status), CancellationToken.None, Now));
     }
 
     [Fact]
@@ -63,13 +63,13 @@ public class AgentAttemptTests
     }
 
     [Fact]
-    public void NoConnection_IsAServiceFailure_Unreachable()
+    public void NoConnection_IsAServiceFailure_Connection()
     {
         var refused = new HttpRequestException("Connection refused");
 
-        Assert.Equal("unreachable", AgentAttempt.Of(refused, CancellationToken.None, Now)!.ErrorKind);
+        Assert.Equal("connection", AgentAttempt.Of(refused, CancellationToken.None, Now)!.ErrorKind);
         // as System.ClientModel's transport wraps it
-        Assert.Equal("unreachable", AgentAttempt.Of(new ClientResultException(refused.Message, null, refused), CancellationToken.None, Now)!.ErrorKind);
+        Assert.Equal("connection", AgentAttempt.Of(new ClientResultException(refused.Message, null, refused), CancellationToken.None, Now)!.ErrorKind);
     }
 
     [Fact]

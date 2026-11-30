@@ -99,7 +99,7 @@ public class RunAgentNodeV31ActivityTests
         var outcome = await activity.RunAsync(Input(job, Plan(1)), CancellationToken.None);
 
         Assert.Equal(AgentOutcomeKind.ServiceFailure, outcome.Kind);
-        Assert.Equal("error", outcome.ErrorKind);
+        Assert.Equal("server-error", outcome.ErrorKind);
         Assert.Null(outcome.Reply);
         Assert.InRange(outcome.WaitMilliseconds, 5000, 6000);
     }
@@ -123,7 +123,7 @@ public class RunAgentNodeV31ActivityTests
 
         var outcome = await activity.RunAsync(Input(job, Plan(1)), CancellationToken.None);
 
-        Assert.Equal((AgentOutcomeKind.ServiceFailure, "unreachable"), (outcome.Kind, outcome.ErrorKind));
+        Assert.Equal((AgentOutcomeKind.ServiceFailure, "connection"), (outcome.Kind, outcome.ErrorKind));
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public class RunAgentNodeV31ActivityTests
 
         var outcome = await activity.RunAsync(Input(job, Plan(1)), CancellationToken.None);
 
-        Assert.Equal((AgentOutcomeKind.ServiceFailure, "error"), (outcome.Kind, outcome.ErrorKind));
+        Assert.Equal((AgentOutcomeKind.ServiceFailure, "server-error"), (outcome.Kind, outcome.ErrorKind));
     }
 
     [Fact]

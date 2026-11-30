@@ -75,7 +75,7 @@ public class OrchestratorV31Tests
         var job = V31Job.Of("nested-note");
         var stub = job.Agent;
         job.Agent = call => call.Key == "node.plan"
-            ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "error")
+            ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "server-error")
             : stub(call);
         var context = job.Context();
 
@@ -92,7 +92,7 @@ public class OrchestratorV31Tests
     [Fact]
     public async Task AModelThatAnswers401EveryTime_FailsTheNodeWithS09_011_NotTheEngineFault()
     {
-        // ruling 10 on #1549 (D8): the deployment's 401 is classified as a service failure of kind "error"
+        // ruling 10 on #1549 (D8): the deployment's 401 is classified as a service failure of kind "server-error" (until #1556 ruling 3 names it access)
         var job = V31Job.Of("nested-note");
         var stub = job.Agent;
         var refused = AgentAttempt.Of(AgentAttemptTests.Failed(401), CancellationToken.None, DateTimeOffset.UtcNow)!;
@@ -578,7 +578,7 @@ public class OrchestratorV31Tests
             "deliverables/patient/patient_letter.md",
             SourceFixture.Text(files, "deliverables/patient/patient_letter.md").Replace("{{ for s in node.sections.value }}{{ s }}\n\n{{ end }}", "", StringComparison.Ordinal))));
         var stub = job.Agent;
-        job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "error") : stub(call);
+        job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "server-error") : stub(call);
         var context = job.Context();
 
         await V31Job.RunAsync(context);
@@ -781,7 +781,7 @@ public class OrchestratorV31Tests
                 await Assert.ThrowsAsync<Microsoft.DurableTask.TaskFailedException>(() => V31Job.RunAsync(context));
                 break;
             default:
-                job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "error") : stub(call);
+                job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "server-error") : stub(call);
                 if (how.EndsWith("too", StringComparison.Ordinal))
                     job.Alert = _ => throw new InvalidOperationException("The mailbox is down.");
                 await V31Job.RunAsync(context);
@@ -957,7 +957,7 @@ public class OrchestratorV31Tests
         switch (how)
         {
             case "a failed node":
-                job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "error") : stub(call);
+                job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "server-error") : stub(call);
                 break;
             case "a plan whose hash is not the job's":
                 job.ResolveHash = "sha256:" + new string('0', 64);

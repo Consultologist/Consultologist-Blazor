@@ -172,7 +172,7 @@ public class RecordSealerTests
     {
         var job = V31Job.Of("nested-note");
         var stub = job.Agent;
-        job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "error") : stub(call);
+        job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "server-error") : stub(call);
         await V31Job.RunAsync(job.Context());
 
         Assert.Equal(ConsultGenerationJobStatuses.Failed, job.State.Status);
@@ -372,7 +372,7 @@ public class RecordSealerTests
         if (how == "failed")
         {
             var stub = job.Agent;
-            job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "error") : stub(call);
+            job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "server-error") : stub(call);
         }
 
         job.Seal = _ => throw new InvalidOperationException("The record's container is down.");
@@ -721,7 +721,7 @@ public class RecordSealerTests
         if (status == ConsultGenerationJobStatuses.Failed)
         {
             var stub = job.Agent;
-            job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "error") : stub(call);
+            job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "server-error") : stub(call);
         }
 
         await V31Job.RunAsync(job.Context());
