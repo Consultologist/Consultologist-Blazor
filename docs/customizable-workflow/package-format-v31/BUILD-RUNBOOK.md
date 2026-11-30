@@ -30,6 +30,7 @@ Read the parts your area touches in full before you plan.
 | 13 | diagram | #1398 |
 | 14 | end-of-build fixes | #1543; added after area 13. Its scope is the rulings in its issue, not a row of `index.md` § 5; where a ruling changes the spec, the area updates the part it names |
 | 15 | end-of-build fixes, round 2 | #1549; added after area 14, with the same scope rule: the rulings in its issue |
+| 16 | end-of-build fixes, round 3 | #1556; added after area 15, with the same scope rule: the rulings in its issue |
 
 ## Names
 
@@ -156,7 +157,7 @@ its tags.
 - **Goldens freeze ground truth.** Generate them with the code that the spec says produces them,
   read each one, and list every one under *Goldens to review*.
 
-## After area 15
+## After area 16
 
-The build ends at area 15. What follows in `index.md` § 5 (dev smoke runs, the go/no-go gate,
+The build ends at area 16. What follows in `index.md` § 5 (dev smoke runs, the go/no-go gate,
 the satellites, the bump, publishing, the migration and the pins) is the user's.
