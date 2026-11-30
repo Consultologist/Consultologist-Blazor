@@ -161,6 +161,20 @@ public class RunAgentNodeV31ActivityTests
     }
 
     [Fact]
+    public async Task AFilteredResponse_KeepsItsTokens()
+    {
+        // #1556: a 200 the content filter ended still spent its tokens; the outcome carries them for the runner to sum
+        var (activity, agent, job) = Activity("nested-note");
+        agent.Answer = new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, new Consultologist.Api.Models.ConsultTokenUsage(1234, 567), null,
+            ModelFailureKinds.Filtered, 200);
+
+        var outcome = await activity.RunAsync(Input(job, Plan(1)), CancellationToken.None);
+
+        Assert.Equal((AgentOutcomeKind.ServiceFailure, "filtered", (int?)200), (outcome.Kind, outcome.ErrorKind, outcome.Status));
+        Assert.Equal("""{"input":1234,"output":567,"total":1801}""", outcome.Detail!["tokens"]!.ToJsonString());
+    }
+
+    [Fact]
     public async Task ATimeOut_IsAnsweredWithNoStatus()
     {
         var (activity, agent, job) = Activity("nested-note");
@@ -295,9 +309,14 @@ public class RunAgentNodeV31ActivityTests
 
         public Exception? Throw { get; set; }
 
+        /// <summary>The attempt to answer with, when set: as the client returns one it read from a response.</summary>
+        public AgentAttempt? Answer { get; set; }
+
         public Task<AgentAttempt> TryPromptOnceAsync(string stage, string userMessage, string agentName, string agentVersion, CancellationToken cancellationToken)
         {
             Sent.Add((stage, userMessage, agentName, agentVersion));
+            if (Answer is { } answer)
+                return Task.FromResult(answer);
             if (Throw is not { } failure)
                 return Task.FromResult(new AgentAttempt(AgentOutcomeKind.Completed, "A reply for Dr A. Sample.", null, null, null));
             return AgentAttempt.Of(failure, cancellationToken, DateTimeOffset.UtcNow) is { } failed

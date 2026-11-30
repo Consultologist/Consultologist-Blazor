@@ -70,6 +70,19 @@ public class AgentSectionGeneratorSendTests
     }
 
     [Fact]
+    public async Task A31Attempt_TheFilterEnded_KeepsItsTokens()
+    {
+        // the tokens were spent though there is no reply
+        const string usage = """{"input_tokens":1234,"output_tokens":567,"total_tokens":1801,"input_tokens_details":{"cached_tokens":0},"output_tokens_details":{"reasoning_tokens":0}}""";
+        var generator = Generator(_ => AgentAttemptTests.Response("incomplete", """{"reason":"content_filter"}""", Reply, usage));
+
+        var attempt = await generator.TryPromptOnceAsync("node.plan", "Fictional prompt.", "custom-json", "1", CancellationToken.None);
+
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, new Consultologist.Api.Models.ConsultTokenUsage(1234, 567), null,
+            ModelFailureKinds.Filtered, 200), attempt);
+    }
+
+    [Fact]
     public async Task A31Attempt_Replies_OrIsAnEmptyReply()
     {
         var replies = Generator(_ => AgentAttemptTests.Response("completed", "null", Reply));

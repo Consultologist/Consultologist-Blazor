@@ -216,10 +216,13 @@ public class AgentAttemptTests
     internal static string SdkMessage(int status, string type, string code, string param, string message) =>
         $"HTTP {status} ({type}: {code})\n\nParameter: {param}\n\n{message}";
 
-    /// <summary>A response with HTTP 200 as the SDK reads it from JSON: its <c>status</c>, <c>incomplete_details</c> and <c>output</c>.</summary>
-    internal static OpenAI.Responses.ResponseResult Response(string status, string incompleteDetails, string output) =>
+    /// <summary>
+    /// A response with HTTP 200 as the SDK reads it from JSON: its <c>status</c>, <c>incomplete_details</c>, <c>output</c>
+    /// and, when given, <c>usage</c>.
+    /// </summary>
+    internal static OpenAI.Responses.ResponseResult Response(string status, string incompleteDetails, string output, string? usage = null) =>
         ModelReaderWriter.Read<OpenAI.Responses.ResponseResult>(BinaryData.FromString(
-            $$$"""{"id":"resp_1","object":"response","created_at":1763301600,"status":"{{{status}}}","incomplete_details":{{{incompleteDetails}}},"model":"fictional","output":{{{output}}},"parallel_tool_calls":true,"tool_choice":"auto","tools":[]}"""))!;
+            $$$"""{"id":"resp_1","object":"response","created_at":1763301600,"status":"{{{status}}}","incomplete_details":{{{incompleteDetails}}},"model":"fictional","output":{{{output}}},"parallel_tool_calls":true,"tool_choice":"auto","tools":[]{{{(usage == null ? "" : ",\"usage\":" + usage)}}}}"""))!;
 
     private sealed class FakeResponse(int status, string body, (string Name, string Value)[] headers) : PipelineResponse
     {
