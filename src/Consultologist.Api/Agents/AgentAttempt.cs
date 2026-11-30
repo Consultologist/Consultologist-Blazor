@@ -1,27 +1,45 @@
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Globalization;
+using System.Text.Json;
 using Consultologist.Api.Models;
 using Consultologist.PackageFormat.V31.Run;
+using OpenAI.Responses;
 
 namespace Consultologist.Api.Agents;
 
 /// <summary>
 /// #1503 (specVersion 31, area 06; part 09 § 3.4; D7): how one attempt of an agent call ended: the reply and its tokens; or
 /// a 429 (<see cref="AgentOutcomeKind.Throttled"/>) or another service failure, with the wait the service asked for in
-/// milliseconds when it named one, and the failure's kind (#1556 ruling 3, D6: <c>"server-error"</c>, <c>"timeout"</c>,
-/// <c>"connection"</c>, words of <see cref="ModelFailureKinds"/>), never its content.
+/// milliseconds when it named one, the failure's kind (#1556 ruling 3, D6: a word of <see cref="ModelFailureKinds"/>) and
+/// the answer's HTTP <paramref name="Status"/> (null for a time-out or no connection), never its content.
 /// </summary>
-public sealed record AgentAttempt(AgentOutcomeKind Kind, string? Text, ConsultTokenUsage? Tokens, int? RetryAfterMilliseconds, string? ErrorKind)
+public sealed record AgentAttempt(AgentOutcomeKind Kind, string? Text, ConsultTokenUsage? Tokens, int? RetryAfterMilliseconds, string? ErrorKind, int? Status = null)
 {
     /// <summary>
-    /// The attempt <paramref name="failure"/> ends, or null when it is not a service failure a 31 call retries (it then
-    /// propagates, as it does today): HTTP 429 is throttled, with the response's <c>retry-after-ms</c> or else its
-    /// <c>retry-after</c> (seconds, or an HTTP date from <paramref name="now"/>); a 5xx response is <c>server-error</c>, with
-    /// the same wait, and so is a 401 or a 403 (no wait); a time-out (a cancellation not of <paramref name="cancellation"/>, which is the host's own and propagates) is
-    /// <c>timeout</c>; no connection (an <see cref="HttpRequestException"/> with no status, bare or as the SDK wraps it) is
-    /// <c>connection</c>. An empty reply (<see cref="IsEmptyReply"/>) is not a failure: it is <see cref="EmptyReply"/>, a
-    /// completed attempt with empty text, which the runner validates as it validates any reply.
+    /// #1556 ruling 3 (Step 1's reading): the codes a 400 carries in its body's <c>error.code</c> that name a cause, matched
+    /// exactly; any other code, or none, is <c>rejected</c>. <c>content_filter</c>: the troubleshooting page, the content-filter
+    /// page and the Responses how-to; <c>context_length_exceeded</c>: the Responses API's 400 for an input over the model's
+    /// context window, as Microsoft Q&amp;A shows it.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, string> CodesOf400 = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["content_filter"] = ModelFailureKinds.Filtered,
+        ["context_length_exceeded"] = ModelFailureKinds.TooLong,
+    };
+
+    /// <summary>
+    /// The attempt <paramref name="failure"/> ends, or null when it is the host's own cancellation (of
+    /// <paramref name="cancellation"/>) or not the model service's answer (it then propagates, as it does today). #1556 ruling 3:
+    /// HTTP 429 is throttled, with the response's <c>retry-after-ms</c> or else its <c>retry-after</c> (seconds, or an HTTP date
+    /// from <paramref name="now"/>); a 5xx response is <c>server-error</c>, with the same wait; a 401 or a 403 is
+    /// <c>access</c>; a 404 <c>not-found</c>; a 400 is <c>filtered</c> or <c>too-long</c> when its <c>error.code</c> is one of
+    /// <see cref="CodesOf400"/>, else <c>rejected</c>; any other 4xx is <c>rejected</c> (D14: 408, 409 and 425 too). Each
+    /// carries its HTTP status; only the status and that code are read, never the message, the body or a header but the
+    /// wait. A time-out (a cancellation not of <paramref name="cancellation"/>) is <c>timeout</c> and no connection (an
+    /// <see cref="HttpRequestException"/> with no status, bare or as the SDK wraps it) <c>connection</c>, with no status. An
+    /// empty reply (<see cref="IsEmptyReply"/>) is not a failure: it is <see cref="EmptyReply"/>, a completed attempt with
+    /// empty text, which the runner validates as it validates any reply.
     /// </summary>
     public static AgentAttempt? Of(Exception failure, CancellationToken cancellation, DateTimeOffset now)
     {
@@ -34,22 +52,41 @@ public sealed record AgentAttempt(AgentOutcomeKind Kind, string? Text, ConsultTo
         switch (failure)
         {
             case ClientResultException { Status: 429 } throttled:
-                return new AgentAttempt(AgentOutcomeKind.Throttled, null, null, RetryAfter(throttled.GetRawResponse(), now), null);
+                return new AgentAttempt(AgentOutcomeKind.Throttled, null, null, RetryAfter(throttled.GetRawResponse(), now), null, 429);
             case ClientResultException { Status: >= 500 and <= 599 } failed:
-                return new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, RetryAfter(failed.GetRawResponse(), now), ModelFailureKinds.ServerError);
-            case ClientResultException { Status: 401 or 403 }:
-                // ruling 10 on #1549 (D8): the deployment refusing the service's credentials is the configuration sentence
-                // (S09-011), kind "server-error", not the engine fault A06-010 (until #1556 ruling 3 names it access)
-                return Failure(ModelFailureKinds.ServerError);
+                return new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, RetryAfter(failed.GetRawResponse(), now), ModelFailureKinds.ServerError, failed.Status);
+            case ClientResultException { Status: 401 or 403 } refused:
+                return Failure(ModelFailureKinds.Access, refused.Status);
+            case ClientResultException { Status: 404 }:
+                return Failure(ModelFailureKinds.NotFound, 404);
+            case ClientResultException { Status: 400 } bad:
+                return Failure(CodeOf(bad.GetRawResponse()) is { } code && CodesOf400.TryGetValue(code, out var kind) ? kind : ModelFailureKinds.Rejected, 400);
+            case ClientResultException { Status: >= 400 and <= 499 } other:
+                return Failure(ModelFailureKinds.Rejected, other.Status);
             case ClientResultException { Status: 0 } wrapped when wrapped.InnerException is { } inner:
                 return Of(inner, cancellation, now);
             case HttpRequestException { StatusCode: null }:
-                return Failure(ModelFailureKinds.Connection);
+                return Failure(ModelFailureKinds.Connection, null);
             case OperationCanceledException or TimeoutException:
-                return Failure(ModelFailureKinds.Timeout);
+                return Failure(ModelFailureKinds.Timeout, null);
             default:
                 return null;
         }
+    }
+
+    /// <summary>
+    /// #1556 ruling 3 (D8): the attempt a response with HTTP 200 ends, when it is not a reply: <c>filtered</c>, status 200,
+    /// when the content filter ended it (<c>status: incomplete</c>, <c>incomplete_details.reason: content_filter</c>),
+    /// whatever text it holds, never an empty reply. Null otherwise: a response incomplete for <c>max_output_tokens</c> is
+    /// read as today, its text the reply.
+    /// </summary>
+    internal static AgentAttempt? OfResponse(ResponseResult response)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        return response.Status == ResponseStatus.Incomplete
+               && response.IncompleteStatusDetails?.Reason == ResponseIncompleteStatusReason.ContentFilter
+            ? Failure(ModelFailureKinds.Filtered, 200)
+            : null;
     }
 
     /// <summary>
@@ -71,7 +108,32 @@ public sealed record AgentAttempt(AgentOutcomeKind Kind, string? Text, ConsultTo
         && failure.InnerException == null
         && string.Equals(failure.Message, EmptyReplyMessage, StringComparison.Ordinal);
 
-    private static AgentAttempt Failure(string kind) => new(AgentOutcomeKind.ServiceFailure, null, null, null, kind);
+    private static AgentAttempt Failure(string kind, int? status) => new(AgentOutcomeKind.ServiceFailure, null, null, null, kind, status);
+
+    /// <summary>
+    /// The <c>error.code</c> of <paramref name="response"/>'s body when it is a string, else null: a body that is empty, not
+    /// JSON, or of another shape has none, and reading it never throws. The code is only matched against
+    /// <see cref="CodesOf400"/>; nothing of the body is kept.
+    /// </summary>
+    private static string? CodeOf(PipelineResponse? response)
+    {
+        try
+        {
+            if (response?.Content is not { } content || content.ToMemory().IsEmpty)
+                return null;
+            using var body = JsonDocument.Parse(content.ToMemory());
+            return body.RootElement.ValueKind == JsonValueKind.Object
+                   && body.RootElement.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.Object
+                   && error.TryGetProperty("code", out var code) && code.ValueKind == JsonValueKind.String
+                ? code.GetString()
+                : null;
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException)
+        {
+            // not JSON, or a body the transport did not buffer: no code, so rejected
+            return null;
+        }
+    }
 
     /// <summary>The wait the response names, in milliseconds: <c>retry-after-ms</c>, else <c>retry-after</c>; null for none or one unreadable.</summary>
     private static int? RetryAfter(PipelineResponse? response, DateTimeOffset now)

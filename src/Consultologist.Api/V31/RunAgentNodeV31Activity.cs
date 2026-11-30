@@ -34,7 +34,7 @@ public sealed record RunAgentNodeV31Input(
 /// call's scope with its placements decided, a custom binding's format sent without the attested agent's
 /// <c>strictRejects</c>, a retry's text), sent once as the user message (<see cref="IAgentAttempts.TryPromptOnceAsync"/>),
 /// and a reply is <see cref="AgentTurn.Finish"/>'s (unwrapped, its macro markers checked and replaced, the row's detail).
-/// A 429 or another service failure is answered with the wait before the next attempt: the service's, else
+/// A 429 or another service failure is answered with its kind, its HTTP status (#1556 ruling 3) and the wait before the next attempt: the service's, else
 /// <see cref="AgentBackoff.Wait"/> with jitter from <paramref name="random"/> (<see cref="Random.Shared"/> unless a test
 /// gives one; the wait is in the history, so a replay repeats it). There is no Durable retry policy: the orchestration
 /// retries. A call that cannot be made answers <see cref="AgentOutcomeKind.Failed"/> and is never sent, so the runner fails
@@ -81,7 +81,8 @@ public sealed class RunAgentNodeV31Activity(
         var attempt = await agent.TryPromptOnceAsync(call.Key, prompt, agentName, agentVersion, cancellationToken);
         var outcome = attempt.Kind == AgentOutcomeKind.Completed
             ? AgentTurn.Finish(prepared, attempt.Text ?? "")
-            : new AgentOutcome(attempt.Kind, null, attempt.RetryAfterMilliseconds ?? AgentBackoff.Wait(call.Attempt, _random.NextDouble()), attempt.ErrorKind);
+            : new AgentOutcome(attempt.Kind, null, attempt.RetryAfterMilliseconds ?? AgentBackoff.Wait(call.Attempt, _random.NextDouble()), attempt.ErrorKind,
+                Status: attempt.Status);
         outcome = WithTokens(outcome, attempt.Tokens);
         if (await V31ProducedText.WriteAsync(blobs, input.JobId, input.AppUserId, input.AccountKind, call.Key, outcome.Produced,
                 outcome.Detail?["runSpots"], SourceLayout.Text(outcome.Produced?["sent"]), cancellationToken))
@@ -90,7 +91,7 @@ public sealed class RunAgentNodeV31Activity(
         }
 
         logger.LogInformation(
-            "V31 agent attempt. Key={Key}, Attempt={Attempt}, Repair={Repair}, Faults={Faults}, AgentName={AgentName}, AgentVersion={AgentVersion}, Outcome={Outcome}, ErrorKind={ErrorKind}, WaitMs={WaitMs}, PromptLength={PromptLength}, PromptHash={PromptHash}, RunNeutralHash={RunNeutralHash}, ReplyLength={ReplyLength}, ReplyHash={ReplyHash}, Invalid={Invalid}, ValueLength={ValueLength}, ValueHash={ValueHash}, InputTokens={InputTokens}, OutputTokens={OutputTokens}, ElapsedMs={ElapsedMs}",
+            "V31 agent attempt. Key={Key}, Attempt={Attempt}, Repair={Repair}, Faults={Faults}, AgentName={AgentName}, AgentVersion={AgentVersion}, Outcome={Outcome}, ErrorKind={ErrorKind}, Status={Status}, WaitMs={WaitMs}, PromptLength={PromptLength}, PromptHash={PromptHash}, RunNeutralHash={RunNeutralHash}, ReplyLength={ReplyLength}, ReplyHash={ReplyHash}, Invalid={Invalid}, ValueLength={ValueLength}, ValueHash={ValueHash}, InputTokens={InputTokens}, OutputTokens={OutputTokens}, ElapsedMs={ElapsedMs}",
             call.Key,
             call.Attempt,
             call.Repair,
@@ -99,6 +100,7 @@ public sealed class RunAgentNodeV31Activity(
             agentVersion,
             outcome.Kind,
             outcome.ErrorKind,
+            outcome.Status,
             outcome.WaitMilliseconds,
             prompt.Length,
             CanonicalJson.HashText(prompt),
