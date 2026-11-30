@@ -59,6 +59,17 @@ What bears on Milestone 40:
 - **`extract.format` follows #1545,** decided with the formats group. Whatever the names, `extract`
   writes its own layout (`block`) and does not take it from the input.
 
+- **The producer value for a model's reading of the input without generation is `detected`,**
+  replacing the reserved `attention`. It names the guarantee, not the mechanism. `adata` gets no
+  value of its own: a transformation after the reading is a `computed` node. 31 stays as built
+  (it reserves and refuses `attention`); the next spec version uses `detected`. Decision on #1440.
+
+**The old producer names, cleaned up on GitHub.** The ruling of 2026-11-18 on #1439 (formats
+describe shape only; every node writes `producer`) is what M39 built: `generated` and `computed`
+in use, `grounded`, `extracted` and `attention` reserved. #1438, #1439, #1440 and #1441 were
+retitled to the `producer` values, and #1415, #1416, #1430, #1444, #1445, #1448, #1478 and #1479
+each got a note mapping the old names. Their bodies are left as written.
+
 **Not done:** Milestone 40's description on GitHub does not list the ten new issues.
 
 **Next session:**
