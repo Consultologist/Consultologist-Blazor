@@ -9,18 +9,18 @@ namespace Consultologist.Api.Agents;
 /// <summary>
 /// #1503 (specVersion 31, area 06; part 09 § 3.4; D7): how one attempt of an agent call ended: the reply and its tokens; or
 /// a 429 (<see cref="AgentOutcomeKind.Throttled"/>) or another service failure, with the wait the service asked for in
-/// milliseconds when it named one, and the failure's kind (<c>"error"</c>, <c>"timeout"</c>, <c>"unreachable"</c>), never its
-/// content.
+/// milliseconds when it named one, and the failure's kind (#1556 ruling 3, D6: <c>"server-error"</c>, <c>"timeout"</c>,
+/// <c>"connection"</c>, words of <see cref="ModelFailureKinds"/>), never its content.
 /// </summary>
 public sealed record AgentAttempt(AgentOutcomeKind Kind, string? Text, ConsultTokenUsage? Tokens, int? RetryAfterMilliseconds, string? ErrorKind)
 {
     /// <summary>
     /// The attempt <paramref name="failure"/> ends, or null when it is not a service failure a 31 call retries (it then
     /// propagates, as it does today): HTTP 429 is throttled, with the response's <c>retry-after-ms</c> or else its
-    /// <c>retry-after</c> (seconds, or an HTTP date from <paramref name="now"/>); a 5xx is <c>error</c>, with the same
-    /// wait, and so is a 401 or a 403 (no wait); a time-out (a cancellation not of <paramref name="cancellation"/>, which is the host's own and propagates) is
+    /// <c>retry-after</c> (seconds, or an HTTP date from <paramref name="now"/>); a 5xx response is <c>server-error</c>, with
+    /// the same wait, and so is a 401 or a 403 (no wait); a time-out (a cancellation not of <paramref name="cancellation"/>, which is the host's own and propagates) is
     /// <c>timeout</c>; no connection (an <see cref="HttpRequestException"/> with no status, bare or as the SDK wraps it) is
-    /// <c>unreachable</c>. An empty reply (<see cref="IsEmptyReply"/>) is not a failure: it is <see cref="EmptyReply"/>, a
+    /// <c>connection</c>. An empty reply (<see cref="IsEmptyReply"/>) is not a failure: it is <see cref="EmptyReply"/>, a
     /// completed attempt with empty text, which the runner validates as it validates any reply.
     /// </summary>
     public static AgentAttempt? Of(Exception failure, CancellationToken cancellation, DateTimeOffset now)
@@ -36,17 +36,17 @@ public sealed record AgentAttempt(AgentOutcomeKind Kind, string? Text, ConsultTo
             case ClientResultException { Status: 429 } throttled:
                 return new AgentAttempt(AgentOutcomeKind.Throttled, null, null, RetryAfter(throttled.GetRawResponse(), now), null);
             case ClientResultException { Status: >= 500 and <= 599 } failed:
-                return new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, RetryAfter(failed.GetRawResponse(), now), "error");
+                return new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, RetryAfter(failed.GetRawResponse(), now), ModelFailureKinds.ServerError);
             case ClientResultException { Status: 401 or 403 }:
                 // ruling 10 on #1549 (D8): the deployment refusing the service's credentials is the configuration sentence
-                // (S09-011), kind "error" (the record's retry error stays 5xx), not the engine fault A06-010
-                return Failure("error");
+                // (S09-011), kind "server-error", not the engine fault A06-010 (until #1556 ruling 3 names it access)
+                return Failure(ModelFailureKinds.ServerError);
             case ClientResultException { Status: 0 } wrapped when wrapped.InnerException is { } inner:
                 return Of(inner, cancellation, now);
             case HttpRequestException { StatusCode: null }:
-                return Failure("unreachable");
+                return Failure(ModelFailureKinds.Connection);
             case OperationCanceledException or TimeoutException:
-                return Failure("timeout");
+                return Failure(ModelFailureKinds.Timeout);
             default:
                 return null;
         }
