@@ -3,6 +3,71 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 3 (2026-11-30): the milestone and M39's areas 12 to 16 re-read
+
+Re-read the milestone and what M39 built since 2026-11-27, and corrected the inputs decisions
+against it. The new issues were read in full; of the five area PRs, the summaries and decision
+sections. No plan is written yet.
+
+**The milestone on 2026-11-30:** 76 open issues, 3 closed. Ten added:
+
+- **#1547:** publish works out one gate per node, kept only in `resolve.json`. Decided by the owner
+  on 2026-11-30; it needs a new spec version, and #1534 is designed with it.
+- **#1545 and #1546:** one `markdown` format with a required `block` or `inline` member, and a
+  prompt format (`plaintext` or `markdown`). Both go to the formats group.
+- **#1542:** a `form` origin in the record.
+- **#1540:** whether to replace the MigraDoc PDF walker. Its comment ties the extensions 31 leaves
+  out to that choice.
+- **#1552** (a function's own formats typing its parameters and result), **#1550** (marking the
+  outer source of a nested loop behind a refused deliverable), **#1554** (`matches` and Unicode
+  categories beyond the Basic Multilingual Plane), **#1553** (the minor items the build deferred).
+- **#1533,** moved in from Milestone 39 on 2026-11-28: at 31 an absent optional list stays distinct
+  from an empty one.
+
+Direction added on existing issues: #1466 (`reproducible` stays, declared on agent nodes and
+checked by comparing output hashes) and #1483 (more sentences to review).
+
+**M39 since 2026-11-27:** areas 12 to 16 are merged into `m39-build` (PRs #1539, #1541, #1548,
+#1555, #1559), read here at `9a237739`. Area 17 (#1560, replies the model did not finish) is open
+with no branch.
+
+What bears on Milestone 40:
+
+- **The two-pipeline defect is fixed** (area 13). `ConsultMarkdown.For(specVersion)` picks
+  `Pipeline31` for the PDF, the Web's 31 surfaces and `plain()`, with raw HTML off and standard
+  line handling.
+- **31's Markdown is thirteen extensions, not nineteen.** Generic attributes write an event handler
+  even with raw HTML disabled; the rest are left out as an embed or a `class` from the text, or
+  because a surface cannot draw them. Grid tables are among those left out.
+- **A `markdown_block` read stands alone on its line** (area 14; S05-066, S05-067), and signatures
+  and closings are `markdown_block`.
+- **Byte-equivalence with 30 is no longer the migration's goal** (area 16, ruling 1).
+- **Every node row gains `failure`,** `null` or `{ kind, status }`, with nine kinds of
+  model-service error and a tenth, `cut-off`, coming in area 17.
+- **Create draws a 31 input from its format** (area 12): a boolean is a three-state select that
+  starts unset, and a blank optional input is left out.
+- **A migrated gate reads each source flow's decision, not its state** (area 16, ruling 4). #1547
+  must decide what happens to these gates, which look like the author's own `if`.
+
+**Decided with the owner:**
+
+- **"One Markdown" is M39's thirteen extensions,** correcting #1451's "all nineteen". A comment on
+  #1451 says so.
+- **A table with spans is still written as a grid table.** The next spec version, which Milestone
+  40 builds, is meant to add grid tables to the pipeline, with the PDF walker drawing them; not yet
+  settled. The other left-out extensions wait for #1540.
+- **`extract.format` follows #1545,** decided with the formats group.
+
+**Not done:** Milestone 40's description on GitHub does not list the ten new issues.
+
+**Next session:**
+
+1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
+2. Do #1538's reading half: documentation, pricing, regions, and which libraries exist for DOCX and
+   for HTML tables. Nothing is run.
+3. Grill the owner on the next group, extraction and production (#1438, #1439 and its sub-issues,
+   #1415, #1416, #1445), unless they choose another.
+
 ## Session 2 (2026-11-26 and 2026-11-27): the inputs group, eight rounds
 
 Re-read the milestone, read what M39 built since 2026-11-21, and grilled the owner on the inputs

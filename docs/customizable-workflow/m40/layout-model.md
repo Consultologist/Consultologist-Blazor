@@ -38,7 +38,8 @@ Everything here was read from Microsoft's documentation. Nothing was run.
   Markdown is built from the service's Markdown or from its structured result is not decided; #1538
   finds the smallest step between the service's output and the engine's Markdown.
 - **A table with no spans is written as a pipe table, and one with spans as a grid table,** for DOCX
-  and PDF alike.
+  and PDF alike. Grid tables are not in 31's pipeline (Milestone 39, area 13), so this needs the
+  next spec version to add them.
 - **Page headers, footers and page numbers are dropped** from the Markdown, and page breaks too. The
   extraction's record row says how many were dropped.
 - **The higher price is accepted.** A `plaintext` extraction keeps using `prebuilt-read`, so an

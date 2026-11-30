@@ -5,7 +5,7 @@ done **while Milestone 39 is being built**, and reconciled with what M39 actuall
 `main`. This file is the handover for the agent doing the planning: read it, then `AGENTS.md`, before
 anything else.
 
-**Status (2026-11-27): the inputs group is decided, but for #1538; no plan is written yet.** The
+**Status (2026-11-30): the inputs group is decided, but for #1538; no plan is written yet.** The
 decisions so far are in [`input-kinds.md`](input-kinds.md). Branch `m40-planning`, from `main` at
 `3b0e707a`, in its own clone (`~/Projects/Consultologist/app/M40`). Where the planning stands at the
 end of each session, and what the next one does first: [`SESSION-LOG.md`](SESSION-LOG.md).
@@ -13,15 +13,17 @@ end of each session, and what the next one does first: [`SESSION-LOG.md`](SESSIO
 ## Scope
 
 The milestone's description on GitHub is the source of truth; re-read it and its open issues at the
-start of **every** session, since issues are added to it while M39 is built. On 2026-11-27 it held 66
-open issues and 3 closed, in these groups (from the description):
+start of **every** session, since issues are added to it while M39 is built. On 2026-11-30 it held 76
+open issues and 3 closed, in these groups (from the description, with the issues added since):
 
 - **The chain from inputs to delivery:** inputs (#1442 and its sub-issues #1430–#1432 and
   #1434–#1437; #1452, #1456, #1538), extraction (#1438), production (#1439 and its sub-issues #1438, #1440, #1441; #1415, #1416),
   tool calls (#1445),
-  formats (#1402–#1405), review (#1446), delivery (#1443), confidence (#1444), patient data (#1448).
+  formats (#1402–#1405, #1545, #1546), review (#1446), delivery (#1443), confidence (#1444), patient data (#1448).
 - **Revisits of M39 decisions:** #1426, #1428, #1453, and the many "Revisit …" / "Review …"
-  issues filed during M39's design and build (#1455–#1487, #1493, #1522–#1527, #1534, #1536).
+  issues filed during M39's design and build (#1455–#1487, #1493, #1522–#1527, #1533, #1534, #1536, #1540, #1542, #1550, #1552, #1553, #1554).
+- **Publish works out each node's gate:** #1547 (decided by the owner on 2026-11-30; a new spec
+  version).
 - **Standard components:** #1477, with #1458 and #1459 as a measuring spike.
 - **Retiring old spec versions:** #1450 (placeholder).
 - **Other follow-ups:** #1391, #1399, #1417, #1420, #1422, #1454, #1537.
@@ -67,6 +69,7 @@ git log --oneline main..origin/m39-build            # the merges, one per area
 |---|---|
 | the v31 design (what M39 implements) | `docs/customizable-workflow/package-format-v31/` (start with its `README.md`) |
 | the build's parent issue, and the area issues 00–13 | #1496; #1497 (area 00) … #1510 (area 13) |
+| the end-of-build fix areas 14–17 | #1543, #1549, #1556, #1560 |
 | each area's plan | `package-format-v31/plans/` on `m39-build` (or the area branch `m39-area-NN`) |
 | what each area decided on its own | the area PR's **"Decisions made during build"** section |
 | the owner's rulings | comments on the area issues (#1502–#1510 so far) |

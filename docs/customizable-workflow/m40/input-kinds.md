@@ -2,7 +2,7 @@
 
 What the owner has decided for the inputs group: the input kinds, the file model, the converter,
 the locale and the input declaration. Decided in session 2 (2026-11-26 and 2026-11-27), in eight
-rounds. The parent issue is
+rounds, and corrected in session 3 (2026-11-30) against what Milestone 39 built in areas 12 to 16. The parent issue is
 [#1442](https://github.com/Consultologist/Consultologist-Blazor/issues/1442).
 
 The owner ruled the group settled enough on 2026-11-27. Nothing here is a plan yet. What is still
@@ -50,6 +50,10 @@ unasked.
 - **An input has an `extract` member,** always written. `null` means no extraction.
 - **It says two things:** the output `format` (`markdown_block` or `plaintext`) and `ocr` (`true`
   or `false`, with no default). The OCR model is the engine's choice, recorded on the row.
+- **The `format`'s names follow #1545.** If the formats group makes `markdown_block` one `markdown`
+  format with a required `block` or `inline` member, `extract` is written the same way.
+- **A `.content` read of an extracted `markdown_block` stands alone on its line,** as every block
+  read does since Milestone 39's area 14 (S05-066, S05-067).
 - **A file input with `extract: null` has only `.value`.** Publish refuses a `.content` read of it.
 - **A `document` extracts to `markdown_block`** through the converter, or to `plaintext`. An
   **`image`** may set `extract` with `format: plaintext`, which gives its OCR text as `.content`.
@@ -85,7 +89,9 @@ unasked.
   PDF with a text layer is parsed locally, as today. For `markdown_block`, a PDF with a text layer
   goes to the layout model too.
 - **Tables:** one with no spans is a pipe table, one with spans a grid table, for DOCX and PDF
-  alike.
+  alike. Grid tables are not in 31's pipeline, so the grid half needs the next spec version to add
+  them, with the PDF walker drawing merged cells. That version is Milestone 40's to build, and
+  adding them to it is intended but not yet settled.
 - **Page headers, footers, numbers and breaks are dropped,** and the extraction's record row says
   how many.
 - **The service or an off-the-shelf component is preferred over custom code.** What was found about
@@ -119,9 +125,18 @@ A CSV or XLSX file fills an array-of-objects input (#1434).
 
 - **Markdown stays the only rich-text type.** No HTML text format is added; HTML exists only as a
   rendered stage at delivery (#1429, closed).
-- **One Markdown: Markdig with `UseAdvancedExtensions`,** the nineteen extensions of that set at
-  the pinned version and none of the others. No flavour member and no flavour checks (#1451,
-  closed).
+- **One Markdown: the thirteen extensions Milestone 39 built as `ConsultMarkdown.Pipeline31`,**
+  which is `UseAdvancedExtensions` less six. No flavour member and no flavour checks (#1451,
+  closed). This corrects session 2's "all nineteen" (the owner, 2026-11-30).
+  - **In:** alerts, abbreviations, auto identifiers, citations, definition lists, superscript and
+    inserted text, figures, footers, footnotes, pipe tables, list extras, task lists, auto links.
+  - **Out, as an injection path:** generic attributes (`{onclick=x}` writes an event handler even
+    with raw HTML disabled), custom containers (a `class` from the text) and media links (an
+    embed).
+  - **Out, as not drawn:** mathematics, diagrams, grid tables, and strikethrough, subscript and
+    marked text. Grid tables are meant to come back at the next spec version (§ The converter); the
+    others wait for #1540.
+  - **Links** are written only for `http`, `https` and `mailto`.
 - **The same pipeline everywhere:** escaping, `plain()`, previews and every rendering at delivery.
 - **Raw HTML is disabled in it** (`DisableHtml`): a tag typed into Markdown is shown as the
   characters typed, wherever Markdown is parsed or rendered.
@@ -169,11 +184,9 @@ Decided here, so that the declaration changes once.
 
 ## Open
 
-- **Two pipelines on `m39-build`, an M39 defect.** `PlainConversion` builds
-  `UseAdvancedExtensions`, as the spec says. `ConsultMarkdown.Pipeline`, which renders the emailed
-  PDF and the Web's previews, is `DisableHtml`, `UsePipeTables` and
-  `UseSoftlineBreakAsHardlineBreak` (read at `94b66aec`). The owner carries it to the M39 build, for
-  area 12 or 13. Milestone 40 plans against one pipeline.
+- **Whether the next spec version adds grid tables to the pipeline.** Intended; settled when that
+  version's Markdown is planned, beside #1540 (the PDF walker).
+- **The names in `extract.format`,** which follow #1545 in the formats group.
 - **How the converter gets from the layout model's output to the engine's Markdown,** what
   converts DOCX, and the model's price and availability in the engine's region: #1538, with the
   findings in [`layout-model.md`](layout-model.md). Its reading half is done in the next planning
@@ -190,7 +203,10 @@ Decided here, so that the declaration changes once.
 | Any text-format input takes typed text or a document; a data-format input is typed only, except an object filled from a `form`. | v31 design, part 02 § 8.2, as on `m39-build` at `94b66aec` |
 | The converter is Milestone 40's; `effectiveInputHash` definition 7 is "extracted text, as at 30", so the converter is a new definition. | part 02 § 8.2; PR #1531 decision 12; PR #1535 |
 | The record's header holds each document input's extraction steps, with `converter` always `null`. | PR #1531 decision 12 |
-| Markdown means Markdig 0.41.3 with `UseAdvancedExtensions`. | part 02 § 5.2; `Directory.Packages.props`; `V31/PlainConversion.cs` |
+| At 31 Markdown is Markdig 0.41.3 with thirteen extensions, raw HTML disabled and standard line handling, one pipeline for the PDF, the Web and `plain()`. 5 to 30 keep the older pipeline. | `ConsultMarkdown.cs` on `m39-build` at `9a237739`; PR #1541 (area 13, the third fix-first group) |
+| A `markdown_block` read stands alone on its line. | PR #1548 (area 14, ruling 2); S05-066, S05-067 |
+| Create draws a 31 input from its format; a boolean is a three-state select that starts unset; a blank optional input is left out. | PR #1539 D2, D3 |
+| A form-filled input is recorded with origin `typed` (#1542 revisits it). | PR #1539, *Where the spec was silent* |
 | An input has the members `label`, `description`, `format`, `required` and `channel`, every one present, and no `default`. | part 02 § 8 |
 | An input's origin in the record is one of `typed`, `document`, `previous-run`, `transcript`. | part 08 |
 | A per-run macro choice is an optional boolean input, read as `=== true` or `!== false`. | PR #1532 R7; #1456 |
