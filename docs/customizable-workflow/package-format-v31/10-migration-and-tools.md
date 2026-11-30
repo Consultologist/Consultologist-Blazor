@@ -14,7 +14,8 @@ on 2026-11-18, and what that decision left to the build was [decided](https://gi
 ## 1. The migration in summary
 
 The detail, and every later correction, is on #1447. In one paragraph: **one library rewrite from
-30, chained from older versions; byte-equivalence reported, never a gate; account packages
+30, chained from older versions; the comparison with 30 a way to find problems, never a gate, and
+31 not required to match 30 byte for byte (§ 3); account packages
 migrated and published by the operator, with hand edits made by the operator, pins moved always,
 and owners told before and after.**
 
@@ -221,6 +222,15 @@ Each notice reads:
   owner in the before-and-after notification (#1447) with the reason and the deadline (A11-015: *"This package
   stops working when specVersion 30 is retired."*). Where its core idea is still wanted, a new 31 package that
   does it within the format is written (content work).
+- **An agent reviews each package before the bulk publish** ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 2), an
+  end-of-build step. It reads the 30 source, the migrated source, the notices and the hand edits. It
+  checks the package's run in § 1.6's dry run on dev, with fictional inputs only. It records *close
+  enough*, *needs a hand edit* or *ask the owner*, with its reasons, judging each difference as § 3
+  says. The operator doesn't publish a package until its result is *close enough*, or the owner has
+  accepted it. No comparison tool is built for the review. It may read the operator's run over a
+  folder (`OperatorRunTests.TheOperatorsRun`, with `BYTE_EQUIVALENCE_PACKAGES`;
+  [the library](../package-format-library.md), "The operator's run") where a package's
+  `migration_snapshot` scenario exists; nothing requires it.
 - **The bulk publish** is the engine's operator route `Admin/MigratePackage`, one account package a call, driven
   by `scripts/bulk-publish-v31.cs` over every account's active account package below 31 ([the engine at
   specVersion 31](../engine-v31.md), "The bulk publish"; [registry operations](../registry-operations.md), "The bulk
@@ -239,11 +249,13 @@ Each notice reads:
   version, and the answer is `published` with it ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549),
   ruling 13).
 - **Recorded as a migration:** the version's publish record says *"migrated by the operator from
-  <old version>"*, with the byte-equivalence report and the list of hand edits attached. The
-  Editor and History show it ([part 09](09-engine-and-pages.md#62-the-job-header)).
+  <old version>"*, with the migration report attached: its hand edits, its notices and the choices
+  the package was migrated with (§ 3.2). The bulk publish compares no text, so the report holds
+  none ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 2). The Editor and History show it
+  ([part 09](09-engine-and-pages.md#62-the-job-header)).
 - **Owners are told** (the standing "tell the user early" rule): before the bulk run, a visible
   notice says their packages will be migrated, their pins moved, and that editing returns with
-  Milestone 41; after it, each owner sees what changed, the report and the hand edits. **The
+  Milestone 41; after it, each owner sees the notices and the hand edits. **The
   notice also says that 31 jobs are refused until the account's time zone is set, and when a
   profile field the package reads is missing** (part 06 §§ 10.4, 10.7); those refusals apply to
   31 jobs only ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)).
@@ -308,6 +320,7 @@ drain, so no job spans two builds ([decided](https://github.com/Consultologist/C
   dev's registry under the same owners' ids, readable only by the operator, and deleted when the
   dry run ends ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6984396609)).
   The dry run measures real durations against the 30-minute job limit (part 09 § 3.4; [decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)).
+  The review of each account package (§ 1.5) uses the dry run's jobs.
 - **Index step 3, the satellites,** are released and verified against migrated public packages
   (§ 7).
 - **Index step 4, the bump:** the engine accepts 31 beside 30, released after a drain, as with 29
@@ -315,7 +328,7 @@ drain, so no job spans two builds ([decided](https://github.com/Consultologist/C
 - **Index step 5, the public example packages,** migrate in one PR in `consultologist-workflows`,
   tagged one per push, with a live smoke run each.
 - **Index step 6, account packages:** the notice to owners, the operator's bulk run (migrate, hand
-  edits, publish, pins moved), then each owner's report (§§ 1.5, 1.11).
+  edits, publish, pins moved), then each owner's report (§ 1.5).
 - **Index step 7, the production and operator pins move,** on the package author's word.
 - **Afterwards, retirement of old specs** is #1450 (Milestone 40).
 
@@ -545,10 +558,25 @@ and the migration report lists each such conversion (A10-050).
 
 ## 3. Byte-equivalence
 
+**What the comparison is for** ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), rulings 1 and 2, 2026-11-30). 31 is meant to be a more
+robust engine than 30. 30 may hold errors that are only being found now, so 31 may differ from it.
+Comparing the two is a way to find problems, such as a model call whose result nothing uses.
+Matching 30 byte for byte is not required. An agent judges each difference and decides whether it
+is close enough: it records what 30 did, what 31 does, and why that is acceptable. **A difference
+still needs the owner** when 31:
+- loses, changes or repeats clinical text;
+- releases something a check would have blocked;
+- makes a model call whose result nothing uses, or sends the model patient text that 30 didn't;
+- delivers to a different place, or delivers something 30 wouldn't have.
+
+The comparison and its tests stay as regression tests, and an expected-difference rule never hides
+a lost result.
+
 ### 3.1 The harness
 
-- **Built first** (build area 1), as the main safety net for an all-at-once release
+- **Built first** (build area 1), as a safety net for an all-at-once release
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6905990797)).
+  It finds the differences an agent judges (§ 3, above); it is not a standard 31 must match.
 - **What it does:** renders the 30 package and the migrated 31 package on fixed fictional inputs,
   with model outputs **stubbed deterministically from the formats**, and compares **every prompt
   and every deliverable**, byte for byte.
@@ -566,7 +594,11 @@ and the migration report lists each such conversion (A10-050).
   whitespace form #1412 refuses, or a `!x` converted to `blank(x)`). An optional field that 30 left
   out and 31 sends as `null` (§ 1.8) is noted, never counted as a failure. The report **never
   blocks publish**, for public or account packages
-  ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1447)).
+  ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1447)). The comparison
+  runs for the fixture packages and the public packages. The bulk publish compares no text (the
+  engine cannot run 30 offline), so an account package's report holds `texts: []` and counts of 0,
+  which mean *not compared*, not *no difference* ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 2); the Editor shows no
+  counts for it.
 - **What it also lists:** every renamed id (§ 1.9), every `_macro` suffix (§ 1.3), every `!x`
   converted to `blank(x)` (§ 2.3), every suggestion made, and every node whose `reproducible` claim at 30 differed. Each is a string of `notices` in the report (below), so a notice that needs no edit is listed, never lost between the hand edits and the compared texts.
 - **Expected differences.** A difference is marked **expected** only when the rewrite declares it and
@@ -714,8 +746,10 @@ and the migration report lists each such conversion (A10-050).
 - **It notes a package whose estimated worst case passes the job limit** (30 minutes, or a
   total-work limit, part 09 § 3.4) ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)), with the estimate. The dry run on dev measures real
   durations (§ 1.6).
-- **Where it goes:** attached to the publish record of each migrated account version, and shown by
-  the Editor and History; for the public packages, attached to the migration PR.
+- **Where it goes:** for each migrated account version, the migration report is attached to its
+  publish record: its hand edits, its notices and its choices (`options`), with no compared text. The
+  Editor and History show it. For the public packages, the report with its compared texts is attached
+  to the migration PR.
 - **Its shape** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1389#issuecomment-6984743967)). One JSON document (`migration-report.json`) beside the publish
   report in the version's folder: the old and new versions, the hand edits made, the **`notices`** (an array of strings, `[]` for none), the
   **`options`** the package was migrated with (its `options.json`, § 1.4), the **`counts`** of the texts that differ

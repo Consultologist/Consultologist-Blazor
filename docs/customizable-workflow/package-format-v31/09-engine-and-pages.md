@@ -511,7 +511,7 @@ As today, plus:
 - **`resolveHash` and `lockHash`**, beside the package name and version
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1389#issuecomment-6898433175));
 - **for a migrated version,** the publish record's line *"migrated by the operator from <old
-  version>"*, linking to the byte-equivalence report and the list of hand edits (#1447);
+  version>"*, linking to the migration report: its hand edits and notices (#1447);
 - **the limits** in force at job start: the per-job ceiling and the retry and time limits
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6980307806), §§ 3.2 and 3.4).
 - **a job that stopped** (not terminal, started more than 60 minutes ago: § 3.6's hard cap) is shown *"Stopped"* with A12-001: *"This job stopped before it
@@ -717,7 +717,7 @@ for History ([decided](https://github.com/Consultologist/Consultologist-Blazor/i
 [decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1389#issuecomment-6984743967)).
 For a version the operator migrated from specVersion 30 it also returns the stored
 `migration-report.json` as the trailing member **`MigrationReport`**, parsed from the stored bytes, so
-History can link to the byte-equivalence report and the hand edits (§ 6.2). It is null when the version
+History can link to the migration report, its hand edits and notices (§ 6.2). It is null when the version
 was not migrated, is an import or is below 31, and when the stored file is not JSON (a warning naming
 the package and version is logged).
 
