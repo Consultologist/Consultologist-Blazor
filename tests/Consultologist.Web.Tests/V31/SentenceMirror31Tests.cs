@@ -84,6 +84,25 @@ public class SentenceMirror31Tests
     }
 
     [Fact]
+    public void TheHelpPagesSentences_AreTheirRows()
+    {
+        // #1556 ruling 3: the sentence each of the nine kinds' Help sections quotes, with the registry's placeholder for the count
+        Assert.Equal(Sentence("S09-010"), ModelFailure31.Sentence("capacity", "<n>"));
+        foreach (var (kind, words) in new[] { ("timeout", "timed out"), ("server-error", "returned an error"), ("connection", "couldn't be reached") })
+        {
+            Assert.Equal(
+                Sentence("S09-011").Replace("<timed out | returned an error | couldn't be reached>", words, StringComparison.Ordinal),
+                ModelFailure31.Sentence(kind, "<n>"));
+        }
+
+        Assert.Equal(Sentence("S09-020"), ModelFailure31.Sentence("access", "<n>"));
+        Assert.Equal(Sentence("S09-021"), ModelFailure31.Sentence("not-found", "<n>"));
+        Assert.Equal(Sentence("S09-022"), ModelFailure31.Sentence("filtered", "<n>"));
+        Assert.Equal(Sentence("S09-023"), ModelFailure31.Sentence("too-long", "<n>"));
+        Assert.Equal(Sentence("S09-024"), ModelFailure31.Sentence("rejected", "<n>"));
+    }
+
+    [Fact]
     public void TheAreaSentences_A12001ToA12005_AreInTheRegistry()
     {
         foreach (var id in new[] { "A12-001", "A12-002", "A12-003", "A12-004", "A12-005", "A12-006", "A12-007" })

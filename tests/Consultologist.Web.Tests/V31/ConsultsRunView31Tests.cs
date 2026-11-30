@@ -224,6 +224,101 @@ public class ConsultsRunView31Tests : ClientRenderTestContext
         }, Settle);
     }
 
+    // #1556 ruling 3 (D11, D12): the links beside the sentence, chosen by the first node row whose failure is an object
+
+    [Fact]
+    public void AFailedJob_WithAModelFailure_ShowsTheLinksBesideTheSentence()
+    {
+        var error = Consultologist.PackageFormat.V31.Run.RunSentences.ModelFailure("access");
+        Pin31();
+        AIService.GetConsultGenerationJobAsync(JobId).Returns(Job31("Failed", error: error));
+        AIService.GetJobRowsAsync(JobId).Returns(
+        [
+            Listed("node.plan", "node", """{"status":"Completed","failure":null}"""),
+            Listed("node.sections.paragraphs.draft_paragraph:1/1", "node", """{"status":"Failed","failure":{"kind":"access","status":401}}"""),
+        ]);
+
+        var page = RenderRun();
+
+        page.WaitForAssertion(() =>
+        {
+            Assert.Equal(error, page.Find(".run31-error").TextContent.Trim());
+            Assert.Equal("/help#model-error-access", page.Find(".run31-results a.model-failure-help").GetAttribute("href"));
+        }, Settle);
+        Assert.Equal(
+            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0AError%3A%20access",
+            page.Find(".run31-results a.model-failure-mail").GetAttribute("href"));
+        // beside the sentence: in its bar
+        Assert.Same(page.Find(".run31-error").ParentElement, page.Find("a.model-failure-help").Closest(".run31-error-line"));
+    }
+
+    [Fact]
+    public void AFailedJob_WhoseRowsCannotBeLoaded_ShowsTheSentenceAlone()
+    {
+        // Review Focus 1: a model failure on a job whose rows the page cannot list (a 404, a fault)
+        var error = Consultologist.PackageFormat.V31.Run.RunSentences.ModelFailure("rejected");
+        Pin31();
+        AIService.GetConsultGenerationJobAsync(JobId).Returns(Job31("Failed", error: error));
+        AIService.GetJobRowsAsync(JobId).Returns<Task<IReadOnlyList<RecordRowRef>>>(_ => throw new HttpRequestException("Not Found", null, System.Net.HttpStatusCode.NotFound));
+
+        var page = RenderRun();
+
+        page.WaitForAssertion(() =>
+        {
+            Assert.Equal(error, page.Find(".run31-error").TextContent.Trim());
+            AIService.Received(1).GetJobRowsAsync(JobId);
+        }, Settle);
+        Assert.Empty(page.FindAll(".model-failure-help"));
+        Assert.Empty(page.FindAll(".model-failure-mail"));
+        // the sentence is the bar's only text
+        Assert.Equal(error, page.Find(".run31-error-line").TextContent.Trim());
+    }
+
+    [Fact]
+    public void AFailedJob_ForAnotherReason_ShowsNoLink()
+    {
+        const string error = "The job didn't finish within 30 minutes. Run the workflow again later.";
+        Pin31();
+        AIService.GetConsultGenerationJobAsync(JobId).Returns(Job31("Failed", error: error));
+        AIService.GetJobRowsAsync(JobId).Returns(
+        [
+            Listed("node.plan", "node", """{"status":"Completed","failure":null}"""),
+            Listed("node.sections", "node", """{"status":"Cancelled","failure":null}"""),
+        ]);
+
+        var page = RenderRun();
+
+        page.WaitForAssertion(() =>
+        {
+            Assert.Equal(error, page.Find(".run31-error").TextContent.Trim());
+            Assert.Equal("Completed", RailStatus(page, "node.plan"));
+        }, Settle);
+        Assert.Empty(page.FindAll(".model-failure-help"));
+        Assert.Empty(page.FindAll(".model-failure-mail"));
+    }
+
+    [Fact]
+    public void AJobThatFailsWhileWatched_ShowsTheLinks_FromTheRowsListedAtTheEnd()
+    {
+        var error = Consultologist.PackageFormat.V31.Run.RunSentences.ModelFailure("too-long");
+        Pin31();
+        AIService.GetConsultGenerationJobAsync(JobId).Returns(Job31("Running"));
+        AIService.GetJobRowsAsync(JobId).Returns(
+            Array.Empty<RecordRowRef>(),
+            [Listed("node.plan", "node", """{"status":"Failed","failure":{"kind":"too-long","status":400}}""")]);
+        Stream(RowFinished("node.plan", "node", "Failed"), Done(Job31("Failed", error: error) with { Rows = 1 }));
+
+        var page = RenderRun();
+
+        page.WaitForAssertion(() =>
+        {
+            Assert.Equal(error, page.Find(".run31-error").TextContent.Trim());
+            Assert.Equal("/help#model-error-too-long", page.Find("a.model-failure-help").GetAttribute("href"));
+        }, Settle);
+        // too-long's sentence doesn't say to tell the operator
+        Assert.Empty(page.FindAll(".model-failure-mail"));
+    }
+
     [Fact]
     public void Reattaching_ToA31Job_BuildsTheRailFromTheRowsListing()
     {

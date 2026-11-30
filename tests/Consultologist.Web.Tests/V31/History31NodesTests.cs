@@ -768,6 +768,84 @@ public class History31NodesTests : ClientRenderTestContext
         Assert.Equal("Used in a refused deliverable: alpha", MarkOf(page, "node.billing"));
     }
 
+    // ----- #1556 ruling 3 (D11, D12): the links beside the header's error ---------------------------------------------------
+
+    private IRenderedComponent<RecordView31> RenderFailed(string error, IEnumerable<RecordRowRef> rows)
+    {
+        var header = Record31Fixtures.Header() with { JobId = JobId, Status = "Failed", Success = false, RuntimeFailureError = error };
+        return Render<RecordView31>(parameters => parameters
+            .Add(p => p.Detail, header)
+            .Add(p => p.Record, Record31.From(header, rows.ToList()))
+            .Add(p => p.Texts, new RowText31(AIService, JobId)));
+    }
+
+    [Fact]
+    public void AFailedRecord_WithAModelFailure_ShowsTheLinksBesideItsError()
+    {
+        var error = RunSentences.ModelFailure("not-found");
+        var rows = Record31Fixtures.Job().Rows
+            .Select(row => row.Key == "node.refine.judge#2" ? ModelFailureLinks31Tests.WithFailure(row, "not-found", 404) : row);
+
+        var page = RenderFailed(error, rows);
+
+        Assert.Equal(error, page.Find(".history31-header .history31-error").TextContent.Trim());
+        var line = page.Find(".history31-header .history31-error").ParentElement!;
+        Assert.Equal("/help#model-error-not-found", line.QuerySelector("a.model-failure-help")!.GetAttribute("href"));
+        Assert.Equal(
+            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0AError%3A%20not-found",
+            line.QuerySelector("a.model-failure-mail")!.GetAttribute("href"));
+        Assert.Single(page.FindAll("a.model-failure-help"));
+    }
+
+    [Fact]
+    public void ARecordWithNoFailureMember_RendersWithNoLink()
+    {
+        // Review Focus 3: a record written before failure existed; one of its node rows failed on the model service
+        const string error = "The model service returned an error 5 times in a row. Run the workflow again later.";
+        var rows = Record31Fixtures.Job().Rows.Select(row =>
+        {
+            if (row.Section != "node")
+            {
+                return row;
+            }
+
+            var json = JsonNode.Parse(row.Row.GetRawText())!.AsObject();
+            json.Remove("failure");
+            if (row.Key == "node.plan")
+            {
+                json["status"] = "Failed";
+                json["stateReason"] = error;
+            }
+
+            return row with { Row = JsonSerializer.SerializeToElement(json) };
+        }).ToList();
+        Assert.All(rows.Where(row => row.Section == "node"), row => Assert.False(row.Row.TryGetProperty("failure", out _)));
+
+        var page = RenderFailed(error, rows);
+
+        Assert.Equal(error, page.Find(".history31-header .history31-error").TextContent.Trim());
+        Assert.True(HasRow(page, "node.plan"));
+        Assert.Equal(error, LineOf(page, "node.plan").QuerySelector(".history31-node__reason")!.TextContent.Trim());
+        Assert.Empty(page.FindAll(".model-failure-help"));
+        Assert.Empty(page.FindAll(".model-failure-mail"));
+    }
+
+    [Fact]
+    public void AFailedRecord_WhoseRowsCouldNotBeListed_ShowsItsErrorAlone()
+    {
+        var error = RunSentences.ModelFailure("access");
+        var header = Record31Fixtures.Header() with { JobId = JobId, Status = "Failed", Success = false, RuntimeFailureError = error };
+
+        var page = Render<RecordView31>(parameters => parameters
+            .Add(p => p.Detail, header)
+            .Add(p => p.Record, Record31.From(header, []))
+            .Add(p => p.Texts, new RowText31(AIService, JobId))
+            .Add(p => p.RowsError, HistorySentences31.RecordNotAvailable));
+
+        Assert.Equal(error, page.Find(".history31-header .history31-error").TextContent.Trim());
+        Assert.Empty(page.FindAll(".model-failure-help"));
+    }
+
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
