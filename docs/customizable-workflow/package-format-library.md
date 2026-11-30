@@ -2869,14 +2869,15 @@ The migration says S10-001 (the script), S10-002 (every hand edit), S10-003, S10
 `sentences.json` with its `<…>` filled, and the converter's refusals on type in the checker's words. S10-005 (*"stays at
 version 30"*) is area 11's (`PackagePublishSentences.StaysAt30`): the bulk publish writes it into `owners.json` as the
 notice of each package it could not migrate; no publish says it. Every other notice, refusal and reason is an area
-sentence, A10-001 to A10-094 (A10-009 unused, A10-032 retired by #1508 R12 and unused, A10-092 retired by #1543 ruling 1
+sentence, A10-001 to A10-095 (A10-009 unused, A10-032 retired by #1508 R12 and unused, A10-092 retired by #1543 ruling 1
 and unused; A10-070 to A10-087 are #1508's: an `options.json` that does not read or was not given, the conversions kept
 as 30 meant, the macro-choice classifiers, the migration's `if`s and guards, and the instances limit; A10-088 to A10-091
 are #1510's: a loop's items stripped, the signature through a renderer, a loop whose items mix text formats, and the
 explicit hard breaks written (A10-092, a body kept for a prompt that is also shown, was #1510's too); A10-093 and A10-094
 are #1543's: a `markdown_block` read separated from the text beside it by a blank line, and the hand edit where a blank
 line would break the read's line out of its Markdown block; #1543 also reworded A10-079, A10-084 and A10-086 for
-ruling 3, and gave A10-091 a singular form), listed in the plans' tables and in
+ruling 3, and gave A10-091 a singular form; A10-095 is #1556's: a deliverable's source whose decision cannot be written
+as a condition a node reads), listed in the plans' tables and in
 `V31Contract.MigrationAreaSentences`. Area 10's rulings also
 added sentences said outside the migration: A10-043 and A10-044 at a 31 start (`MacroChoices`), A10-052 (a
 `markdown_inline` reply, input or rendered text that breaks a line), A10-054 to A10-057 (the link-only email), A10-058 and A10-059 (the weekly
