@@ -393,8 +393,10 @@ package that is compared, over all its scenarios in ordinal order: the thirteen 
 migration's keys and notices (`HandEditsTests.TheReport_IsTheGolden`). `handEdits` is the migration's hand-edit
 notices (so an edited package's report still lists them), `notices` every other notice, then A10-063 for a package
 with more than one deliverable, then the worst-case note when it is said; `texts` one entry per compared text, with
-`site`, `oldHash`, `newHash`, `equal`, `expected` and `explanation` (`null` unless expected). The report is never a
-gate: no test asserts how many texts differ. `example-macros` and `example-macros-warnings` have no report.
+`site`, `oldHash`, `newHash`, `equal`, `expected` and `explanation` (`null` unless expected). The report never blocks
+a publish. Its tests are regression tests: each report is a golden, and `EdgeCasePackagesTests.TheReport_HasNoUnexplainedText`
+asserts that no edge-case package's text is partly explained or unexplained. A moved golden or count is judged as part 10
+§ 3 says (#1556), not refused by itself. `example-macros` and `example-macros-warnings` have no report.
 
 Area 14's rules moved three reports' counts (explained / partly explained / unexplained), and raised no unexplained or
 partly explained count: `composer-macros` 38/0/0 → 42/0/0 (each scenario's `echoes`, by `block-read-own-line`),

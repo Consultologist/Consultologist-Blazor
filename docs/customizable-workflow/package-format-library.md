@@ -2757,8 +2757,10 @@ rule credited and a remainder left, and `unexplained`, no rule credited) and `te
 is `unexplained`. `ToJson()` writes it canonical (RFC 8785).
 `MigrationReport.WorstCaseNote` is A10-014, said only when the worst case's agent calls (S04-080's count)
 divided by `RunLimits.MaxAgentCalls`, rounded up, pass `RunLimits.JobMinutes` (D14); #1508 (D16): the arithmetic is
-publish's S09-016 (`PublishNotes.MinutesNote`), the same words. The report is
-never a gate: no test asserts how many texts differ, and each report is pinned as a golden.
+publish's S09-016 (`PublishNotes.MinutesNote`), the same words. The report never blocks a publish. Its tests are
+regression tests: each report is pinned as a golden, and `EdgeCasePackagesTests.TheReport_HasNoUnexplainedText`
+asserts that no edge-case package's text is partly explained or unexplained. A moved golden or count is judged as part
+10 § 3 says (#1556, rulings 1 and 2), not refused by itself.
 
 ### The script
 
@@ -3083,7 +3085,9 @@ The operator's migration of every account's package is the engine's operator rou
 package a call, and `BulkPublishScript.RunAsync` in the library, which `scripts/bulk-publish-v31.cs` calls
 ([registry operations](registry-operations.md), "The bulk publish"). The route migrates the package the account's pin
 names with its `options.json` (or the defaults, A10-083), lays the operator's edits over it, and publishes it through
-`V31PackagePublisher` with the migration report, at the engine's configured limits. A hand edit is left unless the file
+`V31PackagePublisher` with the migration report, at the engine's configured limits. The bulk publish compares no
+text (#1556, ruling 2): it passes `MigrationReport.Of` no texts, so the report holds its hand edits, notices and
+options, `texts: []` and counts of 0, which mean *not compared*. A hand edit is left unless the file
 its notice names (`Migration31Result.HandEditFiles`) is among the edits. A package it cannot publish (a hand edit left,
 a migration refusal, a publish refusal, A11-001 among them) is `not migrated: <first sentence>`, and nothing is written:
 its 30 version and its pin stay as they were. The script asks for the list, checks every folder before it sends
