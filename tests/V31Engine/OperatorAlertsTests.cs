@@ -142,6 +142,26 @@ public class OperatorAlertsTests
     }
 
     [Fact]
+    public void TheGuide_SaysWhatToCheckForEachKind_AndLinksMicrosoftsTroubleshootingPage()
+    {
+        // #1556 ruling 3: "The guide says what to check and links to Microsoft's troubleshooting page."
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Consultologist.sln")))
+            dir = dir.Parent;
+        var guide = File.ReadAllText(Path.Combine(dir!.FullName, "docs", "model-service-errors.md")).ReplaceLineEndings("\n");
+
+        Assert.Contains("(https://learn.microsoft.com/azure/foundry/openai/how-to/troubleshoot-errors)", guide, StringComparison.Ordinal);
+        foreach (var kind in Consultologist.PackageFormat.V31.Run.ModelFailureKinds.All)
+        {
+            var start = guide.IndexOf("\n## " + kind + "\n", StringComparison.Ordinal);
+            Assert.True(start >= 0, kind);
+            var next = guide.IndexOf("\n## ", start + 1, StringComparison.Ordinal);
+            var section = next < 0 ? guide[start..] : guide[start..next];
+            Assert.Contains("**Check:**", section, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public async Task AMailFault_NeverFailsTheCaller()
     {
         const string response = "Graph answered 503 for Margaret Okafor's referral (fictional)";

@@ -93,6 +93,19 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
     }
 
     [Fact]
+    public void TheFooter_KeepsTheHelloAddress()
+    {
+        // ruling 3: only the links beside a model-service failure write to the support address; the footer's Contact
+        // (as the account banner's, AccountStatusBannerTests) keeps hello@, and neither is the intake mailbox
+        Services.AddSingleton<Microsoft.Extensions.Configuration.IConfiguration>(
+            new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build());
+
+        var mailto = Render<Footer>().FindAll("[href^='mailto:']").Select(a => a.GetAttribute("href")).ToList();
+
+        Assert.Equal(["mailto:hello@consultologist.ai"], mailto);
+    }
+
+    [Fact]
     public void TheMailLink_IsD12sForm_WithTheJobIdAndTheKindEncoded()
     {
         Assert.Equal(
