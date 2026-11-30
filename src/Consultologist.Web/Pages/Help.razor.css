@@ -37,3 +37,26 @@
 		margin-bottom: 0.6rem;
 	}
 }
+
+/* #1556 ruling 3 (D12): one section per model-service error, each the target of a "What this means" link. */
+.help-model-error {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	scroll-margin-top: 1rem;
+}
+
+.help-model-error h3 {
+	margin: 0.75rem 0 0;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--consultologist-text);
+}
+
+.help-model-error__sentence {
+	margin: 0;
+	padding-left: 0.75rem;
+	border-left: 3px solid var(--consultologist-border);
+	color: var(--consultologist-text);
+	font-style: italic;
+}
