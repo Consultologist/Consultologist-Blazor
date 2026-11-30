@@ -168,8 +168,11 @@ public class OrchestratorV31Tests
         var stub = job.Agent;
         var clientLog = new CapturingLogger<AgentSectionGenerator>();
         var activityLog = new CapturingLogger<RunAgentNodeV31Activity>();
-        var generator = new AgentSectionGenerator(clientLog, Substitute.For<Azure.Core.TokenCredential>(), (_, _, _) =>
-            throw AgentAttemptTests.FailedWith(400, $$$"""{"error":{"code":"content_filter","message":"{{{patient}}}","param":"{{{patient}}}"}}""", ("x-ms-detail", patient)));
+        // the exception's message holds the text too, in the OpenAI SDK's format, as in production
+        var failure = AgentAttemptTests.FailedWith(400, $$$"""{"error":{"code":"content_filter","message":"{{{patient}}}","param":"{{{patient}}}"}}""",
+            AgentAttemptTests.SdkMessage(400, "invalid_request_error", "content_filter", patient, patient), ("x-ms-detail", patient));
+        Assert.Contains("Okafor", failure.ToString(), StringComparison.Ordinal);
+        var generator = new AgentSectionGenerator(clientLog, Substitute.For<Azure.Core.TokenCredential>(), (_, _, _) => throw failure);
         var activity = new RunAgentNodeV31Activity(job.Store, generator, new Lazy<V31AgentsCatalogue>(() => V31AgentsCatalogue.Load()),
             job.Blobs, activityLog, null);
         job.AgentActivity = input => input.Call.Key == "node.plan"

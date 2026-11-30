@@ -98,7 +98,9 @@ public class AgentAttemptTests
     {
         const string patient = "Margaret Okafor, 61, has metastatic disease";
         var failure = FailedWith(400, $$$"""{"error":{"code":"{{{patient}}}","message":"{{{patient}}} (fictional)","param":"{{{patient}}}","type":"invalid_request_error"}}""",
-            ("x-ms-detail", patient));
+            SdkMessage(400, "invalid_request_error", patient, patient, $"{patient} (fictional)"), ("x-ms-detail", patient));
+        // the exception itself holds the text, as the SDK's does: the test can bite
+        Assert.Contains("Okafor", failure.ToString(), StringComparison.Ordinal);
 
         var attempt = AgentAttempt.Of(failure, CancellationToken.None, Now)!;
 
@@ -199,9 +201,20 @@ public class AgentAttemptTests
     internal static ClientResultException Failed(int status, params (string Name, string Value)[] headers) =>
         new(new FakeResponse(status, "", headers));
 
-    /// <summary>What the SDK throws for a response of <paramref name="status"/> whose body is <paramref name="body"/>.</summary>
-    internal static ClientResultException FailedWith(int status, string body, params (string Name, string Value)[] headers) =>
-        new(new FakeResponse(status, body, headers));
+    /// <summary>
+    /// What the SDK throws for a response of <paramref name="status"/> whose body is <paramref name="body"/>; with
+    /// <paramref name="message"/> as its message when given (the OpenAI SDK's carries the service's text: see
+    /// <see cref="SdkMessage"/>), else System.ClientModel's own, which holds only the status.
+    /// </summary>
+    internal static ClientResultException FailedWith(int status, string body, string? message = null, params (string Name, string Value)[] headers) =>
+        message == null ? new(new FakeResponse(status, body, headers)) : new(message, new FakeResponse(status, body, headers));
+
+    /// <summary>
+    /// The message the OpenAI SDK gives the exception for a failed answer, in its format: the status, the error's type and
+    /// code, its <c>param</c> and its <c>message</c> — the service's own words, as a leak test must have them.
+    /// </summary>
+    internal static string SdkMessage(int status, string type, string code, string param, string message) =>
+        $"HTTP {status} ({type}: {code})\n\nParameter: {param}\n\n{message}";
 
     /// <summary>A response with HTTP 200 as the SDK reads it from JSON: its <c>status</c>, <c>incomplete_details</c> and <c>output</c>.</summary>
     internal static OpenAI.Responses.ResponseResult Response(string status, string incompleteDetails, string output) =>

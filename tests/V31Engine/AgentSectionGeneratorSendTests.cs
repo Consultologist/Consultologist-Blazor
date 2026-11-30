@@ -26,7 +26,11 @@ public class AgentSectionGeneratorSendTests
     [Fact]
     public async Task A31Attempt_SendsOnce_OnA400()
     {
-        var generator = Generator(_ => throw AgentAttemptTests.FailedWith(400, $$$"""{"error":{"code":"invalid_prompt","message":"{{{Patient}}}"}}"""));
+        // the exception's message holds the text too, in the OpenAI SDK's format, as in production
+        var failure = AgentAttemptTests.FailedWith(400, $$$"""{"error":{"code":"invalid_prompt","message":"{{{Patient}}}","param":"{{{Patient}}}"}}""",
+            AgentAttemptTests.SdkMessage(400, "invalid_request_error", "invalid_prompt", Patient, Patient));
+        Assert.Contains("Okafor", failure.ToString(), StringComparison.Ordinal);
+        var generator = Generator(_ => throw failure);
 
         var attempt = await generator.TryPromptOnceAsync("node.plan", "Fictional prompt.", "custom-json", "1", CancellationToken.None);
 
