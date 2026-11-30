@@ -525,6 +525,34 @@ the code a start reads it with) after a 31 package loads, on each pick, on windo
 (decided in the build, #1509). When they cannot be asked, Start stays disabled with A12-004: *"The workflow's checks couldn't be
 run. Reload the page to try again."*
 
+### 5.4 A failed job's sentence and its links
+
+A failed job shows the sentence it ended with (the header's `error`), as written. When a model-service
+failure ended a step (§ 3.4), two links stand beside the sentence, here and in History's header (§ 6.2)
+([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 3):
+
+- **The kind** is read from the rows the page already lists (`GET …/Rows`, History's record): the
+  `failure.kind` of the first node row, in key order, whose `failure` is an object (part 08 § 4). No
+  route and no header member is added. With no such row (a job that failed for another reason, a
+  record written before `failure` existed, rows that couldn't be listed, a kind the page doesn't
+  know) the sentence shows alone, with no link and no error of its own (decided in the build, #1556,
+  D11).
+- **What this means** opens that kind's section of the Help page, `/help#model-error-<kind>`,
+  root-absolute so it works under `<base href>`. The Help page has one section per kind, in a card
+  of its own (`#model-errors`); each quotes the sentence the clinician reads (with *"…"* where the
+  sentence has a count the page can't know) and says in plain words what happened, whether running
+  the workflow again can help, and who to tell.
+- **Email the operator**, for the kinds whose sentence says to tell the operator (`access`,
+  `not-found`, `filtered`, `rejected`), opens a new email to `support@consultologist.ai`, kept in one
+  constant; the footer and the account banner keep `hello@consultologist.ai`. **It never uses
+  `consults@consultologist.ai`,** the intake mailbox, where an email from an active account becomes
+  a consult's draft and starts a job. Only the job id and the kind are filled in, each URL-encoded:
+  `mailto:support@consultologist.ai?subject=Consultologist%20job%20<jobId>&body=Job%3A%20<jobId>%0AError%3A%20<kind>`
+  (decided in the build, #1556, D12). No name, input, label or other text; nothing is sent until the
+  person sends it.
+
+The sentences hold no link (§ 9): records are kept and sentences are also emailed, and links can break.
+
 ## 6. History
 
 ### 6.1 Which records
@@ -544,6 +572,10 @@ As today, plus:
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6980307806), §§ 3.2 and 3.4).
 - **a job that stopped** (not terminal, started more than 60 minutes ago: § 3.6's hard cap) is shown *"Stopped"* with A12-001: *"This job stopped before it
   finished, so it has no record. Run the workflow again."* (decided in the build, #1509, D9).
+- **a failed job's sentence** (the header's `error`), as written; when a model-service failure ended a
+  step, the two links of § 5.4 stand beside it, *What this means* and, where the sentence says to tell
+  the operator, *Email the operator*, chosen by the record's node rows
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 3).
 
 ### 6.3 Banners
 
@@ -789,7 +821,7 @@ The wording below is the starting text. It follows the style rules in [index § 
   Run the workflow again later."*
 - A node whose call failed for a reason no retry changes (§ 3.4; [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556),
   ruling 3), at once, recorded on the node's row with the failure's kind and status and shown in
-  History, one sentence per kind, with no link:
+  History, one sentence per kind, with no link (the pages show two links beside it, § 5.4):
   - `access` (S09-020): *"The model service refused this engine's access. Tell the operator."*
   - `not-found` (S09-021): *"The model service couldn't find something this workflow needs. Tell the operator."*
   - `filtered` (S09-022): *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."*
