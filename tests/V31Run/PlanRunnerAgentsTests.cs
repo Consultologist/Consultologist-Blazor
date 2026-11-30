@@ -398,7 +398,9 @@ public class PlanRunnerAgentsTests
         var host = new FakeRunHost(auto: true).Agent("node.plan", new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, kind, Status: status));
         var recorder = new ListRecorder();
 
-        var result = await new PlanRunner(plan, new RunLimits(), host, recorder).RunAsync(PlanRunnerLeavesTests.Inputs(), FakeRunHost.Start);
+        // bounded: a final kind that was ever retried would wait on the auto host's timer for good
+        var result = await new PlanRunner(plan, new RunLimits(), host, recorder).RunAsync(PlanRunnerLeavesTests.Inputs(), FakeRunHost.Start)
+            .WaitAsync(TimeSpan.FromSeconds(30));
 
         Assert.Equal(RunState.Failed, result.State);
         Assert.Equal("node.plan", result.FailedKey);
@@ -413,6 +415,59 @@ public class PlanRunnerAgentsTests
         Assert.Equal(Failure(kind, status), row.Detail["failure"]!.ToJsonString());
         Assert.Equal(new ModelFailure(kind, status), result.Failure);
         Assert.True(ModelFailureKinds.IsFinal(kind));
+    }
+
+    /// <summary>#1556 ruling 3 (D10): retried attempts whose statuses differ: the failure holds the last answer's.</summary>
+    [Fact]
+    public async Task RetriedAttemptsOfDifferingStatuses_TheFailureHoldsTheLast()
+    {
+        var plan = RunFixture.Plan(Planned(), StubTemplates.Empty());
+        var host = new FakeRunHost(auto: true).Agent("node.plan",
+            [.. new[] { 500, 502, 503, 500, 504 }.Select(status => new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "server-error", Status: status))]);
+        var recorder = new ListRecorder();
+        var runner = new PlanRunner(plan, new RunLimits(), host, recorder);
+
+        var result = await FakeRunHost.Drive(() =>
+        {
+            var run = runner.RunAsync(PlanRunnerLeavesTests.Inputs(), FakeRunHost.Start);
+            for (var wait = 1; wait <= 4; wait++)
+                host.Advance(TimeSpan.FromSeconds(5));
+            return run;
+        });
+
+        Assert.Equal(RunState.Failed, result.State);
+        Assert.Equal(5, host.Calls.Count);
+        Assert.Equal(4, recorder.Row("node.plan").Detail["retries"]!.AsArray().Count);
+        Assert.Equal(Failure("server-error", 504), recorder.Row("node.plan").Detail["failure"]!.ToJsonString());
+        Assert.Equal(new ModelFailure("server-error", 504), result.Failure);
+    }
+
+    /// <summary>#1556 ruling 3: a 503 is tried again; the 401 that answers the retry is final: one retry, then access.</summary>
+    [Fact]
+    public async Task A503ThenA401_IsOneRetry_ThenAccess()
+    {
+        var plan = RunFixture.Plan(Planned(), StubTemplates.Empty());
+        var host = new FakeRunHost(auto: true).Agent("node.plan",
+            new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "server-error", Status: 503),
+            new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "access", Status: 401));
+        var recorder = new ListRecorder();
+        var runner = new PlanRunner(plan, new RunLimits(), host, recorder);
+
+        var result = await FakeRunHost.Drive(() =>
+        {
+            var run = runner.RunAsync(PlanRunnerLeavesTests.Inputs(), FakeRunHost.Start);
+            host.Advance(TimeSpan.FromSeconds(5));
+            return run;
+        });
+
+        Assert.Equal(RunState.Failed, result.State);
+        Assert.Equal("The model service refused this engine's access. Tell the operator.", result.Sentence);
+        V31Contract.AssertSentence(new SourceRefusal("S09-020", result.Sentence!, ""));
+        Assert.Equal(2, host.Calls.Count);
+        var retry = Assert.Single(recorder.Row("node.plan").Detail["retries"]!.AsArray());
+        Assert.Equal("server-error", (string?)retry!["error"]);
+        Assert.Equal(Failure("access", 401), recorder.Row("node.plan").Detail["failure"]!.ToJsonString());
+        Assert.Equal(new ModelFailure("access", 401), result.Failure);
     }
 
     /// <summary>#1556 ruling 3 (D6): an error kind that is none of the nine is a server error: tried again, and named so.</summary>

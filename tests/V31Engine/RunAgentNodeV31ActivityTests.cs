@@ -63,6 +63,7 @@ public class RunAgentNodeV31ActivityTests
         var outcome = await activity.RunAsync(Input(job, Plan(1)), CancellationToken.None);
 
         Assert.Equal((AgentOutcomeKind.Throttled, (string?)null, 1500, (string?)null), Of(outcome));
+        Assert.Equal(429, outcome.Status);
     }
 
     [Fact]
@@ -137,25 +138,47 @@ public class RunAgentNodeV31ActivityTests
         Assert.Equal((AgentOutcomeKind.Completed, "", 0, (string?)null), Of(outcome));
     }
 
-    [Fact]
-    public async Task A401_IsAnsweredAsAServiceFailure()
+    [Theory]
+    [InlineData(401, null, "access")]
+    [InlineData(403, null, "access")]
+    [InlineData(404, null, "not-found")]
+    [InlineData(400, "content_filter", "filtered")]
+    [InlineData(400, "context_length_exceeded", "too-long")]
+    [InlineData(400, null, "rejected")]
+    [InlineData(503, null, "server-error")]
+    public async Task A400_IsAnsweredAsAServiceFailure_WithItsKindAndStatus(int status, string? code, string kind)
     {
+        // #1556 ruling 3 (D6): the outcome carries the kind and the HTTP status, never the service's message
         var (activity, agent, job) = Activity("nested-note");
-        agent.Throw = AgentAttemptTests.Failed(401);
+        agent.Throw = code == null
+            ? AgentAttemptTests.Failed(status)
+            : AgentAttemptTests.FailedWith(status, $$$"""{"error":{"code":"{{{code}}}","message":"Margaret Okafor, 61, has metastatic disease"}}""");
 
         var outcome = await activity.RunAsync(Input(job, Plan(1)), CancellationToken.None);
 
-        Assert.Equal((AgentOutcomeKind.ServiceFailure, "server-error"), (outcome.Kind, outcome.ErrorKind));
+        Assert.Equal((AgentOutcomeKind.ServiceFailure, kind, (int?)status), (outcome.Kind, outcome.ErrorKind, outcome.Status));
+        Assert.Null(outcome.Reply);
+    }
+
+    [Fact]
+    public async Task ATimeOut_IsAnsweredWithNoStatus()
+    {
+        var (activity, agent, job) = Activity("nested-note");
+        agent.Throw = new TaskCanceledException("Timed out.", new TimeoutException());
+
+        var outcome = await activity.RunAsync(Input(job, Plan(1)), CancellationToken.None);
+
+        Assert.Equal((AgentOutcomeKind.ServiceFailure, "timeout", (int?)null), (outcome.Kind, outcome.ErrorKind, outcome.Status));
     }
 
     [Fact]
     public async Task AnyOtherFailure_Propagates()
     {
-        // a 400 is not a service failure a 31 call retries; the orchestration fails the job with A06-010
+        // what is not the model service's answer (here, the engine's own configuration) propagates; the orchestration fails the job with A06-010
         var (activity, agent, job) = Activity("nested-note");
-        agent.Throw = AgentAttemptTests.Failed(400);
+        agent.Throw = new InvalidOperationException("Azure AI configuration missing: AzureAI__Endpoint and a catalog-resolved agent name/version are required");
 
-        await Assert.ThrowsAsync<System.ClientModel.ClientResultException>(() => activity.RunAsync(Input(job, Plan(1)), CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => activity.RunAsync(Input(job, Plan(1)), CancellationToken.None));
     }
 
     [Fact]

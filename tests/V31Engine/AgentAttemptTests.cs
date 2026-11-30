@@ -1,3 +1,4 @@
+#pragma warning disable OPENAI001
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using Consultologist.Api.Agents;
@@ -20,7 +21,7 @@ public class AgentAttemptTests
     {
         var attempt = AgentAttempt.Of(Failed(429, ("retry-after-ms", "1500"), ("retry-after", "9")), CancellationToken.None, Now);
 
-        Assert.Equal(new AgentAttempt(AgentOutcomeKind.Throttled, null, null, 1500, null), attempt);
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.Throttled, null, null, 1500, null, 429), attempt);
     }
 
     [Fact]
@@ -33,24 +34,97 @@ public class AgentAttemptTests
     [Fact]
     public void A429_WithNoWait_IsThrottled_WithNone()
     {
-        Assert.Equal(new AgentAttempt(AgentOutcomeKind.Throttled, null, null, null, null), AgentAttempt.Of(Failed(429), CancellationToken.None, Now));
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.Throttled, null, null, null, null, 429), AgentAttempt.Of(Failed(429), CancellationToken.None, Now));
     }
 
     [Theory]
-    [InlineData(500)]
-    [InlineData(503)]
-    public void A5xxResponse_IsAServiceFailure_ServerError(int status)
+    [InlineData(429, null, "throttled", null)]
+    [InlineData(500, null, "service", "server-error")]
+    [InlineData(503, null, "service", "server-error")]
+    [InlineData(401, null, "service", "access")]
+    [InlineData(403, null, "service", "access")]
+    [InlineData(404, null, "service", "not-found")]
+    [InlineData(400, "content_filter", "service", "filtered")]
+    [InlineData(400, "context_length_exceeded", "service", "too-long")]
+    [InlineData(400, "invalid_prompt", "service", "rejected")]
+    [InlineData(400, null, "service", "rejected")]
+    [InlineData(408, null, "service", "rejected")]
+    [InlineData(409, null, "service", "rejected")]
+    [InlineData(422, null, "service", "rejected")]
+    [InlineData(425, null, "service", "rejected")]
+    public void EachCause_IsItsKind_WithItsStatus(int status, string? code, string kind, string? errorKind)
     {
-        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "server-error"), AgentAttempt.Of(Failed(status), CancellationToken.None, Now));
+        // #1556 ruling 3 (D6, D14): the ruling's table row by row; only the status and a code of the fixed list are read
+        var failure = code == null ? Failed(status) : FailedWith(status, $$$"""{"error":{"code":"{{{code}}}","message":"Fictional."}}""");
+
+        var attempt = AgentAttempt.Of(failure, CancellationToken.None, Now)!;
+
+        Assert.Equal(kind == "throttled" ? AgentOutcomeKind.Throttled : AgentOutcomeKind.ServiceFailure, attempt.Kind);
+        Assert.Equal(errorKind, attempt.ErrorKind);
+        Assert.Equal(status, attempt.Status);
+        Assert.Null(attempt.Text);
+    }
+
+    [Fact]
+    public void ATimeOutAndNoConnection_HaveNoStatus()
+    {
+        var timedOut = new TaskCanceledException("The operation was cancelled because it exceeded the configured timeout.", new TimeoutException());
+        var refused = new HttpRequestException("Connection refused");
+
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "timeout", null), AgentAttempt.Of(timedOut, CancellationToken.None, Now));
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "connection", null), AgentAttempt.Of(refused, CancellationToken.None, Now));
     }
 
     [Theory]
-    [InlineData(401)]
-    [InlineData(403)]
-    public void A401OrA403_IsAServiceFailure(int status)
+    [InlineData("this is not JSON")]
+    [InlineData("")]
+    [InlineData("""{"error":{"code":400,"message":"Fictional."}}""")]
+    [InlineData("""{"error":{"code":{"value":"content_filter"}}}""")]
+    [InlineData("""{"error":"content_filter"}""")]
+    [InlineData("""{"code":"content_filter"}""")]
+    [InlineData("""["content_filter"]""")]
+    [InlineData("""{"error":{"code":"content_filter""")]
+    public void AFourHundredWhoseBodyIsNotWhatIsExpected_IsRejected(string body)
     {
-        // ruling 10 on #1549 (D8): the model deployment refusing the service's credentials is said as S09-011, as kind "server-error" (until #1556 ruling 3 names it access)
-        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "server-error"), AgentAttempt.Of(Failed(status), CancellationToken.None, Now));
+        // Review Focus 2: no exception, and nothing of the body kept
+        var attempt = AgentAttempt.Of(FailedWith(400, body), CancellationToken.None, Now);
+
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "rejected", 400), attempt);
+    }
+
+    [Fact]
+    public void OnlyTheStatusAndTheCodeAreRead()
+    {
+        const string patient = "Margaret Okafor, 61, has metastatic disease";
+        var failure = FailedWith(400, $$$"""{"error":{"code":"{{{patient}}}","message":"{{{patient}}} (fictional)","param":"{{{patient}}}","type":"invalid_request_error"}}""",
+            ("x-ms-detail", patient));
+
+        var attempt = AgentAttempt.Of(failure, CancellationToken.None, Now)!;
+
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "rejected", 400), attempt);
+        var serialised = System.Text.Json.JsonSerializer.Serialize(attempt);
+        foreach (var word in new[] { "Margaret", "Okafor", "61", "metastatic", "disease" })
+            Assert.DoesNotContain(word, serialised, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("""[{"type":"message","id":"msg_1","status":"incomplete","role":"assistant","content":[{"type":"output_text","text":"A partial reply for Dr A. Sample.","annotations":[]}]}]""")]
+    [InlineData("[]")]
+    public void AResponseTheFilterEnded_IsFiltered_NeverAnEmptyReply(string output)
+    {
+        // D8: HTTP 200, status incomplete, incomplete_details.reason content_filter: filtered, whatever text it holds
+        var attempt = AgentAttempt.OfResponse(Response("incomplete", """{"reason":"content_filter"}""", output));
+
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "filtered", 200), attempt);
+    }
+
+    [Fact]
+    public void AResponseCompleted_OrIncompleteForItsLength_IsReadAsToday()
+    {
+        const string output = """[{"type":"message","id":"msg_1","status":"completed","role":"assistant","content":[{"type":"output_text","text":"A reply for Dr A. Sample.","annotations":[]}]}]""";
+
+        Assert.Null(AgentAttempt.OfResponse(Response("completed", "null", output)));
+        Assert.Null(AgentAttempt.OfResponse(Response("incomplete", """{"reason":"max_output_tokens"}""", output)));
     }
 
     [Fact]
@@ -75,8 +149,9 @@ public class AgentAttemptTests
     [Fact]
     public void AnythingElse_AndTheHostsOwnCancellation_Propagate()
     {
-        Assert.Null(AgentAttempt.Of(Failed(400), CancellationToken.None, Now));
-        Assert.Null(AgentAttempt.Of(Failed(404), CancellationToken.None, Now));
+        // a status that is neither 4xx nor 5xx, and a ClientResultException with no response and nothing inside it
+        Assert.Null(AgentAttempt.Of(Failed(302), CancellationToken.None, Now));
+        Assert.Null(AgentAttempt.Of(new ClientResultException("Fictional.", null, null), CancellationToken.None, Now));
         Assert.Null(AgentAttempt.Of(new InvalidOperationException("Azure AI configuration missing"), CancellationToken.None, Now));
         Assert.Null(AgentAttempt.Of(new HttpRequestException("Forbidden", null, System.Net.HttpStatusCode.Forbidden), CancellationToken.None, Now));
         Assert.Null(AgentAttempt.Of(new TaskCanceledException(), new CancellationToken(canceled: true), Now));
@@ -121,9 +196,18 @@ public class AgentAttemptTests
 
     /// <summary>What the SDK throws for a response of <paramref name="status"/> with <paramref name="headers"/>.</summary>
     internal static ClientResultException Failed(int status, params (string Name, string Value)[] headers) =>
-        new(new FakeResponse(status, headers));
+        new(new FakeResponse(status, "", headers));
 
-    private sealed class FakeResponse(int status, (string Name, string Value)[] headers) : PipelineResponse
+    /// <summary>What the SDK throws for a response of <paramref name="status"/> whose body is <paramref name="body"/>.</summary>
+    internal static ClientResultException FailedWith(int status, string body, params (string Name, string Value)[] headers) =>
+        new(new FakeResponse(status, body, headers));
+
+    /// <summary>A response with HTTP 200 as the SDK reads it from JSON: its <c>status</c>, <c>incomplete_details</c> and <c>output</c>.</summary>
+    internal static OpenAI.Responses.ResponseResult Response(string status, string incompleteDetails, string output) =>
+        ModelReaderWriter.Read<OpenAI.Responses.ResponseResult>(BinaryData.FromString(
+            $$$"""{"id":"resp_1","object":"response","created_at":1763301600,"status":"{{{status}}}","incomplete_details":{{{incompleteDetails}}},"model":"fictional","output":{{{output}}},"parallel_tool_calls":true,"tool_choice":"auto","tools":[]}"""))!;
+
+    private sealed class FakeResponse(int status, string body, (string Name, string Value)[] headers) : PipelineResponse
     {
         public override int Status => status;
 
@@ -131,7 +215,7 @@ public class AgentAttemptTests
 
         public override Stream? ContentStream { get; set; }
 
-        public override BinaryData Content => BinaryData.FromString("");
+        public override BinaryData Content => BinaryData.FromString(body);
 
         protected override PipelineResponseHeaders HeadersCore => new FakeHeaders(headers);
 

@@ -1,3 +1,4 @@
+#pragma warning disable OPENAI001
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Consultologist.Api.Agents;
@@ -90,23 +91,140 @@ public class OrchestratorV31Tests
     }
 
     [Fact]
-    public async Task AModelThatAnswers401EveryTime_FailsTheNodeWithS09_011_NotTheEngineFault()
+    public async Task AModelThatAnswers401_FailsTheJobAtOnce_AndTheAlertNamesTheCause()
     {
-        // ruling 10 on #1549 (D8): the deployment's 401 is classified as a service failure of kind "server-error" (until #1556 ruling 3 names it access)
+        // #1556 ruling 3 (replaces #1549 ruling 10): a 401 is access, final: one call, S09-020, never the engine fault A06-010
         var job = V31Job.Of("nested-note");
         var stub = job.Agent;
-        var refused = AgentAttempt.Of(AgentAttemptTests.Failed(401), CancellationToken.None, DateTimeOffset.UtcNow)!;
-        job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(refused.Kind, null, 5000, refused.ErrorKind) : stub(call);
+        job.Agent = call => call.Key == "node.plan" ? OutcomeOf(AgentAttemptTests.Failed(401)) : stub(call);
         var context = job.Context();
 
         await V31Job.RunAsync(context);
 
         Assert.Equal(ConsultGenerationJobStatuses.Failed, job.State.Status);
         var sentence = job.State.FailureError!;
-        V31Contract.AssertSentence(new SourceRefusal("S09-011", sentence, ""));
-        Assert.Equal("The model service returned an error 5 times in a row. Run the workflow again later.", sentence);
+        V31Contract.AssertSentence(new SourceRefusal("S09-020", sentence, ""));
+        Assert.Equal("The model service refused this engine's access. Tell the operator.", sentence);
         Assert.NotEqual(ConsultGenerationOrchestratorV31.EngineFault, sentence);
+        Assert.Single(V31Job.AgentCalls(context), c => c.Key == "node.plan");
+        var row = await NodeRow(job, "node.plan");
+        Assert.Equal("""{"kind":"access","status":401}""", row["failure"]!.ToJsonString());
+        Assert.Empty(row["retries"]!.AsArray());
+        Assert.Equal([new OperatorAlert(OperatorAlertKinds.JobFailed, V31Job.JobId, "node.plan", null, "access", 401)], job.Alerts);
         Assert.Equal(0, context.PendingTimers);
+    }
+
+    [Theory]
+    [InlineData("access", 403, null, "S09-020", 1)]
+    [InlineData("not-found", 404, null, "S09-021", 1)]
+    [InlineData("filtered", 400, "content_filter", "S09-022", 1)]
+    [InlineData("filtered", 200, null, "S09-022", 1)]
+    [InlineData("too-long", 400, "context_length_exceeded", "S09-023", 1)]
+    [InlineData("rejected", 400, "invalid_prompt", "S09-024", 1)]
+    [InlineData("rejected", 422, null, "S09-024", 1)]
+    [InlineData("server-error", 503, null, "S09-011", 5)]
+    [InlineData("timeout", null, null, "S09-011", 5)]
+    [InlineData("connection", null, null, "S09-011", 5)]
+    [InlineData("capacity", 429, null, "S09-010", -1)]
+    public async Task EachCause_FailsTheJob_WithItsSentence_ItsFailure_AndItsAlert(string kind, int? status, string? code, string id, int calls)
+    {
+        // #1556 ruling 3: each row of the table, from what the SDK gives through AgentAttempt, to the job's sentence, the
+        // row's failure and the operator's alert
+        var job = V31Job.Of("nested-note");
+        var stub = job.Agent;
+        AgentOutcome answer = (kind, status) switch
+        {
+            ("filtered", 200) => OutcomeOf(AgentAttempt.OfResponse(AgentAttemptTests.Response("incomplete", """{"reason":"content_filter"}""", "[]"))!),
+            ("timeout", _) => OutcomeOf(new TaskCanceledException("Timed out.", new TimeoutException())),
+            ("connection", _) => OutcomeOf(new HttpRequestException("No such host is known.")),
+            ("capacity", _) => OutcomeOf(AgentAttemptTests.Failed(429, ("retry-after-ms", "60000"))),
+            _ => OutcomeOf(code == null
+                ? AgentAttemptTests.Failed(status!.Value)
+                : AgentAttemptTests.FailedWith(status!.Value, $$$"""{"error":{"code":"{{{code}}}","message":"Fictional."}}""")),
+        };
+        job.Agent = call => call.Key == "node.plan" ? answer : stub(call);
+        var context = job.Context();
+
+        await V31Job.RunAsync(context);
+
+        Assert.Equal(ConsultGenerationJobStatuses.Failed, job.State.Status);
+        V31Contract.AssertSentence(new SourceRefusal(id, job.State.FailureError!, ""));
+        if (calls > 0)
+            Assert.Equal(calls, V31Job.AgentCalls(context).Count(c => c.Key == "node.plan"));
+        var row = await NodeRow(job, "node.plan");
+        Assert.Equal(new JsonObject { ["kind"] = kind, ["status"] = status }.ToJsonString(), row["failure"]!.ToJsonString());
+        Assert.Equal(new OperatorAlert(OperatorAlertKinds.JobFailed, V31Job.JobId, "node.plan", null, kind, status),
+            Assert.Single(job.Alerts, a => a.Kind == OperatorAlertKinds.JobFailed));
+        Assert.Equal(0, context.PendingTimers);
+    }
+
+    [Fact]
+    public async Task AMessageFromTheService_ReachesNothing()
+    {
+        // the fake service's 400 holds made-up patient text in its message, its param and a header: through the real
+        // agent client and activity, none of it reaches a log line, the record, the job's error or the alert
+        const string patient = "Margaret Okafor, 61, has metastatic disease";
+        var job = V31Job.Of("nested-note");
+        var stub = job.Agent;
+        var clientLog = new CapturingLogger<AgentSectionGenerator>();
+        var activityLog = new CapturingLogger<RunAgentNodeV31Activity>();
+        var generator = new AgentSectionGenerator(clientLog, Substitute.For<Azure.Core.TokenCredential>(), (_, _, _) =>
+            throw AgentAttemptTests.FailedWith(400, $$$"""{"error":{"code":"content_filter","message":"{{{patient}}}","param":"{{{patient}}}"}}""", ("x-ms-detail", patient)));
+        var activity = new RunAgentNodeV31Activity(job.Store, generator, new Lazy<V31AgentsCatalogue>(() => V31AgentsCatalogue.Load()),
+            job.Blobs, activityLog, null);
+        job.AgentActivity = input => input.Call.Key == "node.plan"
+            ? activity.RunAsync(input, CancellationToken.None).GetAwaiter().GetResult()
+            : stub(input.Call);
+        var alertLog = new CapturingLogger<OperatorAlerts>();
+        var mailed = new List<string>();
+        var mail = Substitute.For<Consultologist.Api.Email.IGraphMailClient>();
+        mail.SendMailAsync(default!, default!, default!, default!, default, default).ReturnsForAnyArgs(call =>
+        {
+            mailed.Add(call.ArgAt<string>(2) + "\n" + call.ArgAt<string>(3));
+            return Task.CompletedTask;
+        });
+        var alerts = new OperatorAlerts(mail, new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            [OperatorAlerts.AddressSetting] = "operator@example.com",
+            ["EmailIntake:MailboxAddress"] = "consults@example.com",
+        }).Build(), alertLog);
+        job.Alert = alert => alerts.RaiseAsync(alert, CancellationToken.None).GetAwaiter().GetResult();
+        var context = job.Context();
+
+        await V31Job.RunAsync(context);
+
+        Assert.Equal(ConsultGenerationJobStatuses.Failed, job.State.Status);
+        Assert.Equal("filtered", (string?)(await NodeRow(job, "node.plan"))["failure"]!["kind"]);
+        Assert.Single(V31Job.AgentCalls(context), c => c.Key == "node.plan");
+        var mailedAlert = Assert.Single(mailed);
+        Assert.Contains("Failure: filtered\nStatus: 400\n", mailedAlert, StringComparison.Ordinal);
+        var rows = await job.Rows.ListAsync(V31Job.JobId, CancellationToken.None);
+        var blobs = job.Blobs.Blobs.Names().Select(n => System.Text.Encoding.UTF8.GetString(job.Blobs.Blobs.BytesOf(n.Container, n.Name)!));
+        var everywhere = new[]
+            {
+                clientLog.Everything, activityLog.Everything, context.Log.Everything, job.RecordLog.Everything, job.SealLog.Everything,
+                alertLog.Everything, job.State.FailureError!, string.Join("\n", rows.Select(r => r.Json)), string.Join("\n", blobs),
+                string.Join("\n", mailed),
+                string.Join("\n", context.Calls.Where(c => c.Name == ConsultGenerationActivityNames.AlertOperatorV31).Select(c => c.InputJson)),
+            };
+        foreach (var place in everywhere)
+        {
+            Assert.DoesNotContain("Okafor", place, StringComparison.Ordinal);
+            Assert.DoesNotContain("metastatic", place, StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>#1556: the outcome the agent activity gives for an attempt that ended with <paramref name="failure"/>, as <see cref="AgentAttempt.Of"/> reads it.</summary>
+    private static AgentOutcome OutcomeOf(Exception failure) => OutcomeOf(AgentAttempt.Of(failure, CancellationToken.None, DateTimeOffset.UtcNow)!);
+
+    private static AgentOutcome OutcomeOf(AgentAttempt attempt) =>
+        new(attempt.Kind, null, attempt.RetryAfterMilliseconds ?? 5000, attempt.ErrorKind, Status: attempt.Status);
+
+    /// <summary>#1556: the node row of <paramref name="key"/> in the job's stored record.</summary>
+    private static async Task<JsonObject> NodeRow(V31Job job, string key)
+    {
+        var rows = await job.Rows.ListAsync(V31Job.JobId, CancellationToken.None);
+        return JsonNode.Parse(Assert.Single(rows, r => r.Key == key).Json)!.AsObject();
     }
 
     [Fact]
@@ -781,7 +899,7 @@ public class OrchestratorV31Tests
                 await Assert.ThrowsAsync<Microsoft.DurableTask.TaskFailedException>(() => V31Job.RunAsync(context));
                 break;
             default:
-                job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "server-error") : stub(call);
+                job.Agent = call => call.Key == "node.plan" ? new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "server-error", Status: 503) : stub(call);
                 if (how.EndsWith("too", StringComparison.Ordinal))
                     job.Alert = _ => throw new InvalidOperationException("The mailbox is down.");
                 await V31Job.RunAsync(context);
@@ -798,7 +916,12 @@ public class OrchestratorV31Tests
             },
             job.State.FailureError);
         var alert = Assert.Single(context.Calls, c => c.Name == ConsultGenerationActivityNames.AlertOperatorV31);
-        Assert.Equal(new OperatorAlert(OperatorAlertKinds.JobFailed, V31Job.JobId, how.StartsWith("a failed node", StringComparison.Ordinal) ? "node.plan" : null, null),
+        var failedNode = how.StartsWith("a failed node", StringComparison.Ordinal);
+        // #1556 ruling 3 (D13): a node the model service failed names the cause and the last answer's status; the others none
+        Assert.Equal(
+            failedNode
+                ? new OperatorAlert(OperatorAlertKinds.JobFailed, V31Job.JobId, "node.plan", null, "server-error", 503)
+                : new OperatorAlert(OperatorAlertKinds.JobFailed, V31Job.JobId, null, null),
             JsonSerializer.Deserialize<OperatorAlert>(alert.InputJson));
         Assert.DoesNotContain("Margaret", alert.InputJson, StringComparison.Ordinal);
         // raised once the job is final, and after nothing else

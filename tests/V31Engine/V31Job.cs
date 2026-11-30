@@ -137,6 +137,9 @@ internal sealed class V31Job
     /// <summary>Answers each attempt of an agent call.</summary>
     public Func<AgentCall, AgentOutcome> Agent { get; set; }
 
+    /// <summary>#1556 (ruling 3): when set, answers each <c>run-agent-node-v31</c> call from its whole input, in place of <see cref="Agent"/>.</summary>
+    public Func<RunAgentNodeV31Input, AgentOutcome>? AgentActivity { get; set; }
+
     /// <summary>#1505: answers each attempt of a delivery send (by default, sent).</summary>
     public Func<DeliverV31Input, DeliverySendOutcome> Deliver { get; set; } = _ => new DeliverySendOutcome(DeliverySendResult.Sent, null);
 
@@ -183,7 +186,9 @@ internal sealed class V31Job
                 new LoadPlanV31Activity(Store).RunAsync((LoadPlanV31Input)payload!, CancellationToken.None).GetAwaiter().GetResult())
             .On(ConsultGenerationActivityNames.LoadRunInputsV31, payload =>
                 new LoadRunInputsV31Activity(Inputs, Store, Toolchain.Value).RunAsync((LoadRunInputsV31Input)payload!, CancellationToken.None).GetAwaiter().GetResult())
-            .On(ConsultGenerationActivityNames.RunAgentNodeV31, payload => Agent(((RunAgentNodeV31Input)payload!).Call))
+            .On(ConsultGenerationActivityNames.RunAgentNodeV31, payload => AgentActivity is { } activity
+                ? activity((RunAgentNodeV31Input)payload!)
+                : Agent(((RunAgentNodeV31Input)payload!).Call))
             .On(ConsultGenerationActivityNames.EvaluateRuleV31, payload =>
                 new EvaluateRuleV31Activity(Store, NullLogger<EvaluateRuleV31Activity>.Instance)
                     .RunAsync((EvaluateRuleV31Input)payload!, CancellationToken.None).GetAwaiter().GetResult())
