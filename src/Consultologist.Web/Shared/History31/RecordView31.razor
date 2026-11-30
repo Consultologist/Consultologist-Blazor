@@ -13,7 +13,7 @@
 *@
 <CascadingValue Value="_links" IsFixed="true">
 <div class="history31">
-    <Header31 Detail="@Detail" Content="@Content" Stopped="@Stopped">
+    <Header31 Detail="@Detail" Content="@Content" Stopped="@Stopped" FailureKind="@ModelFailure31.KindOf(Record.Nodes.Select(node => node.Json))">
         @if (Terminal)
         {
             <div class="history31-actions">

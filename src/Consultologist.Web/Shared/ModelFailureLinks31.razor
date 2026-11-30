@@ -1,0 +1,25 @@
+@using Consultologist.Web.Services.Provenance.V31
+@*
+    #1556 ruling 3 (D11, D12; part 09 §§ 4.2, 6.2): the two links beside a job's sentence on Create and History, chosen by the
+    failed node row's failure.kind. "What this means" opens that kind's section of the Help page; "Email the operator", only
+    where the sentence says to tell the operator, opens a new email to the support address with the job id and the kind and
+    nothing else. Nothing is sent until the person sends it. Nothing for a missing or unknown kind.
+*@
+@if (ModelFailure31.IsKnown(Kind))
+{
+    <span class="model-failure-links">
+        <a class="model-failure-help" href="@ModelFailure31.HelpHref(Kind!)">What this means</a>
+        @if (ModelFailure31.TellsTheOperator(Kind!) && !string.IsNullOrWhiteSpace(JobId))
+        {
+            <a class="model-failure-mail" href="@ModelFailure31.MailHref(JobId, Kind!)">Email the operator</a>
+        }
+    </span>
+}
+
+@code {
+    /// <summary>The failure's kind (<see cref="ModelFailure31.KindOf"/>); null when no node row holds one.</summary>
+    [Parameter] public string? Kind { get; set; }
+
+    /// <summary>The job's id, the email's only other value.</summary>
+    [Parameter] public string? JobId { get; set; }
+}
