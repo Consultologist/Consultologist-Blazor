@@ -2590,7 +2590,7 @@ with no gate is migrated by the first run alone, byte for byte as before; past f
 reads only through area 14's terms: the deliverables pass records the terms it joins (`Migrated.SourceRanTerms`), each
 with its source's **decision** (#1556, ruling 4, D3: `Migrated.FlowDecisions`, filled in `WriteFlow` for a top-level
 `if` with no `else`, its rule as written, and a top-level `case` with no `else` that misses a value, the `or` of
-`{"===":[{"var":<subject>},<value>]}` over the values 30's branches list; none for a hand edit, a nested flow or another
+`{"===":[{"var":<subject>},<value>]}` over the values 30's branches list, which says whether the flow takes a branch, not which one; none for a hand edit, a nested flow or another
 source that may not be valued), and `GatesAsWritten` takes them off the end of the written `if`
 (`WithoutSourceRanTerms`). A gate reads the decision in the term's place (D4, `GatingDeliverable.PartFor`): each
 deliverable's part for a top-level node is 30's own condition and then each term's decision, one or joined by `and`,
@@ -2602,7 +2602,7 @@ decision (D5) keeps area 15's rule for that source: what it reaches takes, from 
 the `if` without the undecided terms, and always runs when one of them has nothing left; any other node keeps the term;
 the deliverables pass says A10-095 once per deliverable. `MigrateNodesTests.Decisions.cs` runs 30's engine and the
 migrated package offline on the same request for each of ruling 4's mixes and finds the same model calls; part 10
-§ 1.2's gate row says the rule and what it leaves to the owner. #1549 (ruling 14):
+§ 1.2's gate row says the rule. #1549 (ruling 14):
 a subtree holding a `while` is gated as any other (its leaves take the `if`); a classifier, which 30 always ran beside
 the firing closure, is never gated, and is recognised as 30's `WorkflowNodeRoles.IsClassifierOf` recognises one (kind
 `classifier`, or any format whose type is `enum`: `IsClassifier30`); and a `<macro>_applies` judgement takes its
