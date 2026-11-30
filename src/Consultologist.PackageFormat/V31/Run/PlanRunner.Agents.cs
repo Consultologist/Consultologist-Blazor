@@ -36,6 +36,9 @@ public sealed partial class PlanRunner
 
         /// <summary>#1506 (area 09; R14): the tokens its attempts spent, summed (<c>{ input, output, total }</c>); null while none said.</summary>
         public JsonObject? Tokens { get; set; }
+
+        /// <summary>#1556 ruling 3 (D10): the model-service failure that ended the call (part 08 § 4's <c>failure</c>); null while none did.</summary>
+        public ModelFailure? Failure { get; set; }
     }
 
     private sealed partial class Run
@@ -69,9 +72,12 @@ public sealed partial class PlanRunner
         /// An attempt's outcome (part 09 § 3.4, D7). A reply goes to <see cref="RepliedAsync"/>. A 429 adds its wait to the
         /// node's: past <see cref="RunLimits.CapacityWaitMinutes"/> the node fails with S09-010, else it waits on the host's
         /// timer and calls again. Another service failure counts: at <see cref="RunLimits.ServiceAttempts"/> the node fails with
-        /// S09-011, else it waits and calls again. The slot is held throughout, and a retry is part of its call. A call that could
-        /// not be made (<see cref="AgentOutcomeKind.Failed"/>) fails the node at once: S05-062 for <c>steps</c>, A06-008 for
-        /// <c>compose</c>, S07-006 for <c>plan</c> (and any other kind).
+        /// S09-011, else it waits and calls again. The slot is held throughout, and a retry is part of its call. #1556 ruling 3
+        /// (D6, D9, D10): a service failure no retry changes (<see cref="ModelFailureKinds.IsFinal"/>) fails the node at once
+        /// with its kind's sentence (S09-020 to S09-024); a kind not of the nine is a <c>server-error</c>. The failure that
+        /// ends the node is kept as the row's <c>failure</c>: its kind and the last answer's status (429 for capacity). A call
+        /// that could not be made (<see cref="AgentOutcomeKind.Failed"/>) fails the node at once: S05-062 for <c>steps</c>,
+        /// A06-008 for <c>compose</c>, S07-006 for <c>plan</c> (and any other kind).
         /// </summary>
         private async Task AgentAsync(RunInstance instance, AgentOutcome outcome)
         {
@@ -92,12 +98,13 @@ public sealed partial class PlanRunner
                 case AgentOutcomeKind.Throttled:
                     if (state.CapacityWaited + wait > limits.CapacityWaitMinutes * 60_000L)
                     {
+                        state.Failure = new ModelFailure(ModelFailureKinds.Capacity, 429);
                         await FailAsync(instance, $"The model service stayed busy for {Count(limits.CapacityWaitMinutes)} minutes. Run the workflow again later.");
                         return;
                     }
 
                     state.CapacityWaited += wait;
-                    Retry(instance, wait, "capacity", null);
+                    Retry(instance, wait, ModelFailureKinds.Capacity, null);
                     await CapacityWaitedAsync(instance, wait);
                     return;
                 case AgentOutcomeKind.Failed:
@@ -111,15 +118,25 @@ public sealed partial class PlanRunner
                     });
                     return;
                 default:
-                    state.ServiceFailures++;
-                    if (state.ServiceFailures >= limits.ServiceAttempts)
+                    var kind = RecordedError(outcome.ErrorKind);
+                    if (ModelFailureKinds.IsFinal(kind))
                     {
-                        await FailAsync(instance,
-                            $"The model service {ErrorWords(outcome.ErrorKind)} {Count(limits.ServiceAttempts)} times in a row. Run the workflow again later.");
+                        // #1556 ruling 3: no retry changes it, so the node fails at once with its kind's sentence.
+                        state.Failure = new ModelFailure(kind, outcome.Status);
+                        await FailAsync(instance, RunSentences.ModelFailure(kind));
                         return;
                     }
 
-                    Retry(instance, wait, "service", RecordedError(outcome.ErrorKind));
+                    state.ServiceFailures++;
+                    if (state.ServiceFailures >= limits.ServiceAttempts)
+                    {
+                        state.Failure = new ModelFailure(kind, outcome.Status);
+                        await FailAsync(instance,
+                            $"The model service {ErrorWords(kind)} {Count(limits.ServiceAttempts)} times in a row. Run the workflow again later.");
+                        return;
+                    }
+
+                    Retry(instance, wait, "service", kind);
                     return;
             }
         }
@@ -140,13 +157,13 @@ public sealed partial class PlanRunner
             flights.Add(new Flight(instance, host.DelayAsync(TimeSpan.FromMilliseconds(wait), timers.Token), FlightKind.Retry));
         }
 
-        /// <summary>Part 08 § 4's <c>error</c> for the host's kind of a service failure: <c>timeout</c>, <c>5xx</c> or <c>connection</c>.</summary>
-        private static string RecordedError(string? kind) => kind switch
-        {
-            "timeout" => "timeout",
-            "unreachable" => "connection",
-            _ => "5xx",
-        };
+        /// <summary>
+        /// #1556 ruling 3 (D6): the kind of a service failure (<see cref="AgentOutcomeKind.ServiceFailure"/>), as part 08 § 4's
+        /// <c>error</c> and <c>failure.kind</c> write it: the host's word when it is one of <see cref="ModelFailureKinds"/>'
+        /// but <c>capacity</c> (a 429 is <see cref="AgentOutcomeKind.Throttled"/>), else <c>server-error</c>.
+        /// </summary>
+        private static string RecordedError(string? kind) =>
+            kind is not null and not ModelFailureKinds.Capacity && ModelFailureKinds.All.Contains(kind) ? kind : ModelFailureKinds.ServerError;
 
         /// <summary>
         /// A reply (part 02 § 3.4, part 05 § 1.2): read as its format's value (a text format's reply is the text) and validated
@@ -235,7 +252,8 @@ public sealed partial class PlanRunner
         /// <summary>
         /// An agent row's detail, in part 08 § 4's names: #1504, the members its last attempt's outcome gave
         /// (<see cref="AgentTurn"/>'s: hashes, run spots, renders, macro rows, units); <c>invalid</c> (<c>null</c> when every
-        /// reply was valid) and <c>retries</c> (<c>[]</c> for none).
+        /// reply was valid), <c>retries</c> (<c>[]</c> for none) and #1556 ruling 3 (D10) <c>failure</c> (<c>{ kind, status }</c>,
+        /// <c>null</c> unless a model-service failure ended the call).
         /// </summary>
         private void AgentDetail(RunInstance instance, JsonObject detail)
         {
@@ -246,6 +264,7 @@ public sealed partial class PlanRunner
                 ? new JsonObject { ["reason"] = invalid.Reason, ["action"] = invalid.Action, ["attempts"] = state.Replies }
                 : null;
             detail["retries"] = state?.Retries.DeepClone() ?? new JsonArray();
+            detail["failure"] = state?.Failure is { } failure ? new JsonObject { ["kind"] = failure.Kind, ["status"] = failure.Status } : null;
         }
 
         /// <summary>
@@ -317,7 +336,7 @@ public sealed partial class PlanRunner
         private async Task TimeOutAsync()
         {
             var minutes = Count(limits.JobMinutes);
-            failure = ($"The job didn't finish within {minutes} minutes. Run the workflow again later.", null);
+            failure = ($"The job didn't finish within {minutes} minutes. Run the workflow again later.", null, null);
             timedOut = true;
             foreach (var instance in flights.Select(f => f.Instance).OrderBy(i => i.Rank, RankComparer.Instance).ToList())
                 await SettleAsync(instance, RowState.Cancelled, $"cancelled: the job didn't finish within {minutes} minutes", RunScope.Absent("cancelled"), null);

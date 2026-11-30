@@ -93,4 +93,19 @@ public static class RunSentences
         passed is { } p && total is { } t ? $"{p.ToString(CultureInfo.InvariantCulture)} of {t.ToString(CultureInfo.InvariantCulture)} passed"
         : uncovered is { } n ? (n == 1 ? "1 term missing" : $"{n.ToString(CultureInfo.InvariantCulture)} terms missing")
         : "it did not pass";
+
+    /// <summary>
+    /// #1556 ruling 3 (part 09 §§ 3.4, 9; D9) S09-020 to S09-024: the sentence of a model-service failure no retry changes
+    /// (<see cref="ModelFailureKinds.IsFinal"/>), by its kind. No link and nothing the service said.
+    /// </summary>
+    public static string ModelFailure(string kind) => kind switch
+    {
+        ModelFailureKinds.Access => "The model service refused this engine's access. Tell the operator.",
+        ModelFailureKinds.NotFound => "The model service couldn't find something this workflow needs. Tell the operator.",
+        ModelFailureKinds.Filtered =>
+            "The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator.",
+        ModelFailureKinds.TooLong => "This step's text is too long for the model. Shorten the inputs and run the workflow again.",
+        ModelFailureKinds.Rejected => "The model service rejected this step's request. Tell the operator.",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a final model-service failure's kind."),
+    };
 }
