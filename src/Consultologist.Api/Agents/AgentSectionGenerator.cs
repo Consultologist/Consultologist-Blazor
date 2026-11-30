@@ -86,6 +86,7 @@ public sealed class AgentSectionGenerator : IAgentAttempts
                 retryStopwatch.ElapsedMilliseconds);
         }
 
+        // the same text handling as TryPromptOnceAsync's (kept apart: 5–30's must not change)
         var assistantText = sdkResponse.GetOutputText();
 
         if (string.IsNullOrWhiteSpace(assistantText))
@@ -127,9 +128,11 @@ public sealed class AgentSectionGenerator : IAgentAttempts
             if (AgentAttempt.OfResponse(response) is { } ended)
             {
                 LogFailure(stage, ended, null);
-                return ended;
+                // the tokens were spent: they ride back as a reply's do, and the runner sums them
+                return ended with { Tokens = UsageOf(response.Usage) };
             }
 
+            // the same text handling as SendPromptAsync's (kept apart: 5–30's must not change)
             var assistantText = response.GetOutputText();
             if (string.IsNullOrWhiteSpace(assistantText))
             {
