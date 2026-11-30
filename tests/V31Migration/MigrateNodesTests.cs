@@ -22,7 +22,7 @@ namespace Consultologist.Api.Tests.V31Migration;
 /// them with one hand edit; each <c>blank</c> conversion and each <c>size</c> of a list that can be null is said; every
 /// node file has its shape.
 /// </summary>
-public class MigrateNodesTests
+public partial class MigrateNodesTests
 {
     internal static Migration31Result Migrated(string package)
     {
