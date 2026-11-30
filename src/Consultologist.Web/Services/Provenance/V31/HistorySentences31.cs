@@ -58,16 +58,26 @@ public static class HistorySentences31
 
     private const string AgainLater = " Run the workflow again later.";
 
+    /// <summary>The stored halves' openings of S09-010, S09-011's three forms and S09-012: the sentences <see cref="StateReason"/> continues.</summary>
+    private static readonly string[] LimitOpenings =
+    [
+        "The model service stayed busy for ",
+        "The model service timed out ",
+        "The model service returned an error ",
+        "The model service couldn't be reached ",
+        "The job didn't finish within ",
+    ];
+
     /// <summary>
     /// A row's <c>stateReason</c> as shown: as stored, but a failure by the model service's limits or the job's time limit
     /// (S09-010 to S09-012) that holds only the stored half (part 08's last bullet) is followed by <see cref="RunAgainLater"/>'s
-    /// words. The engine may store the whole sentence already; it is then shown once, as stored.
+    /// words. The engine may store the whole sentence already; it is then shown once, as stored. Any other sentence, such as
+    /// S09-020 to S09-024 (#1556 ruling 3: a failure no retry changes, which says what to do itself), is shown as stored.
     /// </summary>
     public static string StateReason(string reason)
     {
         var text = reason.Trim();
-        var limit = text.StartsWith("The model service ", StringComparison.Ordinal)
-                    || text.StartsWith("The job didn't finish within ", StringComparison.Ordinal);
+        var limit = LimitOpenings.Any(opening => text.StartsWith(opening, StringComparison.Ordinal));
         return limit && !text.EndsWith(AgainLater, StringComparison.Ordinal) ? RunAgainLater(text) : reason;
     }
 
