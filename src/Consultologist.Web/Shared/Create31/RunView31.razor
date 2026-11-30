@@ -16,7 +16,8 @@
 <section class="result-panel run31-results">
     @if (!string.IsNullOrEmpty(Error))
     {
-        <FluentMessageBar Intent="MessageIntent.Error" AllowDismiss="false"><span class="run31-error">@Error</span></FluentMessageBar>
+        @* #1556 ruling 3 (D11, D12): beside the sentence, the links its failure's kind chooses; none when no row holds one *@
+        <FluentMessageBar Intent="MessageIntent.Error" AllowDismiss="false"><span class="run31-error-line"><span class="run31-error">@Error</span><ModelFailureLinks31 Kind="@FailureKind" JobId="@JobId" /></span></FluentMessageBar>
     }
 
     @if (Deliverables.Count > 0)
@@ -158,6 +159,12 @@
 
     /// <summary>The job's stored error sentence, shown as written.</summary>
     [Parameter] public string? Error { get; set; }
+
+    /// <summary>
+    /// #1556 ruling 3 (D11): the kind of the model-service failure that ended a step, from the rows the page listed
+    /// (<see cref="ModelFailure31.KindOf"/>); null when none holds one or the rows could not be listed.
+    /// </summary>
+    [Parameter] public string? FailureKind { get; set; }
 
     /// <summary>The page's own message (a fetch or attach that failed).</summary>
     [Parameter] public string? Notice { get; set; }

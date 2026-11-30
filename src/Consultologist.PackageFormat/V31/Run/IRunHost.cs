@@ -12,7 +12,11 @@ public enum AgentOutcomeKind
     /// <summary>The model deployment answered 429.</summary>
     Throttled,
 
-    /// <summary>Another service failure: a 5xx, a time-out, no connection.</summary>
+    /// <summary>
+    /// Another model-service failure, its <c>ErrorKind</c> one of <see cref="ModelFailureKinds"/>' words (#1556 ruling 3, D6):
+    /// <c>server-error</c> (a 5xx), <c>timeout</c> or <c>connection</c>, tried again; or one no retry changes
+    /// (<see cref="ModelFailureKinds.IsFinal"/>), which fails the node at once. Any other word is a <c>server-error</c>.
+    /// </summary>
     ServiceFailure,
 
     /// <summary>
@@ -41,8 +45,8 @@ public sealed record AgentCall(
 
 /// <summary>
 /// #1503 (specVersion 31, area 06; D7): what one attempt gave: the reply, or the wait the activity worked out
-/// (<c>retry-after</c>, else the back-off with its jitter) and the error's kind (<c>"timeout"</c>, <c>"error"</c> or
-/// <c>"unreachable"</c>; for <see cref="AgentOutcomeKind.Failed"/> <c>"steps"</c>, <c>"compose"</c>, <c>"engine"</c> or <c>"plan"</c>), never
+/// (<c>retry-after</c>, else the back-off with its jitter) and the error's kind (#1556 ruling 3, D6: a word of
+/// <see cref="ModelFailureKinds"/>; for <see cref="AgentOutcomeKind.Failed"/> <c>"steps"</c>, <c>"compose"</c>, <c>"engine"</c> or <c>"plan"</c>), never
 /// its content. #1504 (area 07; part 08 §§ 4, 4.3): <paramref name="Detail"/> is the attempt's row detail in part 08's names
 /// (<see cref="AgentTurn"/>), and <paramref name="Invalid"/> the reply's marker faults, null when there were none. #1506
 /// (area 09; part 08 § 4; R14): an attempt that called the model has <c>tokens { input, output, total }</c> in its detail.
@@ -52,10 +56,12 @@ public sealed record AgentCall(
 /// #1508 (2026-11-25, item 13): <paramref name="NotOfFormat"/> is a reply that is not of its format whatever it reads as
 /// (<see cref="AgentTurn.Finish"/>: a text sent in an envelope whose reply is not that envelope holding a string), which
 /// the runner refuses as it refuses any reply that does not fit, never reading <paramref name="Reply"/>.
+/// #1556 ruling 3 (D6, D10): <paramref name="Status"/> is the HTTP status of a failed attempt's answer, null for none (a
+/// time-out, no connection) or a reply; the row's <c>failure.status</c> when the failure ends the step.
 /// </summary>
 public sealed record AgentOutcome(
     AgentOutcomeKind Kind, string? Reply, int WaitMilliseconds, string? ErrorKind, JsonObject? Detail = null, IReadOnlyList<ReplyFault>? Invalid = null,
-    JsonObject? Produced = null, bool NotOfFormat = false);
+    JsonObject? Produced = null, bool NotOfFormat = false, int? Status = null);
 
 /// <summary>
 /// #1503 (specVersion 31, area 06): one render of a rendered node or a deliverable, with its step budget. #1504 (area 07;

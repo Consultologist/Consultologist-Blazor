@@ -124,7 +124,7 @@ leaf that only such a deliverable reads, which 30 did not run when it skipped th
 | `edge-unset-object` | `intake-unset` | the optional object input `intake`, unset; its `reason` is read by the problem prompt and by the note's prepended macro `intake_line` (a snippet at 31) |
 | `edge-answer-outside-set` | `answer-outside-set`, `answer-in-set` | the classifier `triage` (`routine`, `urgent`) answers `soon`: 30 refuses the reply (`onInvalid: fail`) and fails the job |
 | `edge-flag` | `reply-does-not-fit` | `summary` declares `onInvalid: flag` and its reply does not fit its format (`line` a number): 30 keeps it and runs on |
-| `edge-gated-leaf` | `no-branch`, `branch-taken` | added by area 15 (#1549, ruling 3): the deliverable `urgent_letter` reads the `case` `urgent_plan` on the classifier `triage`, whose one branch is `urgent`, and the leaf `cover_note`, which no other deliverable reads (its prompt reads the problem loop, as 30 wants a loop under every deliverable). With `triage` answering `routine` the case takes no branch, 30 skips `urgent_letter` and sends `cover_note` no prompt; the migration gates `cover_note` by `urgent_letter`'s migrated `if` (the term on `urgent_plan`'s state), so 31 skips it too. `summary_note` (the problem loop and `summary`) keeps the start from being refused |
+| `edge-gated-leaf` | `no-branch`, `branch-taken` | added by area 15 (#1549, ruling 3): the deliverable `urgent_letter` reads the `case` `urgent_plan` on the classifier `triage`, whose one branch is `urgent`, and the leaf `cover_note`, which no other deliverable reads (its prompt reads the problem loop, as 30 wants a loop under every deliverable). With `triage` answering `routine` the case takes no branch, 30 skips `urgent_letter` and sends `cover_note` no prompt; the migration gates `cover_note` by `urgent_letter`'s migrated `if` with the term on `urgent_plan`'s state replaced by the case's decision (`triage` answered `urgent`; #1556, ruling 4, area 16), so 31 skips it too. `summary_note` (the problem loop and `summary`) keeps the start from being refused |
 | `edge-source-no-branch` | `no-branch`, `branch-taken` | added by area 14 (#1543, ruling 3): the deliverable `note` reads `summary`, which always runs, and the `case` `letter_case` on the enum input `route`, whose one branch is `letter`; with `route: none` the case takes no branch and 30 skips `note` though `summary` ran. `summary_note` (the problem loop and `summary`) keeps the start from being refused, as a job with no deliverable to compose is |
 | `edge-unruled-whitespace` | `default` | two differences no ruling covers, shown: the letter's reply places `follow_up` (a macro the model chose) whose body ends with a line ending, which 31 drops; the problems deliverable prepends `clinic_line`, `Seen at: {{ input.clinic }}` with the clinic unset, which 30 trimmed and 31's snippet keeps. Each paragraph is followed by `problem_close`, placed `after` by 30's engine, its body ending in two extra line endings, which the node that strips each item of the problem loop takes off as 30 trimmed them (#1510), so `macro-trailing-whitespace` has no hit here |
 
@@ -393,8 +393,10 @@ package that is compared, over all its scenarios in ordinal order: the thirteen 
 migration's keys and notices (`HandEditsTests.TheReport_IsTheGolden`). `handEdits` is the migration's hand-edit
 notices (so an edited package's report still lists them), `notices` every other notice, then A10-063 for a package
 with more than one deliverable, then the worst-case note when it is said; `texts` one entry per compared text, with
-`site`, `oldHash`, `newHash`, `equal`, `expected` and `explanation` (`null` unless expected). The report is never a
-gate: no test asserts how many texts differ. `example-macros` and `example-macros-warnings` have no report.
+`site`, `oldHash`, `newHash`, `equal`, `expected` and `explanation` (`null` unless expected). The report never blocks
+a publish. Its tests are regression tests: each report is a golden, and `EdgeCasePackagesTests.TheReport_HasNoUnexplainedText`
+asserts that no edge-case package's text is partly explained or unexplained. A moved golden or count is judged as part 10
+§ 3 says (#1556), not refused by itself. `example-macros` and `example-macros-warnings` have no report.
 
 Area 14's rules moved three reports' counts (explained / partly explained / unexplained), and raised no unexplained or
 partly explained count: `composer-macros` 38/0/0 → 42/0/0 (each scenario's `echoes`, by `block-read-own-line`),
@@ -407,6 +409,10 @@ Area 15 (#1549, ruling 3) moved no report: the gates are now derived from the mi
 package's gate, notice or count changed. Its new `edge-gated-leaf` is 6/0/0 (each scenario's `triage` prompt by
 `sent-format`, and the two items of the problem loop by `loop-item-strip-node`); its `no-branch` scenario has no
 `cover_note` text on either side.
+
+Area 16 (#1556, ruling 4) moved no report either: a gate now reads each source flow's decision in place of the term on
+its state, which moved one migrated file, `migrated/edge-gated-leaf/nodes/cover_note.md` (its `if`), and no notice or
+count; `edge-gated-leaf` stays 6/0/0.
 
 ## Regenerating area 10's goldens
 

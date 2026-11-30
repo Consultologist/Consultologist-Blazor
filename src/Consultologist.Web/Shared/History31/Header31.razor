@@ -14,7 +14,7 @@
     <dl class="history31-header__list">
         @if (Content?.MigratedFrom is { Length: > 0 } oldVersion)
         {
-            @* D10: the Editor's 31 view of this version shows the report's compared texts and hand edits *@
+            @* D10: the Editor's 31 view of this version shows the report's hand edits and notices, and its compared texts when it holds any (#1556: a bulk-published account package's holds none) *@
             <dt>Version</dt>
             <dd><a class="history31-migrated" href="/editor">@HistorySentences31.MigratedFrom(oldVersion)</a></dd>
         }
@@ -31,7 +31,8 @@
         @if ((Detail.RuntimeFailureError ?? Detail.StartFailure) is { Length: > 0 } error)
         {
             <dt>Error</dt>
-            <dd class="history31-error">@error</dd>
+            @* #1556 ruling 3 (D11, D12): beside the sentence, the links its failure's kind chooses; none when no row holds one *@
+            <dd class="history31-error-line"><span class="history31-error">@error</span><ModelFailureLinks31 Kind="@FailureKind" JobId="@Detail.JobId" /></dd>
         }
 
         <dt>Times</dt>
@@ -103,6 +104,10 @@
     /// <summary>D9: the job is not terminal long after it began (<see cref="JobLiveness31.IsStopped"/>).</summary>
     [Parameter]
     public bool Stopped { get; set; }
+
+    /// <summary>#1556 ruling 3 (D11): the kind of the model-service failure that ended a step (<see cref="ModelFailure31.KindOf"/>); null for none.</summary>
+    [Parameter]
+    public string? FailureKind { get; set; }
 
     /// <summary>What follows the header's lines: the record's actions.</summary>
     [Parameter]

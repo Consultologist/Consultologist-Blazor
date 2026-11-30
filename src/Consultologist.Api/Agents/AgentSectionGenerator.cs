@@ -22,6 +22,19 @@ public sealed class AgentSectionGenerator : IAgentAttempts
     private readonly ILogger<AgentSectionGenerator> _logger;
     private readonly TokenCredential _credential;
 
+    /// <summary>#1556 ruling 3 (D7): one send of <paramref name="userMessage"/> to <paramref name="agent"/>: the SDK's response, or what it throws.</summary>
+    internal delegate Task<ResponseResult> AgentSend(AgentReference agent, string userMessage, CancellationToken cancellationToken);
+
+    /// <summary>The send tests put in place of the service's (<see cref="Connect"/>'s configuration and client are then not used).</summary>
+    private readonly AgentSend? _send;
+
+    /// <summary>#1556 ruling 3 (D7): the generator over <paramref name="send"/>, the tests' seam in place of the Foundry client.</summary>
+    internal AgentSectionGenerator(ILogger<AgentSectionGenerator> logger, TokenCredential credential, AgentSend send)
+        : this(logger, credential)
+    {
+        _send = send;
+    }
+
     public AgentSectionGenerator(ILogger<AgentSectionGenerator> logger, TokenCredential credential)
     {
         _logger = logger;
@@ -50,6 +63,114 @@ public sealed class AgentSectionGenerator : IAgentAttempts
         string agentVersion,
         CancellationToken cancellationToken)
     {
+        var send = Connect(agentName, agentVersion);
+
+        ResponseResult sdkResponse;
+        // #245: length and digest, never the prompt — see PromptDiagnostics.
+        Console.Error.WriteLine(PromptDiagnostics.Describe("AgentPrompt", stage, userMessage));
+
+        try
+        {
+            sdkResponse = await SendOnceAsync(send, stage, new AgentReference(agentName, agentVersion), userMessage, cancellationToken);
+        }
+        catch (ClientResultException ex) when (ex.Status == 400)
+        {
+            _logger.LogWarning(ex, "Foundry SDK rejected agent version payload. Retrying without agent_reference.version.");
+
+            var retryStopwatch = Stopwatch.StartNew();
+            sdkResponse = await send(new AgentReference(agentName), userMessage, cancellationToken);
+
+            _logger.LogInformation(
+                "Foundry agent request completed without version. Stage={Stage}, ElapsedMs={ElapsedMs}",
+                stage,
+                retryStopwatch.ElapsedMilliseconds);
+        }
+
+        // the same text handling as TryPromptOnceAsync's (kept apart: 5–30's must not change)
+        var assistantText = sdkResponse.GetOutputText();
+
+        if (string.IsNullOrWhiteSpace(assistantText))
+        {
+            _logger.LogError("Foundry response did not contain assistant text. Stage={Stage}", stage);
+            throw new InvalidOperationException("No assistant response found");
+        }
+
+        Console.Error.WriteLine(PromptDiagnostics.Describe("AgentResponse", stage, assistantText));
+        return new AgentPromptResult(assistantText, UsageOf(sdkResponse.Usage));
+    }
+
+    /// <summary>
+    /// #1503 (specVersion 31, area 06; part 09 § 3.4; D7), #1556 ruling 3 (D7, D8): one attempt, sent <b>once</b> through the
+    /// send <see cref="SendPromptAsync"/> also uses, with no second send without the agent's version (a 400 is not tried
+    /// again, and a second send would send the prompt's text again). Its reply; or the service failure it met
+    /// (<see cref="AgentAttempt.Of"/>: a 429, a 5xx, a 401 or 403, a 404, another 4xx, a time-out, no connection), which a 31
+    /// orchestration waits on and retries itself, or fails the step for; or, for a response the content filter ended,
+    /// <c>filtered</c> (<see cref="AgentAttempt.OfResponse"/>, read before its text is taken). A response with no text is a
+    /// completed attempt with empty text (<see cref="AgentAttempt.EmptyReply"/>): model output, which the runner's
+    /// validation, <c>failIfEmpty</c> and <c>onInvalid</c> decide. Anything else propagates. A failure is logged by its
+    /// kind, its status and its exception's type, never the exception (its message can hold the service's words). One
+    /// attempt holds while <c>AzureAI__MaxRetries</c> is 0 (its default): the client's retry policy would otherwise retry a
+    /// 429 or a 5xx response inside the attempt.
+    /// </summary>
+    public async Task<AgentAttempt> TryPromptOnceAsync(
+        string stage,
+        string userMessage,
+        string agentName,
+        string agentVersion,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var send = Connect(agentName, agentVersion);
+            Console.Error.WriteLine(PromptDiagnostics.Describe("AgentPrompt", stage, userMessage));
+            var response = await SendOnceAsync(send, stage, new AgentReference(agentName, agentVersion), userMessage, cancellationToken);
+
+            if (AgentAttempt.OfResponse(response) is { } ended)
+            {
+                LogFailure(stage, ended, null);
+                // the tokens were spent: they ride back as a reply's do, and the runner sums them
+                return ended with { Tokens = UsageOf(response.Usage) };
+            }
+
+            // the same text handling as SendPromptAsync's (kept apart: 5–30's must not change)
+            var assistantText = response.GetOutputText();
+            if (string.IsNullOrWhiteSpace(assistantText))
+            {
+                _logger.LogError("Foundry response did not contain assistant text. Stage={Stage}", stage);
+                return AgentAttempt.EmptyReply;
+            }
+
+            Console.Error.WriteLine(PromptDiagnostics.Describe("AgentResponse", stage, assistantText));
+            return new AgentAttempt(AgentOutcomeKind.Completed, assistantText, UsageOf(response.Usage), null, null);
+        }
+        catch (Exception ex) when (AgentAttempt.Of(ex, cancellationToken, DateTimeOffset.UtcNow) is { } failed)
+        {
+            LogFailure(stage, failed, ex.GetType().FullName);
+            return failed;
+        }
+    }
+
+    /// <summary>A 31 attempt that ended without a reply: its kind, error kind, status, wait and exception type; never the exception.</summary>
+    private void LogFailure(string stage, AgentAttempt failed, string? exceptionType) =>
+        _logger.LogWarning(
+            "Foundry agent attempt ended without a reply. Stage={Stage}, Kind={Kind}, ErrorKind={ErrorKind}, Status={Status}, RetryAfterMs={RetryAfterMs}, ExceptionType={ExceptionType}",
+            stage,
+            failed.Kind,
+            failed.ErrorKind,
+            failed.Status,
+            failed.RetryAfterMilliseconds,
+            exceptionType);
+
+    /// <summary>
+    /// The send to the configured Foundry project (or the tests' <see cref="_send"/>): the configuration's checks and its log
+    /// line, then the client, as <see cref="SendPromptAsync"/> has always made them. Throws
+    /// <see cref="InvalidOperationException"/> when the configuration is missing.
+    /// </summary>
+    private AgentSend Connect(string agentName, string agentVersion)
+    {
+        if (_send != null)
+            return _send;
+
         var endpoint = Environment.GetEnvironmentVariable("AzureAI__Endpoint");
         var azureClientId = Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
         var isRunningInAzure = !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("WEBSITE_INSTANCE_ID"));
@@ -92,93 +213,31 @@ public sealed class AgentSectionGenerator : IAgentAttempts
         };
 
         var projectClient = new AIProjectClient(endpointUri, _credential, projectClientOptions);
-
-        ResponseResult sdkResponse;
-        // #245: length and digest, never the prompt — see PromptDiagnostics.
-        Console.Error.WriteLine(PromptDiagnostics.Describe("AgentPrompt", stage, userMessage));
-
-        try
-        {
-            _logger.LogInformation(
-                "Sending Foundry agent request. Stage={Stage}, AgentName={AgentName}, AgentVersion={AgentVersion}, MessageLength={MessageLength}",
-                stage,
-                agentName,
-                agentVersion,
-                userMessage.Length);
-
-            var sdkStopwatch = Stopwatch.StartNew();
-            sdkResponse = await CreateAgentResponseAsync(
-                projectClient.ProjectOpenAIClient,
-                new AgentReference(agentName, agentVersion),
-                userMessage,
-                cancellationToken);
-
-            _logger.LogInformation(
-                "Foundry agent request completed with version. Stage={Stage}, ElapsedMs={ElapsedMs}",
-                stage,
-                sdkStopwatch.ElapsedMilliseconds);
-        }
-        catch (ClientResultException ex) when (ex.Status == 400)
-        {
-            _logger.LogWarning(ex, "Foundry SDK rejected agent version payload. Retrying without agent_reference.version.");
-
-            var retryStopwatch = Stopwatch.StartNew();
-            sdkResponse = await CreateAgentResponseAsync(
-                projectClient.ProjectOpenAIClient,
-                new AgentReference(agentName),
-                userMessage,
-                cancellationToken);
-
-            _logger.LogInformation(
-                "Foundry agent request completed without version. Stage={Stage}, ElapsedMs={ElapsedMs}",
-                stage,
-                retryStopwatch.ElapsedMilliseconds);
-        }
-
-        var assistantText = sdkResponse.GetOutputText();
-
-        if (string.IsNullOrWhiteSpace(assistantText))
-        {
-            _logger.LogError("Foundry response did not contain assistant text. Stage={Stage}", stage);
-            throw new InvalidOperationException("No assistant response found");
-        }
-
-        Console.Error.WriteLine(PromptDiagnostics.Describe("AgentResponse", stage, assistantText));
-        return new AgentPromptResult(assistantText, UsageOf(sdkResponse.Usage));
+        return (agent, message, ct) => CreateAgentResponseAsync(projectClient.ProjectOpenAIClient, agent, message, ct);
     }
 
     /// <summary>
-    /// #1503 (specVersion 31, area 06; part 09 § 3.4; D7): one attempt of <see cref="SendPromptAsync"/>, which is unchanged:
-    /// its reply, or the service failure it met (<see cref="AgentAttempt.Of"/>: a 429, a 5xx, a time-out, no connection),
-    /// which a 31 orchestration waits on and retries itself. An empty reply, which <c>SendPromptAsync</c> throws as an
-    /// <see cref="InvalidOperationException"/>, is a completed attempt with empty text (<see cref="AgentAttempt.EmptyReply"/>):
-    /// model output, which the runner's validation, <c>failIfEmpty</c> and <c>onInvalid</c> decide. Anything else propagates.
-    /// One attempt holds while <c>AzureAI__MaxRetries</c> is 0 (its default): <c>SendPromptAsync</c>'s client retry policy
-    /// would otherwise retry a 429 or a 5xx inside the attempt.
+    /// #1556 ruling 3 (D7): the one send <see cref="SendPromptAsync"/> and <see cref="TryPromptOnceAsync"/> share: logs the
+    /// request (its stage, agent and the message's length, never the message), sends it once to <paramref name="agent"/>, and
+    /// returns the SDK's response, or throws what the SDK threw.
     /// </summary>
-    public async Task<AgentAttempt> TryPromptOnceAsync(
-        string stage,
-        string userMessage,
-        string agentName,
-        string agentVersion,
-        CancellationToken cancellationToken)
+    private async Task<ResponseResult> SendOnceAsync(AgentSend send, string stage, AgentReference agent, string userMessage, CancellationToken cancellationToken)
     {
-        try
-        {
-            var reply = await SendPromptAsync(stage, userMessage, agentName, agentVersion, cancellationToken);
-            return new AgentAttempt(AgentOutcomeKind.Completed, reply.Text, reply.Tokens, null, null);
-        }
-        catch (Exception ex) when (AgentAttempt.Of(ex, cancellationToken, DateTimeOffset.UtcNow) is { } failed)
-        {
-            _logger.LogWarning(
-                "Foundry agent attempt ended without a reply. Stage={Stage}, Kind={Kind}, ErrorKind={ErrorKind}, RetryAfterMs={RetryAfterMs}, ExceptionType={ExceptionType}",
-                stage,
-                failed.Kind,
-                failed.ErrorKind,
-                failed.RetryAfterMilliseconds,
-                ex.GetType().FullName);
-            return failed;
-        }
+        _logger.LogInformation(
+            "Sending Foundry agent request. Stage={Stage}, AgentName={AgentName}, AgentVersion={AgentVersion}, MessageLength={MessageLength}",
+            stage,
+            agent.Name,
+            agent.Version,
+            userMessage.Length);
+
+        var sdkStopwatch = Stopwatch.StartNew();
+        var response = await send(agent, userMessage, cancellationToken);
+
+        _logger.LogInformation(
+            "Foundry agent request completed with version. Stage={Stage}, ElapsedMs={ElapsedMs}",
+            stage,
+            sdkStopwatch.ElapsedMilliseconds);
+        return response;
     }
 
     /// <summary>

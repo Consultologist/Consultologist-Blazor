@@ -433,7 +433,7 @@ public class PlanRunnerLeavesTests
             .With("nodes/c.md", Agent("Drafting c", Plain, "Draft c.\n"))
             .With("deliverables/note.md", Md(Deliverable("Consultation note", Plain, "null", "hold"), "{{ node.c.content }}\n"));
         var plan = RunFixture.Plan(files, new StubTemplates(new Dictionary<string, string[]> { ["deliverable.note"] = ["node.c.content"] }));
-        var host = new FakeRunHost().Agent("node.a", new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 0, "error"));
+        var host = new FakeRunHost().Agent("node.a", new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 0, "server-error"));
         var recorder = new ListRecorder();
         var runner = new PlanRunner(plan, new RunLimits(MaxAgentCalls: 2, ServiceAttempts: 1), host, recorder);
 

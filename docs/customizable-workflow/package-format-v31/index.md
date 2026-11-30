@@ -198,8 +198,8 @@ builds ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues
 **Before the bump (step 4), a go/no-go gate.** The bump goes ahead only when all of these hold
 on dev ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6993324671)):
 - **every smoke run is green,** one per construct (§ 6), with fictional inputs;
-- **the byte-equivalence report has been reviewed,** every difference either expected and
-  explained, or fixed ([part 10](10-migration-and-tools.md) § 3);
+- **the report has been reviewed,** every difference judged close enough or accepted by the owner
+  ([part 10](10-migration-and-tools.md) § 3);
 - **the rollback has been rehearsed and timed:** migrate, move the pins back, run a 30 job, and
   move them forward again ([part 10](10-migration-and-tools.md) § 1.7);
 - **the record's size and storage cost per job are estimated** from the dry run's jobs (rows per

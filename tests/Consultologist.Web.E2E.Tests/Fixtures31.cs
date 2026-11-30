@@ -116,7 +116,7 @@ internal static class Fixtures31
           "label": "Plan for Margaret Okafor", "producer": "generated", "inputHash": "sha256:a0", "hashVersion": 7,
           "tokens": { "input": 1840, "output": 412, "total": 2252 }, "notSent": [], "itemName": null, "positionName": false,
           "runDependent": false, "modelDerived": true, "profileCarrying": false, "runNeutralHash": null, "runSpots": [],
-          "renders": [], "macros": [], "units": [], "invalid": null, "retries": [], "profileReads": [], "function": null, "depth": 0 } }
+          "renders": [], "macros": [], "units": [], "invalid": null, "retries": [], "failure": null, "profileReads": [], "function": null, "depth": 0 } }
         """;
 
     private const string GateRow = """

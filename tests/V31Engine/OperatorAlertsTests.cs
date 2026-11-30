@@ -43,7 +43,7 @@ public class OperatorAlertsTests
 
         var line = Assert.Single(_log.Entries);
         Assert.Equal(LogLevel.Warning, line.Level);
-        Assert.Equal("Operator alert. Kind=job-failed, JobId=job-31-0001, Key=node.plan, Number=(null)", line.Message);
+        Assert.Equal("Operator alert. Kind=job-failed, JobId=job-31-0001, Key=node.plan, Number=(null), FailureKind=(null), Status=(null)", line.Message);
         var (to, subject, body) = Assert.Single(_sent);
         Assert.Equal(Address, to);
         Assert.Equal("Consultologist operator alert: job-failed", subject);
@@ -58,7 +58,7 @@ public class OperatorAlertsTests
     {
         await Alerts(address, mailbox).RaiseAsync(new OperatorAlert(OperatorAlertKinds.JobSlow, "job-31-0001", null, 24), CancellationToken.None);
 
-        Assert.Equal("Operator alert. Kind=job-slow, JobId=job-31-0001, Key=(null), Number=24", Assert.Single(_log.Entries).Message);
+        Assert.Equal("Operator alert. Kind=job-slow, JobId=job-31-0001, Key=(null), Number=24, FailureKind=(null), Status=(null)", Assert.Single(_log.Entries).Message);
         Assert.Empty(_sent);
         await _mail.DidNotReceiveWithAnyArgs().SendMailAsync(default!, default!, default!, default!, default, default);
     }
@@ -88,6 +88,77 @@ public class OperatorAlertsTests
 
         // an alert with no job, key or number says none
         Assert.Equal("A publish failed.\n\nKind: publish-failed\n", OperatorAlerts.Compose(new OperatorAlert(OperatorAlertKinds.PublishFailed, null, null, null)).Body);
+    }
+
+    [Fact]
+    public async Task AJobFailedByTheModelService_NamesTheCause_ItsStatus_AndItsGuide()
+    {
+        // #1556 ruling 3 (D13): the lines it has today, then the kind, the HTTP status and the link to the guide's section
+        await Alerts(Address, Mailbox).RaiseAsync(
+            new OperatorAlert(OperatorAlertKinds.JobFailed, "job-31-0001", "node.plan", null, "access", 401), CancellationToken.None);
+
+        Assert.Equal("Operator alert. Kind=job-failed, JobId=job-31-0001, Key=node.plan, Number=(null), FailureKind=access, Status=401",
+            Assert.Single(_log.Entries).Message);
+        var (_, subject, body) = Assert.Single(_sent);
+        Assert.Equal("Consultologist operator alert: job-failed", subject);
+        Assert.Equal(
+            "A job failed.\n\nKind: job-failed\nJob: job-31-0001\nKey: node.plan\nFailure: access\nStatus: 401\n"
+            + "Guide: https://github.com/Consultologist/Consultologist-Blazor/blob/main/docs/model-service-errors.md#access\n",
+            body);
+        Assert.Equal("https://github.com/Consultologist/Consultologist-Blazor/blob/main/docs/model-service-errors.md#access", OperatorAlerts.GuideUrl("access"));
+    }
+
+    [Fact]
+    public void AJobFailedByATimeOut_SaysStatusNone()
+    {
+        var (_, body) = OperatorAlerts.Compose(new OperatorAlert(OperatorAlertKinds.JobFailed, "job-31-0001", "node.plan", null, "timeout", null));
+
+        Assert.Equal(
+            "A job failed.\n\nKind: job-failed\nJob: job-31-0001\nKey: node.plan\nFailure: timeout\nStatus: none\n"
+            + $"Guide: {OperatorAlerts.GuideUrl("timeout")}\n",
+            body);
+        // with no kind, what it is today
+        Assert.Equal("A job failed.\n\nKind: job-failed\nJob: job-31-0001\n",
+            OperatorAlerts.Compose(new OperatorAlert(OperatorAlertKinds.JobFailed, "job-31-0001", null, null)).Body);
+    }
+
+    [Fact]
+    public void EveryKind_HasItsSectionInTheGuide()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Consultologist.sln")))
+            dir = dir.Parent;
+        var headings = File.ReadAllLines(Path.Combine(dir!.FullName, "docs", "model-service-errors.md"))
+            .Where(line => line.StartsWith("## ", StringComparison.Ordinal))
+            .Select(line => line[3..].Trim())
+            .ToList();
+
+        foreach (var kind in Consultologist.PackageFormat.V31.Run.ModelFailureKinds.All)
+        {
+            Assert.Contains(kind, headings);
+            // the link's fragment is the heading's own anchor: the kind, as GitHub writes a heading of one word or words joined by '-'
+            Assert.EndsWith("#" + kind, OperatorAlerts.GuideUrl(kind), StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void TheGuide_SaysWhatToCheckForEachKind_AndLinksMicrosoftsTroubleshootingPage()
+    {
+        // #1556 ruling 3: "The guide says what to check and links to Microsoft's troubleshooting page."
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Consultologist.sln")))
+            dir = dir.Parent;
+        var guide = File.ReadAllText(Path.Combine(dir!.FullName, "docs", "model-service-errors.md")).ReplaceLineEndings("\n");
+
+        Assert.Contains("(https://learn.microsoft.com/azure/foundry/openai/how-to/troubleshoot-errors)", guide, StringComparison.Ordinal);
+        foreach (var kind in Consultologist.PackageFormat.V31.Run.ModelFailureKinds.All)
+        {
+            var start = guide.IndexOf("\n## " + kind + "\n", StringComparison.Ordinal);
+            Assert.True(start >= 0, kind);
+            var next = guide.IndexOf("\n## ", start + 1, StringComparison.Ordinal);
+            var section = next < 0 ? guide[start..] : guide[start..next];
+            Assert.Contains("**Check:**", section, StringComparison.Ordinal);
+        }
     }
 
     [Fact]

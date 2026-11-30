@@ -175,7 +175,7 @@ public sealed class ConsultGenerationOrchestratorV31
                     await recorder.DeliveryAsync(row);
                 // #1506 (D12): recorded directly, so stored here, before the job is final
                 await recorder.FlushAsync();
-                await FinalizeAsync(context, entityId, input, ConsultGenerationJobStatuses.Failed, result.Sentence, alerts, logger, result.FailedKey);
+                await FinalizeAsync(context, entityId, input, ConsultGenerationJobStatuses.Failed, result.Sentence, alerts, logger, result.FailedKey, result.Failure);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -289,11 +289,12 @@ public sealed class ConsultGenerationOrchestratorV31
     /// Finalises the job on its entity and publishes its status; #1506 (D13) seals its record
     /// (<see cref="SealRecordV31Activity.SealAsync"/>); #1505 (part 09 § 3.9; D14): a failed job then alerts the
     /// operator, with the key of what failed (<paramref name="failedKey"/>; none for a time-out or a job that failed before
-    /// its run).
+    /// its run) and, #1556 ruling 3 (D13), the model-service failure that ended it (<paramref name="failure"/>: its kind and
+    /// HTTP status), if one did.
     /// </summary>
     private static async Task FinalizeAsync(
         TaskOrchestrationContext context, EntityInstanceId entityId, ConsultGenerationOrchestrationInputV31 input, string status, string? error,
-        PendingAlerts alerts, ILogger logger, string? failedKey = null)
+        PendingAlerts alerts, ILogger logger, string? failedKey = null, ModelFailure? failure = null)
     {
         await context.Entities.CallEntityAsync(
             entityId,
@@ -303,7 +304,7 @@ public sealed class ConsultGenerationOrchestratorV31
         // #1506 (D13): the job is terminal now; its record is sealed, best-effort (the read and the sweep seal it otherwise)
         await SealRecordV31Activity.SealAsync(context, input.JobId, logger);
         if (status == ConsultGenerationJobStatuses.Failed)
-            alerts.Raise(new OperatorAlert(OperatorAlertKinds.JobFailed, input.JobId, failedKey, null));
+            alerts.Raise(new OperatorAlert(OperatorAlertKinds.JobFailed, input.JobId, failedKey, null, failure?.Kind, failure?.Status));
     }
 
     /// <summary>

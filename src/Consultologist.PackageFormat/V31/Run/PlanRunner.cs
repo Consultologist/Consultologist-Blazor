@@ -21,7 +21,8 @@ public enum RunState
 /// #1503 (specVersion 31, area 06): what a run gave: its state; for a failed run, the sentence and the key of what failed;
 /// every top-level entry's settled read form (<c>{ value, content, state }</c>), by key; the agent calls made; the most
 /// agent calls in flight at once (telemetry only, part 09 § 3.2); and #1505 (area 08) each deliverable's outcome, in plan
-/// order, for those whose outcome was decided (<see cref="DeliverableOutcome"/>).
+/// order, for those whose outcome was decided (<see cref="DeliverableOutcome"/>). #1556 ruling 3 (D10): the model-service
+/// failure of the step that failed the run (<see cref="ModelFailure"/>), else null.
 /// </summary>
 public sealed record RunResult(
     RunState State,
@@ -30,7 +31,8 @@ public sealed record RunResult(
     IReadOnlyDictionary<string, JsonNode?> Values,
     int AgentCalls,
     int PeakInFlight,
-    IReadOnlyList<DeliverableOutcome> Deliverables);
+    IReadOnlyList<DeliverableOutcome> Deliverables,
+    ModelFailure? Failure = null);
 
 /// <summary>
 /// #1503 (specVersion 31, area 06; part 09 §§ 3.1, 3.2, 3.4; part 04 § 8): the deterministic scheduler that runs a plan.
@@ -136,7 +138,7 @@ public sealed partial class PlanRunner
         private int agentCalls;
         private int agentsInFlight;
         private int peakInFlight;
-        private (string? Sentence, string? Key)? failure;
+        private (string? Sentence, string? Key, ModelFailure? Model)? failure;
         private bool timedOut;
 
         /// <summary>The host's timer for the job's time left, made the first time the run waits.</summary>
@@ -263,7 +265,8 @@ public sealed partial class PlanRunner
                 values,
                 agentCalls,
                 peakInFlight,
-                outcomes.OrderBy(o => o.Order).Select(o => o.Outcome).ToList());
+                outcomes.OrderBy(o => o.Order).Select(o => o.Outcome).ToList(),
+                failure?.Model);
         }
 
         // ---- the round ----------------------------------------------------------------------
@@ -297,7 +300,7 @@ public sealed partial class PlanRunner
                 if (target != null && !target.IsSettled)
                     await FailAsync(target, sentence);
                 else
-                    failure = (sentence, target?.Key);
+                    failure = (sentence, target?.Key, null);
                 return false;
             }
 
@@ -639,7 +642,7 @@ public sealed partial class PlanRunner
         /// </summary>
         private Task FailAsync(RunInstance instance, string sentence)
         {
-            failure ??= (sentence, instance.Key);
+            failure ??= (sentence, instance.Key, agentStates.GetValueOrDefault(instance)?.Failure);
             return SettleAsync(instance, RowState.Failed, sentence, RunScope.Absent("failed"), instance.ComposedHash);
         }
 
@@ -977,11 +980,11 @@ public sealed partial class PlanRunner
                 ? reference["#/$defs/".Length..]
                 : "its format";
 
-        /// <summary>S09-011's words for an error's kind.</summary>
+        /// <summary>S09-011's words for an error's kind (#1556 ruling 3, D6: <see cref="ModelFailureKinds"/>' words).</summary>
         private static string ErrorWords(string? kind) => kind switch
         {
-            "timeout" => "timed out",
-            "unreachable" => "couldn't be reached",
+            ModelFailureKinds.Timeout => "timed out",
+            ModelFailureKinds.Connection => "couldn't be reached",
             _ => "returned an error",
         };
 

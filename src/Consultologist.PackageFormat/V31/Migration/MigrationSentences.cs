@@ -466,10 +466,21 @@ internal static class MigrationSentences
         $"{file}, if: written to skip the deliverable when a source did not run ({string.Join(", ", reads)}), as 30 skipped it.";
 
     /// <summary>
+    /// A10-095 (#1556, ruling 4, D5; part 10 § 1.2): the deliverable <paramref name="file"/> has sources that may not run
+    /// (<paramref name="reads"/>, the 31 reads, in <c>sources</c> order) whose decision the migration cannot write as a
+    /// condition a node can read before the source runs (its <c>if</c> or <c>case</c> is a hand edit, or it may not be
+    /// valued for another reason than taking no branch). The nodes such a source reaches take the deliverable's <c>if</c>
+    /// without its term, so they may run where 30, which skipped the deliverable, ran none of them.
+    /// </summary>
+    public static string SourceDecisionNotWritten(string file, IReadOnlyList<string> reads) =>
+        $"In '{file}', whether the source {string.Join(", ", reads)} ran can't be written as a condition its nodes can read: the nodes it reaches run whenever the rest of the condition holds.";
+
+    /// <summary>
     /// A10-087 (#1508, 2026-11-26, item 1; F-D6; part 10 § 1.2): the leaf <paramref name="file"/> was given the <c>if</c> of
     /// <paramref name="deliverables"/> (in 30's order), the deliverables with a condition that need it: 30 ran only what an
-    /// applicable deliverable needed, where 31 runs every node. #1549 (ruling 3): the <c>if</c> is each deliverable's
-    /// migrated one, as written (the term on a source that may not run included, A10-079).
+    /// applicable deliverable needed, where 31 runs every node. #1549 (ruling 3) and #1556 (ruling 4): the <c>if</c> is each
+    /// deliverable's migrated one, as written, with the term on a source that may not run (A10-079) replaced by that
+    /// source's decision.
     /// </summary>
     public static string RunsOnlyWhen(string file, IReadOnlyList<string> deliverables) =>
         $"{file}, if: written so that the node runs only when deliverable {string.Join(" or ", deliverables)} applies, as 30 ran only what an applicable deliverable needed.";

@@ -165,12 +165,25 @@ internal sealed class Migrated
     public IReadOnlyDictionary<string, DeliverableGate> Gates { get; set; } = Migrate.NoDeliverableGates;
 
     /// <summary>
-    /// #1549 (ruling 3, the final review's ruling): the terms the deliverables pass joined to a deliverable's <c>if</c>
-    /// for its sources that may not run (A10-079, <see cref="Migrate.Deliverables"/>), by deliverable id: each source's 30
-    /// id and its term as written, in the order joined. <see cref="Migrate.GatesAsWritten"/> reads the written <c>if</c>
-    /// without them for what such a source reaches.
+    /// #1549 (ruling 3, the final review's ruling) and #1556 (ruling 4, D3 to D5): the terms the deliverables pass joined
+    /// to a deliverable's <c>if</c> for its sources that may not run (A10-079, <see cref="Migrate.Deliverables"/>), by
+    /// deliverable id: each source's 30 id, its term as written and the source's decision
+    /// (<see cref="FlowDecisions"/>; <c>null</c> when it has none), in the order joined.
+    /// <see cref="Migrate.GatesAsWritten"/> reads the written <c>if</c> with each term replaced by its decision; a term
+    /// with none is left out for what its source reaches and kept elsewhere (A10-095).
     /// </summary>
-    public Dictionary<string, List<(string Source, JsonNode Term)>> SourceRanTerms { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, List<(string Source, JsonNode Term, JsonNode? Decision)>> SourceRanTerms { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// #1556 (ruling 4, D3): each top-level 30 flow's <b>decision</b>, by 30 id: the condition, in the converted logic the
+    /// flow is written with, that is true exactly when the flow takes a branch at 30
+    /// (<c>ConsultGenerationJobStarter.DecideFireSet</c>, <c>WorkflowFlowDecision.Decide</c>). Recorded by the nodes pass
+    /// as it writes the flow (<see cref="Migrate.Nodes"/>), only for a flow that may take no branch: an <c>if</c> with no
+    /// <c>else</c> (its rule, the node the flow holds) and a <c>case</c> with no <c>else</c> that misses a value (its
+    /// subject is one of the values its branches list). An id that is absent has no decision: a flow that always takes a
+    /// branch, a nested one, or one whose <c>if</c> or <c>case</c> is a hand edit.
+    /// </summary>
+    public Dictionary<string, JsonNode> FlowDecisions { get; } = new(StringComparer.Ordinal);
 
     /// <summary>
     /// #1508 (item 1; F-D4): the 30 node ids always valued at 30, ignoring the gates (<see cref="ConversionRead.AlwaysValued"/>

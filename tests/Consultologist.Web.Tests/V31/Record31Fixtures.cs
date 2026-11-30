@@ -95,6 +95,7 @@ internal static class Record31Fixtures
                   "units": [ { "site": "snippet.clinic_header", "hash": "sha256:u1", "sent": true }, { "site": "snippet.macro_body", "hash": "sha256:u2", "sent": false } ],
                   "retries": [ { "atUtc": "2026-11-16T14:00:05Z", "waitMs": 2000, "kind": "capacity", "error": null },
                                { "atUtc": "2026-11-16T14:00:09Z", "waitMs": 4000, "kind": "service", "error": "timeout" } ],
+                  "failure": null,
                   "notSent": [ "/properties/onset/format" ],
                   "invalid": { "reason": "macro letrozole_text: missing", "action": "retry", "attempts": 2 },
                   "profileReads": [ { "field": "profile.signature", "hash": "sha256:p1" } ] }

@@ -1,4 +1,6 @@
 using Bunit;
+using Consultologist.PackageFormat.V31.Run;
+using Consultologist.Web.Services;
 using Xunit;
 
 namespace Consultologist.Web.Tests;
@@ -38,5 +40,55 @@ public class HelpPageTests : ClientRenderTestContext
         Assert.Contains("any EMR", page.Markup);
         // The head-to-head comparison stays on the marketing site, not in-app.
         Assert.DoesNotContain("cleverconsult", page.Markup, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // #1556 ruling 3 (D12): the section "What this means" opens, one per kind, each quoting the sentence the clinician reads
+    // (the count, which the page can't know, as "…") and saying what happened, whether running again can help, and who to tell.
+    public static TheoryData<string, string, string> ModelErrors => new()
+    {
+        { "capacity", "The model service stayed busy for ", " minutes. Run the workflow again later." },
+        { "server-error", "The model service returned an error ", " times in a row. Run the workflow again later." },
+        { "timeout", "The model service timed out ", " times in a row. Run the workflow again later." },
+        { "connection", "The model service couldn't be reached ", " times in a row. Run the workflow again later." },
+        { "access", RunSentences.ModelFailure("access"), "" },
+        { "not-found", RunSentences.ModelFailure("not-found"), "" },
+        { "filtered", RunSentences.ModelFailure("filtered"), "" },
+        { "too-long", RunSentences.ModelFailure("too-long"), "" },
+        { "rejected", RunSentences.ModelFailure("rejected"), "" },
+    };
+
+    [Theory]
+    [MemberData(nameof(ModelErrors))]
+    public void EachModelError_HasItsSection(string kind, string sentenceStart, string sentenceEnd)
+    {
+        var page = Render<Consultologist.Web.Pages.Help>();
+
+        var card = page.Find("section.content-card#model-errors");
+        var section = card.QuerySelector($"#model-error-{kind}");
+        Assert.NotNull(section);
+        Assert.Single(page.FindAll($"#model-error-{kind}"));
+        var quoted = section!.QuerySelector(".help-model-error__sentence")!.TextContent.Trim();
+        Assert.StartsWith(sentenceStart, quoted, StringComparison.Ordinal);
+        Assert.EndsWith(sentenceEnd, quoted, StringComparison.Ordinal);
+        Assert.Equal(Consultologist.Web.Services.Provenance.V31.ModelFailure31.Sentence(kind, "…"), quoted);
+        // plain words beyond the sentence, and no link inside the quoted sentence
+        Assert.NotEmpty(section.QuerySelectorAll("p.panel-description"));
+        Assert.Empty(section.QuerySelector(".help-model-error__sentence")!.QuerySelectorAll("a"));
+        Assert.Contains("operator", section.TextContent, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheModelErrorsCard_HoldsTheNine_AndNamesTheSupportAddress()
+    {
+        var page = Render<Consultologist.Web.Pages.Help>();
+
+        var card = page.Find("#model-errors");
+        Assert.Equal(
+            ModelFailureKinds.All.Select(kind => $"model-error-{kind}"),
+            card.QuerySelectorAll("[id^='model-error-']").Select(element => element.Id));
+        Assert.Contains(Contact.SupportAddress, card.TextContent, StringComparison.Ordinal);
+        Assert.DoesNotContain("consults@consultologist.ai", page.Markup, StringComparison.OrdinalIgnoreCase);
+        // no bare fragment link, which would go to the home page under <base href>
+        Assert.Empty(page.FindAll("a[href^='#']"));
     }
 }

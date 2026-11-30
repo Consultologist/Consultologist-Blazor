@@ -347,7 +347,8 @@ store's cache, held to the job's `resolveHash`, and finds the agent in the plan'
 `AgentTurn.Prepare(plan, call, renderSteps, catalogue.StrictRejects(agent, version))`: the entry's body composed
 over the call's scope with the runner's placement decisions (`AgentCall.Placed`), within the job's recorded
 `renderSteps`; for a `via: "custom"` binding, ended with the format sent; for a repair, the retry text (below). It
-sends that text once, as the user message, through `IAgentAttempts`, which declares:
+sends that text once, as the user message, through `IAgentAttempts`, which declares (#1556 ruling 3, D7: **once** even
+on a 400, where 5–30's `SendPromptAsync` sends again without the agent's version; the two share one send):
 
 ```csharp
 Task<AgentAttempt> TryPromptOnceAsync(string stage, string userMessage, string agentName, string agentVersion, CancellationToken cancellationToken);
@@ -356,12 +357,18 @@ Task<AgentAttempt> TryPromptOnceAsync(string stage, string userMessage, string a
 | What happened | The outcome |
 |---|---|
 | a reply | `Completed`, with `AgentTurn.Finish`'s value: unwrapped from the envelope, its macro markers checked and replaced, and the row's detail; with marker faults, the reply as it came and the faults (`Invalid`) |
-| an empty reply (`SendPromptAsync`'s *"No assistant response found"*) | `Completed` with `""`, so the node's `onInvalid` and `failIfEmpty` decide it; its token counts are lost |
-| HTTP 429 | `Throttled`, waiting `retry-after-ms`, else `retry-after` (seconds or an HTTP date) |
-| a 5xx, a 401 or a 403 (ruling 10 on #1549) | `ServiceFailure` `error` |
-| a time-out | `ServiceFailure` `timeout` |
-| no connection | `ServiceFailure` `unreachable` |
-| any other status (400, 404, …) | propagates, and the job fails with A06-010 |
+| an empty reply (a response with no assistant text) | `Completed` with `""`, so the node's `onInvalid` and `failIfEmpty` decide it; its token counts are lost |
+| a response with HTTP 200 the content filter ended (`status: incomplete`, `incomplete_details.reason: content_filter`) | `ServiceFailure` `filtered`, status 200, whatever text it holds |
+| HTTP 429 | `Throttled`, status 429, waiting `retry-after-ms`, else `retry-after` (seconds or an HTTP date) |
+| a 5xx response | `ServiceFailure` `server-error`, with its status and the same wait |
+| a 401 or a 403 | `ServiceFailure` `access`, with its status |
+| a 404 | `ServiceFailure` `not-found`, 404 |
+| a 400 whose body's `error.code` is `content_filter` | `ServiceFailure` `filtered`, 400 |
+| a 400 whose body's `error.code` is `context_length_exceeded` | `ServiceFailure` `too-long`, 400 |
+| any other 400 (another code, no code, a body that isn't JSON of that shape) and any other 4xx (408, 409 and 425 too) | `ServiceFailure` `rejected`, with its status |
+| a time-out | `ServiceFailure` `timeout`, no status |
+| no connection | `ServiceFailure` `connection`, no status |
+| any other status (1xx, 3xx), the host's own cancellation, or a failure that is not the service's answer (the engine's configuration missing, …) | propagates, and the job fails with A06-010 |
 | a call that cannot be made | `Failed`, and nothing is sent: `plan` (the plan is not the job's, or lacks the entry or its binding, or the 31 agents catalogue lacks the agent), `steps` (the body passed `renderSteps`), `compose` (the body could not be composed) |
 
 When the service gives no wait, the wait is `AgentBackoff.Wait(attempt, jitter)`: 5 seconds, doubling, capped at
@@ -370,7 +377,12 @@ the activity's result, so it is in the history. The runner then waits on a durab
 slot, and calls again. A node fails after these limits:
 
 - `CapacityWaitMinutes` of 429 waits in all: S09-010;
-- `ServiceAttempts` attempts: S09-011, which names the last error's kind, never its content.
+- `ServiceAttempts` attempts: S09-011, which names the last error's kind, never its content;
+- at once, for `access`, `not-found`, `filtered`, `too-long` and `rejected`: S09-020 to S09-024 (part 09 § 3.4).
+
+Only the status and the 400's `error.code`, matched against the fixed list, are read from a failed answer: never its
+message, its body or a header but the wait. A failed attempt is logged with its kind, its status and its exception's
+type, never the exception, whose message can hold the service's words.
 
 **What a retry sends.** The runner asks again in two ways, and each attempt is prepared afresh from the plan:
 
@@ -385,7 +397,7 @@ slot, and calls again. A node fails after these limits:
   fixed text: it does not name the id the model wrote.
 
 **One attempt per call holds only while `AzureAI__MaxRetries` is 0** (its default). `SendPromptAsync` builds its
-own client retry policy from that setting on every call. A non-zero value makes the SDK retry a 429 or a 5xx
+own client retry policy from that setting on every call. A non-zero value makes the SDK retry a 429 or a 5xx response
 inside one attempt: it resends the same text, but the retry sits under the orchestration's own, outside the record's
 retry rows, and its waits are not in the history. **Leave it at 0 on any app that runs 31 jobs.**
 
@@ -631,14 +643,19 @@ build could take another branch on its replay, so the drain before the deploy (a
 was raised and never raises it twice. The activity is scheduled where the alert is raised and **not awaited there**
 (#1508): the run goes on, and the orchestration waits for its alerts once, as it ends (`PendingAlerts`), so it never
 completes with one outstanding. An alert that failed is logged and never fails the job. Every alert is logged as a warning (`Operator alert. Kind=…`, with the job,
-the key and the number). It is also mailed to `Operators__AlertAddress`, from `EmailIntake__MailboxAddress`, when
+the key, the number, and the failure's kind and status). It is also mailed to `Operators__AlertAddress`, from `EmailIntake__MailboxAddress`, when
 both are set; with either unset it is only logged. A mail fault is logged, with its type only, and never reaches the
 job. A message holds the kind, a fixed sentence for it, and the `Job`, `Key` and `Number` lines it has: ids, keys
-and counts only, never a value.
+and counts only, never a value. A `job-failed` that the model service ended (#1556 ruling 3, D13) then has three more
+lines: `Failure:` the kind (part 09 § 3.4), `Status:` the last answer's HTTP status (`none` for a time-out or no
+connection) and `Guide:` the link to that kind's section of the operator's guide,
+[`docs/model-service-errors.md`](../model-service-errors.md)
+(`https://github.com/Consultologist/Consultologist-Blazor/blob/main/docs/model-service-errors.md#<kind>`, live once
+`m39-build` is in `main`).
 
 | Kind | Raised when | Once |
 |---|---|---|
-| `job-failed` | a job fails, a timed-out job and an engine fault included, and a job that fails before its run (the plan, the lock or the inputs) | per job, after the job is final |
+| `job-failed` | a job fails, a timed-out job and an engine fault included, and a job that fails before its run (the plan, the lock or the inputs); when the model service ended it, `FailureKind` and `Status` are the failure's (the node row's `failure`) | per job, after the job is final |
 | `capacity-wait` | the job's 429 waits (the ones taken, not a 429 that fails its node) pass 5 minutes in all; `Number` is the whole minutes | per job |
 | `job-slow` | the job reaches 80% of `jobMinutes`; `Number` is the minutes it has run (a separate host timer, cancelled with the others) | per job |
 | `delivery-failed` | a delivery row is `failed`; `Key` is the first such row and `Number` how many | per job, after delivery |
@@ -874,6 +891,16 @@ admits 31 in production: the admission lists are untouched.*
   (a deliverable's, a node's, a check's), or when a run spot's output or a retained name is needed; nothing is fetched for a
   collapsed row, and a text the engine has dropped (`textDeleted`) says A12-002 with the row's hash. The record
   (`GET …/Record`) is fetched only by the download and by Verify. On Create, `RunView31` is given the rows `Consults.razor` lists (`LoadRows31Async`: on attaching, on a poll whose count moved and on `done`), and it fetches a `released` deliverable's text only.
+- **A model-service failure's links (#1556 ruling 3, part 09 § 5.4).** Beside a failed job's sentence, Create
+  (`RunView31.FailureKind`, from the rows `LoadRows31Async` lists, in key order) and History (`Header31.FailureKind`, from
+  `Record.Nodes`) show `ModelFailureLinks31`, chosen by `ModelFailure31.KindOf`: the first node row whose `failure` is an
+  object, its `kind` one of the nine. No route, header member or fetch is added; with no such row (rows that could not be
+  listed, a record written before `failure` existed, a failure that was not the model service's) the sentence shows alone.
+  *What this means* is `/help#model-error-<kind>`, a section of the Help page's `#model-errors` card. *Email the operator*,
+  for `access`, `not-found`, `filtered` and `rejected` only, is a `mailto:` to `Contact.SupportAddress`
+  (`support@consultologist.ai`, a constant, not a setting; never the intake mailbox) whose subject and body hold only the
+  job's id and the kind. The stored sentence holds no link, and History shows S09-020 to S09-024 as written
+  (`HistorySentences31.StateReason` adds *Run the workflow again later.* to S09-010 to S09-012 only).
 - **Profile and the Editor.** Letter details and the time zone are account settings read and written through
   `Account/Settings/{key}` (`LetterDetailsCard`, `TimeZoneCard`; the Api's 400 for a value over a limit is plain text the card
   shows). A 31 package opens read-only in the Editor (`V31PackageView`), whose download is `PackageDownload31`.

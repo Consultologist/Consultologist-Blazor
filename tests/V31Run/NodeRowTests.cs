@@ -26,7 +26,7 @@ public class NodeRowTests
         "nodeId", "itemId", "label", "status", "inputHash", "outputHash", "hashVersion", "tokens", "stateReason",
         "kind", "producer", "formatHash", "typeHash", "sentFormatHash", "notSent", "agent", "itemName", "itemNameHash", "positionName",
         "runDependent", "modelDerived", "profileCarrying", "runNeutralHash", "runSpots", "renders", "macros", "units", "invalid",
-        "retries", "profileReads",
+        "retries", "failure", "profileReads",
         "function", "depth",
         "startedAtUtc", "completedAtUtc", "durationMs",
     ];
@@ -65,6 +65,22 @@ public class NodeRowTests
         Assert.Equal("plaintext", (string?)agent["binding"]!["format"]);
         Assert.Equal("generated", (string?)agent["binding"]!["producer"]);
         Assert.Equal((string?)binding["via"], (string?)agent["binding"]!["via"]);
+    }
+
+    /// <summary>#1556 ruling 3 (D10): every node row holds <c>failure</c>, after <c>retries</c>, <c>null</c> unless a model-service failure ended its step.</summary>
+    [Fact]
+    public async Task EveryNodeRow_HoldsFailure_AfterRetries_NullByDefault()
+    {
+        var run = await ComposedAsync(RunGoldenTests.Macros());
+
+        var rows = run.Recorder.Rows.Select(r => r.ToJson()).Where(r => r.ContainsKey("retries")).ToList();
+        Assert.NotEmpty(rows);
+        Assert.All(rows, row =>
+        {
+            var names = row.Select(m => m.Key).ToList();
+            Assert.Equal(names.IndexOf("retries") + 1, names.IndexOf("failure"));
+            Assert.Null(row["failure"]);
+        });
     }
 
     [Fact]

@@ -19,8 +19,8 @@ internal static class RecordRows
     public const int NodeHashVersion = AgentTurn.HashVersion;
 
     /// <summary>
-    /// The members of a node row, in order: storage 11's, part 08 § 4's and area 06's (<c>function</c>, <c>depth</c>), each
-    /// with its default when the detail does not give it.
+    /// The members of a node row, in order: storage 11's, part 08 § 4's (#1556 ruling 3: <c>failure</c> after <c>retries</c>)
+    /// and area 06's (<c>function</c>, <c>depth</c>), each with its default when the detail does not give it.
     /// </summary>
     private static readonly (string Name, Func<JsonNode?> Default)[] NodeMembers =
     [
@@ -47,6 +47,7 @@ internal static class RecordRows
         ("units", () => new JsonArray()),
         ("invalid", () => null),
         ("retries", () => new JsonArray()),
+        ("failure", () => null), // #1556 ruling 3 (D10): { kind, status } when a model-service failure ended the step
         ("profileReads", () => new JsonArray()),
         ("function", () => null),
         ("depth", () => 0),

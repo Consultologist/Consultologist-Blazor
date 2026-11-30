@@ -58,6 +58,30 @@ public class HistorySentences31Tests
     public void StateReason_IsAsStored_AndALimitsHalfIsFollowedByRunAgainLater(string stored, string shown) =>
         Assert.Equal(shown, HistorySentences31.StateReason(stored));
 
+    [Theory]
+    [InlineData("The model service timed out 5 times in a row.", "The model service timed out 5 times in a row. Run the workflow again later.")]
+    [InlineData("The model service returned an error 5 times in a row.", "The model service returned an error 5 times in a row. Run the workflow again later.")]
+    [InlineData("The model service couldn't be reached 5 times in a row.", "The model service couldn't be reached 5 times in a row. Run the workflow again later.")]
+    [InlineData("The model service returned an error 5 times in a row. Run the workflow again later.", "The model service returned an error 5 times in a row. Run the workflow again later.")]
+    public void StateReason_EachOfS09011sHalves_IsFollowedByRunAgainLater(string stored, string shown) =>
+        Assert.Equal(shown, HistorySentences31.StateReason(stored));
+
+    [Theory]
+    [InlineData("access")]
+    [InlineData("not-found")]
+    [InlineData("filtered")]
+    [InlineData("too-long")]
+    [InlineData("rejected")]
+    public void StateReason_AFailureNoRetryChanges_IsShownAsWritten(string kind)
+    {
+        // #1556 ruling 3 (S09-020 to S09-024): four of the five start "The model service" and end "Tell the operator.";
+        // "Run the workflow again later." is never added to them
+        var sentence = Consultologist.PackageFormat.V31.Run.RunSentences.ModelFailure(kind);
+
+        Assert.Equal(sentence, HistorySentences31.StateReason(sentence));
+        Assert.DoesNotContain("Run the workflow again later.", HistorySentences31.StateReason(sentence), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void MigratedFrom_NamesTheOldVersion() =>
         Assert.Equal("migrated by the operator from 30", HistorySentences31.MigratedFrom("30"));

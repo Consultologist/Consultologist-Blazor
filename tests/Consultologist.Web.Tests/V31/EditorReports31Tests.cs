@@ -150,6 +150,26 @@ public class EditorReports31Tests : ClientRenderTestContext
     }
 
     [Fact]
+    public void ABulkPublishedReport_WithNoComparedText_ShowsNoCounts()
+    {
+        const string bulkPublished = """
+            {"oldVersion":"v2026.11.1","newVersion":"v2026.12.1",
+             "handEdits":["Hand edit needed in nodes/cover_note.md, body: the template reads deliverable.note.content at line 2; rewrite it."],
+             "notices":["Node 'note_coverage' declared onInvalid at 30, which 31 has no member for; it was dropped."],
+             "options":{"folderFormats":{},"renames":{},"whenEmpty":{}},
+             "counts":{"explained":0,"partlyExplained":0,"unexplained":0},
+             "texts":[]}
+            """;
+
+        var view = RenderMigration(bulkPublished);
+
+        Assert.StartsWith("Hand edit needed in nodes/cover_note.md", view.Find(".migration-report31__hand-edits li").TextContent);
+        Assert.StartsWith("Node 'note_coverage'", view.Find(".migration-report31__notices li").TextContent);
+        Assert.Empty(view.FindAll(".migration-report31__counts"));
+        Assert.Empty(view.FindAll(".migration-report31__texts"));
+    }
+
+    [Fact]
     public void TheMigrationView_ListsEachComparedText_EqualExpectedOrUnexplained_WithItsExplanation()
     {
         var view = RenderMigration(MigrationJson);

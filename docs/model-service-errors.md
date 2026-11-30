@@ -1,0 +1,144 @@
+# Model service errors: a guide for the operator
+
+When a specVersion 31 job fails because of the model service, the operator's `job-failed` alert names the cause
+(`Failure:`), the HTTP status of the service's last answer (`Status:`, or `none` for a time-out or no connection) and a
+link to the cause's section below (`Guide:`). The job's record holds the same kind and status in the failed node row's
+`failure` member. The alert and the record never hold the service's message, the prompt or the reply. The service's
+message can repeat parts of the prompt, so the engine never reads it.
+
+Each section says what the clinician was told and what to check. For the meaning of each HTTP status, see Microsoft's
+[Troubleshoot common HTTP errors for Azure OpenAI](https://learn.microsoft.com/azure/foundry/openai/how-to/troubleshoot-errors).
+
+This guide holds no recipe and no secret. It names no resource, deployment or key. Where to find those for this
+installation is in the operator's own material, which is private.
+
+How the engine decides the kind: it reads the HTTP status, and for a 400 it also reads the body's `error.code`, matched
+against a fixed list (`content_filter`, `context_length_exceeded`). A response with HTTP 200 that the content filter
+ended (`status: incomplete`, `incomplete_details.reason: content_filter`) is also `filtered`, with status 200. Part 09
+§ 3.4 of the package format holds the table (`docs/customizable-workflow/package-format-v31/09-engine-and-pages.md`).
+
+## capacity
+
+**Status:** 429, the service's answer each time, until the call's waits passed 10 minutes in all.
+
+**The clinician was told:** S09-010: *"The model service stayed busy for &lt;n&gt; minutes. Run the workflow again later."*
+
+**Check:**
+
+- The deployment's quota and rate limits (tokens and requests per minute) against the load at the time. A
+  `capacity-wait` alert for the same job shows how long its calls waited.
+- Whether other jobs or other clients share the deployment.
+- The service's health in Azure Service Health, for a capacity incident in the region.
+
+## server-error
+
+**Status:** the last 5xx the service answered (500, 502, 503, 504, ...). The call was tried 5 times.
+
+**The clinician was told:** S09-011: *"The model service returned an error 5 times in a row. Run the workflow again
+later."*
+
+**Check:**
+
+- The service's health in Azure Service Health, and the Foundry portal's notices, for the time of the job.
+- Whether other jobs failed the same way at the same time (a service incident), or only this one.
+- If it persists for more than a few minutes, open a support request with Microsoft, giving the time and the job's id.
+  Don't give the prompt or the patient's details.
+
+## timeout
+
+**Status:** `none`. No answer came within the engine's network time-out. The call was tried 5 times.
+
+**The clinician was told:** S09-011: *"The model service timed out 5 times in a row. Run the workflow again later."*
+
+**Check:**
+
+- The service's health in Azure Service Health.
+- The size of the job's inputs: a very long prompt, or a long reply, takes longer to answer.
+- The engine's network time-out setting (`AzureAI__NetworkTimeoutSeconds`) against how long the model's answers usually
+  take.
+
+## connection
+
+**Status:** `none`. The engine could not reach the service. The call was tried 5 times.
+
+**The clinician was told:** S09-011: *"The model service couldn't be reached 5 times in a row. Run the workflow again
+later."*
+
+**Check:**
+
+- The engine's network path to the Foundry endpoint: DNS, the virtual network, private endpoints and firewall rules.
+- The endpoint the engine is configured with (`AzureAI__Endpoint`).
+- The service's health in Azure Service Health.
+
+## access
+
+**Status:** 401 or 403. The call was not tried again: retrying doesn't change the service's answer.
+
+**The clinician was told:** S09-020: *"The model service refused this engine's access. Tell the operator."*
+
+**Check:**
+
+- The engine's identity: that the managed identity the engine runs as is the one configured (`AZURE_CLIENT_ID`), and that
+  it can still get a token.
+- That identity's role assignment on the Foundry project, and that the assignment wasn't removed or narrowed.
+- For a 403: the resource's network access rules (IP rules, private endpoints), and whether the resource was suspended.
+  The troubleshooting page's *HTTP 403 Forbidden* section lists the causes.
+
+## not-found
+
+**Status:** 404. The call was not tried again.
+
+**The clinician was told:** S09-021: *"The model service couldn't find something this workflow needs. Tell the
+operator."*
+
+**Check:**
+
+- The agent's name and version that the workflow's bindings name: that the agent exists in the project, at that version.
+- The model deployment the agent uses: that it exists and is not being replaced.
+- The endpoint the engine is configured with (`AzureAI__Endpoint`), and the project it points at.
+
+## filtered
+
+**Status:** 400 (the content filter blocked the prompt) or 200 (the filter ended the response). The call was not tried
+again: sending the same text would likely be blocked again.
+
+**The clinician was told:** S09-022: *"The model service's content filter blocked this step. Running it again with the
+same text may be blocked again. Tell the operator."*
+
+**Check:**
+
+- The deployment's content filter (guardrails) configuration in the Foundry portal. Look at the categories and severity
+  thresholds, and at the portal's monitoring of blocked requests for the time of the job. Don't open or copy the
+  patient's text to do this.
+- Whether the configuration suits clinical text. Clinical notes can describe self-harm, violence or the body in ways a
+  general-purpose filter blocks. A change to the filter is a decision for the owner and for Microsoft's approval
+  process, not a fix for one job.
+
+## too-long
+
+**Status:** 400, with the code `context_length_exceeded`. The call was not tried again.
+
+**The clinician was told:** S09-023: *"This step's text is too long for the model. Shorten the inputs and run the
+workflow again."*
+
+**Check:**
+
+- The context window of the model the agent's deployment uses, against the size of the job's inputs. The engine's log
+  line for the attempt (`V31 agent attempt.`) holds the prompt's length, never its text.
+- Whether the workflow sends a whole document where a part of it would do. That is a change to the package, made by its
+  author.
+
+## rejected
+
+**Status:** a 400 with any other code, or with no body the engine could read; or any other 4xx (for example 408, 409,
+413, 422 or 425). The call was not tried again.
+
+**The clinician was told:** S09-024: *"The model service rejected this step's request. Tell the operator."*
+
+**Check:**
+
+- The shape of the request: the agent's definition (its tools, its response format) and the parameters the engine sends.
+- The SDK versions the engine was built with (`OpenAI`, `Azure.AI.Projects` in `Directory.Packages.props`), against
+  the API version the service accepts.
+- The deployment's quota, for a status the troubleshooting page puts under quota or limits.
+- The service's health in Azure Service Health.

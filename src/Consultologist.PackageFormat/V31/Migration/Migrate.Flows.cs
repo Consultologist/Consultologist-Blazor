@@ -477,6 +477,10 @@ internal static partial class Migrate
                 header["if"] = Condition(m, file, "if", node.If!, m.Scope(id), ConversionKind.Condition);
                 header["then"] = Body(node.Then ?? new WorkflowFlowBodySpec());
                 header["else"] = node.Else is null ? null : Body(node.Else);
+                // #1556 (ruling 4, D3): with no else, the flow takes its branch exactly when its rule holds. The rule
+                // as written here is the decision (a rule the converter refused is 30's text: no decision).
+                if (node.Else is null && tree.Top.Contains(id) && header["if"] is JsonObject rule)
+                    m.FlowDecisions[id] = rule;
                 break;
             default:
                 var shape = cases[id];
@@ -498,12 +502,42 @@ internal static partial class Migrate
                 header["case"] = shape.Subject.DeepClone();
                 header["branches"] = branches;
                 header["else"] = node.Else is null ? null : Body(node.Else);
+                if (tree.Top.Contains(id) && CaseDecision(node, shape) is { } decision)
+                    m.FlowDecisions[id] = decision;
                 break;
         }
 
         m.Put(file, header);
         foreach (var child in NodeTree.Children(node))
             WriteNode(m, tree, child, cases);
+    }
+
+    /// <summary>
+    /// #1556 (ruling 4, D3): the decision of the 30 <c>case</c> <paramref name="node"/>, written with
+    /// <paramref name="shape"/>: true exactly when the case takes a branch at 30 (<c>WorkflowFlowDecision.Decide</c>: the
+    /// subject is a value a branch lists, whether or not that branch holds nodes). <c>{ "===": [ { "var": &lt;subject&gt; },
+    /// &lt;value&gt; ] }</c> for each value its branches list, in branch order, one or joined by <c>or</c>. Null when the
+    /// case always takes a branch (an <c>else</c>, or no value missed), when it is a hand edit (its subject is 30's text, or
+    /// its values or its <c>else</c> are the operator's to write), or when no branch lists a value.
+    /// </summary>
+    private static JsonNode? CaseDecision(WorkflowNodeSpec node, CaseShape shape)
+    {
+        if (node.Else is not null || shape.HandEdited || shape.Missing.Count == 0
+            || shape.Subject is not JsonValue subject || !subject.TryGetValue<string>(out var reference))
+        {
+            return null;
+        }
+
+        var listed = (node.Branches ?? []).SelectMany(b => b.When ?? []).Distinct(StringComparer.Ordinal).ToList();
+        var tests = listed
+            .Select(JsonNode (value) => new JsonObject { ["==="] = new JsonArray(new JsonObject { ["var"] = reference }, value) })
+            .ToList();
+        return tests.Count switch
+        {
+            0 => null,
+            1 => tests[0],
+            _ => new JsonObject { ["or"] = new JsonArray([.. tests]) },
+        };
     }
 
     /// <summary>

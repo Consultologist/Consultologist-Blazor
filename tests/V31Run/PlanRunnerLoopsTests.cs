@@ -813,7 +813,7 @@ public class PlanRunnerLoopsTests
     public async Task AFailedItem_FailsTheJob()
     {
         var plan = RunFixture.Plan(InputLoop(Members()), InputLoopReads());
-        var host = new FakeRunHost(auto: true).Agent("node.drafts.draft:2", new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 0, "error"));
+        var host = new FakeRunHost(auto: true).Agent("node.drafts.draft:2", new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 0, "server-error"));
         var recorder = new ListRecorder();
 
         var result = await new PlanRunner(plan, new RunLimits(ServiceAttempts: 1), host, recorder).RunAsync(Sections(Rows("History", "Examination", "Plan")), FakeRunHost.Start);

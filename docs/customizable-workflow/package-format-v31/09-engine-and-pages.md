@@ -201,12 +201,34 @@ alone: a throttled job is slower, but it isn't kept waiting without end.
 - **A 429 from the model deployment is retried** after the response's `retry-after` (or
   `retry-after-ms`) when present; otherwise with back-off from 5 seconds, doubling, capped at
   60 seconds, with jitter. **The node fails after 10 minutes** of waiting on 429s in total.
-- **Other service failures** (a 5xx response, a 401 or a 403 from the model deployment, a timeout,
-  no connection) are retried with the same
-  back-off, **5 attempts** in all; then the node fails. The record keeps the last error's kind,
-  never its content: for a 401 or a 403 the kind is `5xx`, the closed set's value for an error
-  response ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), ruling 10). This replaces the activity's three attempts today
-  (`AgentActivityRetryOptions`) for agent calls at 31.
+- **Other service failures** (a 5xx response, a timeout, no connection) are retried with the same
+  back-off, **5 attempts** in all; then the node fails. This replaces the activity's three attempts
+  today (`AgentActivityRetryOptions`) for agent calls at 31.
+- **A failure no retry changes fails the node at once,** with no retry
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 3, which
+  replaces #1549's ruling 10). Each cause has one **kind**, a word written the same everywhere: the
+  engine's attempt, a retry's `error` and the row's `failure` (part 08 § 4). The kind is decided
+  from the HTTP status and a fixed list of error codes only, never the message text: a 400's
+  `error.code` is matched against `content_filter` and `context_length_exceeded`, the codes
+  Microsoft's pages show; an unknown code on a 400, or a body that isn't JSON of that shape, is
+  `rejected`, and an attempt's kind the engine doesn't know is `server-error`. A 31 attempt sends
+  its request **once**: unlike 5–30, it doesn't send a 400 again without the agent's version
+  (decided in the build, #1556).
+
+  | Cause | Kind | Tried again? | What the clinician reads (§ 9) |
+  |---|---|---|---|
+  | 429 | `capacity` | yes, for `capacityWaitMinutes` in all | *"The model service stayed busy for \<n\> minutes. Run the workflow again later."* |
+  | 5xx | `server-error` | yes, `serviceAttempts` in all | *"The model service returned an error \<n\> times in a row. Run the workflow again later."* |
+  | a time-out | `timeout` | yes, `serviceAttempts` in all | *"The model service timed out \<n\> times in a row. Run the workflow again later."* |
+  | no connection | `connection` | yes, `serviceAttempts` in all | *"The model service couldn't be reached \<n\> times in a row. Run the workflow again later."* |
+  | 401 or 403 | `access` | no | *"The model service refused this engine's access. Tell the operator."* |
+  | 404 | `not-found` | no | *"The model service couldn't find something this workflow needs. Tell the operator."* |
+  | 400 with code `content_filter`, or a 200 the content filter ended (`status: incomplete`, `incomplete_details.reason: content_filter`; its status is 200) | `filtered` | no | *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."* |
+  | 400 with code `context_length_exceeded`: the text is too long for the model | `too-long` | no | *"This step's text is too long for the model. Shorten the inputs and run the workflow again."* |
+  | any other 4xx (408, 409 and 425 too) | `rejected` | no | *"The model service rejected this step's request. Tell the operator."* |
+
+  The record keeps the kind of the failure that ended the step and the last answer's HTTP status
+  (`null` for a time-out or no connection), never the service's message or any text.
 - **A job fails if it hasn't finished 30 minutes after its orchestration started**
   (`startedAtUtc`), not after its creation or scheduling, so time spent queued or waiting behind a
   drain doesn't count ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)). Real jobs took about 2 minutes at the median and 12 at the longest
@@ -231,7 +253,8 @@ alone: a throttled job is slower, but it isn't kept waiting without end.
   `renderSteps` (100,000), beside `maxAgentCalls` (§ 3.2). The instances limit's setting is
   `ConsultGeneration__JobInstances`.
 - **Every retry is recorded on the node's row** (part 08): its time, the wait applied, whether it
-  was for capacity or a service failure, and the error's kind. No model text is involved.
+  was for capacity or a service failure, and the error's kind. **The failure that ended the step**
+  is the row's `failure`: its kind and the last answer's HTTP status. No model text is involved.
 - **A failed node fails its job;** nothing is half-delivered. The sentences are in § 9.
 
 ### 3.5 The publish note
@@ -332,7 +355,12 @@ Copy the note instead."* The job stays completed.
 Built under #1492. Minimal, on Application Insights, **lengths and hashes only, never text** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6993822677)). Alerts are
 emailed to the operator:
 
-- **Any failed job.**
+- **Any failed job.** When the model service ended it, the alert also names the cause (the kind of
+  § 3.4), the last answer's HTTP status (`none` for a time-out or no connection) and a link to that
+  kind's section of the operator's guide, [`docs/model-service-errors.md`](../../model-service-errors.md),
+  which says what to check ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556),
+  ruling 3). The alert still holds no text from an input, a model or a profile, and nothing the
+  service said.
 - **429 waiting** passing 5 minutes in one job (§ 3.4).
 - **A job reaching 80% of the 30-minute limit** (24 minutes).
 - **A failed publish or an exporter warning** (part 10).
@@ -497,6 +525,34 @@ the code a start reads it with) after a 31 package loads, on each pick, on windo
 (decided in the build, #1509). When they cannot be asked, Start stays disabled with A12-004: *"The workflow's checks couldn't be
 run. Reload the page to try again."*
 
+### 5.4 A failed job's sentence and its links
+
+A failed job shows the sentence it ended with (the header's `error`), as written. When a model-service
+failure ended a step (§ 3.4), two links stand beside the sentence, here and in History's header (§ 6.2)
+([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 3):
+
+- **The kind** is read from the rows the page already lists (`GET …/Rows`, History's record): the
+  `failure.kind` of the first node row, in key order, whose `failure` is an object (part 08 § 4). No
+  route and no header member is added. With no such row (a job that failed for another reason, a
+  record written before `failure` existed, rows that couldn't be listed, a kind the page doesn't
+  know) the sentence shows alone, with no link and no error of its own (decided in the build, #1556,
+  D11).
+- **What this means** opens that kind's section of the Help page, `/help#model-error-<kind>`,
+  root-absolute so it works under `<base href>`. The Help page has one section per kind, in a card
+  of its own (`#model-errors`); each quotes the sentence the clinician reads (with *"…"* where the
+  sentence has a count the page can't know) and says in plain words what happened, whether running
+  the workflow again can help, and who to tell.
+- **Email the operator**, for the kinds whose sentence says to tell the operator (`access`,
+  `not-found`, `filtered`, `rejected`), opens a new email to `support@consultologist.ai`, kept in one
+  constant; the footer and the account banner keep `hello@consultologist.ai`. **It never uses
+  `consults@consultologist.ai`,** the intake mailbox, where an email from an active account becomes
+  a consult's draft and starts a job. Only the job id and the kind are filled in, each URL-encoded:
+  `mailto:support@consultologist.ai?subject=Consultologist%20job%20<jobId>&body=Job%3A%20<jobId>%0AError%3A%20<kind>`
+  (decided in the build, #1556, D12). No name, input, label or other text; nothing is sent until the
+  person sends it.
+
+The sentences hold no link (§ 9): records are kept and sentences are also emailed, and links can break.
+
 ## 6. History
 
 ### 6.1 Which records
@@ -511,11 +567,15 @@ As today, plus:
 - **`resolveHash` and `lockHash`**, beside the package name and version
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1389#issuecomment-6898433175));
 - **for a migrated version,** the publish record's line *"migrated by the operator from <old
-  version>"*, linking to the byte-equivalence report and the list of hand edits (#1447);
+  version>"*, linking to the migration report: its hand edits and notices (#1447);
 - **the limits** in force at job start: the per-job ceiling and the retry and time limits
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6980307806), §§ 3.2 and 3.4).
 - **a job that stopped** (not terminal, started more than 60 minutes ago: § 3.6's hard cap) is shown *"Stopped"* with A12-001: *"This job stopped before it
   finished, so it has no record. Run the workflow again."* (decided in the build, #1509, D9).
+- **a failed job's sentence** (the header's `error`), as written; when a model-service failure ended a
+  step, the two links of § 5.4 stand beside it, *What this means* and, where the sentence says to tell
+  the operator, *Email the operator*, chosen by the record's node rows
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 3).
 
 ### 6.3 Banners
 
@@ -717,7 +777,7 @@ for History ([decided](https://github.com/Consultologist/Consultologist-Blazor/i
 [decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1389#issuecomment-6984743967)).
 For a version the operator migrated from specVersion 30 it also returns the stored
 `migration-report.json` as the trailing member **`MigrationReport`**, parsed from the stored bytes, so
-History can link to the byte-equivalence report and the hand edits (§ 6.2). It is null when the version
+History can link to the migration report, its hand edits and notices (§ 6.2). It is null when the version
 was not migrated, is an import or is below 31, and when the stored file is not JSON (a warning naming
 the package and version is logged).
 
@@ -759,6 +819,14 @@ The wording below is the starting text. It follows the style rules in [index § 
   node's row with the error's kind and shown in History:
   *"The model service <timed out | returned an error | couldn't be reached> <n> times in a row.
   Run the workflow again later."*
+- A node whose call failed for a reason no retry changes (§ 3.4; [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556),
+  ruling 3), at once, recorded on the node's row with the failure's kind and status and shown in
+  History, one sentence per kind, with no link (the pages show two links beside it, § 5.4):
+  - `access` (S09-020): *"The model service refused this engine's access. Tell the operator."*
+  - `not-found` (S09-021): *"The model service couldn't find something this workflow needs. Tell the operator."*
+  - `filtered` (S09-022): *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."*
+  - `too-long` (S09-023): *"This step's text is too long for the model. Shorten the inputs and run the workflow again."*
+  - `rejected` (S09-024): *"The model service rejected this step's request. Tell the operator."*
 - A job not finished `jobMinutes` (30) after its orchestration started (§ 3.4), shown in History:
   *"The job didn't finish within <n> minutes. Run the workflow again later."* Each row still
   running is recorded *"cancelled: the job didn't finish within <n> minutes"*.

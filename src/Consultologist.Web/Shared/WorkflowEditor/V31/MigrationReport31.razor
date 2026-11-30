@@ -5,6 +5,8 @@
     gives, the counts, the hand edits and notices, and each compared text by site with its two hashes and whether it is
     equal, expected (with its explanation) or unexplained. Read leniently (ReportJson); the report holds ids, package text,
     sentences and hashes only, and this shows nothing else.
+    #1556 (D1): the counts show only when the report holds a compared text. A bulk-published account package's report
+    holds no text and counts of 0, which mean "not compared" (part 10 § 3.2); showing them would promise a comparison.
 *@
 @{
     var from = OldVersion ?? ReportJson.Text(Report, "oldVersion");
@@ -19,7 +21,7 @@
         <p class="migration-report31__from">@HistorySentences31.MigratedFrom(from)</p>
     }
 
-    @if (counts is { } c)
+    @if (counts is { } c && texts.Count > 0)
     {
         <dl class="migration-report31__counts" aria-label="Counts">
             @foreach (var (label, name) in new[] { ("Explained", "explained"), ("Partly explained", "partlyExplained"), ("Unexplained", "unexplained") })

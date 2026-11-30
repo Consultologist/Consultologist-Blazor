@@ -9,10 +9,12 @@ namespace Consultologist.Api.V31;
 /// <summary>
 /// #1505 (specVersion 31, area 08; part 09 § 3.9; D14): one alert for the operator. <paramref name="Kind"/> is one of
 /// <see cref="OperatorAlertKinds"/>; <paramref name="JobId"/> the job it is about, if any; <paramref name="Key"/> the row
-/// key it is about (package text), if any; <paramref name="Number"/> a count or minutes, if any. Never a value from an
-/// input, a model or a profile.
+/// key it is about (package text), if any; <paramref name="Number"/> a count or minutes, if any. #1556 ruling 3 (D13): for a
+/// <c>job-failed</c> that the model service ended, <paramref name="FailureKind"/> is the cause (a word of
+/// <see cref="Consultologist.PackageFormat.V31.Run.ModelFailureKinds"/>) and <paramref name="Status"/> the last answer's HTTP
+/// status, null for a time-out or no connection. Never a value from an input, a model or a profile, nor the service's words.
 /// </summary>
-public sealed record OperatorAlert(string Kind, string? JobId, string? Key, int? Number);
+public sealed record OperatorAlert(string Kind, string? JobId, string? Key, int? Number, string? FailureKind = null, int? Status = null);
 
 /// <summary>#1505 (specVersion 31, area 08; part 09 § 3.9; D14): the kinds of <see cref="OperatorAlert"/>.</summary>
 public static class OperatorAlertKinds
@@ -50,7 +52,8 @@ public interface IOperatorAlerts
 /// #1505 (specVersion 31, area 08; part 09 § 3.9; D14): every alert is logged as a warning (<c>Operator alert. Kind=…</c>), its
 /// kind, job, key and number; and, when <c>Operators__AlertAddress</c> is set and the mailbox is configured
 /// (<c>EmailIntake__MailboxAddress</c>, the mailbox the delivery channels send from), mailed there from the mailbox. The
-/// message's subject and body hold the kind, a fixed sentence for it, the job's id, the key and the number, nothing else.
+/// message's subject and body hold the kind, a fixed sentence for it, the job's id, the key and the number, and (#1556
+/// ruling 3) a model-service failure's kind, status and guide link, nothing else.
 /// A mail fault is logged (its type only) and never reaches the caller.
 /// </summary>
 public sealed class OperatorAlerts(IGraphMailClient mail, IConfiguration configuration, ILogger<OperatorAlerts> logger) : IOperatorAlerts
@@ -61,17 +64,27 @@ public sealed class OperatorAlerts(IGraphMailClient mail, IConfiguration configu
     /// <summary>The configuration key of the mailbox alerts are sent from, as the delivery channels read it.</summary>
     internal const string MailboxSetting = "EmailIntake:MailboxAddress";
 
+    /// <summary>#1556 ruling 3 (D13): the operator's guide to the model service's errors, one section per kind.</summary>
+    public const string Guide = "https://github.com/Consultologist/Consultologist-Blazor/blob/main/docs/model-service-errors.md";
+
+    /// <summary>#1556 ruling 3 (D13): the link to <paramref name="kind"/>'s section of <see cref="Guide"/> (its heading is the kind).</summary>
+    public static string GuideUrl(string kind) => $"{Guide}#{kind}";
+
     public async Task RaiseAsync(OperatorAlert alert, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(alert);
         logger.LogWarning(
-            "Operator alert. Kind={Kind}, JobId={JobId}, Key={Key}, Number={Number}",
-            alert.Kind, alert.JobId, alert.Key, alert.Number);
+            "Operator alert. Kind={Kind}, JobId={JobId}, Key={Key}, Number={Number}, FailureKind={FailureKind}, Status={Status}",
+            alert.Kind, alert.JobId, alert.Key, alert.Number, alert.FailureKind, alert.Status);
         var (subject, body) = Compose(alert);
         await MailAsync(mail, configuration, logger, alert.Kind, subject, body, ct);
     }
 
-    /// <summary>The alert's message: its subject and its body, ids, keys and counts only.</summary>
+    /// <summary>
+    /// The alert's message: its subject and its body, ids, keys and counts only; #1556 ruling 3 (D13): then, when the model
+    /// service ended the job, the cause (<c>Failure:</c>), the HTTP status (<c>Status:</c>, <c>none</c> for a time-out or no
+    /// connection) and the link to the cause's section of the operator's guide (<c>Guide:</c>).
+    /// </summary>
     internal static (string Subject, string Body) Compose(OperatorAlert alert)
     {
         var body = new StringBuilder()
@@ -83,6 +96,13 @@ public sealed class OperatorAlerts(IGraphMailClient mail, IConfiguration configu
             body.Append("Key: ").Append(alert.Key).Append('\n');
         if (alert.Number is { } number)
             body.Append("Number: ").Append(number.ToString(CultureInfo.InvariantCulture)).Append('\n');
+        if (alert.FailureKind is { } failure)
+        {
+            body.Append("Failure: ").Append(failure).Append('\n')
+                .Append("Status: ").Append(alert.Status is { } status ? status.ToString(CultureInfo.InvariantCulture) : "none").Append('\n')
+                .Append("Guide: ").Append(GuideUrl(failure)).Append('\n');
+        }
+
         return ($"Consultologist operator alert: {alert.Kind}", body.ToString());
     }
 

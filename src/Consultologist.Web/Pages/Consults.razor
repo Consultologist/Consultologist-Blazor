@@ -838,6 +838,7 @@
                                    Resolve="resolve31"
                                    Status="@jobStatus31"
                                    Error="@(latestRunResponse?.RuntimeFailureError ?? latestRunResponse?.StartFailure)"
+                                   FailureKind="@failureKind31"
                                    Notice="@(rowsError31 ?? aiRequestError)"
                                    Blocks="runBlocks31"
                                    Results="declaredResults"
@@ -2028,6 +2029,8 @@
   private string? currentKey31;
   private string? rowsError31;
   private int? rowsListed31;
+  // #1556 ruling 3 (D11): the failure's kind from the last rows listed, beside the job's sentence; kept when a later listing fails
+  private string? failureKind31;
   private IReadOnlyList<WorkflowPackageBlockResponse> runBlocks31 = Array.Empty<WorkflowPackageBlockResponse>();
   private Dictionary<string, Consultologist.Web.Services.Provenance.V31.RowFinished> rowsFinished31 = new(StringComparer.Ordinal);
   private Dictionary<string, RecordRowText> deliverableRows31 = new(StringComparer.Ordinal);
@@ -2057,6 +2060,7 @@
     currentKey31 = null;
     rowsError31 = null;
     rowsListed31 = null;
+    failureKind31 = null;
     runBlocks31 = Array.Empty<WorkflowPackageBlockResponse>();
     rowsFinished31 = new(StringComparer.Ordinal);
     deliverableRows31 = new(StringComparer.Ordinal);
@@ -2096,6 +2100,11 @@
         NoteRowFinished31(new(row.Key, row.Section, Consultologist.Web.Services.Provenance.V31.RunRail31.StatusOf(row.Section, row.Row)));
       }
 
+      // #1556 ruling 3 (D11): in key order, as History reads Record.Nodes, so both pages name the same row's kind
+      failureKind31 = Consultologist.Web.Services.Provenance.V31.ModelFailure31.KindOf(listed
+        .Where(row => string.Equals(row.Section, "node", StringComparison.Ordinal))
+        .OrderBy(row => row.Key, Consultologist.Web.Services.Provenance.V31.RowKeyOrder31.Instance)
+        .Select(row => row.Row));
       rowsListed31 = latestRunResponse?.Rows;
       rowsError31 = null;
     }

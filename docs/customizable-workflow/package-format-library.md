@@ -1351,14 +1351,18 @@ check item *i* opens when production item *i* settles, so checking overlaps prod
   since R9 writes a blank plain-text line's leading space or tab so; in a `plaintext` node they are text.
 - `Throttled` adds its wait to the node's capacity wait. A wait that would pass `CapacityWaitMinutes` fails the
   node with S09-010 instead of being taken.
-- `ServiceFailure` counts an attempt. At `ServiceAttempts` the node fails with S09-011.
+- `ServiceFailure` counts an attempt. At `ServiceAttempts` the node fails with S09-011. Its `ErrorKind` is a word of
+  `ModelFailureKinds` (#1556 ruling 3): `server-error`, `timeout` and `connection` are tried again; `access`,
+  `not-found`, `filtered`, `too-long` and `rejected` (`ModelFailureKinds.IsFinal`) fail the node at once with S09-020 to
+  S09-024 (`RunSentences.ModelFailure`); any other word is `server-error`.
 - Between attempts the runner waits on `host.DelayAsync`, holding its slot. A wait of 0 or less is taken as
   5,000 ms.
 - `Failed` (a call that could not be made: `ErrorKind` `plan`, `steps`, `compose` or `engine`) fails the node at once, with
   S07-006, S05-062, A06-008 or A11-008 (the engine failed reading the body), and is never retried.
 - The agent row's `Detail` carries `retries` in part 08 § 4's shape (`{ atUtc, waitMs, kind, error }`, `kind`
-  `capacity` or `service`, `error` `timeout`, `5xx` or `connection`) and `invalid` (`{ reason, action, attempts }`,
-  or null).
+  `capacity` or `service`, `error` `server-error`, `timeout` or `connection`), `failure` (`{ kind, status }`, the
+  `ModelFailure` that ended the call, with the last outcome's `Status`, 429 for capacity; null otherwise) and `invalid`
+  (`{ reason, action, attempts }`, or null). `RunResult.Failure` is the failed step's `ModelFailure`, else null.
 
 **The job limit.** One timer for the time left is made the first time the run waits. When it ends, or the host's
 clock is `JobMinutes` past `startedAtUtc`, the run is `TimedOut` with S09-012. Every instance in flight gets a
@@ -1491,7 +1495,9 @@ The run says these rows of `sentences.json`:
 - S05-062 (steps);
 - S07-006 (a document publish did not write);
 - S08-009 (cancelled);
-- S09-010, S09-011, S09-012, S09-015 (capacity, service, the job limit, the job's calls).
+- S09-010, S09-011, S09-012, S09-015 (capacity, service, the job limit, the job's calls);
+- S09-020 to S09-024 (a model-service failure no retry changes: `access`, `not-found`, `filtered`, `too-long`,
+  `rejected`; #1556 ruling 3).
 
 Area 06 adds these area sentences, in `V31Contract` and the conformance README:
 
@@ -2587,15 +2593,22 @@ a working set read anew (`Migrated.Read`). Only the last run's files, notices an
 said once, in pass order. A deliverable's condition reads only what always runs, so the second run settles; a package
 with no gate is migrated by the first run alone, byte for byte as before; past four runs the migration is refused
 (A10-020), as for any fault in a pass. What a written condition reads always runs, with its subtree, but for what it
-reads only through area 14's terms: the deliverables pass records the terms it joins (`Migrated.SourceRanTerms`), and
-`GatesAsWritten` takes them off the end of the written `if` (`WithoutSourceRanTerms`). The rule is across deliverables:
-a node that the source named by any deliverable's term reaches (the flow, its body, what its leaves read) takes what is
-left, 30's own condition as written, from **every** deliverable that reaches it, one or joined by `or`; when one of
-those deliverables has none left, the node always runs (as before the term was a gate). A node no such source reaches
-takes each deliverable's whole `if`. So no node under a source flow reads any source flow's state: no leaf is gated by
-the state of the flow it is in, and two flows that reach each other through two deliverables do not wait on each other
-(`TwoSourceFlowsThatReachEachOther_…`). A flow that is the source of a deliverable with a condition runs its leaves only
-when a condition of a deliverable that reaches it holds, as 30 did. #1549 (ruling 14):
+reads only through area 14's terms: the deliverables pass records the terms it joins (`Migrated.SourceRanTerms`), each
+with its source's **decision** (#1556, ruling 4, D3: `Migrated.FlowDecisions`, filled in `WriteFlow` for a top-level
+`if` with no `else`, its rule as written, and a top-level `case` with no `else` that misses a value, the `or` of
+`{"===":[{"var":<subject>},<value>]}` over the values 30's branches list, which says whether the flow takes a branch, not which one; none for a hand edit, a nested flow or another
+source that may not be valued), and `GatesAsWritten` takes them off the end of the written `if`
+(`WithoutSourceRanTerms`). A gate reads the decision in the term's place (D4, `GatingDeliverable.PartFor`): each
+deliverable's part for a top-level node is 30's own condition and then each term's decision, one or joined by `and`,
+the parts of the deliverables that reach the node joined by `or`; a flow's own decision is left out of its own leaves'
+gate (with nothing left they are not gated). What a decision reads is in K already (each top-level `if`/`case`'s reads,
+which 30 ran before it decided), so no gate reads a state: no flow waits on another, within one deliverable or across
+two, and a node shared by two deliverables runs only when one that needs it is written. A term whose source has no
+decision (D5) keeps area 15's rule for that source: what it reaches takes, from **every** deliverable that reaches it,
+the `if` without the undecided terms, and always runs when one of them has nothing left; any other node keeps the term;
+the deliverables pass says A10-095 once per deliverable. `MigrateNodesTests.Decisions.cs` runs 30's engine and the
+migrated package offline on the same request for each of ruling 4's mixes and finds the same model calls; part 10
+§ 1.2's gate row says the rule. #1549 (ruling 14):
 a subtree holding a `while` is gated as any other (its leaves take the `if`); a classifier, which 30 always ran beside
 the firing closure, is never gated, and is recognised as 30's `WorkflowNodeRoles.IsClassifierOf` recognises one (kind
 `classifier`, or any format whose type is `enum`: `IsClassifier30`); and a `<macro>_applies` judgement takes its
@@ -2757,8 +2770,10 @@ rule credited and a remainder left, and `unexplained`, no rule credited) and `te
 is `unexplained`. `ToJson()` writes it canonical (RFC 8785).
 `MigrationReport.WorstCaseNote` is A10-014, said only when the worst case's agent calls (S04-080's count)
 divided by `RunLimits.MaxAgentCalls`, rounded up, pass `RunLimits.JobMinutes` (D14); #1508 (D16): the arithmetic is
-publish's S09-016 (`PublishNotes.MinutesNote`), the same words. The report is
-never a gate: no test asserts how many texts differ, and each report is pinned as a golden.
+publish's S09-016 (`PublishNotes.MinutesNote`), the same words. The report never blocks a publish. Its tests are
+regression tests: each report is pinned as a golden, and `EdgeCasePackagesTests.TheReport_HasNoUnexplainedText`
+asserts that no edge-case package's text is partly explained or unexplained. A moved golden or count is judged as part
+10 § 3 says (#1556, rulings 1 and 2), not refused by itself.
 
 ### The script
 
@@ -2867,14 +2882,15 @@ The migration says S10-001 (the script), S10-002 (every hand edit), S10-003, S10
 `sentences.json` with its `<…>` filled, and the converter's refusals on type in the checker's words. S10-005 (*"stays at
 version 30"*) is area 11's (`PackagePublishSentences.StaysAt30`): the bulk publish writes it into `owners.json` as the
 notice of each package it could not migrate; no publish says it. Every other notice, refusal and reason is an area
-sentence, A10-001 to A10-094 (A10-009 unused, A10-032 retired by #1508 R12 and unused, A10-092 retired by #1543 ruling 1
+sentence, A10-001 to A10-095 (A10-009 unused, A10-032 retired by #1508 R12 and unused, A10-092 retired by #1543 ruling 1
 and unused; A10-070 to A10-087 are #1508's: an `options.json` that does not read or was not given, the conversions kept
 as 30 meant, the macro-choice classifiers, the migration's `if`s and guards, and the instances limit; A10-088 to A10-091
 are #1510's: a loop's items stripped, the signature through a renderer, a loop whose items mix text formats, and the
 explicit hard breaks written (A10-092, a body kept for a prompt that is also shown, was #1510's too); A10-093 and A10-094
 are #1543's: a `markdown_block` read separated from the text beside it by a blank line, and the hand edit where a blank
 line would break the read's line out of its Markdown block; #1543 also reworded A10-079, A10-084 and A10-086 for
-ruling 3, and gave A10-091 a singular form), listed in the plans' tables and in
+ruling 3, and gave A10-091 a singular form; A10-095 is #1556's: a deliverable's source whose decision cannot be written
+as a condition a node reads), listed in the plans' tables and in
 `V31Contract.MigrationAreaSentences`. Area 10's rulings also
 added sentences said outside the migration: A10-043 and A10-044 at a 31 start (`MacroChoices`), A10-052 (a
 `markdown_inline` reply, input or rendered text that breaks a line), A10-054 to A10-057 (the link-only email), A10-058 and A10-059 (the weekly
@@ -3083,7 +3099,9 @@ The operator's migration of every account's package is the engine's operator rou
 package a call, and `BulkPublishScript.RunAsync` in the library, which `scripts/bulk-publish-v31.cs` calls
 ([registry operations](registry-operations.md), "The bulk publish"). The route migrates the package the account's pin
 names with its `options.json` (or the defaults, A10-083), lays the operator's edits over it, and publishes it through
-`V31PackagePublisher` with the migration report, at the engine's configured limits. A hand edit is left unless the file
+`V31PackagePublisher` with the migration report, at the engine's configured limits. The bulk publish compares no
+text (#1556, ruling 2): it passes `MigrationReport.Of` no texts, so the report holds its hand edits, notices and
+options, `texts: []` and counts of 0, which mean *not compared*. A hand edit is left unless the file
 its notice names (`Migration31Result.HandEditFiles`) is among the edits. A package it cannot publish (a hand edit left,
 a migration refusal, a publish refusal, A11-001 among them) is `not migrated: <first sentence>`, and nothing is written:
 its 30 version and its pin stay as they were. The script asks for the list, checks every folder before it sends

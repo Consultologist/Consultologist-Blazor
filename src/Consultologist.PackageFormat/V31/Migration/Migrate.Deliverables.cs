@@ -115,7 +115,17 @@ internal static partial class Migrate
         }
 
         m.Notice(MigrationSentences.SkippedUnlessASourceRan(file, reads));
-        m.SourceRanTerms[deliverable.Id] = [.. sources.Zip(ran, (source, term) => (source, term.DeepClone()))];
+
+        // #1556 (ruling 4, D3 to D5): each term with its source's decision, which the gates read in the term's place
+        // (the if written here keeps the term: a deliverable is judged after its sources ran). A source with none keeps
+        // area 15's rule, and the deliverable is said once (A10-095).
+        m.SourceRanTerms[deliverable.Id] =
+        [
+            .. sources.Zip(ran, (source, term) => (source, term.DeepClone(), m.FlowDecisions.GetValueOrDefault(source)?.DeepClone())),
+        ];
+        var undecided = sources.Zip(reads).Where(s => !m.FlowDecisions.ContainsKey(s.First)).Select(s => s.Second).ToList();
+        if (undecided.Count > 0)
+            m.Notice(MigrationSentences.SourceDecisionNotWritten(file, undecided));
         if (rule is null)
             return term;
         List<JsonNode?> terms = rule is JsonObject { Count: 1 } both && both["and"] is JsonArray own

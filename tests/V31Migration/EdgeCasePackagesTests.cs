@@ -268,8 +268,9 @@ public class EdgeCasePackagesTests
     {
         // #1549 (ruling 3, D16): urgent_letter reads the case urgent_plan, which takes its branch only when triage answers
         // urgent, and the leaf cover_note, which nothing else reads. With no branch taken 30 skipped urgent_letter and sent
-        // cover_note no prompt; the migration's gate (urgent_letter's migrated if, the term on urgent_plan's state) skips
-        // cover_note at 31 too, so the report holds no text of it.
+        // cover_note no prompt; the migration's gate (urgent_letter's migrated if, with the term on urgent_plan's state
+        // replaced by the case's decision, triage's answer: #1556, ruling 4) skips cover_note at 31 too, so the report holds
+        // no text of it.
         const string package = "edge-gated-leaf";
         var (capture, run, texts) = await EquivalenceFixture.Compared(package, "no-branch");
         var letter30 = capture["deliverables"]!.AsArray().OfType<JsonObject>().Single(d => (string?)d["id"] == "urgent_letter");
@@ -302,7 +303,7 @@ public class EdgeCasePackagesTests
         // Without the migration's gate, 31 runs cover_note where 30 sent it no prompt: the pinned test, which holds the
         // capture's replies and so none for it, is refused (S07-008), as is the migration's snapshot.
         var files = Upload(Edged(package));
-        Edit(files, "nodes/cover_note.md", "\"if\":{\"===\":[{\"var\":\"node.urgent_plan.state\"},\"completed\"]}", "\"if\":null");
+        Edit(files, "nodes/cover_note.md", "\"if\":{\"===\":[{\"var\":\"node.triage.value.value\"},\"urgent\"]}", "\"if\":null");
         var outcome = await PackagePublish.CheckAsync(files, Options());
         Assert.False(outcome.Report.Tests.Single(t => t.Id == "edge").Pass);
         Assert.Equal(["S07-008", "S07-008"], outcome.Report.Refusals.Select(r => r.Id));
