@@ -52,6 +52,9 @@ unasked.
   or `false`, with no default). The OCR model is the engine's choice, recorded on the row.
 - **The `format`'s names follow #1545.** If the formats group makes `markdown_block` one `markdown`
   format with a required `block` or `inline` member, `extract` is written the same way.
+- **`extract` states its own layout, `block`** (the owner, 2026-11-30). It is written in `extract`
+  and never taken from the input, and publish still refuses an `extract` that differs from the
+  input's own format.
 - **A `.content` read of an extracted `markdown_block` stands alone on its line,** as every block
   read does since Milestone 39's area 14 (S05-066, S05-067).
 - **A file input with `extract: null` has only `.value`.** Publish refuses a `.content` read of it.
@@ -89,9 +92,13 @@ unasked.
   PDF with a text layer is parsed locally, as today. For `markdown_block`, a PDF with a text layer
   goes to the layout model too.
 - **Tables:** one with no spans is a pipe table, one with spans a grid table, for DOCX and PDF
-  alike. Grid tables are not in 31's pipeline, so the grid half needs the next spec version to add
-  them, with the PDF walker drawing merged cells. That version is Milestone 40's to build, and
-  adding them to it is intended but not yet settled.
+  alike.
+- **The next spec version adds grid tables to the pipeline** (settled by the owner, 2026-11-30).
+  31's pipeline leaves them out, and the pipeline is picked by spec version, so 31's bytes do not
+  change. Markdig 0.41.3 already has the extension, and the escape already covers its characters.
+  What the version must build: the PDF walker drawing merged cells and blocks inside a cell
+  (MigraDoc has `MergeRight` and `MergeDown`; today a cell is drawn as one paragraph), a new
+  version of `plain()`, and goldens for the Web and the PDF.
 - **Page headers, footers, numbers and breaks are dropped,** and the extraction's record row says
   how many.
 - **The service or an off-the-shelf component is preferred over custom code.** What was found about
@@ -134,8 +141,8 @@ A CSV or XLSX file fills an array-of-objects input (#1434).
     with raw HTML disabled), custom containers (a `class` from the text) and media links (an
     embed).
   - **Out, as not drawn:** mathematics, diagrams, grid tables, and strikethrough, subscript and
-    marked text. Grid tables are meant to come back at the next spec version (§ The converter); the
-    others wait for #1540.
+    marked text. Grid tables come back at the next spec version (§ The converter); the others wait
+    for #1540.
   - **Links** are written only for `http`, `https` and `mailto`.
 - **The same pipeline everywhere:** escaping, `plain()`, previews and every rendering at delivery.
 - **Raw HTML is disabled in it** (`DisableHtml`): a tag typed into Markdown is shown as the
@@ -184,9 +191,8 @@ Decided here, so that the declaration changes once.
 
 ## Open
 
-- **Whether the next spec version adds grid tables to the pipeline.** Intended; settled when that
-  version's Markdown is planned, beside #1540 (the PDF walker).
-- **The names in `extract.format`,** which follow #1545 in the formats group.
+- **The names in `extract.format`,** which follow #1545 in the formats group. That `extract`
+  writes its own layout is settled.
 - **How the converter gets from the layout model's output to the engine's Markdown,** what
   converts DOCX, and the model's price and availability in the engine's region: #1538, with the
   findings in [`layout-model.md`](layout-model.md). Its reading half is done in the next planning

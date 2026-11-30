@@ -53,10 +53,11 @@ What bears on Milestone 40:
 
 - **"One Markdown" is M39's thirteen extensions,** correcting #1451's "all nineteen". A comment on
   #1451 says so.
-- **A table with spans is still written as a grid table.** The next spec version, which Milestone
-  40 builds, is meant to add grid tables to the pipeline, with the PDF walker drawing them; not yet
-  settled. The other left-out extensions wait for #1540.
-- **`extract.format` follows #1545,** decided with the formats group.
+- **A table with spans is still written as a grid table,** and the next spec version, which
+  Milestone 40 builds, adds grid tables to the pipeline, with the PDF walker drawing merged cells.
+  Settled. The other left-out extensions wait for #1540.
+- **`extract.format` follows #1545,** decided with the formats group. Whatever the names, `extract`
+  writes its own layout (`block`) and does not take it from the input.
 
 **Not done:** Milestone 40's description on GitHub does not list the ten new issues.
 
