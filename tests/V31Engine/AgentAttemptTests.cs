@@ -8,9 +8,10 @@ namespace Consultologist.Api.Tests.V31Engine;
 
 /// <summary>
 /// #1503 (specVersion 31, area 06; part 09 § 3.4; D7): how one attempt of an agent call ends, from what the SDK throws: a 429
-/// is throttled, with the response's <c>retry-after-ms</c> or <c>retry-after</c>; a 5xx response, a time-out and no
-/// connection are service failures of their kind (#1556 ruling 3, D6: <c>server-error</c>, <c>timeout</c>, <c>connection</c>); anything else, and the host's own cancellation, propagate as today. And the back-off when
-/// the service names no wait.
+/// is throttled, with the response's <c>retry-after-ms</c> or <c>retry-after</c>; #1556 ruling 3 (D6, D8, D14): every other
+/// answer of the service is a service failure of its kind, with its HTTP status, read from the status and a 400's
+/// <c>error.code</c> only, and a 200 the content filter ended is <c>filtered</c>; what is not the service's answer, and the
+/// host's own cancellation, propagate as today. And the back-off when the service names no wait.
 /// </summary>
 public class AgentAttemptTests
 {
