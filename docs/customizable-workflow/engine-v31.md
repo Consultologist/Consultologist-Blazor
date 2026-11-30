@@ -891,6 +891,16 @@ admits 31 in production: the admission lists are untouched.*
   (a deliverable's, a node's, a check's), or when a run spot's output or a retained name is needed; nothing is fetched for a
   collapsed row, and a text the engine has dropped (`textDeleted`) says A12-002 with the row's hash. The record
   (`GET …/Record`) is fetched only by the download and by Verify. On Create, `RunView31` is given the rows `Consults.razor` lists (`LoadRows31Async`: on attaching, on a poll whose count moved and on `done`), and it fetches a `released` deliverable's text only.
+- **A model-service failure's links (#1556 ruling 3, part 09 § 5.4).** Beside a failed job's sentence, Create
+  (`RunView31.FailureKind`, from the rows `LoadRows31Async` lists, in key order) and History (`Header31.FailureKind`, from
+  `Record.Nodes`) show `ModelFailureLinks31`, chosen by `ModelFailure31.KindOf`: the first node row whose `failure` is an
+  object, its `kind` one of the nine. No route, header member or fetch is added; with no such row (rows that could not be
+  listed, a record written before `failure` existed, a failure that was not the model service's) the sentence shows alone.
+  *What this means* is `/help#model-error-<kind>`, a section of the Help page's `#model-errors` card. *Email the operator*,
+  for `access`, `not-found`, `filtered` and `rejected` only, is a `mailto:` to `Contact.SupportAddress`
+  (`support@consultologist.ai`, a constant, not a setting; never the intake mailbox) whose subject and body hold only the
+  job's id and the kind. The stored sentence holds no link, and History shows S09-020 to S09-024 as written
+  (`HistorySentences31.StateReason` adds *Run the workflow again later.* to S09-010 to S09-012 only).
 - **Profile and the Editor.** Letter details and the time zone are account settings read and written through
   `Account/Settings/{key}` (`LetterDetailsCard`, `TimeZoneCard`; the Api's 400 for a value over a limit is plain text the card
   shows). A 31 package opens read-only in the Editor (`V31PackageView`), whose download is `PackageDownload31`.

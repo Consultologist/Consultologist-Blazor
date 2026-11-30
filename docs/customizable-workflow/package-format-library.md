@@ -1495,7 +1495,9 @@ The run says these rows of `sentences.json`:
 - S05-062 (steps);
 - S07-006 (a document publish did not write);
 - S08-009 (cancelled);
-- S09-010, S09-011, S09-012, S09-015 (capacity, service, the job limit, the job's calls).
+- S09-010, S09-011, S09-012, S09-015 (capacity, service, the job limit, the job's calls);
+- S09-020 to S09-024 (a model-service failure no retry changes: `access`, `not-found`, `filtered`, `too-long`,
+  `rejected`; #1556 ruling 3).
 
 Area 06 adds these area sentences, in `V31Contract` and the conformance README:
 

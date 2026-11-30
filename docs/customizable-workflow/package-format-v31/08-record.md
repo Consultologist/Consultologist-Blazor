@@ -812,6 +812,13 @@ The record refuses nothing itself; the refusals at start and load are in
   *The model service stayed busy for <n> minutes.*, or *The model service <timed out | returned an
   error | couldn't be reached> <n> times in a row.*; and a job past its time limit: *The job didn't
   finish within <n> minutes.* History adds *Run the workflow again later.* ([part 09](09-engine-and-pages.md) § 9).
+- A node failed by the model service for a reason no retry changes, by its `failure.kind` ([part 09](09-engine-and-pages.md) § 3.4,
+  [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 3): `access`, *The model service refused
+  this engine's access. Tell the operator.*; `not-found`, *The model service couldn't find something this workflow needs. Tell
+  the operator.*; `filtered`, *The model service's content filter blocked this step. Running it again with the same text may be
+  blocked again. Tell the operator.*; `too-long`, *This step's text is too long for the model. Shorten the inputs and run the
+  workflow again.*; `rejected`, *The model service rejected this step's request. Tell the operator.* Each says what to do
+  itself, so History shows it as written and adds nothing (S09-020 to S09-024).
 
 ## Proposed in this part
 
