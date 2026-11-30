@@ -14,7 +14,7 @@
     <dl class="history31-header__list">
         @if (Content?.MigratedFrom is { Length: > 0 } oldVersion)
         {
-            @* D10: the Editor's 31 view of this version shows the report's compared texts and hand edits *@
+            @* D10: the Editor's 31 view of this version shows the report's hand edits and notices, and its compared texts when it holds any (#1556: a bulk-published account package's holds none) *@
             <dt>Version</dt>
             <dd><a class="history31-migrated" href="/editor">@HistorySentences31.MigratedFrom(oldVersion)</a></dd>
         }
