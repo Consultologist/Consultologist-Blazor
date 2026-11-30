@@ -2587,15 +2587,22 @@ a working set read anew (`Migrated.Read`). Only the last run's files, notices an
 said once, in pass order. A deliverable's condition reads only what always runs, so the second run settles; a package
 with no gate is migrated by the first run alone, byte for byte as before; past four runs the migration is refused
 (A10-020), as for any fault in a pass. What a written condition reads always runs, with its subtree, but for what it
-reads only through area 14's terms: the deliverables pass records the terms it joins (`Migrated.SourceRanTerms`), and
-`GatesAsWritten` takes them off the end of the written `if` (`WithoutSourceRanTerms`). The rule is across deliverables:
-a node that the source named by any deliverable's term reaches (the flow, its body, what its leaves read) takes what is
-left, 30's own condition as written, from **every** deliverable that reaches it, one or joined by `or`; when one of
-those deliverables has none left, the node always runs (as before the term was a gate). A node no such source reaches
-takes each deliverable's whole `if`. So no node under a source flow reads any source flow's state: no leaf is gated by
-the state of the flow it is in, and two flows that reach each other through two deliverables do not wait on each other
-(`TwoSourceFlowsThatReachEachOther_…`). A flow that is the source of a deliverable with a condition runs its leaves only
-when a condition of a deliverable that reaches it holds, as 30 did. #1549 (ruling 14):
+reads only through area 14's terms: the deliverables pass records the terms it joins (`Migrated.SourceRanTerms`), each
+with its source's **decision** (#1556, ruling 4, D3: `Migrated.FlowDecisions`, filled in `WriteFlow` for a top-level
+`if` with no `else`, its rule as written, and a top-level `case` with no `else` that misses a value, the `or` of
+`{"===":[{"var":<subject>},<value>]}` over the values 30's branches list; none for a hand edit, a nested flow or another
+source that may not be valued), and `GatesAsWritten` takes them off the end of the written `if`
+(`WithoutSourceRanTerms`). A gate reads the decision in the term's place (D4, `GatingDeliverable.PartFor`): each
+deliverable's part for a top-level node is 30's own condition and then each term's decision, one or joined by `and`,
+the parts of the deliverables that reach the node joined by `or`; a flow's own decision is left out of its own leaves'
+gate (with nothing left they are not gated). What a decision reads is in K already (each top-level `if`/`case`'s reads,
+which 30 ran before it decided), so no gate reads a state: no flow waits on another, within one deliverable or across
+two, and a node shared by two deliverables runs only when one that needs it is written. A term whose source has no
+decision (D5) keeps area 15's rule for that source: what it reaches takes, from **every** deliverable that reaches it,
+the `if` without the undecided terms, and always runs when one of them has nothing left; any other node keeps the term;
+the deliverables pass says A10-095 once per deliverable. `MigrateNodesTests.Decisions.cs` runs 30's engine and the
+migrated package offline on the same request for each of ruling 4's mixes and finds the same model calls; part 10
+§ 1.2's gate row says the rule and what it leaves to the owner. #1549 (ruling 14):
 a subtree holding a `while` is gated as any other (its leaves take the `if`); a classifier, which 30 always ran beside
 the firing closure, is never gated, and is recognised as 30's `WorkflowNodeRoles.IsClassifierOf` recognises one (kind
 `classifier`, or any format whose type is `enum`: `IsClassifier30`); and a `<macro>_applies` judgement takes its
