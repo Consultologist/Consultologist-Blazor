@@ -358,9 +358,9 @@ Task<AgentAttempt> TryPromptOnceAsync(string stage, string userMessage, string a
 | a reply | `Completed`, with `AgentTurn.Finish`'s value: unwrapped from the envelope, its macro markers checked and replaced, and the row's detail; with marker faults, the reply as it came and the faults (`Invalid`) |
 | an empty reply (`SendPromptAsync`'s *"No assistant response found"*) | `Completed` with `""`, so the node's `onInvalid` and `failIfEmpty` decide it; its token counts are lost |
 | HTTP 429 | `Throttled`, waiting `retry-after-ms`, else `retry-after` (seconds or an HTTP date) |
-| a 5xx, a 401 or a 403 (ruling 10 on #1549) | `ServiceFailure` `error` |
+| a 5xx response, a 401 or a 403 (ruling 10 on #1549) | `ServiceFailure` `server-error` |
 | a time-out | `ServiceFailure` `timeout` |
-| no connection | `ServiceFailure` `unreachable` |
+| no connection | `ServiceFailure` `connection` |
 | any other status (400, 404, …) | propagates, and the job fails with A06-010 |
 | a call that cannot be made | `Failed`, and nothing is sent: `plan` (the plan is not the job's, or lacks the entry or its binding, or the 31 agents catalogue lacks the agent), `steps` (the body passed `renderSteps`), `compose` (the body could not be composed) |
 
@@ -385,7 +385,7 @@ slot, and calls again. A node fails after these limits:
   fixed text: it does not name the id the model wrote.
 
 **One attempt per call holds only while `AzureAI__MaxRetries` is 0** (its default). `SendPromptAsync` builds its
-own client retry policy from that setting on every call. A non-zero value makes the SDK retry a 429 or a 5xx
+own client retry policy from that setting on every call. A non-zero value makes the SDK retry a 429 or a 5xx response
 inside one attempt: it resends the same text, but the retry sits under the orchestration's own, outside the record's
 retry rows, and its waits are not in the history. **Leave it at 0 on any app that runs 31 jobs.**
 

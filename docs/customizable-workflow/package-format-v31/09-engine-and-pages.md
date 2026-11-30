@@ -201,12 +201,30 @@ alone: a throttled job is slower, but it isn't kept waiting without end.
 - **A 429 from the model deployment is retried** after the response's `retry-after` (or
   `retry-after-ms`) when present; otherwise with back-off from 5 seconds, doubling, capped at
   60 seconds, with jitter. **The node fails after 10 minutes** of waiting on 429s in total.
-- **Other service failures** (a 5xx response, a 401 or a 403 from the model deployment, a timeout,
-  no connection) are retried with the same
-  back-off, **5 attempts** in all; then the node fails. The record keeps the last error's kind,
-  never its content: for a 401 or a 403 the kind is `5xx`, the closed set's value for an error
-  response ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), ruling 10). This replaces the activity's three attempts today
-  (`AgentActivityRetryOptions`) for agent calls at 31.
+- **Other service failures** (a 5xx response, a timeout, no connection) are retried with the same
+  back-off, **5 attempts** in all; then the node fails. This replaces the activity's three attempts
+  today (`AgentActivityRetryOptions`) for agent calls at 31.
+- **A failure no retry changes fails the node at once,** with no retry
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 3, which
+  replaces #1549's ruling 10). Each cause has one **kind**, a word written the same everywhere: the
+  engine's attempt, a retry's `error` and the row's `failure` (part 08 § 4). The kind is decided
+  from the HTTP status and a fixed list of error codes only, never the message text; an unknown
+  code on a 400 is `rejected`, and an attempt's kind the engine doesn't know is `server-error`.
+
+  | Cause | Kind | Tried again? | What the clinician reads (§ 9) |
+  |---|---|---|---|
+  | 429 | `capacity` | yes, for `capacityWaitMinutes` in all | *"The model service stayed busy for \<n\> minutes. Run the workflow again later."* |
+  | 5xx | `server-error` | yes, `serviceAttempts` in all | *"The model service returned an error \<n\> times in a row. Run the workflow again later."* |
+  | a time-out | `timeout` | yes, `serviceAttempts` in all | *"The model service timed out \<n\> times in a row. Run the workflow again later."* |
+  | no connection | `connection` | yes, `serviceAttempts` in all | *"The model service couldn't be reached \<n\> times in a row. Run the workflow again later."* |
+  | 401 or 403 | `access` | no | *"The model service refused this engine's access. Tell the operator."* |
+  | 404 | `not-found` | no | *"The model service couldn't find something this workflow needs. Tell the operator."* |
+  | 400 with code `content_filter`, or a 200 the content filter ended | `filtered` | no | *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."* |
+  | 400, the text is too long for the model | `too-long` | no | *"This step's text is too long for the model. Shorten the inputs and run the workflow again."* |
+  | any other 4xx | `rejected` | no | *"The model service rejected this step's request. Tell the operator."* |
+
+  The record keeps the kind of the failure that ended the step and the last answer's HTTP status
+  (`null` for a time-out or no connection), never the service's message or any text.
 - **A job fails if it hasn't finished 30 minutes after its orchestration started**
   (`startedAtUtc`), not after its creation or scheduling, so time spent queued or waiting behind a
   drain doesn't count ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)). Real jobs took about 2 minutes at the median and 12 at the longest
@@ -231,7 +249,8 @@ alone: a throttled job is slower, but it isn't kept waiting without end.
   `renderSteps` (100,000), beside `maxAgentCalls` (§ 3.2). The instances limit's setting is
   `ConsultGeneration__JobInstances`.
 - **Every retry is recorded on the node's row** (part 08): its time, the wait applied, whether it
-  was for capacity or a service failure, and the error's kind. No model text is involved.
+  was for capacity or a service failure, and the error's kind. **The failure that ended the step**
+  is the row's `failure`: its kind and the last answer's HTTP status. No model text is involved.
 - **A failed node fails its job;** nothing is half-delivered. The sentences are in § 9.
 
 ### 3.5 The publish note
@@ -759,6 +778,14 @@ The wording below is the starting text. It follows the style rules in [index § 
   node's row with the error's kind and shown in History:
   *"The model service <timed out | returned an error | couldn't be reached> <n> times in a row.
   Run the workflow again later."*
+- A node whose call failed for a reason no retry changes (§ 3.4; [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556),
+  ruling 3), at once, recorded on the node's row with the failure's kind and status and shown in
+  History, one sentence per kind, with no link:
+  - `access` (S09-020): *"The model service refused this engine's access. Tell the operator."*
+  - `not-found` (S09-021): *"The model service couldn't find something this workflow needs. Tell the operator."*
+  - `filtered` (S09-022): *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."*
+  - `too-long` (S09-023): *"This step's text is too long for the model. Shorten the inputs and run the workflow again."*
+  - `rejected` (S09-024): *"The model service rejected this step's request. Tell the operator."*
 - A job not finished `jobMinutes` (30) after its orchestration started (§ 3.4), shown in History:
   *"The job didn't finish within <n> minutes. Run the workflow again later."* Each row still
   running is recorded *"cancelled: the job didn't finish within <n> minutes"*.

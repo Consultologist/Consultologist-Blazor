@@ -1351,14 +1351,18 @@ check item *i* opens when production item *i* settles, so checking overlaps prod
   since R9 writes a blank plain-text line's leading space or tab so; in a `plaintext` node they are text.
 - `Throttled` adds its wait to the node's capacity wait. A wait that would pass `CapacityWaitMinutes` fails the
   node with S09-010 instead of being taken.
-- `ServiceFailure` counts an attempt. At `ServiceAttempts` the node fails with S09-011.
+- `ServiceFailure` counts an attempt. At `ServiceAttempts` the node fails with S09-011. Its `ErrorKind` is a word of
+  `ModelFailureKinds` (#1556 ruling 3): `server-error`, `timeout` and `connection` are tried again; `access`,
+  `not-found`, `filtered`, `too-long` and `rejected` (`ModelFailureKinds.IsFinal`) fail the node at once with S09-020 to
+  S09-024 (`RunSentences.ModelFailure`); any other word is `server-error`.
 - Between attempts the runner waits on `host.DelayAsync`, holding its slot. A wait of 0 or less is taken as
   5,000 ms.
 - `Failed` (a call that could not be made: `ErrorKind` `plan`, `steps`, `compose` or `engine`) fails the node at once, with
   S07-006, S05-062, A06-008 or A11-008 (the engine failed reading the body), and is never retried.
 - The agent row's `Detail` carries `retries` in part 08 § 4's shape (`{ atUtc, waitMs, kind, error }`, `kind`
-  `capacity` or `service`, `error` `timeout`, `5xx` or `connection`) and `invalid` (`{ reason, action, attempts }`,
-  or null).
+  `capacity` or `service`, `error` `server-error`, `timeout` or `connection`), `failure` (`{ kind, status }`, the
+  `ModelFailure` that ended the call, with the last outcome's `Status`, 429 for capacity; null otherwise) and `invalid`
+  (`{ reason, action, attempts }`, or null). `RunResult.Failure` is the failed step's `ModelFailure`, else null.
 
 **The job limit.** One timer for the time left is made the first time the run waits. When it ends, or the host's
 clock is `JobMinutes` past `startedAtUtc`, the run is `TimedOut` with S09-012. Every instance in flight gets a
