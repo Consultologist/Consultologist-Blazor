@@ -154,6 +154,33 @@ public class AgentSectionGeneratorSendTests
             AgentAttempt.Of(failure, CancellationToken.None, DateTimeOffset.UtcNow));
     }
 
+    [Fact]
+    public async Task ABlockedReply_ReadThroughTheRealClient_IsFiltered()
+    {
+        // #1560 ruling 2 (D6): the Foundry client's own send keeps Azure's content_filters for the engine to read; a completed
+        // reply an entry blocks is filtered, and one an entry only labels is a reply
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, ModelFailureKinds.Filtered, 200),
+            AgentAttempt.OfResponse(await ThroughTheFoundryClient(WithFilters("true"))));
+        Assert.Null(AgentAttempt.OfResponse(await ThroughTheFoundryClient(WithFilters("false"))));
+    }
+
+    /// <summary>A completed response with text, whose one <c>content_filters</c> entry has <c>blocked</c> <paramref name="blocked"/>.</summary>
+    private static string WithFilters(string blocked) => AgentAttemptTests.Members(AgentAttemptTests.Completed, "null",
+        AgentAttemptTests.Output("A reply for Dr A. Sample."), $$$"""[{"blocked":{{{blocked}}},"source_type":"completion"}]""");
+
+    /// <summary>The response the Foundry client's own send reads from a transport that answers 200 with <paramref name="members"/>.</summary>
+    private static Task<ResponseResult> ThroughTheFoundryClient(string members)
+    {
+        var options = new Azure.AI.Projects.AIProjectClientOptions
+        {
+            Transport = new System.ClientModel.Primitives.HttpClientPipelineTransport(new HttpClient(new Answers(
+                "{\"id\":\"resp_1\",\"object\":\"response\",\"created_at\":1763301600,\"model\":\"fictional\",\"parallel_tool_calls\":true,\"tool_choice\":\"auto\",\"tools\":[]," + members + "}"))),
+            RetryPolicy = new System.ClientModel.Primitives.ClientRetryPolicy(0),
+        };
+        var client = new Azure.AI.Projects.AIProjectClient(new Uri("https://fictional.services.ai.azure.com/api/projects/fictional"), new FixedCredential(), options);
+        return AgentSectionGenerator.CreateAgentResponseAsync(client.ProjectOpenAIClient, new AgentReference("custom-json", "1"), "Fictional prompt.", CancellationToken.None);
+    }
+
     /// <summary>A response whose status is a word the SDK doesn't know.</summary>
     private static readonly string Paused = AgentAttemptTests.Members("\"status\":\"paused\"", "null", AgentAttemptTests.Output(AgentAttemptTests.WholeSentence));
 
