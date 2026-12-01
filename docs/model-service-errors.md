@@ -1,7 +1,7 @@
 # Model service errors: a guide for the operator
 
 When a specVersion 31 job fails because of the model service, the operator's `job-failed` alert names the cause
-(`Failure:`), the HTTP status of the service's last answer (`Status:`, or `none` for a time-out or no connection) and a
+(`Failure:`), the HTTP status of the service's last answer (`Status:`, or `none` when there was no response) and a
 link to the cause's section below (`Guide:`). The job's record holds the same kind and status in the failed node row's
 `failure` member. The alert and the record never hold the service's message, the prompt or the reply. The service's
 message can repeat parts of the prompt, so the engine never reads it.
@@ -20,6 +20,10 @@ status is `completed`. The engine reads such a response in this order, before an
 status, or none, is `server-error`. Each has status 200. The text of a reply that wasn't finished is never used, kept,
 logged or shown. Part 09 § 3.4 of the package format holds the tables
 (`docs/customizable-workflow/package-format-v31/09-engine-and-pages.md`).
+
+An answer whose HTTP status no section below names (1xx, 3xx, or above 599) is not a model-service failure of a kind:
+the job ends with A06-010, *"The engine couldn't finish this job. Tell the operator."*, and the engine's log names only
+that status and the type of the error, never the service's message.
 
 ## capacity
 
@@ -57,7 +61,8 @@ later."*
 
 ## timeout
 
-**Status:** `none`. No answer came within the engine's network time-out. The call was tried 5 times.
+**Status:** `none` or 408. `none`: no answer came within the engine's network time-out. 408: the service answered that
+it timed out waiting for the request. The call was tried 5 times.
 
 **The clinician was told:** S09-011: *"The model service timed out 5 times in a row. Run the workflow again later."*
 
@@ -161,14 +166,18 @@ operator."*
 
 ## rejected
 
-**Status:** a 400 with any other code, or with no body the engine could read; or any other 4xx (for example 408, 409,
-413, 422 or 425). The call was not tried again.
+**Status:** a 400 with any other code, or with no body the engine could read; or any other 4xx (for example 409, 413,
+422 or 425). The call was not tried again.
 
 **The clinician was told:** S09-024: *"The model service rejected this step's request. Tell the operator."*
 
 **Check:**
 
 - The shape of the request: the agent's definition (its tools, its response format) and the parameters the engine sends.
+- That the agent's pinned version exists and can be called. Every request names the version the workflow pins, and a
+  400 is never sent again.
+- Never work around a 400 by leaving the version out. The record names the pinned version, so a request without it
+  could run one that was never attested.
 - The SDK versions the engine was built with (`OpenAI`, `Azure.AI.Projects` in `Directory.Packages.props`), against
   the API version the service accepts.
 - The deployment's quota, for a status the troubleshooting page puts under quota or limits.

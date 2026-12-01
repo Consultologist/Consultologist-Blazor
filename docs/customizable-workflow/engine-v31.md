@@ -348,7 +348,8 @@ store's cache, held to the job's `resolveHash`, and finds the agent in the plan'
 over the call's scope with the runner's placement decisions (`AgentCall.Placed`), within the job's recorded
 `renderSteps`; for a `via: "custom"` binding, ended with the format sent; for a repair, the retry text (below). It
 sends that text once, as the user message, through `IAgentAttempts`, which declares (#1556 ruling 3, D7: **once** even
-on a 400, where 5–30's `SendPromptAsync` sends again without the agent's version; the two share one send):
+on a 400, where 5–30's `SendPromptAsync` sends again without the agent's version; the two share one send; #1560 ruling
+4, D10: every 31 request names the agent's pinned version, `agentVersion`, the plan's binding, which the row records):
 
 ```csharp
 Task<AgentAttempt> TryPromptOnceAsync(string stage, string userMessage, string agentName, string agentVersion, CancellationToken cancellationToken);
@@ -369,10 +370,12 @@ Task<AgentAttempt> TryPromptOnceAsync(string stage, string userMessage, string a
 | a 404 | `ServiceFailure` `not-found`, 404 |
 | a 400 whose body's `error.code` is `content_filter` | `ServiceFailure` `filtered`, 400 |
 | a 400 whose body's `error.code` is `context_length_exceeded` | `ServiceFailure` `too-long`, 400 |
-| any other 400 (another code, no code, a body that isn't JSON of that shape) and any other 4xx (408, 409 and 425 too) | `ServiceFailure` `rejected`, with its status |
+| a 408 (#1560 ruling 3, D7) | `ServiceFailure` `timeout`, 408, the back-off's wait (no header is read) |
+| any other 400 (another code, no code, a body that isn't JSON of that shape) and any other 4xx (409, 413 and 425 too) | `ServiceFailure` `rejected`, with its status |
 | a time-out | `ServiceFailure` `timeout`, no status |
 | no connection | `ServiceFailure` `connection`, no status |
-| any other status (1xx, 3xx), the host's own cancellation, or a failure that is not the service's answer (the engine's configuration missing, any other `ArgumentOutOfRangeException`, …) | propagates, and the job fails with A06-010 |
+| an answer with any other status (1xx, 3xx, above 599: a `ClientResultException`, or an `HttpRequestException` with a status code), while the host has not cancelled (#1560 ruling 3, D8) | throws `ModelServiceAnswerException` in its place, with no inner exception and the message `The model service answered with HTTP status <n> (<the exception's type, full name>).`, logged as a warning by status and type only; the job fails with A06-010 |
+| the host's own cancellation, or a failure that is not the service's answer (the engine's configuration missing, any other `ArgumentOutOfRangeException`, …) | propagates as it is, and the job fails with A06-010 |
 | a call that cannot be made | `Failed`, and nothing is sent: `plan` (the plan is not the job's, or lacks the entry or its binding, or the 31 agents catalogue lacks the agent), `steps` (the body passed `renderSteps`), `compose` (the body could not be composed) |
 
 When the service gives no wait, the wait is `AgentBackoff.Wait(attempt, jitter)`: 5 seconds, doubling, capped at
@@ -656,8 +659,8 @@ the key, the number, and the failure's kind and status). It is also mailed to `O
 both are set; with either unset it is only logged. A mail fault is logged, with its type only, and never reaches the
 job. A message holds the kind, a fixed sentence for it, and the `Job`, `Key` and `Number` lines it has: ids, keys
 and counts only, never a value. A `job-failed` that the model service ended (#1556 ruling 3, D13) then has three more
-lines: `Failure:` the kind (part 09 § 3.4), `Status:` the last answer's HTTP status (`none` for a time-out or no
-connection) and `Guide:` the link to that kind's section of the operator's guide,
+lines: `Failure:` the kind (part 09 § 3.4), `Status:` the last answer's HTTP status (`none` when there was no
+response) and `Guide:` the link to that kind's section of the operator's guide,
 [`docs/model-service-errors.md`](../model-service-errors.md)
 (`https://github.com/Consultologist/Consultologist-Blazor/blob/main/docs/model-service-errors.md#<kind>`, live once
 `m39-build` is in `main`).
@@ -908,7 +911,7 @@ admits 31 in production: the admission lists are untouched.*
   *What this means* is `/help#model-error-<kind>`, a section of the Help page's `#model-errors` card. *Email the operator*,
   for `access`, `not-found`, `filtered`, `rejected` and `cut-off` (#1560 ruling 1) only, is a `mailto:` to `Contact.SupportAddress`
   (`support@consultologist.ai`, a constant, not a setting; never the intake mailbox) whose subject and body hold only the
-  job's id and the kind. The stored sentence holds no link, and History shows S09-020 to S09-025 as written
+  job's id and the kind, on two lines joined by `%0D%0A` (#1560 ruling 3, D9). The stored sentence holds no link, and History shows S09-020 to S09-025 as written
   (`HistorySentences31.StateReason` adds *Run the workflow again later.* to S09-010 to S09-012 only).
 - **Profile and the Editor.** Letter details and the time zone are account settings read and written through
   `Account/Settings/{key}` (`LetterDetailsCard`, `TimeZoneCard`; the Api's 400 for a value over a limit is plain text the card
