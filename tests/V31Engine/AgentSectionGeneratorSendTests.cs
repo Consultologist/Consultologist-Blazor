@@ -58,6 +58,7 @@ public class AgentSectionGeneratorSendTests
         { 101, nameof(ClientResultException) },
         { 302, nameof(ClientResultException) },
         { 600, nameof(ClientResultException) },
+        { 0, nameof(ClientResultException) },
         { 302, nameof(HttpRequestException) },
     };
 
@@ -112,8 +113,11 @@ public class AgentSectionGeneratorSendTests
     /// <summary>An answer of <paramref name="status"/> whose message and body hold <see cref="Patient"/>, as <paramref name="type"/>.</summary>
     private static Exception Unnamed(int status, string type) => type == nameof(HttpRequestException)
         ? new HttpRequestException($"Response status code does not indicate success: {status} ({Patient}).", null, (System.Net.HttpStatusCode)status)
-        : AgentAttemptTests.FailedWith(status, $$$"""{"error":{"message":"{{{Patient}}}"}}""",
-            AgentAttemptTests.SdkMessage(status, "invalid_request_error", "", Patient, Patient));
+        : status == 0
+            ? new ClientResultException(AgentAttemptTests.SdkMessage(status, "invalid_request_error", "", Patient, Patient),
+                AgentAttemptTests.FailedWith(0, $$$"""{"error":{"message":"{{{Patient}}}"}}""").GetRawResponse()!, new InvalidOperationException($"Inner: {Patient}."))
+            : AgentAttemptTests.FailedWith(status, $$$"""{"error":{"message":"{{{Patient}}}"}}""",
+                AgentAttemptTests.SdkMessage(status, "invalid_request_error", "", Patient, Patient));
 
     [Fact]
     public async Task SendPromptAsync_StillSendsAgainWithoutTheVersion()
