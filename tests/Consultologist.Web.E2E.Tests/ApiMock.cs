@@ -45,6 +45,8 @@ internal static class ApiMock
     {
         await InstallAsync(page);
 
+        // #1570: what the engine admits; null leaves the request aborted, as the default catch-all does
+        await page.RouteAsync("**/Public/Engine*", route => api.Engine is { } engine ? Answer(route, api, "Engine", engine) : route.AbortAsync());
         await page.RouteAsync("**/WorkflowPackages/Current", route => Answer(route, api, "Current", api.Package));
         await page.RouteAsync("**/WorkflowPackages/Current/StartChecks*", route => Answer(route, api, "StartChecks", api.StartChecks));
         await page.RouteAsync("**/WorkflowPackages/Current/Content*", route => Answer(route, api, "Content", api.Content));
@@ -153,6 +155,7 @@ internal sealed class Api31
     private volatile string? _job = Fixtures31.Job;
     private volatile string? _rows = Fixtures31.Rows;
     private volatile string? _record;
+    private volatile string? _engine;
 
     public string? Package { get => _package; set => _package = value; }
     public string? StartChecks { get => _startChecks; set => _startChecks = value; }
@@ -162,6 +165,12 @@ internal sealed class Api31
     public string? Job { get => _job; set => _job = value; }
     public string? Rows { get => _rows; set => _rows = value; }
     public string? Record { get => _record; set => _record = value; }
+
+    /// <summary>The body of <c>GET Public/Engine</c>; null (the default) leaves the request aborted, so the engine can't be read.</summary>
+    public string? Engine { get => _engine; set => _engine = value; }
+
+    /// <summary>An engine that admits 31 as a preview version.</summary>
+    public const string EngineAdmitting31 = """{ "commit": "abc", "acceptedSpecVersions": [5, 30], "previewSpecVersions": [31] }""";
 
     /// <summary>Saved account settings by key; any other key is unset (404).</summary>
     public ConcurrentDictionary<string, string> Settings { get; } = new(StringComparer.Ordinal);

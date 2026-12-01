@@ -1,6 +1,7 @@
 using Bunit;
 using Consultologist.Web.Pages;
 using Consultologist.Web.Services.Accounts;
+using Consultologist.Web.Services.Workflow;
 using NSubstitute;
 using Xunit;
 
@@ -20,10 +21,14 @@ public class ProfileSectioningTests : ClientRenderTestContext
             "user-1", "A Clinician", "clinician@example.com", "Active", Entra(), new[] { Entra() },
             AccountKind: "organisation"));
 
+    private void With31() =>
+        WorkflowService.GetEngineAsync().Returns(new EngineView("abc", null, null, PreviewSpecVersions: [31]));
+
     [Fact]
     public void ProfileIsGroupedIntoFourTitledSections_ActivationFirst()
     {
         WithAccount();
+        With31();
 
         var page = Render<Profile>();
 
@@ -35,12 +40,29 @@ public class ProfileSectioningTests : ClientRenderTestContext
         Assert.NotEmpty(page.FindAll(".delivery-address-card")); // Delivery
         Assert.NotEmpty(page.FindAll(".signature-card"));        // Workflow preferences
         Assert.NotEmpty(page.FindAll(".usage-card"));            // Account
+        Assert.NotEmpty(page.FindAll(".time-zone-card"));        // Account, with 31
+    }
+
+    [Fact]
+    public void Without31_TheSectionsHoldNeitherCard_AndTheRestKeepsItsOrder()
+    {
+        WithAccount();
+
+        var page = Render<Profile>();
+
+        Assert.Empty(page.FindAll(".letter-details-card"));
+        Assert.Empty(page.FindAll(".time-zone-card"));
+        Assert.Equal(new[] { "Identity & activation", "Delivery", "Workflow preferences", "Account" },
+            page.FindAll(".profile-group__title").Select(t => t.TextContent.Trim()).ToList());
+        Assert.NotEmpty(page.FindAll(".signature-card"));
+        Assert.NotEmpty(page.FindAll(".usage-card"));
     }
 
     [Fact]
     public void TheLetterDetailsCard_SitsUnderWorkflowPreferences_AfterTheSignatureCard()
     {
         WithAccount();
+        With31();
 
         var page = Render<Profile>();
 

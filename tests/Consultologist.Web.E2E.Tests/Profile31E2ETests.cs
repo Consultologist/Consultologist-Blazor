@@ -22,7 +22,7 @@ public class Profile31E2ETests
     {
         await using var context = await _fixture.Browser.NewContextAsync(new() { TimezoneId = BrowserZone });
         var page = await context.NewPageAsync();
-        var api = new Api31();
+        var api = new Api31 { Engine = Api31.EngineAdmitting31 };
         await ApiMock.Install31Async(page, api);
         await page.GotoAsync($"{_fixture.BaseUrl}/profile", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
         await page.WaitForSelectorAsync(".time-zone-card", new() { Timeout = 30_000 });

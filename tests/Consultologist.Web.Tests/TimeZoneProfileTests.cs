@@ -2,6 +2,7 @@ using Bunit;
 using ApiKeys = Consultologist.Api.Auth.AccountSettingKeys;
 using Consultologist.Web.Pages;
 using Consultologist.Web.Services.Accounts;
+using Consultologist.Web.Services.Workflow;
 using NSubstitute;
 
 namespace Consultologist.Web.Tests;
@@ -14,6 +15,9 @@ public class TimeZoneProfileTests : ClientRenderTestContext
 {
     private const string BrowserZoneFunction = "consultologistBrowserTimeZone";
     private const string S06008 = "Set your time zone in your account settings before running a workflow.";
+
+    public TimeZoneProfileTests() =>
+        WorkflowService.GetEngineAsync().Returns(new EngineView("abc", null, null, PreviewSpecVersions: [31]));
 
     private static AccountIdentity Entra() =>
         new("entra-external-id", "https://login.microsoftonline.com/x", "sub-1", DateTimeOffset.UtcNow, DateTimeOffset.UtcNow);
@@ -33,6 +37,32 @@ public class TimeZoneProfileTests : ClientRenderTestContext
 
     private static string? Selected(IRenderedComponent<Profile> page) =>
         page.FindAll(".time-zone-select option").FirstOrDefault(o => o.HasAttribute("selected"))?.GetAttribute("value");
+
+    [Fact]
+    public void Without31Admitted_TheCardIsAbsent_AndNoSettingIsReadOrWritten()
+    {
+        WithZone("America/Toronto");
+        WorkflowService.GetEngineAsync().Returns((EngineView?)null);
+
+        var page = RenderProfile();
+
+        Assert.Empty(page.FindAll(".time-zone-card"));
+        AccountService.DidNotReceive().GetSettingAsync(TimeZones.SettingKey);
+        AccountService.DidNotReceive().SaveSettingAsync(TimeZones.SettingKey, Arg.Any<string>(), Arg.Any<string>());
+        AccountService.DidNotReceive().DeleteSettingAsync(TimeZones.SettingKey);
+    }
+
+    [Fact]
+    public void With31Admitted_TheCardSaysItAppliesOnlyTo31()
+    {
+        WithZone(null);
+
+        var page = RenderProfile();
+
+        var note = page.Find(".time-zone-card .applies-31-note");
+        Assert.Equal("Only specVersion 31 workflows use your time zone.", note.TextContent.Trim());
+        Assert.Equal("p", note.TagName.ToLowerInvariant());
+    }
 
     [Fact]
     public void TheSelect_StartsEmpty_WhenNoZoneIsSet()

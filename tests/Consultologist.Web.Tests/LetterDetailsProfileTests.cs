@@ -13,6 +13,8 @@ namespace Consultologist.Web.Tests;
 /// </summary>
 public class LetterDetailsProfileTests : ClientRenderTestContext
 {
+    public LetterDetailsProfileTests() => WithEngineAdmitting31();
+
     private static AccountIdentity Entra() =>
         new("entra-external-id", "https://login.microsoftonline.com/x", "sub-1", DateTimeOffset.UtcNow, DateTimeOffset.UtcNow);
 
@@ -37,6 +39,35 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
         WorkflowService.GetEngineAsync().Returns(new EngineView("abc", null, null,
             AcceptedSpecVersions: asPreview ? new[] { 5, 30 } : new[] { 30, 31 },
             PreviewSpecVersions: asPreview ? new[] { 31 } : Array.Empty<int>()));
+
+    [Fact]
+    public void Without31Admitted_TheCardIsAbsent_AndNoSettingIsReadOrWritten()
+    {
+        WithSaved(credentials: "MD");
+        WorkflowService.GetEngineAsync().Returns((EngineView?)null);
+
+        var page = RenderProfile();
+
+        Assert.Empty(page.FindAll(".letter-details-card"));
+        foreach (var key in new[] { LetterDetails.CredentialsKey, LetterDetails.OrganisationKey, LetterDetails.ClosingKey })
+        {
+            AccountService.DidNotReceive().GetSettingAsync(key);
+            AccountService.DidNotReceive().SaveSettingAsync(key, Arg.Any<string>(), Arg.Any<string>());
+            AccountService.DidNotReceive().DeleteSettingAsync(key);
+        }
+    }
+
+    [Fact]
+    public void With31Admitted_TheCardSaysItAppliesOnlyTo31()
+    {
+        WithSaved();
+
+        var page = RenderProfile();
+
+        var note = page.Find(".letter-details-card .applies-31-note");
+        Assert.Equal("Only specVersion 31 workflows use these details.", note.TextContent.Trim());
+        Assert.Equal("p", note.TagName.ToLowerInvariant());
+    }
 
     private static string State(IRenderedComponent<Profile> page, string field) =>
         page.Find($".letter-{field}-state").TextContent.Trim();
@@ -251,27 +282,26 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
     }
 
     [Fact]
-    public void Without31Admitted_TheCardHasNoPreviewAndNoHint()
+    public void Without31Admitted_NoCardPreviewOrHintShows()
     {
         WithSaved(closing: "Kind regards,\nDr A. Sample");
         WithChosenSignature("Dr A. Sample\\\nSample Oncology Clinic");
 
-        // The engine cannot be read (the default), then an engine whose lists hold no 31.
-        AssertNoPreviewNoHint(RenderProfile());
+        // The engine cannot be read, then an engine whose lists hold no 31.
+        WorkflowService.GetEngineAsync().Returns((EngineView?)null);
+        AssertNoCardPreviewOrHint(RenderProfile());
 
         WorkflowService.GetEngineAsync().Returns(new EngineView("abc", null, null,
             AcceptedSpecVersions: new[] { 5, 30 }, PreviewSpecVersions: Array.Empty<int>()));
-        AssertNoPreviewNoHint(RenderProfile());
+        AssertNoCardPreviewOrHint(RenderProfile());
     }
 
-    private static void AssertNoPreviewNoHint(IRenderedComponent<Profile> page)
+    private static void AssertNoCardPreviewOrHint(IRenderedComponent<Profile> page)
     {
+        Assert.Empty(page.FindAll(".letter-details-card"));
         Assert.Empty(page.FindAll(".letter-closing-preview"));
         Assert.Empty(page.FindAll(".letter-signature-preview"));
         Assert.Empty(page.FindAll(".letter-details-hint"));
-        Assert.Equal("input", page.Find(".letter-credentials-input").TagName.ToLowerInvariant());
-        Assert.Equal("input", page.Find(".letter-organisation-input").TagName.ToLowerInvariant());
-        Assert.Equal("textarea", page.Find(".letter-closing-input").TagName.ToLowerInvariant());
         Assert.NotEmpty(page.FindAll(".signature-text-input"));
     }
 

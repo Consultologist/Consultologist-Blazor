@@ -1,0 +1,79 @@
+using System.Threading.Tasks;
+using Microsoft.Playwright;
+using Xunit;
+
+namespace Consultologist.Web.E2E.Tests;
+
+/// <summary>
+/// #1570 (ruling 1): the Help page's model-error section shows only when the engine admits 31, and a link to it scrolls
+/// there once it has appeared, on a first load and from a 31 job's page, in the served app. A viewport short enough that
+/// the sections sit below the fold makes the scroll visible.
+/// </summary>
+[Collection(BrowserCollection.Name)]
+public class Help31E2ETests
+{
+    private readonly BrowserFixture _fixture;
+
+    public Help31E2ETests(BrowserFixture fixture) => _fixture = fixture;
+
+    private async Task<IPage> NewPageAsync(Api31 api)
+    {
+        var page = await _fixture.Browser.NewPageAsync(new() { ViewportSize = new() { Width = 1280, Height = 600 } });
+        await ApiMock.Install31Async(page, api);
+        return page;
+    }
+
+    /// <summary>The 31 job's page: a failed job whose node row carries a model failure of kind <c>timeout</c>.</summary>
+    private static Api31 ApiWithATimedOutJob() => new()
+    {
+        Engine = Api31.EngineAdmitting31,
+        Job = Fixtures31.Job
+            .Replace("\"status\": \"Completed\"", "\"status\": \"Failed\"")
+            .Replace("\"success\": true", "\"success\": false, \"runtimeFailureError\": \"The model service timed out 5 times in a row. Run the workflow again later.\""),
+        Rows = """
+            { "rows": [ { "key": "node.plan", "section": "node", "row": {
+              "nodeId": "node.plan", "itemId": null, "kind": "agent", "status": "Failed", "stateReason": null, "outputHash": null,
+              "label": "Plan for Margaret Okafor", "producer": "generated", "inputHash": "sha256:a0", "hashVersion": 7,
+              "tokens": null, "notSent": [], "itemName": null, "positionName": false,
+              "runDependent": false, "modelDerived": true, "profileCarrying": false, "runNeutralHash": null, "runSpots": [],
+              "renders": [], "macros": [], "units": [], "invalid": null, "retries": [], "failure": { "kind": "timeout" },
+              "profileReads": [], "function": null, "depth": 0 } } ] }
+            """,
+    };
+
+    [Fact]
+    public async Task AFirstLoadAtAModelErrorsLink_ScrollsToItsSection()
+    {
+        var page = await NewPageAsync(new Api31 { Engine = Api31.EngineAdmitting31 });
+
+        await page.GotoAsync($"{_fixture.BaseUrl}/help#model-error-cut-off", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+
+        await Assertions.Expect(page.Locator("#model-error-cut-off")).ToBeInViewportAsync(new() { Timeout = 30_000 });
+    }
+
+    [Fact]
+    public async Task TheLinkFromA31Job_ScrollsToItsSection()
+    {
+        var page = await NewPageAsync(ApiWithATimedOutJob());
+        await page.GotoAsync($"{_fixture.BaseUrl}/history/{Fixtures31.JobId}", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+
+        var link = page.Locator("a.model-failure-help");
+        await link.ClickAsync(new() { Timeout = 30_000 });
+
+        await page.WaitForURLAsync("**/help#model-error-timeout");
+        Assert.EndsWith("/help#model-error-timeout", page.Url);
+        await Assertions.Expect(page.Locator("#model-error-timeout")).ToBeInViewportAsync(new() { Timeout = 30_000 });
+    }
+
+    [Fact]
+    public async Task WithoutTheEngine_TheSectionIsAbsent()
+    {
+        var page = await NewPageAsync(new Api31());
+
+        await page.GotoAsync($"{_fixture.BaseUrl}/help", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+        await page.WaitForSelectorAsync("#glossary", new() { Timeout = 30_000 });
+
+        await Assertions.Expect(page.Locator("h1")).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator("#model-errors")).ToHaveCountAsync(0);
+    }
+}
