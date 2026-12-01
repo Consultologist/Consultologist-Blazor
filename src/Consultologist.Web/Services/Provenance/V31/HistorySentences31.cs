@@ -72,7 +72,8 @@ public static class HistorySentences31
     /// A row's <c>stateReason</c> as shown: as stored, but a failure by the model service's limits or the job's time limit
     /// (S09-010 to S09-012) that holds only the stored half (part 08's last bullet) is followed by <see cref="RunAgainLater"/>'s
     /// words. The engine may store the whole sentence already; it is then shown once, as stored. Any other sentence, such as
-    /// S09-020 to S09-024 (#1556 ruling 3: a failure no retry changes, which says what to do itself), is shown as stored.
+    /// S09-020 to S09-025 (#1556 ruling 3 and #1560 ruling 1: a failure no retry changes, which says what to do itself), is
+    /// shown as stored.
     /// </summary>
     public static string StateReason(string reason)
     {

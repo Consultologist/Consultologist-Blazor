@@ -22,7 +22,7 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
     /// <summary>The intake mailbox (<c>EmailIntake__MailboxAddress</c>): an email to it from an active account starts a job.</summary>
     private const string IntakeMailbox = "consults@consultologist.ai";
 
-    private static readonly string[] TellTheOperator = ["access", "not-found", "filtered", "rejected"];
+    private static readonly string[] TellTheOperator = ["access", "not-found", "filtered", "rejected", "cut-off"];
 
     private static readonly string[] NoMail = ["too-long", "capacity", "server-error", "timeout", "connection"];
 
@@ -32,10 +32,11 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
         Render<ModelFailureLinks31>(parameters => parameters.Add(p => p.Kind, kind).Add(p => p.JobId, jobId));
 
     [Fact]
-    public void TheNineKinds_AreTheEngines()
+    public void TheTenKinds_AreTheEngines()
     {
         Assert.Equal(ModelFailureKinds.All, ModelFailure31.Kinds);
-        Assert.Equal(9, ModelFailure31.Kinds.Count);
+        Assert.Equal(10, ModelFailure31.Kinds.Count);
+        Assert.Equal("cut-off", ModelFailure31.Kinds[^1]);
     }
 
     [Theory]
@@ -69,7 +70,7 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
             Assert.Single(links.FindAll("a.model-failure-help"));
         }
 
-        // each sentence that says "Tell the operator." is one of these four, and no other kind's says it
+        // each sentence that says "Tell the operator." is one of these five, and no other kind's says it
         foreach (var kind in ModelFailureKinds.All.Where(ModelFailureKinds.IsFinal))
         {
             Assert.Equal(RunSentences.ModelFailure(kind).EndsWith("Tell the operator.", StringComparison.Ordinal), ModelFailure31.TellsTheOperator(kind));
@@ -81,6 +82,7 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
     [InlineData("not-found")]
     [InlineData("filtered")]
     [InlineData("rejected")]
+    [InlineData("cut-off")]
     public void TheMailLink_GoesToSupport_NeverToTheIntakeMailbox(string kind)
     {
         Assert.Equal("support@consultologist.ai", Contact.SupportAddress);

@@ -226,16 +226,18 @@ public class ConsultsRunView31Tests : ClientRenderTestContext
 
     // #1556 ruling 3 (D11, D12): the links beside the sentence, chosen by the first node row whose failure is an object
 
-    [Fact]
-    public void AFailedJob_WithAModelFailure_ShowsTheLinksBesideTheSentence()
+    [Theory]
+    [InlineData("access", 401)]
+    [InlineData("cut-off", 200)]
+    public void AFailedJob_WithAModelFailure_ShowsTheLinksBesideTheSentence(string kind, int status)
     {
-        var error = Consultologist.PackageFormat.V31.Run.RunSentences.ModelFailure("access");
+        var error = Consultologist.PackageFormat.V31.Run.RunSentences.ModelFailure(kind);
         Pin31();
         AIService.GetConsultGenerationJobAsync(JobId).Returns(Job31("Failed", error: error));
         AIService.GetJobRowsAsync(JobId).Returns(
         [
             Listed("node.plan", "node", """{"status":"Completed","failure":null}"""),
-            Listed("node.sections.paragraphs.draft_paragraph:1/1", "node", """{"status":"Failed","failure":{"kind":"access","status":401}}"""),
+            Listed("node.sections.paragraphs.draft_paragraph:1/1", "node", $$$"""{"status":"Failed","failure":{"kind":"{{{kind}}}","status":{{{status}}}}}"""),
         ]);
 
         var page = RenderRun();
@@ -243,10 +245,10 @@ public class ConsultsRunView31Tests : ClientRenderTestContext
         page.WaitForAssertion(() =>
         {
             Assert.Equal(error, page.Find(".run31-error").TextContent.Trim());
-            Assert.Equal("/help#model-error-access", page.Find(".run31-results a.model-failure-help").GetAttribute("href"));
+            Assert.Equal($"/help#model-error-{kind}", page.Find(".run31-results a.model-failure-help").GetAttribute("href"));
         }, Settle);
         Assert.Equal(
-            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0AError%3A%20access",
+            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0AError%3A%20{kind}",
             page.Find(".run31-results a.model-failure-mail").GetAttribute("href"));
         // beside the sentence: in its bar
         Assert.Same(page.Find(".run31-error").ParentElement, page.Find("a.model-failure-help").Closest(".run31-error-line"));

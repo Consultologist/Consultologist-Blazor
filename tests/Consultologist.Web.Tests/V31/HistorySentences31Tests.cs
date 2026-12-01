@@ -72,14 +72,25 @@ public class HistorySentences31Tests
     [InlineData("filtered")]
     [InlineData("too-long")]
     [InlineData("rejected")]
+    [InlineData("cut-off")]
     public void StateReason_AFailureNoRetryChanges_IsShownAsWritten(string kind)
     {
-        // #1556 ruling 3 (S09-020 to S09-024): four of the five start "The model service" and end "Tell the operator.";
+        // #1556 ruling 3 and #1560 ruling 1 (S09-020 to S09-025): five of the six end "Tell the operator.";
         // "Run the workflow again later." is never added to them
         var sentence = Consultologist.PackageFormat.V31.Run.RunSentences.ModelFailure(kind);
 
         Assert.Equal(sentence, HistorySentences31.StateReason(sentence));
         Assert.DoesNotContain("Run the workflow again later.", HistorySentences31.StateReason(sentence), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void StateReason_S09025_IsShownAsStored()
+    {
+        // #1560 ruling 1 (D1): a reply cut off at its length limit; nothing is added to its sentence
+        const string sentence = "The model's reply for this step was cut off at its length limit. Tell the operator.";
+
+        Assert.Equal(sentence, HistorySentences31.StateReason(sentence));
+        Assert.Equal(sentence, Consultologist.PackageFormat.V31.Run.RunSentences.ModelFailure("cut-off"));
     }
 
     [Fact]
