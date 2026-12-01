@@ -44,9 +44,14 @@ public class Help31E2ETests
     [Fact]
     public async Task AFirstLoadAtAModelErrorsLink_ScrollsToItsSection()
     {
-        var page = await NewPageAsync(new Api31 { Engine = Api31.EngineAdmitting31 });
+        // the engine answers late, so the section appears after the load: only the page's own scroll can reach it
+        var gate = new TaskCompletionSource();
+        var page = await NewPageAsync(new Api31 { Engine = Api31.EngineAdmitting31, EngineGate = gate.Task });
 
         await page.GotoAsync($"{_fixture.BaseUrl}/help#model-error-cut-off", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+        await Assertions.Expect(page.Locator("h1")).ToBeVisibleAsync(new() { Timeout = 30_000 });
+        await Assertions.Expect(page.Locator("#model-errors")).ToHaveCountAsync(0);
+        gate.SetResult();
 
         await Assertions.Expect(page.Locator("#model-error-cut-off")).ToBeInViewportAsync(new() { Timeout = 30_000 });
     }
@@ -54,14 +59,22 @@ public class Help31E2ETests
     [Fact]
     public async Task TheLinkFromA31Job_ScrollsToItsSection()
     {
-        var page = await NewPageAsync(ApiWithATimedOutJob());
+        var api = ApiWithATimedOutJob();
+        var page = await NewPageAsync(api);
         await page.GotoAsync($"{_fixture.BaseUrl}/history/{Fixtures31.JobId}", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
 
         var link = page.Locator("a.model-failure-help");
-        await link.ClickAsync(new() { Timeout = 30_000 });
+        await link.WaitForAsync(new() { Timeout = 30_000 });
+        // Help's own read of the engine is held until its page has loaded, so the section appears after the move
+        var gate = new TaskCompletionSource();
+        api.EngineGate = gate.Task;
+        await link.ClickAsync();
 
         await page.WaitForURLAsync("**/help#model-error-timeout");
         Assert.EndsWith("/help#model-error-timeout", page.Url);
+        await Assertions.Expect(page.Locator("h1")).ToContainTextAsync("How Consultologist works");
+        await Assertions.Expect(page.Locator("#model-errors")).ToHaveCountAsync(0);
+        gate.SetResult();
         await Assertions.Expect(page.Locator("#model-error-timeout")).ToBeInViewportAsync(new() { Timeout = 30_000 });
     }
 

@@ -46,7 +46,22 @@ internal static class ApiMock
         await InstallAsync(page);
 
         // #1570: what the engine admits; null leaves the request aborted, as the default catch-all does
-        await page.RouteAsync("**/Public/Engine*", route => api.Engine is { } engine ? Answer(route, api, "Engine", engine) : route.AbortAsync());
+        await page.RouteAsync("**/Public/Engine*", async route =>
+        {
+            if (api.EngineGate is { } gate)
+            {
+                await gate;
+            }
+
+            if (api.Engine is { } engine)
+            {
+                await Answer(route, api, "Engine", engine);
+            }
+            else
+            {
+                await route.AbortAsync();
+            }
+        });
         await page.RouteAsync("**/WorkflowPackages/Current", route => Answer(route, api, "Current", api.Package));
         await page.RouteAsync("**/WorkflowPackages/Current/StartChecks*", route => Answer(route, api, "StartChecks", api.StartChecks));
         await page.RouteAsync("**/WorkflowPackages/Current/Content*", route => Answer(route, api, "Content", api.Content));
@@ -168,6 +183,9 @@ internal sealed class Api31
 
     /// <summary>The body of <c>GET Public/Engine</c>; null (the default) leaves the request aborted, so the engine can't be read.</summary>
     public string? Engine { get => _engine; set => _engine = value; }
+
+    /// <summary>When set, <c>Public/Engine</c> is not answered until the task completes, so a page's section appears after its load.</summary>
+    public volatile Task? EngineGate;
 
     /// <summary>An engine that admits 31 as a preview version.</summary>
     public const string EngineAdmitting31 = """{ "commit": "abc", "acceptedSpecVersions": [5, 30], "previewSpecVersions": [31] }""";

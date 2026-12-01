@@ -93,7 +93,9 @@ public class HelpPageTests : ClientRenderTestContext
         // a fragment that fails the pattern is never passed on
         navigation.NavigateTo("help#x%20y");
         var page = Render<Consultologist.Web.Pages.Help>();
+        page.WaitForState(() => page.FindAll("#model-errors").Count == 1);
         navigation.NavigateTo("help#a%20b");
+        page.Render();
         Assert.Empty(JSInterop.Invocations[Scroll]);
 
         // a well-formed one naming no element is passed on; the answer is false and nothing else happens

@@ -193,10 +193,7 @@
         {
             await JS.InvokeAsync<bool>("consultologistScrollToId", id);
         }
-        catch (JSException)
-        {
-        }
-        catch (JSDisconnectedException)
+        catch (Exception e) when (e is JSException or JSDisconnectedException)
         {
         }
     }
