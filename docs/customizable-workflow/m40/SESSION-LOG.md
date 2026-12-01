@@ -160,15 +160,18 @@ it that refuses a malformed file.
 **Round 2 settled the `grounded` producer** (#1439): the author declares it and the engine checks
 every quote by an exact match after a fixed normalisation, against what the node read; a quote not
 found fails the node. A new registry format `evidence` (a list of `{ source, quote }`) carries the
-quotes, and `judgement` gains it as a member narrowed by `x-evidence`. The record keeps each
-quote's place in the original text. How `x-evidence`'s two values are written is open with the
-owner.
+quotes, and `judgement` gains it as a member narrowed by `x-evidence`, whose values are the
+strings `"none"` and `"quoted"`. The record keeps each quote's place in the original text.
+
+**Session 3 was closed here by the owner on 2026-12-01.** Nothing is held or half-recorded: the
+tree is clean and `m40-planning` matches GitHub.
 
 **Next session:**
 
 1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
-2. Settle how `x-evidence`'s values are written, then continue the extraction and production
-   group: `detected` (#1440), grounding in retrieved sources (#1441), then #1415, #1416 and #1445.
+2. Continue the extraction and production group with `detected` (#1440): read the issue in full,
+   then grill. After it: grounding in retrieved sources (#1441, expected to add a value to
+   `x-evidence`), then #1415, #1416 and #1445. None of these five has been read in full yet.
 
 ## Session 2 (2026-11-26 and 2026-11-27): the inputs group, eight rounds
 
