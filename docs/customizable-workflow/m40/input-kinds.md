@@ -170,10 +170,19 @@ A CSV or XLSX file fills an array-of-objects input (#1434).
   - **What may sit beside a `$ref` is a closed list, checked at publish.** It has two entries:
     `x-layout` on `markdown`, and a shorter list of media types on `document` and `image` (§ The
     file model). Others are added one at a time, each with a check that it only narrows.
-  - **The model learns the layout from a sentence.** `x-` keywords are stripped from the format
-    sent, so the registry holds one sentence per `x-layout` value and the engine adds the matching
-    one to the `description` it sends. Standard keywords that strict mode accepts go in the schema
-    as they are. Anything stripped is recorded as not sent, and the reply is validated either way.
+  - **The model learns the layout from the registry's text.** `x-` keywords are stripped from the
+    format sent, so the registry holds, for each `x-layout` value, the whole description of the
+    narrowed format, and the engine sends that as the format's `description`. It is not a sentence
+    joined onto a base one: there is no bare `markdown` whose own description could be sent. The
+    two texts are 31's descriptions of `markdown_block` and `markdown_inline`, unchanged, so a
+    migrated package sends the model the same words as before. Improving the inline wording is a
+    separate change, measured on real replies with #1522. Standard keywords that strict mode
+    accepts go in the schema as they are. Anything stripped is recorded as not sent, and the reply
+    is validated either way.
+  - **One registry file holds the closed list.** Each entry names its base format, its keyword,
+    its kind and its allowed values, and for a keyword of ours, the text for each value. A
+    standard keyword, such as the `mediaType` list, has no text. The file is versioned with the
+    spec, pinned in `lock.json` and covered by the format's hash.
   - **Shown with braces,** as 31 shows a list of values: `markdown {block}`,
     `list<markdown {inline}>`, `document {application/pdf}`.
   - **The Editor's picker chooses the format, then its narrowing.** "Markdown" shows a required
@@ -186,11 +195,15 @@ A CSV or XLSX file fills an array-of-objects input (#1434).
     makes a narrower type, which fits wherever the wider one is expected and not the reverse: the
     `mediaType` list is this kind, so `document {application/pdf}` fits where `document` is
     expected.
-  - **The record's row stores the format as written,** name and keywords together, on every row
-    that has a format, so History shows it without the package. At 31 a node row holds only the
+  - **The record's row stores the format as written,** in a member named `format`, on every row
+    that has a format, so History shows it without the package. Its value is what the source
+    wrote: a name such as `"plaintext"`, the reference with its keywords
+    (`{ "$ref": "markdown", "x-layout": "block" }`), or an inline schema in full. It is `null`
+    where 31 writes `null` for the hashes (the flow kinds). At 31 a node row holds only the
     format's hashes, an agent row also the name its binding used, and a deliverable row a `format`
-    name (part 08 §§ 4 and 4.1, on `m39-build`). This takes a new record storage version; the
-    member's name is for the design.
+    name (part 08 §§ 4 and 4.1, on `m39-build`); the deliverable row keeps its member, widened,
+    and the agent row's `binding.format` stays the base name. This takes a new record storage
+    version.
 - **The same pipeline everywhere:** escaping, `plain()`, previews and every rendering at delivery.
 - **Raw HTML is disabled in it** (`DisableHtml`): a tag typed into Markdown is shown as the
   characters typed, wherever Markdown is parsed or rendered.

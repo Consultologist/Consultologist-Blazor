@@ -84,9 +84,16 @@ What bears on Milestone 40:
   cost of a new record storage version. Each entry on the closed list is distinguishing (different
   types, as `x-layout`) or restricting (a narrower type that fits the wider one, as the
   `mediaType` list).
-  The model learns the layout from a sentence: `x-` keywords are stripped from the format sent,
-  so the registry holds one sentence per `x-layout` value and the engine adds it to the
-  `description`. Standard keywords that strict mode accepts go in the schema as they are.
+  The model learns the layout from the registry's text: `x-` keywords are stripped from the
+  format sent, so the registry holds, for each `x-layout` value, the whole description of the
+  narrowed format, which is 31's description of `markdown_block` or `markdown_inline`, unchanged.
+  Standard keywords that strict mode accepts go in the schema as they are. One registry file
+  holds the closed list (base format, keyword, kind, allowed values, and the text for each value
+  of a keyword of ours), versioned with the spec, pinned in `lock.json` and covered by the
+  format's hash. The row's member is named `format` and holds what the source wrote: a name, the
+  reference with its keywords, or an inline schema in full; `null` for the flow kinds. The agent
+  row's `binding.format` stays the base name. Improving the inline wording waits for a measured
+  change with #1522.
 
 **The old producer names, cleaned up on GitHub.** The ruling of 2026-11-18 on #1439 (formats
 describe shape only; every node writes `producer`) is what M39 built: `generated` and `computed`
