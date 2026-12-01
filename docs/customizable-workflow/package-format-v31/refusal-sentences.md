@@ -14,9 +14,9 @@ Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-
 | [06 Checks, deliverables and the profile](#06-checks-deliverables-and-the-profile) | 38 |
 | [07 The compiled documents](#07-the-compiled-documents) | 17 |
 | [08 The record](#08-the-record) | 9 |
-| [09 The engine and the pages](#09-the-engine-and-the-pages) | 22 |
+| [09 The engine and the pages](#09-the-engine-and-the-pages) | 23 |
 | [10 Migration and tools](#10-migration-and-tools) | 6 |
-| **Total** | **381** |
+| **Total** | **382** |
 
 ## 01 Files and scopes
 
@@ -438,6 +438,7 @@ Said in a refusal's place when the engine fails reading a template in a way no t
 | S09-022 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."* | clinician | |
 | S09-023 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"This step's text is too long for the model. Shorten the inputs and run the workflow again."* | clinician | |
 | S09-024 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"The model service rejected this step's request. Tell the operator."* | clinician | |
+| S09-025 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"The model's reply for this step was cut off at its length limit. Tell the operator."* | clinician | |
 
 ### The instances limit
 

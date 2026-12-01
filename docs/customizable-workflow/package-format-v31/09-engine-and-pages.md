@@ -226,6 +226,7 @@ alone: a throttled job is slower, but it isn't kept waiting without end.
   | 400 with code `content_filter`, or a 200 the content filter ended (`status: incomplete`, `incomplete_details.reason: content_filter`; its status is 200) | `filtered` | no | *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."* |
   | 400 with code `context_length_exceeded`: the text is too long for the model | `too-long` | no | *"This step's text is too long for the model. Shorten the inputs and run the workflow again."* |
   | any other 4xx (408, 409 and 425 too) | `rejected` | no | *"The model service rejected this step's request. Tell the operator."* |
+  | a 200 whose reply the model didn't finish: it reached its length limit (`status: incomplete`, `incomplete_details.reason: max_output_tokens`; its status is 200). The unfinished reply is never used ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1560), ruling 1) | `cut-off` | no | *"The model's reply for this step was cut off at its length limit. Tell the operator."* |
 
   The record keeps the kind of the failure that ended the step and the last answer's HTTP status
   (`null` for a time-out or no connection), never the service's message or any text.
@@ -355,8 +356,9 @@ Copy the note instead."* The job stays completed.
 Built under #1492. Minimal, on Application Insights, **lengths and hashes only, never text** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6993822677)). Alerts are
 emailed to the operator:
 
-- **Any failed job.** When the model service ended it, the alert also names the cause (the kind of
-  § 3.4), the last answer's HTTP status (`none` for a time-out or no connection) and a link to that
+- **Any failed job.** When the model service ended it, the alert also names the cause (one of § 3.4's
+  ten kinds, `cut-off` among them, [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1560), ruling 1), the last answer's HTTP status (`none` for a time-out or no
+  connection; 200 for `cut-off`) and a link to that
   kind's section of the operator's guide, [`docs/model-service-errors.md`](../../model-service-errors.md),
   which says what to check ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556),
   ruling 3). The alert still holds no text from an input, a model or a profile, and nothing the
@@ -543,7 +545,7 @@ failure ended a step (§ 3.4), two links stand beside the sentence, here and in 
   sentence has a count the page can't know) and says in plain words what happened, whether running
   the workflow again can help, and who to tell.
 - **Email the operator**, for the kinds whose sentence says to tell the operator (`access`,
-  `not-found`, `filtered`, `rejected`), opens a new email to `support@consultologist.ai`, kept in one
+  `not-found`, `filtered`, `rejected`, `cut-off`), opens a new email to `support@consultologist.ai`, kept in one
   constant; the footer and the account banner keep `hello@consultologist.ai`. **It never uses
   `consults@consultologist.ai`,** the intake mailbox, where an email from an active account becomes
   a consult's draft and starts a job. Only the job id and the kind are filled in, each URL-encoded:
@@ -575,7 +577,8 @@ As today, plus:
 - **a failed job's sentence** (the header's `error`), as written; when a model-service failure ended a
   step, the two links of § 5.4 stand beside it, *What this means* and, where the sentence says to tell
   the operator, *Email the operator*, chosen by the record's node rows
-  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 3).
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1556), ruling 3), `cut-off`'s
+  among them ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1560), ruling 1).
 
 ### 6.3 Banners
 
@@ -827,6 +830,7 @@ The wording below is the starting text. It follows the style rules in [index § 
   - `filtered` (S09-022): *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."*
   - `too-long` (S09-023): *"This step's text is too long for the model. Shorten the inputs and run the workflow again."*
   - `rejected` (S09-024): *"The model service rejected this step's request. Tell the operator."*
+  - `cut-off` (S09-025; [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1560), ruling 1): *"The model's reply for this step was cut off at its length limit. Tell the operator."*
 - A job not finished `jobMinutes` (30) after its orchestration started (§ 3.4), shown in History:
   *"The job didn't finish within <n> minutes. Run the workflow again later."* Each row still
   running is recorded *"cancelled: the job didn't finish within <n> minutes"*.

@@ -128,6 +128,24 @@ workflow again."*
 - Whether the workflow sends a whole document where a part of it would do. That is a change to the package, made by its
   author.
 
+## cut-off
+
+**Status:** 200. The service answered, but the response's status was `incomplete`, with the reason `max_output_tokens`:
+the model's reply reached its length limit before it was finished. The call was not tried again: the same inputs would
+likely be cut off again.
+
+**The clinician was told:** S09-025: *"The model's reply for this step was cut off at its length limit. Tell the
+operator."*
+
+**Check:**
+
+- Where the limit is set. The engine sends no output limit with a request, so the limit is the one in the agent's
+  definition in Foundry (its maximum output tokens), or else the model's own maximum.
+- The agent's definition, for its output limit, against the size of the reply the step asks for.
+- Whether the step asks for more than one reply can hold. That is a change to the package, made by its author.
+- An unfinished reply is never used, and nothing of the cut-off reply is kept: the record, the logs and the alert hold no
+  text of it, so there is no text to open.
+
 ## rejected
 
 **Status:** a 400 with any other code, or with no body the engine could read; or any other 4xx (for example 408, 409,

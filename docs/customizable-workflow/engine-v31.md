@@ -378,7 +378,8 @@ slot, and calls again. A node fails after these limits:
 
 - `CapacityWaitMinutes` of 429 waits in all: S09-010;
 - `ServiceAttempts` attempts: S09-011, which names the last error's kind, never its content;
-- at once, for `access`, `not-found`, `filtered`, `too-long` and `rejected`: S09-020 to S09-024 (part 09 § 3.4).
+- at once, for `access`, `not-found`, `filtered`, `too-long`, `rejected` and `cut-off` (#1560 ruling 1): S09-020 to
+  S09-025 (part 09 § 3.4).
 
 Only the status and the 400's `error.code`, matched against the fixed list, are read from a failed answer: never its
 message, its body or a header but the wait. A failed attempt is logged with its kind, its status and its exception's
@@ -894,12 +895,12 @@ admits 31 in production: the admission lists are untouched.*
 - **A model-service failure's links (#1556 ruling 3, part 09 § 5.4).** Beside a failed job's sentence, Create
   (`RunView31.FailureKind`, from the rows `LoadRows31Async` lists, in key order) and History (`Header31.FailureKind`, from
   `Record.Nodes`) show `ModelFailureLinks31`, chosen by `ModelFailure31.KindOf`: the first node row whose `failure` is an
-  object, its `kind` one of the nine. No route, header member or fetch is added; with no such row (rows that could not be
+  object, its `kind` one of the ten. No route, header member or fetch is added; with no such row (rows that could not be
   listed, a record written before `failure` existed, a failure that was not the model service's) the sentence shows alone.
   *What this means* is `/help#model-error-<kind>`, a section of the Help page's `#model-errors` card. *Email the operator*,
-  for `access`, `not-found`, `filtered` and `rejected` only, is a `mailto:` to `Contact.SupportAddress`
+  for `access`, `not-found`, `filtered`, `rejected` and `cut-off` (#1560 ruling 1) only, is a `mailto:` to `Contact.SupportAddress`
   (`support@consultologist.ai`, a constant, not a setting; never the intake mailbox) whose subject and body hold only the
-  job's id and the kind. The stored sentence holds no link, and History shows S09-020 to S09-024 as written
+  job's id and the kind. The stored sentence holds no link, and History shows S09-020 to S09-025 as written
   (`HistorySentences31.StateReason` adds *Run the workflow again later.* to S09-010 to S09-012 only).
 - **Profile and the Editor.** Letter details and the time zone are account settings read and written through
   `Account/Settings/{key}` (`LetterDetailsCard`, `TimeZoneCard`; the Api's 400 for a value over a limit is plain text the card
