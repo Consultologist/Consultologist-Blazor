@@ -110,8 +110,10 @@ public sealed class AgentSectionGenerator : IAgentAttempts
     /// kept or logged. A completed response with no text is a completed attempt with empty text
     /// (<see cref="AgentAttempt.EmptyReply"/>): model output, which the runner's validation, <c>failIfEmpty</c> and
     /// <c>onInvalid</c> decide. #1560 ruling 3 (D8): an answer with a status the table doesn't name propagates as
-    /// <see cref="ModelServiceAnswerException"/>, which names only the status and the type. Anything else (the host's
-    /// cancellation, a configuration fault) propagates as it is. A failure is logged by its
+    /// <see cref="ModelServiceAnswerException"/>, which names only the status and the type. An answer met while the host
+    /// cancels (one of those, or the SDK's error on a status word it doesn't know) ends as the cancellation alone, a new
+    /// <see cref="OperationCanceledException"/> of <paramref name="cancellationToken"/> with no inner exception. Anything
+    /// else (the host's own cancellation, a configuration fault) propagates as it is. A failure is logged by its
     /// kind, its status and its exception's type, never the exception (its message can hold the service's words). One
     /// attempt holds while <c>AzureAI__MaxRetries</c> is 0 (its default): the client's retry policy would otherwise retry a
     /// 429 or a 5xx response inside the attempt.
@@ -163,6 +165,18 @@ public sealed class AgentSectionGenerator : IAgentAttempts
                 answer.Status,
                 answer.Type);
             throw new ModelServiceAnswerException(answer.Status, answer.Type);
+        }
+        catch (Exception ex) when (cancellationToken.IsCancellationRequested
+                                   && (AnswerStatus(ex) is not null || AgentAttempt.IsUnknownResponseStatus(ex)))
+        {
+            // #1560 ruling 3 (D8; Review Focus 4): the service answered while the host cancels; the cancellation wins, and
+            // nothing of the answer travels with it (no inner exception: its message could hold patient text), nor does the log line
+            _logger.LogWarning(
+                "Foundry agent attempt met an answer while the host was cancelling. Stage={Stage}, Status={Status}, ExceptionType={ExceptionType}",
+                stage,
+                AnswerStatus(ex)?.Status,
+                ex.GetType().FullName);
+            throw new OperationCanceledException(cancellationToken);
         }
     }
 
