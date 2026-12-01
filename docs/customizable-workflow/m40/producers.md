@@ -111,7 +111,8 @@ member that references it:
   has no evidence member, and a `generated` node whose format has one. Quotes that are written
   are then always checked.
 - **An author's own format needs no keyword:** it has a member `{ "$ref": "evidence" }` and its
-  node is `grounded`, or it has none and its node is `generated`. No keyword sits beside the
+  node is `grounded`, or it has none and its node is `generated`. That member is never `null`;
+  only `judgement` has the nullable form, because it is one format serving both producers. No keyword sits beside the
   `evidence` reference in this version; the closed list can take one later (a looser match at one
   use, or a limit on which reads may be quoted).
 
@@ -125,14 +126,17 @@ member that references it:
 { "$ref": "judgement", "x-evidence": "quoted" }
 ```
 
-- **`x-evidence` is a restricting keyword.** One value restricts `evidence` to `null`, and the
-  node is `generated`; the other restricts it to the list, and the node is `grounded`. A
-  `generated` judgement therefore writes `"evidence": null`, where 31's has two members.
+- **`x-evidence` is a restricting keyword with two values, `"none"` and `"quoted"`.** `"none"`
+  restricts `evidence` to `null`, and the node is `generated`; `"quoted"` restricts it to the
+  list, and the node is `grounded`. A `generated` judgement therefore writes `"evidence": null`,
+  where 31's has two members.
+- **The values are strings, not a boolean,** so the list can grow without a second migration:
+  grounding in retrieved sources (#1441) is expected to add a value.
+- **`null` and an empty list say different things.** `null` is a node that makes no grounding
+  claim, and it is written only under `"none"`. Under `"quoted"` the member is always a list,
+  which may be empty: the node claims grounding and wrote no quotes.
 - **`judgement` without the keyword is refused at the next spec version.** The migration rewrites
-  each to the no-evidence value, so no node gains a grounding claim it has not shown.
-- **Open with the owner: how the two values are written.** The round used `"none"` and
-  `"quoted"`; the owner asked whether `false` and `true` would do, and whether more values are
-  expected.
+  each to `"none"`, so no node gains a grounding claim it has not shown.
 
 ### What the record keeps
 
@@ -192,6 +196,6 @@ original, and the lineage shows how the original went while its text is kept.
 
 ## Still to grill
 
-How `x-evidence`'s two values are written (#1439), `detected` (#1440), grounding in retrieved
-sources (#1441), closed formats as verifiable (#1415), one classifier answering several questions
-(#1416), and recording an agent's tool calls (#1445).
+`detected` (#1440) is next, then grounding in retrieved sources (#1441), closed formats as
+verifiable (#1415), one classifier answering several questions (#1416), and recording an agent's
+tool calls (#1445).
