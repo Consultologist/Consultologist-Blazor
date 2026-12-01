@@ -51,13 +51,15 @@ public class AgentAttemptTests
     [InlineData(400, "context_length_exceeded", "service", "too-long")]
     [InlineData(400, "invalid_prompt", "service", "rejected")]
     [InlineData(400, null, "service", "rejected")]
-    [InlineData(408, null, "service", "rejected")]
+    [InlineData(408, null, "service", "timeout")]
     [InlineData(409, null, "service", "rejected")]
+    [InlineData(413, null, "service", "rejected")]
     [InlineData(422, null, "service", "rejected")]
     [InlineData(425, null, "service", "rejected")]
     public void EachCause_IsItsKind_WithItsStatus(int status, string? code, string kind, string? errorKind)
     {
-        // #1556 ruling 3 (D6, D14): the ruling's table row by row; only the status and a code of the fixed list are read
+        // #1556 ruling 3 (D6, D14): the ruling's table row by row; only the status and a code of the fixed list are read.
+        // #1560 ruling 3 (D7): a 408 is a time-out, with its status; 409, 413 and 425 are rejected
         var failure = code == null ? Failed(status) : FailedWith(status, $$$"""{"error":{"code":"{{{code}}}","message":"Fictional."}}""");
 
         var attempt = AgentAttempt.Of(failure, CancellationToken.None, Now)!;
@@ -66,6 +68,15 @@ public class AgentAttemptTests
         Assert.Equal(errorKind, attempt.ErrorKind);
         Assert.Equal(status, attempt.Status);
         Assert.Null(attempt.Text);
+    }
+
+    [Fact]
+    public void A408_IsATimeOut_WithItsStatus_AndNoWait_EvenWithARetryAfter()
+    {
+        // #1560 ruling 3 (D7): no header is read for a 408's wait; the activity's back-off applies, as for a time-out
+        var attempt = AgentAttempt.Of(Failed(408, ("retry-after-ms", "1500"), ("retry-after", "9")), CancellationToken.None, Now);
+
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, ModelFailureKinds.Timeout, 408), attempt);
     }
 
     [Fact]

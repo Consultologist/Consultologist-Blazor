@@ -345,6 +345,7 @@ public class PlanRunnerAgentsTests
 
     [Theory]
     [InlineData("timeout", "timed out", null)]
+    [InlineData("timeout", "timed out", 408)]
     [InlineData("server-error", "returned an error", 503)]
     [InlineData("connection", "couldn't be reached", null)]
     public async Task AFailingService_FailsAfterFiveAttempts(string kind, string words, int? status)

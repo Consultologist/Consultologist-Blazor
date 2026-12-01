@@ -1,4 +1,5 @@
 #pragma warning disable OPENAI001
+using System.ClientModel;
 using Azure.AI.Extensions.OpenAI;
 using Azure.Core;
 using NSubstitute;
@@ -24,26 +25,95 @@ public class AgentSectionGeneratorSendTests
     private readonly List<AgentReference> _sent = [];
     private readonly CapturingLogger<AgentSectionGenerator> _log = new();
 
-    [Fact]
-    public async Task A31Attempt_SendsOnce_OnA400()
+    [Theory]
+    [InlineData("content_filter", "filtered")]
+    [InlineData("context_length_exceeded", "too-long")]
+    [InlineData("invalid_prompt", "rejected")]
+    [InlineData(null, "rejected")]
+    public async Task A31Attempt_SendsOnce_OnA400(string? code, string kind)
     {
-        // the exception's message holds the text too, in the OpenAI SDK's format, as in production
-        var failure = AgentAttemptTests.FailedWith(400, $$$"""{"error":{"code":"invalid_prompt","message":"{{{Patient}}}","param":"{{{Patient}}}"}}""",
-            AgentAttemptTests.SdkMessage(400, "invalid_request_error", "invalid_prompt", Patient, Patient));
+        // #1560 ruling 4 (D10): whatever a 400's code, known or not, a 31 attempt sends once, naming the agent's pinned
+        // version, and never sends again. The exception's message holds the text too, in the OpenAI SDK's format, as in production
+        var error = code == null ? $$$"""{"message":"{{{Patient}}}","param":"{{{Patient}}}"}""" : $$$"""{"code":"{{{code}}}","message":"{{{Patient}}}","param":"{{{Patient}}}"}""";
+        var failure = AgentAttemptTests.FailedWith(400, $$$"""{"error":{{{error}}}}""",
+            AgentAttemptTests.SdkMessage(400, "invalid_request_error", code ?? "", Patient, Patient));
         Assert.Contains("Okafor", failure.ToString(), StringComparison.Ordinal);
         var generator = Generator(_ => throw failure);
 
         var attempt = await generator.TryPromptOnceAsync("node.plan", "Fictional prompt.", "custom-json", "1", CancellationToken.None);
 
-        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, ModelFailureKinds.Rejected, 400), attempt);
+        Assert.Equal(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, kind, 400), attempt);
         var sent = Assert.Single(_sent);
         Assert.Equal(("custom-json", "1"), (sent.Name, sent.Version));
         // the 31 path logs the kind, the status and the exception's type, never the exception or the service's message
-        Assert.Contains(_log.Entries, e => e.Message.Contains("ErrorKind=rejected", StringComparison.Ordinal)
+        Assert.Contains(_log.Entries, e => e.Message.Contains($"ErrorKind={kind}", StringComparison.Ordinal)
             && e.Message.Contains("Status=400", StringComparison.Ordinal)
             && e.Message.Contains("ExceptionType=System.ClientModel.ClientResultException", StringComparison.Ordinal));
         Assert.DoesNotContain("Okafor", _log.Everything, StringComparison.Ordinal);
     }
+
+    /// <summary>#1560 ruling 3: answers whose HTTP status the table doesn't name (1xx, 3xx, above 599), as the SDK or the transport throws them.</summary>
+    public static TheoryData<int, string> UnnamedStatuses() => new()
+    {
+        { 101, nameof(ClientResultException) },
+        { 302, nameof(ClientResultException) },
+        { 600, nameof(ClientResultException) },
+        { 302, nameof(HttpRequestException) },
+    };
+
+    [Theory]
+    [MemberData(nameof(UnnamedStatuses))]
+    public async Task AnAnswerWithAStatusTheTableDoesNotName_PropagatesWithNoWordOfTheServices(int status, string type)
+    {
+        // #1560 ruling 3 (D8): what propagates names only the status and the exception's type, with no inner exception, so
+        // the service's message (here made-up patient text) never reaches Durable's history or a log
+        var failure = Unnamed(status, type);
+        Assert.Contains("Okafor", failure.ToString(), StringComparison.Ordinal);
+        var generator = Generator(_ => throw failure);
+
+        var thrown = await Assert.ThrowsAsync<ModelServiceAnswerException>(() =>
+            generator.TryPromptOnceAsync("node.plan", "Fictional prompt.", "custom-json", "1", CancellationToken.None));
+
+        Assert.Null(thrown.InnerException);
+        Assert.Equal($"The model service answered with HTTP status {status} ({failure.GetType().FullName}).", thrown.Message);
+        Assert.Equal(status, thrown.Status);
+        Assert.Equal(failure.GetType().FullName, thrown.ExceptionType);
+        Assert.Single(_sent);
+        Assert.Contains(_log.Entries, e => e.Level == Microsoft.Extensions.Logging.LogLevel.Warning
+            && e.Message.Contains($"Status={status}", StringComparison.Ordinal)
+            && e.Message.Contains($"ExceptionType={failure.GetType().FullName}", StringComparison.Ordinal));
+        foreach (var word in new[] { "Okafor", "metastatic" })
+        {
+            Assert.DoesNotContain(word, thrown.ToString(), StringComparison.Ordinal);
+            Assert.DoesNotContain(word, _log.Everything, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task TheHostsCancellation_AndAnyOtherError_PropagateAsTheyAre()
+    {
+        // #1560 ruling 3 (D8): only the service's answer is replaced; the host's cancellation (even of an answer the table
+        // doesn't name) and a configuration fault propagate as they are
+        using var cancelled = new CancellationTokenSource();
+        await cancelled.CancelAsync();
+        var cancellation = new OperationCanceledException(cancelled.Token);
+        Assert.Same(cancellation, await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            Generator(_ => throw cancellation).TryPromptOnceAsync("node.plan", "Fictional prompt.", "custom-json", "1", cancelled.Token)));
+
+        var redirected = Unnamed(302, nameof(ClientResultException));
+        Assert.Same(redirected, await Assert.ThrowsAsync<ClientResultException>(() =>
+            Generator(_ => throw redirected).TryPromptOnceAsync("node.plan", "Fictional prompt.", "custom-json", "1", cancelled.Token)));
+
+        var configuration = new InvalidOperationException("Azure AI configuration missing. Set AzureAI__Endpoint, AgentName, and AgentVersion.");
+        Assert.Same(configuration, await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            Generator(_ => throw configuration).TryPromptOnceAsync("node.plan", "Fictional prompt.", "custom-json", "1", CancellationToken.None)));
+    }
+
+    /// <summary>An answer of <paramref name="status"/> whose message and body hold <see cref="Patient"/>, as <paramref name="type"/>.</summary>
+    private static Exception Unnamed(int status, string type) => type == nameof(HttpRequestException)
+        ? new HttpRequestException($"Response status code does not indicate success: {status} ({Patient}).", null, (System.Net.HttpStatusCode)status)
+        : AgentAttemptTests.FailedWith(status, $$$"""{"error":{"message":"{{{Patient}}}"}}""",
+            AgentAttemptTests.SdkMessage(status, "invalid_request_error", "", Patient, Patient));
 
     [Fact]
     public async Task SendPromptAsync_StillSendsAgainWithoutTheVersion()
