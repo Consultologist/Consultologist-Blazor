@@ -1,6 +1,14 @@
 @page "/help"
 @using Consultologist.Web.Services
 @using Consultologist.Web.Services.Provenance.V31
+@using Consultologist.Web.Services.Workflow
+@using System.Text.RegularExpressions
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject IWorkflowEndpointService WorkflowService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 @* #685: the public Help/verifiability page. No [Authorize] — the verifiability
    story is for signed-out visitors too. Plain language, no CDS content. *@
@@ -70,12 +78,15 @@
     </div>
 </section>
 
+@if (admits31)
+{
 <section class="content-card" id="model-errors">
     <div class="form-stack">
         @* #1556 ruling 3 (D12): "What this means" beside a job's sentence on Create and History opens one of these sections
            (/help#model-error-<kind>). Each quotes the sentence the clinician reads, then says in plain words what happened,
            whether running the workflow again can help, and who to tell. No links inside the quoted sentence. *@
         <h2 class="panel-title">Errors from the model service</h2>
+        <p class="applies-31-note">This section applies only to consults run with a specVersion 31 workflow.</p>
         <p class="panel-description">
             When a step that asks the model fails, Create and History show a sentence that says why, with a
             <strong>What this means</strong> link to its section below. Where the sentence says to tell the operator,
@@ -92,6 +103,7 @@
         }
     </div>
 </section>
+}
 
 <section class="content-card" id="glossary">
     <div class="form-stack">
@@ -148,6 +160,70 @@
 <PublicChainStrip />
 
 @code {
+    /// <summary>Only a fragment of letters, digits, hyphens and underscores is handed to the page's scroll.</summary>
+    private static readonly Regex FragmentPattern = new("^[A-Za-z0-9_-]+$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    /// <summary>The engine admits 31 (it answers null when it can't be read, which hides what applies only to 31).</summary>
+    private bool admits31;
+
+    /// <summary>The engine has answered, so a fragment can name what the page now holds.</summary>
+    private bool loaded;
+
+    /// <summary>The fragment to scroll to once the page is drawn; null when none is waiting.</summary>
+    private string? pendingFragment;
+
+    protected override async Task OnInitializedAsync()
+    {
+        pendingFragment = FragmentOf(Navigation.Uri);
+        Navigation.LocationChanged += OnLocationChanged;
+        var engine = await WorkflowService.GetEngineAsync();
+        admits31 = engine?.Admits(31) == true;
+        loaded = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!loaded || pendingFragment is not { } id)
+        {
+            return;
+        }
+
+        pendingFragment = null;
+        try
+        {
+            await JS.InvokeAsync<bool>("consultologistScrollToId", id);
+        }
+        catch (JSException)
+        {
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        // only a move within this page; a move to another page is on its way out of this one
+        var path = Navigation.ToBaseRelativePath(args.Location);
+        if (!path.Equals("help", StringComparison.OrdinalIgnoreCase) && !path.StartsWith("help#", StringComparison.OrdinalIgnoreCase)
+            && !path.StartsWith("help?", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        pendingFragment = FragmentOf(args.Location);
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private static string? FragmentOf(string uri)
+    {
+        var hash = uri.IndexOf('#');
+        var fragment = hash < 0 ? null : uri[(hash + 1)..];
+        return fragment != null && FragmentPattern.IsMatch(fragment) ? fragment : null;
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+
     /// <summary>One section of <c>#model-errors</c>: the kind (D6), its heading, and what it means for the clinician.</summary>
     private sealed record ModelError(string Kind, string Title, string Meaning);
 
