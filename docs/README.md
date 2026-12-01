@@ -44,7 +44,7 @@ would otherwise have carried it (#397).
   state (inputs, outputs, record, usage), their stores and accounts, retention,
   residency, and what a purge leaves behind (#545)
 - [NETWORK_HARDENING.md](NETWORK_HARDENING.md) — network hardening notes
-- [ABUSE_MONITORING.md](ABUSE_MONITORING.md) — Microsoft's abuse monitoring of the Foundry models: our current status, and what to settle before applying for modified abuse monitoring (#1562)
+- [ABUSE_MONITORING.md](ABUSE_MONITORING.md) — Microsoft's abuse monitoring of the Foundry models: our current status, what Foundry tracing records, and what to do before any patient data is used (#1562)
 
 ## Customizable workflow (design notes)
 
