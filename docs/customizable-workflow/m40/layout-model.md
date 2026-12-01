@@ -207,6 +207,87 @@ bears on the choice:
 changes, text boxes, content controls, lists numbered through styles, nested tables. Those are for
 the converter slice's fixtures.
 
+## The measuring half, step two: the service candidates (2026-12-01)
+
+Run the same day with the owner's signed-in account. One analyzer was created and deleted
+(below); nothing else was created in Azure.
+
+**What was run.** Three fictional files with the same content: the DOCX of step one; a two-page
+PDF written with MigraDoc 6.2.4, the engine's own PDF library, with a drawn bar chart and a
+formula typed as text; and page one of that PDF as a 200 dpi grey image, turned 0.7 degrees,
+blurred and speckled, standing for a scan.
+
+| Resource (both Canada Central) | Kind | Layout model, API 2024-11-30, Markdown output | Content Understanding, API 2025-11-01 |
+|---|---|---|---|
+| `consult-docintel-cacentral` | Document Intelligence; keys disabled, so called with the account | answers | refused: "API … not matching any APIs in resource" |
+| `consultologist-canada-central-re` | AI Services | answers, with the same bytes as the other resource | answers |
+
+**Confirmed.** `prebuilt-layout` with Markdown output works in Canada Central at API 2024-11-30.
+Content Understanding's `prebuilt-layout` is set to `tableFormat: html`, and a call cannot change
+it: `markdown` needs an analyzer of our own created on the resource (below).
+
+**Same bytes.** Each file was sent three times to each service (the DOCX twice to Content
+Understanding), within one hour. Every repeat gave the same bytes. Over days or across a service
+update: not checked.
+
+| | Layout model's Markdown | Layout model's structured result | Content Understanding's Markdown |
+|---|---|---|---|
+| Headings, PDF | title and five of nine; three headings above tables were taken as captions, **two of them put on the wrong table**, and one became the figure's caption | the same five, as `sectionHeading` with no level | all nine, levels right |
+| Headings, scan | as the PDF | as the PDF | all found, **levels wrong** (level 3 written as 5) |
+| Headings, DOCX | all nine, one level down under the title | all nine | all nine; level 3 written as 4 |
+| Lists, PDF and scan | **not lists:** each item is a paragraph starting with the marker read as text (`·`, `.`, `o`, `1\.`, `a.`); nesting is lost; stray checkbox marks in the PDF | the same paragraphs, with no list role | the same |
+| Lists, DOCX | **markers lost:** plain paragraphs, bullets and numbers gone | the same | the same |
+| Tables | HTML, spans right | cells with row and column spans, and header cells marked (PDF and scan) | HTML, spans right |
+| Paragraphs and a list in a cell | joined into one line | one string | PDF: joined with `<br>`; DOCX: **joined with no space** ("cell.Cell bullet oneCell bullet two") |
+| `Beta \| pipe` in a cell | kept | kept | PDF: **the pipe became a line break**; scan and DOCX: kept |
+| Bold and italic | lost | lost | kept from the DOCX only |
+| Link | lost | lost | kept from the PDF and the DOCX |
+| Figure | PDF and scan: a `<figure>` with the chart's labels; DOCX: nothing | elements listed | image syntax, with the chart's labels or the picture's description as its text |
+| Formula | PDF: read as text, **`√` as `V`**, superscript lost; DOCX: `BSA= H×W 3600` | the same | PDF: as the layout model; DOCX: LaTeX in `$…$` |
+| Markdown's characters in text | `#` and `1.` at a line's start escaped; `*`, `_`, `[` not; a typed tag passed through | plain text, nothing escaped | the same as the layout model |
+| Page header and number | HTML comments | paragraphs with a role | HTML comments, in a different spelling |
+| Pages counted | PDF 2, scan 1, DOCX 1 | | not reported in the result |
+
+**What it shows.**
+
+- **No service writes a list.** For a PDF or a scan the markers arrive as text, so the engine's own
+  step would have to recognise them and rebuild the nesting, which is a guess. For a DOCX the
+  markers are gone, so nothing can rebuild them.
+- **DOCX through a service fails the owner's rule,** on lists. With step one, own code is
+  confirmed for DOCX.
+- **The layout model's Markdown cannot be used as it is.** It attaches headings to the wrong
+  tables as captions. Its structured result has the tables right but no heading levels.
+- **Content Understanding reads the PDF's structure best** (every heading, the link, no wrong
+  caption) but changed a cell's text and got the scan's heading levels wrong.
+- **Text cannot be escaped after the service has written Markdown,** since a `*` the author typed
+  and a `*` the service wrote look the same. Only the structured result gives plain text that the
+  engine can escape itself.
+- **Every candidate needs the engine's own table writer,** from HTML or from cells.
+- **A digital PDF is still read by OCR for some characters:** the square root sign came back as
+  `V`.
+
+**Content Understanding with `tableFormat: markdown`.** With the owner's leave, one analyzer was
+created on `consultologist-canada-central-re` (based on `prebuilt-document`, the layout settings,
+`tableFormat: markdown`), used on the three files and deleted; a read after the delete answered
+404. The PDF and the scan were each sent twice and gave the same bytes.
+
+- **Every table is a pipe table.** A merged cell's text is **repeated in each position it
+  covers:** `| North | Week 1 | 10 |` then `| North | Week 2 | 12 |`, and `Measurements` twice in
+  the header. Each value stays under its own header, but the result no longer says the cells
+  were merged, and a reader sees the text twice.
+- **Blocks in a cell are still joined with `<br>` tags,** which the engine shows as the characters
+  typed. From the DOCX they are still joined with no space.
+- **The rest is as with HTML tables:** the same headings, the same lists as paragraphs, and the
+  PDF's `|` in a cell still turned into a line break.
+- The analyzer's record says `processingLocation: geography`. What that means for where the
+  content is processed was not read.
+
+So this setting removes the need for a table writer only by giving up merged cells, which the
+owner ruled the engine keeps as grid tables.
+
+**Still to do.** The prices, from the portal, and whether the output holds over days. One
+fictional document was used, so real scans and Word files will show more.
+
 ## To investigate (#1538): the measuring half
 
 The reading half is above. The measuring half (calls to the service and throwaway scripts, on
