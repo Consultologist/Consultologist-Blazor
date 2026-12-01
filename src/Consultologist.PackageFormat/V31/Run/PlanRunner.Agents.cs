@@ -74,7 +74,7 @@ public sealed partial class PlanRunner
         /// timer and calls again. Another service failure counts: at <see cref="RunLimits.ServiceAttempts"/> the node fails with
         /// S09-011, else it waits and calls again. The slot is held throughout, and a retry is part of its call. #1556 ruling 3
         /// (D6, D9, D10): a service failure no retry changes (<see cref="ModelFailureKinds.IsFinal"/>) fails the node at once
-        /// with its kind's sentence (S09-020 to S09-024); a kind not of the nine is a <c>server-error</c>. The failure that
+        /// with its kind's sentence (S09-020 to S09-025); a kind not of the ten is a <c>server-error</c>. The failure that
         /// ends the node is kept as the row's <c>failure</c>: its kind and the last answer's status (429 for capacity). A call
         /// that could not be made (<see cref="AgentOutcomeKind.Failed"/>) fails the node at once: S05-062 for <c>steps</c>,
         /// A06-008 for <c>compose</c>, S07-006 for <c>plan</c> (and any other kind).

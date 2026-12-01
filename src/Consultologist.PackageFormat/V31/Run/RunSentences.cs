@@ -95,8 +95,8 @@ public static class RunSentences
         : "it did not pass";
 
     /// <summary>
-    /// #1556 ruling 3 (part 09 §§ 3.4, 9; D9) S09-020 to S09-024: the sentence of a model-service failure no retry changes
-    /// (<see cref="ModelFailureKinds.IsFinal"/>), by its kind. No link and nothing the service said.
+    /// #1556 ruling 3 and #1560 ruling 1 (part 09 §§ 3.4, 9; D9, D1) S09-020 to S09-025: the sentence of a model-service
+    /// failure no retry changes (<see cref="ModelFailureKinds.IsFinal"/>), by its kind. No link and nothing the service said.
     /// </summary>
     public static string ModelFailure(string kind) => kind switch
     {
@@ -106,6 +106,7 @@ public static class RunSentences
             "The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator.",
         ModelFailureKinds.TooLong => "This step's text is too long for the model. Shorten the inputs and run the workflow again.",
         ModelFailureKinds.Rejected => "The model service rejected this step's request. Tell the operator.",
+        ModelFailureKinds.CutOff => "The model's reply for this step was cut off at its length limit. Tell the operator.",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Not a final model-service failure's kind."),
     };
 }
