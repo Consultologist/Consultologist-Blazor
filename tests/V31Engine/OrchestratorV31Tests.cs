@@ -1,3 +1,4 @@
+using System.Globalization;
 #pragma warning disable OPENAI001
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -122,6 +123,7 @@ public class OrchestratorV31Tests
     [InlineData("too-long", 400, "context_length_exceeded", "S09-023", 1)]
     [InlineData("rejected", 400, "invalid_prompt", "S09-024", 1)]
     [InlineData("rejected", 422, null, "S09-024", 1)]
+    [InlineData("cut-off", 200, null, "S09-025", 1)]
     [InlineData("server-error", 503, null, "S09-011", 5)]
     [InlineData("timeout", null, null, "S09-011", 5)]
     [InlineData("connection", null, null, "S09-011", 5)]
@@ -135,6 +137,8 @@ public class OrchestratorV31Tests
         AgentOutcome answer = (kind, status) switch
         {
             ("filtered", 200) => OutcomeOf(AgentAttempt.OfResponse(AgentAttemptTests.Response("incomplete", """{"reason":"content_filter"}""", "[]"))!),
+            // #1560 ruling 1 (D1): the attempt of a reply cut off at its length limit
+            ("cut-off", _) => OutcomeOf(new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, null, null, "cut-off", 200)),
             ("timeout", _) => OutcomeOf(new TaskCanceledException("Timed out.", new TimeoutException())),
             ("connection", _) => OutcomeOf(new HttpRequestException("No such host is known.")),
             ("capacity", _) => OutcomeOf(AgentAttemptTests.Failed(429, ("retry-after-ms", "60000"))),
@@ -153,8 +157,10 @@ public class OrchestratorV31Tests
             Assert.Equal(calls, V31Job.AgentCalls(context).Count(c => c.Key == "node.plan"));
         var row = await NodeRow(job, "node.plan");
         Assert.Equal(new JsonObject { ["kind"] = kind, ["status"] = status }.ToJsonString(), row["failure"]!.ToJsonString());
-        Assert.Equal(new OperatorAlert(OperatorAlertKinds.JobFailed, V31Job.JobId, "node.plan", null, kind, status),
-            Assert.Single(job.Alerts, a => a.Kind == OperatorAlertKinds.JobFailed));
+        var alert = Assert.Single(job.Alerts, a => a.Kind == OperatorAlertKinds.JobFailed);
+        Assert.Equal(new OperatorAlert(OperatorAlertKinds.JobFailed, V31Job.JobId, "node.plan", null, kind, status), alert);
+        Assert.EndsWith($"Failure: {kind}\nStatus: {status?.ToString(CultureInfo.InvariantCulture) ?? "none"}\nGuide: {OperatorAlerts.GuideUrl(kind)}\n",
+            OperatorAlerts.Compose(alert).Body, StringComparison.Ordinal);
         Assert.Equal(0, context.PendingTimers);
     }
 

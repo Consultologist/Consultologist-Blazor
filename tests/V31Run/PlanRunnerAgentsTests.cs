@@ -381,8 +381,8 @@ public class PlanRunnerAgentsTests
 
     /// <summary>
     /// #1556 ruling 3 (D6, D9, D10): a failure no retry can help (the service refused the engine's access, couldn't find
-    /// what the workflow needs, filtered the step, found its text too long, or rejected its request) fails the node at
-    /// once, with its kind's sentence; the row's <c>failure</c> is its kind and the answer's status, and <c>retries</c> is empty.
+    /// what the workflow needs, filtered the step, found its text too long, or rejected its request; or the model's reply
+    /// was cut off at its length limit, #1560 ruling 1) fails the node at once, with its kind's sentence; the row's <c>failure</c> is its kind and the answer's status, and <c>retries</c> is empty.
     /// </summary>
     [Theory]
     [InlineData("access", 401, "S09-020", "The model service refused this engine's access. Tell the operator.")]
@@ -392,6 +392,7 @@ public class PlanRunnerAgentsTests
     [InlineData("filtered", 200, "S09-022", "The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator.")]
     [InlineData("too-long", 400, "S09-023", "This step's text is too long for the model. Shorten the inputs and run the workflow again.")]
     [InlineData("rejected", 422, "S09-024", "The model service rejected this step's request. Tell the operator.")]
+    [InlineData("cut-off", 200, "S09-025", "The model's reply for this step was cut off at its length limit. Tell the operator.")]
     public async Task AFailureNoRetryCanHelp_FailsTheNodeAtOnce(string kind, int status, string id, string sentence)
     {
         var plan = RunFixture.Plan(Planned(), StubTemplates.Empty());
@@ -415,6 +416,21 @@ public class PlanRunnerAgentsTests
         Assert.Equal(Failure(kind, status), row.Detail["failure"]!.ToJsonString());
         Assert.Equal(new ModelFailure(kind, status), result.Failure);
         Assert.True(ModelFailureKinds.IsFinal(kind));
+    }
+
+    /// <summary>
+    /// #1556 ruling 3 and #1560 ruling 1 (D1): the ten kinds, in order, <c>cut-off</c> the last; the first four are tried
+    /// again and the last six are final.
+    /// </summary>
+    [Fact]
+    public void TheKinds_AreTheTen_CutOffLast()
+    {
+        Assert.Equal(
+            ["capacity", "server-error", "timeout", "connection", "access", "not-found", "filtered", "too-long", "rejected", "cut-off"],
+            ModelFailureKinds.All);
+        Assert.Equal(ModelFailureKinds.All.Skip(4), ModelFailureKinds.All.Where(ModelFailureKinds.IsFinal));
+        Assert.Equal("cut-off", ModelFailureKinds.CutOff);
+        Assert.True(ModelFailureKinds.IsFinal("cut-off"));
     }
 
     /// <summary>#1556 ruling 3 (D10): retried attempts whose statuses differ: the failure holds the last answer's.</summary>
@@ -470,7 +486,7 @@ public class PlanRunnerAgentsTests
         Assert.Equal(new ModelFailure("access", 401), result.Failure);
     }
 
-    /// <summary>#1556 ruling 3 (D6): an error kind that is none of the nine is a server error: tried again, and named so.</summary>
+    /// <summary>#1556 ruling 3 (D6): an error kind that is none of the ten is a server error: tried again, and named so.</summary>
     [Fact]
     public async Task AnUnknownKind_IsAServerError()
     {

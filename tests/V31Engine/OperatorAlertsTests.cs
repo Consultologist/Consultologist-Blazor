@@ -162,6 +162,30 @@ public class OperatorAlertsTests
     }
 
     [Fact]
+    public void TheGuidesCutOffSection_QuotesItsSentence_AndSaysWhereTheLimitIsSet()
+    {
+        // #1560 ruling 1 (D1, D11): "The guide says where the length limit is set."
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Consultologist.sln")))
+            dir = dir.Parent;
+        var guide = File.ReadAllText(Path.Combine(dir!.FullName, "docs", "model-service-errors.md")).ReplaceLineEndings("\n");
+
+        var start = guide.IndexOf("\n## cut-off\n", StringComparison.Ordinal);
+        Assert.True(start > guide.IndexOf("\n## too-long\n", StringComparison.Ordinal), "## cut-off follows ## too-long");
+        var next = guide.IndexOf("\n## ", start + 1, StringComparison.Ordinal);
+        var section = (next < 0 ? guide[start..] : guide[start..next]).Replace("\n", " ", StringComparison.Ordinal);
+
+        Assert.Contains("**Status:** 200", section, StringComparison.Ordinal);
+        Assert.Contains("`max_output_tokens`", section, StringComparison.Ordinal);
+        Assert.Contains("The call was not tried again", section, StringComparison.Ordinal);
+        Assert.Contains("S09-025: *\"The model's reply for this step was cut off at its length limit. Tell the operator.\"*", section, StringComparison.Ordinal);
+        Assert.Contains("is never used", section, StringComparison.Ordinal);
+        Assert.Contains("The engine sends no output limit with a request", section, StringComparison.Ordinal);
+        Assert.Contains("maximum output tokens", section, StringComparison.Ordinal);
+        Assert.Contains("the model's own maximum", section, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task AMailFault_NeverFailsTheCaller()
     {
         const string response = "Graph answered 503 for Margaret Okafor's referral (fictional)";
