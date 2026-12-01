@@ -165,6 +165,10 @@ A CSV or XLSX file fills an array-of-objects input (#1434).
     inline stay different types, so both of 31's layout checks hold.
   - **What may sit beside a `$ref` is a closed list, checked at publish,** starting with
     `x-layout` on `markdown`. Fewer media types on a file format is a candidate for the list.
+  - **The model learns the layout from a sentence.** `x-` keywords are stripped from the format
+    sent, so the registry holds one sentence per `x-layout` value and the engine adds the matching
+    one to the `description` it sends. Standard keywords that strict mode accepts go in the schema
+    as they are. Anything stripped is recorded as not sent, and the reply is validated either way.
 - **The same pipeline everywhere:** escaping, `plain()`, previews and every rendering at delivery.
 - **Raw HTML is disabled in it** (`DisableHtml`): a tag typed into Markdown is shown as the
   characters typed, wherever Markdown is parsed or rendered.
@@ -212,9 +216,6 @@ Decided here, so that the declaration changes once.
 
 ## Open
 
-- **How the model learns a Markdown value's layout.** `x-` keywords are stripped from the format
-  sent, so `x-layout` cannot travel as JSON. Recommended, not yet decided: one sentence per
-  `x-layout` value in the registry, added by the engine to the `description` it sends.
 - **Whether narrowing `document` to fewer media types joins the closed list,** replacing "a
   package declares its own format with a shorter enum" (§ The file model). For the formats group.
 - **How the converter gets from the layout model's output to the engine's Markdown,** what

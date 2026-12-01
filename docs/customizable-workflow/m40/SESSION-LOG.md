@@ -77,8 +77,9 @@ What bears on Milestone 40:
 
   It lifts three 31 rules, read in part 02 on `m39-build`: an inline schema carries no layout
   annotation, annotations sit only at a format file's root, and an agent's format is never inline.
-  **Open:** how the model learns the layout, since `x-` keywords are stripped from the format
-  sent. Recommended: one sentence per `x-layout` value in the registry, added to the `description`.
+  The model learns the layout from a sentence: `x-` keywords are stripped from the format sent,
+  so the registry holds one sentence per `x-layout` value and the engine adds it to the
+  `description`. Standard keywords that strict mode accepts go in the schema as they are.
 
 **The old producer names, cleaned up on GitHub.** The ruling of 2026-11-18 on #1439 (formats
 describe shape only; every node writes `producer`) is what M39 built: `generated` and `computed`
