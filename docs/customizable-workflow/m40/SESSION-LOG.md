@@ -120,11 +120,34 @@ Decided from it: Content Understanding in Canada Central is a candidate to measu
 written as a Markdig figure block, without its picture; a formula is kept as the characters
 written; the extraction row counts both.
 
+**#1538's measuring half was run on 2026-12-01,** ahead of building, by the owner's exception:
+throwaway scripts outside the repository, on a fictional DOCX, PDF and scan-like image, and calls
+to the two Canada Central resources with the owner's account. One Content Understanding analyzer
+was created and deleted. The results are in [`layout-model.md`](layout-model.md) and on #1538.
+
+- **DOCX libraries:** DocSharp and Mammoth with ReverseMarkdown give the same bytes on each run,
+  but neither keeps merged cells or blocks in a cell, and both drop the equation.
+- **Services:** none writes a list; the layout model's Markdown puts headings on the wrong tables
+  as captions; Content Understanding's Markdown tables repeat a merged cell's text.
+- **Decided:** DOCX by the engine's own code on the Open XML SDK; PDF and scans through Content
+  Understanding in Canada Central, the Markdown built from its structured result; lists from a
+  PDF or scan are kept as read, with no engine rule; prices, stability over days, heading levels
+  on scans and the service's processing location are checks for the converter slice.
+- **Lists:** the other routes were read (Docling, liteparse, Textract, Google, Mistral, tagged
+  PDFs with iText or PdfPig, PDFBox). Each reads the PDF itself, so each would replace the PDF
+  converter. The owner prefers a packaged tool to a custom rule; choosing one is #1565, in
+  Milestone 42. A rule of the engine's own would have been `computed` after `extracted`.
+- **#1538 is closed** with these decisions (2026-12-01).
+- **Milestone 42 is retitled "deferred from Milestone 40"** (2026-12-01). It holds what moves
+  out of Milestone 40 as decisions are made, and is organised later, possibly into more than one
+  milestone.
+
+
 **Next session:**
 
 1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
 2. Grill the owner on the next group, extraction and production (#1438, #1439 and its sub-issues,
-   #1415, #1416, #1445), unless they choose another. #1538's measuring half waits for building.
+   #1415, #1416, #1445), unless they choose another. #1538 is closed (2026-12-01).
 
 ## Session 2 (2026-11-26 and 2026-11-27): the inputs group, eight rounds
 

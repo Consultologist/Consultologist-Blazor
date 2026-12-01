@@ -288,6 +288,68 @@ owner ruled the engine keeps as grid tables.
 **Still to do.** The prices, from the portal, and whether the output holds over days. One
 fictional document was used, so real scans and Word files will show more.
 
+## The converter, as decided after the measuring half (the owner, 2026-12-01)
+
+A fourth thing was read from the replies already received: **Content Understanding's structured
+result.** On the PDF it marked all nine headings (the layout model's marked five). It gives each
+table's cells with row and column spans and header cells, keeps the lines inside a cell apart,
+lists the links, and its text is plain. Each paragraph carries its position on the page, and the
+left edge of a nested list item sits further right than its parent's (1.07 against 1.32 inches on
+the PDF; 221 against 270 pixels on the scan).
+
+- **DOCX:** the engine's own code, reading the file directly with the Open XML SDK.
+- **PDF and scans:** Content Understanding on the AI Services resource in Canada Central, with the
+  engine building the Markdown from the structured result. Its own Markdown is not used.
+- **Lists from a PDF or a scan:** kept as read, one paragraph per item with the marker as text.
+  The engine has no rule of its own that rebuilds them (below).
+- **Checks for the converter slice:** the prices, the output over days, heading levels on scans.
+  Levels are taken as the service gives them until then.
+
+#1538 was closed with these decisions on 2026-12-01.
+
+## Lists from a PDF or a scan: the routes read (2026-12-01)
+
+**Decided by the owner:** the paragraphs are kept as read, with no engine rule. A packaged tool is
+preferred over a custom one, and choosing one is #1565, in Milestone 42.
+
+**A rule of the engine's own was possible and is not adopted.** Content Understanding gives each
+paragraph its position, and a nested item's left edge sits further right (above). A marker
+pattern plus that indent is how Apache PDFBox and the Rust library liteparse detect lists. Such a
+rule adds structure the page did not state, so its result would be `computed`, after the
+`extracted` text, not `extracted` alone (the owner's point).
+
+**The routes,** read from vendor pages by two lookup agents; none was run.
+
+| Route | What it gives for lists | Canadian processing | What it costs |
+|---|---|---|---|
+| Docling (IBM, MIT), self-hosted as `docling-serve` | items with the marker, a numbered flag and nesting; also tables and OCR for scans | wherever it is hosted | a Python container with machine-learning models to run and pin; same bytes on each run is not stated |
+| liteparse | Markdown lists by marker and indent | in a container of our own | Rust with TypeScript and Python bindings; merged-cell tables and scans not confirmed |
+| AWS Textract, layout feature | a `LAYOUT_LIST` block over its items; no numbered flag, no nesting | Canada (Central), per a 2023 announcement; price there not confirmed | a second cloud; nesting and kind still ours to work out |
+| Google Document AI layout parser | numbered or bullet, nested entries | appears to be US and EU only; not confirmed | ruled out unless a Canadian region is confirmed |
+| Mistral OCR 4, through Azure | a list block | no: a Canadian deployment may process in any Azure region | ruled out |
+| A tagged PDF's own structure | real lists, as Word wrote them | in process | no permissive .NET library reads it: PdfPig 0.1.16 gives marked content only; iText 9 reads it but is AGPL or commercial |
+| Apache PDFBox | none: its list patterns only help it split paragraphs | in a container (Java) | not a converter: no tables, no Markdown |
+| A newer Azure version | none: Content Understanding's 2026-06-01 preview still has no list role | | |
+
+- **Each tool reads the PDF itself, not Content Understanding's result.** None can add lists to
+  that result without custom merging. So each is a candidate to be the whole PDF converter, and
+  must pass the same test: headings, merged-cell tables, scans, the same bytes on each run.
+- **Either container would run beside the engine** in a Canadian region, since the Function App
+  runs .NET only.
+- **Tags are often absent.** Word's "Save as PDF" writes them when its accessibility option is on;
+  "Print to PDF" and LibreOffice's default export do not, and scans have none.
+- **iText behind a separate AGPL service** is a common pattern and defensible, since two programs
+  at arm's length over a network are generally separate works. iText's own terms dispute it. It
+  would need a lawyer's opinion or a commercial licence, for a gain limited to tagged PDFs. This
+  is not legal advice, and iText's terms were not re-read.
+- **No NuGet package that detects lists from text and positions was found.**
+- **Content Understanding has a processing-location setting.** Its 2026-06-01 preview defaults a
+  call to `global`. On `consultologist-canada-central-re`, `prebuilt-layout` and
+  `prebuilt-document` both say `processingLocation: geography`. Whether that means Canada for a
+  Canada Central resource is not confirmed, and is a check for the converter slice.
+- **The planning machine has no Docker, Python installer, Node or Java,** so Docling and liteparse
+  were not run.
+
 ## To investigate (#1538): the measuring half
 
 The reading half is above. The measuring half (calls to the service and throwaway scripts, on

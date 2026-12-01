@@ -19,7 +19,7 @@ open is at the end.
 | archives | #1437 | **Refused,** with a refusal sentence. |
 | audio and video | #1432 | **Stay outside the engine.** Transcripts remain the only door. |
 | email | #1435 | **The mailbox stays the only door.** |
-| FHIR, HL7 v2, CDA | #1433 | **Moved out of Milestone 40** to Milestone 42 (structured clinical data), beside the integrations work in Milestone 24. |
+| FHIR, HL7 v2, CDA | #1433 | **Moved out of Milestone 40** to Milestone 42 (retitled "deferred from Milestone 40" on 2026-12-01), beside the integrations work in Milestone 24. |
 
 The four that are only ruled on (#1432, #1435, #1436, #1437) stay open until their refusal
 sentences are in a spec.
@@ -87,14 +87,29 @@ unasked.
   needs no file model: it changes what a document uploaded to a `markdown_block` input yields.
 - **It arrives with the next spec version,** as `effectiveInputHash` definition 8. A 31 package
   keeps "extracted text, as at 30".
-- **DOCX is not settled.** #1538 compares the layout model, an off-the-shelf library and the
-  engine's own code. Own code is chosen only if neither of the others keeps headings, lists and
-  tables or gives the same bytes on each run. Whatever is chosen is pinned by golden files.
-- **PDF and scanned pages go through the OCR service's layout model,** recorded with its dated
-  version, and are marked best effort. The higher price is accepted.
+- **DOCX is converted by the engine's own code, reading the file directly with the Open XML SDK**
+  (the owner, 2026-12-01, after #1538's measuring half). It reads everything, the equation
+  included, with no HTML step in between; list numbering and heading styles are the engine's to
+  resolve. Neither library measured keeps tables, and no service keeps a DOCX's lists. It is
+  pinned by golden files.
+- **PDF and scanned pages go through Content Understanding in Canada Central,** and the engine
+  builds the Markdown from its structured result (the owner, 2026-12-01). That is the only route
+  where the engine escapes the text and draws merged cells itself, and it marked every heading in
+  the measurement. The service's own Markdown is not used. This replaces "the OCR service's
+  layout model". The result is recorded with the service's dated version and marked best effort.
+  The higher price is accepted.
+- **Lists from a PDF or a scan are kept as read** (the owner, 2026-12-01): one paragraph per item,
+  with the marker as read (`·`, `o`, `1.`) as text. No service marks them, and the engine has no
+  rule of its own that rebuilds them: a packaged tool is preferred over a custom one. A DOCX's
+  lists are real lists. Choosing a packaged tool, which would replace the PDF converter, is
+  #1565 in Milestone 42.
+- **Checks for the converter slice, on more than one document:** the prices, whether the output
+  holds over days, heading levels on scans (a level 3 came back as 5), and what Content
+  Understanding's `processingLocation: geography` means for a Canada Central resource. Heading
+  levels are taken as the service gives them until that check says otherwise.
 - **`plaintext` does not pay for structure:** a `plaintext` extraction keeps `prebuilt-read`, and a
   PDF with a text layer is parsed locally, as today. For `markdown_block`, a PDF with a text layer
-  goes to the layout model too.
+  goes to the service too.
 - **Tables:** one with no spans is a pipe table, one with spans a grid table, for DOCX and PDF
   alike.
 - **The next spec version adds grid tables to the pipeline** (settled by the owner, 2026-11-30).
@@ -108,11 +123,8 @@ unasked.
 - **A figure is written as a Markdig figure block,** its detected text inside and its caption as
   the block's caption, without the picture. **A formula is kept as the characters written.** The
   row counts both.
-- **Three candidates are measured for PDF and scans:** the layout model's Markdown, its structured
-  result, and Content Understanding's `prebuilt-layout` in Canada Central, which has a setting for
-  Markdown tables.
-- **The service or an off-the-shelf component is preferred over custom code.** What was found about
-  the layout model is in [`layout-model.md`](layout-model.md).
+- **The service or an off-the-shelf component is preferred over custom code.** What was read and
+  measured is in [`layout-model.md`](layout-model.md).
 
 ## The spreadsheet door
 
@@ -251,11 +263,6 @@ Decided here, so that the declaration changes once.
 
 ## Open
 
-- **How the converter gets from the layout model's output to the engine's Markdown,** what
-  converts DOCX, and the model's price and availability in the engine's region: #1538, with the
-  findings in [`layout-model.md`](layout-model.md). Its reading half is done in the next planning
-  session; its measuring half waits for building to start, as the first task of the converter
-  slice.
 - **Left for when the slices are planned:** the Create page's widgets for files, how an agent
   declares the media types it accepts, and the limits' numbers. They depend on #1538 or on
   Milestone 39's areas 12 and 13.
