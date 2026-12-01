@@ -104,10 +104,12 @@ public sealed class AgentSectionGenerator : IAgentAttempts
     /// send <see cref="SendPromptAsync"/> also uses, with no second send without the agent's version (a 400 is not tried
     /// again, and a second send would send the prompt's text again). Its reply; or the service failure it met
     /// (<see cref="AgentAttempt.Of"/>: a 429, a 5xx, a 401 or 403, a 404, another 4xx, a time-out, no connection), which a 31
-    /// orchestration waits on and retries itself, or fails the step for; or, for a response the content filter ended,
-    /// <c>filtered</c> (<see cref="AgentAttempt.OfResponse"/>, read before its text is taken). A response with no text is a
-    /// completed attempt with empty text (<see cref="AgentAttempt.EmptyReply"/>): model output, which the runner's
-    /// validation, <c>failIfEmpty</c> and <c>onInvalid</c> decide. Anything else propagates. A failure is logged by its
+    /// orchestration waits on and retries itself, or fails the step for; or, #1560 rulings 1 and 2, for a response that is
+    /// not a reply (one a <c>content_filters</c> entry blocks, or whose status is not <c>completed</c>), its kind with status
+    /// 200 and the response's tokens (<see cref="AgentAttempt.OfResponse"/>, read before any text): its text is never read,
+    /// kept or logged. A completed response with no text is a completed attempt with empty text
+    /// (<see cref="AgentAttempt.EmptyReply"/>): model output, which the runner's validation, <c>failIfEmpty</c> and
+    /// <c>onInvalid</c> decide. Anything else propagates. A failure is logged by its
     /// kind, its status and its exception's type, never the exception (its message can hold the service's words). One
     /// attempt holds while <c>AzureAI__MaxRetries</c> is 0 (its default): the client's retry policy would otherwise retry a
     /// 429 or a 5xx response inside the attempt.
@@ -127,6 +129,7 @@ public sealed class AgentSectionGenerator : IAgentAttempts
 
             if (AgentAttempt.OfResponse(response) is { } ended)
             {
+                // by its kind and status only: no diagnostics line, since that one describes a reply's text
                 LogFailure(stage, ended, null);
                 // the tokens were spent: they ride back as a reply's do, and the runner sums them
                 return ended with { Tokens = UsageOf(response.Usage) };
@@ -251,7 +254,8 @@ public sealed class AgentSectionGenerator : IAgentAttempts
     /// <summary>#551: one call's text and what it cost — the usage the SDK reported, or null.</summary>
     public sealed record AgentPromptResult(string Text, ConsultTokenUsage? Tokens);
 
-    private static async Task<ResponseResult> CreateAgentResponseAsync(
+    /// <summary>The Foundry client's send (<see cref="Connect"/>'s); a test reads a response through it over its own transport.</summary>
+    internal static async Task<ResponseResult> CreateAgentResponseAsync(
         ProjectOpenAIClient projectOpenAIClient,
         AgentReference agentReference,
         string userMessage,
