@@ -13,9 +13,13 @@ This guide holds no recipe and no secret. It names no resource, deployment or ke
 installation is in the operator's own material, which is private.
 
 How the engine decides the kind: it reads the HTTP status, and for a 400 it also reads the body's `error.code`, matched
-against a fixed list (`content_filter`, `context_length_exceeded`). A response with HTTP 200 that the content filter
-ended (`status: incomplete`, `incomplete_details.reason: content_filter`) is also `filtered`, with status 200. Part 09
-§ 3.4 of the package format holds the table (`docs/customizable-workflow/package-format-v31/09-engine-and-pages.md`).
+against a fixed list (`content_filter`, `context_length_exceeded`). A step uses a response with HTTP 200 only when its
+status is `completed`. The engine reads such a response in this order, before any of its text: if any entry of its
+`content_filters` has `blocked: true`, it is `filtered`, whatever its status; else a status of `completed` is the reply;
+`incomplete` with the reason `max_output_tokens` is `cut-off`, and with the reason `content_filter` `filtered`; any other
+status, or none, is `server-error`. Each has status 200. The text of a reply that wasn't finished is never used, kept,
+logged or shown. Part 09 § 3.4 of the package format holds the tables
+(`docs/customizable-workflow/package-format-v31/09-engine-and-pages.md`).
 
 ## capacity
 
@@ -32,7 +36,11 @@ ended (`status: incomplete`, `incomplete_details.reason: content_filter`) is als
 
 ## server-error
 
-**Status:** the last 5xx the service answered (500, 502, 503, 504, ...). The call was tried 5 times.
+**Status:** the last 5xx the service answered (500, 502, 503, 504, ...), or 200. The call was tried 5 times.
+
+A status of 200 means the service answered, but didn't return a completed reply the engine could use: the response's
+status was `failed`, or another that isn't `completed` (`incomplete` for a reason other than the two above, `cancelled`,
+`queued`, `in_progress`, or a word the SDK doesn't know), or it had none.
 
 **The clinician was told:** S09-011: *"The model service returned an error 5 times in a row. Run the workflow again
 later."*
@@ -43,6 +51,9 @@ later."*
 - Whether other jobs failed the same way at the same time (a service incident), or only this one.
 - If it persists for more than a few minutes, open a support request with Microsoft, giving the time and the job's id.
   Don't give the prompt or the patient's details.
+- For a status of 200: whether the format of the service's replies has changed, by comparing the versions of the SDKs
+  the engine was built with (the OpenAI .NET SDK and Azure.AI.Projects) against the API version the service answers
+  with, and the service's release notes. Don't open any patient's text to do this.
 
 ## timeout
 
@@ -99,8 +110,10 @@ operator."*
 
 ## filtered
 
-**Status:** 400 (the content filter blocked the prompt) or 200 (the filter ended the response). The call was not tried
-again: sending the same text would likely be blocked again.
+**Status:** 400 (the content filter blocked the prompt) or 200: the response had a `content_filters` entry with
+`blocked: true`, whatever its status, or its status was `incomplete` with the reason `content_filter`. The call was not
+tried again: sending the same text would likely be blocked again. A `content_filters` entry with `blocked: false` only
+labels the text, and is not a block.
 
 **The clinician was told:** S09-022: *"The model service's content filter blocked this step. Running it again with the
 same text may be blocked again. Tell the operator."*

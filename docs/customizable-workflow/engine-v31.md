@@ -356,9 +356,13 @@ Task<AgentAttempt> TryPromptOnceAsync(string stage, string userMessage, string a
 
 | What happened | The outcome |
 |---|---|
-| a reply | `Completed`, with `AgentTurn.Finish`'s value: unwrapped from the envelope, its macro markers checked and replaced, and the row's detail; with marker faults, the reply as it came and the faults (`Invalid`) |
-| an empty reply (a response with no assistant text) | `Completed` with `""`, so the node's `onInvalid` and `failIfEmpty` decide it; its token counts are lost |
-| a response with HTTP 200 the content filter ended (`status: incomplete`, `incomplete_details.reason: content_filter`) | `ServiceFailure` `filtered`, status 200, whatever text it holds |
+| a reply: a response with HTTP 200 whose status is `completed` and that no `content_filters` entry blocks | `Completed`, with `AgentTurn.Finish`'s value: unwrapped from the envelope, its macro markers checked and replaced, and the row's detail; with marker faults, the reply as it came and the faults (`Invalid`) |
+| an empty reply (a completed response with no assistant text) | `Completed` with `""`, so the node's `onInvalid` and `failIfEmpty` decide it; its token counts are lost |
+| a response with HTTP 200 that a `content_filters` entry blocks (`blocked: true`), whatever its status (#1560 ruling 2) | `ServiceFailure` `filtered`, status 200, with its tokens |
+| a response with HTTP 200, `status: incomplete`, `incomplete_details.reason: max_output_tokens` (#1560 ruling 1) | `ServiceFailure` `cut-off`, status 200, with its tokens |
+| a response with HTTP 200, `status: incomplete`, `incomplete_details.reason: content_filter` | `ServiceFailure` `filtered`, status 200, with its tokens |
+| a response with HTTP 200 and any other status (`failed`, `cancelled`, `queued`, `in_progress`, `incomplete` for another reason or none), or none, or `null` (#1560 ruling 1) | `ServiceFailure` `server-error`, status 200, with its tokens and the back-off's wait |
+| the SDK's error on a response whose status is a word it doesn't know: exactly an `ArgumentOutOfRangeException`, with no inner exception, thrown by `OpenAI.Responses.ResponseStatusExtensions.ToResponseStatus` (`AgentAttempt.IsUnknownResponseStatus`) | `ServiceFailure` `server-error`, status 200, no tokens, the back-off's wait |
 | HTTP 429 | `Throttled`, status 429, waiting `retry-after-ms`, else `retry-after` (seconds or an HTTP date) |
 | a 5xx response | `ServiceFailure` `server-error`, with its status and the same wait |
 | a 401 or a 403 | `ServiceFailure` `access`, with its status |
@@ -368,7 +372,7 @@ Task<AgentAttempt> TryPromptOnceAsync(string stage, string userMessage, string a
 | any other 400 (another code, no code, a body that isn't JSON of that shape) and any other 4xx (408, 409 and 425 too) | `ServiceFailure` `rejected`, with its status |
 | a time-out | `ServiceFailure` `timeout`, no status |
 | no connection | `ServiceFailure` `connection`, no status |
-| any other status (1xx, 3xx), the host's own cancellation, or a failure that is not the service's answer (the engine's configuration missing, …) | propagates, and the job fails with A06-010 |
+| any other status (1xx, 3xx), the host's own cancellation, or a failure that is not the service's answer (the engine's configuration missing, any other `ArgumentOutOfRangeException`, …) | propagates, and the job fails with A06-010 |
 | a call that cannot be made | `Failed`, and nothing is sent: `plan` (the plan is not the job's, or lacks the entry or its binding, or the 31 agents catalogue lacks the agent), `steps` (the body passed `renderSteps`), `compose` (the body could not be composed) |
 
 When the service gives no wait, the wait is `AgentBackoff.Wait(attempt, jitter)`: 5 seconds, doubling, capped at
@@ -381,8 +385,12 @@ slot, and calls again. A node fails after these limits:
 - at once, for `access`, `not-found`, `filtered`, `too-long`, `rejected` and `cut-off` (#1560 ruling 1): S09-020 to
   S09-025 (part 09 § 3.4).
 
-Only the status and the 400's `error.code`, matched against the fixed list, are read from a failed answer: never its
-message, its body or a header but the wait. A failed attempt is logged with its kind, its status and its exception's
+`AgentAttempt.OfResponse` reads a response with HTTP 200 before any of its text, in the table's order: a block first,
+then the status; only a completed response's text is read (`GetOutputText`). Of `content_filters`
+(`ResponseResult.Patch`, `$.content_filters`) only each entry's `blocked` is read, and a member that isn't an array of
+objects is not a block. The text of a response that isn't a reply is never read, kept or logged, and no `AgentResponse`
+diagnostics line is written for it. Only the status and the 400's `error.code`, matched against the fixed list, are read
+from a failed answer: never its message, its body or a header but the wait. A failed attempt is logged with its kind, its status and its exception's
 type, never the exception, whose message can hold the service's words.
 
 **What a retry sends.** The runner asks again in two ways, and each attempt is prepared afresh from the plan:
