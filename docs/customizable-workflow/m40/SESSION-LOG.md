@@ -143,11 +143,23 @@ was created and deleted. The results are in [`layout-model.md`](layout-model.md)
   milestone.
 
 
+**The extraction and production group was started on 2026-12-01,** in
+[`producers.md`](producers.md). Round 1 settled the `extracted` producer (#1438): recorded by the
+engine on the extraction row, one value for every way of reading a file, not readable by a package
+in this version, with page-level confidence when a service read the file. `reproducible` keeps
+its name with a sharper definition (a re-run is expected to match, and a difference is a fault);
+extraction is `true` for both kinds, and an agent may be declared `true` by its author (#1466).
+
+**Transcripts become their own format** (#1432, retitled): a list of turns with speaker, text and
+times in milliseconds. The engine no longer flattens a transcript file; a `computed` node does,
+with a new operation. Audio and video stay outside the engine, and whether a recording becomes an
+upload is #1566, in Milestone 42. The details are in `input-kinds.md` § Transcripts.
+
 **Next session:**
 
 1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
-2. Grill the owner on the next group, extraction and production (#1438, #1439 and its sub-issues,
-   #1415, #1416, #1445), unless they choose another. #1538 is closed (2026-12-01).
+2. Continue the extraction and production group: `grounded` (#1439), `detected` (#1440), grounding
+   in retrieved sources (#1441), then #1415, #1416 and #1445.
 
 ## Session 2 (2026-11-26 and 2026-11-27): the inputs group, eight rounds
 

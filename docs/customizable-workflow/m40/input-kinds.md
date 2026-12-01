@@ -17,7 +17,8 @@ open is at the end.
 | spreadsheets | #1434 | **Design as a door** into array-of-objects inputs: CSV and XLSX, with no new format. |
 | DICOM | #1436 | **Out of scope,** with a refusal sentence. |
 | archives | #1437 | **Refused,** with a refusal sentence. |
-| audio and video | #1432 | **Stay outside the engine.** Transcripts remain the only door. |
+| audio and video | #1432, #1566 | **Stay outside the engine:** no audio or video input type. Whether a recording becomes an upload a package can take is #1566, in Milestone 42. |
+| transcripts | #1432 | **Design:** a `transcript` format, a list of turns (§ Transcripts). |
 | email | #1435 | **The mailbox stays the only door.** |
 | FHIR, HL7 v2, CDA | #1433 | **Moved out of Milestone 40** to Milestone 42 (retitled "deferred from Milestone 40" on 2026-12-01), beside the integrations work in Milestone 24. |
 
@@ -125,6 +126,52 @@ unasked.
   row counts both.
 - **The service or an off-the-shelf component is preferred over custom code.** What was read and
   measured is in [`layout-model.md`](layout-model.md).
+
+## Transcripts
+
+Decided on 2026-12-01, with the extraction and production group ([`producers.md`](producers.md)).
+#1432 is retitled to this.
+
+- **A transcript is its own format, `transcript`,** in the catalogue: a list of turns. Since #994
+  (Milestone 39 and before) a `.vtt` or `.srt` file is flattened to `Speaker: text` lines, its
+  timings dropped, and treated as a document's text.
+
+  ```json
+  [
+    { "speaker": "Dr Lee", "text": "How have you been since the last visit?", "startMs": 4200, "endMs": 7900 },
+    { "speaker": null, "text": "A line with no speaker and no timing.", "startMs": null, "endMs": null }
+  ]
+  ```
+
+  | Member | Type | Meaning |
+  |---|---|---|
+  | `speaker` | string or `null` | the label in the file: a WebVTT voice tag, a `Name:` prefix, or the service's "Speaker 1" |
+  | `text` | `plaintext` | what was said, with the file's tags and inline timestamps removed, as today |
+  | `startMs`, `endMs` | integer or `null` | whole milliseconds from the start of the recording |
+
+  All four members are always written, and the object takes no others.
+- **Turns, not cues, by today's rule** (`TranscriptTurns`, #994): consecutive cues of one speaker
+  merge, and unlabelled cues break at the end of a sentence. A turn starts at its first cue's
+  start and ends at its last cue's end.
+- **Times are whole milliseconds:** exact, hashed the same everywhere, and an expression can
+  subtract them.
+- **The engine no longer flattens when it reads the file.** A `.vtt` or `.srt` file, or the
+  speech-to-text result, fills a `transcript` input directly. An author who wants the flattened
+  text asks for it in a `computed` node, with a new operation, `transcript_text(x)`, returning
+  `plaintext`: one `Speaker: text` line per turn, the same bytes the engine writes today. The
+  exact name is confirmed when the spec text is written.
+- **At the next spec version a text input refuses a transcript file,** with a sentence pointing to
+  a `transcript` input. 31 packages keep running at 31 as they do today.
+- **The migration from 31** turns each input with `channel: transcript` into a `transcript` input,
+  adds a `computed` node that flattens it, and points the package's reads at that node, so the
+  package sends its agents the same text as before. Other text inputs are left alone.
+- **Text pasted into a `transcript` input is accepted** and read line by line: each line is a
+  turn, a `Name:` prefix becomes the speaker by today's rule, and the times are `null`. Its
+  origin is `typed`, with no extraction row.
+- **A transcript file has an extraction row,** `extracted` and `reproducible: true`
+  ([`producers.md`](producers.md)).
+- **The existing switch-gated speech-to-text path is kept as it is** (`AzureSpeechToText.cs` on
+  `m39-build`).
 
 ## The spreadsheet door
 
