@@ -107,36 +107,55 @@ member that references it:
 
 - **An empty list is allowed.** The record keeps the number of quotes, and an author who wants at
   least one writes a check for it.
-- **The producer and the format agree, both ways.** Publish refuses a `grounded` node whose format
-  has no evidence member, and a `generated` node whose format has one. Quotes that are written
-  are then always checked.
-- **An author's own format needs no keyword:** it has a member `{ "$ref": "evidence" }` and its
-  node is `grounded`, or it has none and its node is `generated`. That member is never `null`;
-  only `judgement` has the nullable form, because it is one format serving both producers. No keyword sits beside the
-  `evidence` reference in this version; the closed list can take one later (a looser match at one
-  use, or a limit on which reads may be quoted).
+- **The producer and the format agree, both ways.** Publish refuses a `grounded` node whose
+  format, as narrowed at its use, has no evidence list, and a `generated` node whose format has
+  one. Quotes that are written are then always checked.
+- **A format has evidence in one of two ways.** A member `{ "$ref": "evidence" }` is always a
+  list, and the format's node is `grounded` with nothing more written. A member that is the
+  `evidence` list or `null` serves both producers, and each use narrows it with `x-evidence`
+  (below). A format with no evidence member is `generated`.
+- **No keyword sits beside the `evidence` reference itself in this version.** The closed list can
+  take one later (a looser match at one use, or a limit on which reads may be quoted).
 
-### One `judgement`, narrowed by `x-evidence`
+### `x-evidence`: one format for both producers
 
-`judgement` stays one format and gains a member: `evidence`, which is the `evidence` list or
-`null`. It is narrowed at its use, as `markdown` is by `x-layout`
-([`input-kinds.md`](input-kinds.md) § Text formats):
+`x-evidence` narrows any format that has a member which is the `evidence` list or `null`, at its
+use, as `x-layout` narrows `markdown` ([`input-kinds.md`](input-kinds.md) § Text formats). The
+registry's `judgement` becomes such a format: it gains the member `evidence`. An author's own
+format can be one too (the owner, 2026-12-01, choosing this over a keyword for `judgement` alone):
 
 ```json
-{ "$ref": "judgement", "x-evidence": "quoted" }
+{
+  "summary":  { "$ref": "plaintext" },
+  "evidence": { "anyOf": [ { "$ref": "evidence" }, { "type": "null" } ] }
+}
+```
+
+```json
+{ "kind": "agent", "producer": "generated", "format": { "$ref": "finding", "x-evidence": "none" } }
+{ "kind": "agent", "producer": "grounded",  "format": { "$ref": "finding", "x-evidence": "quoted" } }
 ```
 
 - **`x-evidence` is a restricting keyword with two values, `"none"` and `"quoted"`.** `"none"`
-  restricts `evidence` to `null`, and the node is `generated`; `"quoted"` restricts it to the
+  restricts the member to `null`, and the node is `generated`; `"quoted"` restricts it to the
   list, and the node is `grounded`. A `generated` judgement therefore writes `"evidence": null`,
   where 31's has two members.
+- **Why both the nullable member and the keyword.** The dialect requires every member to be
+  written, so a value without evidence still writes something there, and `null` is that
+  something; a keyword that added or removed a member is not something narrowing does. The
+  keyword makes each use say which case it is: the model is sent a schema that allows only `null`
+  or only the list, and a later node reading `.evidence` knows at publish which it gets.
 - **The values are strings, not a boolean,** so the list can grow without a second migration:
   grounding in retrieved sources (#1441) is expected to add a value.
 - **`null` and an empty list say different things.** `null` is a node that makes no grounding
   claim, and it is written only under `"none"`. Under `"quoted"` the member is always a list,
   which may be empty: the node claims grounding and wrote no quotes.
-- **`judgement` without the keyword is refused at the next spec version.** The migration rewrites
-  each to `"none"`, so no node gains a grounding claim it has not shown.
+- **Such a format without the keyword is refused at its use.** For `judgement` that starts at the
+  next spec version, and the migration rewrites each bare `judgement` to `"none"`, so no node
+  gains a grounding claim it has not shown.
+- **The other way stays open to an author:** two formats, one with a plain `evidence` member and
+  one without, and no keyword. It repeats every shared member in two files, and a node accepting
+  either reads a union.
 
 ### What the record keeps
 

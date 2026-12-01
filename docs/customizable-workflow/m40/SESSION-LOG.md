@@ -161,7 +161,8 @@ it that refuses a malformed file.
 every quote by an exact match after a fixed normalisation, against what the node read; a quote not
 found fails the node. A new registry format `evidence` (a list of `{ source, quote }`) carries the
 quotes, and `judgement` gains it as a member narrowed by `x-evidence`, whose values are the
-strings `"none"` and `"quoted"`. The record keeps each quote's place in the original text.
+strings `"none"` and `"quoted"`. The keyword narrows any format with a nullable evidence member,
+an author's own included. The record keeps each quote's place in the original text.
 
 **Session 3 was closed here by the owner on 2026-12-01.** Nothing is held or half-recorded: the
 tree is clean and `m40-planning` matches GitHub.
