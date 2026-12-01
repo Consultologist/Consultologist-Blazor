@@ -1,4 +1,6 @@
 @using Consultologist.Web.Shared.WorkflowEditor
+@using Consultologist.Web.Services.Accounts
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
 @inject IAccountEndpointService AccountService
 @* #1509 (Task 21; part 09 § 7.1; D13): the profile fields a 31 package reads that have no home elsewhere. A blank value
    is not set: saving one deletes the setting. Only a field that changed is written. The Api's refusal of a value (a 400
@@ -12,89 +14,103 @@
 
         <p class="applies-31-note">Only specVersion 31 workflows use these details.</p>
 
-        <p class="panel-description">
-            Details a workflow can print in your letters. A field left blank is not set, and a workflow that needs
-            it will ask you to set it before it runs.
-        </p>
+        @if (!forbidden)
+        {
+            <p class="panel-description">
+                Details a workflow can print in your letters. A field left blank is not set, and a workflow that needs
+                it will ask you to set it before it runs.
+            </p>
 
-        @if (message != null)
-        {
-            <FluentMessageBar Intent="@messageIntent" AllowDismiss="false" Class="letter-details-message">
-                @message
-            </FluentMessageBar>
-        }
-
-        @if (loaded)
-        {
-            <div class="state-panel">
-                <span class="muted-text">Credentials</span>
-                <strong class="letter-credentials-state">@LetterDetails.Describe(savedCredentials)</strong>
-            </div>
-        }
-        <input class="node-field__input letter-credentials-input"
-               value="@credentialsInput"
-               @onchange="args => credentialsInput = args.Value?.ToString() ?? string.Empty"
-               maxlength="@LetterDetails.MaxCredentialsLength"
-               disabled="@requestInProgress"
-               placeholder="For example, MD, FRCPC"
-               aria-label="Credentials" />
-
-        @if (loaded)
-        {
-            <div class="state-panel">
-                <span class="muted-text">Organisation</span>
-                <strong class="letter-organisation-state">@LetterDetails.Describe(savedOrganisation)</strong>
-            </div>
-        }
-        <input class="node-field__input letter-organisation-input"
-               value="@organisationInput"
-               @onchange="args => organisationInput = args.Value?.ToString() ?? string.Empty"
-               maxlength="@LetterDetails.MaxOrganisationLength"
-               disabled="@requestInProgress"
-               placeholder="Your clinic or hospital"
-               aria-label="Organisation" />
-
-        @if (loaded)
-        {
-            <div class="state-panel">
-                <span class="muted-text">Closing line</span>
-                <strong class="letter-closing-state">@LetterDetails.Describe(savedClosing)</strong>
-            </div>
-        }
-        <textarea class="node-field__input letter-closing-input"
-                  rows="3"
-                  value="@closingInput"
-                  @onchange="args => closingInput = args.Value?.ToString() ?? string.Empty"
-                  maxlength="@LetterDetails.MaxClosingLength"
-                  disabled="@requestInProgress"
-                  placeholder="The closing line, exactly as it should appear"
-                  aria-label="Closing line"></textarea>
-        @if (Previews && !string.IsNullOrWhiteSpace(closingInput))
-        {
-            <div class="letter-closing-preview" aria-label="Closing preview">
-                @((MarkupString)MarkdownPreview.Render(closingInput, PreviewSpecVersion))
-            </div>
-        }
-        @if (Previews)
-        {
-            @if (!string.IsNullOrWhiteSpace(Signature))
+            @if (message != null)
             {
-                <span class="muted-text">Signature</span>
-                <div class="letter-signature-preview" aria-label="Signature preview">
-                    @((MarkupString)MarkdownPreview.Render(Signature, PreviewSpecVersion))
+                <FluentMessageBar Intent="@messageIntent" AllowDismiss="false" Class="letter-details-message">
+                    @message
+                </FluentMessageBar>
+            }
+
+            @if (signInEnded != null)
+            {
+                <div class="action-row">
+                    <FluentButton Appearance="Appearance.Accent"
+                                  Class="letter-details-sign-in"
+                                  @onclick="signInEnded.Redirect">
+                        Sign in again
+                    </FluentButton>
                 </div>
             }
-            <p class="muted-text letter-details-hint">End a line with \ or leave a blank line.</p>
-        }
 
-        <div class="action-row">
-            <FluentButton Appearance="Appearance.Accent"
-                          Class="letter-details-save"
-                          Disabled="@requestInProgress"
-                          @onclick="SaveAsync">
-                Save
-            </FluentButton>
-        </div>
+            @if (loaded)
+            {
+                <div class="state-panel">
+                    <span class="muted-text">Credentials</span>
+                    <strong class="letter-credentials-state">@LetterDetails.Describe(savedCredentials)</strong>
+                </div>
+            }
+            <input class="node-field__input letter-credentials-input"
+                   value="@credentialsInput"
+                   @onchange="args => credentialsInput = args.Value?.ToString() ?? string.Empty"
+                   maxlength="@LetterDetails.MaxCredentialsLength"
+                   disabled="@requestInProgress"
+                   placeholder="For example, MD, FRCPC"
+                   aria-label="Credentials" />
+
+            @if (loaded)
+            {
+                <div class="state-panel">
+                    <span class="muted-text">Organisation</span>
+                    <strong class="letter-organisation-state">@LetterDetails.Describe(savedOrganisation)</strong>
+                </div>
+            }
+            <input class="node-field__input letter-organisation-input"
+                   value="@organisationInput"
+                   @onchange="args => organisationInput = args.Value?.ToString() ?? string.Empty"
+                   maxlength="@LetterDetails.MaxOrganisationLength"
+                   disabled="@requestInProgress"
+                   placeholder="Your clinic or hospital"
+                   aria-label="Organisation" />
+
+            @if (loaded)
+            {
+                <div class="state-panel">
+                    <span class="muted-text">Closing line</span>
+                    <strong class="letter-closing-state">@LetterDetails.Describe(savedClosing)</strong>
+                </div>
+            }
+            <textarea class="node-field__input letter-closing-input"
+                      rows="3"
+                      value="@closingInput"
+                      @onchange="args => closingInput = args.Value?.ToString() ?? string.Empty"
+                      maxlength="@LetterDetails.MaxClosingLength"
+                      disabled="@requestInProgress"
+                      placeholder="The closing line, exactly as it should appear"
+                      aria-label="Closing line"></textarea>
+            @if (Previews && !string.IsNullOrWhiteSpace(closingInput))
+            {
+                <div class="letter-closing-preview" aria-label="Closing preview">
+                    @((MarkupString)MarkdownPreview.Render(closingInput, PreviewSpecVersion))
+                </div>
+            }
+            @if (Previews)
+            {
+                @if (!string.IsNullOrWhiteSpace(Signature))
+                {
+                    <span class="muted-text">Signature</span>
+                    <div class="letter-signature-preview" aria-label="Signature preview">
+                        @((MarkupString)MarkdownPreview.Render(Signature, PreviewSpecVersion))
+                    </div>
+                }
+                <p class="muted-text letter-details-hint">End a line with \ or leave a blank line.</p>
+            }
+
+            <div class="action-row">
+                <FluentButton Appearance="Appearance.Accent"
+                              Class="letter-details-save"
+                              Disabled="@requestInProgress"
+                              @onclick="SaveAsync">
+                    Save
+                </FluentButton>
+            </div>
+        }
     </div>
 </section>
 
@@ -115,6 +131,10 @@
     // Whether the card knows what is saved: every read succeeded. Until then it draws no state and says nothing about it.
     private bool loaded;
     private bool wrote;
+    // A 403 on a read (a Pending or Disabled account): the card says nothing and offers no editing.
+    private bool forbidden;
+    // The exception of a sign-in that ended while saving; the Sign in again button redirects with it.
+    private AccessTokenNotAvailableException? signInEnded;
     private string credentialsInput = string.Empty;
     private string organisationInput = string.Empty;
     private string closingInput = string.Empty;
@@ -131,7 +151,19 @@
             savedClosing = (await AccountService.GetSettingAsync(LetterDetails.ClosingKey))?.Value;
             loaded = true;
         }
-        catch (HttpRequestException)
+        catch (AccessTokenNotAvailableException exception)
+        {
+            exception.Redirect();
+        }
+        catch (OperationCanceledException)
+        {
+            // Not a failure to report.
+        }
+        catch (HttpRequestException exception) when (exception.StatusCode == System.Net.HttpStatusCode.Forbidden)
+        {
+            forbidden = true;
+        }
+        catch (Exception)
         {
             // No state is drawn; a save writes only what is typed, and will say if the service is down.
             message = "We couldn't load your letter details.";
@@ -147,6 +179,7 @@
     {
         requestInProgress = true;
         message = null;
+        signInEnded = null;
         wrote = false;
         try
         {
@@ -162,13 +195,24 @@
                 messageIntent = MessageIntent.Success;
             }
         }
+        catch (AccessTokenNotAvailableException exception)
+        {
+            // Fields before this one may be saved; what was typed stays, and the button sends the user to sign in.
+            signInEnded = exception;
+            message = ProfileCardCopy.SignInEndedMessage;
+            messageIntent = MessageIntent.Error;
+        }
+        catch (OperationCanceledException)
+        {
+            // Not a failure to report.
+        }
         catch (HttpRequestException exception) when (exception.StatusCode == System.Net.HttpStatusCode.BadRequest)
         {
             // The Api's refusal names the key and the limit, never the value.
             message = exception.Message;
             messageIntent = MessageIntent.Error;
         }
-        catch (HttpRequestException)
+        catch (Exception)
         {
             message = "We couldn't save your letter details. Please try again.";
             messageIntent = MessageIntent.Error;

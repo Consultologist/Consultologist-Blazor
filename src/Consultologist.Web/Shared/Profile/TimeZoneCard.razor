@@ -1,3 +1,5 @@
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@using Consultologist.Web.Services.Accounts
 @inject IAccountEndpointService AccountService
 @inject IJSRuntime JS
 @* #1509 (Task 22; part 09 § 7.2; D12): the account's time zone, a select of IANA names that starts empty. "Use this
@@ -13,50 +15,64 @@
 
         <p class="applies-31-note">Only specVersion 31 workflows use your time zone.</p>
 
-        <p class="panel-description">
-            Sets the date a workflow prints for today: the day a job starts, in this zone.
-        </p>
-
-        @if (message != null)
+        @if (!forbidden)
         {
-            <FluentMessageBar Intent="@messageIntent" AllowDismiss="false" Class="time-zone-message">
-                @message
-            </FluentMessageBar>
-        }
+            <p class="panel-description">
+                Sets the date a workflow prints for today: the day a job starts, in this zone.
+            </p>
 
-        @if (loaded)
-        {
-            <div class="state-panel">
-                <span class="muted-text">Time zone</span>
-                <strong class="time-zone-state">@(saved ?? TimeZones.NotSet)</strong>
+            @if (message != null)
+            {
+                <FluentMessageBar Intent="@messageIntent" AllowDismiss="false" Class="time-zone-message">
+                    @message
+                </FluentMessageBar>
+            }
+
+            @if (signInEnded != null)
+            {
+                <div class="action-row">
+                    <FluentButton Appearance="Appearance.Accent"
+                                  Class="time-zone-sign-in"
+                                  @onclick="signInEnded.Redirect">
+                        Sign in again
+                    </FluentButton>
+                </div>
+            }
+
+            @if (loaded)
+            {
+                <div class="state-panel">
+                    <span class="muted-text">Time zone</span>
+                    <strong class="time-zone-state">@(saved ?? TimeZones.NotSet)</strong>
+                </div>
+            }
+
+            <div class="action-row">
+                <select class="node-field__input time-zone-select"
+                        aria-label="Time zone"
+                        value="@selected"
+                        @onchange="args => selected = args.Value?.ToString() ?? string.Empty"
+                        disabled="@requestInProgress">
+                    <option value="">Choose a time zone…</option>
+                    @foreach (var id in Options)
+                    {
+                        <option value="@id" selected="@(id == selected)">@id</option>
+                    }
+                </select>
+                <FluentButton Appearance="Appearance.Neutral"
+                              Class="time-zone-browser"
+                              Disabled="@requestInProgress"
+                              @onclick="UseBrowserZoneAsync">
+                    Use this browser's zone
+                </FluentButton>
+                <FluentButton Appearance="Appearance.Accent"
+                              Class="time-zone-save"
+                              Disabled="@requestInProgress"
+                              @onclick="SaveAsync">
+                    Save
+                </FluentButton>
             </div>
         }
-
-        <div class="action-row">
-            <select class="node-field__input time-zone-select"
-                    aria-label="Time zone"
-                    value="@selected"
-                    @onchange="args => selected = args.Value?.ToString() ?? string.Empty"
-                    disabled="@requestInProgress">
-                <option value="">Choose a time zone…</option>
-                @foreach (var id in Options)
-                {
-                    <option value="@id" selected="@(id == selected)">@id</option>
-                }
-            </select>
-            <FluentButton Appearance="Appearance.Neutral"
-                          Class="time-zone-browser"
-                          Disabled="@requestInProgress"
-                          @onclick="UseBrowserZoneAsync">
-                Use this browser's zone
-            </FluentButton>
-            <FluentButton Appearance="Appearance.Accent"
-                          Class="time-zone-save"
-                          Disabled="@requestInProgress"
-                          @onclick="SaveAsync">
-                Save
-            </FluentButton>
-        </div>
     </div>
 </section>
 
@@ -68,6 +84,10 @@
     private bool loaded;
     private string selected = string.Empty;
     private bool requestInProgress;
+    // A 403 on the read (a Pending or Disabled account): the card says nothing and offers no editing.
+    private bool forbidden;
+    // The exception of a sign-in that ended while saving; the Sign in again button redirects with it.
+    private AccessTokenNotAvailableException? signInEnded;
     private string? message;
     private MessageIntent messageIntent = MessageIntent.Info;
 
@@ -82,7 +102,19 @@
             saved = (await AccountService.GetSettingAsync(TimeZones.SettingKey))?.Value;
             loaded = true;
         }
-        catch (HttpRequestException)
+        catch (AccessTokenNotAvailableException exception)
+        {
+            exception.Redirect();
+        }
+        catch (OperationCanceledException)
+        {
+            // Not a failure to report.
+        }
+        catch (HttpRequestException exception) when (exception.StatusCode == System.Net.HttpStatusCode.Forbidden)
+        {
+            forbidden = true;
+        }
+        catch (Exception)
         {
             message = "We couldn't load your time zone.";
             messageIntent = MessageIntent.Warning;
@@ -124,6 +156,7 @@
     {
         requestInProgress = true;
         message = null;
+        signInEnded = null;
         try
         {
             if (string.IsNullOrEmpty(selected))
@@ -147,13 +180,24 @@
                 messageIntent = saved == null ? MessageIntent.Info : MessageIntent.Success;
             }
         }
+        catch (AccessTokenNotAvailableException exception)
+        {
+            // What was typed stays; the button, not this handler, sends the user to sign in.
+            signInEnded = exception;
+            message = ProfileCardCopy.SignInEndedMessage;
+            messageIntent = MessageIntent.Error;
+        }
+        catch (OperationCanceledException)
+        {
+            // Not a failure to report.
+        }
         catch (HttpRequestException exception) when (exception.StatusCode == System.Net.HttpStatusCode.BadRequest)
         {
             // The Api's refusal names the key, never the value.
             message = exception.Message;
             messageIntent = MessageIntent.Error;
         }
-        catch (HttpRequestException)
+        catch (Exception)
         {
             message = "We couldn't save your time zone. Please try again.";
             messageIntent = MessageIntent.Error;

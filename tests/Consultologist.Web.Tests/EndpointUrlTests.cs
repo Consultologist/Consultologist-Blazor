@@ -89,6 +89,17 @@ public class EndpointUrlTests
     }
 
     [Fact]
+    public async Task TheAccountService_SettingRead403_ThrowsCarryingTheStatus()
+    {
+        var handler = new StatusHandler(HttpStatusCode.Forbidden, "{}");
+        var service = new AccountEndpointService(new HttpClient(handler), Configuration, West, Tokens(), new TestNavigation(), Substitute.For<ILogger<AccountEndpointService>>());
+
+        var thrown = await Assert.ThrowsAsync<HttpRequestException>(() => service.GetSettingAsync("profile.credentials"));
+
+        Assert.Equal(HttpStatusCode.Forbidden, thrown.StatusCode);
+    }
+
+    [Fact]
     public async Task TheJobsService_CallsTheChosenLocation()
     {
         var handler = new RecordingHandler("""{"JobId":"j","Status":"Running"}""");

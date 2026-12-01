@@ -314,7 +314,7 @@ public sealed class AccountEndpointService : IAccountEndpointService
                 response.StatusCode,
                 errorContent);
 
-            throw new HttpRequestException($"Account setting endpoint failed: {response.StatusCode}");
+            throw new HttpRequestException($"Account setting endpoint failed: {response.StatusCode}", null, response.StatusCode);
         }
 
         return await response.Content.ReadFromJsonAsync<AccountSettingResponse>()
