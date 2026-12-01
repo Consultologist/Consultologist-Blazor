@@ -334,8 +334,17 @@ public class OrchestratorV31Tests
         };
         Assert.Equal(sentence, job.State.FailureError);
         V31Contract.AssertSentence(new SourceRefusal(id, job.State.FailureError!, ""));
-        Assert.Equal(new JsonObject { ["kind"] = kind, ["status"] = 200 }.ToJsonString(), (await NodeRow(job, key))["failure"]!.ToJsonString());
+        var row = await NodeRow(job, key);
+        Assert.Equal(new JsonObject { ["kind"] = kind, ["status"] = 200 }.ToJsonString(), row["failure"]!.ToJsonString());
         Assert.Equal(kind == ModelFailureKinds.ServerError ? 5 : 1, V31Job.AgentCalls(run.Context).Count(c => c.Key == key));
+        // each response carries 120 in and 30 out: the row sums them over its attempts; the SDK's unknown status word leaves
+        // the engine no response, so no tokens are counted
+        if (response == "unknown status")
+            Assert.Null(row["tokens"]);
+        else if (kind == ModelFailureKinds.ServerError)
+            Assert.Equal("""{"input":600,"output":150,"total":750}""", row["tokens"]!.ToJsonString());
+        else
+            Assert.Equal("""{"input":120,"output":30,"total":150}""", row["tokens"]!.ToJsonString());
         Assert.Contains($"Failure: {kind}\nStatus: 200\n", Assert.Single(run.Mailed), StringComparison.Ordinal);
 
         Assert.Equal(baseline.Places.Keys, run.Places.Keys);

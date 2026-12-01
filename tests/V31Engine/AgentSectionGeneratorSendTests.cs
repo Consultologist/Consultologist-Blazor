@@ -93,21 +93,54 @@ public class AgentSectionGeneratorSendTests
     [Fact]
     public async Task TheHostsCancellation_AndAnyOtherError_PropagateAsTheyAre()
     {
-        // #1560 ruling 3 (D8): only the service's answer is replaced; the host's cancellation (even of an answer the table
-        // doesn't name) and a configuration fault propagate as they are
+        // #1560 ruling 3 (D8): the host's own cancellation and a configuration fault propagate as they are, whether or not
+        // the host is cancelling
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
         var cancellation = new OperationCanceledException(cancelled.Token);
         Assert.Same(cancellation, await Assert.ThrowsAsync<OperationCanceledException>(() =>
             Generator(_ => throw cancellation).TryPromptOnceAsync("node.plan", "Fictional prompt.", "custom-json", "1", cancelled.Token)));
 
-        var redirected = Unnamed(302, nameof(ClientResultException));
-        Assert.Same(redirected, await Assert.ThrowsAsync<ClientResultException>(() =>
-            Generator(_ => throw redirected).TryPromptOnceAsync("node.plan", "Fictional prompt.", "custom-json", "1", cancelled.Token)));
-
         var configuration = new InvalidOperationException("Azure AI configuration missing. Set AzureAI__Endpoint, AgentName, and AgentVersion.");
-        Assert.Same(configuration, await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            Generator(_ => throw configuration).TryPromptOnceAsync("node.plan", "Fictional prompt.", "custom-json", "1", CancellationToken.None)));
+        foreach (var token in new[] { CancellationToken.None, cancelled.Token })
+        {
+            Assert.Same(configuration, await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                Generator(_ => throw configuration).TryPromptOnceAsync("node.plan", "Fictional prompt.", "custom-json", "1", token)));
+        }
+    }
+
+    /// <summary>#1560 ruling 3: the service's answers, as the SDK or the transport throws them, met while the host cancels.</summary>
+    public static TheoryData<string> AnswersWhileCancelling() => ["302", "503", "HttpRequestException", "paused"];
+
+    [Theory]
+    [MemberData(nameof(AnswersWhileCancelling))]
+    public async Task AnAnswerMetWhileTheHostCancels_EndsAsTheCancellationAlone(string answer)
+    {
+        // #1560 ruling 3 (D8; Review Focus 4): the cancellation wins, and nothing of the service's travels with it: no inner
+        // exception, no word of its message (here made-up patient text, or the status word the SDK doesn't know)
+        using var cancelled = new CancellationTokenSource();
+        await cancelled.CancelAsync();
+        var generator = answer switch
+        {
+            "302" => Generator(_ => throw Unnamed(302, nameof(ClientResultException))),
+            "503" => Generator(_ => throw Unnamed(503, nameof(ClientResultException))),
+            "HttpRequestException" => Generator(_ => throw Unnamed(302, nameof(HttpRequestException))),
+            // the seam reads the response with the real SDK, which throws there, as the client's own send does
+            _ => Generator(_ => AgentAttemptTests.ResponseOf(Paused)),
+        };
+
+        var thrown = await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            generator.TryPromptOnceAsync("node.plan", "Fictional prompt.", "custom-json", "1", cancelled.Token));
+
+        Assert.Equal(typeof(OperationCanceledException), thrown.GetType());
+        Assert.Null(thrown.InnerException);
+        Assert.Equal(cancelled.Token, thrown.CancellationToken);
+        Assert.Single(_sent);
+        foreach (var word in new[] { "Okafor", "metastatic", "paused" })
+        {
+            Assert.DoesNotContain(word, thrown.ToString(), StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain(word, _log.Everything, StringComparison.OrdinalIgnoreCase);
+        }
     }
 
     /// <summary>An answer of <paramref name="status"/> whose message and body hold <see cref="Patient"/>, as <paramref name="type"/>.</summary>
