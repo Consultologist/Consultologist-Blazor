@@ -95,7 +95,7 @@ Each goes in the PR body under *Decisions made during build*.
 
 Exact copy: `SignInEndedMessage = "Your sign-in has ended, so your changes may not all be saved. Copy anything you want to keep, then sign in again."`; button text `Sign in again`.
 
-- [ ] **Step 1: Tests, failing, each in both cards** (the redirect is read from bUnit's `NavigationManager` history: an entry to `authentication/login`):
+- [x] **Step 1: Tests, failing, each in both cards** (the redirect is read from bUnit's `NavigationManager` history: an entry to `authentication/login`):
   - `ASignInThatEndsWhileLoading_Redirects`.
   - `ASignInThatEndsWhileSaving_KeepsTheText_SaysSo_AndRedirectsOnlyOnTheClick`: type, Save with `SaveSettingAsync` throwing `SignInEnded`; the input still holds the typed text; the message is `SignInEndedMessage`; no login entry in the history; click the button; one login entry.
   - `ASignInThatEndsOnADelete_KeepsTheCard` (the field cleared, `DeleteSettingAsync` throws).
@@ -105,10 +105,10 @@ Exact copy: `SignInEndedMessage = "Your sign-in has ended, so your changes may n
   - `AForbiddenLoad_ShowsNoWarning_AndOffersNoEditing` (`HttpRequestException("x", null, HttpStatusCode.Forbidden)`: no message element, no select/inputs, no Save, no Sign in again).
   - `TheApis400Sentence_StillShows` stays green.
   - Service: `GetSettingAsync` on a 403 answer throws with `StatusCode == Forbidden`.
-- [ ] **Step 2: Run; fail.**
-- [ ] **Step 3: Implement** per D4, D5. Catch order in each handler: `AccessTokenNotAvailableException`, `OperationCanceledException`, the 400 filter (save only), the 403 filter (load only), then `Exception`. No `ILogger` call takes an exception or its message.
-- [ ] **Step 4: Green; solution filter green.**
-- [ ] **Step 5: Commit, tick, push.**
+- [x] **Step 2: Run; fail.**
+- [x] **Step 3: Implement** per D4, D5. Catch order in each handler: `AccessTokenNotAvailableException`, `OperationCanceledException`, the 400 filter (save only), the 403 filter (load only), then `Exception`. No `ILogger` call takes an exception or its message.
+- [x] **Step 4: Green; solution filter green.**
+- [x] **Step 5: Commit, tick, push.**
 
 ### Task 3: 5–30 diagrams in the browser (ruling 3)
 
@@ -221,3 +221,4 @@ Check first, read-only: `git -C ~/Projects/consultologist-agents fetch origin &&
 *(Each task adds what it chose that this plan does not state, and what it found.)*
 
 - Task 1: the existing Time zone and Letter details bUnit classes stub the engine as admitting 31 in their constructors (a test that wants it absent stubs `null`); `LetterDetailsProfileTests.Without31Admitted_TheCardHasNoPreviewAndNoHint` became `Without31Admitted_NoCardPreviewOrHintShows`, since the card is no longer drawn without 31. Help scrolls only for a location change within `/help`, so a move to another page with a fragment is not scrolled by it; a fragment is read from the URI's text after `#` and must match `^[A-Za-z0-9_-]+$` unescaped (so `x%20y` is never passed). `Api31.EngineAdmitting31` is the shared body for a 31-admitting engine in browser tests. The `LetterDetailsCard`'s `Previews` parameter is unchanged (always true where the card is drawn).
+- Task 2: `SignInEndedMessage` is `ProfileCardCopy.SignInEndedMessage` (`Services/Accounts/ProfileCardCopy.cs`), shared by both cards; the test helper is `SignInEndedHelper` in the test project. A Save that follows a sign-in that ended clears the message and the button. A cancelled request cannot fail a test first: Blazor drops a cancelled event or initialiser task, so `ACancelledRequest_IsNotReported` is green before the change as well as after. The 403 service test was written after the one-line service change, so it has no red run. A card whose load was redirected or cancelled draws its inputs and no state, as after any failed load; a 403 on any one of Letter details' three reads hides the whole card body.
