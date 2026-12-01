@@ -174,6 +174,23 @@ A CSV or XLSX file fills an array-of-objects input (#1434).
     sent, so the registry holds one sentence per `x-layout` value and the engine adds the matching
     one to the `description` it sends. Standard keywords that strict mode accepts go in the schema
     as they are. Anything stripped is recorded as not sent, and the reply is validated either way.
+  - **Shown with braces,** as 31 shows a list of values: `markdown {block}`,
+    `list<markdown {inline}>`, `document {application/pdf}`.
+  - **The Editor's picker chooses the format, then its narrowing.** "Markdown" shows a required
+    layout control that starts unset, and the package cannot be saved until it is chosen;
+    "Document" shows the media types as checkboxes. The controls come from the closed list. This
+    is Editor work for Milestone 41, with #1558; Milestone 40 fixes the rule.
+  - **Each entry on the closed list is one of two kinds.** A *distinguishing* keyword makes
+    different types, so the values must match exactly: `x-layout` is this kind, and
+    `markdown {block}` never fits where `markdown {inline}` is expected. A *restricting* keyword
+    makes a narrower type, which fits wherever the wider one is expected and not the reverse: the
+    `mediaType` list is this kind, so `document {application/pdf}` fits where `document` is
+    expected.
+  - **The record's row stores the format as written,** name and keywords together, on every row
+    that has a format, so History shows it without the package. At 31 a node row holds only the
+    format's hashes, an agent row also the name its binding used, and a deliverable row a `format`
+    name (part 08 §§ 4 and 4.1, on `m39-build`). This takes a new record storage version; the
+    member's name is for the design.
 - **The same pipeline everywhere:** escaping, `plain()`, previews and every rendering at delivery.
 - **Raw HTML is disabled in it** (`DisableHtml`): a tag typed into Markdown is shown as the
   characters typed, wherever Markdown is parsed or rendered.
@@ -221,7 +238,6 @@ Decided here, so that the declaration changes once.
 
 ## Open
 
-- **How a narrowed format is shown** in the Editor's pickers, the record and History.
 - **How the converter gets from the layout model's output to the engine's Markdown,** what
   converts DOCX, and the model's price and availability in the engine's region: #1538, with the
   findings in [`layout-model.md`](layout-model.md). Its reading half is done in the next planning

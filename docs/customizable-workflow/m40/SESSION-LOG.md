@@ -78,6 +78,12 @@ What bears on Milestone 40:
 
   It lifts three 31 rules, read in part 02 on `m39-build`: an inline schema carries no layout
   annotation, annotations sit only at a format file's root, and an agent's format is never inline.
+  It is shown with braces (`markdown {block}`, `document {application/pdf}`); the Editor's picker
+  chooses the format and then its narrowing, with the layout starting unset (Milestone 41, with
+  #1558); and the record's row stores the format as written, name and keywords together, at the
+  cost of a new record storage version. Each entry on the closed list is distinguishing (different
+  types, as `x-layout`) or restricting (a narrower type that fits the wider one, as the
+  `mediaType` list).
   The model learns the layout from a sentence: `x-` keywords are stripped from the format sent,
   so the registry holds one sentence per `x-layout` value and the engine adds it to the
   `description`. Standard keywords that strict mode accepts go in the schema as they are.
