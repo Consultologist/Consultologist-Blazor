@@ -64,6 +64,22 @@ What bears on Milestone 40:
   value of its own: a transformation after the reading is a `computed` node. 31 stays as built
   (it reserves and refuses `attention`); the next spec version uses `detected`. Decision on #1440.
 
+- **A named format may be narrowed where it is used** (2026-12-01), decided as a general
+  mechanism for the next spec version: `{ "$ref": "markdown", "x-layout": "inline" }`, standard
+  JSON Schema that can only add or narrow. The details are in `input-kinds.md` § Text formats and
+  on #1545 and #1426:
+  - one `markdown` format, with `x-layout` required on every reference and no default;
+  - `markdown_block` and `markdown_inline` retired with no aliases, rewritten by the migration;
+  - the agent binding keyed by the base name and producer; an agent node may use a narrowed format;
+  - identity is the base name plus the added keywords, so block and inline stay different types;
+  - a closed list of what may sit beside a `$ref`, starting with `x-layout`;
+  - `extract.format` written the same way.
+
+  It lifts three 31 rules, read in part 02 on `m39-build`: an inline schema carries no layout
+  annotation, annotations sit only at a format file's root, and an agent's format is never inline.
+  **Open:** how the model learns the layout, since `x-` keywords are stripped from the format
+  sent. Recommended: one sentence per `x-layout` value in the registry, added to the `description`.
+
 **The old producer names, cleaned up on GitHub.** The ruling of 2026-11-18 on #1439 (formats
 describe shape only; every node writes `producer`) is what M39 built: `generated` and `computed`
 in use, `grounded`, `extracted` and `attention` reserved. #1438, #1439, #1440 and #1441 were

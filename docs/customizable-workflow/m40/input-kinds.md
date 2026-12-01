@@ -50,8 +50,8 @@ unasked.
 - **An input has an `extract` member,** always written. `null` means no extraction.
 - **It says two things:** the output `format` (`markdown_block` or `plaintext`) and `ocr` (`true`
   or `false`, with no default). The OCR model is the engine's choice, recorded on the row.
-- **The `format`'s names follow #1545.** If the formats group makes `markdown_block` one `markdown`
-  format with a required `block` or `inline` member, `extract` is written the same way.
+- **`extract.format` is `plaintext` or `{ "$ref": "markdown", "x-layout": "block" }`** (the owner,
+  2026-12-01; § Text formats). Where this file says `markdown_block`, read that reference.
 - **`extract` states its own layout, `block`** (the owner, 2026-11-30). It is written in `extract`
   and never taken from the input, and publish still refuses an `extract` that differs from the
   input's own format.
@@ -150,6 +150,21 @@ A CSV or XLSX file fills an array-of-objects input (#1434).
     marked text. Grid tables come back at the next spec version (§ The converter); the others wait
     for #1540.
   - **Links** are written only for `http`, `https` and `mailto`.
+- **One `markdown` format, narrowed where it is used** (the owner, 2026-12-01; #1545, #1426). At
+  the next spec version a `format` may be a reference to a named format with extra keywords beside
+  it, which is standard JSON Schema and can only add or narrow:
+  `{ "$ref": "markdown", "x-layout": "block" }`.
+  - **`x-layout` is required on every reference to `markdown`,** `block` or `inline`, with no
+    default; a bare `markdown` is refused. Nodes, macros, renderers, snippets, deliverables,
+    inputs and fields write it the same way, and no declaration gains a member.
+  - **`markdown_block` and `markdown_inline` are retired** with no aliases; the migration rewrites
+    them, and `x-layout` replaces `x-markdown`. 31 packages keep running at 31.
+  - **The agent binding stays keyed by the base name and the producer;** the layout does not
+    choose the agent. An agent node may use a narrowed named format.
+  - **Identity is the base name plus the added keywords,** hashed with them applied. Block and
+    inline stay different types, so both of 31's layout checks hold.
+  - **What may sit beside a `$ref` is a closed list, checked at publish,** starting with
+    `x-layout` on `markdown`. Fewer media types on a file format is a candidate for the list.
 - **The same pipeline everywhere:** escaping, `plain()`, previews and every rendering at delivery.
 - **Raw HTML is disabled in it** (`DisableHtml`): a tag typed into Markdown is shown as the
   characters typed, wherever Markdown is parsed or rendered.
@@ -197,8 +212,11 @@ Decided here, so that the declaration changes once.
 
 ## Open
 
-- **The names in `extract.format`,** which follow #1545 in the formats group. That `extract`
-  writes its own layout is settled.
+- **How the model learns a Markdown value's layout.** `x-` keywords are stripped from the format
+  sent, so `x-layout` cannot travel as JSON. Recommended, not yet decided: one sentence per
+  `x-layout` value in the registry, added by the engine to the `description` it sends.
+- **Whether narrowing `document` to fewer media types joins the closed list,** replacing "a
+  package declares its own format with a shorter enum" (§ The file model). For the formats group.
 - **How the converter gets from the layout model's output to the engine's Markdown,** what
   converts DOCX, and the model's price and availability in the engine's region: #1538, with the
   findings in [`layout-model.md`](layout-model.md). Its reading half is done in the next planning
