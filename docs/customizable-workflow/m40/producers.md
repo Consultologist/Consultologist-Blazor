@@ -60,8 +60,138 @@ What is already fixed, from Milestone 39 (read on `m39-build`):
   the engine might ask of an agent declared `true` (fixed settings, a cached reply); how it
   combines with run-dependence and retries.
 
+## Round 2 (2026-12-01): the `grounded` producer (#1439)
+
+`grounded` is for an agent node whose reply quotes what it read, where the engine checks each
+quote. One correction to the round as first put: no format at 31 carries quotes. The registry's
+`judgement` is `{ answer: boolean, reason: plaintext }`, and `verdict` is a package's own format in
+`example-nested-note`. The evidence shape below is new.
+
+- **The author writes `producer: "grounded"` on an agent node, and the engine checks it on every
+  run.**
+- **What `grounded` promises, and no more:** every quote written was found in what the node read.
+  It does not say the quote supports the answer; that is left to a person in History, or to an
+  author's own check or node (a second agent node reading the answer and the quotes is
+  `generated`, and recorded as such). An absence cannot be quoted, so a "no" answer may have no
+  quotes; an author can narrow that with a check the engine already has, for example one that
+  fails when the answer is `false` and the draft contains "letrozole".
+- **A quote is found by an exact match after a fixed normalisation:** Unicode form NFC, runs of
+  whitespace collapsed to one space, case kept. Punctuation and Markdown are not normalised away.
+  For a Markdown value the quote is matched against the source text, as `in` does. The rule has a
+  version, recorded on the row.
+- **Fuzzy search explains a failure and never passes one.** A near match can differ in the one
+  word that matters (a dropped "not", "5 mg" against "50 mg"). When the exact match fails, the
+  engine finds the nearest passage and records where the quote differs; the retry message carries
+  that.
+- **Quotes are checked against what the node itself read:** the inputs and node outputs named in
+  its prompt parts. For an extracted input that is the extracted text. A quote found only in
+  something the node did not read does not count.
+- **A quote that is not found fails the node,** through its `onInvalid` like any invalid reply, so
+  a retry can ask again. The value is never downgraded to `generated`.
+
+### The `evidence` format
+
+A registry format, `evidence`: a list of objects the model writes, each `{ source, quote }`.
+`source` names one of the node's reads and `quote` is `plaintext`. A format carries evidence by a
+member that references it:
+
+```json
+{
+  "answer": true,
+  "reason": "The plan starts letrozole.",
+  "evidence": [
+    { "source": "input.consult_draft", "quote": "start letrozole 2.5 mg daily" }
+  ]
+}
+```
+
+- **An empty list is allowed.** The record keeps the number of quotes, and an author who wants at
+  least one writes a check for it.
+- **The producer and the format agree, both ways.** Publish refuses a `grounded` node whose format
+  has no evidence member, and a `generated` node whose format has one. Quotes that are written
+  are then always checked.
+- **An author's own format needs no keyword:** it has a member `{ "$ref": "evidence" }` and its
+  node is `grounded`, or it has none and its node is `generated`. No keyword sits beside the
+  `evidence` reference in this version; the closed list can take one later (a looser match at one
+  use, or a limit on which reads may be quoted).
+
+### One `judgement`, narrowed by `x-evidence`
+
+`judgement` stays one format and gains a member: `evidence`, which is the `evidence` list or
+`null`. It is narrowed at its use, as `markdown` is by `x-layout`
+([`input-kinds.md`](input-kinds.md) § Text formats):
+
+```json
+{ "$ref": "judgement", "x-evidence": "quoted" }
+```
+
+- **`x-evidence` is a restricting keyword.** One value restricts `evidence` to `null`, and the
+  node is `generated`; the other restricts it to the list, and the node is `grounded`. A
+  `generated` judgement therefore writes `"evidence": null`, where 31's has two members.
+- **`judgement` without the keyword is refused at the next spec version.** The migration rewrites
+  each to the no-evidence value, so no node gains a grounding claim it has not shown.
+- **Open with the owner: how the two values are written.** The round used `"none"` and
+  `"quoted"`; the owner asked whether `false` and `true` would do, and whether more values are
+  expected.
+
+### What the record keeps
+
+One entry per quote, in the value's order, with the normalisation rule's version once per row.
+Member names are illustrative and are settled when the slice is planned.
+
+```json
+"evidence": {
+  "normalisation": 1,
+  "quotes": [
+    {
+      "source": "input.consult_draft",
+      "quoteHash": "sha256:9f2c…",
+      "found": true,
+      "offset": 1482,
+      "length": 28,
+      "matches": 1,
+      "nearest": null
+    }
+  ]
+}
+```
+
+A failed attempt's entry, where the model wrote "25 mg" and the draft says "2.5 mg":
+
+```json
+{
+  "source": "input.consult_draft",
+  "quoteHash": "sha256:41b7…",
+  "found": false,
+  "offset": null,
+  "length": null,
+  "matches": 0,
+  "nearest": { "offset": 1482, "length": 28, "differences": [ { "offset": 1498, "length": 3 } ] }
+}
+```
+
+- **The match and its place are the engine's, so they live in the record,** not in the value. The
+  model writes every member of a value and counts positions badly, and the engine does not
+  rewrite a reply.
+- **Offsets count Unicode code points into the value as stored,** before normalisation. Offsets
+  into the normalised text are not stored: that text exists only while the check runs, and can be
+  made again from the original and the rule's version. `length` is the match's length in the
+  original, which can differ from the quote's.
+- **When a quote occurs more than once,** the entry keeps the first match and the number of
+  matches.
+- **Row and column are not stored.** History works them out for display while the text is kept.
+
+### Lineage (#1414, Milestone 41)
+
+Lineage as filed walks node to node by each node's recorded reads, and does not depend on this.
+The quote offsets add a last hop, from a grounded node's value to the passage in what it read:
+for grounded nodes only, one hop only, into the extracted text and not onto the page of a PDF.
+Highlighting needs the text, and after retention ends (#368) the offsets and hashes remain. The
+owner is content with that: on a re-run, the reproducible checks show whether it matches the
+original, and the lineage shows how the original went while its text is kept.
+
 ## Still to grill
 
-`grounded` and the evidence check (#1439), `detected` (#1440), grounding in retrieved sources
-(#1441), closed formats as verifiable (#1415), one classifier answering several questions (#1416),
-and recording an agent's tool calls (#1445).
+How `x-evidence`'s two values are written (#1439), `detected` (#1440), grounding in retrieved
+sources (#1441), closed formats as verifiable (#1415), one classifier answering several questions
+(#1416), and recording an agent's tool calls (#1445).

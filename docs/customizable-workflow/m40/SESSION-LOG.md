@@ -157,11 +157,18 @@ upload is #1566, in Milestone 42. The details are in `input-kinds.md` § Transcr
 were measured for reading `.vtt` and `.srt` files, and the owner chose libse, with a check beside
 it that refuses a malformed file.
 
+**Round 2 settled the `grounded` producer** (#1439): the author declares it and the engine checks
+every quote by an exact match after a fixed normalisation, against what the node read; a quote not
+found fails the node. A new registry format `evidence` (a list of `{ source, quote }`) carries the
+quotes, and `judgement` gains it as a member narrowed by `x-evidence`. The record keeps each
+quote's place in the original text. How `x-evidence`'s two values are written is open with the
+owner.
+
 **Next session:**
 
 1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
-2. Continue the extraction and production group: `grounded` (#1439), `detected` (#1440), grounding
-   in retrieved sources (#1441), then #1415, #1416 and #1445.
+2. Settle how `x-evidence`'s values are written, then continue the extraction and production
+   group: `detected` (#1440), grounding in retrieved sources (#1441), then #1415, #1416 and #1445.
 
 ## Session 2 (2026-11-26 and 2026-11-27): the inputs group, eight rounds
 
