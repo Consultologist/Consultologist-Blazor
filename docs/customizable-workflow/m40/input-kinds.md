@@ -28,8 +28,12 @@ sentences are in a spec.
 
 - **A file is a value, by reference only.** It is never inline base64.
 - **Two catalogue formats, `document` and `image`.** Each is a closed object of `mediaType`, `size`
-  and `sha256`, with the accepted media types as an `enum` on `mediaType`. A package narrows by
-  declaring its own format with a shorter enum. There is no new dialect keyword.
+  and `sha256`, with the accepted media types as an `enum` on `mediaType`. There is no new dialect
+  keyword.
+- **An input narrows the media types beside the reference** (the owner, 2026-12-01, replacing
+  "a package declares its own format with a shorter enum"):
+  `{ "$ref": "document", "properties": { "mediaType": { "enum": ["application/pdf"] } } }`.
+  Publish checks that the list is a subset of the catalogue's.
 - **No specVersion 31 package changes meaning.** Everything here arrives with the next spec version.
 - **The template decides what a prompt gets,** by the read it places: `.value` sends the file as a
   message part, `.content` sends text. Publish refuses a file part when the bound agent does not
@@ -163,8 +167,9 @@ A CSV or XLSX file fills an array-of-objects input (#1434).
     choose the agent. An agent node may use a narrowed named format.
   - **Identity is the base name plus the added keywords,** hashed with them applied. Block and
     inline stay different types, so both of 31's layout checks hold.
-  - **What may sit beside a `$ref` is a closed list, checked at publish,** starting with
-    `x-layout` on `markdown`. Fewer media types on a file format is a candidate for the list.
+  - **What may sit beside a `$ref` is a closed list, checked at publish.** It has two entries:
+    `x-layout` on `markdown`, and a shorter list of media types on `document` and `image` (§ The
+    file model). Others are added one at a time, each with a check that it only narrows.
   - **The model learns the layout from a sentence.** `x-` keywords are stripped from the format
     sent, so the registry holds one sentence per `x-layout` value and the engine adds the matching
     one to the `description` it sends. Standard keywords that strict mode accepts go in the schema
@@ -216,8 +221,7 @@ Decided here, so that the declaration changes once.
 
 ## Open
 
-- **Whether narrowing `document` to fewer media types joins the closed list,** replacing "a
-  package declares its own format with a shorter enum" (§ The file model). For the formats group.
+- **How a narrowed format is shown** in the Editor's pickers, the record and History.
 - **How the converter gets from the layout model's output to the engine's Markdown,** what
   converts DOCX, and the model's price and availability in the engine's region: #1538, with the
   findings in [`layout-model.md`](layout-model.md). Its reading half is done in the next planning

@@ -72,7 +72,8 @@ What bears on Milestone 40:
   - `markdown_block` and `markdown_inline` retired with no aliases, rewritten by the migration;
   - the agent binding keyed by the base name and producer; an agent node may use a narrowed format;
   - identity is the base name plus the added keywords, so block and inline stay different types;
-  - a closed list of what may sit beside a `$ref`, starting with `x-layout`;
+  - a closed list of what may sit beside a `$ref`: `x-layout` on `markdown`, and a shorter list of
+    media types on `document` and `image`, which replaces a package declaring its own file format;
   - `extract.format` written the same way.
 
   It lifts three 31 rules, read in part 02 on `m39-build`: an inline schema carries no layout
