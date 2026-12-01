@@ -52,7 +52,7 @@ public static class ModelFailureKinds
 
 /// <summary>
 /// #1556 ruling 3 (part 08 § 4; D10): the model-service failure that ended a step: its <paramref name="Kind"/>
-/// (<see cref="ModelFailureKinds"/>) and the last answer's HTTP <paramref name="Status"/>, null for a time-out or no
-/// connection. Never the service's message or any text.
+/// (<see cref="ModelFailureKinds"/>) and the last answer's HTTP <paramref name="Status"/>, null when there was no response
+/// (#1560 ruling 3: a 408 time-out has its status). Never the service's message or any text.
 /// </summary>
 public sealed record ModelFailure(string Kind, int? Status);

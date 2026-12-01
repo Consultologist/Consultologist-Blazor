@@ -12,7 +12,7 @@ namespace Consultologist.Api.V31;
 /// key it is about (package text), if any; <paramref name="Number"/> a count or minutes, if any. #1556 ruling 3 (D13): for a
 /// <c>job-failed</c> that the model service ended, <paramref name="FailureKind"/> is the cause (a word of
 /// <see cref="Consultologist.PackageFormat.V31.Run.ModelFailureKinds"/>) and <paramref name="Status"/> the last answer's HTTP
-/// status, null for a time-out or no connection. Never a value from an input, a model or a profile, nor the service's words.
+/// status, null when there was no response. Never a value from an input, a model or a profile, nor the service's words.
 /// </summary>
 public sealed record OperatorAlert(string Kind, string? JobId, string? Key, int? Number, string? FailureKind = null, int? Status = null);
 
@@ -82,8 +82,8 @@ public sealed class OperatorAlerts(IGraphMailClient mail, IConfiguration configu
 
     /// <summary>
     /// The alert's message: its subject and its body, ids, keys and counts only; #1556 ruling 3 (D13): then, when the model
-    /// service ended the job, the cause (<c>Failure:</c>), the HTTP status (<c>Status:</c>, <c>none</c> for a time-out or no
-    /// connection) and the link to the cause's section of the operator's guide (<c>Guide:</c>).
+    /// service ended the job, the cause (<c>Failure:</c>), the HTTP status (<c>Status:</c>, <c>none</c> when there was no
+    /// response) and the link to the cause's section of the operator's guide (<c>Guide:</c>).
     /// </summary>
     internal static (string Subject, string Body) Compose(OperatorAlert alert)
     {

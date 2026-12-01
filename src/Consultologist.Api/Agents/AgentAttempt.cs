@@ -12,7 +12,7 @@ namespace Consultologist.Api.Agents;
 /// #1503 (specVersion 31, area 06; part 09 § 3.4; D7): how one attempt of an agent call ended: the reply and its tokens; or
 /// a 429 (<see cref="AgentOutcomeKind.Throttled"/>) or another service failure, with the wait the service asked for in
 /// milliseconds when it named one, the failure's kind (#1556 ruling 3, D6: a word of <see cref="ModelFailureKinds"/>) and
-/// the answer's HTTP <paramref name="Status"/> (null for a time-out or no connection), never its content.
+/// the answer's HTTP <paramref name="Status"/> (null when there was no response), never its content.
 /// </summary>
 public sealed record AgentAttempt(AgentOutcomeKind Kind, string? Text, ConsultTokenUsage? Tokens, int? RetryAfterMilliseconds, string? ErrorKind, int? Status = null)
 {
@@ -34,10 +34,12 @@ public sealed record AgentAttempt(AgentOutcomeKind Kind, string? Text, ConsultTo
     /// HTTP 429 is throttled, with the response's <c>retry-after-ms</c> or else its <c>retry-after</c> (seconds, or an HTTP date
     /// from <paramref name="now"/>); a 5xx response is <c>server-error</c>, with the same wait; a 401 or a 403 is
     /// <c>access</c>; a 404 <c>not-found</c>; a 400 is <c>filtered</c> or <c>too-long</c> when its <c>error.code</c> is one of
-    /// <see cref="CodesOf400"/>, else <c>rejected</c>; any other 4xx is <c>rejected</c> (D14: 408, 409 and 425 too). Each
-    /// carries its HTTP status; only the status and that code are read, never the message, the body or a header but the
-    /// wait. A time-out (a cancellation not of <paramref name="cancellation"/>) is <c>timeout</c> and no connection (an
-    /// <see cref="HttpRequestException"/> with no status, bare or as the SDK wraps it) <c>connection</c>, with no status.
+    /// <see cref="CodesOf400"/>, else <c>rejected</c>; #1560 ruling 3 (D7): a 408 is <c>timeout</c>, with no wait read; any
+    /// other 4xx is <c>rejected</c> (409, 413 and 425 too). Each carries its HTTP status; only the status and that code are
+    /// read, never the message, the body or a header but the wait. A time-out (a cancellation not of
+    /// <paramref name="cancellation"/>) is <c>timeout</c> and no connection (an <see cref="HttpRequestException"/> with no
+    /// status, bare or as the SDK wraps it) <c>connection</c>, with no status. An answer with a status the table doesn't
+    /// name (1xx, 3xx, above 599) is null here: the attempt throws <see cref="ModelServiceAnswerException"/> in its place.
     /// #1560 ruling 1 (D5): the SDK's error on a response status it doesn't know (<see cref="IsUnknownResponseStatus"/>, and
     /// only that error, never wrapped) is <c>server-error</c>, status 200, with no tokens. An empty reply
     /// (<see cref="IsEmptyReply"/>) is not a failure: it is <see cref="EmptyReply"/>, a completed attempt with empty text,
@@ -61,6 +63,9 @@ public sealed record AgentAttempt(AgentOutcomeKind Kind, string? Text, ConsultTo
                 return Failure(ModelFailureKinds.Access, refused.Status);
             case ClientResultException { Status: 404 }:
                 return Failure(ModelFailureKinds.NotFound, 404);
+            case ClientResultException { Status: 408 }:
+                // #1560 ruling 3 (D7): the service timed out; no header is read for the wait, so the activity's back-off applies
+                return Failure(ModelFailureKinds.Timeout, 408);
             case ClientResultException { Status: 400 } bad:
                 return Failure(CodeOf(bad.GetRawResponse()) is { } code && CodesOf400.TryGetValue(code, out var kind) ? kind : ModelFailureKinds.Rejected, 400);
             case ClientResultException { Status: >= 400 and <= 499 } other:
