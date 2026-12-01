@@ -147,6 +147,66 @@ hyperlinks are written as Markdown links. Annotations (highlights, comments) can
 | The engine's OCR resource and region rule | `docs/CONFIGURATION.md` on `m39-build`, § OCR for image-only PDFs |
 | The libraries | each project's repository and NuGet page: [Mammoth](https://github.com/mwilliamson/dotnet-mammoth), [DocSharp](https://github.com/manfromarce/DocSharp), [MarkItDown](https://github.com/microsoft/markitdown), [Pandoc](https://pandoc.org/MANUAL.html), [ReverseMarkdown](https://github.com/mysticmind/reversemarkdown-net), [Html2Markdown](https://github.com/baynezy/Html2Markdown), [Markdig](https://github.com/xoofx/markdig) |
 
+## The measuring half, step one: the DOCX libraries (2026-12-01)
+
+Run on the planning machine as throwaway scripts outside the repository, by the owner's exception
+of 2026-12-01. Step two, the service candidates, waits for an Azure sign-in.
+
+**What was run.** One fictional DOCX, written by hand as WordprocessingML so its bytes are fixed
+(not saved by Word). It holds a title, three heading levels, bullet and numbered lists with a
+nested level, a simple table, a table with a column span and a row span, a table whose cell holds
+two paragraphs and a list, a link, a footnote, a picture with a caption, an equation, a soft line
+break, a page header, and text using Markdown's characters. A second copy adds paragraphs that
+start with `#`, `1.`, `-` and a typed tag. Each output was parsed with 31's thirteen extensions
+plus grid tables, raw HTML disabled. Versions: DocSharp.Docx 0.21.0, Mammoth 1.13.0,
+ReverseMarkdown 6.3.1, Html2Markdown 8.1.2.24, Markdig 0.41.3, on .NET 10.
+
+| | DocSharp | Mammoth, then ReverseMarkdown | Mammoth, then Html2Markdown |
+|---|---|---|---|
+| Same bytes, five conversions in one process and two separate processes | yes | yes | yes |
+| Headings | kept; the title also becomes a level 1 | kept; the title is a plain paragraph | as ReverseMarkdown |
+| Lists, with nesting | kept; every numbered item is written `1.` | kept, numbered 1, 2, 3 | kept |
+| Simple table | a pipe table | a pipe table | left as HTML |
+| Merged cells | spans dropped without a mark; each value stays in its column | **values move:** the row under a row span shifts one column left, and a spanned header is written twice | left as HTML |
+| Paragraphs and a list in a cell | `<br />` tags, and the list as text | `<br>` tags and an HTML `<ul>` | left as HTML |
+| Markdown's characters in text | escaped, but for a paragraph starting `1.`, which becomes a list | **not escaped at a line's start:** `# …` becomes a heading, `1. …` and `- …` become lists | not checked |
+| Soft line break | a `<br>` tag | a hard break | not checked |
+| Footnote | plain `[2]` text, not a footnote | a numbered list at the end with a back link | not checked |
+| Picture | dropped, with its description | written as an image with the bytes inline | as ReverseMarkdown |
+| Caption | a plain paragraph | a plain paragraph | a plain paragraph |
+| Equation | **dropped** | **dropped** (Mammoth's HTML has none) | dropped |
+| Page header | **written at the top of the body** | left out | left out |
+
+ReverseMarkdown gave the same bytes with its defaults and with unknown tags set to bypass.
+
+**What it shows.**
+
+- **Both libraries give the same bytes on each run.** That half of the owner's rule is met. It was
+  not checked across machines or library versions.
+- **Neither keeps tables.** DocSharp loses spans silently. ReverseMarkdown puts values under the
+  wrong headers, which is worse than losing them. Neither writes a grid table, and both write
+  HTML tags for blocks in a cell, which the engine shows as the characters typed.
+- **Neither keeps a formula as the characters written,** the owner's rule of 2026-11-30.
+- **ReverseMarkdown is unsafe on text:** a paragraph the author typed as `# note` comes out as a
+  heading.
+- **Html2Markdown is out:** it left every table as HTML, the simple one included.
+- **Mammoth's HTML, before any Markdown step, is faithful.** It keeps headings, nested lists, both
+  spans, the blocks in a cell and the picture's description, and leaves the page header out. It
+  loses only the equation, and writes the title as a paragraph (its style map can change that).
+
+**What this means for the DOCX choice.** By the owner's rule, own code is chosen, since neither
+off-the-shelf route keeps tables. There are two shapes of own code to choose between, and step two
+bears on the choice:
+
+- **Own code from the DOCX,** on the Open XML SDK: reads everything, the equation included.
+- **Mammoth to HTML, then own code from HTML to Markdown.** The layout service also writes its
+  tables as HTML, so one HTML-table-to-grid-table writer could serve DOCX, PDF and scans. The
+  equation needs a separate read of the DOCX.
+
+**Limits of this step.** One hand-written file. A file saved by Word has more in it: tracked
+changes, text boxes, content controls, lists numbered through styles, nested tables. Those are for
+the converter slice's fixtures.
+
 ## To investigate (#1538): the measuring half
 
 The reading half is above. The measuring half (calls to the service and throwaway scripts, on
