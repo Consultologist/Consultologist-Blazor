@@ -53,12 +53,12 @@ public static class ModelFailure31
 
     /// <summary>
     /// D12: <i>Email the operator</i>, to <see cref="Contact.SupportAddress"/>, the job id and the kind filled in, each
-    /// URL-encoded; no other text.
+    /// URL-encoded; no other text. #1560 ruling 3 (D9): the body's line break is <c>%0D%0A</c>.
     /// </summary>
     public static string MailHref(string jobId, string kind)
     {
         var id = Uri.EscapeDataString(jobId);
-        return $"mailto:{Contact.SupportAddress}?subject=Consultologist%20job%20{id}&body=Job%3A%20{id}%0AError%3A%20{Uri.EscapeDataString(kind)}";
+        return $"mailto:{Contact.SupportAddress}?subject=Consultologist%20job%20{id}&body=Job%3A%20{id}%0D%0AError%3A%20{Uri.EscapeDataString(kind)}";
     }
 
     /// <summary>

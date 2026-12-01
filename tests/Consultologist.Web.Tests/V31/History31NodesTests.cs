@@ -794,7 +794,7 @@ public class History31NodesTests : ClientRenderTestContext
         var line = page.Find(".history31-header .history31-error").ParentElement!;
         Assert.Equal($"/help#model-error-{kind}", line.QuerySelector("a.model-failure-help")!.GetAttribute("href"));
         Assert.Equal(
-            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0AError%3A%20{kind}",
+            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0D%0AError%3A%20{kind}",
             line.QuerySelector("a.model-failure-mail")!.GetAttribute("href"));
         Assert.Single(page.FindAll("a.model-failure-help"));
     }

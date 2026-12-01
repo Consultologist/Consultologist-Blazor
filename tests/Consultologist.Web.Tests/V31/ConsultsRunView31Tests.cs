@@ -248,7 +248,7 @@ public class ConsultsRunView31Tests : ClientRenderTestContext
             Assert.Equal($"/help#model-error-{kind}", page.Find(".run31-results a.model-failure-help").GetAttribute("href"));
         }, Settle);
         Assert.Equal(
-            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0AError%3A%20{kind}",
+            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0D%0AError%3A%20{kind}",
             page.Find(".run31-results a.model-failure-mail").GetAttribute("href"));
         // beside the sentence: in its bar
         Assert.Same(page.Find(".run31-error").ParentElement, page.Find("a.model-failure-help").Closest(".run31-error-line"));

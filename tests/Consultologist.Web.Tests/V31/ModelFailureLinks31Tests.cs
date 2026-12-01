@@ -111,11 +111,11 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
     public void TheMailLink_IsD12sForm_WithTheJobIdAndTheKindEncoded()
     {
         Assert.Equal(
-            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0AError%3A%20access",
+            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0D%0AError%3A%20access",
             ModelFailure31.MailHref(JobId, "access"));
         // an id or a kind that holds a character a URL gives meaning to is encoded, so it can't add a recipient or a field
         Assert.Equal(
-            "mailto:support@consultologist.ai?subject=Consultologist%20job%20a%26cc%3Dx%40y&body=Job%3A%20a%26cc%3Dx%40y%0AError%3A%20not-found",
+            "mailto:support@consultologist.ai?subject=Consultologist%20job%20a%26cc%3Dx%40y&body=Job%3A%20a%26cc%3Dx%40y%0D%0AError%3A%20not-found",
             ModelFailure31.MailHref("a&cc=x@y", "not-found"));
     }
 
@@ -146,7 +146,9 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
 
         Assert.Equal(["subject", "body"], fields.Keys);
         Assert.Equal($"Consultologist job {JobId}", fields["subject"]);
-        Assert.Equal($"Job: {JobId}\nError: filtered", fields["body"]);
+        // #1560 ruling 3 (D9): the body's line break is a mail's own, CRLF
+        Assert.EndsWith($"&body=Job%3A%20{JobId}%0D%0AError%3A%20filtered", href, StringComparison.Ordinal);
+        Assert.Equal($"Job: {JobId}\r\nError: filtered", fields["body"]);
         foreach (var word in new[] { "Margaret", "Okafor", "Plan for", "node.plan", "Sample" })
         {
             Assert.DoesNotContain(word, Uri.UnescapeDataString(href), StringComparison.OrdinalIgnoreCase);
