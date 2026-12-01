@@ -127,7 +127,7 @@ public class RunDiagram31E2ETests
     [Fact]
     public async Task TheDiagram_DrawsUnderTheProductionContentSecurityPolicy()
     {
-        var policy = ProductionPolicy();
+        var policy = ProductionPolicy.Read();
         var (page, document, violations) = await OpenUnderPolicyAsync(policy, draw: true);
 
         Assert.Equal(policy, (await document.AllHeadersAsync())["content-security-policy"]);
@@ -136,7 +136,7 @@ public class RunDiagram31E2ETests
 
         // A late violation (after the drawing) is not missed: read the list again once the network is idle
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-        var late = await ReadViolationsAsync(page);
+        var late = await ProductionPolicy.ViolationsAsync(page);
         Assert.True(late.Length == 0, "Content-Security-Policy violations after settling: " + string.Join("; ", late));
     }
 
@@ -148,50 +148,23 @@ public class RunDiagram31E2ETests
     [Fact]
     public async Task TheDetector_ReportsAViolation_UnderAStricterPolicy()
     {
-        var policy = ProductionPolicy().Replace(" 'unsafe-eval'", "");
+        var policy = ProductionPolicy.Read().Replace(" 'unsafe-eval'", "");
         Assert.DoesNotContain("'unsafe-eval'", policy);
         var (page, _, _) = await OpenUnderPolicyAsync(policy, draw: false);
 
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-        var violations = await ReadViolationsAsync(page);
+        var violations = await ProductionPolicy.ViolationsAsync(page);
         Assert.NotEmpty(violations);
         Assert.Contains(violations, v => v.StartsWith("script-src", StringComparison.Ordinal));
     }
-
-    private static string ProductionPolicy()
-    {
-        var config = Path.Combine(BrowserFixture.RepoRoot(), "src", "Consultologist.Web", "staticwebapp.config.json");
-        return JsonDocument.Parse(File.ReadAllText(config)).RootElement
-            .GetProperty("globalHeaders").GetProperty("content-security-policy").GetString()!;
-    }
-
-    private static Task<string[]> ReadViolationsAsync(IPage page) => page.EvaluateAsync<string[]>("() => window.__cspViolations");
 
     // Navigates to the history page with the policy on the document response and the collector installed; with draw, also draws the diagram
     private async Task<(IPage Page, IResponse Document, string[] Violations)> OpenUnderPolicyAsync(string policy, bool draw)
     {
         var page = await _fixture.Browser.NewPageAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
         await ApiMock.Install31Async(page, Api());
-        await page.RouteAsync(request => true, async route =>
-        {
-            if (route.Request.ResourceType != "document" || !route.Request.IsNavigationRequest)
-            {
-                await route.FallbackAsync();
-                return;
-            }
 
-            var response = await route.FetchAsync();
-            var headers = response.Headers.ToDictionary(h => h.Key, h => h.Value, StringComparer.OrdinalIgnoreCase);
-            headers["content-security-policy"] = policy;
-            await route.FulfillAsync(new() { Response = response, Headers = headers });
-        });
-        await page.AddInitScriptAsync("""
-            window.__cspViolations = [];
-            document.addEventListener('securitypolicyviolation', e =>
-                window.__cspViolations.push(e.violatedDirective + ' blocked=' + e.blockedURI + ' source=' + e.sourceFile));
-            """);
-
-        var document = await page.GotoAsync($"{_fixture.BaseUrl}/history/{Fixtures31.JobId}", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+        var document = await ProductionPolicy.OpenAsync(page, $"{_fixture.BaseUrl}/history/{Fixtures31.JobId}", policy);
         if (draw)
         {
             await page.ClickAsync(".history31-run-diagram", new() { Timeout = 30_000 });
@@ -199,6 +172,6 @@ public class RunDiagram31E2ETests
             await page.WaitForSelectorAsync(".run-dag-panel [role=link]", new() { Timeout = 30_000 });
         }
 
-        return (page, document!, await ReadViolationsAsync(page));
+        return (page, document, await ProductionPolicy.ViolationsAsync(page));
     }
 }

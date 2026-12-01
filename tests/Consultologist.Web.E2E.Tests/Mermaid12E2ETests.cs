@@ -159,24 +159,12 @@ public class Mermaid12E2ETests
     {
         var page = await _fixture.Browser.NewPageAsync();
         await ApiMock.InstallAsync(page);
-        var console = new ConcurrentQueue<string>();
-        page.Console += (_, message) => console.Enqueue(message.Type + ": " + message.Text);
-
         await page.GotoAsync(_fixture.BaseUrl, new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-        await page.WaitForFunctionAsync("() => !!window.consultologistMermaid", null, new() { Timeout = 30_000 });
-        await page.EvaluateAsync(
-            """
-            async () => {
-                await window.consultologistMermaid.ensure();
-                const initialize = window.mermaid.initialize;
-                window.mermaid.initialize = config => initialize.call(window.mermaid, { ...config, logLevel: "warn" });
-            }
-            """);
+        var console = await MermaidProbe.WatchConsoleAsync(page);
         return (page, console);
     }
 
-    private static string[] LayoutFallbacks(ConcurrentQueue<string> console) =>
-        console.Where(m => m.Contains("Layout algorithm") || m.Contains("is not registered")).ToArray();
+    private static string[] LayoutFallbacks(ConcurrentQueue<string> console) => MermaidProbe.LayoutFallbacks(console);
 
     /// <summary>
     /// 12 no longer sets <c>window.mermaid.version</c> (11 did); its version is what its <c>info</c> diagram draws

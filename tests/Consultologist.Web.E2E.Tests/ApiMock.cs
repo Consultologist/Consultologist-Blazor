@@ -25,14 +25,17 @@ internal static class ApiMock
     private static Task Fulfill(IRoute route, string body) =>
         route.FulfillAsync(new() { Status = 200, ContentType = "application/json", Body = body });
 
-    /// <summary>Register routes; call before navigating.</summary>
-    public static async Task InstallAsync(IPage page)
+    /// <summary>
+    /// Register routes; call before navigating. <paramref name="detail"/> is the body the job's detail route answers
+    /// (default: <see cref="DetailJson"/>); a 5-30 run diagram test hands the job it draws.
+    /// </summary>
+    public static async Task InstallAsync(IPage page, string? detail = null)
     {
         // Catch-all first (lowest precedence): abort any other API call.
         await page.RouteAsync($"{ApiHost}/**", route => route.AbortAsync());
 
         await page.RouteAsync("**/Account/Jobs*", route => Fulfill(route, JobsJson()));
-        await page.RouteAsync("**/ConsultGenerationJobs/*", route => Fulfill(route, DetailJson()));
+        await page.RouteAsync("**/ConsultGenerationJobs/*", route => Fulfill(route, detail ?? DetailJson()));
         await page.RouteAsync("**/WorkflowPackages/Current", route => Fulfill(route, PackageJson()));
     }
 
