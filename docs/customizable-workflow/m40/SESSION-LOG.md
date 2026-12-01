@@ -153,7 +153,9 @@ extraction is `true` for both kinds, and an agent may be declared `true` by its 
 **Transcripts become their own format** (#1432, retitled): a list of turns with speaker, text and
 times in milliseconds. The engine no longer flattens a transcript file; a `computed` node does,
 with a new operation. Audio and video stay outside the engine, and whether a recording becomes an
-upload is #1566, in Milestone 42. The details are in `input-kinds.md` § Transcripts.
+upload is #1566, in Milestone 42. The details are in `input-kinds.md` § Transcripts. Two libraries
+were measured for reading `.vtt` and `.srt` files, and the owner chose libse, with a check beside
+it that refuses a malformed file.
 
 **Next session:**
 

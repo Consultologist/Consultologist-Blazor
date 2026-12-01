@@ -173,6 +173,48 @@ Decided on 2026-12-01, with the extraction and production group ([`producers.md`
 - **The existing switch-gated speech-to-text path is kept as it is** (`AzureSpeechToText.cs` on
   `m39-build`).
 
+### Reading the files: two libraries measured (2026-12-01)
+
+The owner prefers a library to the engine's own readers, and accepts that the flattened text may
+then differ from 31's. Both were run, as a throwaway script outside the repository, on the
+engine's transcript fixtures (the inputs of `tests/DocumentExtractionTests.cs` and
+`scripts/fixtures/meeting.vtt` on `m39-build`) and three more written for the purpose.
+
+| | SubtitlesParser 1.5.1 | libse 5.4.0 (Subtitle Edit) |
+|---|---|---|
+| Licence | MIT (repository) | MIT (the package's `LICENSE.txt`) |
+| Upkeep | last pushed 2025-09; targets .NET Standard 2.1 | current; targets .NET 10 |
+| Valid VTT and SRT: cues and times | right on every fixture, in whole milliseconds | the same |
+| Header, `NOTE`, `STYLE`, `REGION`, cue ids, BOM, CRLF, short timestamps | handled | handled |
+| Speaker | none: the voice tag or `Name:` prefix is left in the text | the same; its `Actor` is empty |
+| Entities (`&lt;`) | left as written | **decoded early:** `&lt;b&gt;` becomes `<b>`, which the tag stripping then removes as a tag |
+| Cue settings (`align:start`) | dropped | **rewritten into the text** as `{\an1}` |
+| A block that is not a cue, between two cues | **dropped silently:** the speech is lost | **joined to the cue before it** |
+| An SRT cue with a bad timing line | kept, with end time `-1` | joined to the cue before it, with its number and timing line as text |
+| A file with no cues | 0 cues | 0 cues |
+
+- **Either library replaces only the reading of the container:** the two extractors (37 and 46
+  lines) and the block reading inside `TranscriptTurns.cs`. Finding the speaker, cleaning the
+  text and merging cues into turns stay the engine's rule.
+- **Neither refuses a malformed file.** The engine refuses one as corrupt today, so that speech is
+  never dropped silently. With a library that check has to be added beside it.
+
+**Decided (the owner, 2026-12-01): libse reads the container.**
+
+- **libse gives the cues and their times;** the engine keeps its rule for the speaker, the
+  cleaning and the turns, applied to those cues.
+- **A check beside it refuses a file as corrupt,** so that speech is never dropped or mislabelled
+  silently. It refuses when the library returns fewer cues than the file has timing lines, when a
+  cue has a negative time, or when a cue's text holds a blank line. The last is what libse's
+  joining looks like: in both malformed fixtures the stray block arrived inside the cue before
+  it, after a blank line, which a real cue cannot hold.
+- **Two known differences from 31,** accepted with the choice:
+  - libse decodes entities before the engine strips tags, so a spoken `&lt;b&gt;` reaches the
+    engine as `<b>` and is removed as a tag. 31 keeps it as the characters `<b>`.
+  - libse writes cue settings into the text as `{\an1}`. The engine's cleaning already removes
+    that form, so nothing shows.
+- **The flattened text is pinned by new goldens,** which may differ from 31's.
+
 ## The spreadsheet door
 
 A CSV or XLSX file fills an array-of-objects input (#1434).
