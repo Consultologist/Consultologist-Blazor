@@ -345,6 +345,7 @@ public class PlanRunnerAgentsTests
 
     [Theory]
     [InlineData("timeout", "timed out", null)]
+    [InlineData("timeout", "timed out", 408)]
     [InlineData("server-error", "returned an error", 503)]
     [InlineData("connection", "couldn't be reached", null)]
     public async Task AFailingService_FailsAfterFiveAttempts(string kind, string words, int? status)
@@ -380,9 +381,71 @@ public class PlanRunnerAgentsTests
     }
 
     /// <summary>
+    /// #1560 ruling 1 (D4; Review Focus 3): a response that is not a reply on each of five attempts is a server error, tried
+    /// again as a 5xx: the row counts every attempt's tokens, and its failure is the 200 that ended the step.
+    /// </summary>
+    [Fact]
+    public async Task AnUnfinishedReplyEachTime_FailsAfterFiveAttempts_AndCountsEveryAttemptsTokens()
+    {
+        var plan = RunFixture.Plan(Planned(), StubTemplates.Empty());
+        var unfinished = new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "server-error", Status: 200)
+        {
+            Detail = new JsonObject { ["tokens"] = new JsonObject { ["input"] = 120, ["output"] = 30, ["total"] = 150 } },
+        };
+        var host = new FakeRunHost(auto: true).Agent("node.plan", unfinished);
+        var recorder = new ListRecorder();
+        var runner = new PlanRunner(plan, new RunLimits(), host, recorder);
+
+        var result = await FakeRunHost.Drive(() =>
+        {
+            var run = runner.RunAsync(PlanRunnerLeavesTests.Inputs(), FakeRunHost.Start);
+            for (var wait = 1; wait <= 4; wait++)
+                host.Advance(TimeSpan.FromSeconds(5));
+            return run;
+        });
+
+        Assert.Equal(RunState.Failed, result.State);
+        Assert.Equal("The model service returned an error 5 times in a row. Run the workflow again later.", result.Sentence);
+        V31Contract.AssertSentence(new SourceRefusal("S09-011", result.Sentence!, ""));
+        Assert.Equal(5, host.Calls.Count);
+        var row = recorder.Row("node.plan");
+        var retries = row.Detail["retries"]!.AsArray();
+        Assert.Equal(4, retries.Count);
+        Assert.All(retries, r => Assert.Equal("server-error", (string?)r!["error"]));
+        Assert.Equal(Failure("server-error", 200), row.Detail["failure"]!.ToJsonString());
+        Assert.Equal("""{"input":600,"output":150,"total":750}""", row.Detail["tokens"]!.ToJsonString());
+    }
+
+    /// <summary>
+    /// #1560 ruling 1: an unfinished reply is not an invalid reply, so <c>onInvalid: "retry"</c> never asks for it again, and
+    /// not an empty one, so <c>failIfEmpty</c> never decides it.
+    /// </summary>
+    [Fact]
+    public async Task AnUnfinishedReply_IsNeverAskedAgainUnderOnInvalid_NorAnEmptyReply()
+    {
+        const string empty = "The plan came back empty for this consult draft.";
+        var plan = RunFixture.Plan(Planned(onInvalid: "retry", failIfEmpty: $"\"{empty}\""), StubTemplates.Empty());
+        var host = new FakeRunHost(auto: true).Agent("node.plan", new AgentOutcome(AgentOutcomeKind.ServiceFailure, null, 5000, "cut-off", Status: 200));
+        var recorder = new ListRecorder();
+
+        var result = await new PlanRunner(plan, new RunLimits(), host, recorder).RunAsync(PlanRunnerLeavesTests.Inputs(), FakeRunHost.Start)
+            .WaitAsync(TimeSpan.FromSeconds(30));
+
+        Assert.Equal(RunState.Failed, result.State);
+        Assert.Equal("The model's reply for this step was cut off at its length limit. Tell the operator.", result.Sentence);
+        V31Contract.AssertSentence(new SourceRefusal("S09-025", result.Sentence!, ""));
+        var call = Assert.Single(host.Calls);
+        Assert.False(call.Repair);
+        var row = recorder.Row("node.plan");
+        Assert.Null(row.Detail["invalid"]);
+        Assert.NotEqual(empty, row.Reason);
+        Assert.Equal(Failure("cut-off", 200), row.Detail["failure"]!.ToJsonString());
+    }
+
+    /// <summary>
     /// #1556 ruling 3 (D6, D9, D10): a failure no retry can help (the service refused the engine's access, couldn't find
-    /// what the workflow needs, filtered the step, found its text too long, or rejected its request) fails the node at
-    /// once, with its kind's sentence; the row's <c>failure</c> is its kind and the answer's status, and <c>retries</c> is empty.
+    /// what the workflow needs, filtered the step, found its text too long, or rejected its request; or the model's reply
+    /// was cut off at its length limit, #1560 ruling 1) fails the node at once, with its kind's sentence; the row's <c>failure</c> is its kind and the answer's status, and <c>retries</c> is empty.
     /// </summary>
     [Theory]
     [InlineData("access", 401, "S09-020", "The model service refused this engine's access. Tell the operator.")]
@@ -392,6 +455,7 @@ public class PlanRunnerAgentsTests
     [InlineData("filtered", 200, "S09-022", "The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator.")]
     [InlineData("too-long", 400, "S09-023", "This step's text is too long for the model. Shorten the inputs and run the workflow again.")]
     [InlineData("rejected", 422, "S09-024", "The model service rejected this step's request. Tell the operator.")]
+    [InlineData("cut-off", 200, "S09-025", "The model's reply for this step was cut off at its length limit. Tell the operator.")]
     public async Task AFailureNoRetryCanHelp_FailsTheNodeAtOnce(string kind, int status, string id, string sentence)
     {
         var plan = RunFixture.Plan(Planned(), StubTemplates.Empty());
@@ -415,6 +479,21 @@ public class PlanRunnerAgentsTests
         Assert.Equal(Failure(kind, status), row.Detail["failure"]!.ToJsonString());
         Assert.Equal(new ModelFailure(kind, status), result.Failure);
         Assert.True(ModelFailureKinds.IsFinal(kind));
+    }
+
+    /// <summary>
+    /// #1556 ruling 3 and #1560 ruling 1 (D1): the ten kinds, in order, <c>cut-off</c> the last; the first four are tried
+    /// again and the last six are final.
+    /// </summary>
+    [Fact]
+    public void TheKinds_AreTheTen_CutOffLast()
+    {
+        Assert.Equal(
+            ["capacity", "server-error", "timeout", "connection", "access", "not-found", "filtered", "too-long", "rejected", "cut-off"],
+            ModelFailureKinds.All);
+        Assert.Equal(ModelFailureKinds.All.Skip(4), ModelFailureKinds.All.Where(ModelFailureKinds.IsFinal));
+        Assert.Equal("cut-off", ModelFailureKinds.CutOff);
+        Assert.True(ModelFailureKinds.IsFinal("cut-off"));
     }
 
     /// <summary>#1556 ruling 3 (D10): retried attempts whose statuses differ: the failure holds the last answer's.</summary>
@@ -470,7 +549,7 @@ public class PlanRunnerAgentsTests
         Assert.Equal(new ModelFailure("access", 401), result.Failure);
     }
 
-    /// <summary>#1556 ruling 3 (D6): an error kind that is none of the nine is a server error: tried again, and named so.</summary>
+    /// <summary>#1556 ruling 3 (D6): an error kind that is none of the ten is a server error: tried again, and named so.</summary>
     [Fact]
     public async Task AnUnknownKind_IsAServerError()
     {

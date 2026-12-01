@@ -779,20 +779,22 @@ public class History31NodesTests : ClientRenderTestContext
             .Add(p => p.Texts, new RowText31(AIService, JobId)));
     }
 
-    [Fact]
-    public void AFailedRecord_WithAModelFailure_ShowsTheLinksBesideItsError()
+    [Theory]
+    [InlineData("not-found", 404)]
+    [InlineData("cut-off", 200)]
+    public void AFailedRecord_WithAModelFailure_ShowsTheLinksBesideItsError(string kind, int status)
     {
-        var error = RunSentences.ModelFailure("not-found");
+        var error = RunSentences.ModelFailure(kind);
         var rows = Record31Fixtures.Job().Rows
-            .Select(row => row.Key == "node.refine.judge#2" ? ModelFailureLinks31Tests.WithFailure(row, "not-found", 404) : row);
+            .Select(row => row.Key == "node.refine.judge#2" ? ModelFailureLinks31Tests.WithFailure(row, kind, status) : row);
 
         var page = RenderFailed(error, rows);
 
         Assert.Equal(error, page.Find(".history31-header .history31-error").TextContent.Trim());
         var line = page.Find(".history31-header .history31-error").ParentElement!;
-        Assert.Equal("/help#model-error-not-found", line.QuerySelector("a.model-failure-help")!.GetAttribute("href"));
+        Assert.Equal($"/help#model-error-{kind}", line.QuerySelector("a.model-failure-help")!.GetAttribute("href"));
         Assert.Equal(
-            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0AError%3A%20not-found",
+            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0D%0AError%3A%20{kind}",
             line.QuerySelector("a.model-failure-mail")!.GetAttribute("href"));
         Assert.Single(page.FindAll("a.model-failure-help"));
     }

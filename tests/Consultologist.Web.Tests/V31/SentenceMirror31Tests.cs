@@ -86,7 +86,7 @@ public class SentenceMirror31Tests
     [Fact]
     public void TheHelpPagesSentences_AreTheirRows()
     {
-        // #1556 ruling 3: the sentence each of the nine kinds' Help sections quotes, with the registry's placeholder for the count
+        // #1556 ruling 3: the sentence each of the ten kinds' Help sections quotes, with the registry's placeholder for the count
         Assert.Equal(Sentence("S09-010"), ModelFailure31.Sentence("capacity", "<n>"));
         foreach (var (kind, words) in new[] { ("timeout", "timed out"), ("server-error", "returned an error"), ("connection", "couldn't be reached") })
         {
@@ -100,6 +100,7 @@ public class SentenceMirror31Tests
         Assert.Equal(Sentence("S09-022"), ModelFailure31.Sentence("filtered", "<n>"));
         Assert.Equal(Sentence("S09-023"), ModelFailure31.Sentence("too-long", "<n>"));
         Assert.Equal(Sentence("S09-024"), ModelFailure31.Sentence("rejected", "<n>"));
+        Assert.Equal(Sentence("S09-025"), ModelFailure31.Sentence("cut-off", "<n>"));
     }
 
     [Fact]

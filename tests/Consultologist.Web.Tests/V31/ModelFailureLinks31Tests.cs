@@ -22,7 +22,7 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
     /// <summary>The intake mailbox (<c>EmailIntake__MailboxAddress</c>): an email to it from an active account starts a job.</summary>
     private const string IntakeMailbox = "consults@consultologist.ai";
 
-    private static readonly string[] TellTheOperator = ["access", "not-found", "filtered", "rejected"];
+    private static readonly string[] TellTheOperator = ["access", "not-found", "filtered", "rejected", "cut-off"];
 
     private static readonly string[] NoMail = ["too-long", "capacity", "server-error", "timeout", "connection"];
 
@@ -32,10 +32,11 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
         Render<ModelFailureLinks31>(parameters => parameters.Add(p => p.Kind, kind).Add(p => p.JobId, jobId));
 
     [Fact]
-    public void TheNineKinds_AreTheEngines()
+    public void TheTenKinds_AreTheEngines()
     {
         Assert.Equal(ModelFailureKinds.All, ModelFailure31.Kinds);
-        Assert.Equal(9, ModelFailure31.Kinds.Count);
+        Assert.Equal(10, ModelFailure31.Kinds.Count);
+        Assert.Equal("cut-off", ModelFailure31.Kinds[^1]);
     }
 
     [Theory]
@@ -69,7 +70,7 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
             Assert.Single(links.FindAll("a.model-failure-help"));
         }
 
-        // each sentence that says "Tell the operator." is one of these four, and no other kind's says it
+        // each sentence that says "Tell the operator." is one of these five, and no other kind's says it
         foreach (var kind in ModelFailureKinds.All.Where(ModelFailureKinds.IsFinal))
         {
             Assert.Equal(RunSentences.ModelFailure(kind).EndsWith("Tell the operator.", StringComparison.Ordinal), ModelFailure31.TellsTheOperator(kind));
@@ -81,6 +82,7 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
     [InlineData("not-found")]
     [InlineData("filtered")]
     [InlineData("rejected")]
+    [InlineData("cut-off")]
     public void TheMailLink_GoesToSupport_NeverToTheIntakeMailbox(string kind)
     {
         Assert.Equal("support@consultologist.ai", Contact.SupportAddress);
@@ -109,11 +111,11 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
     public void TheMailLink_IsD12sForm_WithTheJobIdAndTheKindEncoded()
     {
         Assert.Equal(
-            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0AError%3A%20access",
+            $"mailto:support@consultologist.ai?subject=Consultologist%20job%20{JobId}&body=Job%3A%20{JobId}%0D%0AError%3A%20access",
             ModelFailure31.MailHref(JobId, "access"));
         // an id or a kind that holds a character a URL gives meaning to is encoded, so it can't add a recipient or a field
         Assert.Equal(
-            "mailto:support@consultologist.ai?subject=Consultologist%20job%20a%26cc%3Dx%40y&body=Job%3A%20a%26cc%3Dx%40y%0AError%3A%20not-found",
+            "mailto:support@consultologist.ai?subject=Consultologist%20job%20a%26cc%3Dx%40y&body=Job%3A%20a%26cc%3Dx%40y%0D%0AError%3A%20not-found",
             ModelFailure31.MailHref("a&cc=x@y", "not-found"));
     }
 
@@ -144,7 +146,9 @@ public class ModelFailureLinks31Tests : ClientRenderTestContext
 
         Assert.Equal(["subject", "body"], fields.Keys);
         Assert.Equal($"Consultologist job {JobId}", fields["subject"]);
-        Assert.Equal($"Job: {JobId}\nError: filtered", fields["body"]);
+        // #1560 ruling 3 (D9): the body's line break is a mail's own, CRLF
+        Assert.EndsWith($"&body=Job%3A%20{JobId}%0D%0AError%3A%20filtered", href, StringComparison.Ordinal);
+        Assert.Equal($"Job: {JobId}\r\nError: filtered", fields["body"]);
         foreach (var word in new[] { "Margaret", "Okafor", "Plan for", "node.plan", "Sample" })
         {
             Assert.DoesNotContain(word, Uri.UnescapeDataString(href), StringComparison.OrdinalIgnoreCase);

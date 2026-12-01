@@ -15,7 +15,7 @@ public enum AgentOutcomeKind
     /// <summary>
     /// Another model-service failure, its <c>ErrorKind</c> one of <see cref="ModelFailureKinds"/>' words (#1556 ruling 3, D6):
     /// <c>server-error</c> (a 5xx), <c>timeout</c> or <c>connection</c>, tried again; or one no retry changes
-    /// (<see cref="ModelFailureKinds.IsFinal"/>), which fails the node at once. Any other word is a <c>server-error</c>.
+    /// (<see cref="ModelFailureKinds.IsFinal"/>, <c>cut-off</c> among them, #1560 ruling 1), which fails the node at once. Any other word is a <c>server-error</c>.
     /// </summary>
     ServiceFailure,
 

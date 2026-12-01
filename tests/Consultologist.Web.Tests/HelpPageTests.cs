@@ -55,6 +55,7 @@ public class HelpPageTests : ClientRenderTestContext
         { "filtered", RunSentences.ModelFailure("filtered"), "" },
         { "too-long", RunSentences.ModelFailure("too-long"), "" },
         { "rejected", RunSentences.ModelFailure("rejected"), "" },
+        { "cut-off", "The model's reply for this step was cut off at its length limit. Tell the operator.", "" },
     };
 
     [Theory]
@@ -78,7 +79,23 @@ public class HelpPageTests : ClientRenderTestContext
     }
 
     [Fact]
-    public void TheModelErrorsCard_HoldsTheNine_AndNamesTheSupportAddress()
+    public void TheCutOffSection_SaysTheUnfinishedReplyIsNeverUsed()
+    {
+        // #1560 ruling 1 (D1, D2): the reply reached its length limit before it was finished; it is never used, running
+        // again with the same inputs will likely end the same way, and the clinician tells the operator
+        var page = Render<Consultologist.Web.Pages.Help>();
+
+        var section = page.Find("#model-errors #model-error-cut-off");
+        Assert.Equal("The model's reply was cut off", section.QuerySelector("h3")!.TextContent.Trim());
+        var meaning = section.QuerySelector("p.panel-description")!.TextContent;
+        Assert.Contains("length limit before it was finished", meaning, StringComparison.Ordinal);
+        Assert.Contains("is never used", meaning, StringComparison.Ordinal);
+        Assert.Contains("will likely end the same way", meaning, StringComparison.Ordinal);
+        Assert.EndsWith("Tell the operator.", meaning.Trim(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheModelErrorsCard_HoldsTheTen_AndNamesTheSupportAddress()
     {
         var page = Render<Consultologist.Web.Pages.Help>();
 

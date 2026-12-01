@@ -174,6 +174,29 @@ public class RunAgentNodeV31ActivityTests
         Assert.Equal("""{"input":1234,"output":567,"total":1801}""", outcome.Detail!["tokens"]!.ToJsonString());
     }
 
+    [Theory]
+    [InlineData("cut-off")]
+    [InlineData("filtered")]
+    [InlineData("server-error")]
+    public async Task AnUnfinishedReply_IsAServiceFailure_WithItsTokens(string kind)
+    {
+        // #1560 ruling 1 (D3, D4): a 200 that is not a reply is its kind with status 200 and its tokens, never a reply; a
+        // server-error names no wait, so the back-off applies
+        var (activity, agent, job) = Activity("nested-note", new Random(1));
+        agent.Answer = new AgentAttempt(AgentOutcomeKind.ServiceFailure, null, new Consultologist.Api.Models.ConsultTokenUsage(120, 30), null, kind, 200);
+
+        var outcome = await activity.RunAsync(Stored(Input(job, Plan(1))), CancellationToken.None);
+
+        Assert.Equal((AgentOutcomeKind.ServiceFailure, kind, (int?)200), (outcome.Kind, outcome.ErrorKind, outcome.Status));
+        Assert.Null(outcome.Reply);
+        Assert.Equal("""{"input":120,"output":30,"total":150}""", outcome.Detail!["tokens"]!.ToJsonString());
+        if (kind == ModelFailureKinds.ServerError)
+            Assert.InRange(outcome.WaitMilliseconds, 5000, 6000);
+        // no reply, so no produced text: the row's text holds nothing of this attempt
+        Assert.Null(outcome.Produced);
+        Assert.Null(await job.Blobs.ReadTextAsync(V31Job.AccountKind, "user-1", V31Job.JobId, "node.plan", CancellationToken.None));
+    }
+
     [Fact]
     public async Task ATimeOut_IsAnsweredWithNoStatus()
     {

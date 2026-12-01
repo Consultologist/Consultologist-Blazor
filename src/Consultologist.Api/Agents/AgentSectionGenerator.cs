@@ -104,10 +104,16 @@ public sealed class AgentSectionGenerator : IAgentAttempts
     /// send <see cref="SendPromptAsync"/> also uses, with no second send without the agent's version (a 400 is not tried
     /// again, and a second send would send the prompt's text again). Its reply; or the service failure it met
     /// (<see cref="AgentAttempt.Of"/>: a 429, a 5xx, a 401 or 403, a 404, another 4xx, a time-out, no connection), which a 31
-    /// orchestration waits on and retries itself, or fails the step for; or, for a response the content filter ended,
-    /// <c>filtered</c> (<see cref="AgentAttempt.OfResponse"/>, read before its text is taken). A response with no text is a
-    /// completed attempt with empty text (<see cref="AgentAttempt.EmptyReply"/>): model output, which the runner's
-    /// validation, <c>failIfEmpty</c> and <c>onInvalid</c> decide. Anything else propagates. A failure is logged by its
+    /// orchestration waits on and retries itself, or fails the step for; or, #1560 rulings 1 and 2, for a response that is
+    /// not a reply (one a <c>content_filters</c> entry blocks, or whose status is not <c>completed</c>), its kind with status
+    /// 200 and the response's tokens (<see cref="AgentAttempt.OfResponse"/>, read before any text): its text is never read,
+    /// kept or logged. A completed response with no text is a completed attempt with empty text
+    /// (<see cref="AgentAttempt.EmptyReply"/>): model output, which the runner's validation, <c>failIfEmpty</c> and
+    /// <c>onInvalid</c> decide. #1560 ruling 3 (D8): an answer with a status the table doesn't name propagates as
+    /// <see cref="ModelServiceAnswerException"/>, which names only the status and the type. An answer met while the host
+    /// cancels (one of those, or the SDK's error on a status word it doesn't know) ends as the cancellation alone, a new
+    /// <see cref="OperationCanceledException"/> of <paramref name="cancellationToken"/> with no inner exception. Anything
+    /// else (the host's own cancellation, a configuration fault) propagates as it is. A failure is logged by its
     /// kind, its status and its exception's type, never the exception (its message can hold the service's words). One
     /// attempt holds while <c>AzureAI__MaxRetries</c> is 0 (its default): the client's retry policy would otherwise retry a
     /// 429 or a 5xx response inside the attempt.
@@ -127,6 +133,7 @@ public sealed class AgentSectionGenerator : IAgentAttempts
 
             if (AgentAttempt.OfResponse(response) is { } ended)
             {
+                // by its kind and status only: no diagnostics line, since that one describes a reply's text
                 LogFailure(stage, ended, null);
                 // the tokens were spent: they ride back as a reply's do, and the runner sums them
                 return ended with { Tokens = UsageOf(response.Usage) };
@@ -148,7 +155,42 @@ public sealed class AgentSectionGenerator : IAgentAttempts
             LogFailure(stage, failed, ex.GetType().FullName);
             return failed;
         }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested && AnswerStatus(ex) is { } answer)
+        {
+            // #1560 ruling 3 (D8): an answer with a status the table doesn't name; its message could hold patient text, so
+            // what propagates names only the status and the type, with no inner exception, and so does the log line
+            _logger.LogWarning(
+                "Foundry agent attempt ended with an answer the engine does not name. Stage={Stage}, Status={Status}, ExceptionType={ExceptionType}",
+                stage,
+                answer.Status,
+                answer.Type);
+            throw new ModelServiceAnswerException(answer.Status, answer.Type);
+        }
+        catch (Exception ex) when (cancellationToken.IsCancellationRequested
+                                   && (AnswerStatus(ex) is not null || AgentAttempt.IsUnknownResponseStatus(ex)))
+        {
+            // #1560 ruling 3 (D8; Review Focus 4): the service answered while the host cancels; the cancellation wins, and
+            // nothing of the answer travels with it (no inner exception: its message could hold patient text), nor does the log line
+            _logger.LogWarning(
+                "Foundry agent attempt met an answer while the host was cancelling. Stage={Stage}, Status={Status}, ExceptionType={ExceptionType}",
+                stage,
+                AnswerStatus(ex)?.Status,
+                ex.GetType().FullName);
+            throw new OperationCanceledException(cancellationToken);
+        }
     }
+
+    /// <summary>
+    /// #1560 ruling 3 (D8): the HTTP status and the type's full name of <paramref name="failure"/> when it is the model
+    /// service's answer (a <see cref="ClientResultException"/>, any status; an <see cref="HttpRequestException"/> with a
+    /// status code), else null.
+    /// </summary>
+    private static (int Status, string Type)? AnswerStatus(Exception failure) => failure switch
+    {
+        ClientResultException answered => (answered.Status, answered.GetType().FullName!),
+        HttpRequestException { StatusCode: { } code } answered => ((int)code, answered.GetType().FullName!),
+        _ => null,
+    };
 
     /// <summary>A 31 attempt that ended without a reply: its kind, error kind, status, wait and exception type; never the exception.</summary>
     private void LogFailure(string stage, AgentAttempt failed, string? exceptionType) =>
@@ -251,7 +293,8 @@ public sealed class AgentSectionGenerator : IAgentAttempts
     /// <summary>#551: one call's text and what it cost — the usage the SDK reported, or null.</summary>
     public sealed record AgentPromptResult(string Text, ConsultTokenUsage? Tokens);
 
-    private static async Task<ResponseResult> CreateAgentResponseAsync(
+    /// <summary>The Foundry client's send (<see cref="Connect"/>'s); a test reads a response through it over its own transport.</summary>
+    internal static async Task<ResponseResult> CreateAgentResponseAsync(
         ProjectOpenAIClient projectOpenAIClient,
         AgentReference agentReference,
         string userMessage,

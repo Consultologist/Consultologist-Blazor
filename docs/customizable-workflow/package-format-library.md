@@ -1352,9 +1352,10 @@ check item *i* opens when production item *i* settles, so checking overlaps prod
 - `Throttled` adds its wait to the node's capacity wait. A wait that would pass `CapacityWaitMinutes` fails the
   node with S09-010 instead of being taken.
 - `ServiceFailure` counts an attempt. At `ServiceAttempts` the node fails with S09-011. Its `ErrorKind` is a word of
-  `ModelFailureKinds` (#1556 ruling 3): `server-error`, `timeout` and `connection` are tried again; `access`,
-  `not-found`, `filtered`, `too-long` and `rejected` (`ModelFailureKinds.IsFinal`) fail the node at once with S09-020 to
-  S09-024 (`RunSentences.ModelFailure`); any other word is `server-error`.
+  `ModelFailureKinds` (#1556 ruling 3; `cut-off`, #1560 ruling 1, the tenth and last of `ModelFailureKinds.All`):
+  `server-error`, `timeout` and `connection` are tried again; `access`, `not-found`, `filtered`, `too-long`, `rejected`
+  and `cut-off` (`ModelFailureKinds.IsFinal`) fail the node at once with S09-020 to S09-025
+  (`RunSentences.ModelFailure`); any other word is `server-error`.
 - Between attempts the runner waits on `host.DelayAsync`, holding its slot. A wait of 0 or less is taken as
   5,000 ms.
 - `Failed` (a call that could not be made: `ErrorKind` `plan`, `steps`, `compose` or `engine`) fails the node at once, with
@@ -1496,8 +1497,8 @@ The run says these rows of `sentences.json`:
 - S07-006 (a document publish did not write);
 - S08-009 (cancelled);
 - S09-010, S09-011, S09-012, S09-015 (capacity, service, the job limit, the job's calls);
-- S09-020 to S09-024 (a model-service failure no retry changes: `access`, `not-found`, `filtered`, `too-long`,
-  `rejected`; #1556 ruling 3).
+- S09-020 to S09-025 (a model-service failure no retry changes: `access`, `not-found`, `filtered`, `too-long`,
+  `rejected`, `cut-off`; #1556 ruling 3, #1560 ruling 1).
 
 Area 06 adds these area sentences, in `V31Contract` and the conformance README:
 

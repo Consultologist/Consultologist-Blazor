@@ -151,7 +151,7 @@
     /// <summary>One section of <c>#model-errors</c>: the kind (D6), its heading, and what it means for the clinician.</summary>
     private sealed record ModelError(string Kind, string Title, string Meaning);
 
-    /// <summary>The nine kinds, in the ruling's order (<see cref="ModelFailure31.Kinds"/>).</summary>
+    /// <summary>The ten kinds, in the rulings' order (<see cref="ModelFailure31.Kinds"/>).</summary>
     private static readonly ModelError[] ModelErrors =
     [
         new("capacity", "The service was busy",
@@ -181,5 +181,8 @@
             + "the consult doesn't need, and run the workflow again. If they can't be shortened, tell the operator."),
         new("rejected", "The service rejected the request",
             "The model service refused this step's request. Running the workflow again is unlikely to help. Tell the operator."),
+        new("cut-off", "The model's reply was cut off",
+            "The model's reply for this step reached its length limit before it was finished. An unfinished reply is never used, "
+            + "so the step failed. Running the workflow again with the same inputs will likely end the same way. Tell the operator."),
     ];
 }

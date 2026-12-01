@@ -12,7 +12,7 @@ namespace Consultologist.Api.Agents;
 /// #1503 (specVersion 31, area 06; part 09 § 3.4; D7): how one attempt of an agent call ended: the reply and its tokens; or
 /// a 429 (<see cref="AgentOutcomeKind.Throttled"/>) or another service failure, with the wait the service asked for in
 /// milliseconds when it named one, the failure's kind (#1556 ruling 3, D6: a word of <see cref="ModelFailureKinds"/>) and
-/// the answer's HTTP <paramref name="Status"/> (null for a time-out or no connection), never its content.
+/// the answer's HTTP <paramref name="Status"/> (null when there was no response), never its content.
 /// </summary>
 public sealed record AgentAttempt(AgentOutcomeKind Kind, string? Text, ConsultTokenUsage? Tokens, int? RetryAfterMilliseconds, string? ErrorKind, int? Status = null)
 {
@@ -34,12 +34,16 @@ public sealed record AgentAttempt(AgentOutcomeKind Kind, string? Text, ConsultTo
     /// HTTP 429 is throttled, with the response's <c>retry-after-ms</c> or else its <c>retry-after</c> (seconds, or an HTTP date
     /// from <paramref name="now"/>); a 5xx response is <c>server-error</c>, with the same wait; a 401 or a 403 is
     /// <c>access</c>; a 404 <c>not-found</c>; a 400 is <c>filtered</c> or <c>too-long</c> when its <c>error.code</c> is one of
-    /// <see cref="CodesOf400"/>, else <c>rejected</c>; any other 4xx is <c>rejected</c> (D14: 408, 409 and 425 too). Each
-    /// carries its HTTP status; only the status and that code are read, never the message, the body or a header but the
-    /// wait. A time-out (a cancellation not of <paramref name="cancellation"/>) is <c>timeout</c> and no connection (an
-    /// <see cref="HttpRequestException"/> with no status, bare or as the SDK wraps it) <c>connection</c>, with no status. An
-    /// empty reply (<see cref="IsEmptyReply"/>) is not a failure: it is <see cref="EmptyReply"/>, a completed attempt with
-    /// empty text, which the runner validates as it validates any reply.
+    /// <see cref="CodesOf400"/>, else <c>rejected</c>; #1560 ruling 3 (D7): a 408 is <c>timeout</c>, with no wait read; any
+    /// other 4xx is <c>rejected</c> (409, 413 and 425 too). Each carries its HTTP status; only the status and that code are
+    /// read, never the message, the body or a header but the wait. A time-out (a cancellation not of
+    /// <paramref name="cancellation"/>) is <c>timeout</c> and no connection (an <see cref="HttpRequestException"/> with no
+    /// status, bare or as the SDK wraps it) <c>connection</c>, with no status. An answer with a status the table doesn't
+    /// name (1xx, 3xx, above 599) is null here: the attempt throws <see cref="ModelServiceAnswerException"/> in its place.
+    /// #1560 ruling 1 (D5): the SDK's error on a response status it doesn't know (<see cref="IsUnknownResponseStatus"/>, and
+    /// only that error, never wrapped) is <c>server-error</c>, status 200, with no tokens. An empty reply
+    /// (<see cref="IsEmptyReply"/>) is not a failure: it is <see cref="EmptyReply"/>, a completed attempt with empty text,
+    /// which the runner validates as it validates any reply.
     /// </summary>
     public static AgentAttempt? Of(Exception failure, CancellationToken cancellation, DateTimeOffset now)
     {
@@ -59,35 +63,95 @@ public sealed record AgentAttempt(AgentOutcomeKind Kind, string? Text, ConsultTo
                 return Failure(ModelFailureKinds.Access, refused.Status);
             case ClientResultException { Status: 404 }:
                 return Failure(ModelFailureKinds.NotFound, 404);
+            case ClientResultException { Status: 408 }:
+                // #1560 ruling 3 (D7): the service timed out; no header is read for the wait, so the activity's back-off applies
+                return Failure(ModelFailureKinds.Timeout, 408);
             case ClientResultException { Status: 400 } bad:
                 return Failure(CodeOf(bad.GetRawResponse()) is { } code && CodesOf400.TryGetValue(code, out var kind) ? kind : ModelFailureKinds.Rejected, 400);
             case ClientResultException { Status: >= 400 and <= 499 } other:
                 return Failure(ModelFailureKinds.Rejected, other.Status);
-            case ClientResultException { Status: 0 } wrapped when wrapped.InnerException is { } inner:
+            case ClientResultException { Status: 0 } wrapped when wrapped.InnerException is { } inner && !IsUnknownResponseStatus(inner):
                 return Of(inner, cancellation, now);
             case HttpRequestException { StatusCode: null }:
                 return Failure(ModelFailureKinds.Connection, null);
             case OperationCanceledException or TimeoutException:
                 return Failure(ModelFailureKinds.Timeout, null);
+            case ArgumentOutOfRangeException when IsUnknownResponseStatus(failure):
+                // #1560 ruling 1 (D5): the engine never got the reply, so there are no tokens
+                return Failure(ModelFailureKinds.ServerError, 200);
             default:
                 return null;
         }
     }
 
     /// <summary>
-    /// #1556 ruling 3 (D8): the attempt a response with HTTP 200 ends, when it is not a reply: <c>filtered</c>, status 200,
-    /// when the content filter ended it (<c>status: incomplete</c>, <c>incomplete_details.reason: content_filter</c>),
-    /// whatever text it holds, never an empty reply. Null otherwise: a response incomplete for <c>max_output_tokens</c> is
-    /// read as today, its text the reply.
+    /// #1560 rulings 1 and 2 (D3): the attempt a response with HTTP 200 ends, when it is not a reply, read before any of its
+    /// text, the first that holds: any <c>content_filters</c> entry that blocks it (<see cref="IsBlocked"/>) is
+    /// <c>filtered</c>, whatever its status; status <c>completed</c> is a reply (null); <c>incomplete</c> for
+    /// <c>max_output_tokens</c> is <c>cut-off</c>, and for <c>content_filter</c> <c>filtered</c>; anything else
+    /// (<c>failed</c>, <c>cancelled</c>, <c>queued</c>, <c>in_progress</c>, no status or a null one, <c>incomplete</c> for
+    /// another reason or none) is <c>server-error</c>. Each has status 200; only the status, the reason and each entry's
+    /// <c>blocked</c> are read, never <c>output</c>.
     /// </summary>
     internal static AgentAttempt? OfResponse(ResponseResult response)
     {
         ArgumentNullException.ThrowIfNull(response);
-        return response.Status == ResponseStatus.Incomplete
-               && response.IncompleteStatusDetails?.Reason == ResponseIncompleteStatusReason.ContentFilter
-            ? Failure(ModelFailureKinds.Filtered, 200)
-            : null;
+        if (IsBlocked(response))
+            return Failure(ModelFailureKinds.Filtered, 200);
+        if (response.Status == ResponseStatus.Completed)
+            return null;
+        if (response.Status == ResponseStatus.Incomplete)
+        {
+            var reason = response.IncompleteStatusDetails?.Reason;
+            if (reason == ResponseIncompleteStatusReason.MaxOutputTokens)
+                return Failure(ModelFailureKinds.CutOff, 200);
+            if (reason == ResponseIncompleteStatusReason.ContentFilter)
+                return Failure(ModelFailureKinds.Filtered, 200);
+        }
+
+        return Failure(ModelFailureKinds.ServerError, 200);
     }
+
+    /// <summary>
+    /// #1560 ruling 2 (D6): whether the response's <c>content_filters</c> is an array holding an object whose
+    /// <c>blocked</c> is the JSON value <c>true</c>. Nothing else of an entry is read. A member that is missing or not in that
+    /// form (<c>null</c>, a string, an object, entries that are not objects, <c>blocked</c> as a string or a number), or that
+    /// cannot be read, is not a block, and the response is judged by its status.
+    /// </summary>
+    private static bool IsBlocked(ResponseResult response)
+    {
+        try
+        {
+            // the SDK has no property for Azure's content_filters; its patch holds the member as the service sent it
+#pragma warning disable SCME0001 // Patch is marked for evaluation; a change to it fails this class's tests
+            if (!response.Patch.TryGetJson("$.content_filters"u8, out var json))
+                return false;
+#pragma warning restore SCME0001
+            using var filters = JsonDocument.Parse(json);
+            return filters.RootElement.ValueKind == JsonValueKind.Array
+                   && filters.RootElement.EnumerateArray().Any(entry => entry.ValueKind == JsonValueKind.Object
+                       && entry.TryGetProperty("blocked", out var blocked) && blocked.ValueKind == JsonValueKind.True);
+        }
+        catch (Exception)
+        {
+            // not in the documented form: not a block
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// #1560 ruling 1 (D5): whether <paramref name="failure"/> is the SDK's error on a response whose status is a word it
+    /// doesn't know, told by where it was thrown, never by its message: exactly an <see cref="ArgumentOutOfRangeException"/>,
+    /// with no inner exception, thrown by <c>OpenAI.Responses.ResponseStatusExtensions.ToResponseStatus</c> in the SDK's
+    /// assembly. Any other (an output item's unknown status, one of our own, one wrapped, one with no throw site) is not.
+    /// Its message, <c>ParamName</c> and <c>ActualValue</c> are never read.
+    /// </summary>
+    internal static bool IsUnknownResponseStatus(Exception failure) =>
+        failure.GetType() == typeof(ArgumentOutOfRangeException)
+        && failure.InnerException == null
+        && failure.TargetSite is { Name: "ToResponseStatus", DeclaringType: { } site }
+        && string.Equals(site.FullName, "OpenAI.Responses.ResponseStatusExtensions", StringComparison.Ordinal)
+        && site.Assembly == typeof(ResponseResult).Assembly;
 
     /// <summary>
     /// An empty reply, as a completed attempt with empty text: model output, which the runner's format validation,

@@ -348,7 +348,8 @@ store's cache, held to the job's `resolveHash`, and finds the agent in the plan'
 over the call's scope with the runner's placement decisions (`AgentCall.Placed`), within the job's recorded
 `renderSteps`; for a `via: "custom"` binding, ended with the format sent; for a repair, the retry text (below). It
 sends that text once, as the user message, through `IAgentAttempts`, which declares (#1556 ruling 3, D7: **once** even
-on a 400, where 5–30's `SendPromptAsync` sends again without the agent's version; the two share one send):
+on a 400, where 5–30's `SendPromptAsync` sends again without the agent's version; the two share one send; #1560 ruling
+4, D10: every 31 request names the agent's pinned version, `agentVersion`, the plan's binding, which the row records):
 
 ```csharp
 Task<AgentAttempt> TryPromptOnceAsync(string stage, string userMessage, string agentName, string agentVersion, CancellationToken cancellationToken);
@@ -356,19 +357,26 @@ Task<AgentAttempt> TryPromptOnceAsync(string stage, string userMessage, string a
 
 | What happened | The outcome |
 |---|---|
-| a reply | `Completed`, with `AgentTurn.Finish`'s value: unwrapped from the envelope, its macro markers checked and replaced, and the row's detail; with marker faults, the reply as it came and the faults (`Invalid`) |
-| an empty reply (a response with no assistant text) | `Completed` with `""`, so the node's `onInvalid` and `failIfEmpty` decide it; its token counts are lost |
-| a response with HTTP 200 the content filter ended (`status: incomplete`, `incomplete_details.reason: content_filter`) | `ServiceFailure` `filtered`, status 200, whatever text it holds |
+| a reply: a response with HTTP 200 whose status is `completed` and that no `content_filters` entry blocks | `Completed`, with `AgentTurn.Finish`'s value: unwrapped from the envelope, its macro markers checked and replaced, and the row's detail; with marker faults, the reply as it came and the faults (`Invalid`) |
+| an empty reply (a completed response with no assistant text) | `Completed` with `""`, so the node's `onInvalid` and `failIfEmpty` decide it; its token counts are lost |
+| a response with HTTP 200 that a `content_filters` entry blocks (`blocked: true`), whatever its status (#1560 ruling 2) | `ServiceFailure` `filtered`, status 200, with its tokens |
+| a response with HTTP 200, `status: incomplete`, `incomplete_details.reason: max_output_tokens` (#1560 ruling 1) | `ServiceFailure` `cut-off`, status 200, with its tokens |
+| a response with HTTP 200, `status: incomplete`, `incomplete_details.reason: content_filter` | `ServiceFailure` `filtered`, status 200, with its tokens |
+| a response with HTTP 200 and any other status (`failed`, `cancelled`, `queued`, `in_progress`, `incomplete` for another reason or none), or none, or `null` (#1560 ruling 1) | `ServiceFailure` `server-error`, status 200, with its tokens and the back-off's wait |
+| the SDK's error on a response whose status is a word it doesn't know: exactly an `ArgumentOutOfRangeException`, with no inner exception, thrown by `OpenAI.Responses.ResponseStatusExtensions.ToResponseStatus` (`AgentAttempt.IsUnknownResponseStatus`) | `ServiceFailure` `server-error`, status 200, no tokens, the back-off's wait |
 | HTTP 429 | `Throttled`, status 429, waiting `retry-after-ms`, else `retry-after` (seconds or an HTTP date) |
 | a 5xx response | `ServiceFailure` `server-error`, with its status and the same wait |
 | a 401 or a 403 | `ServiceFailure` `access`, with its status |
 | a 404 | `ServiceFailure` `not-found`, 404 |
 | a 400 whose body's `error.code` is `content_filter` | `ServiceFailure` `filtered`, 400 |
 | a 400 whose body's `error.code` is `context_length_exceeded` | `ServiceFailure` `too-long`, 400 |
-| any other 400 (another code, no code, a body that isn't JSON of that shape) and any other 4xx (408, 409 and 425 too) | `ServiceFailure` `rejected`, with its status |
+| a 408 (#1560 ruling 3, D7) | `ServiceFailure` `timeout`, 408, the back-off's wait (no header is read) |
+| any other 400 (another code, no code, a body that isn't JSON of that shape) and any other 4xx (409, 413 and 425 too) | `ServiceFailure` `rejected`, with its status |
 | a time-out | `ServiceFailure` `timeout`, no status |
 | no connection | `ServiceFailure` `connection`, no status |
-| any other status (1xx, 3xx), the host's own cancellation, or a failure that is not the service's answer (the engine's configuration missing, …) | propagates, and the job fails with A06-010 |
+| an answer with any other status (1xx, 3xx, above 599: a `ClientResultException`, or an `HttpRequestException` with a status code), while the host has not cancelled (#1560 ruling 3, D8) | throws `ModelServiceAnswerException` in its place, with no inner exception and the message `The model service answered with HTTP status <n> (<the exception's type, full name>).`, logged as a warning by status and type only; the job fails with A06-010 |
+| an answer from the service (a `ClientResultException` of any status, an `HttpRequestException` with a status code, or the SDK's error on a status word it doesn't know) that arrives while the host is cancelling (#1560 ruling 3, D8) | the cancellation wins: the attempt ends as the cancellation alone, a new `OperationCanceledException` of the host's token with no inner exception, so the service's message does not travel with it; logged as a warning by status and type only; it goes on as the host's own cancellation does |
+| the host's own cancellation, or a failure that is not the service's answer (the engine's configuration missing, any other `ArgumentOutOfRangeException`, …) | propagates as it is, and the job fails with A06-010 |
 | a call that cannot be made | `Failed`, and nothing is sent: `plan` (the plan is not the job's, or lacks the entry or its binding, or the 31 agents catalogue lacks the agent), `steps` (the body passed `renderSteps`), `compose` (the body could not be composed) |
 
 When the service gives no wait, the wait is `AgentBackoff.Wait(attempt, jitter)`: 5 seconds, doubling, capped at
@@ -378,10 +386,15 @@ slot, and calls again. A node fails after these limits:
 
 - `CapacityWaitMinutes` of 429 waits in all: S09-010;
 - `ServiceAttempts` attempts: S09-011, which names the last error's kind, never its content;
-- at once, for `access`, `not-found`, `filtered`, `too-long` and `rejected`: S09-020 to S09-024 (part 09 § 3.4).
+- at once, for `access`, `not-found`, `filtered`, `too-long`, `rejected` and `cut-off` (#1560 ruling 1): S09-020 to
+  S09-025 (part 09 § 3.4).
 
-Only the status and the 400's `error.code`, matched against the fixed list, are read from a failed answer: never its
-message, its body or a header but the wait. A failed attempt is logged with its kind, its status and its exception's
+`AgentAttempt.OfResponse` reads a response with HTTP 200 before any of its text, in the table's order: a block first,
+then the status; only a completed response's text is read (`GetOutputText`). Of `content_filters`
+(`ResponseResult.Patch`, `$.content_filters`) only each entry's `blocked` is read, and a member that isn't an array of
+objects is not a block. The text of a response that isn't a reply is never read, kept or logged, and no `AgentResponse`
+diagnostics line is written for it. Only the status and the 400's `error.code`, matched against the fixed list, are read
+from a failed answer: never its message, its body or a header but the wait. A failed attempt is logged with its kind, its status and its exception's
 type, never the exception, whose message can hold the service's words.
 
 **What a retry sends.** The runner asks again in two ways, and each attempt is prepared afresh from the plan:
@@ -647,8 +660,8 @@ the key, the number, and the failure's kind and status). It is also mailed to `O
 both are set; with either unset it is only logged. A mail fault is logged, with its type only, and never reaches the
 job. A message holds the kind, a fixed sentence for it, and the `Job`, `Key` and `Number` lines it has: ids, keys
 and counts only, never a value. A `job-failed` that the model service ended (#1556 ruling 3, D13) then has three more
-lines: `Failure:` the kind (part 09 § 3.4), `Status:` the last answer's HTTP status (`none` for a time-out or no
-connection) and `Guide:` the link to that kind's section of the operator's guide,
+lines: `Failure:` the kind (part 09 § 3.4), `Status:` the last answer's HTTP status (`none` when there was no
+response) and `Guide:` the link to that kind's section of the operator's guide,
 [`docs/model-service-errors.md`](../model-service-errors.md)
 (`https://github.com/Consultologist/Consultologist-Blazor/blob/main/docs/model-service-errors.md#<kind>`, live once
 `m39-build` is in `main`).
@@ -894,12 +907,12 @@ admits 31 in production: the admission lists are untouched.*
 - **A model-service failure's links (#1556 ruling 3, part 09 § 5.4).** Beside a failed job's sentence, Create
   (`RunView31.FailureKind`, from the rows `LoadRows31Async` lists, in key order) and History (`Header31.FailureKind`, from
   `Record.Nodes`) show `ModelFailureLinks31`, chosen by `ModelFailure31.KindOf`: the first node row whose `failure` is an
-  object, its `kind` one of the nine. No route, header member or fetch is added; with no such row (rows that could not be
+  object, its `kind` one of the ten. No route, header member or fetch is added; with no such row (rows that could not be
   listed, a record written before `failure` existed, a failure that was not the model service's) the sentence shows alone.
   *What this means* is `/help#model-error-<kind>`, a section of the Help page's `#model-errors` card. *Email the operator*,
-  for `access`, `not-found`, `filtered` and `rejected` only, is a `mailto:` to `Contact.SupportAddress`
+  for `access`, `not-found`, `filtered`, `rejected` and `cut-off` (#1560 ruling 1) only, is a `mailto:` to `Contact.SupportAddress`
   (`support@consultologist.ai`, a constant, not a setting; never the intake mailbox) whose subject and body hold only the
-  job's id and the kind. The stored sentence holds no link, and History shows S09-020 to S09-024 as written
+  job's id and the kind, on two lines joined by `%0D%0A` (#1560 ruling 3, D9). The stored sentence holds no link, and History shows S09-020 to S09-025 as written
   (`HistorySentences31.StateReason` adds *Run the workflow again later.* to S09-010 to S09-012 only).
 - **Profile and the Editor.** Letter details and the time zone are account settings read and written through
   `Account/Settings/{key}` (`LetterDetailsCard`, `TimeZoneCard`; the Api's 400 for a value over a limit is plain text the card

@@ -11,7 +11,7 @@ namespace Consultologist.Web.Services.Provenance.V31;
 /// </summary>
 public static class ModelFailure31
 {
-    /// <summary>The nine words that name a cause (D6), in the ruling's order.</summary>
+    /// <summary>The ten words that name a cause (D6; #1560 ruling 1, D1), in the rulings' order.</summary>
     public static IReadOnlyList<string> Kinds => ModelFailureKinds.All;
 
     /// <summary>
@@ -37,30 +37,34 @@ public static class ModelFailure31
         return null;
     }
 
-    /// <summary>Whether <paramref name="kind"/> is one of the nine, as written (the words are lower case).</summary>
+    /// <summary>Whether <paramref name="kind"/> is one of the ten, as written (the words are lower case).</summary>
     public static bool IsKnown(string? kind) => kind is not null && ModelFailureKinds.All.Contains(kind, StringComparer.Ordinal);
 
-    /// <summary>Whether the kind's sentence says <i>Tell the operator.</i> (S09-020, S09-021, S09-022, S09-024).</summary>
+    /// <summary>
+    /// Whether the kind's sentence says <i>Tell the operator.</i> (S09-020, S09-021, S09-022, S09-024, and S09-025 for
+    /// <c>cut-off</c>, #1560 ruling 1, D2).
+    /// </summary>
     public static bool TellsTheOperator(string kind) =>
-        kind is ModelFailureKinds.Access or ModelFailureKinds.NotFound or ModelFailureKinds.Filtered or ModelFailureKinds.Rejected;
+        kind is ModelFailureKinds.Access or ModelFailureKinds.NotFound or ModelFailureKinds.Filtered or ModelFailureKinds.Rejected
+            or ModelFailureKinds.CutOff;
 
     /// <summary>D12: <i>What this means</i>, root-absolute so it works under <c>&lt;base href&gt;</c>.</summary>
     public static string HelpHref(string kind) => $"/help#model-error-{kind}";
 
     /// <summary>
     /// D12: <i>Email the operator</i>, to <see cref="Contact.SupportAddress"/>, the job id and the kind filled in, each
-    /// URL-encoded; no other text.
+    /// URL-encoded; no other text. #1560 ruling 3 (D9): the body's line break is <c>%0D%0A</c>.
     /// </summary>
     public static string MailHref(string jobId, string kind)
     {
         var id = Uri.EscapeDataString(jobId);
-        return $"mailto:{Contact.SupportAddress}?subject=Consultologist%20job%20{id}&body=Job%3A%20{id}%0AError%3A%20{Uri.EscapeDataString(kind)}";
+        return $"mailto:{Contact.SupportAddress}?subject=Consultologist%20job%20{id}&body=Job%3A%20{id}%0D%0AError%3A%20{Uri.EscapeDataString(kind)}";
     }
 
     /// <summary>
     /// The sentence the clinician reads for <paramref name="kind"/>, as the engine says it: S09-010 for <c>capacity</c>, S09-011's
     /// three forms for <c>server-error</c>, <c>timeout</c> and <c>connection</c> (<paramref name="count"/> in place of the number
-    /// of minutes or attempts, which the Help page can't know), S09-020 to S09-024 for the five no retry changes.
+    /// of minutes or attempts, which the Help page can't know), S09-020 to S09-025 for the six no retry changes.
     /// </summary>
     public static string Sentence(string kind, string count) => kind switch
     {
