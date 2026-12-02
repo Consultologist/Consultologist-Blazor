@@ -197,6 +197,22 @@ public class RestorePinTests
     }
 
     [Fact]
+    public async Task APinDeletedBetweenTheReadAndTheWrite_IsChanged_AndNothingIsWritten()
+    {
+        var rig = new Rig();
+        // the owner clears the pin just after the restore read it
+        rig.Settings.AfterVersionedRead = () => rig.Settings.DeleteAsync(OwnerId, PinKey, CancellationToken.None);
+
+        var answer = await rig.RunAsync(Request());
+
+        Assert.Equal(RestorePin.Changed, (string?)answer["outcome"]);
+        Assert.True(answer.TryGetPropertyValue("pin", out var pin) && pin is null);
+        Assert.Null(await rig.PinAsync());
+        // the owner's delete alone: the restore wrote nothing
+        Assert.Equal([(OwnerId, PinKey, "(deleted)")], rig.Settings.Writes);
+    }
+
+    [Fact]
     public async Task APinAlreadyRestored_IsRestored_AndNothingIsWritten()
     {
         var rig = new Rig();
