@@ -17,12 +17,15 @@
 // called) to move the owner's pin from the 31 version the bulk publish gave it back to the exact version saved
 // (POST <url>/api/Admin/RestorePin, one account a call): never latest or a name alone, which would now mean 31. Without
 // --write it is a preview: the engine checks everything and writes nothing. The engine moves a pin only while it still
-// names exactly that 31 version, in one conditional write; a pin changed since is left alone ("changed"). A package with
-// no saved entry, or one that does not read, is "nothing saved"; one whose owner had no pin is "no pin was set"; neither
-// is sent. It never changes a latest version, a published version or any other setting, and starts no job.
+// names exactly that 31 version, in one conditional write; a pin changed since is left alone ("changed", the pin found
+// kept as foundPin). A package with no saved entry, or one that does not read, is "nothing saved"; one whose owner had no
+// pin is "no pin was set"; a package the record has not as published is "not published: <not migrated, would publish or
+// unknown>" (an unknown one may have been published, its pin moved); a published row with no newVersion is
+// "no 31 version recorded"; none of these is sent. It never changes a latest version, a published version or any other setting, and starts no job.
 //
-// After every row it writes <operator folder>/restore-pins-record.json (each row: owner, name, oldPin, newPin, outcome,
-// time; "write" says whether the run wrote) through a temporary file moved over it. An answer that does not come (a
+// After every row a --write run writes <operator folder>/restore-pins-record.json (each row: owner, name, oldPin, newPin,
+// outcome, time) through a temporary file moved over it; a preview prints its rows and writes no record, so the last
+// write run's results stay. An answer that does not come (a
 // fault, a timeout, a lost answer) is "unknown: <fault>" and the run stops (exit 2): run it again, and the engine checks
 // the pin before it writes, so a pin restored already is reported "restored". A rerun carries forward the earlier
 // restored and unknown rows of the packages it did not ask for. It never writes pins-before-publish.json.
@@ -30,8 +33,9 @@
 // To move forward to 31 again, rerun the bulk publish with --publish: it moves each pin to the version already migrated
 // from it, and publishes nothing new.
 //
-// Exit codes: 0 every pin restored (or, without --write, would be); 1 a pin not restored (changed, refused, no pin was
-// set, nothing saved); 2 usage, a file missing, not reading or of another engine, or an unknown row.
+// Exit codes: 0 every pin restored (or, without --write, would be; a package not migrated, whose pin never moved, does
+// not count); 1 a pin not restored (changed, refused, no pin was set, nothing saved, no 31 version recorded, not
+// published: unknown); 2 usage, a file missing, not reading or of another engine, or an unknown row.
 // The logic is Consultologist.PackageFormat.RestorePinsScript, tested in tests/V31Publish/RestorePinsScriptTests.cs.
 
 using Consultologist.PackageFormat;
