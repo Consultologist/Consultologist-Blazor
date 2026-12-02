@@ -1069,10 +1069,11 @@ public class MigratePackageTests
     [Theory]
     [InlineData(Name + "@latest")]
     [InlineData(Name)]
-    public async Task ARerunOfAPinWrittenAsLatest_LeavesItAlone(string pin)
+    public async Task TheConditionalMove_LeavesAPinThatIsNotExactAlone(string pin)
     {
-        // not exact, so it is not moved: name@latest follows the latest pointer (now the 31 version); a name alone is
-        // not a pin the resolver reads, and the account falls back to the default package
+        // the conditional move's own rule: a pin that isn't exact is never moved. The full path doesn't bring one here (the
+        // resolver is stubbed to the version migrated from): the real resolver reads name@latest through the latest pointer,
+        // already the 31 version, so the package reads as already at 31; and a name alone isn't a pin it reads (#1578)
         var rig = new Rig();
         var version = await APublishWhosePinMoveFaults(rig);
         rig.Owner(pin);
