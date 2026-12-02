@@ -49,6 +49,7 @@ public class MigratePackageTests
         public IAccountStore Accounts { get; } = Substitute.For<IAccountStore>();
         public IWorkflowPackagePinResolver Pins { get; } = Substitute.For<IWorkflowPackagePinResolver>();
         public IWorkflowPackageSources Sources { get; } = Substitute.For<IWorkflowPackageSources>();
+        public IWorkflowPackageVersions Versions { get; } = Substitute.For<IWorkflowPackageVersions>();
         public IV31RegistryWriter Registry { get; } = Substitute.For<IV31RegistryWriter>();
         public IWorkflowPackageRegistryWriter Writer { get; } = Substitute.For<IWorkflowPackageRegistryWriter>();
         public IAccountSettingsStore Settings { get; } = Substitute.For<IAccountSettingsStore>();
@@ -77,6 +78,8 @@ public class MigratePackageTests
             Accounts.GetAccountKindAsync(OwnerId, Arg.Any<CancellationToken>()).Returns(Kind);
             Pins.ResolvePinAsync(OwnerId, Arg.Any<CancellationToken>()).Returns(new WorkflowPackageRef(Name, "latest"));
             Stored(package, version);
+            // #1570 (D12): the version a name's latest pointer names, as the store reads it: the stored one
+            Versions.ResolveVersionAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>()).Returns(version);
             // NSubstitute answers "" for an unstubbed string: the name has no latest pointer until one is set
             Writer.ReadLatestVersionAsync(Arg.Any<string?>(), Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns(_ => Latest);
             Writer.When(w => w.SetLatestPointerAsync(Arg.Any<string?>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>()))
@@ -150,7 +153,7 @@ public class MigratePackageTests
                 Pipeline = (upload, options) => Pipeline?.Invoke(upload, options) ?? PackagePublish.RunAsync(upload, options),
             };
             return new MigratePackage(
-                Accounts, Settings, Pins, Sources, publisher, Types.Value, V31Job.Toolchain.Value, TestFormats.Catalog, OutputContractCatalog.Load(), Limits, Log)
+                Accounts, Settings, Pins, Sources, Versions, publisher, Types.Value, V31Job.Toolchain.Value, TestFormats.Catalog, OutputContractCatalog.Load(), Limits, Log)
             {
                 Recount = Recount ?? Consultologist.PackageFormat.V31.Migration.HandEditedReads.Recount,
             };
@@ -886,8 +889,48 @@ public class MigratePackageTests
 
         var (packages, notRead) = await rig.Operation().ListAsync(CancellationToken.None);
 
-        Assert.Equal([new AccountPackageBelow31(OwnerId, Name, "v2026.11.3", 30)], packages);
+        Assert.Equal([new AccountPackageBelow31(OwnerId, Name, "v2026.11.3", 30, null, "v2026.11.3")], packages);
         Assert.Equal(1, notRead);
+    }
+
+    [Fact]
+    public async Task TheList_GivesEachRowsPinAndLatest()
+    {
+        var rig = new Rig();
+        const string Exact = "11111111111111111111111111111111", Unset = "22222222222222222222222222222222";
+        rig.Accounts.ListAsync(Arg.Any<CancellationToken>()).Returns(
+            [new AccountSummary(OwnerId, "Active"), new AccountSummary(Exact, "Active"), new AccountSummary(Unset, "Active")]);
+        // three accounts on the one package: one pinned at latest, one at the exact version, one with no setting (the default)
+        rig.Pins.ResolvePinAsync(Exact, Arg.Any<CancellationToken>()).Returns(new WorkflowPackageRef(Name, "v2026.11.2"));
+        rig.Pins.ResolvePinAsync(Unset, Arg.Any<CancellationToken>()).Returns(new WorkflowPackageRef(Name, "v2026.11.2"));
+        rig.Settings.GetAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, Arg.Any<CancellationToken>())
+            .Returns(new AccountSetting(WorkflowPackagePinResolver.PackagePinSettingKey, $"{Name}@latest", "text/plain", Now));
+        rig.Settings.GetAsync(Exact, WorkflowPackagePinResolver.PackagePinSettingKey, Arg.Any<CancellationToken>())
+            .Returns(new AccountSetting(WorkflowPackagePinResolver.PackagePinSettingKey, $"{Name}@v2026.11.2", "text/plain", Now));
+        var (manifestJson, files) = ByteEquivalenceFixtures.ReadPackage("example-two-documents");
+        rig.Sources.ReadSourceAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>()).Returns(call =>
+            new WorkflowPackageSource(
+                $"{Name}@{(((WorkflowPackageRef)call[0]).IsLatest ? "v2026.11.3" : ((WorkflowPackageRef)call[0]).Version)}",
+                30, manifestJson, files, TestFormats.Catalog));
+
+        var (packages, notRead) = await rig.Operation().ListAsync(CancellationToken.None);
+
+        Assert.Equal(
+            [
+                new AccountPackageBelow31(OwnerId, Name, "v2026.11.3", 30, $"{Name}@latest", "v2026.11.3"),
+                new AccountPackageBelow31(Exact, Name, "v2026.11.2", 30, $"{Name}@v2026.11.2", "v2026.11.3"),
+                new AccountPackageBelow31(Unset, Name, "v2026.11.2", 30, null, "v2026.11.3"),
+            ],
+            packages);
+        Assert.Equal(0, notRead);
+
+        var listed = await new Route(rig).GetAsync();
+        var rows = JsonNode.Parse(FakeHttp.TextOf(listed))!["packages"]!.AsArray();
+        Assert.Equal(
+            $$"""{"owner":"{{OwnerId}}","name":"{{Name}}","version":"v2026.11.3","specVersion":30,"pin":"{{Name}}@latest","latest":"v2026.11.3"}""",
+            rows[0]!.ToJsonString());
+        // an account with no setting: pin written, as JSON null
+        Assert.True(rows[2]!.AsObject().TryGetPropertyValue("pin", out var none) && none is null);
     }
 
     // ---- the route ----------------------------------------------------------------------------------------------------
@@ -930,7 +973,7 @@ public class MigratePackageTests
         var listed = await route.GetAsync();
         Assert.Equal(HttpStatusCode.OK, listed.StatusCode);
         Assert.Equal(
-            $$"""{"packages":[{"owner":"{{OwnerId}}","name":"{{Name}}","version":"v2026.11.3","specVersion":30}],"notRead":0}""",
+            $$"""{"packages":[{"owner":"{{OwnerId}}","name":"{{Name}}","version":"v2026.11.3","specVersion":30,"pin":null,"latest":"v2026.11.3"}],"notRead":0}""",
             FakeHttp.TextOf(listed));
         rig.AssertNothingWritten();
     }

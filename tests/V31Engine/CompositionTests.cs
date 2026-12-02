@@ -46,6 +46,18 @@ public class CompositionTests
     }
 
     [Fact]
+    public void TheHostsRegistrations_WireThePinRestore_ToTheOperatorsSetting()
+    {
+        // #1570 (ruling 5, D13): Admin/RestorePin resolves, and reads Operators__AppUserIds as Admin/Drain does
+        using var provider = HostServices();
+        using var scope = provider.CreateScope();
+        var route = scope.ServiceProvider.GetRequiredService<AdminRestorePin>();
+
+        Assert.Same(scope.ServiceProvider.GetRequiredService<RestorePin>(), FieldOf<RestorePin>(route));
+        Assert.Null(FieldOf<IReadOnlySet<string>>(route));
+    }
+
+    [Fact]
     public void TheHostsRegistrations_GiveThePublisherIts31Branch_AndTheAdmission()
     {
         // #1508 (area 11, Task 16): the publisher takes both through optional constructor parameters; a registration gone

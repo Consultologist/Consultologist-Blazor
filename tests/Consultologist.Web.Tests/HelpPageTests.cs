@@ -1,6 +1,10 @@
 using Bunit;
 using Consultologist.PackageFormat.V31.Run;
 using Consultologist.Web.Services;
+using Consultologist.Web.Services.Workflow;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
 using Xunit;
 
 namespace Consultologist.Web.Tests;
@@ -11,6 +15,99 @@ namespace Consultologist.Web.Tests;
 /// </summary>
 public class HelpPageTests : ClientRenderTestContext
 {
+    /// <summary>How long a test waits for a render that follows an engine answer; generous, so a loaded machine can't fail it.</summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
+
+    private const string Scroll = "consultologistScrollToId";
+    private const string Note = "This section applies only to consults run with a specVersion 31 workflow.";
+
+    /// <summary>Most tests want the section, so the engine admits 31 unless a test says otherwise.</summary>
+    public HelpPageTests() => Admit31();
+
+    private void Admit31(bool asPreview = true) =>
+        WorkflowService.GetEngineAsync().Returns(new EngineView("abc", null, null,
+            AcceptedSpecVersions: asPreview ? new[] { 5, 30 } : new[] { 30, 31 },
+            PreviewSpecVersions: asPreview ? new[] { 31 } : Array.Empty<int>()));
+
+    [Fact]
+    public void WithoutTheEngine_TheModelErrorsSectionIsAbsent()
+    {
+        WorkflowService.GetEngineAsync().Returns((EngineView?)null);
+
+        var page = Render<Consultologist.Web.Pages.Help>();
+
+        Assert.Empty(page.FindAll("#model-errors"));
+        Assert.Empty(page.FindAll("[id^='model-error-']"));
+        Assert.NotNull(page.Find("#glossary"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void With31Admitted_TheSectionShows_AndItsNoteComesBeforeItsIntroduction(bool asPreview)
+    {
+        Admit31(asPreview);
+
+        var page = Render<Consultologist.Web.Pages.Help>();
+
+        var first = page.Find("#model-errors p");
+        Assert.Contains("applies-31-note", first.ClassName);
+        Assert.Equal(Note, first.TextContent.Trim());
+        Assert.Contains("Errors from the model service", page.Find("#model-errors h2").TextContent);
+        Assert.Equal(first, page.FindAll("#model-errors p").First());
+    }
+
+    [Fact]
+    public void AFragment_IsScrolledTo_OnceTheSectionShows()
+    {
+        var engine = new TaskCompletionSource<EngineView?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        WorkflowService.GetEngineAsync().Returns(engine.Task);
+        Services.GetRequiredService<NavigationManager>().NavigateTo("help#model-error-timeout");
+
+        var page = Render<Consultologist.Web.Pages.Help>();
+        Assert.Empty(JSInterop.Invocations[Scroll]);
+
+        engine.SetResult(new EngineView("abc", null, null, PreviewSpecVersions: [31]));
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#model-error-timeout")), Patience);
+
+        page.WaitForAssertion(() => Assert.Single(JSInterop.Invocations[Scroll]), Patience);
+        Assert.Equal("model-error-timeout", JSInterop.Invocations[Scroll].Single().Arguments[0]);
+    }
+
+    [Fact]
+    public void ALaterFragment_IsScrolledTo()
+    {
+        var navigation = Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("help");
+        var page = Render<Consultologist.Web.Pages.Help>();
+        Assert.Empty(JSInterop.Invocations[Scroll]);
+
+        navigation.NavigateTo("help#model-errors");
+
+        page.WaitForAssertion(() => Assert.Single(JSInterop.Invocations[Scroll]), Patience);
+        Assert.Equal("model-errors", JSInterop.Invocations[Scroll].Single().Arguments[0]);
+    }
+
+    [Fact]
+    public void AFragmentNamingNothing_DoesNothing()
+    {
+        var navigation = Services.GetRequiredService<NavigationManager>();
+
+        // a fragment that fails the pattern is never passed on
+        navigation.NavigateTo("help#x%20y");
+        var page = Render<Consultologist.Web.Pages.Help>();
+        page.WaitForState(() => page.FindAll("#model-errors").Count == 1, Patience);
+        navigation.NavigateTo("help#a%20b");
+        page.Render();
+        Assert.Empty(JSInterop.Invocations[Scroll]);
+
+        // a well-formed one naming no element is passed on; the answer is false and nothing else happens
+        JSInterop.Setup<bool>(Scroll, "nothing").SetResult(false);
+        navigation.NavigateTo("help#nothing");
+        page.WaitForAssertion(() => Assert.Single(JSInterop.Invocations[Scroll]), Patience);
+        Assert.NotEmpty(page.FindAll("#model-errors"));
+    }
+
     [Fact]
     public void Help_ExplainsVerifiability_AndCarriesAGlossary()
     {

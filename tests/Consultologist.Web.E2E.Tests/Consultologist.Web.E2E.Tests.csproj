@@ -38,4 +38,12 @@
     <None Include="..\V31Resolve\Golden\functions.resolve.json" Link="Golden\V31Resolve\functions.resolve.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- #1570 (area 18, ruling 3): the specVersion 30 packages the 5-30 package diagram tests draw, linked as content (the
+       fixtures are not copied). -->
+  <ItemGroup>
+    <None Include="..\Fixtures\ByteEquivalence\vendored\example-nested-note\**" Link="Packages530\example-nested-note\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Fixtures\ByteEquivalence\vendored\example-macros\**" Link="Packages530\example-macros\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Fixtures\ByteEquivalence\fixture-packages\composer-sources\**" Link="Packages530\composer-sources\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

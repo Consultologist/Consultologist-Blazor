@@ -67,8 +67,11 @@ clinician sees the sentence there first.
 ### 1.3 Which spec versions an engine admits
 
 - **The compiled-in list** stays `WorkflowPackageValidator.AcceptedSpecVersions` (publish) and
-  `WorkflowPackageStore.SupportedSpecVersions` (load), 5–30 today. **31 joins both lists only at
-  the bump** (index § 5, step 4), released after a drain.
+  `WorkflowPackageStore.SupportedSpecVersions` (load), 5–30 today. **Turning 31 on is the bump**
+  (index § 5, step 4): #1571 (area 19), a separate PR outside the unattended build, released after a
+  drain. Adding 31 to both lists is not all it does, since `SupportedSpecVersions` also decides what
+  the 5–30 reader reads; #1571 holds the rest. Once its release is live, 31 is on for every eligible
+  account.
 - **Before the bump, the preview setting admits 31 on dev alone** (§ 2).
 - **Production without the setting** answers a 31 publish or load with today's sentence:
   *"specVersion 31 is not supported: this engine accepts specVersion <list> (pre-v5 packages are
@@ -78,7 +81,8 @@ clinician sees the sentence there first.
 
 Decided on [#1447](https://github.com/Consultologist/Consultologist-Blazor/issues/1447#issuecomment-6957669427):
 31 is proven on `canada-east-ai-function-dev` first, with dev's own package registry, and
-production's registry never sees a 31 package until the bump.
+production's registry never sees a 31 package until the bump. The first production engine release
+of this build has 31 off; #1571 (area 19) turns it on later (index § 5).
 
 ### 2.1 `WorkflowPackages__PreviewSpecVersions`
 
@@ -89,11 +93,14 @@ production's registry never sees a 31 package until the bump.
 | **Effect** | each listed version is admitted **beside** the compiled-in list, everywhere a version is checked: publish, import, load, job start, `WorkflowPackages/Current` |
 | **Allowed values** | only versions this build implements but has not yet released. In Milestone 39 that is `31` alone |
 | **Set on** | `canada-east-ai-function-dev` only |
-| **Removed** | at the bump, when 31 joins the compiled-in list |
+| **Removed** | as part of the deployment that turns 31 on (#1571, index § 5, step 4) |
 
 - **A listed version this build doesn't implement** stops the host at startup, naming the
   setting and the value ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6980307806)): a typo must not silently admit nothing, and an
   unimplemented version must never be admitted.
+- **A listed version this build already admits** (one in its compiled-in lists) stops the host at
+  startup in the same way. So once a build admits 31, the engine does not start while the setting
+  still lists 31: the setting is removed as part of that deployment.
 - **The engine attestation** (`EngineAttestation`) lists preview versions separately, as
   `PreviewSpecVersions`, beside `AcceptedSpecVersions` and `SupportedSpecVersions`, so an
   attestation never presents a preview version as released ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6980307806)).
@@ -103,10 +110,12 @@ production's registry never sees a 31 package until the bump.
 - **Dev's registry lives in `consultdevcaeast`.** Today dev isolates its storage there but reads the
   shared public registry (`consultpubcaeast`); for Milestone 39, dev's `WorkflowPackages__*`
   settings (the private and public blob service URIs) point at containers in `consultdevcaeast`.
-- **What dev's registry holds:** the format spec, agents catalogue and provenance releases (index
-  § 5, step 1), the example packages at 31, and copies of account packages for the dry run, all
-  with fictional content only. The catalogues are copied into dev's registry from
-  the same release tags production uses ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6984396609)), and the example packages are published to it through
+- **What dev's registry holds:** the format spec and provenance releases (index § 5, step 1), the
+  example packages at 31, and copies of account packages for the dry run, all with fictional
+  content only. Those releases are copied into dev's registry from
+  the same release tags production uses ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6984396609)). The agents catalogue at 31 is not
+  in any registry: nothing publishes `agents/v31/`, and the engine reads the 31 catalogue from its
+  bundled `consultologist-agents` submodule (`V31AgentsCatalogue`, [part 10](10-migration-and-tools.md) § 1.6). The example packages are published to dev's registry through
   `WorkflowPackages/Publish` from the migration branch, not by the public repository's tag CI
   (which publishes to production).
 - **Smoke runs and the migration's dry run** happen on dev with fictional inputs. Dev's
@@ -347,6 +356,9 @@ no path is unbounded for this count. Past the engine's `jobInstances` (10,000) p
 **No job spans two builds** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660); built under #1491). The drain is defined as follows ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6994467727)):
 
 - **The release workflow calls `POST Admin/Drain` before deploying and `POST Admin/Resume` after.**
+  The first engine release that includes the drain replaces an engine without it, so it stops new
+  jobs with the hold (`Jobs__HoldNewJobs`) instead, as does a rollback to such an engine; Drain and
+  Resume are used once tested on dev ([DURABLE_JOBS.md](../../DURABLE_JOBS.md), "Draining before a release").
 - **New jobs are accepted and queued.** The HTTP starter answers `202` with a job id and holds the
   job, shown as *"Waiting for an update to finish"*; it starts after resume. **Scheduled and email
   jobs wait the same way.**
@@ -854,7 +866,7 @@ The wording below is the starting text. It follows the style rules in [index § 
   is decided):
   *"The compiled workflow <package>@<version> doesn't match its published hash, so it can't be
   run. Tell the operator."*
-- 31 not admitted (production before the bump), today's sentence:
+- 31 not admitted (production before the bump, #1571), today's sentence:
   *"specVersion 31 is not supported: this engine accepts specVersion <list> (pre-v5 packages are
   archived; see registry-operations.md)."*
 - A satellite that can't show an input (#1447): *"This workflow needs the web app"*, with a link.

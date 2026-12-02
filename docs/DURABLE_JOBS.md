@@ -248,7 +248,7 @@ SSE tradeoffs:
 
 SSE should be prototyped in the deployed Azure Functions hosting environment before making it the only progress path. A polling endpoint should remain available as a fallback.
 
-## Draining before a release (#1302)
+## Draining before a release (#1302, #1570)
 
 A release replaces the code that running orchestrations replay through. Most
 releases are safe across that line, because Durable payloads only ever gain
@@ -256,31 +256,127 @@ trailing optional fields that bind null on replay. A release that changes the
 scheduler's shape (v29 design § 7) is cut **after a drain**, and any release
 may be.
 
-1. **Hold new jobs.** `Jobs__HoldNewJobs=true` (`docs/CONFIGURATION.md`,
-   "Holding new jobs for a release"). Every door then refuses a new consult by
-   name; email is queued and starts by itself once the hold clears.
+There are two ways to stop new jobs while the engine empties:
+
+- **The hold**, `Jobs__HoldNewJobs=true` (`docs/CONFIGURATION.md`, "Holding
+  new jobs for a release"). Every door refuses a new consult by name; email is
+  queued and starts by itself once the hold clears. It is an app setting, so
+  **setting it restarts the app, and so does clearing it**; running jobs replay
+  and carry on.
+- **The drain**, `POST Admin/Drain` and `POST Admin/Resume`
+  (`docs/customizable-workflow/engine-v31.md`, "The drain"). Every door still
+  answers a new job with its id and parks it (`drain/parked/<jobId>.json` on
+  the text account; the job reads *"Waiting for an update to finish"*) until
+  Resume schedules it.
+
+Which one a release uses depends on the engine it replaces.
+
+### Why it matters
+
+A job that an engine with the drain starts takes a `check-drain` step that the
+earlier engine doesn't have: its orchestration input marks it drain-aware, and
+after its schedule wait it calls `check-drain` before anything else. So a job
+must not start running on one engine and continue on the other, in either
+direction. A job still asleep on its timer, or started before the release,
+isn't affected: the first has not yet recorded a `check-drain` step, and the
+second is not drain-aware, so its replay takes no new step.
+
+### The first engine release that includes the drain
+
+The engine it replaces has no Drain route, so this release uses
+`Jobs__HoldNewJobs`, and **keeps the hold until every instance has been
+replaced**: while old and new instances both run, a job started on a new one
+could continue on an old one.
+
+1. **Hold new jobs:** set `Jobs__HoldNewJobs=true` (the app restarts).
 2. **Wait for the engine to empty.** Run `scripts/show-active-jobs.sh` until it
-   ends `Safe to release`: no orchestration running, and no `Scheduled` job
-   due to wake within the window (`--window`, default 30 minutes). What counts
-   is the task hub's own instance table (`consultologistjobsInstances` on the
-   host account), not the job index: the index holds rows left at `Queued` by
-   starts whose orchestration was never scheduled (seven from August and
-   September 2026), which would hold a drain forever. The script lists those
-   separately and doesn't count them.
+   ends `Safe to release`.
 3. **Cut the release** (`gh release create vYYYY.MM.N --target main …`), and
    wait at least five minutes after the deploy finishes before verifying, since
    a job can land on an instance that hasn't been replaced yet.
-4. **Verify** (`Public/Engine` reports the new release; `HttpProbe` 204).
-5. **Clear the hold.** Delete the setting; queued email starts on the next poll.
+4. **Verify** (`Public/Engine` reports the new release; `HttpProbe` 204). Only
+   then count every instance as replaced.
+5. **Clear the hold.** Delete the setting (the app restarts); queued email
+   starts on the next poll.
+
+### Rolling back to an engine without the drain
+
+A rollback to that engine uses the hold, **never Drain**: the engine rolled
+back to has no Resume, so a parked job would never start, and a job waiting
+behind the drain would replay on an engine without `check-drain`.
+
+1. **Resume first**, on the engine still running: `POST Admin/Resume` (safe to
+   call when no drain is on).
+2. **Hold new jobs:** set `Jobs__HoldNewJobs=true` (the app restarts).
+3. **Check that nothing is parked:** `GET Admin/Drain` says `parked: 0`, or the
+   script, with `TEXT_ACCOUNT`, says `Parked jobs: none.`
+4. **Wait until no job is running:** the script ends `Safe to release`.
+5. **Deploy the earlier release**, verify it, and clear the hold, as in steps
+   3–5 above.
+
+**After the first production 31 job, don't go back to an engine without 31:**
+fix problems in a release that supports 31.
+
+### Later releases
+
+Once the drain has been tested on dev (`engine-v31.md`, "To check on dev, and
+to keep"), a release from an engine with the drain to another can use Drain
+and Resume:
+
+1. `POST Admin/Drain`.
+2. Poll `GET Admin/Drain` until `producing` is 0. It counts both
+   orchestrators, `ConsultGenerationOrchestrator` (5–30) and
+   `ConsultGenerationOrchestratorV31` (31), as the script does.
+3. Deploy, and verify.
+4. `POST Admin/Resume`: parked jobs start, and waiting ones go on.
+
+### What the script says
+
+`scripts/show-active-jobs.sh` is read-only, with your own `az login`:
+
+```bash
+HOST_ACCOUNT=<host> INDEX_ACCOUNT=<index> TEXT_ACCOUNT=<text> ./scripts/show-active-jobs.sh [--window 30]
+```
+
+What counts is the task hub's own instance table (`consultologistjobsInstances`
+on the host account): every instance of either orchestrator that is `Running`
+or `Pending`. The job index gives each one's status and wake time; where a job
+has several index rows, a row that is not `Queued` gives its status. The index
+alone is not enough: it holds rows left at `Queued` by starts whose
+orchestration was never scheduled (seven from August and September 2026),
+which would hold a drain forever. The script lists those separately and
+doesn't count them, unless the row reads *"Waiting for an update to finish"*:
+that is a job parked by a drain, and it is listed as parked.
+
+The script reads every page of both tables. If a query fails, an answer is
+not the JSON it expects, or a row lacks a column it reads, it writes one line
+on stderr, exits 1, and gives no verdict: run it again.
+
+`TEXT_ACCOUNT` is the text account (`TextStorage__BlobServiceUri`). With it,
+and a sign-in that can list that account's blobs, the script lists the parked
+jobs' blobs (their names hold only the job's id) and says `Parked jobs: none.`
+or how many. Without it, or if that listing fails, it says *"Parked jobs: not
+checked. Ask the engine: GET Admin/Drain."*
+
+Its last line is one of three:
+
+| Last line | With the hold (the first release, a rollback) | With the drain (a later release) |
+|---|---|---|
+| `Safe to release` | Nothing is running and no scheduled job wakes within the window. Nothing is parked, if the parked jobs were checked; in a rollback, if they weren't, `GET Admin/Drain` must say `parked: 0`. Deploy. | Nothing is running, and nothing is parked if that was checked. Deploy. |
+| `Wait: N job(s) running or due` | Keep the hold and run it again. | It counts the jobs waiting behind the drain too (*"Waiting for an update to finish"*), which carry across a deploy. `producing: 0` from `GET Admin/Drain` is the gate. |
+| `No job is running, but N job(s) are parked by a drain: Resume before a release that uses the hold` | A drain is on, or was left on. `POST Admin/Resume`, then run it again. | Expected during a drain: deploy, then Resume. |
 
 **A scheduled job further out is not waited for.** It is an orchestration that
 has already started, asleep on a durable timer for up to seven days
 (`ConsultGenerationEngine`, `context.CreateTimer`), so the hold cannot stop it
 and a drain cannot wait for it. It wakes on the new code, having recorded
-nothing but its timer. That is safe only while payload changes stay
+only the steps before its timer (a 5–30 job has
+recorded only the call that sets up its record). That is safe only while payload changes stay
 append-only, so a release that drains still keeps them that way, as the
-second line of defence. `show-active-jobs.sh` lists those jobs with their wake
-times, so the release notes can name any that will wake on the new code.
+second line of defence. The script lists those jobs with their wake times
+(`--window`, default 30 minutes), so the release notes can name any that
+will wake on the new code. A `Scheduled` job with no wake time, or one that
+doesn't parse, counts as due.
 
 ## Architecture Choices
 

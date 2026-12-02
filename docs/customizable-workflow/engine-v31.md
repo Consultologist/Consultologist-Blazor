@@ -114,7 +114,8 @@ two files, a version that is not an integer or a missing member included, is the
 `InvalidOperationException` naming the file and the member. So a missing file, a file not of the published shape, or
 a manifest at another version stops the host (`InvalidOperationException`) rather than failing job starts. It is
 attested against git only, not against Foundry: `judgement` 1 exists in Foundry only once the contracts are released,
-and `AgentAttestationService` does not compare the 31 agents.
+and `AgentAttestationService` does not compare the 31 agents. So **the operator checks that `judgement` version 1
+exists in Foundry before any 31 run** (part 10 § 1.6).
 
 ## Starting a job
 
@@ -934,7 +935,7 @@ re-read for that job.
 
 | Setting | Default | What it is |
 |---|---|---|
-| `WorkflowPackages__PreviewSpecVersions` | unset | A comma-separated list of the spec versions admitted beside the compiled-in list. Only `31` is allowed. It is meant for the dev app (`canada-east-ai-function-dev`) only; the engine does not enforce that, so an app runs 31 wherever the setting is given. It is removed at the bump. An entry that is not an integer, is already released (5–30) or is not implemented stops the host. The attestation lists it apart, as `PreviewSpecVersions` (`[]` when unset). |
+| `WorkflowPackages__PreviewSpecVersions` | unset | A comma-separated list of the spec versions admitted beside the compiled-in list. Only `31` is allowed. It is meant for the dev app (`canada-east-ai-function-dev`) only; the engine does not enforce that, so an app runs 31 wherever the setting is given. It is removed as part of the deployment that turns 31 on (#1571). An entry that is not an integer, is already released (5–30) or is not implemented stops the host. The attestation lists it apart, as `PreviewSpecVersions` (`[]` when unset). |
 | `ConsultGeneration__MaxAgentCallsPerJob` | 16 | The per-job ceiling: agent calls in flight at once (`maxAgentCalls`) |
 | `ConsultGeneration__CapacityWaitMinutes` | 10 | The minutes a node may wait on 429s in all |
 | `ConsultGeneration__ServiceAttempts` | 5 | The attempts a node's call gets for other service failures |
@@ -1028,6 +1029,11 @@ workflow must call these, as an operator account (a bearer token of an account i
 If the release is abandoned at step 2, the drain stays on and new jobs keep parking until someone calls
 `POST /api/Admin/Resume`. `Jobs__HoldNewJobs` is separate and works as before.
 
+These steps are for a release from an engine with the drain to another, once the drain has been tested on dev. The
+first engine release that includes the drain replaces one that has no Drain route, so it uses `Jobs__HoldNewJobs`
+instead and keeps the hold until every instance has been replaced; a rollback to such an engine uses the hold too,
+never Drain, after a Resume. `docs/DURABLE_JOBS.md`, "Draining before a release", gives the steps for each case.
+
 ### To check on dev, and to keep
 
 - **`producing` relies on custom status, unverified against a live task hub.** Both instance queries (the status's
@@ -1069,7 +1075,7 @@ admit 31, both answer S09-001 as a 400 (`{ "error" }`) before anything is read. 
 
 | Endpoint | `[Function]` | What it does | Answer |
 |---|---|---|---|
-| `GET /api/Admin/MigratePackage` | `AdminMigratePackageList` | Lists every account's active account package below 31: each account's pin (`IWorkflowPackagePinResolver`), each distinct package read once as stored (`ActivePackages`, which the weekly summary's hand-edits line reads too), only `acct-…` names. | `{ "packages": [{ "owner", "name", "version", "specVersion" }], "notRead": n }`, `notRead` the pins and packages that could not be read |
+| `GET /api/Admin/MigratePackage` | `AdminMigratePackageList` | Lists every account's active account package below 31: each account's pin (`IWorkflowPackagePinResolver`), each distinct package read once as stored (`ActivePackages`, which the weekly summary's hand-edits line reads too), only `acct-…` names. #1570 (ruling 5, D12): each row also gives the owner's pin as the account setting holds it (`consult.workflowPackage`, or JSON `null` when the account has none) and the package's latest version (`IWorkflowPackageVersions`, this engine instance's read of the pointer, which may be up to 60 seconds old); `version` is the exact version the pin resolves to. | `{ "packages": [{ "owner", "name", "version", "specVersion", "pin", "latest" }], "notRead": n }`, `notRead` the pins and packages that could not be read, and the packages whose latest pointer, or whose owner's pin setting, could not be read (such a package is not listed) |
 | `POST /api/Admin/MigratePackage` | `AdminMigratePackage` | Migrates and publishes one package (`MigratePackage.RunAsync`). | below |
 
 **The body:** `{ "owner": <app user id>, "name": <package>, "options": <options.json> | null, "handEdits": { "<path>":
@@ -1144,6 +1150,39 @@ ran); `options` the choices used, as `options.json` writes them; `defaults` A10-
 A11-019 as above; `movedReads` the files where a read moved to its own paragraph, as above. No member carries input, model or profile text: ids, versions, sentences, counts, hashes and the
 choices; the signature and the closing are read, never logged or answered.
 
+### Restoring a pin (`Admin/RestorePin`, #1570)
+
+The operator's rollback of the pins the bulk publish moved (part 10 § 1.7) is one engine route, one account a call,
+driven by `scripts/restore-pins-v31.cs` ([registry operations](registry-operations.md), "Restoring the pins"), which
+reads the pins the bulk publish saved before its first publish. `POST /api/Admin/RestorePin` (`[Function]`
+`AdminRestorePin`, `RestorePin.RunAsync`) is gated by the operator check alone, as the drain is: 401 without an
+account, 403 unless the account can use the app and is listed in `Operators__AppUserIds`. It writes a 5–30 version, so
+it does not ask whether the engine admits 31. CORS is applied, and each answer is `Cache-Control: no-store`.
+
+**The body:** `{ "owner": <app user id>, "name": <package>, "from": <version>, "to": <version>, "write": bool }`:
+`from` the exact 31 version the pin must still name, `to` the exact version to write, `write` false (or absent) a
+preview. A body that is not strict JSON, has another member, or gives a member of the wrong shape is a 400 with `error`
+naming the member.
+
+**What it does,** in order, writing nothing until the last step; a refusal is `not restored: <reason>`:
+
+1. `from` and `to` are each an exact version (`vYYYY.MM.N`, never `latest` or a name); the package is an account
+   package; the account exists; the package is the account's (`IWorkflowPackageOwnership.OwnsAsync`).
+2. `name@to` exists, loads as a 5–30 job start loads it (`IWorkflowPackageStore.ResolveAsync`), and is specVersion 5
+   to 30.
+3. The pin is read with its ETag (`IAccountSettingsStore.GetVersionedAsync`): none is `not restored: the account has no
+   pin.`; already `name@to` is `restored`, nothing written; anything but exactly `name@from` is `changed`, left alone.
+4. A preview answers `would restore`.
+5. The pin is replaced only while it is as read (`SaveIfUnchangedAsync`, the table's `If-Match`): `restored`; a pin
+   changed or removed between the read and the write (a 412, or the row gone) is `changed`, nothing written.
+
+It never moves a latest pointer, writes the registry, saves another setting or starts a job. A storage fault is not
+answered: it reaches the route as a 500 (the script records the row `unknown`). Log lines carry no request text.
+
+**The answer** (200): `{ "owner", "name", "from", "to", "outcome", "pin" }`, `outcome` `restored`, `would restore`,
+`changed` or `not restored: <reason>`, `pin` the pin as it is after the call (null when there is none, or when the
+request was refused before the pin was read).
+
 ## Sizing the deployment-wide limits (D10)
 
 The per-job ceiling bounds one job. Nothing counts calls across jobs (part 09 § 3.3). Two host settings bound the
@@ -1168,8 +1207,8 @@ node's 429 waits pass `CapacityWaitMinutes` and it fails with S09-010. Record th
 
 ## Before 31 leaves preview (R7, #1508)
 
-31 is admitted outside preview (joins `AcceptedSpecVersions`, and `WorkflowPackages__PreviewSpecVersions` is removed)
-only once these hold. They are the owner's conditions on #1508, word for word; [registry operations](registry-operations.md)
+31 is turned on outside preview by #1571 (area 19; part 09 § 1.3), with `WorkflowPackages__PreviewSpecVersions` removed
+in that deployment, only once these hold. They are the owner's conditions on #1508, word for word; [registry operations](registry-operations.md)
 keeps the same list beside dev's registry.
 
 From [the third comment](https://github.com/Consultologist/Consultologist-Blazor/issues/1508#issuecomment-7073314794)
@@ -1199,3 +1238,14 @@ From [the third fix-first group](https://github.com/Consultologist/Consultologis
 (item 5):
 
 > the live dev run of the edge-case packages checks that replies written line per line render as intended.
+
+**Decided since** ([#1570](https://github.com/Consultologist/Consultologist-Blazor/issues/1570), ruling 6, 2026-12-01;
+[index § 5](package-format-v31/index.md#5-phasing)): the contract releases, the agents catalogue `v2026.12.2` among them,
+and the dev tests come before `m39-build` is merged into `main`; each contract release and its publishing change is a
+separate PR the owner approves. The first production engine release has 31 off, and #1571 turns it on later: once that
+release is live, 31 is on for every eligible account, and the preview setting is removed as part of that deployment,
+since the engine does not start while the setting lists a version the build already admits. Record storage
+(`ConsultGenerationRecordStorage__BlobServiceUri`, above) is set up before 31 is on. The engine attests the 31 agents
+against git only, so the operator checks that `judgement` version 1 exists in Foundry before any 31 run. Each deploy
+stops new jobs as `docs/DURABLE_JOBS.md`, "Draining before a release", says: the first engine release that includes the
+drain stops new jobs with the hold.

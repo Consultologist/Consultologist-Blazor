@@ -2,6 +2,8 @@ using Bunit;
 using ApiKeys = Consultologist.Api.Auth.AccountSettingKeys;
 using Consultologist.Web.Pages;
 using Consultologist.Web.Services.Accounts;
+using Consultologist.Web.Services.Workflow;
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 
 namespace Consultologist.Web.Tests;
@@ -14,6 +16,9 @@ public class TimeZoneProfileTests : ClientRenderTestContext
 {
     private const string BrowserZoneFunction = "consultologistBrowserTimeZone";
     private const string S06008 = "Set your time zone in your account settings before running a workflow.";
+
+    public TimeZoneProfileTests() =>
+        WorkflowService.GetEngineAsync().Returns(new EngineView("abc", null, null, PreviewSpecVersions: [31]));
 
     private static AccountIdentity Entra() =>
         new("entra-external-id", "https://login.microsoftonline.com/x", "sub-1", DateTimeOffset.UtcNow, DateTimeOffset.UtcNow);
@@ -33,6 +38,32 @@ public class TimeZoneProfileTests : ClientRenderTestContext
 
     private static string? Selected(IRenderedComponent<Profile> page) =>
         page.FindAll(".time-zone-select option").FirstOrDefault(o => o.HasAttribute("selected"))?.GetAttribute("value");
+
+    [Fact]
+    public void Without31Admitted_TheCardIsAbsent_AndNoSettingIsReadOrWritten()
+    {
+        WithZone("America/Toronto");
+        WorkflowService.GetEngineAsync().Returns((EngineView?)null);
+
+        var page = RenderProfile();
+
+        Assert.Empty(page.FindAll(".time-zone-card"));
+        AccountService.DidNotReceive().GetSettingAsync(TimeZones.SettingKey);
+        AccountService.DidNotReceive().SaveSettingAsync(TimeZones.SettingKey, Arg.Any<string>(), Arg.Any<string>());
+        AccountService.DidNotReceive().DeleteSettingAsync(TimeZones.SettingKey);
+    }
+
+    [Fact]
+    public void With31Admitted_TheCardSaysItAppliesOnlyTo31()
+    {
+        WithZone(null);
+
+        var page = RenderProfile();
+
+        var note = page.Find(".time-zone-card .applies-31-note");
+        Assert.Equal("Only specVersion 31 workflows use your time zone.", note.TextContent.Trim());
+        Assert.Equal("p", note.TagName.ToLowerInvariant());
+    }
 
     [Fact]
     public void TheSelect_StartsEmpty_WhenNoZoneIsSet()
@@ -205,6 +236,159 @@ public class TimeZoneProfileTests : ClientRenderTestContext
 
         await AccountService.Received(1).SaveSettingAsync(TimeZones.SettingKey, "America/Toronto", Arg.Any<string>());
         Assert.Equal("America/Toronto", State(page));
+    }
+
+    private Microsoft.AspNetCore.Components.NavigationManager Navigation =>
+        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
+
+    private Exception SignInEnded() => SignInEndedHelper.SignInEnded(Navigation);
+
+    private int Logins() => SignInEndedHelper.LoginEntries(Navigation);
+
+    private void LoadThrows(Exception exception) =>
+        AccountService.GetSettingAsync(TimeZones.SettingKey).Returns<Task<AccountSettingResponse?>>(_ => throw exception);
+
+    [Fact]
+    public void ASignInThatEndsWhileLoading_Redirects()
+    {
+        WithZone(null);
+        LoadThrows(SignInEnded());
+
+        RenderProfile();
+
+        Assert.Equal(1, Logins());
+    }
+
+    [Fact]
+    public async Task ASignInThatEndsWhileSaving_KeepsTheText_SaysSo_AndRedirectsOnlyOnTheClick()
+    {
+        WithZone(null);
+        AccountService.SaveSettingAsync(TimeZones.SettingKey, Arg.Any<string>(), Arg.Any<string>())
+            .Returns(Task.FromException(SignInEnded()));
+        var page = RenderProfile();
+
+        await page.Find(".time-zone-select").ChangeAsync(new() { Value = "America/Toronto" });
+        await page.Find(".time-zone-save").ClickAsync(new());
+
+        Assert.Equal("America/Toronto", Selected(page));
+        Assert.Contains(Consultologist.Web.Services.Accounts.ProfileCardCopy.SignInEndedMessage, page.Find(".time-zone-message").TextContent);
+        Assert.Equal(0, Logins());
+
+        await page.Find(".time-zone-sign-in").ClickAsync(new());
+
+        Assert.Equal(1, Logins());
+    }
+
+    [Fact]
+    public async Task ASignInThatEndsOnADelete_KeepsTheCard()
+    {
+        WithZone("America/Toronto");
+        AccountService.DeleteSettingAsync(TimeZones.SettingKey).Returns(Task.FromException(SignInEnded()));
+        var page = RenderProfile();
+
+        await page.Find(".time-zone-select").ChangeAsync(new() { Value = "" });
+        await page.Find(".time-zone-save").ClickAsync(new());
+
+        Assert.Equal("", Selected(page) ?? "");
+        Assert.Equal("America/Toronto", State(page));
+        Assert.Contains(Consultologist.Web.Services.Accounts.ProfileCardCopy.SignInEndedMessage, page.Find(".time-zone-message").TextContent);
+        Assert.Equal(0, Logins());
+        Assert.Single(page.FindAll(".time-zone-sign-in"));
+    }
+
+    [Fact]
+    public void AnyOtherFailureWhileLoading_ShowsTheLoadMessage()
+    {
+        WithZone(null);
+        LoadThrows(new InvalidOperationException("secret-text"));
+
+        var page = RenderProfile();
+
+        Assert.Contains("We couldn't load your time zone.", page.Find(".time-zone-message").TextContent);
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnyOtherFailureWhileSaving_ShowsTheSaveMessage()
+    {
+        WithZone(null);
+        AccountService.SaveSettingAsync(TimeZones.SettingKey, Arg.Any<string>(), Arg.Any<string>())
+            .Returns(Task.FromException(new InvalidOperationException("secret-text")));
+        var page = RenderProfile();
+
+        await page.Find(".time-zone-select").ChangeAsync(new() { Value = "America/Toronto" });
+        await page.Find(".time-zone-save").ClickAsync(new());
+
+        Assert.Contains("We couldn't save your time zone.", page.Find(".time-zone-message").TextContent);
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+        Assert.Equal(0, Logins());
+    }
+
+    [Fact]
+    public async Task ACancelledRequest_IsNotReported()
+    {
+        WithZone(null);
+        LoadThrows(new OperationCanceledException());
+        var page = RenderProfile();
+
+        Assert.Empty(page.FindAll(".time-zone-message"));
+
+        AccountService.SaveSettingAsync(TimeZones.SettingKey, Arg.Any<string>(), Arg.Any<string>())
+            .Returns(Task.FromException(new TaskCanceledException()));
+        await page.Find(".time-zone-select").ChangeAsync(new() { Value = "America/Toronto" });
+        await page.Find(".time-zone-save").ClickAsync(new());
+
+        Assert.Empty(page.FindAll(".time-zone-message"));
+        Assert.Equal("America/Toronto", Selected(page));
+    }
+
+    [Fact]
+    public void ATimedOutLoad_ShowsTheLoadMessage()
+    {
+        // The card passes no token, so a cancellation carrying a TimeoutException is the HttpClient's timeout: a failure.
+        WithZone(null);
+        LoadThrows(new TaskCanceledException("secret-text", new TimeoutException("secret-text")));
+
+        var page = RenderProfile();
+
+        Assert.Contains("We couldn't load your time zone.", page.Find(".time-zone-message").TextContent);
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ATimedOutSave_ShowsTheSaveMessage_AndKeepsTheChoice()
+    {
+        WithZone(null);
+        AccountService.SaveSettingAsync(TimeZones.SettingKey, Arg.Any<string>(), Arg.Any<string>())
+            .Returns(Task.FromException(new TaskCanceledException("secret-text", new TimeoutException("secret-text"))));
+        var page = RenderProfile();
+
+        await page.Find(".time-zone-select").ChangeAsync(new() { Value = "America/Toronto" });
+        await page.Find(".time-zone-save").ClickAsync(new());
+
+        Assert.Contains("We couldn't save your time zone.", page.Find(".time-zone-message").TextContent);
+        Assert.Equal("America/Toronto", Selected(page));
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+        Assert.Equal(0, Logins());
+    }
+
+    [Fact]
+    public void AForbiddenLoad_ShowsNoWarning_AndOffersNoEditing()
+    {
+        WithZone(null);
+        LoadThrows(new HttpRequestException("x", null, System.Net.HttpStatusCode.Forbidden));
+
+        var page = RenderProfile();
+
+        var card = page.Find(".time-zone-card");
+        Assert.Contains("Time zone", card.TextContent);
+        Assert.Single(card.QuerySelectorAll(".applies-31-note"));
+        Assert.Empty(page.FindAll(".time-zone-message"));
+        Assert.Empty(page.FindAll(".time-zone-select"));
+        Assert.Empty(page.FindAll(".time-zone-save"));
+        Assert.Empty(page.FindAll(".time-zone-browser"));
+        Assert.Empty(page.FindAll(".time-zone-sign-in"));
+        Assert.Empty(page.FindAll(".time-zone-state"));
     }
 
     [Fact]

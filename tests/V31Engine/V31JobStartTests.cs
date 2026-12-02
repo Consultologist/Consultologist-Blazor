@@ -1557,21 +1557,28 @@ public class V31JobStartTests
         Substitute.For<IConsultGenerationJobIndexStore>(), Substitute.For<IJobOutputsBlobStore>(),
         Substitute.For<IJobInputsBlobStore>(), Substitute.For<IAccountUsageStore>());
 
-    /// <summary>The real starter over substituted stores, a <see cref="FakeRegistry"/> and the real 31 store (counted).</summary>
+    /// <summary>
+    /// The real starter over substituted stores, a <see cref="FakeRegistry"/> and the real 31 store (counted). #1570
+    /// (RestorePinPathTests): a test may give the account's pin resolver, its settings store and the registry, to share them
+    /// with the other operations it runs.
+    /// </summary>
     internal sealed class Start
     {
         private readonly ConsultGenerationJobStarter _starter;
 
-        public Start(string? preview, string? timeZone = Zone, WorkflowPackage? package30 = null, string? signatures = null, Lazy<EngineCapabilities>? engineCapabilities = null)
+        public Start(
+            string? preview, string? timeZone = Zone, WorkflowPackage? package30 = null, string? signatures = null, Lazy<EngineCapabilities>? engineCapabilities = null,
+            IWorkflowPackagePinResolver? pins = null, IAccountSettingsStore? accountSettings = null, FakeRegistry? registry = null)
         {
-            var settings = Substitute.For<IAccountSettingsStore>();
-            if (timeZone != null)
+            Registry = registry ?? new FakeRegistry();
+            var settings = accountSettings ?? Substitute.For<IAccountSettingsStore>();
+            if (timeZone != null && accountSettings == null)
             {
                 settings.GetAsync(Arg.Any<string>(), AccountSettingKeys.TimeZone, Arg.Any<CancellationToken>())
                     .Returns(new AccountSetting(AccountSettingKeys.TimeZone, timeZone, "text/plain", DateTimeOffset.UnixEpoch));
             }
 
-            if (signatures != null)
+            if (signatures != null && accountSettings == null)
             {
                 settings.GetAsync(Arg.Any<string>(), AccountSettingKeys.ProfileSignatures, Arg.Any<CancellationToken>())
                     .Returns(new AccountSetting(AccountSettingKeys.ProfileSignatures, signatures, "application/json", DateTimeOffset.UnixEpoch));
@@ -1610,7 +1617,7 @@ public class V31JobStartTests
             _starter = new ConsultGenerationJobStarter(
                 NullLogger<ConsultGenerationJobStarter>.Instance,
                 PackageStore,
-                Substitute.For<IWorkflowPackagePinResolver>(),
+                pins ?? Substitute.For<IWorkflowPackagePinResolver>(),
                 V29Catalog.Catalog,
                 rateLimiter,
                 new FakeOwnership(),
@@ -1677,7 +1684,7 @@ public class V31JobStartTests
         /// <summary>#1509: the lineage index both starts write to.</summary>
         public IConsultGenerationLinkStore Links { get; } = Substitute.For<IConsultGenerationLinkStore>();
 
-        public FakeRegistry Registry { get; } = new();
+        public FakeRegistry Registry { get; }
 
         /// <summary>The OCR the start reads image-only documents with (#1508: unconfigured until a test says otherwise).</summary>
         public IDocumentOcr Ocr { get; } = Substitute.For<IDocumentOcr>();

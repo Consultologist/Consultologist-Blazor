@@ -25,14 +25,17 @@ internal static class ApiMock
     private static Task Fulfill(IRoute route, string body) =>
         route.FulfillAsync(new() { Status = 200, ContentType = "application/json", Body = body });
 
-    /// <summary>Register routes; call before navigating.</summary>
-    public static async Task InstallAsync(IPage page)
+    /// <summary>
+    /// Register routes; call before navigating. <paramref name="detail"/> is the body the job's detail route answers
+    /// (default: <see cref="DetailJson"/>); a 5-30 run diagram test hands the job it draws.
+    /// </summary>
+    public static async Task InstallAsync(IPage page, string? detail = null)
     {
         // Catch-all first (lowest precedence): abort any other API call.
         await page.RouteAsync($"{ApiHost}/**", route => route.AbortAsync());
 
         await page.RouteAsync("**/Account/Jobs*", route => Fulfill(route, JobsJson()));
-        await page.RouteAsync("**/ConsultGenerationJobs/*", route => Fulfill(route, DetailJson()));
+        await page.RouteAsync("**/ConsultGenerationJobs/*", route => Fulfill(route, detail ?? DetailJson()));
         await page.RouteAsync("**/WorkflowPackages/Current", route => Fulfill(route, PackageJson()));
     }
 
@@ -45,6 +48,23 @@ internal static class ApiMock
     {
         await InstallAsync(page);
 
+        // #1570: what the engine admits; null leaves the request aborted, as the default catch-all does
+        await page.RouteAsync("**/Public/Engine*", async route =>
+        {
+            if (api.EngineGate is { } gate)
+            {
+                await gate;
+            }
+
+            if (api.Engine is { } engine)
+            {
+                await Answer(route, api, "Engine", engine);
+            }
+            else
+            {
+                await route.AbortAsync();
+            }
+        });
         await page.RouteAsync("**/WorkflowPackages/Current", route => Answer(route, api, "Current", api.Package));
         await page.RouteAsync("**/WorkflowPackages/Current/StartChecks*", route => Answer(route, api, "StartChecks", api.StartChecks));
         await page.RouteAsync("**/WorkflowPackages/Current/Content*", route => Answer(route, api, "Content", api.Content));
@@ -153,6 +173,7 @@ internal sealed class Api31
     private volatile string? _job = Fixtures31.Job;
     private volatile string? _rows = Fixtures31.Rows;
     private volatile string? _record;
+    private volatile string? _engine;
 
     public string? Package { get => _package; set => _package = value; }
     public string? StartChecks { get => _startChecks; set => _startChecks = value; }
@@ -162,6 +183,15 @@ internal sealed class Api31
     public string? Job { get => _job; set => _job = value; }
     public string? Rows { get => _rows; set => _rows = value; }
     public string? Record { get => _record; set => _record = value; }
+
+    /// <summary>The body of <c>GET Public/Engine</c>; null (the default) leaves the request aborted, so the engine can't be read.</summary>
+    public string? Engine { get => _engine; set => _engine = value; }
+
+    /// <summary>When set, <c>Public/Engine</c> is not answered until the task completes, so a page's section appears after its load.</summary>
+    public volatile Task? EngineGate;
+
+    /// <summary>An engine that admits 31 as a preview version.</summary>
+    public const string EngineAdmitting31 = """{ "commit": "abc", "acceptedSpecVersions": [5, 30], "previewSpecVersions": [31] }""";
 
     /// <summary>Saved account settings by key; any other key is unset (404).</summary>
     public ConcurrentDictionary<string, string> Settings { get; } = new(StringComparer.Ordinal);

@@ -3,6 +3,7 @@ using ApiKeys = Consultologist.Api.Auth.AccountSettingKeys;
 using Consultologist.Web.Pages;
 using Consultologist.Web.Services.Accounts;
 using Consultologist.Web.Services.Workflow;
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 
 namespace Consultologist.Web.Tests;
@@ -13,6 +14,8 @@ namespace Consultologist.Web.Tests;
 /// </summary>
 public class LetterDetailsProfileTests : ClientRenderTestContext
 {
+    public LetterDetailsProfileTests() => WithEngineAdmitting31();
+
     private static AccountIdentity Entra() =>
         new("entra-external-id", "https://login.microsoftonline.com/x", "sub-1", DateTimeOffset.UtcNow, DateTimeOffset.UtcNow);
 
@@ -37,6 +40,35 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
         WorkflowService.GetEngineAsync().Returns(new EngineView("abc", null, null,
             AcceptedSpecVersions: asPreview ? new[] { 5, 30 } : new[] { 30, 31 },
             PreviewSpecVersions: asPreview ? new[] { 31 } : Array.Empty<int>()));
+
+    [Fact]
+    public void Without31Admitted_TheCardIsAbsent_AndNoSettingIsReadOrWritten()
+    {
+        WithSaved(credentials: "MD");
+        WorkflowService.GetEngineAsync().Returns((EngineView?)null);
+
+        var page = RenderProfile();
+
+        Assert.Empty(page.FindAll(".letter-details-card"));
+        foreach (var key in new[] { LetterDetails.CredentialsKey, LetterDetails.OrganisationKey, LetterDetails.ClosingKey })
+        {
+            AccountService.DidNotReceive().GetSettingAsync(key);
+            AccountService.DidNotReceive().SaveSettingAsync(key, Arg.Any<string>(), Arg.Any<string>());
+            AccountService.DidNotReceive().DeleteSettingAsync(key);
+        }
+    }
+
+    [Fact]
+    public void With31Admitted_TheCardSaysItAppliesOnlyTo31()
+    {
+        WithSaved();
+
+        var page = RenderProfile();
+
+        var note = page.Find(".letter-details-card .applies-31-note");
+        Assert.Equal("Only specVersion 31 workflows use these details.", note.TextContent.Trim());
+        Assert.Equal("p", note.TagName.ToLowerInvariant());
+    }
 
     private static string State(IRenderedComponent<Profile> page, string field) =>
         page.Find($".letter-{field}-state").TextContent.Trim();
@@ -177,6 +209,206 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
         Assert.Contains("We couldn't save your letter details", page.Find(".letter-details-message").TextContent);
     }
 
+    private Microsoft.AspNetCore.Components.NavigationManager Navigation =>
+        Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>();
+
+    private Exception SignInEnded() => SignInEndedHelper.SignInEnded(Navigation);
+
+    private int Logins() => SignInEndedHelper.LoginEntries(Navigation);
+
+    private static string SignInEndedMessage => Consultologist.Web.Services.Accounts.ProfileCardCopy.SignInEndedMessage;
+
+    private void LoadThrows(string key, Exception exception) =>
+        AccountService.GetSettingAsync(key).Returns<Task<AccountSettingResponse?>>(_ => throw exception);
+
+    private void SaveThrows(string key, Exception exception) =>
+        AccountService.SaveSettingAsync(key, Arg.Any<string>(), Arg.Any<string>()).Returns(Task.FromException(exception));
+
+    private async Task Type(IRenderedComponent<Profile> page, string credentials, string organisation, string closing)
+    {
+        await page.Find(".letter-credentials-input").ChangeAsync(new() { Value = credentials });
+        await page.Find(".letter-organisation-input").ChangeAsync(new() { Value = organisation });
+        await page.Find(".letter-closing-input").ChangeAsync(new() { Value = closing });
+    }
+
+    private static string Value(IRenderedComponent<Profile> page, string selector) =>
+        page.Find(selector).GetAttribute("value") ?? page.Find(selector).TextContent;
+
+    [Fact]
+    public void ASignInThatEndsWhileLoading_Redirects()
+    {
+        WithSaved();
+        LoadThrows(LetterDetails.OrganisationKey, SignInEnded());
+
+        RenderProfile();
+
+        Assert.Equal(1, Logins());
+    }
+
+    [Fact]
+    public async Task ASignInThatEndsWhileSaving_KeepsTheText_SaysSo_AndRedirectsOnlyOnTheClick()
+    {
+        WithSaved();
+        SaveThrows(LetterDetails.CredentialsKey, SignInEnded());
+        var page = RenderProfile();
+
+        await Type(page, "MD", "Sample Oncology Clinic", "Regards");
+        await page.Find(".letter-details-save").ClickAsync(new());
+
+        Assert.Equal("MD", Value(page, ".letter-credentials-input"));
+        Assert.Contains(SignInEndedMessage, page.Find(".letter-details-message").TextContent);
+        Assert.Equal(0, Logins());
+
+        await page.Find(".letter-details-sign-in").ClickAsync(new());
+
+        Assert.Equal(1, Logins());
+    }
+
+    [Fact]
+    public async Task ASignInThatEndsOnADelete_KeepsTheCard()
+    {
+        WithSaved(credentials: "MD");
+        AccountService.DeleteSettingAsync(LetterDetails.CredentialsKey).Returns(Task.FromException(SignInEnded()));
+        var page = RenderProfile();
+
+        await page.Find(".letter-credentials-input").ChangeAsync(new() { Value = "" });
+        await page.Find(".letter-details-save").ClickAsync(new());
+
+        Assert.Equal("", Value(page, ".letter-credentials-input"));
+        Assert.Equal("MD", State(page, "credentials"));
+        Assert.Contains(SignInEndedMessage, page.Find(".letter-details-message").TextContent);
+        Assert.Equal(0, Logins());
+        Assert.Single(page.FindAll(".letter-details-sign-in"));
+    }
+
+    [Fact]
+    public async Task ASignInThatEndsBeforeAnyField_KeepsEveryInput_AndSavesNothing()
+    {
+        WithSaved();
+        SaveThrows(LetterDetails.CredentialsKey, SignInEnded());
+        var page = RenderProfile();
+
+        await Type(page, "MD", "Sample Oncology Clinic", "Regards");
+        await page.Find(".letter-details-save").ClickAsync(new());
+
+        await AccountService.DidNotReceive().SaveSettingAsync(LetterDetails.OrganisationKey, Arg.Any<string>(), Arg.Any<string>());
+        await AccountService.DidNotReceive().SaveSettingAsync(LetterDetails.ClosingKey, Arg.Any<string>(), Arg.Any<string>());
+        Assert.Equal("Not set", State(page, "credentials"));
+        Assert.Equal("MD", Value(page, ".letter-credentials-input"));
+        Assert.Equal("Sample Oncology Clinic", Value(page, ".letter-organisation-input"));
+        Assert.Equal("Regards", Value(page, ".letter-closing-input"));
+    }
+
+    [Fact]
+    public async Task ASignInThatEndsBetweenTwoFields_ShowsWhatWasSaved_KeepsTheRest_AndSendsNoMore()
+    {
+        WithSaved();
+        SaveThrows(LetterDetails.OrganisationKey, SignInEnded());
+        var page = RenderProfile();
+
+        await Type(page, "MD", "Sample Oncology Clinic", "Regards");
+        await page.Find(".letter-details-save").ClickAsync(new());
+
+        await AccountService.Received(1).SaveSettingAsync(LetterDetails.CredentialsKey, "MD", Arg.Any<string>());
+        await AccountService.DidNotReceive().SaveSettingAsync(LetterDetails.ClosingKey, Arg.Any<string>(), Arg.Any<string>());
+        Assert.Equal("MD", State(page, "credentials"));
+        Assert.Equal("Sample Oncology Clinic", Value(page, ".letter-organisation-input"));
+        Assert.Equal("Regards", Value(page, ".letter-closing-input"));
+        Assert.Contains(SignInEndedMessage, page.Find(".letter-details-message").TextContent);
+        Assert.Equal(0, Logins());
+    }
+
+    [Fact]
+    public void AnyOtherFailureWhileLoading_ShowsTheLoadMessage()
+    {
+        WithSaved();
+        LoadThrows(LetterDetails.ClosingKey, new InvalidOperationException("secret-text"));
+
+        var page = RenderProfile();
+
+        Assert.Contains("We couldn't load your letter details.", page.Find(".letter-details-message").TextContent);
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AnyOtherFailureWhileSaving_ShowsTheSaveMessage()
+    {
+        WithSaved();
+        SaveThrows(LetterDetails.CredentialsKey, new InvalidOperationException("secret-text"));
+        var page = RenderProfile();
+
+        await page.Find(".letter-credentials-input").ChangeAsync(new() { Value = "MD" });
+        await page.Find(".letter-details-save").ClickAsync(new());
+
+        Assert.Contains("We couldn't save your letter details.", page.Find(".letter-details-message").TextContent);
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+        Assert.Equal(0, Logins());
+    }
+
+    [Fact]
+    public async Task ACancelledRequest_IsNotReported()
+    {
+        WithSaved();
+        LoadThrows(LetterDetails.CredentialsKey, new OperationCanceledException());
+        var page = RenderProfile();
+
+        Assert.Empty(page.FindAll(".letter-details-message"));
+
+        SaveThrows(LetterDetails.CredentialsKey, new TaskCanceledException());
+        await page.Find(".letter-credentials-input").ChangeAsync(new() { Value = "MD" });
+        await page.Find(".letter-details-save").ClickAsync(new());
+
+        Assert.Empty(page.FindAll(".letter-details-message"));
+        Assert.Equal("MD", Value(page, ".letter-credentials-input"));
+    }
+
+    [Fact]
+    public void ATimedOutLoad_ShowsTheLoadMessage()
+    {
+        // The card passes no token, so a cancellation carrying a TimeoutException is the HttpClient's timeout: a failure.
+        WithSaved();
+        LoadThrows(LetterDetails.CredentialsKey, new TaskCanceledException("secret-text", new TimeoutException("secret-text")));
+
+        var page = RenderProfile();
+
+        Assert.Contains("We couldn't load your letter details.", page.Find(".letter-details-message").TextContent);
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ATimedOutSave_ShowsTheSaveMessage_AndKeepsTheText()
+    {
+        WithSaved();
+        SaveThrows(LetterDetails.CredentialsKey, new TaskCanceledException("secret-text", new TimeoutException("secret-text")));
+        var page = RenderProfile();
+
+        await page.Find(".letter-credentials-input").ChangeAsync(new() { Value = "MD" });
+        await page.Find(".letter-details-save").ClickAsync(new());
+
+        Assert.Contains("We couldn't save your letter details.", page.Find(".letter-details-message").TextContent);
+        Assert.Equal("MD", Value(page, ".letter-credentials-input"));
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+        Assert.Equal(0, Logins());
+    }
+
+    [Fact]
+    public void AForbiddenLoad_ShowsNoWarning_AndOffersNoEditing()
+    {
+        WithSaved();
+        LoadThrows(LetterDetails.CredentialsKey, new HttpRequestException("x", null, System.Net.HttpStatusCode.Forbidden));
+
+        var page = RenderProfile();
+
+        var card = page.Find(".letter-details-card");
+        Assert.Contains("Letter details", card.TextContent);
+        Assert.Single(card.QuerySelectorAll(".applies-31-note"));
+        Assert.Empty(page.FindAll(".letter-details-message"));
+        Assert.Empty(page.FindAll(".letter-details-card input"));
+        Assert.Empty(page.FindAll(".letter-details-card textarea"));
+        Assert.Empty(page.FindAll(".letter-details-save"));
+        Assert.Empty(page.FindAll(".letter-details-sign-in"));
+    }
+
     [Fact]
     public async Task AFailedLoad_ShowsNoState_AndASaveWritesOnlyWhatWasTyped()
     {
@@ -251,27 +483,26 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
     }
 
     [Fact]
-    public void Without31Admitted_TheCardHasNoPreviewAndNoHint()
+    public void Without31Admitted_NoCardPreviewOrHintShows()
     {
         WithSaved(closing: "Kind regards,\nDr A. Sample");
         WithChosenSignature("Dr A. Sample\\\nSample Oncology Clinic");
 
-        // The engine cannot be read (the default), then an engine whose lists hold no 31.
-        AssertNoPreviewNoHint(RenderProfile());
+        // The engine cannot be read, then an engine whose lists hold no 31.
+        WorkflowService.GetEngineAsync().Returns((EngineView?)null);
+        AssertNoCardPreviewOrHint(RenderProfile());
 
         WorkflowService.GetEngineAsync().Returns(new EngineView("abc", null, null,
             AcceptedSpecVersions: new[] { 5, 30 }, PreviewSpecVersions: Array.Empty<int>()));
-        AssertNoPreviewNoHint(RenderProfile());
+        AssertNoCardPreviewOrHint(RenderProfile());
     }
 
-    private static void AssertNoPreviewNoHint(IRenderedComponent<Profile> page)
+    private static void AssertNoCardPreviewOrHint(IRenderedComponent<Profile> page)
     {
+        Assert.Empty(page.FindAll(".letter-details-card"));
         Assert.Empty(page.FindAll(".letter-closing-preview"));
         Assert.Empty(page.FindAll(".letter-signature-preview"));
         Assert.Empty(page.FindAll(".letter-details-hint"));
-        Assert.Equal("input", page.Find(".letter-credentials-input").TagName.ToLowerInvariant());
-        Assert.Equal("input", page.Find(".letter-organisation-input").TagName.ToLowerInvariant());
-        Assert.Equal("textarea", page.Find(".letter-closing-input").TagName.ToLowerInvariant());
         Assert.NotEmpty(page.FindAll(".signature-text-input"));
     }
 

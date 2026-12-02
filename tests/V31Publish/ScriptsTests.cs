@@ -29,9 +29,9 @@ public class ScriptsTests
 {
     private const string TestPath = "tests/snapshot.json";
 
-    private static readonly DateTimeOffset Now = new(2026, 12, 1, 9, 30, 0, TimeSpan.Zero);
+    internal static readonly DateTimeOffset Now = new(2026, 12, 1, 9, 30, 0, TimeSpan.Zero);
 
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    internal sealed class FixedClock(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;
     }
@@ -48,7 +48,7 @@ public class ScriptsTests
         return upload.With("tests/index.json", Index(["snapshot"])).With(TestPath, file.ToJsonString());
     }
 
-    private static string Script(string name)
+    internal static string Script(string name)
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Consultologist.sln")))
@@ -270,27 +270,44 @@ public class ScriptsTests
 
     // ---- the bulk publish (Task 36) --------------------------------------------------------------------------------------
 
-    private const string Owner1 = "0123456789abcdef0123456789abcdef";
-    private const string Owner2 = "fedcba9876543210fedcba9876543210";
-    private const string Letters = "acct-0123456789ab-letters";
-    private const string Nested = "acct-0123456789ab/nested";
-    private const string Other = "acct-fedcba987654-other";
+    internal const string Owner1 = "0123456789abcdef0123456789abcdef";
+    internal const string Owner2 = "fedcba9876543210fedcba9876543210";
+    internal const string Letters = "acct-0123456789ab-letters";
+    internal const string Nested = "acct-0123456789ab/nested";
+    internal const string Other = "acct-fedcba987654-other";
     private const string A11001 = "Up to 80,614 steps could run in one job, through node.sections; this engine runs at most 10,000 for one job. Lower a loop's max or split the workflow.";
     private const string FlagNotice = "Node 'draft' kept a reply that did not fit its format (onInvalid: flag); 31 makes one more attempt with the validation error, then the node fails.";
 
-    private static readonly Uri Engine = new("https://engine.example.test");
+    internal static readonly Uri Engine = new("https://engine.example.test");
 
-    /// <summary>An in-process engine: it answers <c>Admin/MigratePackage</c> as the route does, and records every request.</summary>
-    private sealed class FakeEngine : HttpMessageHandler
+    /// <summary>
+    /// An in-process engine: it answers <c>Admin/MigratePackage</c> as the route does, and records every request. #1570
+    /// (ruling 5): each list row has its owner's pin and the package's latest version (D12); a publish moves the owner's pin
+    /// in <see cref="Pins"/>, and <c>Admin/RestorePin</c> is answered over <see cref="Pins"/> as the route decides.
+    /// </summary>
+    internal sealed class FakeEngine : HttpMessageHandler
     {
         public List<(HttpMethod Method, Uri Uri, string? Authorization, JsonObject? Body)> Requests { get; } = [];
 
         public JsonObject List { get; set; } = new()
         {
             ["packages"] = new JsonArray(
-                Row(Owner1, Letters, "v2026.11.3"), Row(Owner1, Nested, "v2026.11.2"), Row(Owner2, Other, "v2026.11.1")),
+                Row(Owner1, Letters, "v2026.11.3", Letters + "@latest"), Row(Owner1, Nested, "v2026.11.2"),
+                Row(Owner2, Other, "v2026.11.1", Other, latest: "v2026.11.4")),
             ["notRead"] = 0,
         };
+
+        /// <summary>#1570: each owner's pin, as the account settings hold it; a publish moves it, a restore reads and writes it.</summary>
+        public Dictionary<string, string> Pins { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>#1570: the restore's outcome for each package name, instead of deciding it over <see cref="Pins"/>.</summary>
+        public Dictionary<string, string> RestoreOutcomes { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>#1570: a name whose restore is answered with a 500, nothing written.</summary>
+        public string? RestoreFaulting { get; set; }
+
+        /// <summary>#1570: a name whose restore is made, then its answer lost (the connection closes).</summary>
+        public string? RestoreLost { get; set; }
 
         /// <summary>The outcome for each package name; one not named publishes.</summary>
         public Dictionary<string, string> Outcomes { get; } = new(StringComparer.Ordinal) { [Nested] = "not migrated: " + A11001 };
@@ -307,8 +324,12 @@ public class ScriptsTests
         /// <summary>Called with the package's name when its POST arrives, before it is answered.</summary>
         public Action<string>? OnPost { get; set; }
 
-        private static JsonObject Row(string owner, string name, string version) =>
-            new() { ["owner"] = owner, ["name"] = name, ["version"] = version, ["specVersion"] = 30 };
+        /// <summary>A list row: <paramref name="pin"/> the owner's pin as stored (by default the exact version), <paramref name="latest"/> the package's latest version (by default the pinned one).</summary>
+        internal static JsonObject Row(string owner, string name, string version, string? pin = "", string? latest = null) => new()
+        {
+            ["owner"] = owner, ["name"] = name, ["version"] = version, ["specVersion"] = 30,
+            ["pin"] = pin == "" ? $"{name}@{version}" : pin, ["latest"] = latest ?? version,
+        };
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
@@ -316,6 +337,8 @@ public class ScriptsTests
             Requests.Add((request.Method, request.RequestUri!, request.Headers.Authorization?.ToString(), body));
             if (request.Method == HttpMethod.Get)
                 return Json(HttpStatusCode.OK, List);
+            if (request.RequestUri!.AbsolutePath.EndsWith("/RestorePin", StringComparison.Ordinal))
+                return Restore(body!);
 
             var name = (string)body!["name"]!;
             OnPost?.Invoke(name);
@@ -328,7 +351,7 @@ public class ScriptsTests
             {
                 ["owner"] = body["owner"]!.DeepClone(),
                 ["name"] = name,
-                ["oldVersion"] = name == Letters ? "v2026.11.3" : name == Nested ? "v2026.11.2" : "v2026.11.1",
+                ["oldVersion"] = ListedVersion((string)body["owner"]!, name) ?? (name == Letters ? "v2026.11.3" : name == Nested ? "v2026.11.2" : "v2026.11.1"),
                 ["newVersion"] = published ? "v2026.12.1" : null,
                 ["outcome"] = outcome,
                 ["handEditsLeft"] = new JsonArray(),
@@ -341,7 +364,48 @@ public class ScriptsTests
                 answer["accountNotices"] = new JsonArray([.. notices.Select(n => (JsonNode?)JsonValue.Create(n))]);
             if (MovedReads.TryGetValue(name, out var moved))
                 answer["movedReads"] = new JsonArray([.. moved.Select(n => (JsonNode?)JsonValue.Create(n))]);
+            // a publish moves the owner's pin to the version it published
+            if (publish && outcome == "published")
+                Pins[(string)body["owner"]!] = $"{name}@v2026.12.1";
             return Json(HttpStatusCode.OK, answer);
+        }
+
+        /// <summary>The version the list gives the package of <paramref name="owner"/>, the version a publish migrates from; null if not listed.</summary>
+        private string? ListedVersion(string owner, string name) =>
+            (List["packages"] as JsonArray)?.Select(p => p as JsonObject)
+                .FirstOrDefault(p => (string?)p?["owner"] == owner && (string?)p?["name"] == name)?["version"]?.GetValue<string>();
+
+        /// <summary>#1570: <c>Admin/RestorePin</c>, as <c>RestorePin</c> decides it over the owner's pin.</summary>
+        private HttpResponseMessage Restore(JsonObject body)
+        {
+            var (owner, name, from, to, write) = ((string)body["owner"]!, (string)body["name"]!, (string)body["from"]!, (string)body["to"]!, (bool)body["write"]!);
+            if (name == RestoreFaulting)
+                return Json(HttpStatusCode.InternalServerError, new JsonObject { ["error"] = "boom" });
+
+            var pin = Pins.GetValueOrDefault(owner);
+            string outcome;
+            if (RestoreOutcomes.TryGetValue(name, out var given))
+                outcome = given;
+            else if (pin is null)
+                outcome = "not restored: the account has no pin.";
+            else if (pin == $"{name}@{to}")
+                outcome = "restored";
+            else if (pin != $"{name}@{from}")
+                outcome = "changed";
+            else if (!write)
+                outcome = "would restore";
+            else
+            {
+                Pins[owner] = pin = $"{name}@{to}";
+                outcome = "restored";
+            }
+
+            if (name == RestoreLost)
+                throw new HttpRequestException("The connection was closed.");
+            return Json(HttpStatusCode.OK, new JsonObject
+            {
+                ["owner"] = owner, ["name"] = name, ["from"] = from, ["to"] = to, ["outcome"] = outcome, ["pin"] = pin,
+            });
         }
 
         private static HttpResponseMessage Json(HttpStatusCode status, JsonObject body) =>
@@ -366,16 +430,17 @@ public class ScriptsTests
         return dir;
     }
 
-    private static async Task<(int Exit, string Output, string Error)> BulkAsync(FakeEngine engine, string folder, bool publish, string? token = "operator-token")
+    internal static async Task<(int Exit, string Output, string Error)> BulkAsync(
+        FakeEngine engine, string folder, bool publish, string? token = "operator-token", TimeProvider? clock = null)
     {
         var output = new StringWriter { NewLine = "\n" };
         var error = new StringWriter { NewLine = "\n" };
-        using var http = new HttpClient(engine);
-        var exit = await BulkPublishScript.RunAsync(new BulkPublishArguments(folder, Engine, publish), http, token, new FixedClock(Now), output, error);
+        using var http = new HttpClient(engine, disposeHandler: false);
+        var exit = await BulkPublishScript.RunAsync(new BulkPublishArguments(folder, Engine, publish), http, token, clock ?? new FixedClock(Now), output, error);
         return (exit, output.ToString(), error.ToString());
     }
 
-    private static JsonObject ReadJson(string folder, string file) =>
+    internal static JsonObject ReadJson(string folder, string file) =>
         JsonNode.Parse(File.ReadAllText(Path.Combine(folder, file), Encoding.UTF8))!.AsObject();
 
     [Fact]
@@ -745,12 +810,13 @@ public class ScriptsTests
         }
     }
 
-    private static JsonObject Listing(params (string Owner, string Name, string Version)[] packages) => new()
+    internal static JsonObject Listing(params (string Owner, string Name, string Version)[] packages) =>
+        ListingOf(packages.Select(p => FakeEngine.Row(p.Owner, p.Name, p.Version)).ToArray());
+
+    /// <summary>The engine's list of <paramref name="rows"/> (<see cref="FakeEngine.Row"/>), every package read.</summary>
+    internal static JsonObject ListingOf(params JsonObject[] rows) => new()
     {
-        ["packages"] = new JsonArray([.. packages.Select(p => (JsonNode?)new JsonObject
-        {
-            ["owner"] = p.Owner, ["name"] = p.Name, ["version"] = p.Version, ["specVersion"] = 30,
-        })]),
+        ["packages"] = new JsonArray([.. rows.Select(r => (JsonNode?)r)]),
         ["notRead"] = 0,
     };
 
@@ -923,6 +989,270 @@ public class ScriptsTests
             Assert.Equal(BulkPublishScript.NotMigratedExit, exit);
             Assert.Equal("warning: 2 of the accounts' active packages could not be read and are not in the record.\n", error);
             Assert.Equal(2, (int)ReadJson(folder, BulkPublishScript.RecordFile)["notRead"]!);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    // ---- the pins saved before the first publish (#1570, ruling 5, D11, D12) -------------------------------------------
+
+    private static string SavedPath(string folder) => Path.Combine(folder, BulkPublishScript.SavedPinsFile);
+
+    private static JsonArray SavedEntries(string folder) => ReadJson(folder, BulkPublishScript.SavedPinsFile)["entries"]!.AsArray();
+
+    /// <summary>The saved file's entries as (owner, name, pin, resolved, latest).</summary>
+    private static List<(string?, string?, string?, string?, string?)> Saved(string folder) =>
+        [.. SavedEntries(folder).Select(e => ((string?)e!["owner"], (string?)e["name"], (string?)e["pin"], (string?)e["resolved"], (string?)e["latest"]))];
+
+    [Fact]
+    public async Task APublishRun_SavesEveryListedPackagesPin_BeforeItsFirstPublish()
+    {
+        var engine = new FakeEngine();
+        var folder = OperatorFolder();
+        List<(string?, string?, string?, string?, string?)>? atFirstPost = null;
+        engine.OnPost = _ => atFirstPost ??= Saved(folder);
+        try
+        {
+            await BulkAsync(engine, folder, publish: true);
+
+            // on disk when the first publish arrived: every listed package, its pin as stored (at latest, exact, a name
+            // alone), the exact version it resolves to, and the package's latest version
+            Assert.Equal(
+                [
+                    (Owner1, Letters, Letters + "@latest", "v2026.11.3", "v2026.11.3"),
+                    (Owner1, Nested, Nested + "@v2026.11.2", "v2026.11.2", "v2026.11.2"),
+                    (Owner2, Other, Other, "v2026.11.1", "v2026.11.4"),
+                ],
+                atFirstPost);
+            var saved = ReadJson(folder, BulkPublishScript.SavedPinsFile);
+            Assert.Equal("https://engine.example.test/", (string?)saved["engine"]);
+            Assert.All(saved["entries"]!.AsArray(), e => Assert.Equal("2026-12-01T09:30:00.000Z", (string?)e!["time"]));
+            Assert.False(File.Exists(SavedPath(folder) + ".tmp"));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ARerun_NeverChangesOrRemovesASavedEntry()
+    {
+        var folder = OperatorFolder();
+        try
+        {
+            var engine = new FakeEngine();
+            engine.Outcomes.Clear();
+            engine.Faulting = Other;
+            await BulkAsync(engine, folder, publish: true);
+            var before = File.ReadAllBytes(SavedPath(folder));
+
+            // the rerun: the engine now lists fewer packages, with other values (the pin moved, a newer latest)
+            var rerun = new FakeEngine { List = ListingOf(FakeEngine.Row(Owner2, Other, "v2026.11.5", Other + "@v2026.11.5", latest: "v2026.12.1")) };
+            rerun.Outcomes.Clear();
+            var (exit, _, _) = await BulkAsync(rerun, folder, publish: true);
+
+            Assert.Equal(BulkPublishScript.Clean, exit);
+            Assert.Equal(before, File.ReadAllBytes(SavedPath(folder)));
+            Assert.Equal((Owner2, Other, Other, "v2026.11.1", "v2026.11.4"), Saved(folder)[2]);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ARerun_AddsOnlyAPackageNotYetSaved()
+    {
+        var folder = Directory.CreateTempSubdirectory("bulk-publish-").FullName;
+        try
+        {
+            var engine = new FakeEngine { List = ListingOf(FakeEngine.Row(Owner1, Letters, "v2026.11.3"), FakeEngine.Row(Owner2, Other, "v2026.11.1")) };
+            engine.Outcomes.Clear();
+            await BulkAsync(engine, folder, publish: true);
+            var earlier = SavedEntries(folder).Select(e => e!.ToJsonString()).ToList();
+
+            // Letters listed again with other values, Nested listed for the first time
+            var rerun = new FakeEngine
+            {
+                List = ListingOf(FakeEngine.Row(Owner1, Letters, "v2026.12.1", latest: "v2026.12.1"), FakeEngine.Row(Owner1, Nested, "v2026.11.2", null)),
+            };
+            rerun.Outcomes.Clear();
+            List<(string?, string?, string?, string?, string?)>? atFirstPost = null;
+            rerun.OnPost = _ => atFirstPost ??= Saved(folder);
+            await BulkAsync(rerun, folder, publish: true, clock: new FixedClock(new DateTimeOffset(2026, 12, 2, 8, 0, 0, TimeSpan.Zero)));
+
+            var entries = SavedEntries(folder);
+            Assert.Equal(earlier, entries.Take(2).Select(e => e!.ToJsonString()));
+            Assert.Equal(3, atFirstPost!.Count);
+            Assert.Equal((Owner1, Nested, (string?)null, "v2026.11.2", "v2026.11.2"), Saved(folder)[2]);
+            Assert.Equal("2026-12-02T08:00:00.000Z", (string?)entries[2]!["time"]);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ADryRun_WritesNoSavedFile_AndChangesNone()
+    {
+        var folder = OperatorFolder();
+        try
+        {
+            var engine = new FakeEngine();
+            var (exit, _, _) = await BulkAsync(engine, folder, publish: false);
+            Assert.Equal(BulkPublishScript.NotMigratedExit, exit);
+            Assert.False(File.Exists(SavedPath(folder)));
+
+            // a saved file a dry run finds is read and checked, and left as it is, whatever the engine now lists
+            await BulkAsync(new FakeEngine { List = Listing((Owner1, Letters, "v2026.11.3"), (Owner1, Nested, "v2026.11.2")) }, folder, publish: true);
+            var before = File.ReadAllBytes(SavedPath(folder));
+            (exit, _, _) = await BulkAsync(new FakeEngine(), folder, publish: false);
+            Assert.Equal(BulkPublishScript.NotMigratedExit, exit);
+            Assert.Equal(before, File.ReadAllBytes(SavedPath(folder)));
+            Assert.Equal(2, SavedEntries(folder).Count);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    /// <summary>A saved file put in the folder; the run sends nothing (not even the list), writes neither file and leaves it as it was, in a publish run and a dry run.</summary>
+    private static async Task AssertStopsTheRun(string saved, string expected)
+    {
+        foreach (var publish in new[] { true, false })
+        {
+            var folder = OperatorFolder();
+            try
+            {
+                File.WriteAllText(SavedPath(folder), saved);
+                var engine = new FakeEngine();
+
+                var (exit, _, error) = await BulkAsync(engine, folder, publish);
+
+                Assert.Equal(BulkPublishScript.Fault, exit);
+                Assert.Contains(expected, error, StringComparison.Ordinal);
+                Assert.Empty(engine.Requests);
+                Assert.Equal(saved, File.ReadAllText(SavedPath(folder)));
+                Assert.False(File.Exists(Path.Combine(folder, BulkPublishScript.RecordFile)));
+                Assert.False(File.Exists(Path.Combine(folder, BulkPublishScript.OwnersFile)));
+            }
+            finally
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+        }
+    }
+
+    private static string SavedFile(params string[] entries) =>
+        $$"""{ "engine": "https://engine.example.test/", "entries": [{{string.Join(", ", entries)}}] }""";
+
+    private static string Entry(string owner = Owner1, string name = Letters, string pin = "\"" + Letters + "@v2026.11.3\"") =>
+        $$"""{ "owner": "{{owner}}", "name": "{{name}}", "pin": {{pin}}, "resolved": "v2026.11.3", "latest": "v2026.11.3", "time": "2026-11-30T09:00:00.000Z" }""";
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("""{ "engine": "https://engine.example.test/", "entries": [1] }""")]
+    [InlineData("""{ "engine": "https://engine.example.test/" }""")]
+    [InlineData("""{ "entries": [] }""")]
+    [InlineData("""{ "engine": "https://engine.example.test/", "engine": "https://engine.example.test/", "entries": [] }""")]
+    [InlineData("""{ "engine": "https://engine.example.test/", "entries": [{ "owner": "0123456789abcdef0123456789abcdef", "pin": null }] }""")]
+    public async Task ASavedFileThatDoesNotRead_StopsTheRun(string saved)
+    {
+        await AssertStopsTheRun(saved, $"is not the pins saved before the bulk publish");
+    }
+
+    [Fact]
+    public async Task ASavedFileForAnotherEngine_StopsTheRun()
+    {
+        await AssertStopsTheRun(
+            SavedFile(Entry()).Replace("https://engine.example.test/", "https://dev.example.test/", StringComparison.Ordinal),
+            "was written for the engine https://dev.example.test/, not https://engine.example.test/");
+    }
+
+    [Fact]
+    public async Task TwoEntriesForOnePackage_AreRefused()
+    {
+        await AssertStopsTheRun(SavedFile(Entry(), Entry(pin: "null")), $"holds two entries for {Owner1} {Letters}");
+    }
+
+    [Theory]
+    [InlineData("pin")]
+    [InlineData("latest")]
+    [InlineData("version")]
+    public async Task AListRowWithoutItsPin_StopsAPublishRun_BeforeAnythingIsSent(string member)
+    {
+        var folder = OperatorFolder();
+        try
+        {
+            var engine = new FakeEngine();
+            engine.List["packages"]![1]!.AsObject().Remove(member);
+
+            var (exit, _, error) = await BulkAsync(engine, folder, publish: true);
+
+            Assert.Equal(BulkPublishScript.Fault, exit);
+            Assert.Contains($"listed {Owner1} {Nested} without its pin, its version or its latest version", error, StringComparison.Ordinal);
+            Assert.Equal([HttpMethod.Get], engine.Requests.Select(r => r.Method));
+            Assert.False(File.Exists(SavedPath(folder)));
+            Assert.False(File.Exists(Path.Combine(folder, BulkPublishScript.RecordFile)));
+
+            // a dry run, which saves nothing, still runs over such a list (pin and latest only)
+            if (member != "version")
+            {
+                (exit, _, _) = await BulkAsync(engine, folder, publish: false);
+                Assert.Equal(BulkPublishScript.NotMigratedExit, exit);
+            }
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ASavedFileThatCannotBeWritten_PublishesNothing()
+    {
+        var folder = OperatorFolder();
+        try
+        {
+            // the temporary file's path is a folder: the write fails
+            Directory.CreateDirectory(SavedPath(folder) + ".tmp");
+            var engine = new FakeEngine();
+
+            var (exit, _, error) = await BulkAsync(engine, folder, publish: true);
+
+            Assert.Equal(BulkPublishScript.Fault, exit);
+            Assert.Contains($"{SavedPath(folder)} could not be written", error, StringComparison.Ordinal);
+            Assert.Equal([HttpMethod.Get], engine.Requests.Select(r => r.Method));
+            Assert.False(File.Exists(SavedPath(folder)));
+            Assert.False(File.Exists(Path.Combine(folder, BulkPublishScript.RecordFile)));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task TheSavedFile_HoldsNoPackageText()
+    {
+        var folder = OperatorFolder();
+        try
+        {
+            await BulkAsync(new FakeEngine(), folder, publish: true);
+
+            var saved = ReadJson(folder, BulkPublishScript.SavedPinsFile);
+            Assert.Equal(["engine", "entries"], saved.Select(p => p.Key));
+            Assert.All(saved["entries"]!.AsArray(), e => Assert.Equal(["owner", "name", "pin", "resolved", "latest", "time"], e!.AsObject().Select(p => p.Key)));
+            var text = File.ReadAllText(SavedPath(folder));
+            Assert.DoesNotContain("Dr A. Sample", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("renames", text, StringComparison.Ordinal);
+            Assert.DoesNotContain("notices", text, StringComparison.Ordinal);
         }
         finally
         {

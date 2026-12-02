@@ -490,7 +490,7 @@ disagreement, not transient.
 |---|---|---|---|
 | `WorkflowPackages__BlobServiceUri` | Blob service URI of the **private** registry (acct-* forks, containers `org-account-packages` / `personal-account-packages` chosen by `AccountKind`, #602) — enables Entra ID auth via the managed identity (reading needs Storage Blob Data Reader; the in-app editor's publish endpoint needs Storage Blob Data **Contributor**). Override — derived from `Storage__Region` when unset (#596; the records account). **Dev (#1508, part 09 § 2.2):** points at `consultdevcaeast` on `canada-east-ai-function-dev`, where 31 versions are published (each under an `acct-…` name; the Contributor role above covers the 31 writer, its lease blob `{name}/{version}.lease` included) | none (derives, then falls back to connection string) | recommended in Azure |
 | `WorkflowPackages__PublicBlobServiceUri` | Blob service URI of the **public** registry (repo-owned packages; anonymous read, no credential). Override — derived from `Storage__Region` when unset (#596; `https://consultpubcaeast.blob.core.windows.net`). Neither set → repo-owned packages resolve from the union of the two private containers AND the output-contract catalog loads from the bundled `agents/` directory (local dev). **Dev (#1508, part 09 § 2.2):** points at containers in `consultdevcaeast`, filled with copies of the catalogues from the release tags production uses, so production's registry never sees a 31 package; how it is filled: [registry operations](customizable-workflow/registry-operations.md), "specVersion 31" | none | yes in Azure since #92 (the region setting satisfies it) |
-| `WorkflowPackages__PreviewSpecVersions` | #1503, #1508 (part 09 § 2.1): a comma-separated list of spec versions admitted beside the compiled-in list; only `31` is allowed. With `31`, the app publishes (`WorkflowPackages/Publish`), imports (`WorkflowPackages/Ingest`), describes (`WorkflowPackages/Current`, `Current/Content`), loads and runs 31 packages; unset, each of those answers a 31 package with S09-001 as a 400 and nothing 31 is read. Set on `canada-east-ai-function-dev` only, and removed at the bump. A value that is not an integer, is already released (5–30) or is not implemented stops the host. Every 31 setting and behaviour: [the engine at specVersion 31](customizable-workflow/engine-v31.md) | unset (production's value, always) | dev only |
+| `WorkflowPackages__PreviewSpecVersions` | #1503, #1508 (part 09 § 2.1): a comma-separated list of spec versions admitted beside the compiled-in list; only `31` is allowed. With `31`, the app publishes (`WorkflowPackages/Publish`), imports (`WorkflowPackages/Ingest`), describes (`WorkflowPackages/Current`, `Current/Content`), loads and runs 31 packages; unset, each of those answers a 31 package with S09-001 as a 400 and nothing 31 is read. Set on `canada-east-ai-function-dev` only, and removed as part of the deployment that turns 31 on (#1571). A value that is not an integer, is already released (5–30) or is not implemented stops the host. Every 31 setting and behaviour: [the engine at specVersion 31](customizable-workflow/engine-v31.md) | unset (production's value, always) | dev only |
 | `OutputContracts__Pin` | Catalog registry ref: `output-contracts@latest` or `output-contracts@vYYYY.MM.N` — the version loaded at startup and stamped into job records as `catalogRef` (#93). Activating a new catalog = publish + bump the concrete pin + restart; production pins explicitly (set 2026-07-23) so catalog releases never activate implicitly | `output-contracts@latest` | no |
 | `Formats__Pin` | v25 (B2 #1001) formats catalogue ref: `formats@latest` or `formats@vYYYY.MM.N` — the version loaded at startup (fail loud, like the contracts) and, from the bump, stamped into a package's `publish.json` as `formatsRef` so the package runs against its own version. Activating a new catalogue = publish (the agents repo) + bump the concrete pin + restart. Since #1006 the version the engine ran under is written into every record as `formatsRef`; production pins the concrete version explicitly (`formats@v2026.10.2` from engine v2026.10.3, the `OutputContracts__Pin` convention) | `formats@latest` | no |
 
@@ -748,7 +748,11 @@ az storage entity delete --account-name consultjobrecscaeast --auth-mode login \
 | `Jobs__HoldNewJobs` | `true` refuses every **new** consult; `false` or unset runs as normal. Jobs already running finish, and a scheduled job already asleep on its timer wakes as planned | `false` | no |
 
 The switch that drains the engine before a release (v29 design § 7; the
-runbook is `docs/DURABLE_JOBS.md`, "Draining before a release"). It is read on
+runbook is `docs/DURABLE_JOBS.md`, "Draining before a release"). The first
+release that includes `Admin/Drain`, and any rollback to an engine without it,
+use this hold, never the drain; later releases can use `Admin/Drain` and
+`Admin/Resume` instead (`docs/customizable-workflow/engine-v31.md`, "The
+drain"). Setting or clearing it restarts the app. It is read on
 every start, before the rate limit, so a held submission spends nothing.
 Every door says the one sentence *"New consults are paused for an update; try
 again in a few minutes."*:
@@ -769,8 +773,9 @@ az functionapp config appsettings set --name canada-east-ai-function \
 az functionapp config appsettings delete --name canada-east-ai-function \
     --resource-group consultologist_group --setting-names Jobs__HoldNewJobs
 
-# is it safe to release yet? (read-only; the task hub decides, not the index)
-HOST_ACCOUNT=consulthostcaeast INDEX_ACCOUNT=consultjobrecscaeast ./scripts/show-active-jobs.sh
+# is it safe to release yet? (read-only; the task hub decides, not the index;
+# TEXT_ACCOUNT, optional, also lists the jobs a drain parked)
+HOST_ACCOUNT=consulthostcaeast INDEX_ACCOUNT=consultjobrecscaeast TEXT_ACCOUNT=consulttextcaeast ./scripts/show-active-jobs.sh
 ```
 
 ## Storage stores
