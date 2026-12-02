@@ -376,7 +376,7 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
     }
 
     [Fact]
-    public async Task ATimedOutSave_ShowsTheSaveMessage_AndKeepsTheText()
+    public async Task ATimedOutSave_ShowsTheTimedOutMessage_AndKeepsTheText()
     {
         WithSaved();
         SaveThrows(LetterDetails.CredentialsKey, new TaskCanceledException("secret-text", new TimeoutException("secret-text")));
