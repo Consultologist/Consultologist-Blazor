@@ -213,8 +213,79 @@ Highlighting needs the text, and after retention ends (#368) the offsets and has
 owner is content with that: on a re-run, the reproducible checks show whether it matches the
 original, and the lineage shows how the original went while its text is kept.
 
-## Still to grill
+## Round 3 (2026-12-02): the `detected` producer (#1440)
 
-`detected` (#1440) is next, then grounding in retrieved sources (#1441), closed formats as
-verifiable (#1415), one classifier answering several questions (#1416), and recording an agent's
-tool calls (#1445).
+Fixed before the round, by the owner's ruling of 2026-11-30 on #1440: `detected` names the
+guarantee (a model ran over the input and returned a label, a span or a score, with no text
+written and no sampling), and a transformation after the reading is a `computed` node.
+
+- **This round settles what a `detected` node looks like; a measuring half decides the
+  mechanism.** It is built in Milestone 40 only if the measurement passes the bar below.
+  Otherwise the value stays reserved.
+- **Two mechanisms are measured, both packaged:** Azure's Text Analytics for health, and a small
+  open-weight entailment model run inside the engine with ONNX Runtime on CPU, which needs no
+  Python and no new hosting. Attention readings are measured only if both fail: they need a
+  model we host, and their meaning is disputed.
+- **A `detected` node returns findings, not an answer:** a list where each item has the text
+  found, its category, its assertions, and its offset and length in the input. "Is letrozole
+  recommended?" is a `computed` node over that list. The offsets sit in the value, unlike
+  `grounded`'s, because the detector reports them and no model writes them.
+- **A new node kind, `detect`,** reads one text and names a detector from the catalogue. It has
+  no prompt, so it is not an `agent` node. The engine records `producer: "detected"`, the
+  detector and its model version.
+- **The bar, set before measuring:** on a fictional test set with negation, hedging, synonyms and
+  misspellings, the detector does at least as well as today's `generated` classifier, and does
+  not miss a negation the classifier catches. Results are reported per case, not only as a score.
+- **The set the bar is judged on is whole fictional consult notes,** the Margaret Okafor case
+  included, with the expected answers written before any detector sees them.
+- **`reproducible` is `true`,** as for extraction: the same text and model version are expected
+  to give the same findings, and the row records the version. A hosted service becomes `false`
+  if the measurement shows it varies under one version.
+
+### The measuring half, step one: Text Analytics for health (2026-12-02)
+
+Run from the scratch directory with the owner's signed-in account against the existing resource
+`canada-east-azure-language` (Canada East, free tier), API version `2023-04-01`. Nothing was
+created in Azure, and only fictional sentences were sent.
+
+- **The health task is served in Canada East.**
+- **The model version can be pinned.** A request takes `modelVersion` and the reply states the
+  one used. `latest` resolved to `2023-12-01`; `2023-04-01` is still served.
+- **Repeats matched:** three calls on `2023-12-01` gave the same findings. `2023-04-01` gave the
+  same entities and assertions on every case, with differences elsewhere in the reply.
+- **Each finding carries** its text, offset and length, a category (`MedicationName`, `Dosage`,
+  `Diagnosis`, `FamilyRelation` and so on), a confidence score, assertions when they differ from
+  the default (certainty, conditionality, association), and links to vocabularies (RxNorm and
+  SNOMED CT among them). Relations tie a dosage and a frequency to their medication.
+
+Sixteen fictional sentences around "is letrozole recommended?", judged by one fixed rule: yes
+when a medication linked to letrozole's RxNorm code (72965) is found with no assertion on it.
+
+| Group | Cases | Correct | What came back |
+|---|---|---|---|
+| Plain positives | 3 | 3 | found, no assertion |
+| Negation ("not recommended", "no letrozole", "decided against", "stopped", "denies", "declined") | 7 | 7 | `certainty: negative` on each |
+| Hedging ("may be considered", "could consider", "possibly later") | 3 | 3 | `neutralPossible`, two also `conditional` |
+| Brand name ("Femara") | 1 | 0 | a medication, linked to the brand's code (203769), not letrozole's |
+| Misspelling ("letrazole") | 1 | 0 | a medication, with no links |
+| Someone else ("Her mother took letrozole") | 1 | 0 | letrozole with no assertion; only "breast cancer" was marked `association: other` |
+
+13 of 16. In a sentence with two drugs and opposite answers, each drug got the right assertion.
+
+- **The brand name and the misspelling are misses of the rule, not of the detector:** both were
+  found as medications at the right place. A `computed` node can match on names as well as the
+  code.
+- **The mother case is a miss by the detector.** It returned "mother" as a family relation in the
+  same sentence, so a rule could catch it, but the assertion was absent.
+
+Not shown yet: the bar (today's `generated` classifier has not been run on the same set); the
+ONNX candidate; whole notes in place of single sentences, which the author of the set wrote
+knowing what the service looks for; prices and limits on the paid tier.
+
+## Still to do
+
+- **#1440's measuring half:** today's `generated` classifier on the same set, the ONNX candidate,
+  and the larger set the bar is judged on.
+- **Still to grill:** grounding in retrieved sources (#1441), closed formats as verifiable
+  (#1415), one classifier answering several questions (#1416), and recording an agent's tool
+  calls (#1445).

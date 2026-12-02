@@ -164,15 +164,25 @@ quotes, and `judgement` gains it as a member narrowed by `x-evidence`, whose val
 strings `"none"` and `"quoted"`. The keyword narrows any format with a nullable evidence member,
 an author's own included. The record keeps each quote's place in the original text.
 
-**Session 3 was closed here by the owner on 2026-12-01.** Nothing is held or half-recorded: the
-tree is clean and `m40-planning` matches GitHub.
+**The session went on, on 2026-12-02.** `x-evidence` was widened to any format with a nullable
+evidence member. On `m39-build`, area 17 (#1560) is still open and area 18 has merged (#1574,
+with commits under #1570 after it); **area 18 is not read yet,** and must be before a plan is
+written. No issue has joined Milestone 40 since #1554.
+
+**Round 3 settled the shape of `detected`** (#1440): a new node kind `detect` that names a
+detector from the catalogue and returns findings with offsets, with the answer made by a
+`computed` node; `reproducible: true`; built only if a measurement passes a bar set beforehand.
+The first measurement ran Text Analytics for health on sixteen fictional sentences: 13 correct by
+one fixed rule, every negation and hedge among them. The details are in `producers.md`.
 
 **Next session:**
 
 1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
-2. Continue the extraction and production group with `detected` (#1440): read the issue in full,
-   then grill. After it: grounding in retrieved sources (#1441, expected to add a value to
-   `x-evidence`), then #1415, #1416 and #1445. None of these five has been read in full yet.
+2. Read area 18 on `m39-build`.
+3. Finish #1440's measuring half: today's `generated` classifier on the same sixteen sentences,
+   the ONNX candidate, then the larger set of whole fictional notes that the bar is judged on.
+4. Then grill: grounding in retrieved sources (#1441, expected to add a value to `x-evidence`),
+   #1415, #1416 and #1445. None of these four has been read in full yet.
 
 ## Session 2 (2026-11-26 and 2026-11-27): the inputs group, eight rounds
 
