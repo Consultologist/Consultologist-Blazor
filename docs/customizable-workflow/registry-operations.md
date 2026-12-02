@@ -657,8 +657,9 @@ it is written `name@latest` or as a name alone, which follows the latest pointer
 left as found. The row is the engine's answer, as for any other outcome: `newVersion` is the 31 version, and a last
 member `pin` is the pin found (text, or `null` when there is none). The line is printed, the run exits 1 at least (an
 exit of 2 stays 2), and `owners.json` lists the package under `published` with the outcome `pin changed`. The row is not
-carried forward: a later run that does not list the package drops it, and a folder of it then names no package, so
-set the folder aside before such a run (*The folder*, above). Tell the owner the 31 version is published and
+carried forward: a later run that does not list the package drops it. If the package's folder holds `options.json` or
+`hand-edits/`, that run stops with exit 2 before anything is sent, naming the folder as one that matches no package
+(*The folder*, above); set it aside then and run again. Tell the owner the 31 version is published and
 their pin was left as they set it; moving it is theirs.
 
 **Exit codes:** 0, every package published (or would); 1, a package is not migrated or its pin changed, or, in a dry
@@ -670,8 +671,11 @@ did not answer. The run stops at the first engine fault, and the two files then 
 `unknown` row of the package in flight, and the earlier record's carried rows. Rerun it until it exits 0 or 1: what
 was published is carried forward, and a package the engine still lists is tried again. (A package at 31 that the
 engine is asked for anyway answers `not migrated: The package is already at specVersion 31.`, and its earlier
-published row is replaced by that answer; keep the earlier record when that happens. The restore reports a package
-whose latest row is that answer `not published: already at specVersion 31`, and exits 1.)
+published row is replaced by that answer. Keep a copy of the record from before each run: when that happens, copy that
+package's own `published` row from the copy into the current record, after its `not migrated` row (the latest row of a
+package is the last one; replacing the `not migrated` row does as well). Do not put the copy back whole: the later run
+may have published other packages, whose rows only the current record holds. The restore reports a package whose latest
+row is that answer `not published: already at specVersion 31`, and exits 1.)
 
 **A package it cannot publish.** The owner's clarification of B2 on #1508
 ([2026-11-25](https://github.com/Consultologist/Consultologist-Blazor/issues/1508#issuecomment-7179842619)), word for word:
@@ -736,8 +740,11 @@ run it with `--write`.
 - `not published: already at specVersion 31`: the package's latest row in the bulk record is exactly
   `not migrated: The package is already at specVersion 31.`, with or without a saved entry. A later bulk run replaced
   the row of a package it had published, so its pin may be at 31 and the restore can't account for it: the run exits 1
-  at least. Not sent. Put back the bulk record kept from before that run (*Exit codes* of the bulk publish, above),
-  then run the restore again.
+  at least. Not sent. Copy that package's own `published` row from the copy of the bulk record kept from before that
+  run into the current record, after the `not migrated` row (or in its place), then run the restore again: the restore
+  reads the last row of each package, so it sends that package. Never put the earlier record back whole: the rows of
+  packages the later run published would be lost, and the restore would not send them (*Exit codes* of the bulk
+  publish, above).
 - `not published: unknown`: the package's latest row in the bulk record is `unknown` (or another outcome): it may have
   been published and its pin moved to 31, and it is not restored. Settle the row first (*An `unknown` row* above), then
   run the restore again. Not sent. Only the kind is written; the bulk row's text stays in the bulk record.
@@ -757,7 +764,9 @@ not, restoring to the version migrated instead is the owner's decision, and the 
 no job.
 
 Each package is printed on one line: `<owner> <name>@<31 version> -> <name>@<saved version>: <outcome>` for a package
-sent, whatever the engine answered, and without the parts it does not know for a package not sent.
+sent that the engine answered, whatever its outcome, and without the parts it does not know for a package not sent. A
+package the engine did not answer (`unknown: <fault>`) prints no such line: only an `error:` line on the error stream,
+before the run stops.
 
 **The record.** After every package a `--write` run writes `restore-pins-record.json`, `{ "engine", "rows" }`, through a
 temporary file moved over it; each row is `{ "owner", "name", "oldPin", "newPin", "outcome", "time" }`, with
