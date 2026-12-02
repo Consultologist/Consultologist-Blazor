@@ -21,7 +21,9 @@ public sealed record RestorePinsArguments(string Folder, Uri Engine, bool Write)
 /// the last of which may have been published); a <c>published</c> row with no <c>newVersion</c> is
 /// <see cref="NoVersionRecorded"/>; a package with no saved entry, or one it cannot read (its <c>pin</c> neither text nor
 /// null, its <c>resolved</c> not text), is <see cref="NothingSaved"/>; one saved with no pin is <see cref="NoPinWasSet"/>;
-/// none of these is sent. Any other is sent (<c>POST Admin/RestorePin</c>, one account a call) to move the pin from the
+/// one whose saved <c>resolved</c> is not the row's <c>oldVersion</c> (the version the engine migrated from), or whose row
+/// has no <c>oldVersion</c>, is <see cref="SavedVersionDiffers"/>, both versions kept in its row (<c>savedVersion</c>,
+/// <c>migratedFrom</c>): restoring to the version migrated instead is the owner's decision; none of these is sent. Any other is sent (<c>POST Admin/RestorePin</c>, one account a call) to move the pin from the
 /// row's <c>newVersion</c> (the 31 version the bulk publish gave it) to the saved <c>resolved</c> version, the exact version
 /// the pin named before, whatever form the saved pin had (<c>latest</c>, a name alone). The engine decides and answers
 /// <see cref="Restored"/>, <see cref="WouldRestore"/>, <see cref="Changed"/> (with the pin it found, kept as
@@ -41,7 +43,7 @@ public static class RestorePinsScript
     /// <summary>Exit 0: every pin restored, or, in a preview, would be.</summary>
     public const int Clean = 0;
 
-    /// <summary>Exit 1: a pin is not restored (changed since, refused, no pin was set, nothing saved for it, no 31 version recorded, its package unknown in the bulk record).</summary>
+    /// <summary>Exit 1: a pin is not restored (changed since, refused, no pin was set, nothing saved for it, no 31 version recorded, the saved version not the one migrated, its package unknown in the bulk record).</summary>
     public const int NotRestoredExit = 1;
 
     /// <summary>Exit 2: a usage error, a file missing, not reading or of another engine, a record that cannot be written, or an <c>unknown</c> row.</summary>
@@ -85,6 +87,12 @@ public static class RestorePinsScript
 
     /// <summary>The outcome of a <c>published</c> row with no 31 version (a row marked published by hand without its <c>newVersion</c>): not sent.</summary>
     public const string NoVersionRecorded = "no 31 version recorded";
+
+    /// <summary>
+    /// The outcome of a <c>published</c> row whose saved version is not the version the engine migrated from (the row's
+    /// <c>oldVersion</c>), or whose row has none: not sent, both versions kept in the row.
+    /// </summary>
+    public const string SavedVersionDiffers = "saved version differs from the version migrated";
 
     private const string NotMigratedKind = "not migrated";
 
@@ -193,7 +201,7 @@ public static class RestorePinsScript
 
         // every package of the record, its latest row: a published one with the 31 version it was given; any other is
         // reported by its kind alone (the bulk row's own text stays in the bulk record)
-        var asks = new List<(string Owner, string Name, string? From, string? NotSent)>();
+        var asks = new List<(string Owner, string Name, string? From, string? MigratedFrom, string? NotSent)>();
         foreach (var row in BulkPublishScript.Latest(bulkRows))
         {
             if (Text(row?["owner"]) is not { } owner || Text(row?["name"]) is not { } name
@@ -205,11 +213,11 @@ public static class RestorePinsScript
 
             var bulkOutcome = Text(row?["outcome"]);
             if (bulkOutcome != "published")
-                asks.Add((owner, name, null, NotPublishedPrefix + KindOf(bulkOutcome)));
+                asks.Add((owner, name, null, null, NotPublishedPrefix + KindOf(bulkOutcome)));
             else if (Text(row?["newVersion"]) is { } from && from.Length > 0)
-                asks.Add((owner, name, from, null));
+                asks.Add((owner, name, from, Text(row?["oldVersion"]) is { Length: > 0 } old ? old : null, null));
             else
-                asks.Add((owner, name, null, NoVersionRecorded));
+                asks.Add((owner, name, null, null, NoVersionRecorded));
         }
 
         var saved = entries.ToDictionary(e => (Text(e["owner"])!, Text(e["name"])!));
@@ -236,10 +244,11 @@ public static class RestorePinsScript
             }
         }
 
-        foreach (var (owner, name, from, notSent) in asks)
+        foreach (var (owner, name, from, migratedFrom, notSent) in asks)
         {
             string? to = null;
             string? found = null;
+            string? savedVersion = null;
             string outcome;
             var stop = false;
             if (notSent is not null)
@@ -254,6 +263,13 @@ public static class RestorePinsScript
             else if (pin is null)
             {
                 outcome = NoPinWasSet;
+            }
+            else if (resolved != migratedFrom)
+            {
+                // the engine migrated from another version (one published after the pins were saved): writing the saved
+                // one would run an older workflow than before the migration, so both are kept for the owner's decision
+                outcome = SavedVersionDiffers;
+                savedVersion = resolved;
             }
             else
             {
@@ -286,6 +302,11 @@ public static class RestorePinsScript
             };
             if (outcome == Changed)
                 result["foundPin"] = found;
+            if (outcome == SavedVersionDiffers)
+            {
+                result["savedVersion"] = savedVersion;
+                result["migratedFrom"] = migratedFrom;
+            }
             result["time"] = BulkPublishScript.Time(clock);
             rows.Add(result);
             if (!stop)
@@ -324,6 +345,7 @@ public static class RestorePinsScript
             + $"{outcomes.Count(o => o == Changed)} changed, {outcomes.Count(o => o.StartsWith(NotRestoredPrefix, StringComparison.Ordinal))} not restored, "
             + $"{outcomes.Count(o => o == NothingSaved)} nothing saved, {outcomes.Count(o => o == NoPinWasSet)} no pin was set"
             + $"{Counted(outcomes, NoVersionRecorded, NoVersionRecorded)}"
+            + $"{Counted(outcomes, SavedVersionDiffers, SavedVersionDiffers)}"
             + $"{Counted(outcomes, NotPublishedPrefix + NotMigratedKind, "not published (not migrated)")}"
             + $"{Counted(outcomes, NotPublishedPrefix + WouldPublishKind, "not published (would publish)")}"
             + $"{Counted(outcomes, NotPublishedPrefix + UnknownKind, "not published (unknown)")}"
