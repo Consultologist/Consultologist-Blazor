@@ -222,6 +222,10 @@ public static class ApiServices
         // as Admin/Drain is), driven by scripts/bulk-publish-v31.cs.
         services.AddSingleton<Consultologist.Api.V31.MigratePackage>();
         services.AddScoped<AdminMigratePackage>();
+        // #1570 (ruling 5, D13, D14): the restore of one account's pin after the bulk publish (Admin/RestorePin, gated as
+        // Admin/Drain is), driven by scripts/restore-pins-v31.cs.
+        services.AddSingleton<Consultologist.Api.V31.RestorePin>();
+        services.AddScoped<AdminRestorePin>();
         // #449/#398: the build's attestation, computed once — served at Public/Engine
         // and stamped on every record's packageFormatRef/provenanceRef.
         services.AddSingleton(sp => EngineAttestation.Current(

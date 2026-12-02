@@ -91,8 +91,12 @@ public sealed record MigratePackageRequest(
         node is JsonValue value && value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : null;
 }
 
-/// <summary>#1508 (Task 36): one row of <c>GET Admin/MigratePackage</c>: an account, its active account package below 31, its version and <c>specVersion</c> (null when its manifest does not read).</summary>
-public sealed record AccountPackageBelow31(string Owner, string Name, string Version, int? SpecVersion);
+/// <summary>
+/// #1508 (Task 36): one row of <c>GET Admin/MigratePackage</c>: an account, its active account package below 31, its version
+/// and <c>specVersion</c> (null when its manifest does not read). #1570 (ruling 5, D12): with the account's pin as stored
+/// (<paramref name="Pin"/>, the raw setting, null when it has none) and the package's latest version (<paramref name="Latest"/>).
+/// </summary>
+public sealed record AccountPackageBelow31(string Owner, string Name, string Version, int? SpecVersion, string? Pin, string Latest);
 
 /// <summary>
 /// #1508 (specVersion 31, area 11, Task 36; part 10 § 1.5; R11, R18, R21; ruled on #1508, comments 5 to 8): the operator's
@@ -131,6 +135,7 @@ public sealed class MigratePackage(
     IAccountSettingsStore settings,
     IWorkflowPackagePinResolver pins,
     IWorkflowPackageSources sources,
+    IWorkflowPackageVersions versions,
     V31PackagePublisher publisher,
     PublishedTypeRegistry registry,
     EngineToolchain toolchain,
@@ -156,7 +161,11 @@ public sealed class MigratePackage(
 
     private const string ManifestFile = "manifest.json";
 
-    /// <summary>Every account's active account package below 31, by owner then name, and how many pins or packages could not be read.</summary>
+    /// <summary>
+    /// Every account's active account package below 31, by owner then name, and how many pins or packages could not be read.
+    /// #1570 (D12): each row with the owner's pin as stored and the package's latest version; a package whose latest
+    /// version, or an owner whose pin, cannot be read has no row and is counted as not read.
+    /// </summary>
     public async Task<(IReadOnlyList<AccountPackageBelow31> Packages, int NotRead)> ListAsync(CancellationToken ct)
     {
         var listed = await accounts.ListAsync(ct);
@@ -167,7 +176,32 @@ public sealed class MigratePackage(
             var (name, version) = Split(package.Source.Ref);
             if (!WorkflowPackageNaming.IsAccountPackage(name))
                 continue;
-            rows.AddRange(package.Owners.Select(owner => new AccountPackageBelow31(owner, name, version, package.Source.SpecVersion)));
+
+            string latest;
+            try
+            {
+                latest = await versions.ResolveVersionAsync(new WorkflowPackageRef(name, WorkflowPackageRef.LatestVersion), ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogWarning("Bulk publish: could not read a package's latest version. ExceptionType={ExceptionType}", ex.GetType().FullName);
+                notRead++;
+                continue;
+            }
+
+            foreach (var owner in package.Owners)
+            {
+                try
+                {
+                    var pin = await settings.GetAsync(owner, WorkflowPackagePinResolver.PackagePinSettingKey, ct);
+                    rows.Add(new AccountPackageBelow31(owner, name, version, package.Source.SpecVersion, pin?.Value, latest));
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogWarning("Bulk publish: could not read an account's pin. ExceptionType={ExceptionType}", ex.GetType().FullName);
+                    notRead++;
+                }
+            }
         }
 
         return (rows.OrderBy(r => r.Owner, StringComparer.Ordinal).ThenBy(r => r.Name, StringComparer.Ordinal).ToList(), notRead);

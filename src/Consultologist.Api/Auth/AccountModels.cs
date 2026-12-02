@@ -371,6 +371,9 @@ public sealed record AccountSetting(
     string ContentType,
     DateTimeOffset UpdatedAtUtc);
 
+/// <summary>#1570 (ruling 5, D14): a setting and the table's ETag for it, as read, for a write that holds only while it is unchanged.</summary>
+public sealed record VersionedAccountSetting(AccountSetting Setting, string ETag);
+
 public sealed record AccountSettingResponse(
     string Key,
     string Value,
