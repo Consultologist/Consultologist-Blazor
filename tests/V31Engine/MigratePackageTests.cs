@@ -993,7 +993,8 @@ public class MigratePackageTests
     [InlineData(Name)]
     public async Task ARerunOfAPinWrittenAsLatest_LeavesItAlone(string pin)
     {
-        // the pin follows the latest pointer to the 31 version by itself: it is not exact, so it is not moved
+        // not exact, so it is not moved: name@latest follows the latest pointer (now the 31 version); a name alone is
+        // not a pin the resolver reads, and the account falls back to the default package
         var rig = new Rig();
         var version = await APublishWhosePinMoveFaults(rig);
         rig.Owner(pin);
