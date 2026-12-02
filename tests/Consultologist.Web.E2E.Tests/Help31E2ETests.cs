@@ -124,6 +124,10 @@ public class Help31E2ETests
 
             await Assertions.Expect(page.Locator("h1")).ToBeVisibleAsync();
             await Assertions.Expect(page.Locator("#model-errors")).ToHaveCountAsync(0);
+            // #1575 (the final review): the failed request is seen before the app has handled it, and a section drawn
+            // on a failed read would appear just after; so the page is given time to render it, then checked again
+            await page.WaitForTimeoutAsync(2_000);
+            Assert.Equal(0, await page.Locator("#model-errors").CountAsync());
         }
         finally
         {

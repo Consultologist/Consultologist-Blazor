@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Microsoft.Playwright;
 using Xunit;
@@ -40,6 +41,36 @@ public class Profile31E2ETests
         await Assertions.Expect(page.Locator(".time-zone-message")).ToHaveCountAsync(0);
         // Filled, not saved: Save writes it.
         Assert.Equal(0, api.HitsWhere(name => name.StartsWith("PUT ", System.StringComparison.Ordinal)));
+    }
+
+    /// <summary>
+    /// #1575 (ruling 1; the final review): while the cards' reads are pending, the browser won't let a value be typed or
+    /// picked, so the load can't replace what was typed; once they answer, the saved values show.
+    /// </summary>
+    [Fact]
+    public async Task WhileTheCardsLoad_NothingCanBeTypedOrPicked()
+    {
+        var page = await _fixture.Browser.NewPageAsync();
+        var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var api = new Api31 { Engine = Api31.EngineAdmitting31, SettingsGate = opened.Task };
+        api.Settings["profile.credentials"] = "MD";
+        api.Settings["account.timeZone"] = "Europe/London";
+        await ApiMock.Install31Async(page, api);
+        await page.GotoAsync($"{_fixture.BaseUrl}/profile", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+        await page.WaitForSelectorAsync(".letter-details-card", new() { Timeout = 30_000 });
+
+        var credentials = page.Locator(".letter-credentials-input");
+        var zone = page.Locator(".time-zone-select");
+        await Assertions.Expect(credentials).ToBeDisabledAsync();
+        await Assertions.Expect(zone).ToBeDisabledAsync();
+        await Assert.ThrowsAnyAsync<TimeoutException>(() => credentials.FillAsync("typed", new() { Timeout = 1_000 }));
+        await Assert.ThrowsAnyAsync<TimeoutException>(() => zone.SelectOptionAsync("America/Toronto", new() { Timeout = 1_000 }));
+
+        opened.SetResult();
+
+        await Assertions.Expect(credentials).ToBeEnabledAsync(new() { Timeout = 30_000 });
+        await Assertions.Expect(credentials).ToHaveValueAsync("MD");
+        await Assertions.Expect(zone).ToHaveValueAsync("Europe/London");
     }
 
     /// <summary>#1575 (ruling 1, D3): the "applies only to specVersion 31" notes are italic on both cards and on Help.</summary>

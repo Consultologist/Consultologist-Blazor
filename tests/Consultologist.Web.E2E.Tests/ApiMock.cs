@@ -69,10 +69,16 @@ internal static class ApiMock
         await page.RouteAsync("**/WorkflowPackages/Current/StartChecks*", route => Answer(route, api, "StartChecks", api.StartChecks));
         await page.RouteAsync("**/WorkflowPackages/Current/Content*", route => Answer(route, api, "Content", api.Content));
         await page.RouteAsync("**/Account/Me", route => Answer(route, api, "Me", api.AccountMe));
-        await page.RouteAsync("**/Account/Settings/*", route =>
+        await page.RouteAsync("**/Account/Settings/*", async route =>
         {
             var key = Uri.UnescapeDataString(new Uri(route.Request.Url).Segments[^1]);
-            return Answer(route, api, "Settings/" + key, api.Settings.TryGetValue(key, out var value) ? SettingJson(key, value) : null);
+            // #1575 (the final review): a read held until the gate opens, so a card's load is still pending
+            if (route.Request.Method == "GET" && api.SettingsGate is { } gate)
+            {
+                await gate;
+            }
+
+            await Answer(route, api, "Settings/" + key, api.Settings.TryGetValue(key, out var value) ? SettingJson(key, value) : null);
         });
         await page.RouteAsync("**/Account/Jobs*", route => Answer(route, api, "Jobs", api.Jobs));
         await page.RouteAsync("**/ConsultGenerationJobs/*", route => Answer(route, api, "Job", api.Job));
@@ -192,6 +198,9 @@ internal sealed class Api31
 
     /// <summary>An engine that admits 31 as a preview version.</summary>
     public const string EngineAdmitting31 = """{ "commit": "abc", "acceptedSpecVersions": [5, 30], "previewSpecVersions": [31] }""";
+
+    /// <summary>When set, each GET of an account setting is not answered until the task completes.</summary>
+    public volatile Task? SettingsGate;
 
     /// <summary>Saved account settings by key; any other key is unset (404).</summary>
     public ConcurrentDictionary<string, string> Settings { get; } = new(StringComparer.Ordinal);
