@@ -1,0 +1,320 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+
+namespace Consultologist.PackageFormat;
+
+/// <summary>
+/// #1570 (ruling 5, D13): what <c>scripts/restore-pins-v31.cs</c> was given: the operator's folder (the bulk publish's), the
+/// engine's URL (its base; the script calls only <c>&lt;engine&gt;/api/Admin/RestorePin</c>) and whether to write (without
+/// <c>--write</c>, a preview).
+/// </summary>
+public sealed record RestorePinsArguments(string Folder, Uri Engine, bool Write);
+
+/// <summary>
+/// #1570 (ruling 5, the operator's side; D13, D15): the operator's restore of the pins the bulk publish moved, here so it is
+/// tested; the script reads its arguments and the token, and calls <see cref="RunAsync"/>. It reads the pins saved before
+/// the first publish (<see cref="BulkPublishScript.SavedPinsFile"/>) and the bulk publish's record
+/// (<see cref="BulkPublishScript.RecordFile"/>) from the operator's folder; either missing, not reading, or written for
+/// another engine (or the saved pins holding two entries for a package) is <see cref="Fault"/>, nothing sent. Then, for each
+/// <c>published</c> row of the record, in its order: a package with no saved entry, or one it cannot read (its <c>pin</c>
+/// neither text nor null, its <c>resolved</c> not text), is <see cref="NothingSaved"/>; one saved with no pin is
+/// <see cref="NoPinWasSet"/>; neither is sent. Any other is sent (<c>POST Admin/RestorePin</c>, one account a call) to move
+/// the pin from the row's <c>newVersion</c> (the 31 version the bulk publish gave it) to the saved <c>resolved</c> version,
+/// the exact version the pin named before, whatever form the saved pin had (<c>latest</c>, a name alone). The engine
+/// decides and answers <see cref="Restored"/>, <see cref="WouldRestore"/>, <see cref="Changed"/> or
+/// <see cref="NotRestoredPrefix"/> with its reason; an answer that is not one of those (a fault, a timeout, a lost answer)
+/// is <c>unknown: &lt;fault&gt;</c>, without the answer's text, and stops the run: the next run asks again, and the engine
+/// checks the pin before it writes. After every row it writes <see cref="RecordFile"/> (each row its owner, name, old pin,
+/// new pin, outcome and time) through a temporary file moved over it; a rerun carries forward the latest earlier row of each
+/// package it did not answer whose outcome is <c>restored</c> or <c>unknown</c>. It never writes the saved pins. Exits
+/// <see cref="Clean"/> when every pin is restored (or, in a preview, would be), <see cref="NotRestoredExit"/> when any is
+/// not, <see cref="Fault"/> on a usage error, a file it cannot read or write, or an <c>unknown</c> row. It talks only to the
+/// engine it is given, by the bulk publish's rule (<see cref="BulkPublishScript.ReadEngine"/>).
+/// </summary>
+public static class RestorePinsScript
+{
+    /// <summary>Exit 0: every pin restored, or, in a preview, would be.</summary>
+    public const int Clean = 0;
+
+    /// <summary>Exit 1: a pin is not restored (changed since, refused, no pin was set, nothing saved for it).</summary>
+    public const int NotRestoredExit = 1;
+
+    /// <summary>Exit 2: a usage error, a file missing, not reading or of another engine, a record that cannot be written, or an <c>unknown</c> row.</summary>
+    public const int Fault = 2;
+
+    /// <summary>The restore's record, written in the operator's folder.</summary>
+    public const string RecordFile = "restore-pins-record.json";
+
+    /// <summary>The engine's route, below its base.</summary>
+    public const string Route = "api/Admin/RestorePin";
+
+    /// <summary>The variable that holds the operator account's bearer token, the bulk publish's.</summary>
+    public const string TokenVariable = BulkPublishScript.TokenVariable;
+
+    /// <summary>The usage line.</summary>
+    public const string Usage = "usage: dotnet run -v q --file scripts/restore-pins-v31.cs -- <operator folder> --engine <url> [--write]";
+
+    /// <summary>The route's outcome of a pin written to the saved version, or found there already (<c>RestorePin.Restored</c>).</summary>
+    public const string Restored = "restored";
+
+    /// <summary>The route's outcome of a preview whose write would be made (<c>RestorePin.WouldRestore</c>).</summary>
+    public const string WouldRestore = "would restore";
+
+    /// <summary>The route's outcome of a pin that no longer names the 31 version, left alone (<c>RestorePin.Changed</c>).</summary>
+    public const string Changed = "changed";
+
+    /// <summary>The route's outcome of a restore it refused begins so; its reason follows (<c>RestorePin.NotRestoredPrefix</c>).</summary>
+    public const string NotRestoredPrefix = "not restored: ";
+
+    /// <summary>The outcome of a published package with no saved entry, or one that does not read: not sent.</summary>
+    public const string NothingSaved = "nothing saved";
+
+    /// <summary>The outcome of a published package whose owner had no pin when it was saved: not sent.</summary>
+    public const string NoPinWasSet = "no pin was set";
+
+    /// <summary>The outcome of a row the engine did not answer for (it may have been written): <c>unknown: &lt;fault&gt;</c>.</summary>
+    private const string UnknownPrefix = "unknown: ";
+
+    private const string RecordShape = "a restore record ({ engine, write, rows }, each row an object)";
+
+    /// <summary>The arguments of <paramref name="args"/>, or null and why not.</summary>
+    public static (RestorePinsArguments? Arguments, string? Usage) Parse(IReadOnlyList<string> args)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        string? folder = null;
+        Uri? engine = null;
+        var write = false;
+        for (var i = 0; i < args.Count; i++)
+        {
+            switch (args[i])
+            {
+                case "--write":
+                    write = true;
+                    break;
+                case "--engine":
+                    if (engine != null)
+                        return (null, "--engine is given twice.");
+                    var (url, refusal) = BulkPublishScript.ReadEngine(i + 1 < args.Count ? args[++i] : null);
+                    if (url is null)
+                        return (null, refusal);
+                    engine = url;
+                    break;
+                default:
+                    if (args[i].StartsWith("--", StringComparison.Ordinal))
+                        return (null, $"{args[i]} is not an option of the restore.");
+                    if (folder != null)
+                        return (null, $"'{args[i]}' is a second operator folder.");
+                    folder = args[i];
+                    break;
+            }
+        }
+
+        if (folder == null)
+            return (null, "The operator folder is not given.");
+        if (engine == null)
+            return (null, "--engine is not given.");
+        return (new RestorePinsArguments(folder, engine, write), null);
+    }
+
+    /// <summary>
+    /// Runs the restore of <paramref name="arguments"/> through <paramref name="http"/> (each request with
+    /// <paramref name="token"/> as its bearer token when given), the time of each row from <paramref name="clock"/>, one line
+    /// per package and the summary to <paramref name="output"/>, faults to <paramref name="error"/>; the exit code.
+    /// </summary>
+    public static async Task<int> RunAsync(
+        RestorePinsArguments arguments, HttpClient http, string? token, TimeProvider clock, TextWriter output, TextWriter error,
+        CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(arguments);
+        ArgumentNullException.ThrowIfNull(http);
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(error);
+
+        var root = Path.GetFullPath(arguments.Folder);
+        if (!Directory.Exists(root))
+        {
+            error.WriteLine($"error: no folder {root}");
+            return Fault;
+        }
+
+        var engine = arguments.Engine.AbsoluteUri;
+
+        // the pins saved before the first publish, read only: this tool never writes them
+        var savedPath = Path.Combine(root, BulkPublishScript.SavedPinsFile);
+        if (!File.Exists(savedPath))
+        {
+            error.WriteLine($"error: no {savedPath}: the bulk publish's --publish run saves the pins before its first publish. Nothing is sent.");
+            return Fault;
+        }
+
+        var (entries, _, savedFault) = BulkPublishScript.ReadSavedPins(savedPath, engine);
+        if (entries is null)
+        {
+            error.WriteLine($"error: {savedFault}. Nothing is sent.");
+            return Fault;
+        }
+
+        // the bulk publish's record: its published rows, each with the 31 version the pin was moved to
+        var bulkPath = Path.Combine(root, BulkPublishScript.RecordFile);
+        if (!File.Exists(bulkPath))
+        {
+            error.WriteLine($"error: no {bulkPath}: the bulk publish's record names the packages it published. Nothing is sent.");
+            return Fault;
+        }
+
+        if (ReadFor(bulkPath, engine, error, null) is not { } bulkRows)
+            return Fault;
+
+        // the restore's own record, whose restored and unknown rows a rerun carries forward
+        var recordPath = Path.Combine(root, RecordFile);
+        if (ReadFor(recordPath, engine, error, RecordShape) is not { } earlier)
+            return Fault;
+
+        var asks = new List<(string Owner, string Name, string From)>();
+        foreach (var row in BulkPublishScript.Latest(bulkRows).Where(r => Text(r?["outcome"]) == "published"))
+        {
+            if (Text(row?["owner"]) is not { } owner || Text(row?["name"]) is not { } name || Text(row?["newVersion"]) is not { } from
+                || !BulkPublishScript.IsSegments(owner, nested: false) || !BulkPublishScript.IsSegments(name, nested: true))
+            {
+                error.WriteLine($"error: {bulkPath} has a published row without a usable owner, name and newVersion. Nothing is sent.");
+                return Fault;
+            }
+
+            asks.Add((owner, name, from));
+        }
+
+        var saved = entries.ToDictionary(e => (Text(e["owner"])!, Text(e["name"])!));
+        var route = new Uri(new Uri(engine.TrimEnd('/') + "/"), Route);
+        var rows = new JsonArray();
+        var carried = new List<JsonNode?>();
+        var exit = Clean;
+        string? Persist()
+        {
+            var answered = rows.Select(r => (Text(r?["owner"]), Text(r?["name"]))).ToHashSet();
+            carried = BulkPublishScript.Latest(earlier.Where(r => IsCarried(Text(r?["outcome"])) && !answered.Contains((Text(r?["owner"]), Text(r?["name"])))));
+            try
+            {
+                BulkPublishScript.Write(recordPath, new JsonObject
+                {
+                    ["engine"] = engine,
+                    ["write"] = arguments.Write,
+                    ["rows"] = new JsonArray([.. carried.Select(r => r!.DeepClone()), .. rows.Select(r => r!.DeepClone())]),
+                });
+                return null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return $"{recordPath} could not be written ({ex.GetType().Name})";
+            }
+        }
+
+        foreach (var (owner, name, from) in asks)
+        {
+            string? to = null;
+            string outcome;
+            var stop = false;
+            if (!saved.TryGetValue((owner, name), out var entry) || !entry.TryGetPropertyValue("pin", out var pin)
+                || (pin is not null && Text(pin) is null) || Text(entry["resolved"]) is not { } resolved)
+            {
+                outcome = NothingSaved;
+            }
+            else if (pin is null)
+            {
+                outcome = NoPinWasSet;
+            }
+            else
+            {
+                to = resolved;
+                var body = new JsonObject { ["owner"] = owner, ["name"] = name, ["from"] = from, ["to"] = to, ["write"] = arguments.Write };
+                var (answer, fault, rowFault) = await BulkPublishScript.SendAsync(http, HttpMethod.Post, route, body, token, ct, exceptionText: false);
+                if (Text(answer?["outcome"]) is { } said && (said is Restored or WouldRestore or Changed || said.StartsWith(NotRestoredPrefix, StringComparison.Ordinal)))
+                {
+                    outcome = said;
+                }
+                else
+                {
+                    error.WriteLine($"error: POST {route} for {owner} {name}: {fault ?? "its answer has no outcome"}");
+                    outcome = UnknownPrefix + (rowFault ?? "its answer has no outcome");
+                    exit = Fault;
+                    stop = true;
+                }
+            }
+
+            rows.Add(new JsonObject
+            {
+                ["owner"] = owner,
+                ["name"] = name,
+                ["oldPin"] = $"{name}@{from}",
+                ["newPin"] = to is null ? null : $"{name}@{to}",
+                ["outcome"] = outcome,
+                ["time"] = BulkPublishScript.Time(clock),
+            });
+            if (!stop)
+                output.WriteLine($"{owner} {name}@{from}{(to is null ? "" : $" -> {name}@{to}")}: {outcome}");
+            if (outcome is not (Restored or WouldRestore) && exit == Clean)
+                exit = NotRestoredExit;
+
+            if (Persist() is { } writeFault)
+            {
+                error.WriteLine($"error: {writeFault}");
+                return Fault;
+            }
+
+            if (stop)
+                break;
+        }
+
+        if (rows.Count == 0 && Persist() is { } emptyFault)
+        {
+            error.WriteLine($"error: {emptyFault}");
+            return Fault;
+        }
+
+        // an unknown row carried from an earlier run: its package was not asked again, so its pin is not known
+        foreach (var row in carried.Where(r => Text(r?["outcome"])!.StartsWith(UnknownPrefix, StringComparison.Ordinal)))
+        {
+            error.WriteLine($"error: {Text(row?["owner"])} {Text(row?["name"])} is unknown in the record: the engine did not answer for it. Run the restore again.");
+            exit = Fault;
+        }
+
+        var outcomes = rows.Select(r => Text(r?["outcome"]) ?? "").ToList();
+        var unknownNow = outcomes.Count(o => o.StartsWith(UnknownPrefix, StringComparison.Ordinal));
+        output.WriteLine(string.Create(CultureInfo.InvariantCulture,
+            $"{outcomes.Count(o => o == Restored)} restored, {outcomes.Count(o => o == WouldRestore)} would restore, "
+            + $"{outcomes.Count(o => o == Changed)} changed, {outcomes.Count(o => o.StartsWith(NotRestoredPrefix, StringComparison.Ordinal))} not restored, "
+            + $"{outcomes.Count(o => o == NothingSaved)} nothing saved, {outcomes.Count(o => o == NoPinWasSet)} no pin was set"
+            + $"{(unknownNow > 0 ? $", {unknownNow} unknown" : "")}"
+            + $"{(arguments.Write ? "" : " (preview; pass --write to restore)")}; written {RecordFile}."));
+        return exit;
+    }
+
+    /// <summary>
+    /// The rows of the record at <paramref name="path"/> (none when there is no file), or null, the reason said on
+    /// <paramref name="error"/>: it does not read as <paramref name="shape"/> (null: the bulk publish's record), or it was
+    /// written for another engine.
+    /// </summary>
+    private static IReadOnlyList<JsonNode?>? ReadFor(string path, string engine, TextWriter error, string? shape)
+    {
+        var (rows, written, fault) = shape is null ? BulkPublishScript.ReadRecord(path) : BulkPublishScript.ReadRecord(path, shape);
+        if (rows is null)
+        {
+            error.WriteLine($"error: {fault}. Nothing is sent.");
+            return null;
+        }
+
+        if (written is not null && !BulkPublishScript.SameEngine(written, engine))
+        {
+            error.WriteLine($"error: {path} was written for the engine {written}, not {engine}; use one operator folder for each engine. Nothing is sent.");
+            return null;
+        }
+
+        return rows;
+    }
+
+    /// <summary>Whether a row of <paramref name="outcome"/> is carried forward until its package is asked again: <c>restored</c>, or <c>unknown: …</c>.</summary>
+    private static bool IsCarried(string? outcome) =>
+        outcome is not null && (outcome == Restored || outcome.StartsWith(UnknownPrefix, StringComparison.Ordinal));
+
+    private static string? Text(JsonNode? node) => BulkPublishScript.Text(node);
+}

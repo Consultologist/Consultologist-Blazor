@@ -36,7 +36,14 @@ public sealed record BulkPublishArguments(string Folder, Uri Engine, bool Publis
 /// would, <see cref="NotMigratedExit"/> when any is not migrated (or could not be read), <see cref="Fault"/> on a usage
 /// error, a folder it cannot read or that names no package, an engine that does not answer as the route does, or an
 /// <c>unknown</c> row this run did not answer. It talks only to the engine it is given (<c>https</c>, or <c>http</c> to this
-/// machine).
+/// machine). #1570 (ruling 5, D11, D12): before a <c>--publish</c> run sends its first publish, it saves in
+/// <see cref="SavedPinsFile"/> each listed package's owner's pin as stored (or null), the exact version it resolves to and
+/// the package's latest version, as the list gives them; a package saved already keeps its entry as it is, whatever the
+/// engine now lists, and the file is written whole only when a package is added. A file that does not read, one for another
+/// engine, one with two entries for a package, a listed row without its pin, version or latest version (in a
+/// <c>--publish</c> run), or a file that cannot be written is <see cref="Fault"/>, nothing published. A dry run reads and
+/// checks the file and writes nothing to it. <c>scripts/restore-pins-v31.cs</c> (<see cref="RestorePinsScript"/>) restores
+/// the pins from it.
 /// </summary>
 public static class BulkPublishScript
 {
@@ -54,6 +61,9 @@ public static class BulkPublishScript
 
     /// <summary>The owners' list, for the before-and-after notification (#1447), written in the operator's folder.</summary>
     public const string OwnersFile = "owners.json";
+
+    /// <summary>#1570 (D11): the pins saved before the first publish.</summary>
+    public const string SavedPinsFile = "pins-before-publish.json";
 
     /// <summary>A package's hand edits, under its folder: each file replaces or adds its path; <c>&lt;path&gt;.deleted</c> removes <c>&lt;path&gt;</c>.</summary>
     public const string HandEditsFolder = "hand-edits";
@@ -96,14 +106,9 @@ public static class BulkPublishScript
                 case "--engine":
                     if (engine != null)
                         return (null, "--engine is given twice.");
-                    if (i + 1 >= args.Count
-                        || !Uri.TryCreate(args[++i], UriKind.Absolute, out var url)
-                        || url.Scheme is not ("https" or "http")
-                        || !string.IsNullOrEmpty(url.Query) || !string.IsNullOrEmpty(url.Fragment))
-                        return (null, "--engine takes the engine's URL (https://<host>), with no query.");
-                    // the bearer token is sent to it: http:// only to this machine
-                    if (url.Scheme == "http" && url.Host is not ("localhost" or "127.0.0.1" or "[::1]"))
-                        return (null, "--engine takes https:// (http:// only for localhost, 127.0.0.1 or [::1]): the token is sent to it.");
+                    var (url, refusal) = ReadEngine(i + 1 < args.Count ? args[++i] : null);
+                    if (url is null)
+                        return (null, refusal);
                     engine = url;
                     break;
                 default:
@@ -121,6 +126,24 @@ public static class BulkPublishScript
         if (engine == null)
             return (null, "--engine is not given.");
         return (new BulkPublishArguments(folder, engine, publish), null);
+    }
+
+    /// <summary>
+    /// The engine's URL in <paramref name="text"/>, the value of <c>--engine</c> (null when none follows it), or null and why
+    /// not: an absolute <c>https</c> URL with no query, or <c>http</c> only to this machine, since the bearer token is sent to
+    /// it. The bulk publish's rule, and the restore's (<see cref="RestorePinsScript.Parse"/>).
+    /// </summary>
+    internal static (Uri? Engine, string? Usage) ReadEngine(string? text)
+    {
+        if (text is null
+            || !Uri.TryCreate(text, UriKind.Absolute, out var url)
+            || url.Scheme is not ("https" or "http")
+            || !string.IsNullOrEmpty(url.Query) || !string.IsNullOrEmpty(url.Fragment))
+            return (null, "--engine takes the engine's URL (https://<host>), with no query.");
+        // the bearer token is sent to it: http:// only to this machine
+        if (url.Scheme == "http" && url.Host is not ("localhost" or "127.0.0.1" or "[::1]"))
+            return (null, "--engine takes https:// (http:// only for localhost, 127.0.0.1 or [::1]): the token is sent to it.");
+        return (url, null);
     }
 
     /// <summary>
@@ -156,9 +179,18 @@ public static class BulkPublishScript
         }
 
         var engine = arguments.Engine.AbsoluteUri;
-        if (earlierEngine is not null && !string.Equals(earlierEngine.TrimEnd('/'), engine.TrimEnd('/'), StringComparison.Ordinal))
+        if (earlierEngine is not null && !SameEngine(earlierEngine, engine))
         {
             error.WriteLine($"error: {recordPath} was written for the engine {earlierEngine}, not {engine}; use one operator folder for each engine. Nothing is sent, neither file is written.");
+            return Fault;
+        }
+
+        // #1570 (D11): the pins saved before an earlier run's first publish, read and checked by every run, dry runs too
+        var savedPath = Path.Combine(root, SavedPinsFile);
+        var (saved, savedEngine, savedFault) = File.Exists(savedPath) ? ReadSavedPins(savedPath, engine) : (Array.Empty<JsonObject>(), null, null);
+        if (saved is null)
+        {
+            error.WriteLine($"error: {savedFault}; nothing is sent, no file is written.");
             return Fault;
         }
 
@@ -216,6 +248,13 @@ public static class BulkPublishScript
             return Fault;
         }
 
+        // #1570 (D11, D12): before the first publish, every listed package not saved yet is saved, the file written whole
+        if (arguments.Publish && SavePins(packages, saved, savedPath, savedEngine ?? engine, route, clock) is { } saveFault)
+        {
+            error.WriteLine($"error: {saveFault}; nothing is published, neither record file is written.");
+            return Fault;
+        }
+
         // each package sent, in the engine's order; both files written after every row, so an interruption loses at most the
         // package in flight; a fault records that package unknown (it may have been published) and stops the run
         var rows = new JsonArray();
@@ -264,7 +303,7 @@ public static class BulkPublishScript
                 exit = Fault;
             }
 
-            answer!["time"] = clock.GetUtcNow().UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
+            answer!["time"] = Time(clock);
             rows.Add(answer);
             if (answeredRow)
                 output.WriteLine($"{owner} {name}@{Text(answer["oldVersion"]) ?? "?"}: {outcome}");
@@ -393,9 +432,11 @@ public static class BulkPublishScript
     /// <summary>
     /// The rows of the record at <paramref name="path"/> and the engine it was written for: none (and no engine) when there
     /// is no file; null and why not when it is not strict UTF-8 JSON, an object whose <c>engine</c> is text and whose
-    /// <c>rows</c> is an array of objects.
+    /// <c>rows</c> is an array of objects. <paramref name="shape"/> names the record in that reason (#1570: the restore's
+    /// own record is read so too).
     /// </summary>
-    private static (IReadOnlyList<JsonNode?>? Rows, string? Engine, string? Fault) ReadRecord(string path)
+    internal static (IReadOnlyList<JsonNode?>? Rows, string? Engine, string? Fault) ReadRecord(
+        string path, string shape = "a bulk publish record ({ engine, publish, notRead, rows }, each row an object)")
     {
         if (!File.Exists(path))
             return ([], null, null);
@@ -405,7 +446,7 @@ public static class BulkPublishScript
                 && Text(record["engine"]) is { } engine
                 && record["rows"] is JsonArray rows && rows.All(r => r is JsonObject))
                 return ([.. rows], engine, null);
-            return (null, null, $"{path} is not a bulk publish record ({{ engine, publish, notRead, rows }}, each row an object)");
+            return (null, null, $"{path} is not {shape}");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException)
         {
@@ -413,12 +454,99 @@ public static class BulkPublishScript
         }
     }
 
+    /// <summary>
+    /// #1570 (D11): the entries of the saved pins at <paramref name="path"/>, which exists, and the engine as the file names it;
+    /// or null and why not: it is not strict UTF-8 JSON, an object whose <c>engine</c> is text and whose <c>entries</c> is an
+    /// array of objects, each naming its <c>owner</c> and <c>name</c> as text; it was written for an engine other than
+    /// <paramref name="engine"/>; or it holds two entries for one package. An entry's other members are read by the restore,
+    /// which reports one it cannot read for that package alone.
+    /// </summary>
+    internal static (IReadOnlyList<JsonObject>? Entries, string? Engine, string? Fault) ReadSavedPins(string path, string engine)
+    {
+        JsonObject saved;
+        try
+        {
+            if (V31.StrictJson.Parse(Utf8.GetString(File.ReadAllBytes(path))) is not { Fault: null, Value: JsonObject json })
+                return (null, null, NotSavedPins(path));
+            saved = json;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException)
+        {
+            return (null, null, $"{path} could not be read ({ex.GetType().Name})");
+        }
+
+        if (Text(saved["engine"]) is not { } savedEngine || saved["entries"] is not JsonArray entries
+            || !entries.All(e => e is JsonObject entry && Text(entry["owner"]) is not null && Text(entry["name"]) is not null))
+            return (null, null, NotSavedPins(path));
+        if (!SameEngine(savedEngine, engine))
+            return (null, null, $"{path} was written for the engine {savedEngine}, not {engine}; use one operator folder for each engine");
+
+        var seen = new HashSet<(string, string)>();
+        foreach (var entry in entries)
+        {
+            var (owner, name) = (Text(entry!["owner"])!, Text(entry["name"])!);
+            if (!seen.Add((owner, name)))
+                return (null, null, $"{path} holds two entries for {owner} {name}; it is never rewritten, so remove one by hand");
+        }
+
+        return ([.. entries.Select(e => e!.AsObject())], savedEngine, null);
+    }
+
+    private static string NotSavedPins(string path) =>
+        $"{path} is not the pins saved before the bulk publish ({{ engine, entries }}, each entry an object naming its owner and name)";
+
+    /// <summary>
+    /// #1570 (D11, D12): writes the saved pins at <paramref name="path"/> with an entry added for each of
+    /// <paramref name="packages"/> not in <paramref name="saved"/> (its owner's pin as listed, or null; <c>resolved</c> the
+    /// listed version; <c>latest</c>; the time), every earlier entry kept as it was; nothing is written when none is added.
+    /// Null, or why not: a listed row without its pin (text or null), its version or its latest version (an engine that does
+    /// not send them), or a file that cannot be written.
+    /// </summary>
+    private static string? SavePins(JsonArray packages, IReadOnlyList<JsonObject> saved, string path, string engine, Uri route, TimeProvider clock)
+    {
+        var known = saved.Select(e => (Text(e["owner"]), Text(e["name"]))).ToHashSet();
+        var added = new List<JsonNode?>();
+        foreach (var package in packages.OfType<JsonObject>())
+        {
+            var (owner, name) = (Text(package["owner"])!, Text(package["name"])!);
+            if (!package.TryGetPropertyValue("pin", out var pin) || (pin is not null && Text(pin) is null)
+                || Text(package["version"]) is not { } resolved || Text(package["latest"]) is not { } latest)
+                return $"GET {route} listed {owner} {name} without its pin, its version or its latest version, which the pins saved before the first publish need";
+            if (known.Add((owner, name)))
+            {
+                added.Add(new JsonObject
+                {
+                    ["owner"] = owner, ["name"] = name, ["pin"] = Text(pin), ["resolved"] = resolved, ["latest"] = latest, ["time"] = Time(clock),
+                });
+            }
+        }
+
+        if (added.Count == 0)
+            return null;
+        try
+        {
+            Write(path, new JsonObject { ["engine"] = engine, ["entries"] = new JsonArray([.. saved.Select(e => e.DeepClone()), .. added]) });
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return $"{path} could not be written ({ex.GetType().Name})";
+        }
+    }
+
+    /// <summary>Whether two engine URLs, as a file and the arguments give them, are one engine: equal but for a trailing <c>/</c>.</summary>
+    internal static bool SameEngine(string a, string b) => string.Equals(a.TrimEnd('/'), b.TrimEnd('/'), StringComparison.Ordinal);
+
+    /// <summary>The time a row is written, as every operator file gives it.</summary>
+    internal static string Time(TimeProvider clock) =>
+        clock.GetUtcNow().UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
+
     /// <summary>Whether a row of <paramref name="outcome"/> is carried forward until its package is answered again: <c>published</c>, or <c>unknown: …</c>.</summary>
     private static bool IsCarried(string? outcome) =>
         outcome is not null && (outcome == "published" || outcome.StartsWith(UnknownPrefix, StringComparison.Ordinal));
 
     /// <summary><paramref name="rows"/> with one row for each <c>(owner, name)</c>, the latest, in the order of those latest rows.</summary>
-    private static List<JsonNode?> Latest(IEnumerable<JsonNode?> rows)
+    internal static List<JsonNode?> Latest(IEnumerable<JsonNode?> rows)
     {
         var seen = new HashSet<(string?, string?)>();
         var latest = new List<JsonNode?>();
@@ -519,10 +647,11 @@ public static class BulkPublishScript
     /// <summary>
     /// The engine's answer to one request, a JSON object, or null and why not: for the operator's screen, its status and its
     /// <c>error</c>, or the exception's type and message; for the record, the same without the answer's text (its status
-    /// alone).
+    /// alone). #1570: without <paramref name="exceptionText"/> (the restore), an exception is said by its type alone, on the
+    /// screen and in the record.
     /// </summary>
-    private static async Task<(JsonObject? Answer, string? Fault, string? RowFault)> SendAsync(
-        HttpClient http, HttpMethod method, Uri route, JsonObject? body, string? token, CancellationToken ct)
+    internal static async Task<(JsonObject? Answer, string? Fault, string? RowFault)> SendAsync(
+        HttpClient http, HttpMethod method, Uri route, JsonObject? body, string? token, CancellationToken ct, bool exceptionText = true)
     {
         try
         {
@@ -549,24 +678,24 @@ public static class BulkPublishScript
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
         {
-            var fault = $"the engine did not answer ({ex.GetType().Name}: {ex.Message})";
+            var fault = exceptionText ? $"the engine did not answer ({ex.GetType().Name}: {ex.Message})" : $"the engine did not answer ({ex.GetType().Name})";
             return (null, fault, fault);
         }
     }
 
     /// <summary>Whether <paramref name="text"/> is a path segment (or, <paramref name="nested"/>, segments joined by <c>/</c>) that stays inside its folder.</summary>
-    private static bool IsSegments(string text, bool nested)
+    internal static bool IsSegments(string text, bool nested)
     {
         var segments = text.Split('/');
         return (nested || segments.Length == 1)
             && segments.All(s => s.Length > 0 && s is not ("." or "..") && s.IndexOfAny(['\\', ':', '\0']) < 0);
     }
 
-    private static string? Text(JsonNode? node) =>
+    internal static string? Text(JsonNode? node) =>
         node is JsonValue value && value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : null;
 
     /// <summary>Writes <paramref name="json"/> to a temporary file beside <paramref name="path"/>, then moves it over, so an interruption leaves the earlier file or the new one, never part of one.</summary>
-    private static void Write(string path, JsonObject json)
+    internal static void Write(string path, JsonObject json)
     {
         var temporary = path + ".tmp";
         File.WriteAllBytes(temporary, Utf8.GetBytes(json.ToJsonString(Indented) + "\n"));
