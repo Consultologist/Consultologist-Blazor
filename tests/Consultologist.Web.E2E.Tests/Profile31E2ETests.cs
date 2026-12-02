@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Playwright;
 using Xunit;
@@ -52,7 +53,16 @@ public class Profile31E2ETests
     {
         var page = await _fixture.Browser.NewPageAsync();
         var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var api = new Api31 { Engine = Api31.EngineAdmitting31, SettingsGate = opened.Task };
+        // Only the cards' own reads are held: the page reads other settings before it draws the cards.
+        var api = new Api31
+        {
+            Engine = Api31.EngineAdmitting31,
+            SettingsGate = opened.Task,
+            GatedSettings = new HashSet<string>(StringComparer.Ordinal)
+            {
+                "profile.credentials", "profile.organisation", "profile.closing", "account.timeZone",
+            },
+        };
         api.Settings["profile.credentials"] = "MD";
         api.Settings["account.timeZone"] = "Europe/London";
         await ApiMock.Install31Async(page, api);

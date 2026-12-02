@@ -73,7 +73,7 @@ internal static class ApiMock
         {
             var key = Uri.UnescapeDataString(new Uri(route.Request.Url).Segments[^1]);
             // #1575 (the final review): a read held until the gate opens, so a card's load is still pending
-            if (route.Request.Method == "GET" && api.SettingsGate is { } gate)
+            if (route.Request.Method == "GET" && api.SettingsGate is { } gate && api.GatedSettings.Contains(key))
             {
                 await gate;
             }
@@ -199,8 +199,11 @@ internal sealed class Api31
     /// <summary>An engine that admits 31 as a preview version.</summary>
     public const string EngineAdmitting31 = """{ "commit": "abc", "acceptedSpecVersions": [5, 30], "previewSpecVersions": [31] }""";
 
-    /// <summary>When set, each GET of an account setting is not answered until the task completes.</summary>
+    /// <summary>When set, each GET of a setting in <see cref="GatedSettings"/> is not answered until the task completes.</summary>
     public volatile Task? SettingsGate;
+
+    /// <summary>The settings <see cref="SettingsGate"/> holds; the page's other reads (signature blocks, …) are answered at once.</summary>
+    public IReadOnlySet<string> GatedSettings { get; init; } = new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>Saved account settings by key; any other key is unset (404).</summary>
     public ConcurrentDictionary<string, string> Settings { get; } = new(StringComparer.Ordinal);
