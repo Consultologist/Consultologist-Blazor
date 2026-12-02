@@ -1032,7 +1032,7 @@ If the release is abandoned at step 2, the drain stays on and new jobs keep park
 
 These steps are for a release from an engine with the drain to another, once the drain has been tested on dev. The
 first engine release that includes the drain replaces one that has no Drain route, so it uses `Jobs__HoldNewJobs`
-instead and keeps the hold until every instance has been replaced; a rollback to such an engine uses the hold too,
+instead and keeps the hold until every instance has been replaced (10 checks in a row over at least 10 minutes, and the hold kept at least 10 minutes after the deploy; "Checking that every instance has been replaced" gives them); a rollback to such an engine uses the hold too,
 never Drain, after a Resume. `docs/DURABLE_JOBS.md`, "Draining before a release", gives the steps for each case.
 
 ### To check on dev, and to keep

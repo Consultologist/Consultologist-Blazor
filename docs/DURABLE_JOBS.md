@@ -291,13 +291,32 @@ could continue on an old one.
 1. **Hold new jobs:** set `Jobs__HoldNewJobs=true` (the app restarts).
 2. **Wait for the engine to empty.** Run `scripts/show-active-jobs.sh` until it
    ends `Safe to release`.
-3. **Cut the release** (`gh release create vYYYY.MM.N --target main …`), and
-   wait at least five minutes after the deploy finishes before verifying, since
-   a job can land on an instance that hasn't been replaced yet.
-4. **Verify** (`Public/Engine` reports the new release; `HttpProbe` 204). Only
-   then count every instance as replaced.
-5. **Clear the hold.** Delete the setting (the app restarts); queued email
-   starts on the next poll.
+3. **Cut the release** (`gh release create vYYYY.MM.N --target main …`) and
+   wait for the deploy to finish.
+4. **Check that every instance has been replaced**, as "Checking that every
+   instance has been replaced" below says. Until those checks pass, a job can
+   land on an instance that has not been replaced yet.
+5. **Clear the hold,** once step 4 is done: the checks have passed and at least
+   10 minutes have passed since the deploy finished. Delete the setting (the
+   app restarts); queued email starts on the next poll.
+
+### Checking that every instance has been replaced
+
+The hold, or the drain, stays on until every instance runs the new build. After
+the deploy finishes:
+
+1. **Make one check.** It is two requests together: `GET Public/Engine`
+   reports the new release's `commit`, and `GET HttpProbe` answers 204.
+2. **Repeat it, at least a minute after the last one,** until **10 checks in a
+   row** have passed, over **at least 10 minutes**.
+3. **If a check fails, or `Public/Engine` shows the earlier build, start the
+   count again from zero.**
+4. **Keep the hold at least 10 minutes after the deploy finishes,** and until
+   the 10 checks have passed. Both must hold before it is cleared.
+
+This is a strong check, not proof. A request can't choose which instance
+answers it, so ten answers from the new build make an instance left on the
+earlier build unlikely, not impossible.
 
 ### Rolling back to an engine without the drain
 
@@ -317,8 +336,9 @@ behind the drain would replay on an engine without `check-drain`.
    finish, or fix forward. The last line alone does not show this: `Safe to
    release` is printed with such a job listed.
 5. **Wait until no job is running:** the script ends `Safe to release`.
-6. **Deploy the earlier release**, verify it, and clear the hold, as in steps
-   3–5 above.
+6. **Deploy the earlier release**, check that every instance has been replaced
+   (the steps under "Checking that every instance has been replaced"), and
+   clear the hold, as in steps 3–5 above.
 
 **After the first production 31 job, don't go back to an engine without 31:**
 fix problems in a release that supports 31. Step 4 is the same rule for a job
@@ -337,8 +357,11 @@ and Resume:
    ones that are not asleep on a schedule or waiting for an update. It does not
    count a `Suspended` instance, which the script does, so run the script as
    well before the deploy.
-3. Deploy, and verify.
-4. `POST Admin/Resume`: parked jobs start, and waiting ones go on.
+3. Deploy, and check that every instance has been replaced (the steps under
+   "Checking that every instance has been replaced").
+4. `POST Admin/Resume`: parked jobs start, and waiting ones go on. Resume only
+   after those checks pass, for the same reason as the hold: a parked job must
+   not start on an instance that has not been replaced.
 
 ### What the script says
 
