@@ -657,7 +657,8 @@ it is written `name@latest` or as a name alone, which follows the latest pointer
 left as found. The row is the engine's answer, as for any other outcome: `newVersion` is the 31 version, and a last
 member `pin` is the pin found (text, or `null` when there is none). The line is printed, the run exits 1 at least (an
 exit of 2 stays 2), and `owners.json` lists the package under `published` with the outcome `pin changed`. The row is not
-carried forward: a later run that does not list the package drops it. Tell the owner the 31 version is published and
+carried forward: a later run that does not list the package drops it, and a folder of it then names no package, so
+set the folder aside before such a run (*The folder*, above). Tell the owner the 31 version is published and
 their pin was left as they set it; moving it is theirs.
 
 **Exit codes:** 0, every package published (or would); 1, a package is not migrated or its pin changed, or, in a dry
