@@ -363,6 +363,35 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
     }
 
     [Fact]
+    public void ATimedOutLoad_ShowsTheLoadMessage()
+    {
+        // The card passes no token, so a cancellation carrying a TimeoutException is the HttpClient's timeout: a failure.
+        WithSaved();
+        LoadThrows(LetterDetails.CredentialsKey, new TaskCanceledException("secret-text", new TimeoutException("secret-text")));
+
+        var page = RenderProfile();
+
+        Assert.Contains("We couldn't load your letter details.", page.Find(".letter-details-message").TextContent);
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ATimedOutSave_ShowsTheSaveMessage_AndKeepsTheText()
+    {
+        WithSaved();
+        SaveThrows(LetterDetails.CredentialsKey, new TaskCanceledException("secret-text", new TimeoutException("secret-text")));
+        var page = RenderProfile();
+
+        await page.Find(".letter-credentials-input").ChangeAsync(new() { Value = "MD" });
+        await page.Find(".letter-details-save").ClickAsync(new());
+
+        Assert.Contains("We couldn't save your letter details.", page.Find(".letter-details-message").TextContent);
+        Assert.Equal("MD", Value(page, ".letter-credentials-input"));
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+        Assert.Equal(0, Logins());
+    }
+
+    [Fact]
     public void AForbiddenLoad_ShowsNoWarning_AndOffersNoEditing()
     {
         WithSaved();

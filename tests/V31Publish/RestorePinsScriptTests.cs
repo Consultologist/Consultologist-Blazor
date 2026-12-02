@@ -542,6 +542,49 @@ public class RestorePinsScriptTests
     }
 
     [Theory]
+    [InlineData("v2026.11.4")]
+    [InlineData(null)]
+    public async Task ASavedVersionThatIsNotTheVersionMigrated_IsReported_AndNotSent(string? migratedFrom)
+    {
+        // the saved version is v2026.11.3; the bulk row says the engine migrated from another version (one the owner
+        // published after an earlier run saved the pins), or does not say
+        var engine = new FakeEngine();
+        var folder = await PublishedAsync(engine, TwoAccounts());
+        try
+        {
+            var path = Path.Combine(folder, BulkPublishScript.RecordFile);
+            var record = ReadJson(folder, BulkPublishScript.RecordFile);
+            if (migratedFrom is null)
+                record["rows"]![0]!.AsObject().Remove("oldVersion");
+            else
+                record["rows"]![0]!["oldVersion"] = migratedFrom;
+            File.WriteAllText(path, record.ToJsonString());
+
+            var (exit, output, _) = await RestoreAsync(engine, folder, write: true);
+
+            // not sent, exit 1; the package whose saved version is the one migrated is sent and restored
+            Assert.Equal(RestorePinsScript.NotRestoredExit, exit);
+            Assert.Equal([(Owner2, Other, At31, "v2026.11.1", true)], Asked(engine));
+            Assert.Equal($"{Letters}@{At31}", engine.Pins[Owner1]);
+            Assert.Equal($"{Other}@v2026.11.1", engine.Pins[Owner2]);
+            Assert.Equal([(Letters, "saved version differs from the version migrated"), (Other, "restored")], Outcomes(folder));
+            Assert.Contains($"{Owner1} {Letters}@{At31}: saved version differs from the version migrated\n", output, StringComparison.Ordinal);
+            Assert.Contains(", 1 saved version differs from the version migrated;", output, StringComparison.Ordinal);
+
+            // both versions are kept in the row, for the owner's decision
+            var row = ReadJson(folder, RestorePinsScript.RecordFile)["rows"]![0]!;
+            Assert.Equal(["owner", "name", "oldPin", "newPin", "outcome", "savedVersion", "migratedFrom", "time"], row.AsObject().Select(p => p.Key));
+            Assert.Equal("v2026.11.3", (string?)row["savedVersion"]);
+            Assert.Equal(migratedFrom, (string?)row["migratedFrom"]);
+            Assert.Null((string?)row["newPin"]);
+        }
+        finally
+        {
+            Delete(folder);
+        }
+    }
+
+    [Theory]
     [InlineData(BulkPublishScript.RecordFile)]
     [InlineData(BulkPublishScript.SavedPinsFile)]
     [InlineData(RestorePinsScript.RecordFile)]

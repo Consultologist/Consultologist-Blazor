@@ -351,7 +351,7 @@ public class ScriptsTests
             {
                 ["owner"] = body["owner"]!.DeepClone(),
                 ["name"] = name,
-                ["oldVersion"] = name == Letters ? "v2026.11.3" : name == Nested ? "v2026.11.2" : "v2026.11.1",
+                ["oldVersion"] = ListedVersion((string)body["owner"]!, name) ?? (name == Letters ? "v2026.11.3" : name == Nested ? "v2026.11.2" : "v2026.11.1"),
                 ["newVersion"] = published ? "v2026.12.1" : null,
                 ["outcome"] = outcome,
                 ["handEditsLeft"] = new JsonArray(),
@@ -371,6 +371,11 @@ public class ScriptsTests
         }
 
         /// <summary>#1570: <c>Admin/RestorePin</c>, as <c>RestorePin</c> decides it over the owner's pin.</summary>
+        /// <summary>The version the list gives the package of <paramref name="owner"/>, the version a publish migrates from; null if not listed.</summary>
+        private string? ListedVersion(string owner, string name) =>
+            (List["packages"] as JsonArray)?.Select(p => p as JsonObject)
+                .FirstOrDefault(p => (string?)p?["owner"] == owner && (string?)p?["name"] == name)?["version"]?.GetValue<string>();
+
         private HttpResponseMessage Restore(JsonObject body)
         {
             var (owner, name, from, to, write) = ((string)body["owner"]!, (string)body["name"]!, (string)body["from"]!, (string)body["to"]!, (bool)body["write"]!);

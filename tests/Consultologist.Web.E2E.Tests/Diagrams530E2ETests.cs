@@ -146,6 +146,10 @@ public class Diagrams530E2ETests
 
     private static async Task AssertFocusOnOpenerAsync(IPage page)
     {
+        // focus returns after the close renders: wait for it, then say what holds it
+        await page.WaitForFunctionAsync(
+            "() => (document.activeElement?.className ?? '').includes('run-dag-button') && (document.activeElement?.getAttribute('aria-label') ?? '').startsWith('Show run diagram')",
+            null, new() { Timeout = 10_000 });
         Assert.Contains("run-dag-button", await page.EvaluateAsync<string>("() => document.activeElement?.className ?? ''"));
         Assert.StartsWith("Show run diagram", await page.EvaluateAsync<string>("() => document.activeElement?.getAttribute('aria-label') ?? ''"));
     }

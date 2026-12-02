@@ -343,6 +343,36 @@ public class TimeZoneProfileTests : ClientRenderTestContext
     }
 
     [Fact]
+    public void ATimedOutLoad_ShowsTheLoadMessage()
+    {
+        // The card passes no token, so a cancellation carrying a TimeoutException is the HttpClient's timeout: a failure.
+        WithZone(null);
+        LoadThrows(new TaskCanceledException("secret-text", new TimeoutException("secret-text")));
+
+        var page = RenderProfile();
+
+        Assert.Contains("We couldn't load your time zone.", page.Find(".time-zone-message").TextContent);
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ATimedOutSave_ShowsTheSaveMessage_AndKeepsTheChoice()
+    {
+        WithZone(null);
+        AccountService.SaveSettingAsync(TimeZones.SettingKey, Arg.Any<string>(), Arg.Any<string>())
+            .Returns(Task.FromException(new TaskCanceledException("secret-text", new TimeoutException("secret-text"))));
+        var page = RenderProfile();
+
+        await page.Find(".time-zone-select").ChangeAsync(new() { Value = "America/Toronto" });
+        await page.Find(".time-zone-save").ClickAsync(new());
+
+        Assert.Contains("We couldn't save your time zone.", page.Find(".time-zone-message").TextContent);
+        Assert.Equal("America/Toronto", Selected(page));
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+        Assert.Equal(0, Logins());
+    }
+
+    [Fact]
     public void AForbiddenLoad_ShowsNoWarning_AndOffersNoEditing()
     {
         WithZone(null);
