@@ -247,7 +247,9 @@ public sealed class MigratePackage(
             kind = null;
 
         // #1549 (D13): a rerun after a publish whose pin move faulted: the version that publish stamped is not published
-        // again; the pin moves to it (a dry run moves nothing), and the answer is that publish's, as the version stores it
+        // again; #1575 (D7): the pin moves to it only while it is still exactly the version migrated from (a dry run moves
+        // nothing; a pin already at it is left as it is), and the answer is that publish's, as the version stores it, or
+        // pin changed with the pin found
         if (await publisher.FindMigrationAsync(kind, request.Name, answer.OldVersion, ct) is { } already)
             return await AlreadyPublishedAsync(request, answer, already, ct);
 
@@ -383,7 +385,8 @@ public sealed class MigratePackage(
     /// written; <c>notices</c> and <c>options</c> its stored migration report's, <c>report</c> its stored publish report,
     /// <c>defaults</c> said when the request gives no options, as a publish answers them. The package is not migrated again.
     /// #1575 (ruling 3, D7): the pin moves only while it is still exactly the version migrated from
-    /// (<see cref="V31PackagePublisher.MovePinIfUnchangedAsync"/>); otherwise nothing is written and the answer is
+    /// (<see cref="V31PackagePublisher.MovePinIfUnchangedAsync"/>); a pin found already at that version is left as it is
+    /// and the answer is <c>published</c> (or <c>would publish</c>); otherwise nothing is written and the answer is
     /// <see cref="PinChanged"/>, with the pin found.
     /// </summary>
     private async Task<JsonObject> AlreadyPublishedAsync(MigratePackageRequest request, Answer answer, PublishedMigration already, CancellationToken ct)
@@ -397,7 +400,8 @@ public sealed class MigratePackage(
         if (request.Options is null)
             answer.Defaults = MigrationOptionsFile.Defaults;
 
-        // #1575 (D7): only while the pin is still exactly the version migrated from; a dry run reads it and writes nothing
+        // #1575 (D7): only while the pin is still exactly the version migrated from (or already that version, when nothing
+        // is written); a dry run reads it and writes nothing
         var (moved, pin) = await publisher.MovePinIfUnchangedAsync(
             request.Owner, request.Name, answer.OldVersion!, already.Version, request.Publish, ct);
         if (!moved)
@@ -411,7 +415,7 @@ public sealed class MigratePackage(
             return answer.As(WouldPublish);
 
         logger.LogInformation(
-            "Bulk publish: an account package was published from its pinned version already; the pin moved to it. Package={Package}, From={From}, To={To}",
+            "Bulk publish: an account package was published from its pinned version already; the pin is at it. Package={Package}, From={From}, To={To}",
             request.Name, answer.OldVersion, already.Version);
         return answer.As(Published);
     }

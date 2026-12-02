@@ -323,9 +323,10 @@ public sealed class V31PackagePublisher(
     /// <see cref="IAccountSettingsStore.SaveIfUnchangedAsync"/>, so an owner's change is never overwritten. A pin written
     /// <c>latest</c> or as a name alone is not exact, and is left alone. <c>Moved</c> is true when the pin is
     /// <paramref name="name"/>@<paramref name="version"/> after the call (written now, or found there after a write that
-    /// answered false, whose answer was lost), or, when <paramref name="write"/> is false (a dry run, which writes nothing),
-    /// when the pin is exactly <paramref name="name"/>@<paramref name="from"/>. <c>Pin</c> is the pin as last read or
-    /// written (null: none). A storage fault is thrown.
+    /// answered false, whose answer was lost, or found there by the first read, when nothing is written), or, when
+    /// <paramref name="write"/> is false (a dry run, which writes nothing), when the pin is exactly
+    /// <paramref name="name"/>@<paramref name="from"/>. <c>Pin</c> is the pin as last read or written (null: none). A
+    /// storage fault is thrown.
     /// </summary>
     public async Task<(bool Moved, string? Pin)> MovePinIfUnchangedAsync(
         string appUserId, string name, string from, string version, bool write, CancellationToken ct)
@@ -337,6 +338,8 @@ public sealed class V31PackagePublisher(
         var target = $"{name}@{version}";
 
         var pin = await settings.GetVersionedAsync(appUserId, key, ct);
+        if (pin?.Setting.Value == target)
+            return (true, target);
         if (pin is null || pin.Setting.Value != $"{name}@{from}")
             return (false, pin?.Setting.Value);
         if (!write)
