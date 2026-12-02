@@ -83,7 +83,7 @@ public class RestorePinPathTests
         var migrate = new MigratePackage(
             accounts, settings, pins, sources, registry, publisher, Types.Value, V31Job.Toolchain.Value, TestFormats.Catalog,
             OutputContractCatalog.Load(), limits, NullLogger<MigratePackage>.Instance);
-        var restore = new RestorePin(accounts, settings, ownership, sources, packages30, NullLogger<RestorePin>.Instance);
+        var restore = new RestorePin(accounts, settings, ownership, sources, packages30, publisher, NullLogger<RestorePin>.Instance);
         var publish = new MigratePackageRequest(OwnerId, Name, null, new Dictionary<string, string?>(), Publish: true);
 
         async Task<string?> PinAsync() => (await settings.GetAsync(OwnerId, PinKey, ct))?.Value;
@@ -123,7 +123,8 @@ public class RestorePinPathTests
         Assert.Equal(1, start.Store.Calls);
 
         // 4. the bulk publish again: the package is listed at 30 again, and published with the same 31 version; the pin moves
-        // to it, and no second version is written
+        // to it (#1575, D7: with the conditional write, the pin being exactly the restored version), and no second version
+        // is written
         (listed, _) = await migrate.ListAsync(ct);
         Assert.Equal(new AccountPackageBelow31(OwnerId, Name, At30, 30, $"{Name}@{At30}", At31), Assert.Single(listed));
         changes = registry.Changes.Count;

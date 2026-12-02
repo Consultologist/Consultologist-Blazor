@@ -33,7 +33,7 @@ public sealed record BulkPublishArguments(string Folder, Uri Engine, bool Publis
 /// whose outcome is <c>published</c> or <c>unknown</c> and whose package it did not answer (the latest row for each), and
 /// builds both files from the merged rows; an existing record it cannot read, or one written for another engine, is
 /// <see cref="Fault"/>, nothing sent and neither file written. Exits <see cref="Clean"/> when every package published or
-/// would, <see cref="NotMigratedExit"/> when any is not migrated (or could not be read), <see cref="Fault"/> on a usage
+/// would, <see cref="NotMigratedExit"/> when any is not migrated (or, in a dry run, could not be read), <see cref="Fault"/> on a usage
 /// error, a folder it cannot read or that names no package, an engine that does not answer as the route does, or an
 /// <c>unknown</c> row this run did not answer. It talks only to the engine it is given (<c>https</c>, or <c>http</c> to this
 /// machine). #1570 (ruling 5, D11, D12): before a <c>--publish</c> run sends its first publish, it saves in
@@ -43,17 +43,23 @@ public sealed record BulkPublishArguments(string Folder, Uri Engine, bool Publis
 /// engine, one with two entries for a package, a listed row without its pin, version or latest version (in a
 /// <c>--publish</c> run), or a file that cannot be written is <see cref="Fault"/>, nothing published. A dry run reads and
 /// checks the file and writes nothing to it. <c>scripts/restore-pins-v31.cs</c> (<see cref="RestorePinsScript"/>) restores
-/// the pins from it.
+/// the pins from it. #1575 (ruling 3, D8, D11): a <c>--publish</c> run whose list says a package could not be read
+/// (<c>notRead</c> above 0) stops once the list is read, before any folder is walked, any pin saved or anything sent:
+/// <see cref="Fault"/>, no file written or changed; a dry run sends what it read and exits <see cref="NotMigratedExit"/>
+/// with its warning. The rerun's <c>pin changed</c> (a package published from its pinned version already, whose pin is no
+/// longer exactly the version migrated from, left alone) is an answered row: recorded as the engine answered it (its
+/// <c>pin</c> the pin found), printed, listed in <see cref="OwnersFile"/> under <c>published</c> with its outcome, not
+/// carried forward, and the exit <see cref="NotMigratedExit"/> at least.
 /// </summary>
 public static class BulkPublishScript
 {
     /// <summary>Exit 0: every package published, or would.</summary>
     public const int Clean = 0;
 
-    /// <summary>Exit 1: a package is not migrated, or an account's active package could not be read.</summary>
+    /// <summary>Exit 1: a package is not migrated or its pin changed (#1575), or, in a dry run, an account's active package could not be read.</summary>
     public const int NotMigratedExit = 1;
 
-    /// <summary>Exit 2: a usage error, a folder that does not read or names no package, a record of another engine, an engine fault, or an <c>unknown</c> row.</summary>
+    /// <summary>Exit 2: a usage error, a <c>--publish</c> run with a package that could not be read (#1575), a folder that does not read or names no package, a record of another engine, an engine fault, or an <c>unknown</c> row.</summary>
     public const int Fault = 2;
 
     /// <summary>The record, written in the operator's folder.</summary>
@@ -81,6 +87,12 @@ public static class BulkPublishScript
     public const string Usage = "usage: dotnet run -v q --file scripts/bulk-publish-v31.cs -- <operator folder> --engine <url> [--publish]";
 
     private const string NotMigratedPrefix = "not migrated: ";
+
+    /// <summary>
+    /// #1575 (ruling 3, D8): the rerun's outcome of a package already published from its pinned version whose pin changed
+    /// since (<c>MigratePackage.PinChanged</c>): left alone, the engine's answer recorded as any other, the exit 1 at least.
+    /// </summary>
+    private const string PinChanged = RestorePinsScript.PinChangedKind;
 
     /// <summary>The outcome of a row whose package the engine did not answer for (it may have been published): <c>unknown: &lt;fault&gt;</c>.</summary>
     private const string UnknownPrefix = "unknown: ";
@@ -205,6 +217,14 @@ public static class BulkPublishScript
             return Fault;
         }
 
+        // #1575 (ruling 3, D11): a publish run publishes nothing while a package could not be read; a dry run lists the rest
+        if (arguments.Publish && notRead > 0)
+        {
+            error.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"error: {notRead} of the accounts' active packages could not be read, so a --publish run publishes nothing; a dry run lists the rest. Nothing is sent, no file is written."));
+            return Fault;
+        }
+
         // every package's folder read before anything is sent
         var requests = new List<(string Owner, string Name, string? Version, JsonObject Body)>();
         foreach (var package in packages)
@@ -288,7 +308,7 @@ public static class BulkPublishScript
             var (answer, fault, rowFault) = await SendAsync(http, HttpMethod.Post, route, body, token, ct);
             var outcome = Text(answer?["outcome"]);
             var answeredRow = answer is not null && outcome is not null
-                && (outcome is "published" or "would publish" || outcome.StartsWith(NotMigratedPrefix, StringComparison.Ordinal));
+                && (outcome is "published" or "would publish" or PinChanged || outcome.StartsWith(NotMigratedPrefix, StringComparison.Ordinal));
             if (!answeredRow)
             {
                 error.WriteLine($"error: POST {route} for {owner} {name}: {fault ?? "its answer has no outcome"}");
@@ -307,7 +327,8 @@ public static class BulkPublishScript
             rows.Add(answer);
             if (answeredRow)
                 output.WriteLine($"{owner} {name}@{Text(answer["oldVersion"]) ?? "?"}: {outcome}");
-            if (outcome!.StartsWith(NotMigratedPrefix, StringComparison.Ordinal) && exit == Clean)
+            // #1575 (D8): a pin changed row, its pin left as the owner set it, exits 1 at least, as a package not migrated does
+            if ((outcome == PinChanged || outcome!.StartsWith(NotMigratedPrefix, StringComparison.Ordinal)) && exit == Clean)
                 exit = NotMigratedExit;
 
             if (Persist() is { } writeFault)
@@ -339,9 +360,11 @@ public static class BulkPublishScript
         var carriedPublished = carried.Count(r => Text(r?["outcome"]) == "published");
         var carriedUnknown = carried.Count - carriedPublished;
         var unknownNow = counts.Count(o => o.StartsWith(UnknownPrefix, StringComparison.Ordinal));
+        var pinChanged = counts.Count(o => o == PinChanged);
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"{counts.Count(o => o == "published")} published, {counts.Count(o => o == "would publish")} would publish, "
             + $"{counts.Count(o => o.StartsWith(NotMigratedPrefix, StringComparison.Ordinal))} not migrated"
+            + $"{(pinChanged > 0 ? $", {pinChanged} pin changed" : "")}"
             + $"{(unknownNow > 0 ? $", {unknownNow} unknown" : "")}"
             + $"{(arguments.Publish ? "" : " (dry run; pass --publish to publish)")}"
             + $"{(carriedPublished > 0 ? $"; {carriedPublished} published by an earlier run carried forward" : "")}"
@@ -351,7 +374,7 @@ public static class BulkPublishScript
 
     /// <summary>
     /// <see cref="OwnersFile"/>'s content from the record's rows: per owner (ordinal order), the packages published (or, in
-    /// a dry run, that would be) with the notices each owner must see (A10-013, <c>flag</c> becoming <c>retry</c>, among
+    /// a dry run, that would be; #1575, D8: or whose rerun found the pin changed), each with its outcome and the notices each owner must see (A10-013, <c>flag</c> becoming <c>retry</c>, among
     /// them), the packages not migrated, each with its reason (the refusal's sentence), S10-005 and A11-015, and the packages
     /// whose row is <c>unknown</c> (the engine did not answer for them, so a <c>--publish</c> run may have published them),
     /// each with A11-017 for the operator, who settles it before the list is sent. #1543 (ruling 2, D9): then <c>account</c>,

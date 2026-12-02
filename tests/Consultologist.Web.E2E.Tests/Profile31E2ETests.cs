@@ -42,6 +42,25 @@ public class Profile31E2ETests
         Assert.Equal(0, api.HitsWhere(name => name.StartsWith("PUT ", System.StringComparison.Ordinal)));
     }
 
+    /// <summary>#1575 (ruling 1, D3): the "applies only to specVersion 31" notes are italic on both cards and on Help.</summary>
+    [Fact]
+    public async Task TheAppliesOnlyTo31Notes_AreStyled()
+    {
+        var page = await _fixture.Browser.NewPageAsync();
+        await ApiMock.Install31Async(page, new Api31 { Engine = Api31.EngineAdmitting31 });
+        await page.GotoAsync($"{_fixture.BaseUrl}/profile", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+        await page.WaitForSelectorAsync(".letter-details-card", new() { Timeout = 30_000 });
+
+        foreach (var selector in new[] { ".time-zone-card .applies-31-note", ".letter-details-card .applies-31-note" })
+        {
+            await Assertions.Expect(page.Locator(selector)).ToHaveCSSAsync("font-style", "italic");
+        }
+
+        await page.GotoAsync($"{_fixture.BaseUrl}/help", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+        await page.WaitForSelectorAsync("#model-errors .applies-31-note", new() { Timeout = 30_000 });
+        await Assertions.Expect(page.Locator("#model-errors .applies-31-note")).ToHaveCSSAsync("font-style", "italic");
+    }
+
     [Fact]
     public async Task Editor31_OpensReadOnly_WithTheBar()
     {

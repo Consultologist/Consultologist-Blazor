@@ -248,6 +248,65 @@ public class TimeZoneProfileTests : ClientRenderTestContext
     private void LoadThrows(Exception exception) =>
         AccountService.GetSettingAsync(TimeZones.SettingKey).Returns<Task<AccountSettingResponse?>>(_ => throw exception);
 
+    private TaskCompletionSource<AccountSettingResponse?> HoldTheRead()
+    {
+        WithZone(null);
+        var read = new TaskCompletionSource<AccountSettingResponse?>();
+        AccountService.GetSettingAsync(TimeZones.SettingKey).Returns(read.Task);
+        return read;
+    }
+
+    private static bool Disabled(IRenderedComponent<Profile> page, string selector) =>
+        page.Find(selector).HasAttribute("disabled");
+
+    [Fact]
+    public void WhileTheReadIsPending_TheSelectTheBrowserButtonAndSaveAreDisabled()
+    {
+        var read = HoldTheRead();
+
+        var page = RenderProfile();
+
+        Assert.True(Disabled(page, ".time-zone-select"));
+        Assert.True(Disabled(page, ".time-zone-browser"));
+        Assert.True(Disabled(page, ".time-zone-save"));
+
+        read.SetResult(new AccountSettingResponse(TimeZones.SettingKey, "America/Toronto", "text/plain", DateTimeOffset.UtcNow));
+        page.WaitForAssertion(() => Assert.False(Disabled(page, ".time-zone-select")));
+
+        Assert.False(Disabled(page, ".time-zone-browser"));
+        Assert.False(Disabled(page, ".time-zone-save"));
+        Assert.Equal("America/Toronto", Selected(page));
+    }
+
+    [Fact]
+    public async Task WhileTheReadIsPending_AValueCannotBeChanged()
+    {
+        HoldTheRead();
+        JSInterop.Setup<string?>(BrowserZoneFunction).SetResult("America/Toronto");
+        var page = RenderProfile();
+
+        await page.Find(".time-zone-browser").ClickAsync(new());
+        await page.Find(".time-zone-save").ClickAsync(new());
+
+        Assert.DoesNotContain(JSInterop.Invocations, i => i.Identifier == BrowserZoneFunction);
+        await AccountService.DidNotReceive().SaveSettingAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+        await AccountService.DidNotReceive().DeleteSettingAsync(Arg.Any<string>());
+    }
+
+    [Fact]
+    public void AfterAFailedLoad_TheInputsAreEnabled()
+    {
+        WithZone(null);
+        LoadThrows(new InvalidOperationException("secret-text"));
+
+        var page = RenderProfile();
+
+        Assert.Contains("We couldn't load your time zone.", page.Find(".time-zone-message").TextContent);
+        Assert.False(Disabled(page, ".time-zone-select"));
+        Assert.False(Disabled(page, ".time-zone-browser"));
+        Assert.False(Disabled(page, ".time-zone-save"));
+    }
+
     [Fact]
     public void ASignInThatEndsWhileLoading_Redirects()
     {

@@ -986,7 +986,11 @@ account can use the app and is listed in `Operators__AppUserIds`. CORS is applie
 `producing` counts this engine's orchestrations (`ConsultGenerationOrchestrator` and
 `ConsultGenerationOrchestratorV31`) that are pending, or that are running and neither asleep on a schedule (custom
 status `Scheduled`) nor waiting for an update. Delivery runs inside the orchestration, so a job that is delivering
-counts as producing.
+counts as producing. It reads `Pending` and `Running` instances only: a `Suspended` instance is not counted
+by `producing`, though `scripts/show-active-jobs.sh` counts it and holds for it, its line's note
+`suspended: holds the release until it is resumed or terminated`. So a release that drains deploys on `producing: 0`
+only when every job line the script counts reads *"Waiting for an update to finish"*; a suspended job holds it until
+that job is resumed or terminated (`docs/DURABLE_JOBS.md`, "Later releases").
 
 **During a drain:**
 
@@ -1021,17 +1025,20 @@ The release workflow and its credential are the user's to edit; this build does 
 workflow must call these, as an operator account (a bearer token of an account in `Operators__AppUserIds`):
 
 1. `POST /api/Admin/Drain`, before deploying.
-2. `GET /api/Admin/Drain`, polled until `producing` is 0. If `producing` is still above 0 after 60 minutes, fail
-   the release and do not deploy.
-3. Deploy.
-4. `POST /api/Admin/Resume`, once the new build is up.
+2. `GET /api/Admin/Drain`, polled until `producing` is 0, and `scripts/show-active-jobs.sh` run then: every job line
+   it counts reads *"Waiting for an update to finish"* (a `suspended` one holds the release until that job is
+   resumed or terminated). If `producing` is still above 0 after 60 minutes, fail the release and do not deploy.
+3. Deploy, then check that every instance has been replaced (`docs/DURABLE_JOBS.md`, "Checking that every instance
+   has been replaced").
+4. `POST /api/Admin/Resume`, once those checks have passed.
 
 If the release is abandoned at step 2, the drain stays on and new jobs keep parking until someone calls
 `POST /api/Admin/Resume`. `Jobs__HoldNewJobs` is separate and works as before.
 
 These steps are for a release from an engine with the drain to another, once the drain has been tested on dev. The
 first engine release that includes the drain replaces one that has no Drain route, so it uses `Jobs__HoldNewJobs`
-instead and keeps the hold until every instance has been replaced; a rollback to such an engine uses the hold too,
+instead and keeps the hold until every instance has been replaced (10 checks in a row over at least 10 minutes, and the hold kept at least 10 minutes after the
+deploy; "Checking that every instance has been replaced" gives them); a rollback to such an engine uses the hold too,
 never Drain, after a Resume. `docs/DURABLE_JOBS.md`, "Draining before a release", gives the steps for each case.
 
 ### To check on dev, and to keep
@@ -1093,13 +1100,26 @@ or gives a member of the wrong shape (or deletes `manifest.json`) is a 400 with 
    package, or that the pin does not name: A11-016. A stored package that cannot be read: A11-007 (the fault logged by
    its type). **A version already published from it** (#1549, ruling 13, D13: a rerun after a publish whose pin move
    faulted): the package's latest version is read (`V31PackagePublisher.FindMigrationAsync`: the latest pointer, then
-   that version's stamp); when its stamp's `migratedFrom` is the version the pin names, nothing is migrated or
-   published again. The pin moves to that version (`MovePinAsync`; the pointer names it already) and the answer is
-   `published` with it as `newVersion`; `notices` and `options` are the version's stored migration report's,
-   `report` its stored publish report, and `defaults` is said when no `options` are given, as for a publish. A dry run
-   answers `would publish` with it and moves nothing. A latest version that is the pinned one, that has no 31 stamp,
-   that was published by hand (no `migratedFrom`) or migrated from another version is not taken: the steps below run
-   as before. A fault reading the pointer or the version's files is a 500, as a storage fault of the publish is.
+   that version's stamp); when its stamp's `migratedFrom` is the version the pin names, nothing is migrated or published
+   again. `notices` and `options` are the version's stored migration report's, `report` its stored publish report, and
+   `defaults` is said when no `options` are given, as for a publish. **The pin moves to that version only while it is
+   still exactly `name@<the version migrated from>`** (#1575, ruling 3, D7;
+   `V31PackagePublisher.MovePinIfUnchangedAsync`; the pointer names the version already): the pin is read with its ETag
+   and written with `SaveIfUnchangedAsync`, the conditional write the restore uses, so an owner's change is never
+   overwritten. Moved, found exactly `name@<the 31 version>` by the first read (nothing is written then), or found there
+   after a write that answered false (its answer lost), the answer is `published` with the version as `newVersion`.
+   Otherwise (the pin is another value or none, or the write answers false and the pin read again is not the 31 version)
+   nothing is written and the answer is `pin changed` (`MigratePackage.PinChanged`), with the 31 version as `newVersion`
+   and the pin found as `pin`. A pin written `name@latest` or as a name alone is not exact, so it is left alone too.
+   `name@latest` follows the latest pointer, which the bulk publish moved to the 31 version, so it runs the 31 version;
+   a name alone is not a pin the resolver reads (`WorkflowPackageRef.TryParse` needs exactly one `@`), so the account
+   falls back to the default package. The restore counts both, and any other pin of the package that is not an exact
+   version, since it cannot tell what such a pin runs and moves only a pin that is exactly the 31 version: it reports
+   such a `pin changed` row and exits 1 (`registry-operations.md`, "Restoring the pins"). A dry run reads the pin the
+   same way and answers `would publish` or `pin changed`, writing nothing. A latest version that is the pinned one, that
+   has no 31 stamp, that was published by hand (no `migratedFrom`) or migrated from another version is not taken: the
+   steps below run as before. A fault reading the pointer or the version's files is a 500, as a storage fault of the
+   publish is.
 2. **The choices:** `options` read with `Migration31Options.FromJson` (A10-070 to A10-072, A10-082), or the defaults,
    said in the answer's `defaults` (A10-083).
 3. **The migration** (`WorkflowPackageMigration30To31.Migrate`, with the 24 → 25 rung's contract resolver): a refusal is
@@ -1138,13 +1158,14 @@ A package that is not migrated has nothing written: its 30 version and its pin a
 A fault of the account store, the account settings or the registry's storage is not answered as `not migrated`: it reaches
 the route as a 500 (ruling 13 on #1549: the script records the row `unknown`). Before the stamp nothing is published;
 after it the version is stamped and the pointer or the pin may not have moved. A rerun after a pin move that faulted
-moves the pin to the version (step 1); after a pointer write that faulted the pointer names no such version, and the
+moves the pin to the version while the pin is unchanged, or answers `pin changed` (step 1); after a pointer write that faulted the pointer names no such version, and the
 rerun publishes the package again as a new version, the earlier one left stamped and named by no pointer or pin.
 
 **The answer** (200): `{ "owner", "name", "oldVersion", "newVersion", "outcome", "handEditsLeft", "notices", "report",
-"options", "defaults", "accountNotices", "movedReads" }`, the last two only when they have a sentence or a file (an older engine's answer has none,
-and the script reads it so). `outcome` is `published`, `would publish` or `not migrated: <sentence>`; `newVersion` is the
-version published (or that would be), else null; `notices` the migration's notices that need no edit (A10-013, `flag`
+"options", "defaults", "accountNotices", "movedReads", "pin" }`, `accountNotices` and `movedReads` only when they have a sentence or a file (an older engine's answer has none,
+and the script reads it so), and `pin` only in a `pin changed` answer, last: the pin found (text, or null when there is
+none). `outcome` is `published`, `would publish`, `pin changed` or `not migrated: <sentence>`; `newVersion` is the
+version published (or that would be, or, in a `pin changed` answer, the version already published), else null; `notices` the migration's notices that need no edit (A10-013, `flag`
 becoming `retry`, among them), as the migration report lists them; `report` the publish report (null when no publish
 ran); `options` the choices used, as `options.json` writes them; `defaults` A10-083 or null; `accountNotices` A11-018 and
 A11-019 as above; `movedReads` the files where a read moved to its own paragraph, as above. No member carries input, model or profile text: ids, versions, sentences, counts, hashes and the
@@ -1170,18 +1191,26 @@ naming the member.
    package; the account exists; the package is the account's (`IWorkflowPackageOwnership.OwnsAsync`).
 2. `name@to` exists, loads as a 5–30 job start loads it (`IWorkflowPackageStore.ResolveAsync`), and is specVersion 5
    to 30.
-3. The pin is read with its ETag (`IAccountSettingsStore.GetVersionedAsync`): none is `not restored: the account has no
+3. **`from` is checked** (#1575, ruling 3, D6), before the pin is read: `name@from`'s stamp is read in the account's
+   31 registry (`V31PackagePublisher.ReadMigratedFromAsync`). No 31 stamp (a version that does not exist has none) is
+   `not restored: from is not a published specVersion 31 version of the package.`; a stamp whose `migratedFrom` is not
+   `to` (published by hand, or migrated from another version) is `not restored: from was not migrated from to.`
+4. The pin is read with its ETag (`IAccountSettingsStore.GetVersionedAsync`): none is `not restored: the account has no
    pin.`; already `name@to` is `restored`, nothing written; anything but exactly `name@from` is `changed`, left alone.
-4. A preview answers `would restore`.
-5. The pin is replaced only while it is as read (`SaveIfUnchangedAsync`, the table's `If-Match`): `restored`; a pin
-   changed or removed between the read and the write (a 412, or the row gone) is `changed`, nothing written.
+5. A preview answers `would restore`.
+6. The pin is replaced only while it is as read (`SaveIfUnchangedAsync`, the table's `If-Match`): `restored`. When the
+   write answers false (a 412, or the row gone), the pin is read again: exactly `name@to` is `restored` (#1575, D5: a
+   write that worked but whose answer was lost, a retry meeting its own 412); anything else is `changed`, nothing
+   written.
 
-It never moves a latest pointer, writes the registry, saves another setting or starts a job. A storage fault is not
-answered: it reaches the route as a 500 (the script records the row `unknown`). Log lines carry no request text.
+It never moves a latest pointer, writes the registry, saves another setting or starts a job: the registry is read for
+`from`'s stamp alone. A storage fault (the pin, the account, a version's blobs, the stamp) is not answered: it reaches
+the route as a 500 (the script records the row `unknown`). Log lines carry no request text.
 
 **The answer** (200): `{ "owner", "name", "from", "to", "outcome", "pin" }`, `outcome` `restored`, `would restore`,
 `changed` or `not restored: <reason>`, `pin` the pin as it is after the call (null when there is none, or when the
-request was refused before the pin was read).
+request was refused before the pin was read). The script records `newPin` only for `restored`, and the pin found as
+`foundPin` for a row that did not write ([registry operations](registry-operations.md), "Restoring the pins").
 
 ## Sizing the deployment-wide limits (D10)
 

@@ -292,8 +292,8 @@ public sealed class V31PackagePublisher(
         if (string.IsNullOrWhiteSpace(latest) || latest == migratedFrom)
             return null;
 
-        var stamp = await registry.ReadFileAsync(accountKind, name, latest, PublishedStamp.FileName, ct);
-        if (PublishedStamp.TryRead(stamp) is null || V31PackageContent.MigratedFrom(stamp!) != migratedFrom)
+        var (is31, from) = await ReadMigratedFromAsync(accountKind, name, latest, ct);
+        if (!is31 || from != migratedFrom)
             return null;
 
         return new PublishedMigration(
@@ -302,13 +302,57 @@ public sealed class V31PackagePublisher(
             Json(await registry.ReadFileAsync(accountKind, name, latest, PublishReport.FileName, ct)));
     }
 
-    /// <summary>#1549 (D13): moves the account's pin to <paramref name="name"/>@<paramref name="version"/>, a version already published and named by the latest pointer, as <see cref="PublishAsync"/> moves it.</summary>
-    public async Task MovePinAsync(string appUserId, string name, string version, CancellationToken ct)
+    /// <summary>
+    /// #1575 (ruling 3, D6): whether <paramref name="name"/>@<paramref name="version"/> has a 31 stamp
+    /// (<see cref="PublishedStamp.TryRead"/> reads it; a version that does not exist has none), and the version its stamp
+    /// says the operator's migration published it from (null: published by hand, or no 31 stamp). Reads only; a storage
+    /// fault is thrown.
+    /// </summary>
+    public async Task<(bool Is31, string? MigratedFrom)> ReadMigratedFromAsync(string? accountKind, string name, string version, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(version);
-        await SavePinAsync(appUserId, $"{name}@{version}", ct);
-        logger.LogInformation("Moved the pin to a 31 version already published. Ref={Ref}", $"{name}@{version}");
+        var stamp = await registry.ReadFileAsync(accountKind, name, version, PublishedStamp.FileName, ct);
+        return PublishedStamp.TryRead(stamp) is null ? (false, null) : (true, V31PackageContent.MigratedFrom(stamp!));
+    }
+
+    /// <summary>
+    /// #1549 (D13); #1575 (ruling 3, D7): moves the account's pin to <paramref name="name"/>@<paramref name="version"/>, a
+    /// version already published from <paramref name="from"/> and named by the latest pointer, only while the pin as stored
+    /// is exactly <paramref name="name"/>@<paramref name="from"/>: it is read with its ETag and written with
+    /// <see cref="IAccountSettingsStore.SaveIfUnchangedAsync"/>, so an owner's change is never overwritten. A pin written
+    /// <c>latest</c> or as a name alone is not exact, and is left alone. <c>Moved</c> is true when the pin is
+    /// <paramref name="name"/>@<paramref name="version"/> after the call (written now, or found there after a write that
+    /// answered false, whose answer was lost, or found there by the first read, when nothing is written), or, when
+    /// <paramref name="write"/> is false (a dry run, which writes nothing), when the pin is exactly
+    /// <paramref name="name"/>@<paramref name="from"/>. <c>Pin</c> is the pin as last read or written (null: none). A
+    /// storage fault is thrown.
+    /// </summary>
+    public async Task<(bool Moved, string? Pin)> MovePinIfUnchangedAsync(
+        string appUserId, string name, string from, string version, bool write, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(from);
+        ArgumentNullException.ThrowIfNull(version);
+        const string key = WorkflowPackagePinResolver.PackagePinSettingKey;
+        var target = $"{name}@{version}";
+
+        var pin = await settings.GetVersionedAsync(appUserId, key, ct);
+        if (pin?.Setting.Value == target)
+            return (true, target);
+        if (pin is null || pin.Setting.Value != $"{name}@{from}")
+            return (false, pin?.Setting.Value);
+        if (!write)
+            return (true, pin.Setting.Value);
+
+        if (await settings.SaveIfUnchangedAsync(appUserId, key, target, "text/plain", pin.ETag, ct))
+        {
+            logger.LogInformation("Moved the pin to a 31 version already published, while it was the version migrated from.");
+            return (true, target);
+        }
+
+        var again = (await settings.GetVersionedAsync(appUserId, key, ct))?.Setting.Value;
+        return (again == target, again);
     }
 
     private Task SavePinAsync(string appUserId, string concreteRef, CancellationToken ct) =>

@@ -31,9 +31,17 @@
 // written for another --engine, stops it (exit 2) before anything is sent, neither file written.
 // A hand edit is made only when the file its notice names is in hand-edits/ (edited, unchanged, or <path>.deleted).
 //
-// Exit codes: 0 every package published (or, without --publish, would); 1 a package is not migrated, or an account's
-// active package could not be read; 2 usage, a folder that does not read or names no package, a record of another
-// engine, an engine fault, or an unknown row this run did not answer (the files then hold every row answered before it).
+// If the engine's list says any account's active package could not be read, a --publish run stops once the list is read
+// (exit 2): it saves no pin, sends nothing and writes or changes no file. A dry run sends what it read and warns.
+// A rerun over a package already published from its pinned version moves the pin only while it is still exactly the
+// version migrated from; otherwise the engine leaves it alone and answers "pin changed", with the 31 version and the pin
+// found. That row is recorded as answered, listed in owners.json under published with its outcome, and not carried
+// forward.
+//
+// Exit codes: 0 every package published (or, without --publish, would); 1 a package is not migrated or its pin changed,
+// or, in a dry run, an account's active package could not be read; 2 usage, a --publish run with a package that could not
+// be read, a folder that does not read or names no package, a record of another engine, an engine fault, or an unknown
+// row this run did not answer (the files then hold every row answered before it).
 // The logic is Consultologist.PackageFormat.BulkPublishScript, tested in tests/V31Publish/ScriptsTests.cs.
 
 using Consultologist.PackageFormat;

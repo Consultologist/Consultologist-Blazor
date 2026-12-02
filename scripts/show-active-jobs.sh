@@ -18,10 +18,13 @@
 # WHAT COUNTS. The Durable task hub's own instance table is the truth about
 # what is running: every ConsultGenerationOrchestrator (5-30) and
 # ConsultGenerationOrchestratorV31 (31) instance whose RuntimeStatus is
-# Running or Pending. A job's id is its instance id. The job index is read
-# only for each live job's status and, for a scheduled one, its wake time;
-# where a job has several index rows, a row that is not Queued gives the
-# status. The index alone is NOT enough: it holds rows left at Queued by
+# Running, Pending or Suspended. A suspended instance holds like a running
+# one, and its line says "suspended: holds the release until it is resumed or
+# terminated" (a drain does not finish it), unless its index row is Scheduled
+# beyond the window, which sleeps through and adds ", suspended". A job's id
+# is its instance id. The job index is read only for each live job's status
+# and, for a scheduled one, its wake time; where a job has several index rows,
+# a row that is not Queued gives the status. The index alone is NOT enough: it holds rows left at Queued by
 # starts whose orchestration was never scheduled, which no drain would ever
 # see finish. Those are listed as "no orchestration" and not counted. An index
 # row at "Waiting for an update to finish" with no orchestration is a job
@@ -33,8 +36,9 @@
 # Admin/Drain." (the parked jobs it did see still count).
 #
 # Every page of every table is read. A query that fails, an answer that is not
-# the JSON expected, or a row without a column read ends it with one line on
-# stderr, exit 1, and no verdict.
+# the JSON expected, a row without a column read, or a full page (1000 rows)
+# whose continuation marker is empty (the answer may have been cut) ends it
+# with one line on stderr, exit 1, and no verdict.
 #
 # It prints one line per job (id, status, source, engine, wake time) and no
 # user data beyond the ids, then one verdict (exit 0):
@@ -88,8 +92,10 @@ from datetime import datetime, timedelta, timezone
 
 PAGE = 1000
 V31 = "ConsultGenerationOrchestratorV31"
-HUB_FILTER = "(Name eq 'ConsultGenerationOrchestrator' or Name eq 'ConsultGenerationOrchestratorV31') and (RuntimeStatus eq 'Running' or RuntimeStatus eq 'Pending')"
+HUB_FILTER = "(Name eq 'ConsultGenerationOrchestrator' or Name eq 'ConsultGenerationOrchestratorV31') and (RuntimeStatus eq 'Running' or RuntimeStatus eq 'Pending' or RuntimeStatus eq 'Suspended')"
 QUEUED, SCHEDULED, WAITING = "Queued", "Scheduled", "Waiting for an update to finish"
+SUSPENDED = "Suspended"
+SUSPENDED_NOTE = "suspended: holds the release until it is resumed or terminated"
 INDEX_FILTER = " or ".join(f"Status eq '{s}'" for s in ("Running", QUEUED, SCHEDULED, WAITING, "delivering"))
 PARKED_PREFIX = "drain/parked/"
 
@@ -132,6 +138,8 @@ def table(account, name, query_filter, columns, required, what):
         # Only an empty marker ends the read: one missing, null or renamed is an answer not understood.
         nxt = page.get("nextMarker")
         if nxt == {}:
+            if len(page["items"]) >= PAGE:
+                raise ReadFailed(f"{what} could not be read: a full page came with no continuation marker")
             return rows
         if (not isinstance(nxt, dict) or not isinstance(nxt.get("nextpartitionkey"), str)
                 or not isinstance(nxt.get("nextrowkey"), str)):
@@ -211,12 +219,15 @@ def main():
         sleeps = bool(rows) and all(r["Status"] == SCHEDULED and w is not None and w > window_end
                                     for r, w in zip(rows, wakes))
         source = rows[0].get("Source") if rows else None
+        suspended = jobs[job_id]["RuntimeStatus"] == SUSPENDED
         if sleeps:
-            note = f"wakes {min(wakes):%Y-%m-%d %H:%MZ}, after the window (sleeps through the release)"
+            note = (f"wakes {min(wakes):%Y-%m-%d %H:%MZ}, after the window (sleeps through the release)"
+                    + (", suspended" if suspended else ""))
         else:
             holding += 1
             known = [w for w in wakes if w is not None]
-            note = (f"wakes {min(known):%Y-%m-%d %H:%MZ}, within the window"
+            note = (SUSPENDED_NOTE if suspended
+                    else f"wakes {min(known):%Y-%m-%d %H:%MZ}, within the window"
                     if status == SCHEDULED and known and len(known) == len(wakes) else "holds the release")
         print(f"{job_id:34} {status:10} {source or '-':8} {engine:4} {note}")
 
