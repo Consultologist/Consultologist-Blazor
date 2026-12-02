@@ -433,10 +433,11 @@ public static class BulkPublishScript
     /// The rows of the record at <paramref name="path"/> and the engine it was written for: none (and no engine) when there
     /// is no file; null and why not when it is not strict UTF-8 JSON, an object whose <c>engine</c> is text and whose
     /// <c>rows</c> is an array of objects. <paramref name="shape"/> names the record in that reason (#1570: the restore's
-    /// own record is read so too).
+    /// own record is read so too); without <paramref name="exceptionText"/> (the restore), a read that fails is said by the
+    /// exception's type alone.
     /// </summary>
     internal static (IReadOnlyList<JsonNode?>? Rows, string? Engine, string? Fault) ReadRecord(
-        string path, string shape = "a bulk publish record ({ engine, publish, notRead, rows }, each row an object)")
+        string path, string shape = "a bulk publish record ({ engine, publish, notRead, rows }, each row an object)", bool exceptionText = true)
     {
         if (!File.Exists(path))
             return ([], null, null);
@@ -450,7 +451,7 @@ public static class BulkPublishScript
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DecoderFallbackException)
         {
-            return (null, null, $"{path} could not be read: {ex.Message}");
+            return (null, null, exceptionText ? $"{path} could not be read: {ex.Message}" : $"{path} could not be read ({ex.GetType().Name})");
         }
     }
 
