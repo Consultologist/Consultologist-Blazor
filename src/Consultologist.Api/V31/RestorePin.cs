@@ -58,7 +58,7 @@ public sealed record RestorePinRequest(string Owner, string Name, string From, s
 /// are exact versions (never <c>latest</c>, never a name), the package is an account package, the account exists and the
 /// package is the account's; <c>name@to</c> exists, loads as a 5–30 job start loads it
 /// (<see cref="IWorkflowPackageStore.ResolveAsync"/>) and is at a <see cref="WorkflowPackageStore.SupportedSpecVersions"/>
-/// version; the pin is read with its ETag (none: not restored; already <c>name@to</c>: <see cref="Restored"/>; anything
+/// version below 31; the pin is read with its ETag (none: not restored; already <c>name@to</c>: <see cref="Restored"/>; anything
 /// but exactly <c>name@from</c>: <see cref="Changed"/>); a preview is <see cref="WouldRestore"/>; then the pin is replaced
 /// only while it is as read (<see cref="IAccountSettingsStore.SaveIfUnchangedAsync"/>), so a change made in between is
 /// never overwritten (<see cref="Changed"/>, with the pin read again). It never moves a latest pointer, writes the registry,
@@ -131,6 +131,13 @@ public sealed class RestorePin(
     }
 
     /// <summary>
+    /// Whether <paramref name="specVersion"/> is 5–30: one the 5–30 store supports and below 31, so a 31 version is refused
+    /// even once 31 joins <see cref="WorkflowPackageStore.SupportedSpecVersions"/>.
+    /// </summary>
+    private static bool Is5To30(int specVersion) =>
+        WorkflowPackageStore.SupportedSpecVersions.Contains(specVersion) && specVersion < WorkflowPackageMigration30To31.Target;
+
+    /// <summary>
     /// Why <paramref name="target"/> cannot be restored to, or null: a version that does not exist (its blob is not found),
     /// one that is not 5–30 (or whose manifest does not read), or one the 5–30 load refuses. Any other fault is thrown.
     /// </summary>
@@ -139,11 +146,11 @@ public sealed class RestorePin(
         try
         {
             var source = await sources.ReadSourceAsync(target, ct);
-            if (source.SpecVersion is not { } at || !WorkflowPackageStore.SupportedSpecVersions.Contains(at))
+            if (source.SpecVersion is not { } at || !Is5To30(at))
                 return "the version is not specVersion 5 to 30.";
 
             var package = await packages.ResolveAsync(target, ct);
-            return WorkflowPackageStore.SupportedSpecVersions.Contains(package.Manifest.SpecVersion)
+            return Is5To30(package.Manifest.SpecVersion)
                 ? null
                 : "the version is not specVersion 5 to 30.";
         }
