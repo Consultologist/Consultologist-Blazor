@@ -173,14 +173,18 @@ written. No issue has joined Milestone 40 since #1554.
 detector from the catalogue and returns findings with offsets, with the answer made by a
 `computed` node; `reproducible: true`; built only if a measurement passes a bar set beforehand.
 The first measurement ran Text Analytics for health on sixteen fictional sentences: 13 correct by
-one fixed rule, every negation and hedge among them. The details are in `producers.md`.
+one fixed rule, every negation and hedge among them. Today's classifier, sent as its attested
+definition because the `judgement` agent is not published yet, got 16 of 16. A small entailment
+model run with ONNX Runtime got 11, missing two negations. Neither detector meets the bar on this
+set; the bar is judged on a larger one. The details are in `producers.md`.
 
 **Next session:**
 
 1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
 2. Read area 18 on `m39-build`.
-3. Finish #1440's measuring half: today's `generated` classifier on the same sixteen sentences,
-   the ONNX candidate, then the larger set of whole fictional notes that the bar is judged on.
+3. Finish #1440's measuring half: write the larger set of whole fictional notes with expected
+   answers first, widen and fix the health detector's rule, then run all three. The scratch
+   files (the model among them) are in memory-backed `/tmp` and are gone after a reboot.
 4. Then grill: grounding in retrieved sources (#1441, expected to add a value to `x-evidence`),
    #1415, #1416 and #1445. None of these four has been read in full yet.
 

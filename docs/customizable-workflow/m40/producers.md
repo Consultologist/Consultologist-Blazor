@@ -278,14 +278,68 @@ when a medication linked to letrozole's RxNorm code (72965) is found with no ass
 - **The mother case is a miss by the detector.** It returned "mother" as a family relation in the
   same sentence, so a rule could catch it, but the assertion was absent.
 
-Not shown yet: the bar (today's `generated` classifier has not been run on the same set); the
-ONNX candidate; whole notes in place of single sentences, which the author of the set wrote
-knowing what the service looks for; prices and limits on the paid tier.
+Not checked: prices and limits on the paid tier.
+
+### Step two: today's `generated` classifier on the same sentences (2026-12-02)
+
+The published agent could not be called: `judgement` at version 1 is not in the Foundry project
+yet (its definition file in `consultologist-agents`, on `m39-build`, says the version is created
+when M39's contracts release merges). So that file's instructions, schema, model (`gpt-5.6-sol`)
+and reasoning effort were sent straight to the model in project `consultologist-canada-east`,
+with the owner's signed-in account and nothing created. It is the attested definition, not the
+agent. The prompt asked "Is letrozole recommended for the patient?" and gave the sentence.
+
+- **16 of 16, on two runs.** It caught the brand name, the misspelling and the mother case.
+- **It corrected a spelling without saying so:** for "letrazole" its reason said the text
+  "recommends starting letrozole". Under `grounded`, a quote written that way fails the exact
+  match.
+
+### Step three: an entailment model in the engine's process (2026-12-02)
+
+`cross-encoder/nli-deberta-v3-small` from Hugging Face, at revision `fa280487`: Apache-2.0
+weights, trained on SNLI and MultiNLI only (other candidates include ANLI, which is licensed for
+non-commercial use), with ONNX files published. The quantised build for this machine's CPU
+(`model_quint8_avx2.onnx`, 173 MB) ran in a throwaway .NET program with
+`Microsoft.ML.OnnxRuntime` 1.32.0 and `Microsoft.ML.Tokenizers` 3.0.0, on one thread. Each
+sentence was the premise and "Letrozole is recommended for the patient." the hypothesis; the
+rule, fixed beforehand, was yes when entailment is the top class.
+
+- **11 of 16.** Three runs gave the same bytes.
+- **It missed two negations the classifier catches:** "Denies taking letrozole previously"
+  (entailment 0.84) and "letrozole was declined by the patient" (0.96). That alone fails the bar.
+- **The other misses:** the brand name (contradiction 0.98), the mother case (entailment 0.98),
+  and the two-drug sentence whose answer is yes (neutral 0.64).
+- **Not checked:** that the .NET tokenizer gives the same token ids as Hugging Face's for this
+  model (the pieces printed for one sentence looked right; open issues on
+  `Microsoft.ML.Tokenizers` report rare differences), the full-precision model, and what SNLI's
+  CC BY-SA 4.0 licence means for a model trained on it.
+
+### The three side by side
+
+| Group | Cases | `generated` classifier | Text Analytics for health, fixed rule | Entailment model |
+|---|---|---|---|---|
+| Plain positives | 3 | 3 | 3 | 3 |
+| Negation | 7 | 7 | 7 | 5 |
+| Hedging | 3 | 3 | 3 | 3 |
+| Brand name | 1 | 1 | 0 | 0 |
+| Misspelling | 1 | 1 | 0 | 1 |
+| Someone else | 1 | 1 | 0 | 0 |
+| Total | 16 | 16 | 13 | 11 |
+
+The seven negation cases here include the two-drug sentences. On this set neither detector meets
+the bar: the health service misses no negation but is behind on three other cases, and the
+entailment model misses negations. The set is sixteen single sentences written by the one who
+ran the measurement, so the bar is judged on the larger set.
+
+- **The health detector's rule is widened before the larger set is run** (the owner,
+  2026-12-02): it matches a list of names as well as the code, and treats a family relation in
+  the same sentence as "about someone else". The rule is then fixed, and is not adjusted after
+  results come in.
 
 ## Still to do
 
-- **#1440's measuring half:** today's `generated` classifier on the same set, the ONNX candidate,
-  and the larger set the bar is judged on.
+- **#1440's measuring half:** the larger set the bar is judged on, written as whole fictional
+  notes with their expected answers first, then run through the classifier and both detectors.
 - **Still to grill:** grounding in retrieved sources (#1441), closed formats as verifiable
   (#1415), one classifier answering several questions (#1416), and recording an agent's tool
   calls (#1445).
