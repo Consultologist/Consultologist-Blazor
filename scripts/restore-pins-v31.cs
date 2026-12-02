@@ -15,7 +15,12 @@
 // For each package of the record (its latest row), in its order, it reports one outcome. A package whose row is not
 // "published" is "not published: <not migrated, would publish, pin changed or unknown>" (an unknown one may have been
 // published, its pin moved); one whose row is exactly "not migrated: The package is already at specVersion 31." is
-// "not published: already at specVersion 31" (a pin at 31 the restore can't account for); a published row with no
+// "not published: already at specVersion 31" (a pin at 31 the restore can't account for). A "pin changed" row (the
+// rerun left the owner's pin as it found it) is "not published: pin changed", its line and its record row (foundPin)
+// saying the pin the bulk row found; a pin written latest or as the name alone follows the latest pointer, which the bulk
+// publish moved to the 31 version, so such a pin, one that is exactly the 31 version, or a row with no pin recorded, may
+// run the 31 version: the line says so ("which may run the 31 version: tell the owner"), and the pin is the owner's to
+// set, since the engine moves only a pin that is exactly the 31 version. A published row with no
 // newVersion is "no 31 version recorded"; a package with no saved entry, or one that
 // does not read, is "nothing saved"; one whose owner had no pin is "no pin was set"; one whose saved version is not the
 // row's oldVersion (the version the engine migrated from), or whose row has no oldVersion, is "saved version differs
@@ -33,9 +38,10 @@
 //
 // After every row a --write run writes <operator folder>/restore-pins-record.json (each row: owner, name, oldPin, newPin,
 // outcome, then foundPin where it has one, then time) through a temporary file moved over it; a preview prints its rows
-// and writes no record, so the last write run's results stay. newPin is the pin written: <name>@<saved version> in a
-// restored row, null in every other. foundPin is the pin the engine found: always in a changed row (null when the pin is
-// gone), and in any other row that is not restored whose answer carried a pin. The printed line of a package sent that the
+// and writes no record, so the last write run's results stay. newPin is the pin written, or found there already:
+// <name>@<saved version> in a restored row, null in every other. foundPin is the pin found: always in a changed row (null
+// when the pin is gone) and in a "not published: pin changed" row (the bulk row's pin), and in any other row that is not
+// restored whose answer carried a pin. The printed line of a package sent that the
 // engine answered ends "-> <name>@<saved version>: <outcome>", whatever its outcome; one it did not answer prints only an
 // "error:" line on stderr. An answer that does not come (a
 // fault, a timeout, a lost answer) is "unknown: <fault>" and the run stops (exit 2): run it again, and the engine checks
@@ -45,10 +51,12 @@
 // To move forward to 31 again, rerun the bulk publish with --publish: it moves each pin to the version already migrated
 // from it, only while the pin is still exactly that version ("pin changed" otherwise), and publishes nothing new.
 //
-// Exit codes: 0 every pin restored (or, without --write, would be; a package not published as not migrated, would
-// publish or pin changed, whose pin the bulk publish never moved, does not count); 1 a pin not restored (changed, not
-// restored: <reason>, no pin was set, nothing saved, no 31 version recorded, saved version differs from the version
-// migrated, not published: unknown, not published: already at specVersion 31); 2 usage, a file missing, not reading or
+// Exit codes: 0 every pin restored (or, without --write, would be; a package not published as not migrated or would
+// publish, whose pin the bulk publish never moved, does not count, nor one pin changed whose pin is none, another
+// package's, or another exact version of the package); 1 a pin not restored (changed, not restored: <reason>, no pin was
+// set, nothing saved, no 31 version recorded, saved version differs from the version migrated, not published: unknown,
+// not published: already at specVersion 31, not published: pin changed with a pin that may run the 31 version
+// (<name>@latest, the name alone, <name>@<the 31 version>, or none recorded)); 2 usage, a file missing, not reading or
 // of another engine, a record that cannot be written, or an unknown row.
 // The logic is Consultologist.PackageFormat.RestorePinsScript, tested in tests/V31Publish/RestorePinsScriptTests.cs.
 
