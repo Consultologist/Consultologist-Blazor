@@ -935,7 +935,7 @@ re-read for that job.
 
 | Setting | Default | What it is |
 |---|---|---|
-| `WorkflowPackages__PreviewSpecVersions` | unset | A comma-separated list of the spec versions admitted beside the compiled-in list. Only `31` is allowed. It is meant for the dev app (`canada-east-ai-function-dev`) only; the engine does not enforce that, so an app runs 31 wherever the setting is given. It is removed at the bump. An entry that is not an integer, is already released (5–30) or is not implemented stops the host. The attestation lists it apart, as `PreviewSpecVersions` (`[]` when unset). |
+| `WorkflowPackages__PreviewSpecVersions` | unset | A comma-separated list of the spec versions admitted beside the compiled-in list. Only `31` is allowed. It is meant for the dev app (`canada-east-ai-function-dev`) only; the engine does not enforce that, so an app runs 31 wherever the setting is given. It is removed as part of the deployment that turns 31 on (#1571). An entry that is not an integer, is already released (5–30) or is not implemented stops the host. The attestation lists it apart, as `PreviewSpecVersions` (`[]` when unset). |
 | `ConsultGeneration__MaxAgentCallsPerJob` | 16 | The per-job ceiling: agent calls in flight at once (`maxAgentCalls`) |
 | `ConsultGeneration__CapacityWaitMinutes` | 10 | The minutes a node may wait on 429s in all |
 | `ConsultGeneration__ServiceAttempts` | 5 | The attempts a node's call gets for other service failures |
@@ -1248,4 +1248,4 @@ since the engine does not start while the setting lists a version the build alre
 (`ConsultGenerationRecordStorage__BlobServiceUri`, above) is set up before 31 is on. The engine attests the 31 agents
 against git only, so the operator checks that `judgement` version 1 exists in Foundry before any 31 run. Each deploy
 stops new jobs as `docs/DURABLE_JOBS.md`, "Draining before a release", says: the first engine release that includes the
-drain by the hold.
+drain stops new jobs with the hold.

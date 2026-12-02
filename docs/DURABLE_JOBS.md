@@ -370,8 +370,8 @@ Its last line is one of three:
 has already started, asleep on a durable timer for up to seven days
 (`ConsultGenerationEngine`, `context.CreateTimer`), so the hold cannot stop it
 and a drain cannot wait for it. It wakes on the new code, having recorded
-only the steps before its timer (for a 5–30
-job, the call that sets up its record). That is safe only while payload changes stay
+only the steps before its timer (a 5–30 job has
+recorded only the call that sets up its record). That is safe only while payload changes stay
 append-only, so a release that drains still keeps them that way, as the
 second line of defence. The script lists those jobs with their wake times
 (`--window`, default 30 minutes), so the release notes can name any that

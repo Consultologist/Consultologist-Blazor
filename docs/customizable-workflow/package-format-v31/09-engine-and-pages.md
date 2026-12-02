@@ -110,10 +110,12 @@ of this build has 31 off; #1571 (area 19) turns it on later (index § 5).
 - **Dev's registry lives in `consultdevcaeast`.** Today dev isolates its storage there but reads the
   shared public registry (`consultpubcaeast`); for Milestone 39, dev's `WorkflowPackages__*`
   settings (the private and public blob service URIs) point at containers in `consultdevcaeast`.
-- **What dev's registry holds:** the format spec, agents catalogue and provenance releases (index
-  § 5, step 1), the example packages at 31, and copies of account packages for the dry run, all
-  with fictional content only. The catalogues are copied into dev's registry from
-  the same release tags production uses ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6984396609)), and the example packages are published to it through
+- **What dev's registry holds:** the format spec and provenance releases (index § 5, step 1), the
+  example packages at 31, and copies of account packages for the dry run, all with fictional
+  content only. Those releases are copied into dev's registry from
+  the same release tags production uses ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6984396609)). The agents catalogue at 31 is not
+  in any registry: nothing publishes `agents/v31/`, and the engine reads the 31 catalogue from its
+  bundled `consultologist-agents` submodule (`V31AgentsCatalogue`, [part 10](10-migration-and-tools.md) § 1.6). The example packages are published to dev's registry through
   `WorkflowPackages/Publish` from the migration branch, not by the public repository's tag CI
   (which publishes to production).
 - **Smoke runs and the migration's dry run** happen on dev with fictional inputs. Dev's

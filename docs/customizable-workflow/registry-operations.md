@@ -702,6 +702,9 @@ run it with `--write`.
   been published and its pin moved to 31, and it is not restored. Settle the row first (*An `unknown` row* above), then
   run the restore again. Not sent. Only the kind is written; the bulk row's text stays in the bulk record.
 - `no 31 version recorded`: the package's row is `published` but has no `newVersion`; not sent.
+- `saved version differs from the version migrated`: the entry's `resolved` version is not the row's `oldVersion`, the
+  version the engine migrated from (the owner published another version after an earlier `--publish` run saved the
+  pins), or the row has no `oldVersion`; not sent. Both are kept in the row, as `savedVersion` and `migratedFrom`.
 - `unknown: <fault>`: the engine did not answer (an error status, a timeout, a lost answer, an answer with no outcome);
   the status, or the exception's type, never the answer's text. The run stops there.
 
@@ -709,12 +712,14 @@ run it with `--write`.
 checks this in the same conditional write that moves the pin, so a change made in between is never overwritten. It
 always writes an exact 5–30 version, never `name@latest` or a name alone: **`@latest` still means 31**, because the
 package's latest version stays the 31 one. A pin saved as `name@latest` or as a name alone is restored to the exact
-version saved with it. It never moves a latest pointer or changes a published version or any other setting, and it starts
+version saved with it. It writes the saved version only when it is the version the engine migrated from; when it is
+not, restoring to the version migrated instead is the owner's decision, and the tool sends nothing for that package. It never moves a latest pointer or changes a published version or any other setting, and it starts
 no job.
 
 **The record.** After every package a `--write` run writes `restore-pins-record.json`, `{ "engine", "rows" }`, through a
 temporary file moved over it; each row is `{ "owner", "name", "oldPin", "newPin", "outcome", "time" }`, with `foundPin`
-before `time` in a `changed` row (`oldPin` the 31 pin it asked to move, `newPin` the pin it asked for; each `null` when
+before `time` in a `changed` row, `savedVersion` and `migratedFrom` before `time` in a
+`saved version differs from the version migrated` row (`oldPin` the 31 pin it asked to move, `newPin` the pin it asked for; each `null` when
 not known or not sent). A preview writes no record, so the last write run's results stay. A run carries forward the
 latest earlier row of each package it did not ask for whose outcome is `restored` or `unknown: …`, as the bulk publish
 carries its own. A file it cannot read or write is said by the exception's type alone. It never writes `pins-before-publish.json`. **Running it
@@ -723,7 +728,8 @@ the answer was lost is reported `restored`.
 
 **Exit codes:** 0, every pin restored (or, in a preview, would be; `not published: not migrated` and
 `not published: would publish` do not count); 1, a pin not restored (`changed`, `not restored: …`, `nothing saved`,
-`no pin was set`, `not published: unknown`, `no 31 version recorded`); 2, usage, a file missing, not reading or of another engine, a
+`no pin was set`, `not published: unknown`, `no 31 version recorded`, `saved version differs from the version
+migrated`); 2, usage, a file missing, not reading or of another engine, a
 record that cannot be written, or an `unknown` row.
 
 **Moving forward again.** Rerun the bulk publish with `--publish`. Each restored package is listed again at its 30

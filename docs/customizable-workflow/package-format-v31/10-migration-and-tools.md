@@ -374,7 +374,10 @@ recorded and announced to owners. The engine keeps running 30 throughout
   left alone and reported. It always writes an exact 5–30 version, never `@latest` or a name alone, since **`@latest`
   still means 31**: the package's latest version stays the 31 one. It never moves a latest version, changes a published
   version or another setting, or starts a job. A package the bulk record does not have as published is reported and not
-  sent (an `unknown` one counts as not restored). Each result of a `--write` run is recorded with its time, the old pin
+  sent (an `unknown` one counts as not restored). A package whose saved version is not the version the engine migrated
+  from (the bulk row's `oldVersion`: the owner published another version after an earlier `--publish` run saved the
+  pins), or whose row has no `oldVersion`, is reported as `saved version differs from the version migrated`, with both
+  versions, and not sent: restoring to the version migrated instead is the owner's decision. Each result of a `--write` run is recorded with its time, the old pin
   and the new; running it again is safe. The tool sends owners nothing: the operator announces a rollback to the owners
   the restore record names. Moving forward again is the bulk publish's rerun, which moves each pin to the version already
   migrated from it and publishes nothing new. Building the tool does not approve running it: **the owner approves each

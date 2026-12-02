@@ -158,7 +158,8 @@ Moving either Corvus library to json-everything later (paying its maintenance fe
 ## 5. Phasing
 
 The whole version ships at once ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6904411546)),
-in this order:
+in these steps. Their numbers are cited elsewhere and stay; the order of the releases is given after the list
+(step 1's releases are made after step 2's build):
 
 1. **Release the contracts:** the package-format spec (`package-format-v31.md`, its schemas,
    the conformance suite and `SourceBounds`), the agents catalogue at 31 and the provenance contract
