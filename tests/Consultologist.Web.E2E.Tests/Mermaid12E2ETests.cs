@@ -164,8 +164,6 @@ public class Mermaid12E2ETests
         return (page, console);
     }
 
-    private static string[] LayoutFallbacks(ConcurrentQueue<string> console) => MermaidProbe.LayoutFallbacks(console);
-
     /// <summary>
     /// 12 no longer sets <c>window.mermaid.version</c> (11 did); its version is what its <c>info</c> diagram draws
     /// (<c>v12.3.0</c>).
@@ -198,7 +196,7 @@ public class Mermaid12E2ETests
 
         Assert.StartsWith("<svg", svg);
         Assert.Contains(label, svg);
-        Assert.Empty(LayoutFallbacks(console));
+        Assert.Empty(MermaidProbe.LayoutFallbacks(console));
     }
 
     [Fact]
@@ -210,7 +208,7 @@ public class Mermaid12E2ETests
 
         Assert.Contains("Drafting the note", svg);
         Assert.Equal("elk", await page.EvaluateAsync<string>("() => window.mermaid.mermaidAPI.getConfig().layout"));
-        Assert.Empty(LayoutFallbacks(console));
+        Assert.Empty(MermaidProbe.LayoutFallbacks(console));
     }
 
     /// <summary>
@@ -243,7 +241,7 @@ public class Mermaid12E2ETests
         var svg = await MermaidProbe.RenderAsync(page, diagram);
 
         Assert.StartsWith("<svg", svg);
-        Assert.Empty(LayoutFallbacks(console));
+        Assert.Empty(MermaidProbe.LayoutFallbacks(console));
     }
 
     /// <summary>The link holds every golden: the seven drawings of <c>DiagramFixture.Drawings</c> (Task 6).</summary>
@@ -269,6 +267,6 @@ public class Mermaid12E2ETests
 
         Assert.StartsWith("<svg", svg);
         Assert.Contains(label, await TextOfAsync(page, svg));
-        Assert.Empty(LayoutFallbacks(console));
+        Assert.Empty(MermaidProbe.LayoutFallbacks(console));
     }
 }

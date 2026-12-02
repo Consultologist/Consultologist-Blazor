@@ -109,10 +109,17 @@ public class Diagrams530E2ETests
             await Assertions.Expect(svg).ToContainTextAsync(text);
         }
 
+        // a skipped or pruned box has dashed edges; a run without one draws none
+        var dotted = page.Locator(".run-dag-panel path.edge-pattern-dotted");
         if (run.Dashed)
         {
-            await Assertions.Expect(page.Locator(".run-dag-panel path.edge-pattern-dotted").First).ToBeAttachedAsync();
+            await Assertions.Expect(dotted.First).ToBeAttachedAsync();
         }
+        else
+        {
+            Assert.Equal(0, await dotted.CountAsync());
+        }
+
 
         await AssertNoViolationsAsync(page);
     }

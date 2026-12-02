@@ -26,7 +26,7 @@ internal static class Fixtures530
     [
         new("chain-5", 5, Chain5, NoFiles, ["Extracting clinical concepts", "Identifying primary problem", "Building reference trajectory"]),
         new("foreach-6", 6, ForEach6, NoFiles, ["Drafting section", "Applying patient information", "Assemble note"]),
-        new("deliverables-when-8", 8, Deliverables8, NoFiles, ["Assemble note", "Assemble letter", "Consultation note", "Patient letter"]),
+        new("deliverables-when-8", 8, Deliverables8, NoFiles, ["Assemble note", "Assemble letter", "Consultation note", "Patient letter", "when == follow_up"]),
         new("for-if-case-26", 26, FlowsAt26, Files26, ["Sections", "Triage", "Full work-up", "Brief update", "Route", "Plan", "Hold"]),
         new("macro-folder-26", 26, MacroFolderAt26, MacroFolderFiles26, ["Assessment", "Sections", "Section notes", "macro.section_notes"]),
         Disk("example-nested-note", ["Planning the sections", "Counting the sections", "Outlining the section", "Paragraphs", "Refining the summary", "Judging the summary"]),
@@ -42,13 +42,13 @@ internal static class Fixtures530
     public static string Diagram(PackageShape package)
     {
         var manifest = WorkflowPackageManifestJson.Read(package.ManifestJson, package.Name, WorkflowPackageValidator.AcceptedSpecVersions);
-        Assert_SpecVersion(package, manifest);
+        CheckSpecVersion(package, manifest);
         manifest = WorkflowImpliedPaths.WithImpliedPrompts(manifest, package.Files);
         var walk = manifest.SpecVersion >= 25 ? WorkflowDerivedEdges.WalkOf(manifest, package.Files, Catalogue.Value) : null;
         return WorkflowDagDiagram.Generate(manifest, walk);
     }
 
-    private static void Assert_SpecVersion(PackageShape package, WorkflowPackageManifest manifest)
+    private static void CheckSpecVersion(PackageShape package, WorkflowPackageManifest manifest)
     {
         if (manifest.SpecVersion != package.SpecVersion)
         {
@@ -376,6 +376,67 @@ internal static class Fixtures530
                 }, schemaVersion: 11),
             [("done", "Drafting a section"), ("done", "for item in snippet.sections")],
             ["1/1 · 2 not run"]),
+        new("foreach-items-one-failed", Job("Failed",
+                [
+                    Node("draft", "Drafting section", forEach: "data:standards"),
+                    Node("apply", "Applying patient information", "draft", forEach: "data:standards"),
+                    Node("tidy", "Tidying section", "apply", forEach: "data:standards"),
+                ],
+                new Dictionary<string, object>
+                {
+                    ["draft:history"] = Row("draft", "Drafting section", "Completed"),
+                    ["draft:plan"] = Row("draft", "Drafting section", "Completed"),
+                    ["draft:exam"] = Row("draft", "Drafting section", "Completed"),
+                    ["apply:history"] = Row("apply", "Applying patient information", "Completed"),
+                    ["apply:plan"] = Row("apply", "Applying patient information", "Failed", error: "The reply was not valid."),
+                },
+                schemaVersion: 8,
+                more: new
+                {
+                    collections = new[]
+                    {
+                        new { collectionId = "standards", items = new[] { new { id = "history", name = "History" }, new { id = "plan", name = "Plan" }, new { id = "exam", name = "Exam" } } },
+                    },
+                }),
+            [("done", "Drafting section"), ("failed", "Applying patient information"), ("ranNot", "Tidying section")],
+            ["per data:standards item (3/3)", "per data:standards item (1/3)", "per data:standards item (0/3)"]),
+        new("case-one-branch-taken", Job("Completed",
+                [
+                    Node("scope", "Scoping the referral"),
+                    Flow("route", "Routing the referral", "case", ["plan", "hold"], "plan", new { expression = "node.scope.value", branch = "in_scope" }),
+                    Body("plan", "Planning the visit", "route"),
+                ],
+                Rows(("scope", "Completed"), ("route", "Completed"), ("plan", "Completed")), schemaVersion: 11),
+            [("done", "Scoping the referral"), ("done", "Planning the visit"), ("done", "case: node.scope.value"), ("skipped", "hold")],
+            ["branch: in_scope", "pruned"], Dashed: true),
+        new("for-in-for", Job("Completed",
+                [
+                    Flow("parts", "Sections", "for", ["outline", "paragraphs"], "paragraphs", new { collection = "snippet.sections", count = 2 }),
+                    Body("outline", "Outlining the section", "parts"),
+                    Flow("paragraphs", "Paragraphs", "for", ["draft_paragraph"], "draft_paragraph", new { collection = "node.outline.value.points", @in = "parts" }),
+                    Body("draft_paragraph", "Drafting the paragraph", "paragraphs"),
+                ],
+                new Dictionary<string, object>
+                {
+                    ["parts"] = Row("parts", "Sections", "Completed"),
+                    ["paragraphs"] = Row("paragraphs", "Paragraphs", "Completed"),
+                    ["outline:history"] = Row("outline", "Outlining the section", "Completed"),
+                    ["outline:plan"] = Row("outline", "Outlining the section", "Completed"),
+                    ["draft_paragraph:history/1"] = Row("draft_paragraph", "Drafting the paragraph", "Completed"),
+                    ["draft_paragraph:history/2"] = Row("draft_paragraph", "Drafting the paragraph", "Completed"),
+                    ["draft_paragraph:plan/1"] = Row("draft_paragraph", "Drafting the paragraph", "Completed"),
+                },
+                schemaVersion: 11,
+                more: new
+                {
+                    loopInstances = new[]
+                    {
+                        new { loopId = "paragraphs", path = "history", count = 2, resolvedAtUtc = "2026-09-01T10:01:00Z" },
+                        new { loopId = "paragraphs", path = "plan", count = 1, resolvedAtUtc = "2026-09-01T10:02:00Z" },
+                    },
+                }),
+            [("done", "Outlining the section"), ("done", "Drafting the paragraph"), ("done", "for item in node.outline.value.points")],
+            ["2 instances"]),
         new("while-stopped-at-its-bound", Job("Completed",
                 [
                     Flow("refine", "Refining the summary", "while", ["draft_summary", "judge"], "draft_summary",
