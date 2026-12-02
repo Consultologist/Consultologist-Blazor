@@ -283,7 +283,10 @@ public class ScriptsTests
     /// <summary>
     /// An in-process engine: it answers <c>Admin/MigratePackage</c> as the route does, and records every request. #1570
     /// (ruling 5): each list row has its owner's pin and the package's latest version (D12); a publish moves the owner's pin
-    /// in <see cref="Pins"/>, and <c>Admin/RestorePin</c> is answered over <see cref="Pins"/> as the route decides.
+    /// in <see cref="Pins"/>, and <c>Admin/RestorePin</c> is answered over <see cref="Pins"/> as the route decides. #1575
+    /// (ruling 3): a <c>pin changed</c> answer has the owner's pin last (D7); the restore refuses a <c>from</c> that is not a 31
+    /// version this engine published, or one not migrated from <c>to</c> (<see cref="Migrated"/>, D6), and a refusal carries
+    /// no pin, as the route answers.
     /// </summary>
     internal sealed class FakeEngine : HttpMessageHandler
     {
@@ -364,11 +367,21 @@ public class ScriptsTests
                 answer["accountNotices"] = new JsonArray([.. notices.Select(n => (JsonNode?)JsonValue.Create(n))]);
             if (MovedReads.TryGetValue(name, out var moved))
                 answer["movedReads"] = new JsonArray([.. moved.Select(n => (JsonNode?)JsonValue.Create(n))]);
-            // a publish moves the owner's pin to the version it published
+            // #1575 (D7): a pin changed answer alone has it, last: the owner's pin found (null when there is none)
+            if (outcome == "pin changed")
+                answer["pin"] = Pins.GetValueOrDefault((string)body["owner"]!);
+            // a publish moves the owner's pin to the version it published, and the 31 version's stamp names the version migrated
             if (publish && outcome == "published")
+            {
                 Pins[(string)body["owner"]!] = $"{name}@v2026.12.1";
+                Migrated[(name, "v2026.12.1")] = (string)answer["oldVersion"]!;
+            }
+
             return Json(HttpStatusCode.OK, answer);
         }
+
+        /// <summary>#1575 (D6): each 31 version published, by (name, version), with the version its stamp says it was migrated from.</summary>
+        public Dictionary<(string Name, string Version), string> Migrated { get; } = [];
 
         /// <summary>The version the list gives the package of <paramref name="owner"/>, the version a publish migrates from; null if not listed.</summary>
         private string? ListedVersion(string owner, string name) =>
@@ -385,7 +398,12 @@ public class ScriptsTests
             var pin = Pins.GetValueOrDefault(owner);
             string outcome;
             if (RestoreOutcomes.TryGetValue(name, out var given))
-                outcome = given;
+                (outcome, pin) = (given, given.StartsWith("not restored: ", StringComparison.Ordinal) ? null : pin);
+            // #1575 (D6): before the pin is read, from is a published 31 version migrated from to; a refusal carries no pin
+            else if (!Migrated.TryGetValue((name, from), out var migratedFrom))
+                (outcome, pin) = ("not restored: from is not a published specVersion 31 version of the package.", null);
+            else if (migratedFrom != to)
+                (outcome, pin) = ("not restored: from was not migrated from to.", null);
             else if (pin is null)
                 outcome = "not restored: the account has no pin.";
             else if (pin == $"{name}@{to}")
@@ -976,7 +994,60 @@ public class ScriptsTests
     }
 
     [Fact]
-    public async Task AccountPackagesThatCouldNotBeRead_Exit1_AndAreSaid()
+    public async Task APublishRun_WithAPackageThatCouldNotBeRead_PublishesNothing()
+    {
+        // #1575 (ruling 3, D11): an earlier run's files are there; the list says 2 could not be read
+        var folder = OperatorFolder();
+        try
+        {
+            var first = new FakeEngine();
+            first.Outcomes.Clear();
+            first.Faulting = Other;
+            await BulkAsync(first, folder, publish: true);
+            var files = new[] { BulkPublishScript.SavedPinsFile, BulkPublishScript.RecordFile, BulkPublishScript.OwnersFile };
+            var before = files.Select(f => File.ReadAllBytes(Path.Combine(folder, f))).ToList();
+
+            var engine = new FakeEngine();
+            engine.Outcomes.Clear();
+            engine.List["notRead"] = 2;
+            var (exit, output, error) = await BulkAsync(engine, folder, publish: true);
+
+            // the list alone was asked for; nothing published, no file written or changed
+            Assert.Equal(BulkPublishScript.Fault, exit);
+            Assert.Equal([HttpMethod.Get], engine.Requests.Select(r => r.Method));
+            Assert.Equal("", output);
+            Assert.Equal(
+                "error: 2 of the accounts' active packages could not be read, so a --publish run publishes nothing; a dry run lists the rest. Nothing is sent, no file is written.\n",
+                error);
+            Assert.Equal(before, files.Select(f => File.ReadAllBytes(Path.Combine(folder, f))));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+
+        // and in a folder with no earlier run, none of the three files is written
+        folder = OperatorFolder();
+        try
+        {
+            var engine = new FakeEngine();
+            engine.List["notRead"] = 2;
+            var (exit, _, _) = await BulkAsync(engine, folder, publish: true);
+
+            Assert.Equal(BulkPublishScript.Fault, exit);
+            Assert.Single(engine.Requests);
+            Assert.False(File.Exists(SavedPath(folder)));
+            Assert.False(File.Exists(Path.Combine(folder, BulkPublishScript.RecordFile)));
+            Assert.False(File.Exists(Path.Combine(folder, BulkPublishScript.OwnersFile)));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ADryRun_WithAPackageThatCouldNotBeRead_ListsWhatItRead()
     {
         var engine = new FakeEngine();
         engine.Outcomes.Clear();
@@ -984,11 +1055,108 @@ public class ScriptsTests
         var folder = OperatorFolder();
         try
         {
-            var (exit, _, error) = await BulkAsync(engine, folder, publish: true);
+            var (exit, _, error) = await BulkAsync(engine, folder, publish: false);
 
+            // every listed package sent as a dry run, exit 1, and the warning
             Assert.Equal(BulkPublishScript.NotMigratedExit, exit);
+            Assert.Equal([Letters, Nested, Other], engine.Requests.Skip(1).Select(r => (string)r.Body!["name"]!));
+            Assert.All(engine.Requests.Skip(1), r => Assert.False((bool)r.Body!["publish"]!));
             Assert.Equal("warning: 2 of the accounts' active packages could not be read and are not in the record.\n", error);
             Assert.Equal(2, (int)ReadJson(folder, BulkPublishScript.RecordFile)["notRead"]!);
+            Assert.False(File.Exists(SavedPath(folder)));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task APinChangedRow_IsRecorded_Exits1_AndIsNotCarried()
+    {
+        // #1575 (ruling 3, D8): the rerun found Letters published from its pinned version, its pin changed since
+        var folder = OperatorFolder();
+        try
+        {
+            var engine = new FakeEngine();
+            engine.Outcomes.Clear();
+            engine.Outcomes[Letters] = "pin changed";
+            engine.Pins[Owner1] = "general@latest";
+
+            var (exit, output, error) = await BulkAsync(engine, folder, publish: true);
+
+            Assert.Equal(BulkPublishScript.NotMigratedExit, exit);
+            Assert.Equal("", error);
+            Assert.StartsWith($"{Owner1} {Letters}@v2026.11.3: pin changed\n", output, StringComparison.Ordinal);
+            Assert.EndsWith("2 published, 0 would publish, 0 not migrated, 1 pin changed; written bulk-publish-record.json and owners.json.\n", output, StringComparison.Ordinal);
+            // the row as the engine answered it, with the time
+            var row = ReadJson(folder, BulkPublishScript.RecordFile)["rows"]![0]!.AsObject();
+            Assert.Equal(["owner", "name", "oldVersion", "newVersion", "outcome", "handEditsLeft", "notices", "report", "options", "defaults", "pin", "time"],
+                row.Select(p => p.Key));
+            Assert.Equal("pin changed", (string?)row["outcome"]);
+            Assert.Equal("v2026.12.1", (string?)row["newVersion"]);
+            Assert.Equal("general@latest", (string?)row["pin"]);
+            Assert.Equal("2026-12-01T09:30:00.000Z", (string?)row["time"]);
+
+            // a later run that does not list the package drops it: only published and unknown rows are carried (its
+            // folder, which would name no package, is removed first)
+            Directory.Delete(Path.Combine(folder, Owner1, Letters), recursive: true);
+            var rerun = new FakeEngine { List = Listing((Owner2, "acct-fedcba987654-second", "v2026.11.4")) };
+            (exit, output, _) = await BulkAsync(rerun, folder, publish: true);
+            Assert.Equal(BulkPublishScript.Clean, exit);
+            Assert.Equal([Nested, Other, "acct-fedcba987654-second"],
+                ReadJson(folder, BulkPublishScript.RecordFile)["rows"]!.AsArray().Select(r => (string)r!["name"]!));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task APinChangedRow_NeverLowersAnExitOf2()
+    {
+        var folder = OperatorFolder();
+        try
+        {
+            var engine = new FakeEngine { Faulting = Other };
+            engine.Outcomes.Clear();
+            engine.Outcomes[Letters] = "pin changed";
+
+            var (exit, _, _) = await BulkAsync(engine, folder, publish: true);
+
+            Assert.Equal(BulkPublishScript.Fault, exit);
+            Assert.Equal(["pin changed", "published", "unknown: the engine answered 500"],
+                ReadJson(folder, BulkPublishScript.RecordFile)["rows"]!.AsArray().Select(r => (string)r!["outcome"]!));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task OwnersLists_APinChangedPackage_UnderPublished()
+    {
+        var folder = OperatorFolder();
+        try
+        {
+            var engine = new FakeEngine();
+            engine.Outcomes.Clear();
+            engine.Outcomes[Letters] = "pin changed";
+            engine.Pins[Owner1] = "general@latest";
+
+            await BulkAsync(engine, folder, publish: true);
+
+            var owner = ReadJson(folder, BulkPublishScript.OwnersFile)[Owner1]!;
+            var letters = owner["published"]!.AsArray().Single(p => (string)p!["name"]! == Letters)!;
+            Assert.Equal("pin changed", (string?)letters["outcome"]);
+            Assert.Equal("v2026.11.3", (string?)letters["oldVersion"]);
+            Assert.Equal("v2026.12.1", (string?)letters["newVersion"]);
+            Assert.Equal([FlagNotice], letters["notices"]!.AsArray().Select(n => (string)n!));
+            Assert.Empty(owner["notMigrated"]!.AsArray());
+            Assert.Empty(owner["unknown"]!.AsArray());
+            Assert.DoesNotContain("general@latest", File.ReadAllText(Path.Combine(folder, BulkPublishScript.OwnersFile)), StringComparison.Ordinal);
         }
         finally
         {

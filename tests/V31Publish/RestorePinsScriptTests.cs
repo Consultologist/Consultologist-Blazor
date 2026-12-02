@@ -584,6 +584,203 @@ public class RestorePinsScriptTests
         }
     }
 
+    // ---- #1575 (ruling 3, D9, D10): what the record says, and the packages the restore can't account for ----------------
+
+    [Theory]
+    [InlineData("changed with a pin")]
+    [InlineData("changed with no pin")]
+    [InlineData("the account has no pin")]
+    [InlineData("unknown")]
+    public async Task ARowThatDidNotWrite_HasNoNewPin_AndThePinFound(string answer)
+    {
+        var engine = new FakeEngine();
+        var folder = await PublishedAsync(engine, TwoAccounts());
+        try
+        {
+            switch (answer)
+            {
+                case "changed with a pin": engine.Pins[Owner1] = "general@latest"; break;
+                case "changed with no pin": engine.Pins.Remove(Owner1); engine.RestoreOutcomes[Letters] = RestorePinsScript.Changed; break;
+                case "the account has no pin": engine.Pins.Remove(Owner1); break;
+                case "unknown": engine.RestoreFaulting = Letters; break;
+            }
+
+            var (_, output, _) = await RestoreAsync(engine, folder, write: true);
+
+            Assert.Equal([(Owner1, Letters, At31, "v2026.11.3", true)], Asked(engine).Take(1));
+            var row = ReadJson(folder, RestorePinsScript.RecordFile)["rows"]![0]!.AsObject();
+            Assert.Null((string?)row["newPin"]);
+            Assert.Equal($"{Letters}@{At31}", (string?)row["oldPin"]);
+            switch (answer)
+            {
+                case "changed with a pin":
+                    Assert.Equal(["owner", "name", "oldPin", "newPin", "outcome", "foundPin", "time"], row.Select(p => p.Key));
+                    Assert.Equal("changed", (string?)row["outcome"]);
+                    Assert.Equal("general@latest", (string?)row["foundPin"]);
+                    break;
+                case "changed with no pin":
+                    Assert.Equal(["owner", "name", "oldPin", "newPin", "outcome", "foundPin", "time"], row.Select(p => p.Key));
+                    Assert.Null((string?)row["foundPin"]);
+                    break;
+                case "the account has no pin":
+                    Assert.Equal(["owner", "name", "oldPin", "newPin", "outcome", "time"], row.Select(p => p.Key));
+                    Assert.Equal("not restored: the account has no pin.", (string?)row["outcome"]);
+                    break;
+                case "unknown":
+                    Assert.Equal(["owner", "name", "oldPin", "newPin", "outcome", "time"], row.Select(p => p.Key));
+                    Assert.Equal("unknown: the engine answered 500", (string?)row["outcome"]);
+                    break;
+            }
+
+            // the printed line still says where the pin was to go
+            if (answer != "unknown")
+                Assert.StartsWith($"{Owner1} {Letters}@{At31} -> {Letters}@v2026.11.3: ", output, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Delete(folder);
+        }
+    }
+
+    [Fact]
+    public async Task ARestoredRow_HasItsNewPin_AndNoFoundPin()
+    {
+        var engine = new FakeEngine();
+        var folder = await PublishedAsync(engine, TwoAccounts());
+        try
+        {
+            await RestoreAsync(engine, folder, write: true);
+
+            var rows = ReadJson(folder, RestorePinsScript.RecordFile)["rows"]!.AsArray();
+            Assert.All(rows, r => Assert.Equal(["owner", "name", "oldPin", "newPin", "outcome", "time"], r!.AsObject().Select(p => p.Key)));
+            Assert.Equal([$"{Letters}@v2026.11.3", $"{Other}@v2026.11.1"], rows.Select(r => (string)r!["newPin"]!));
+
+            // a rerun finds each pin restored already, and its row says so with its new pin
+            await RestoreAsync(engine, folder, write: true);
+            Assert.Equal($"{Letters}@v2026.11.3", (string?)ReadJson(folder, RestorePinsScript.RecordFile)["rows"]![0]!["newPin"]);
+        }
+        finally
+        {
+            Delete(folder);
+        }
+    }
+
+    [Fact]
+    public async Task APreview_PrintsWhereEachPinWouldGo()
+    {
+        var engine = new FakeEngine();
+        var folder = await PublishedAsync(engine, TwoAccounts());
+        try
+        {
+            engine.Pins[Owner2] = "general@latest";
+
+            var (exit, output, _) = await RestoreAsync(engine, folder, write: false);
+
+            Assert.Equal(RestorePinsScript.NotRestoredExit, exit);
+            Assert.StartsWith(
+                $"{Owner1} {Letters}@{At31} -> {Letters}@v2026.11.3: would restore\n{Owner2} {Other}@{At31} -> {Other}@v2026.11.1: changed\n",
+                output, StringComparison.Ordinal);
+            Assert.False(File.Exists(Path.Combine(folder, RestorePinsScript.RecordFile)));
+        }
+        finally
+        {
+            Delete(folder);
+        }
+    }
+
+    [Fact]
+    public async Task APackageAlreadyAt31InTheBulkRecord_IsReported_AndExits1()
+    {
+        // a published package whose row a later bulk run replaced: the engine then listed it at 31 already
+        var engine = new FakeEngine();
+        var folder = await PublishedAsync(engine, TwoAccounts());
+        try
+        {
+            var path = Path.Combine(folder, BulkPublishScript.RecordFile);
+            var record = ReadJson(folder, BulkPublishScript.RecordFile);
+            record["rows"]!.AsArray().Add(new JsonObject
+            {
+                ["owner"] = Owner1, ["name"] = Letters, ["oldVersion"] = At31, ["newVersion"] = null,
+                ["outcome"] = "not migrated: " + Consultologist.PackageFormat.V31.Migration.MigrationSentences.AlreadyAt(31),
+                ["time"] = "2026-12-02T09:00:00.000Z",
+            });
+            File.WriteAllText(path, record.ToJsonString());
+
+            var (exit, output, _) = await RestoreAsync(engine, folder, write: true);
+
+            // not sent, exit 1; the other package is still sent and restored
+            Assert.Equal(RestorePinsScript.NotRestoredExit, exit);
+            Assert.Equal([(Owner2, Other, At31, "v2026.11.1", true)], Asked(engine));
+            Assert.Equal($"{Letters}@{At31}", engine.Pins[Owner1]);
+            Assert.Equal([(Other, "restored"), (Letters, "not published: already at specVersion 31")], Outcomes(folder));
+            Assert.Contains($"{Owner1} {Letters}: not published: already at specVersion 31\n", output, StringComparison.Ordinal);
+            Assert.Contains(", 1 not published (already at specVersion 31);", output, StringComparison.Ordinal);
+            Assert.Equal(RestorePinsScript.NotPublishedPrefix + RestorePinsScript.AlreadyAt31Kind, Outcomes(folder)[1].Item2);
+        }
+        finally
+        {
+            Delete(folder);
+        }
+    }
+
+    [Fact]
+    public async Task APinChangedBulkRow_IsReported_AndLeavesTheExit()
+    {
+        var engine = new FakeEngine();
+        var folder = Directory.CreateTempSubdirectory("restore-pins-").FullName;
+        try
+        {
+            engine.List = ListingOf(TwoAccounts());
+            engine.Outcomes.Clear();
+            engine.Outcomes[Letters] = "pin changed";
+            engine.Pins[Owner1] = "general@latest";
+            Assert.Equal(BulkPublishScript.NotMigratedExit, (await BulkAsync(engine, folder, publish: true)).Exit);
+            engine.Requests.Clear();
+
+            var (exit, output, _) = await RestoreAsync(engine, folder, write: true);
+
+            // the bulk publish never moved that pin: not sent, and the exit is as the others leave it
+            Assert.Equal(RestorePinsScript.Clean, exit);
+            Assert.Equal([(Owner2, Other, At31, "v2026.11.1", true)], Asked(engine));
+            Assert.Equal("general@latest", engine.Pins[Owner1]);
+            Assert.Equal([(Letters, "not published: pin changed"), (Other, "restored")], Outcomes(folder));
+            Assert.Contains($"{Owner1} {Letters}: not published: pin changed\n", output, StringComparison.Ordinal);
+            Assert.Contains(", 1 not published (pin changed);", output, StringComparison.Ordinal);
+            Assert.Equal(RestorePinsScript.NotPublishedPrefix + RestorePinsScript.PinChangedKind, Outcomes(folder)[0].Item2);
+        }
+        finally
+        {
+            Delete(folder);
+        }
+    }
+
+    [Fact]
+    public async Task AnEarlierRecordsRows_AreCarriedAsWritten()
+    {
+        // a record written before #1575: a changed row with its newPin set, and a restored row of a package this run does
+        // not ask for, its members in the earlier order
+        var engine = new FakeEngine();
+        var folder = await PublishedAsync(engine, TwoAccounts());
+        try
+        {
+            var restored = $$"""{"owner":"{{Owner3}}","name":"{{Third}}","oldPin":"{{Third}}@{{At31}}","newPin":"{{Third}}@v2026.11.2","outcome":"restored","time":"2026-11-30T09:00:00.000Z"}""";
+            var changed = $$"""{"owner":"{{Owner1}}","name":"{{Letters}}","oldPin":"{{Letters}}@{{At31}}","newPin":"{{Letters}}@v2026.11.3","outcome":"changed","foundPin":"general@latest","time":"2026-11-30T09:00:00.000Z"}""";
+            File.WriteAllText(Path.Combine(folder, RestorePinsScript.RecordFile),
+                $$"""{ "engine": "https://engine.example.test/", "rows": [{{restored}}, {{changed}}] }""");
+
+            var (exit, _, _) = await RestoreAsync(engine, folder, write: true);
+
+            Assert.Equal(RestorePinsScript.Clean, exit);
+            var rows = ReadJson(folder, RestorePinsScript.RecordFile)["rows"]!.AsArray();
+            Assert.Equal([(Third, "restored"), (Letters, "restored"), (Other, "restored")], Outcomes(folder));
+            Assert.Equal(restored, rows[0]!.ToJsonString());
+        }
+        finally
+        {
+            Delete(folder);
+        }
+    }
+
     [Theory]
     [InlineData(BulkPublishScript.RecordFile)]
     [InlineData(BulkPublishScript.SavedPinsFile)]
@@ -661,5 +858,7 @@ public class RestorePinsScriptTests
         Assert.Equal(RestorePin.WouldRestore, RestorePinsScript.WouldRestore);
         Assert.Equal(RestorePin.Changed, RestorePinsScript.Changed);
         Assert.Equal(RestorePin.NotRestoredPrefix, RestorePinsScript.NotRestoredPrefix);
+        // #1575 (D8): a bulk row of the rerun's pin changed is reported by that outcome
+        Assert.Equal(MigratePackage.PinChanged, RestorePinsScript.PinChangedKind);
     }
 }
