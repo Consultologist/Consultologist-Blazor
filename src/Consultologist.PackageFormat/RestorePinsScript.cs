@@ -40,9 +40,10 @@ public sealed record RestorePinsArguments(string Folder, Uri Engine, bool Write)
 /// preview prints its rows and writes no record, so the last write run's results stay. It never writes the saved pins. An
 /// exception is said by its type alone. Exits <see cref="Clean"/> when every pin is restored (or, in a preview, would be;
 /// a package not migrated or a dry run's, whose pin the bulk publish never moved, does not count, nor a pin changed one
-/// whose pin does not run the 31 version), <see cref="NotRestoredExit"/> when any is not (<see cref="AlreadyAt31Kind"/>
-/// among them, and a pin changed one whose pin runs, or may run, the 31 version: <c>name@latest</c>, the name alone,
-/// <c>name@newVersion</c>, or a <c>pin</c> missing or not text; its line says the pin),
+/// whose account has no pin, or whose pin names another package or another exact version),
+/// <see cref="NotRestoredExit"/> when any is not (<see cref="AlreadyAt31Kind"/> among them, and a pin changed one whose pin runs, or may run, the 31
+/// version: <c>name@latest</c>, <c>name@newVersion</c>, any other pin of the package that is not an exact version (the
+/// name alone among them), or a bulk row with no <c>pin</c> member or one that is not text; its line says the pin),
 /// <see cref="Fault"/> on a usage error, a file it cannot read or write, or an <c>unknown</c> row. It talks only to the
 /// engine it is given, by the bulk publish's rule (<see cref="BulkPublishScript.ReadEngine"/>).
 /// </summary>
@@ -425,12 +426,15 @@ public static class RestorePinsScript
         outcome is NotPublishedPrefix + NotMigratedKind or NotPublishedPrefix + WouldPublishKind;
 
     /// <summary>
-    /// #1575 (the final review): the pin a <c>pin changed</c> bulk <paramref name="row"/> of <paramref name="name"/> found
-    /// (its <c>pin</c>: text, or null when it is null, missing or not text), how the line says it, and whether it runs, or
-    /// may run, the 31 version (the row's <c>newVersion</c>), which the restore does not move. It does not when the pin is
-    /// null, names another package, or is <paramref name="name"/>@ an exact version (<see cref="CalVerVersion"/>) other than
-    /// <c>newVersion</c>. Any other does: <c>name@latest</c> and the name alone follow the latest pointer, which the bulk
-    /// publish moved to the 31 version; <c>name@newVersion</c> is the 31 version; a pin missing or not text is not known.
+    /// #1575 (the final review): the pin a <c>pin changed</c> bulk <paramref name="row"/> of <paramref name="name"/>
+    /// found (its <c>pin</c>: text, or null when it is null, missing or not text), how the line says it, and whether it
+    /// runs, or may run, the 31 version (the row's <c>newVersion</c>), which the restore does not move. The pin is
+    /// classed trimmed, as the engine reads it. It does not when the pin is null (the account has none), names another
+    /// package, or is <paramref name="name"/>@ an exact version (<see cref="CalVerVersion"/>) other than
+    /// <c>newVersion</c>. Any other does: <c>name@latest</c> follows the latest pointer, which the bulk publish moved
+    /// to the 31 version; <c>name@newVersion</c> is the 31 version; any other pin of the package that is not an exact
+    /// version (the name alone among them) and a <c>pin</c> member missing or not text are counted too, since the tool
+    /// cannot tell what such a pin runs.
     /// </summary>
     private static (string? Pin, string Said, bool Runs31) PinFound(JsonObject row, string name)
     {
@@ -439,10 +443,12 @@ public static class RestorePinsScript
         if (Text(node) is not { } pin)
             return (null, "no pin found", false);
 
-        var at = pin.IndexOf('@', StringComparison.Ordinal);
-        var pinned = at < 0 ? pin : pin[..at];
+        // classed as the engine reads it (WorkflowPackageRef.TryParse trims); recorded as found
+        var read = pin.Trim();
+        var at = read.IndexOf('@', StringComparison.Ordinal);
+        var pinned = at < 0 ? read : read[..at];
         var runs31 = pinned == name
-            && !(at >= 0 && CalVerVersion.TryParse(pin[(at + 1)..], out var exact)
+            && !(at >= 0 && CalVerVersion.TryParse(read[(at + 1)..], out var exact)
                 && !(CalVerVersion.TryParse(Text(row["newVersion"]), out var version31) && exact == version31));
         return (pin, $"pin found: {pin}", runs31);
     }
