@@ -1024,15 +1024,17 @@ workflow must call these, as an operator account (a bearer token of an account i
 1. `POST /api/Admin/Drain`, before deploying.
 2. `GET /api/Admin/Drain`, polled until `producing` is 0. If `producing` is still above 0 after 60 minutes, fail
    the release and do not deploy.
-3. Deploy.
-4. `POST /api/Admin/Resume`, once the new build is up.
+3. Deploy, then check that every instance has been replaced (`docs/DURABLE_JOBS.md`, "Checking that every instance
+   has been replaced").
+4. `POST /api/Admin/Resume`, once those checks have passed.
 
 If the release is abandoned at step 2, the drain stays on and new jobs keep parking until someone calls
 `POST /api/Admin/Resume`. `Jobs__HoldNewJobs` is separate and works as before.
 
 These steps are for a release from an engine with the drain to another, once the drain has been tested on dev. The
 first engine release that includes the drain replaces one that has no Drain route, so it uses `Jobs__HoldNewJobs`
-instead and keeps the hold until every instance has been replaced (10 checks in a row over at least 10 minutes, and the hold kept at least 10 minutes after the deploy; "Checking that every instance has been replaced" gives them); a rollback to such an engine uses the hold too,
+instead and keeps the hold until every instance has been replaced (10 checks in a row over at least 10 minutes, and the hold kept at least 10 minutes after the
+deploy; "Checking that every instance has been replaced" gives them); a rollback to such an engine uses the hold too,
 never Drain, after a Resume. `docs/DURABLE_JOBS.md`, "Draining before a release", gives the steps for each case.
 
 ### To check on dev, and to keep

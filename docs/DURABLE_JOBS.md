@@ -361,7 +361,8 @@ and Resume:
    "Checking that every instance has been replaced").
 4. `POST Admin/Resume`: parked jobs start, and waiting ones go on. Resume only
    after those checks pass, for the same reason as the hold: a parked job must
-   not start on an instance that has not been replaced.
+   not start on an instance that has not been replaced. The drain stays on at
+   least 10 minutes after the deploy finishes, and until the checks pass.
 
 ### What the script says
 
@@ -380,9 +381,9 @@ release and does not change the last line. The job index gives each one's
 status and wake time; where a job has several index rows, a row that is not
 `Queued` gives its status. The index alone is not enough: it holds rows left at
 `Queued` by starts whose orchestration was never scheduled (seven from August
-and September 2026), which would hold a drain forever. The script lists those separately and
-doesn't count them, unless the row reads *"Waiting for an update to finish"*:
-that is a job parked by a drain, and it is listed as parked.
+and September 2026), which would hold a drain forever. The script lists those
+separately and doesn't count them, unless the row reads *"Waiting for an update
+to finish"*: that is a job parked by a drain, and it is listed as parked.
 
 The script reads every page of both tables. If a query fails, an answer is
 not the JSON it expects, or a row lacks a column it reads, it writes one line
