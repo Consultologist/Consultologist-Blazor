@@ -30,7 +30,7 @@
 # PARKED. With TEXT_ACCOUNT, the jobs a drain parked are read as the blobs
 # drain/parked/<jobId>.json in PARKED_CONTAINERS. Without it, or if that
 # listing fails, it says "Parked jobs: not checked. Ask the engine: GET
-# Admin/Drain."
+# Admin/Drain." (the parked jobs it did see still count).
 #
 # Every page of every table is read. A query that fails, an answer that is not
 # the JSON expected, or a row without a column read ends it with one line on
@@ -76,10 +76,14 @@ export HOST_ACCOUNT INDEX_ACCOUNT WINDOW
 export TEXT_ACCOUNT="${TEXT_ACCOUNT:-}"
 export HUB="${HUB:-consultologistjobs}"
 export INDEX_TABLE="${INDEX_TABLE:-ConsultGenerationJobIndex}"
-export PARKED_CONTAINERS="${PARKED_CONTAINERS:-personal-job-outputs org-job-outputs}"
+export PARKED_CONTAINERS="${PARKED_CONTAINERS-personal-job-outputs org-job-outputs}"
+if [ -n "$TEXT_ACCOUNT" ] && [ -z "${PARKED_CONTAINERS//[[:space:]]/}" ]; then
+    echo "PARKED_CONTAINERS names no container to list on TEXT_ACCOUNT" >&2
+    exit 2
+fi
 
 python3 -I - <<'PY'
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 from datetime import datetime, timedelta, timezone
 
 PAGE = 1000
@@ -125,8 +129,9 @@ def table(account, name, query_filter, columns, required, what):
             if missing:
                 raise ReadFailed(f"{what} could not be read: a row has no {missing[0]}")
             rows.append(row)
+        # Only an empty marker ends the read: one missing, null or renamed is an answer not understood.
         nxt = page.get("nextMarker")
-        if not nxt:
+        if nxt == {}:
             return rows
         if (not isinstance(nxt, dict) or not isinstance(nxt.get("nextpartitionkey"), str)
                 or not isinstance(nxt.get("nextrowkey"), str)):
@@ -138,7 +143,7 @@ def table(account, name, query_filter, columns, required, what):
 
 
 def parked_blobs(account, containers):
-    """The ids of the jobs parked in each container, or None when any listing fails."""
+    """The jobs parked in each container listed (id -> container), and whether every listing was read."""
     parked = {}
     for container in containers:
         try:
@@ -146,22 +151,33 @@ def parked_blobs(account, containers):
                         "--container-name", container, "--prefix", PARKED_PREFIX, "--num-results", "*",
                         "--query", "[].name", "--output", "json"], "the parked jobs")
         except ReadFailed:
-            return None
+            return parked, False
         if not isinstance(names, list) or not all(isinstance(n, str) and n.startswith(PARKED_PREFIX) for n in names):
-            return None
+            return parked, False
         for name in names:
             job_id = name[len(PARKED_PREFIX):]
             parked[job_id[:-5] if job_id.endswith(".json") else job_id] = container
-    return parked
+    return parked, True
+
+
+WAKE = re.compile(r"(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})?")
 
 
 def when(value):
-    """A wake time, or None when there is none or it does not parse (the job is then due)."""
+    """A wake time, or None when there is none or it does not parse (the job is then due). Parsed here, not by
+    fromisoformat, so the 7 fractional digits Azure writes read alike on every python3."""
+    match = WAKE.fullmatch(str(value)) if value else None
+    if not match:
+        return None
+    year, month, day, hour, minute, second, fraction, zone = match.groups()
+    offset = timedelta(0)
+    if zone and zone != "Z":
+        offset = timedelta(hours=int(zone[1:3]), minutes=int(zone[4:6])) * (1 if zone[0] == "+" else -1)
     try:
-        wake = datetime.fromisoformat(str(value).replace("Z", "+00:00")) if value else None
+        return datetime(int(year), int(month), int(day), int(hour), int(minute), int(second),
+                        int((fraction or "0")[:6].ljust(6, "0")), tzinfo=timezone(offset))
     except ValueError:
         return None
-    return wake.replace(tzinfo=timezone.utc) if wake and wake.tzinfo is None else wake
 
 
 def deciding(rows):
@@ -175,7 +191,8 @@ def main():
                  ["PartitionKey", "Name", "RuntimeStatus"], ["PartitionKey", "Name", "RuntimeStatus"], "the task hub")
     index_rows = table(env["INDEX_ACCOUNT"], env["INDEX_TABLE"], INDEX_FILTER,
                        ["JobId", "Status", "Source", "ScheduledAtUtc"], ["JobId", "Status"], "the job index")
-    parked = parked_blobs(env["TEXT_ACCOUNT"], env["PARKED_CONTAINERS"].split()) if env["TEXT_ACCOUNT"] else None
+    parked, checked = (parked_blobs(env["TEXT_ACCOUNT"], env["PARKED_CONTAINERS"].split())
+                       if env["TEXT_ACCOUNT"] else ({}, False))
 
     index = {}
     for row in index_rows:
@@ -216,17 +233,17 @@ def main():
             print(f"  {job_id:34} {'/'.join(sorted({r['Status'] for r in orphans[job_id]}))}")
 
     print()
-    all_parked = set(waiting) | set(parked or {})
-    if parked is None:
+    all_parked = set(waiting) | set(parked)
+    if not checked:
         print("Parked jobs: not checked. Ask the engine: GET Admin/Drain.")
-        if waiting:
-            print(f"Parked by a drain, by the job index ({len(waiting)}):")
+        if all_parked:
+            print(f"Parked jobs seen ({len(all_parked)}):")
     elif all_parked:
         print(f"Parked jobs: {len(all_parked)}")
     else:
         print("Parked jobs: none.")
     for job_id in sorted(all_parked):
-        where = parked.get(job_id) if parked else None
+        where = parked.get(job_id)
         print(f"  {job_id:34} {'drain/parked/ in ' + where if where else 'index: ' + WAITING + ', no orchestration'}")
 
     print()
