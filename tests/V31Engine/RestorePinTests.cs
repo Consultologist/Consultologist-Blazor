@@ -1,15 +1,20 @@
 using System.Net;
+using System.Text;
 using System.Text.Json.Nodes;
 using Azure;
+using Consultologist.Api.Agents;
 using Consultologist.Api.Auth;
 using Consultologist.Api.Jobs;
 using Consultologist.Api.V31;
 using Consultologist.Api.Workflow;
 using Consultologist.PackageFormat;
+using Consultologist.PackageFormat.V31;
 using Microsoft.Azure.Functions.Worker.Http;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
+using PublishedTypeRegistry = Consultologist.Api.V31.PublishedTypeRegistry;
 
 namespace Consultologist.Api.Tests.V31Engine;
 
@@ -18,6 +23,8 @@ namespace Consultologist.Api.Tests.V31Engine;
 /// (<see cref="RestorePin"/>) and its route (<c>Admin/RestorePin</c>), over substitutes for the accounts, the ownership and
 /// the stored packages, and a settings store that gives each write its own ETag. The bulk publish moved the owner's pin to
 /// <c>v2026.12.1</c> (31); the restore moves it back to <c>v2026.11.3</c> (30) only while it is still exactly that.
+/// #1575 (ruling 3, D5, D6): a write that worked but whose answer was lost is <c>restored</c>; <c>from</c> must be a 31
+/// version of the package that the migration published from <c>to</c>, as its stamp in the 31 registry says.
 /// </summary>
 public class RestorePinTests
 {
@@ -38,6 +45,15 @@ public class RestorePinTests
 
         /// <summary>Runs once, after the next versioned read returns: someone else's write in between.</summary>
         public Func<Task>? AfterVersionedRead { get; set; }
+
+        /// <summary>How many times a setting was read with its ETag.</summary>
+        public int VersionedReads { get; private set; }
+
+        /// <summary>
+        /// #1575 (ruling 3, D5): when set, the next conditional write is made and then answers false, as a retry that meets
+        /// the 412 of its own first try does.
+        /// </summary>
+        public bool LoseTheNextWritesAnswer { get; set; }
 
         /// <summary>A value put there before the call (the bulk publish's, the owner's), not recorded as the restore's write.</summary>
         public Task PlaceAsync(string appUserId, string key, string value) =>
@@ -69,6 +85,7 @@ public class RestorePinTests
 
         public async Task<VersionedAccountSetting?> GetVersionedAsync(string appUserId, string key, CancellationToken cancellationToken)
         {
+            VersionedReads++;
             var read = await _inner.GetVersionedAsync(appUserId, key, cancellationToken);
             if (AfterVersionedRead is { } after)
             {
@@ -84,14 +101,32 @@ public class RestorePinTests
             var saved = await _inner.SaveIfUnchangedAsync(appUserId, key, value, contentType, etag, cancellationToken);
             if (saved)
                 Writes.Add((appUserId, key, value));
+            if (saved && LoseTheNextWritesAnswer)
+            {
+                LoseTheNextWritesAnswer = false;
+                return false;
+            }
+
             return saved;
         }
     }
 
+    /// <summary>A 31 version published by hand: a 31 stamp with no <c>migratedFrom</c> (#1575, D6).</summary>
+    private const string ByHand31 = "v2026.12.2";
+
+    /// <summary>A 31 version the migration published from <c>v2026.11.2</c>, not from <see cref="At30"/> (#1575, D6).</summary>
+    private const string FromAnother31 = "v2026.12.3";
+
+    private static readonly Lazy<PublishedTypeRegistry> Types = new(() => new PublishedTypeRegistry(AppContext.BaseDirectory, OutputContractCatalog.ResolveDirectory()));
+
+    private static string Hash(char digit) => "sha256:" + new string(digit, 64);
+
     /// <summary>
     /// The operation over its substitutes: the owner exists and owns <see cref="Name"/>, whose pin names <see cref="At31"/>;
     /// <see cref="At30"/> and <c>v2026.11.1</c> are 30 (the second one the load refuses), <see cref="At31"/> is 31, and any
-    /// other version does not exist.
+    /// other version does not exist. #1575 (ruling 3, D6): the 31 registry the publisher reads holds <see cref="At31"/>'s
+    /// stamp, migrated from <see cref="At30"/>, <see cref="ByHand31"/>'s (no <c>migratedFrom</c>) and
+    /// <see cref="FromAnother31"/>'s (migrated from <c>v2026.11.2</c>).
     /// </summary>
     private sealed class Rig
     {
@@ -100,10 +135,16 @@ public class RestorePinTests
         public IWorkflowPackageSources Sources { get; } = Substitute.For<IWorkflowPackageSources>();
         public IWorkflowPackageStore Packages { get; } = Substitute.For<IWorkflowPackageStore>();
         public Settings Settings { get; } = new();
+        public FakeRegistry Registry { get; } = new();
+        public IWorkflowPackageRegistryWriter Pointer { get; } = Substitute.For<IWorkflowPackageRegistryWriter>();
 
         public Rig()
         {
             Accounts.TryGetStatusAsync(OwnerId, Arg.Any<CancellationToken>()).Returns(AccountStatuses.Active);
+            Accounts.GetAccountKindAsync(OwnerId, Arg.Any<CancellationToken>()).Returns(SignInKinds.Organisation);
+            Published(At31, At30);
+            Published(ByHand31, null);
+            Published(FromAnother31, "v2026.11.2");
             Ownership.OwnsAsync(OwnerId, Name, Arg.Any<CancellationToken>()).Returns(true);
             Sources.ReadSourceAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>()).Returns(call =>
             {
@@ -126,8 +167,18 @@ public class RestorePinTests
             Settings.PlaceAsync(OwnerId, PinKey, $"{Name}@{At31}").GetAwaiter().GetResult();
         }
 
+        /// <summary>A 31 version's stamp in the registry, as its publish leaves it.</summary>
+        private void Published(string version, string? migratedFrom) =>
+            Registry.Blobs[$"{Name}/{version}/{PublishedStamp.FileName}"] =
+                Encoding.UTF8.GetBytes(new PublishedStamp(Hash('a'), Hash('b'), migratedFrom).ToJson());
+
+        public V31PackagePublisher Publisher() => new(
+            new V31RegistryWriter(Registry), Pointer, Settings, Ownership, Types.Value, V31Job.Toolchain.Value,
+            new EngineLimitSettings(new ConfigurationBuilder().Build()), Substitute.For<IOperatorAlerts>(),
+            new FixedTimeProvider(new DateTimeOffset(2026, 12, 1, 9, 30, 0, TimeSpan.Zero)), NullLogger<V31PackagePublisher>.Instance);
+
         public RestorePin Operation() =>
-            new(Accounts, Settings, Ownership, Sources, Packages, NullLogger<RestorePin>.Instance);
+            new(Accounts, Settings, Ownership, Sources, Packages, Publisher(), NullLogger<RestorePin>.Instance);
 
         public Task<JsonObject> RunAsync(RestorePinRequest request) => Operation().RunAsync(request, CancellationToken.None);
 
@@ -197,6 +248,21 @@ public class RestorePinTests
     }
 
     [Fact]
+    public async Task AWriteThatWorkedButWhoseAnswerWasLost_IsRestored()
+    {
+        // #1575 (ruling 3, D5): the write is made, then answers false, as a retry that meets its own first try's 412 does
+        var rig = new Rig();
+        rig.Settings.LoseTheNextWritesAnswer = true;
+
+        var answer = await rig.RunAsync(Request());
+
+        Assert.Equal(RestorePin.Restored, (string?)answer["outcome"]);
+        Assert.Equal($"{Name}@{At30}", (string?)answer["pin"]);
+        Assert.Equal($"{Name}@{At30}", await rig.PinAsync());
+        Assert.Equal([(OwnerId, PinKey, $"{Name}@{At30}")], rig.Settings.Writes);
+    }
+
+    [Fact]
     public async Task APinDeletedBetweenTheReadAndTheWrite_IsChanged_AndNothingIsWritten()
     {
         var rig = new Rig();
@@ -251,6 +317,11 @@ public class RestorePinTests
     [InlineData(OwnerId, "acct-111111111111-letters", At31, At30, "the package is not the account's.")]
     [InlineData(OwnerId, "general", At31, At30, "the package is not an account package.")]
     [InlineData("33333333333333333333333333333333", Name, At31, At30, "the account does not exist.")]
+    // #1575 (ruling 3, D6): from must be a 31 version of the package that the migration published from to
+    [InlineData(OwnerId, Name, "v2026.11.1", At30, "from is not a published specVersion 31 version of the package.")] // a 5–30 version
+    [InlineData(OwnerId, Name, "v2026.10.9", At30, "from is not a published specVersion 31 version of the package.")] // no such version
+    [InlineData(OwnerId, Name, ByHand31, At30, "from was not migrated from to.")] // published by hand: no migratedFrom
+    [InlineData(OwnerId, Name, FromAnother31, At30, "from was not migrated from to.")] // migrated from v2026.11.2
     public async Task ARestoreThatIsNotAnExact5To30VersionOfTheAccountsPackage_IsRefused(string owner, string name, string from, string to, string reason)
     {
         var rig = new Rig();
@@ -260,6 +331,8 @@ public class RestorePinTests
         Assert.Equal(RestorePin.NotRestoredPrefix + reason, (string?)answer["outcome"]);
         Assert.Equal($"{Name}@{At31}", await rig.PinAsync());
         Assert.Empty(rig.Settings.Writes);
+        // refused before the pin is read with its ETag
+        Assert.Equal(0, rig.Settings.VersionedReads);
     }
 
     [Fact]
@@ -270,6 +343,14 @@ public class RestorePinTests
 
         await Assert.ThrowsAsync<RequestFailedException>(() => rig.RunAsync(Request()));
         Assert.Empty(rig.Settings.Writes);
+
+        // #1575 (D6): a fault reading from's stamp too
+        var stamp = new Rig();
+        stamp.Registry.ReadFailure = new RequestFailedException(503, "Unavailable");
+
+        await Assert.ThrowsAsync<RequestFailedException>(() => stamp.RunAsync(Request()));
+        Assert.Empty(stamp.Settings.Writes);
+        Assert.Equal(0, stamp.Settings.VersionedReads);
     }
 
     [Fact]
@@ -283,15 +364,19 @@ public class RestorePinTests
         // one write, the pin's; the other settings as they were
         Assert.Equal([(OwnerId, PinKey, $"{Name}@{At30}")], rig.Settings.Writes);
         Assert.Equal("Kind regards", await rig.Settings.ValueAsync(OwnerId, AccountSettingKeys.ProfileClosing));
-        // it holds no latest-pointer or registry writer, no publisher and no job starter: it cannot move them
+        // it holds no latest-pointer or registry writer and no job starter; the publisher (#1575, D6) only for from's stamp
         var held = typeof(RestorePin).GetConstructors().Single().GetParameters().Select(p => p.ParameterType).ToList();
         Assert.Equal(
             [typeof(IAccountStore), typeof(IAccountSettingsStore), typeof(IWorkflowPackageOwnership), typeof(IWorkflowPackageSources),
-                typeof(IWorkflowPackageStore), typeof(Microsoft.Extensions.Logging.ILogger<RestorePin>)],
+                typeof(IWorkflowPackageStore), typeof(V31PackagePublisher), typeof(Microsoft.Extensions.Logging.ILogger<RestorePin>)],
             held);
-        // and the reads only: the account's status and the package's ownership, its source and its load
-        Assert.All(rig.Accounts.ReceivedCalls(), call => Assert.Equal(nameof(IAccountStore.TryGetStatusAsync), call.GetMethodInfo().Name));
+        // and the reads only: the account's status and kind, the package's ownership, its source and its load, from's stamp
+        Assert.All(rig.Accounts.ReceivedCalls(), call => Assert.Contains(
+            call.GetMethodInfo().Name, new[] { nameof(IAccountStore.TryGetStatusAsync), nameof(IAccountStore.GetAccountKindAsync) }));
         Assert.All(rig.Ownership.ReceivedCalls(), call => Assert.Equal(nameof(IWorkflowPackageOwnership.OwnsAsync), call.GetMethodInfo().Name));
+        Assert.Equal([$"{Name}/{At31}/{PublishedStamp.FileName}"], rig.Registry.Reads);
+        Assert.Empty(rig.Registry.Changes);
+        Assert.Empty(rig.Pointer.ReceivedCalls());
     }
 
     // ---- the route ----------------------------------------------------------------------------------------------------
