@@ -15,6 +15,9 @@ namespace Consultologist.Web.Tests;
 /// </summary>
 public class HelpPageTests : ClientRenderTestContext
 {
+    /// <summary>How long a test waits for a render that follows an engine answer; generous, so a loaded machine can't fail it.</summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
+
     private const string Scroll = "consultologistScrollToId";
     private const string Note = "This section applies only to consults run with a specVersion 31 workflow.";
 
@@ -57,7 +60,7 @@ public class HelpPageTests : ClientRenderTestContext
     [Fact]
     public void AFragment_IsScrolledTo_OnceTheSectionShows()
     {
-        var engine = new TaskCompletionSource<EngineView?>();
+        var engine = new TaskCompletionSource<EngineView?>(TaskCreationOptions.RunContinuationsAsynchronously);
         WorkflowService.GetEngineAsync().Returns(engine.Task);
         Services.GetRequiredService<NavigationManager>().NavigateTo("help#model-error-timeout");
 
@@ -65,9 +68,9 @@ public class HelpPageTests : ClientRenderTestContext
         Assert.Empty(JSInterop.Invocations[Scroll]);
 
         engine.SetResult(new EngineView("abc", null, null, PreviewSpecVersions: [31]));
-        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#model-error-timeout")));
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("#model-error-timeout")), Patience);
 
-        page.WaitForAssertion(() => Assert.Single(JSInterop.Invocations[Scroll]));
+        page.WaitForAssertion(() => Assert.Single(JSInterop.Invocations[Scroll]), Patience);
         Assert.Equal("model-error-timeout", JSInterop.Invocations[Scroll].Single().Arguments[0]);
     }
 
@@ -81,7 +84,7 @@ public class HelpPageTests : ClientRenderTestContext
 
         navigation.NavigateTo("help#model-errors");
 
-        page.WaitForAssertion(() => Assert.Single(JSInterop.Invocations[Scroll]));
+        page.WaitForAssertion(() => Assert.Single(JSInterop.Invocations[Scroll]), Patience);
         Assert.Equal("model-errors", JSInterop.Invocations[Scroll].Single().Arguments[0]);
     }
 
@@ -93,7 +96,7 @@ public class HelpPageTests : ClientRenderTestContext
         // a fragment that fails the pattern is never passed on
         navigation.NavigateTo("help#x%20y");
         var page = Render<Consultologist.Web.Pages.Help>();
-        page.WaitForState(() => page.FindAll("#model-errors").Count == 1);
+        page.WaitForState(() => page.FindAll("#model-errors").Count == 1, Patience);
         navigation.NavigateTo("help#a%20b");
         page.Render();
         Assert.Empty(JSInterop.Invocations[Scroll]);
@@ -101,7 +104,7 @@ public class HelpPageTests : ClientRenderTestContext
         // a well-formed one naming no element is passed on; the answer is false and nothing else happens
         JSInterop.Setup<bool>(Scroll, "nothing").SetResult(false);
         navigation.NavigateTo("help#nothing");
-        page.WaitForAssertion(() => Assert.Single(JSInterop.Invocations[Scroll]));
+        page.WaitForAssertion(() => Assert.Single(JSInterop.Invocations[Scroll]), Patience);
         Assert.NotEmpty(page.FindAll("#model-errors"));
     }
 
