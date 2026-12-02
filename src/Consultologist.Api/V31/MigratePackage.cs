@@ -128,7 +128,9 @@ public sealed record AccountPackageBelow31(string Owner, string Name, string Ver
 /// its storage faults not caught either); when its stamp says this migration published it from the pinned version (the
 /// pin move faulted), the package is not migrated or published again: the pin moves to that version and the answer is
 /// <c>published</c> with it. When the pointer's write itself faulted, the pointer names no such version, and the rerun
-/// publishes the package again as a new version.
+/// publishes the package again as a new version. #1575 (ruling 3, D7): that pin moves only while it is still exactly the
+/// version migrated from, with the table's conditional write; otherwise it is left alone and the answer is
+/// <see cref="PinChanged"/>, with the 31 version and, last, the pin found (<c>pin</c>, which no other answer has).
 /// </summary>
 public sealed class MigratePackage(
     IAccountStore accounts,
@@ -158,6 +160,13 @@ public sealed class MigratePackage(
 
     /// <summary>The outcome of a package left at 30 begins so; its reason, the first sentence, follows.</summary>
     public const string NotMigrated = "not migrated: ";
+
+    /// <summary>
+    /// #1575 (ruling 3, D7): the outcome of a rerun over a package already published from its pinned version whose pin is
+    /// no longer exactly that version (the owner changed it, or it is written <c>latest</c> or as a name alone): the pin is
+    /// left alone, and the answer says the 31 version and, last, the pin found.
+    /// </summary>
+    public const string PinChanged = "pin changed";
 
     private const string ManifestFile = "manifest.json";
 
@@ -373,6 +382,9 @@ public sealed class MigratePackage(
     /// (or, in a dry run, <c>would publish</c>) with that version, the pin moved to it unless a dry run, nothing else
     /// written; <c>notices</c> and <c>options</c> its stored migration report's, <c>report</c> its stored publish report,
     /// <c>defaults</c> said when the request gives no options, as a publish answers them. The package is not migrated again.
+    /// #1575 (ruling 3, D7): the pin moves only while it is still exactly the version migrated from
+    /// (<see cref="V31PackagePublisher.MovePinIfUnchangedAsync"/>); otherwise nothing is written and the answer is
+    /// <see cref="PinChanged"/>, with the pin found.
     /// </summary>
     private async Task<JsonObject> AlreadyPublishedAsync(MigratePackageRequest request, Answer answer, PublishedMigration already, CancellationToken ct)
     {
@@ -384,10 +396,20 @@ public sealed class MigratePackage(
         answer.Report = already.PublishReport;
         if (request.Options is null)
             answer.Defaults = MigrationOptionsFile.Defaults;
+
+        // #1575 (D7): only while the pin is still exactly the version migrated from; a dry run reads it and writes nothing
+        var (moved, pin) = await publisher.MovePinIfUnchangedAsync(
+            request.Owner, request.Name, answer.OldVersion!, already.Version, request.Publish, ct);
+        if (!moved)
+        {
+            logger.LogInformation("Bulk publish: a package was published from its pinned version already, and its pin changed since; it was left alone.");
+            answer.Pin = pin;
+            return answer.As(PinChanged);
+        }
+
         if (!request.Publish)
             return answer.As(WouldPublish);
 
-        await publisher.MovePinAsync(request.Owner, request.Name, already.Version, ct);
         logger.LogInformation(
             "Bulk publish: an account package was published from its pinned version already; the pin moved to it. Package={Package}, From={From}, To={To}",
             request.Name, answer.OldVersion, already.Version);
@@ -461,7 +483,10 @@ public sealed class MigratePackage(
         return at < 0 ? (reference, "") : (reference[..at], reference[(at + 1)..]);
     }
 
-    /// <summary>The answer as it is built: every member present (but <c>accountNotices</c>, absent when empty), in the order the route writes them.</summary>
+    /// <summary>
+    /// The answer as it is built: every member present (but <c>accountNotices</c> and <c>movedReads</c>, absent when empty,
+    /// and <c>pin</c>, a <see cref="PinChanged"/> answer's alone), in the order the route writes them.
+    /// </summary>
     private sealed class Answer(string owner, string name)
     {
         public string? OldVersion { get; set; }
@@ -473,6 +498,7 @@ public sealed class MigratePackage(
         public string? Defaults { get; set; }
         public IReadOnlyList<string> AccountNotices { get; set; } = [];
         public IReadOnlyList<string> MovedReads { get; set; } = [];
+        public string? Pin { get; set; }
 
         public JsonObject NotMigrated(string sentence) => As(MigratePackage.NotMigrated + sentence);
 
@@ -483,7 +509,7 @@ public sealed class MigratePackage(
                 ["owner"] = owner,
                 ["name"] = name,
                 ["oldVersion"] = OldVersion,
-                ["newVersion"] = outcome is Published or WouldPublish ? NewVersion : null,
+                ["newVersion"] = outcome is Published or WouldPublish or PinChanged ? NewVersion : null,
                 ["outcome"] = outcome,
                 ["handEditsLeft"] = new JsonArray([.. HandEditsLeft.Select(s => (JsonNode?)JsonValue.Create(s))]),
                 ["notices"] = new JsonArray([.. Notices.Select(s => (JsonNode?)JsonValue.Create(s))]),
@@ -499,6 +525,10 @@ public sealed class MigratePackage(
             // #1549 (D14): after it, and as optional: the files where the migration moved a read to its own paragraph
             if (MovedReads.Count > 0)
                 answer["movedReads"] = new JsonArray([.. MovedReads.Select(s => (JsonNode?)JsonValue.Create(s))]);
+
+            // #1575 (D7): a pin changed answer alone has it, last: the pin found (null when there is none)
+            if (outcome == PinChanged)
+                answer["pin"] = Pin;
             return answer;
         }
     }

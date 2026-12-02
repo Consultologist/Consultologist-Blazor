@@ -58,12 +58,15 @@ public sealed record RestorePinRequest(string Owner, string Name, string From, s
 /// are exact versions (never <c>latest</c>, never a name), the package is an account package, the account exists and the
 /// package is the account's; <c>name@to</c> exists, loads as a 5–30 job start loads it
 /// (<see cref="IWorkflowPackageStore.ResolveAsync"/>) and is at a <see cref="WorkflowPackageStore.SupportedSpecVersions"/>
-/// version below 31; the pin is read with its ETag (none: not restored; already <c>name@to</c>: <see cref="Restored"/>; anything
-/// but exactly <c>name@from</c>: <see cref="Changed"/>); a preview is <see cref="WouldRestore"/>; then the pin is replaced
-/// only while it is as read (<see cref="IAccountSettingsStore.SaveIfUnchangedAsync"/>), so a change made in between is
-/// never overwritten (<see cref="Changed"/>, with the pin read again). It never moves a latest pointer, writes the registry,
-/// saves another setting or starts a job. A storage fault (a pin, the account, a version's blobs) is not caught: the
-/// route's 500. Log lines carry no request text.
+/// version below 31; #1575 (ruling 3, D6): <c>name@from</c> has a 31 stamp in the account's registry
+/// (<see cref="V31PackagePublisher.ReadMigratedFromAsync"/>) whose <c>migratedFrom</c> is <c>to</c>; the pin is read with
+/// its ETag (none: not restored; already <c>name@to</c>: <see cref="Restored"/>; anything but exactly <c>name@from</c>:
+/// <see cref="Changed"/>); a preview is <see cref="WouldRestore"/>; then the pin is replaced only while it is as read
+/// (<see cref="IAccountSettingsStore.SaveIfUnchangedAsync"/>), so a change made in between is never overwritten
+/// (<see cref="Changed"/>, with the pin read again), and a write that answered false whose pin, read again, is
+/// <c>name@to</c> (its answer was lost, D5) is <see cref="Restored"/>. It never moves a latest pointer, writes the registry,
+/// saves another setting or starts a job: the publisher is held for <c>from</c>'s stamp alone. A storage fault (a pin, the
+/// account, a version's blobs, a stamp) is not caught: the route's 500. Log lines carry no request text.
 /// </summary>
 public sealed class RestorePin(
     IAccountStore accounts,
@@ -71,6 +74,7 @@ public sealed class RestorePin(
     IWorkflowPackageOwnership ownership,
     IWorkflowPackageSources sources,
     IWorkflowPackageStore packages,
+    V31PackagePublisher publisher,
     ILogger<RestorePin> logger)
 {
     /// <summary>The outcome of a pin written to <c>name@to</c>, or found there already.</summary>
@@ -105,7 +109,15 @@ public sealed class RestorePin(
         if (await LoadRefusalAsync(target!, ct) is { } refusal)
             return Answer(request, NotRestoredPrefix + refusal, null);
 
-        // 3. the pin, with its ETag
+        // 3. (#1575, D6) from is a published 31 version of the package, and its stamp says it was migrated from to
+        var kind = await accounts.GetAccountKindAsync(owner, ct);
+        var (is31, migratedFrom) = await publisher.ReadMigratedFromAsync(string.IsNullOrWhiteSpace(kind) ? null : kind, name, from, ct);
+        if (!is31)
+            return Answer(request, NotRestoredPrefix + "from is not a published specVersion 31 version of the package.", null);
+        if (migratedFrom != to)
+            return Answer(request, NotRestoredPrefix + "from was not migrated from to.", null);
+
+        // 4. the pin, with its ETag
         var pinKey = WorkflowPackagePinResolver.PackagePinSettingKey;
         var restored = target!.ToString();
         if (await settings.GetVersionedAsync(owner, pinKey, ct) is not { } pin)
@@ -115,19 +127,27 @@ public sealed class RestorePin(
         if (pin.Setting.Value != $"{name}@{from}")
             return Answer(request, Changed, pin.Setting.Value);
 
-        // 4. a preview
+        // 5. a preview
         if (!request.Write)
             return Answer(request, WouldRestore, pin.Setting.Value);
 
-        // 5. the write, only while the pin is as read
+        // 6. the write, only while the pin is as read
         if (await settings.SaveIfUnchangedAsync(owner, pinKey, restored, "text/plain", pin.ETag, ct))
         {
             logger.LogInformation("Restore pin: an account's pin was restored to an exact 5-30 version.");
             return Answer(request, Restored, restored);
         }
 
+        // (#1575, D5) a write that worked but whose answer was lost (a retry met its own 412): the pin is the version restored
+        var again = (await settings.GetVersionedAsync(owner, pinKey, ct))?.Setting.Value;
+        if (again == restored)
+        {
+            logger.LogInformation("Restore pin: an account's pin was found restored after a write that answered false.");
+            return Answer(request, Restored, again);
+        }
+
         logger.LogInformation("Restore pin: an account's pin changed between its read and the write; it was left alone.");
-        return Answer(request, Changed, (await settings.GetVersionedAsync(owner, pinKey, ct))?.Setting.Value);
+        return Answer(request, Changed, again);
     }
 
     /// <summary>
