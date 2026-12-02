@@ -353,11 +353,11 @@ on the host account): every instance of either orchestrator that is `Running`,
 `Pending` or `Suspended` (a suspended job holds like a running one). The script
 prints one line per job: its id, status, source, engine (`31` or `5-30`) and a
 note. A scheduled job beyond the window is noted as sleeping through the
-release and does not change the last line. The job index gives each one's status and wake time; where a job
-has several index rows, a row that is not `Queued` gives its status. The index
-alone is not enough: it holds rows left at `Queued` by starts whose
-orchestration was never scheduled (seven from August and September 2026),
-which would hold a drain forever. The script lists those separately and
+release and does not change the last line. The job index gives each one's
+status and wake time; where a job has several index rows, a row that is not
+`Queued` gives its status. The index alone is not enough: it holds rows left at
+`Queued` by starts whose orchestration was never scheduled (seven from August
+and September 2026), which would hold a drain forever. The script lists those separately and
 doesn't count them, unless the row reads *"Waiting for an update to finish"*:
 that is a job parked by a drain, and it is listed as parked.
 
