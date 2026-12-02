@@ -655,16 +655,17 @@ it). Send `owners.json` only when it lists no `unknown` package.
 **A `pin changed` row** (#1575, ruling 3). The rerun found the package already published at 31 from its pinned version,
 and the owner's pin neither exactly `name@<the version migrated from>` nor exactly `name@<the 31 version>`: the owner
 (or anyone) changed it or removed it, or it is written `name@latest` or as a name alone. The pin is left as found. A pin
-written `name@latest` or as a name alone follows the latest pointer, which the bulk publish moved to the 31 version, so
-it runs the 31 version (once the engine's cached pointer is read again), and a rollback must count it: the restore moves
-only a pin that is exactly the 31 version, so it reports such a row and exits 1 (`not published: pin changed`,
-*Restoring the pins*, below). The row is the engine's answer, as for any other outcome: `newVersion` is the 31 version,
-and a last member `pin` is the pin found (text, or `null` when there is none). The line is printed, the run exits 1 at
-least (an exit of 2 stays 2), and `owners.json` lists the package under `published` with the outcome `pin changed`. The
-row is not carried forward: a later run that does not list the package drops it. If the package's folder holds
-`options.json` or `hand-edits/`, that run stops with exit 2 before anything is sent, naming the folder as one that
-matches no package (*The folder*, above); set it aside then and run again. Tell the owner the 31 version is published
-and their pin was left as they set it; moving it is theirs.
+written `name@latest` follows the latest pointer, which the bulk publish moved to the 31 version, so it runs the 31
+version (once the engine's cached pointer is read again). The restore moves only a pin that is exactly the 31 version,
+so it reports such a row and exits 1, as it does for any other pin of the package that is not an exact version (the name
+alone among them), whose version it cannot tell (`not published: pin changed`, *Restoring the pins*, below). The row is
+the engine's answer, as for any other outcome: `newVersion` is the 31 version, and a last member `pin` is the pin found
+(text, or `null` when there is none). The line is printed, the run exits 1 at least (an exit of 2 stays 2), and
+`owners.json` lists the package under `published` with the outcome `pin changed`. The row is not carried forward: a
+later run that does not list the package drops it. If the package's folder holds `options.json` or `hand-edits/`, that
+run stops with exit 2 before anything is sent, naming the folder as one that matches no package (*The folder*, above);
+set it aside then and run again. Tell the owner the 31 version is published and their pin was left as they set it;
+moving it is theirs.
 
 **Exit codes:** 0, every package published (or would); 1, a package is not migrated or its pin changed, or, in a dry
 run, an account's active package could not be read; 2, usage, a `--publish` run whose list counts a package it could
@@ -740,13 +741,16 @@ run it with `--write`.
   migrated, or a dry run's; its pin never moved, so there is nothing to restore. Not sent.
 - `not published: pin changed`: the package's latest row in the bulk record is the rerun's `pin changed`: the rerun left
   the pin as it found it. Not sent; the row's `foundPin` is the bulk row's `pin`, and the line says it (`(pin found:
-  <pin>)`, `(no pin found)`, or `(pin not recorded)` when the bulk row has no `pin` member or one that is not text).
-  When the pin is `null`, names another package, or is another exact version of the package than the row's `newVersion`,
-  it does not run the 31 version, and the exit stays as the other packages leave it. Any other pin runs, or may run, the
-  31 version: `name@latest` and the name alone follow the latest pointer, which the bulk publish moved to the 31
-  version; `name@<the 31 version>` is it; a pin not recorded is not known. The line then adds `, which may run the 31
-  version: tell the owner`, and the run exits 1 at least (an exit of 2 stays 2). The restore moves only a pin that is
-  exactly the 31 version, so such a pin is the owner's to set: tell the owner, as for `changed`.
+  <pin>)`, `(no pin found)`, or `(pin not recorded)` when the bulk row has no `pin` member or one that is not text). The
+  pin is classed trimmed, as the engine reads it. When the bulk row says the account has no pin (`pin` is `null`), or
+  the pin names another package, or is another exact version of the package than the row's `newVersion`, it does not run
+  the 31 version, and the exit stays as the other packages leave it. Any other pin runs, or may run, the 31 version:
+  `name@latest` follows the latest pointer, which the bulk publish moved to the 31 version; `name@<the 31 version>` is
+  it; any other pin of the package that is not an exact version (the name alone among them), and a bulk row with no
+  `pin` member (or one that is not text), are counted too, since the tool cannot tell what such a pin runs. The line
+  then adds `, which may run the 31 version: tell the owner`, and the run exits 1 at least (an exit of 2 stays 2). The
+  restore moves only a pin that is exactly the 31 version, so such a pin is the owner's to set: tell the owner, as for
+  `changed`.
 - `not published: already at specVersion 31`: the package's latest row in the bulk record is exactly
   `not migrated: The package is already at specVersion 31.`, with or without a saved entry. A later bulk run replaced
   the row of a package it had published, so its pin may be at 31 and the restore can't account for it: the run exits 1

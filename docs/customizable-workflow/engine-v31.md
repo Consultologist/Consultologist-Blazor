@@ -1100,20 +1100,26 @@ or gives a member of the wrong shape (or deletes `manifest.json`) is a 400 with 
    package, or that the pin does not name: A11-016. A stored package that cannot be read: A11-007 (the fault logged by
    its type). **A version already published from it** (#1549, ruling 13, D13: a rerun after a publish whose pin move
    faulted): the package's latest version is read (`V31PackagePublisher.FindMigrationAsync`: the latest pointer, then
-   that version's stamp); when its stamp's `migratedFrom` is the version the pin names, nothing is migrated or
-   published again. `notices` and `options` are the version's stored migration report's, `report` its stored publish
-   report, and `defaults` is said when no `options` are given, as for a publish. **The pin moves to that version only
-   while it is still exactly `name@<the version migrated from>`** (#1575, ruling 3, D7;
+   that version's stamp); when its stamp's `migratedFrom` is the version the pin names, nothing is migrated or published
+   again. `notices` and `options` are the version's stored migration report's, `report` its stored publish report, and
+   `defaults` is said when no `options` are given, as for a publish. **The pin moves to that version only while it is
+   still exactly `name@<the version migrated from>`** (#1575, ruling 3, D7;
    `V31PackagePublisher.MovePinIfUnchangedAsync`; the pointer names the version already): the pin is read with its ETag
    and written with `SaveIfUnchangedAsync`, the conditional write the restore uses, so an owner's change is never
-   overwritten. Moved (or found there after a write that answered false, its answer lost), the answer is `published`
-   with the version as `newVersion`. Otherwise (the pin is another value or none, or the write answers false and the pin
-   read again is not the 31 version) nothing is written and the answer is `pin changed` (`MigratePackage.PinChanged`),
-   with the 31 version as `newVersion` and the pin found as `pin`. A pin written `name@latest` or as a name alone is not
-   exact, so it is left alone too: it follows the latest pointer to the 31 version by itself. A dry run reads the pin
-   the same way and answers `would publish` or `pin changed`, writing nothing. A latest version that is the pinned one, that has no 31 stamp,
-   that was published by hand (no `migratedFrom`) or migrated from another version is not taken: the steps below run
-   as before. A fault reading the pointer or the version's files is a 500, as a storage fault of the publish is.
+   overwritten. Moved, found exactly `name@<the 31 version>` by the first read (nothing is written then), or found there
+   after a write that answered false (its answer lost), the answer is `published` with the version as `newVersion`.
+   Otherwise (the pin is another value or none, or the write answers false and the pin read again is not the 31 version)
+   nothing is written and the answer is `pin changed` (`MigratePackage.PinChanged`), with the 31 version as `newVersion`
+   and the pin found as `pin`. A pin written `name@latest` or as a name alone is not exact, so it is left alone too.
+   `name@latest` follows the latest pointer, which the bulk publish moved to the 31 version, so it runs the 31 version;
+   a name alone is not a pin the resolver reads (`WorkflowPackageRef.TryParse` needs exactly one `@`), so the account
+   falls back to the default package. The restore counts both, and any other pin of the package that is not an exact
+   version, since it cannot tell what such a pin runs and moves only a pin that is exactly the 31 version: it reports
+   such a `pin changed` row and exits 1 (`registry-operations.md`, "Restoring the pins"). A dry run reads the pin the
+   same way and answers `would publish` or `pin changed`, writing nothing. A latest version that is the pinned one, that
+   has no 31 stamp, that was published by hand (no `migratedFrom`) or migrated from another version is not taken: the
+   steps below run as before. A fault reading the pointer or the version's files is a 500, as a storage fault of the
+   publish is.
 2. **The choices:** `options` read with `Migration31Options.FromJson` (A10-070 to A10-072, A10-082), or the defaults,
    said in the answer's `defaults` (A10-083).
 3. **The migration** (`WorkflowPackageMigration30To31.Migrate`, with the 24 → 25 rung's contract resolver): a refusal is

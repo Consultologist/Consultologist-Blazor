@@ -256,13 +256,14 @@ Each notice reads:
   ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1575), ruling 3), with the conditional write
   the restore uses (§ 1.7): a pin already exactly the 31 version is left as it is, and the answer is `published`; a pin
   its owner changed or removed, or written `@latest` or as a name alone, is left alone, and the answer is `pin changed`,
-  with the 31 version and the pin found. A pin written `@latest` or as a name alone follows the latest pointer, which
-  the bulk publish moved to 31, so it runs the 31 version, and the restore counts it (§ 1.7). The bulk publish records
-  that row as answered, lists it in the owners' list under `published` with its outcome, exits 1 at least, and does not
-  carry it forward. The engine's list gives each package's owner's pin as stored (or none) and the package's latest
-  version beside the exact version the pin resolves to, and before a `--publish` run sends its first publish it saves
-  them in `pins-before-publish.json`, one entry per package, never rewritten or removed by a later run (a rerun adds
-  only packages not saved yet; a dry run writes nothing to it), for the rollback (§ 1.7;
+  with the 31 version and the pin found. A pin written `@latest` follows the latest pointer, which the bulk publish
+  moved to 31, so it runs the 31 version; the restore counts it, and any other pin of the package that is not an exact
+  version (the name alone among them), whose version it cannot tell (§ 1.7). The bulk publish records that row as
+  answered, lists it in the owners' list under `published` with its outcome, exits 1 at least, and does not carry it
+  forward. The engine's list gives each package's owner's pin as stored (or none) and the package's latest version
+  beside the exact version the pin resolves to, and before a `--publish` run sends its first publish it saves them in
+  `pins-before-publish.json`, one entry per package, never rewritten or removed by a later run (a rerun adds only
+  packages not saved yet; a dry run writes nothing to it), for the rollback (§ 1.7;
   [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1570), ruling 5). **A `--publish` run publishes
   nothing while the list counts a package it could not read** (its latest pointer or its owner's pin;
   [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1575), ruling 3): it stops once the list is
@@ -391,20 +392,21 @@ recorded and announced to owners. The engine keeps running 30 throughout
   still means 31**: the package's latest version stays the 31 one. It never moves a latest version, changes a published
   version or another setting, or starts a job. A package the bulk record does not have as published is reported and not
   sent (an `unknown` one counts as not restored; a `pin changed` one counts as not restored only when the pin its row
-  found may run the 31 version: `@latest`, a name alone, exactly the 31 version, or none recorded; the restore moves
-  only a pin that is exactly the 31 version, so that pin is the owner's to set, and the operator tells the owner). A
-  package whose latest bulk row is *"not migrated: The package is already at specVersion 31."* (a later run replaced its
-  published row) is reported `not published: already at specVersion 31`, not sent, and the run exits 1: its pin may be
-  at 31, and the restore can't account for it. A package whose saved version is not the version the engine migrated from
-  (the bulk row's `oldVersion`: the owner published another version after an earlier `--publish` run saved the pins), or
-  whose row has no `oldVersion`, is reported as `saved version differs from the version migrated`, with both versions,
-  and not sent: restoring to the version migrated instead is the owner's decision. Each result of a `--write` run is
-  recorded with its time and the old pin; the new pin only in a `restored` row (written, or found there already), and
-  the pin found in a row that did not write (always for `changed` and for `pin changed`); running it again is safe. The
-  tool sends owners nothing: the operator announces a rollback to the owners the restore record names. Moving forward
-  again is the bulk publish's rerun, which moves each pin to the version already migrated from it, only while the pin is
-  still exactly the restored version (`pin changed` otherwise), and publishes nothing new. Building the tool does not
-  approve running it: **the owner approves each production run.**
+  found may run the 31 version: `@latest`, exactly the 31 version, any other pin of the package that is not an exact
+  version (a name alone among them), or a bulk row with no `pin` member, though not a row saying the account has no pin;
+  the restore moves only a pin that is exactly the 31 version, so that pin is the owner's to set, and the operator tells
+  the owner). A package whose latest bulk row is *"not migrated: The package is already at specVersion 31."* (a later
+  run replaced its published row) is reported `not published: already at specVersion 31`, not sent, and the run exits 1:
+  its pin may be at 31, and the restore can't account for it. A package whose saved version is not the version the
+  engine migrated from (the bulk row's `oldVersion`: the owner published another version after an earlier `--publish`
+  run saved the pins), or whose row has no `oldVersion`, is reported as `saved version differs from the version
+  migrated`, with both versions, and not sent: restoring to the version migrated instead is the owner's decision. Each
+  result of a `--write` run is recorded with its time and the old pin; the new pin only in a `restored` row (written, or
+  found there already), and the pin found in a row that did not write (always for `changed` and for `pin changed`);
+  running it again is safe. The tool sends owners nothing: the operator announces a rollback to the owners the restore
+  record names. Moving forward again is the bulk publish's rerun, which moves each pin to the version already migrated
+  from it, only while the pin is still exactly the restored version (`pin changed` otherwise), and publishes nothing
+  new. Building the tool does not approve running it: **the owner approves each production run.**
 - **The rollback is rehearsed on dev before the bump** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6993324671)): after the
   dry-run migration, the operator moves the pins back (the restore tool, above), runs a 30 job to
   completion, moves the pins forward again (the bulk publish's rerun), and records how long each move

@@ -381,19 +381,21 @@ What counts is the task hub's own instance table (`consultologistjobsInstances`
 on the host account): every instance of either orchestrator that is `Running`,
 `Pending` or `Suspended` (a suspended job holds like a running one). The script
 prints one line per job: its id, status, source, engine (`31` or `5-30`) and a
-note. A scheduled job beyond the window is noted as sleeping through the
-release and does not change the last line. A suspended job's note is
-`suspended: holds the release until it is resumed or terminated`, whatever its
-index row says (one scheduled beyond the window keeps its own note, with
-`, suspended` added): a suspended job does not go on by itself, so under the
-hold it keeps the last line at `Wait` for ever, and under a drain `producing`
-does not count it. Resume it, or terminate it, and run the script again. The job index gives each one's
-status and wake time; where a job has several index rows, a row that is not
-`Queued` gives its status. The index alone is not enough: it holds rows left at
-`Queued` by starts whose orchestration was never scheduled (seven from August
-and September 2026), which would hold a drain forever. The script lists those
-separately and doesn't count them, unless the row reads *"Waiting for an update
-to finish"*: that is a job parked by a drain, and it is listed as parked.
+note. A scheduled job beyond the window is noted as sleeping through the release
+and does not change the last line. A suspended job's note is `suspended: holds
+the release until it is resumed or terminated`, whatever its index row says (one
+scheduled beyond the window keeps its own note, with `, suspended` added): a
+suspended job does not go on by itself, so under the hold it keeps the last line
+at `Wait` for ever, and under a drain `producing` does not count it. Resume or
+terminate that orchestration instance itself (its instance id is the job's id),
+not `POST Admin/Resume`, which ends a drain and does not resume a suspended
+instance; then run the script again. The job index gives each one's status and
+wake time; where a job has several index rows, a row that is not `Queued` gives
+its status. The index alone is not enough: it holds rows left at `Queued` by
+starts whose orchestration was never scheduled (seven from August and September
+2026), which would hold a drain forever. The script lists those separately and
+doesn't count them, unless the row reads *"Waiting for an update to finish"*:
+that is a job parked by a drain, and it is listed as parked.
 
 The script reads every page of both tables. If a query fails, an answer is
 not the JSON it expects, or a row lacks a column it reads, it writes one line
