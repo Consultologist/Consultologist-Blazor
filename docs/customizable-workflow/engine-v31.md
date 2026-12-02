@@ -986,7 +986,8 @@ account can use the app and is listed in `Operators__AppUserIds`. CORS is applie
 `producing` counts this engine's orchestrations (`ConsultGenerationOrchestrator` and
 `ConsultGenerationOrchestratorV31`) that are pending, or that are running and neither asleep on a schedule (custom
 status `Scheduled`) nor waiting for an update. Delivery runs inside the orchestration, so a job that is delivering
-counts as producing.
+counts as producing. It reads `Pending` and `Running` instances only: a `Suspended` instance is not counted
+by `producing`, though `scripts/show-active-jobs.sh` counts it and holds for it.
 
 **During a drain:**
 

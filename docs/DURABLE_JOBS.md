@@ -310,12 +310,19 @@ behind the drain would replay on an engine without `check-drain`.
 2. **Hold new jobs:** set `Jobs__HoldNewJobs=true` (the app restarts).
 3. **Check that nothing is parked:** `GET Admin/Drain` says `parked: 0`, or the
    script, with `TEXT_ACCOUNT`, says `Parked jobs: none.`
-4. **Wait until no job is running:** the script ends `Safe to release`.
-5. **Deploy the earlier release**, verify it, and clear the hold, as in steps
+4. **Read the script's job lines before the deploy, not only its last line.** A
+   job the script marks `31` in its engine column that is asleep on its timer
+   (its line says it sleeps through the release) means **the rollback must not
+   go ahead**: it would wake on an engine without 31. Wait for it to run and
+   finish, or fix forward. The last line alone does not show this: `Safe to
+   release` is printed with such a job listed.
+5. **Wait until no job is running:** the script ends `Safe to release`.
+6. **Deploy the earlier release**, verify it, and clear the hold, as in steps
    3–5 above.
 
 **After the first production 31 job, don't go back to an engine without 31:**
-fix problems in a release that supports 31.
+fix problems in a release that supports 31. Step 4 is the same rule for a job
+that is still asleep: a 31 job in the engine column stops the rollback.
 
 ### Later releases
 
@@ -326,7 +333,10 @@ and Resume:
 1. `POST Admin/Drain`.
 2. Poll `GET Admin/Drain` until `producing` is 0. It counts both
    orchestrators, `ConsultGenerationOrchestrator` (5–30) and
-   `ConsultGenerationOrchestratorV31` (31), as the script does.
+   `ConsultGenerationOrchestratorV31` (31), but only the `Pending` and `Running`
+   ones that are not asleep on a schedule or waiting for an update. It does not
+   count a `Suspended` instance, which the script does, so run the script as
+   well before the deploy.
 3. Deploy, and verify.
 4. `POST Admin/Resume`: parked jobs start, and waiting ones go on.
 
@@ -339,8 +349,11 @@ HOST_ACCOUNT=<host> INDEX_ACCOUNT=<index> TEXT_ACCOUNT=<text> ./scripts/show-act
 ```
 
 What counts is the task hub's own instance table (`consultologistjobsInstances`
-on the host account): every instance of either orchestrator that is `Running`
-or `Pending`. The job index gives each one's status and wake time; where a job
+on the host account): every instance of either orchestrator that is `Running`,
+`Pending` or `Suspended` (a suspended job holds like a running one). The script
+prints one line per job: its id, status, source, engine (`31` or `5-30`) and a
+note. A scheduled job beyond the window is noted as sleeping through the
+release and does not change the last line. The job index gives each one's status and wake time; where a job
 has several index rows, a row that is not `Queued` gives its status. The index
 alone is not enough: it holds rows left at `Queued` by starts whose
 orchestration was never scheduled (seven from August and September 2026),
@@ -350,7 +363,9 @@ that is a job parked by a drain, and it is listed as parked.
 
 The script reads every page of both tables. If a query fails, an answer is
 not the JSON it expects, or a row lacks a column it reads, it writes one line
-on stderr, exits 1, and gives no verdict: run it again.
+on stderr, exits 1, and gives no verdict: run it again. A full page (1000
+rows) with no continuation marker is such a failed read, since the answer may
+have been cut.
 
 `TEXT_ACCOUNT` is the text account (`TextStorage__BlobServiceUri`). With it,
 and a sign-in that can list that account's blobs, the script lists the parked
