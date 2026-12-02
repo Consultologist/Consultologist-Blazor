@@ -17,8 +17,10 @@ public sealed record RestorePinsArguments(string Folder, Uri Engine, bool Write)
 /// (<see cref="BulkPublishScript.RecordFile"/>) from the operator's folder; either missing, not reading, or written for
 /// another engine (or the saved pins holding two entries for a package) is <see cref="Fault"/>, nothing sent. Then, for each
 /// package of the record (its latest row), in its order: a row that is not <c>published</c> is
-/// <see cref="NotPublishedPrefix"/> and its outcome's kind alone (<c>not migrated</c>, <c>would publish</c>, <c>unknown</c>,
-/// the last of which may have been published); a <c>published</c> row with no <c>newVersion</c> is
+/// <see cref="NotPublishedPrefix"/> and its outcome's kind alone (<c>not migrated</c>, <c>would publish</c>,
+/// <see cref="PinChangedKind"/>, <c>unknown</c>, the last of which may have been published; #1575, D10: a row that is
+/// exactly <c>not migrated: The package is already at specVersion 31.</c> is <see cref="AlreadyAt31Kind"/>, a pin at 31 the
+/// restore can't account for); a <c>published</c> row with no <c>newVersion</c> is
 /// <see cref="NoVersionRecorded"/>; a package with no saved entry, or one it cannot read (its <c>pin</c> neither text nor
 /// null, its <c>resolved</c> not text), is <see cref="NothingSaved"/>; one saved with no pin is <see cref="NoPinWasSet"/>;
 /// one whose saved <c>resolved</c> is not the row's <c>oldVersion</c> (the version the engine migrated from), or whose row
@@ -26,15 +28,19 @@ public sealed record RestorePinsArguments(string Folder, Uri Engine, bool Write)
 /// <c>migratedFrom</c>): restoring to the version migrated instead is the owner's decision; none of these is sent. Any other is sent (<c>POST Admin/RestorePin</c>, one account a call) to move the pin from the
 /// row's <c>newVersion</c> (the 31 version the bulk publish gave it) to the saved <c>resolved</c> version, the exact version
 /// the pin named before, whatever form the saved pin had (<c>latest</c>, a name alone). The engine decides and answers
-/// <see cref="Restored"/>, <see cref="WouldRestore"/>, <see cref="Changed"/> (with the pin it found, kept as
-/// <c>foundPin</c>) or <see cref="NotRestoredPrefix"/> with its reason; an answer that is not one of those (a fault, a
+/// <see cref="Restored"/>, <see cref="WouldRestore"/>, <see cref="Changed"/> or <see cref="NotRestoredPrefix"/> with its
+/// reason; an answer that is not one of those (a fault, a
 /// timeout, a lost answer) is <c>unknown: &lt;fault&gt;</c>, without the answer's text, and stops the run: the next run asks
 /// again, and the engine checks the pin before it writes. A <c>--write</c> run writes <see cref="RecordFile"/> after every
-/// row (each row its owner, name, old pin, new pin, outcome and time) through a temporary file moved over it, carrying
+/// row (each row its owner, name, old pin, new pin, outcome and time; #1575, D9: the new pin <c>name@to</c> in a
+/// <see cref="Restored"/> row alone, null in every other; <c>foundPin</c>, before the time, in a <see cref="Changed"/> row
+/// always, null when the pin is gone, and in any other row that is not <see cref="Restored"/> whose answer carried a pin as
+/// text) through a temporary file moved over it, carrying
 /// forward the latest earlier row of each package it did not answer whose outcome is <c>restored</c> or <c>unknown</c>; a
 /// preview prints its rows and writes no record, so the last write run's results stay. It never writes the saved pins. An
 /// exception is said by its type alone. Exits <see cref="Clean"/> when every pin is restored (or, in a preview, would be;
-/// a package not migrated, whose pin never moved, does not count), <see cref="NotRestoredExit"/> when any is not,
+/// a package not migrated, a dry run's or a pin changed one, whose pin the bulk publish never moved, does not count),
+/// <see cref="NotRestoredExit"/> when any is not (<see cref="AlreadyAt31Kind"/> among them),
 /// <see cref="Fault"/> on a usage error, a file it cannot read or write, or an <c>unknown</c> row. It talks only to the
 /// engine it is given, by the bulk publish's rule (<see cref="BulkPublishScript.ReadEngine"/>).
 /// </summary>
@@ -43,7 +49,7 @@ public static class RestorePinsScript
     /// <summary>Exit 0: every pin restored, or, in a preview, would be.</summary>
     public const int Clean = 0;
 
-    /// <summary>Exit 1: a pin is not restored (changed since, refused, no pin was set, nothing saved for it, no 31 version recorded, the saved version not the one migrated, its package unknown in the bulk record).</summary>
+    /// <summary>Exit 1: a pin is not restored (changed since, refused, no pin was set, nothing saved for it, no 31 version recorded, the saved version not the one migrated, its package unknown or already at specVersion 31 in the bulk record).</summary>
     public const int NotRestoredExit = 1;
 
     /// <summary>Exit 2: a usage error, a file missing, not reading or of another engine, a record that cannot be written, or an <c>unknown</c> row.</summary>
@@ -85,6 +91,20 @@ public static class RestorePinsScript
     /// </summary>
     public const string NotPublishedPrefix = "not published: ";
 
+    /// <summary>
+    /// #1575 (ruling 3, D10): after <see cref="NotPublishedPrefix"/>, the kind of a package whose latest bulk row is
+    /// <c>not migrated: </c> and the sentence that it is already at specVersion 31: a pin at 31 the restore can't account
+    /// for. Not sent, and the run exits <see cref="NotRestoredExit"/> at least.
+    /// </summary>
+    public const string AlreadyAt31Kind = "already at specVersion 31";
+
+    /// <summary>
+    /// #1575 (ruling 3, D8): after <see cref="NotPublishedPrefix"/>, the kind of a package whose latest bulk row is the
+    /// rerun's <c>pin changed</c> (<c>MigratePackage.PinChanged</c>): the bulk publish never moved that pin. Not sent, and it
+    /// leaves the exit as it is.
+    /// </summary>
+    public const string PinChangedKind = "pin changed";
+
     /// <summary>The outcome of a <c>published</c> row with no 31 version (a row marked published by hand without its <c>newVersion</c>): not sent.</summary>
     public const string NoVersionRecorded = "no 31 version recorded";
 
@@ -99,6 +119,9 @@ public static class RestorePinsScript
     private const string WouldPublishKind = "would publish";
 
     private const string UnknownKind = "unknown";
+
+    /// <summary>#1575 (D10): the bulk row of a package the engine listed at 31 already: <c>not migrated: </c> and A10-015's sentence for 31.</summary>
+    private static readonly string AlreadyAt31Outcome = NotMigratedKind + ": " + V31.Migration.MigrationSentences.AlreadyAt(31);
 
     /// <summary>The outcome of a row the engine did not answer for (it may have been written): <c>unknown: &lt;fault&gt;</c>.</summary>
     private const string UnknownPrefix = "unknown: ";
@@ -212,7 +235,9 @@ public static class RestorePinsScript
             }
 
             var bulkOutcome = Text(row?["outcome"]);
-            if (bulkOutcome != "published")
+            if (bulkOutcome == AlreadyAt31Outcome)
+                asks.Add((owner, name, null, null, NotPublishedPrefix + AlreadyAt31Kind));
+            else if (bulkOutcome != "published")
                 asks.Add((owner, name, null, null, NotPublishedPrefix + KindOf(bulkOutcome)));
             else if (Text(row?["newVersion"]) is { } from && from.Length > 0)
                 asks.Add((owner, name, from, Text(row?["oldVersion"]) is { Length: > 0 } old ? old : null, null));
@@ -279,9 +304,9 @@ public static class RestorePinsScript
                 if (Text(answer?["outcome"]) is { } said && (said is Restored or WouldRestore or Changed || said.StartsWith(NotRestoredPrefix, StringComparison.Ordinal)))
                 {
                     outcome = said;
-                    // the pin the owner (or anyone) set since, a package reference, for whoever follows up
-                    if (said == Changed)
-                        found = Text(answer!["pin"]);
+                    // #1575 (D9): the pin the engine found (the owner's, or anyone's, set since), a package reference, for
+                    // whoever follows up
+                    found = Text(answer!["pin"]);
                 }
                 else
                 {
@@ -292,15 +317,17 @@ public static class RestorePinsScript
                 }
             }
 
+            // #1575 (D9): the record's new pin is the pin written, so only a restored row has one; a row that did not write
+            // keeps the pin found, when the engine answered one (a changed row always, null when the pin is gone)
             var result = new JsonObject
             {
                 ["owner"] = owner,
                 ["name"] = name,
                 ["oldPin"] = from is null ? null : $"{name}@{from}",
-                ["newPin"] = to is null ? null : $"{name}@{to}",
+                ["newPin"] = outcome == Restored ? $"{name}@{to}" : null,
                 ["outcome"] = outcome,
             };
-            if (outcome == Changed)
+            if (outcome == Changed || (outcome != Restored && found is not null))
                 result["foundPin"] = found;
             if (outcome == SavedVersionDiffers)
             {
@@ -349,6 +376,8 @@ public static class RestorePinsScript
             + $"{Counted(outcomes, NotPublishedPrefix + NotMigratedKind, "not published (not migrated)")}"
             + $"{Counted(outcomes, NotPublishedPrefix + WouldPublishKind, "not published (would publish)")}"
             + $"{Counted(outcomes, NotPublishedPrefix + UnknownKind, "not published (unknown)")}"
+            + $"{Counted(outcomes, NotPublishedPrefix + AlreadyAt31Kind, $"not published ({AlreadyAt31Kind})")}"
+            + $"{Counted(outcomes, NotPublishedPrefix + PinChangedKind, $"not published ({PinChangedKind})")}"
             + $"{(unknownNow > 0 ? $", {unknownNow} unknown" : "")}"
             + $"{(arguments.Write ? $"; written {RecordFile}." : " (preview; pass --write to restore); no record written.")}"));
         return exit;
@@ -367,11 +396,15 @@ public static class RestorePinsScript
         outcome is null ? UnknownKind
         : outcome.StartsWith(NotMigratedKind + ": ", StringComparison.Ordinal) ? NotMigratedKind
         : outcome == WouldPublishKind ? WouldPublishKind
+        : outcome == PinChangedKind ? PinChangedKind
         : UnknownKind;
 
-    /// <summary>Whether <paramref name="outcome"/> is of a package whose pin the bulk publish never moved: nothing to restore.</summary>
+    /// <summary>
+    /// Whether <paramref name="outcome"/> is of a package whose pin the bulk publish never moved: nothing to restore. #1575
+    /// (D8): a <c>pin changed</c> row's pin was left as found.
+    /// </summary>
     private static bool LeftAtItsPin(string outcome) =>
-        outcome is NotPublishedPrefix + NotMigratedKind or NotPublishedPrefix + WouldPublishKind;
+        outcome is NotPublishedPrefix + NotMigratedKind or NotPublishedPrefix + WouldPublishKind or NotPublishedPrefix + PinChangedKind;
 
     /// <summary>
     /// The rows of the record at <paramref name="path"/> (none when there is no file), or null, the reason said on
