@@ -218,7 +218,7 @@ public class Diagrams530E2ETests
         var (page, _) = await OpenRunDiagramAsync(Fixtures530.Run("chain-completed"));
         try
         {
-            const string inside = "() => { const p = document.querySelector('.run-dag-panel'); return !!p && (p === document.activeElement || p.contains(document.activeElement)); }";
+            const string inside = "() => { const p = document.querySelector('.run-dag-panel'); return !!p && p.contains(document.activeElement); }";
             const string onClose = "() => (document.activeElement?.className ?? '').includes('run-dag-close')";
             var reachedClose = false;
 
