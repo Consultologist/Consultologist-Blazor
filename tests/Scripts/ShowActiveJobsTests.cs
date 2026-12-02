@@ -14,6 +14,8 @@ public sealed class ShowActiveJobsTests : IDisposable
     private const string HubFilter =
         "(Name eq 'ConsultGenerationOrchestrator' or Name eq 'ConsultGenerationOrchestratorV31') and (RuntimeStatus eq 'Running' or RuntimeStatus eq 'Pending' or RuntimeStatus eq 'Suspended')";
 
+    private const string SuspendedNote = "suspended: holds the release until it is resumed or terminated";
+
     private const string HubTable = "entity-hostexample-consultologistjobsInstances";
     private const string IndexTable = "entity-indexexample-ConsultGenerationJobIndex";
     private const string PersonalBlobs = "blob-textexample-personal-job-outputs";
@@ -470,26 +472,45 @@ public sealed class ShowActiveJobsTests : IDisposable
     [InlineData(V31)]
     public void ASuspendedJob_Holds(string orchestrator)
     {
-        Hub(Live("job-a", orchestrator, "Suspended"));
+        // job-a's index row says Running; job-b has no index row
+        Hub(Live("job-a", orchestrator, "Suspended"), Live("job-b", orchestrator, "Suspended"));
         Index(Row("job-a", "Running"));
 
         var run = Run();
 
         Assert.Equal(0, run.ExitCode);
-        Assert.Equal("Wait: 1 job(s) running or due", run.LastLine);
+        Assert.Contains(run.Lines, line => line.StartsWith("job-a ", StringComparison.Ordinal) && line.EndsWith(" " + SuspendedNote, StringComparison.Ordinal));
+        Assert.Contains(run.Lines, line => line.StartsWith("job-b ", StringComparison.Ordinal) && line.Contains("Suspended") && line.EndsWith(" " + SuspendedNote, StringComparison.Ordinal));
+        Assert.Equal("Wait: 2 job(s) running or due", run.LastLine);
         Assert.Contains("RuntimeStatus eq 'Suspended'", run.Calls);
+    }
+
+    [Theory]
+    [InlineData(V530)]
+    [InlineData(V31)]
+    public void ASuspendedJobScheduledBeyondTheWindow_SleepsThrough_AndSaysSuspended(string orchestrator)
+    {
+        Hub(Live("job-a", orchestrator, "Suspended"));
+        Index(Row("job-a", "Scheduled", DateTimeOffset.UtcNow.AddHours(6)));
+
+        var run = Run();
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.Contains(run.Lines, line => line.StartsWith("job-a ", StringComparison.Ordinal) && line.EndsWith("after the window (sleeps through the release), suspended", StringComparison.Ordinal));
+        Assert.DoesNotContain(run.Lines, line => line.Contains(SuspendedNote));
+        Assert.Equal(Safe, run.LastLine);
     }
 
     [Fact]
     public void ALiveJobWithNoIndexRow_Holds()
     {
-        Hub(Live("job-31-a", V31, "Suspended"));
+        Hub(Live("job-31-a", V31, "Running"));
         Index();
 
         var run = Run();
 
         Assert.Equal(0, run.ExitCode);
-        Assert.Contains(run.Lines, line => line.StartsWith("job-31-a", StringComparison.Ordinal) && line.Contains("Suspended") && line.Contains("holds the release"));
+        Assert.Contains(run.Lines, line => line.StartsWith("job-31-a", StringComparison.Ordinal) && line.Contains("Running") && line.EndsWith(" holds the release", StringComparison.Ordinal));
         Assert.Equal("Wait: 1 job(s) running or due", run.LastLine);
     }
 
