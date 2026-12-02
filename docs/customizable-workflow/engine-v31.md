@@ -1028,6 +1028,11 @@ workflow must call these, as an operator account (a bearer token of an account i
 If the release is abandoned at step 2, the drain stays on and new jobs keep parking until someone calls
 `POST /api/Admin/Resume`. `Jobs__HoldNewJobs` is separate and works as before.
 
+These steps are for a release from an engine with the drain to another, once the drain has been tested on dev. The
+first engine release that includes the drain replaces one that has no Drain route, so it uses `Jobs__HoldNewJobs`
+instead and keeps the hold until every instance has been replaced; a rollback to such an engine uses the hold too,
+never Drain, after a Resume. `docs/DURABLE_JOBS.md`, "Draining before a release", gives the steps for each case.
+
 ### To check on dev, and to keep
 
 - **`producing` relies on custom status, unverified against a live task hub.** Both instance queries (the status's

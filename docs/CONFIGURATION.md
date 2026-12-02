@@ -748,7 +748,11 @@ az storage entity delete --account-name consultjobrecscaeast --auth-mode login \
 | `Jobs__HoldNewJobs` | `true` refuses every **new** consult; `false` or unset runs as normal. Jobs already running finish, and a scheduled job already asleep on its timer wakes as planned | `false` | no |
 
 The switch that drains the engine before a release (v29 design § 7; the
-runbook is `docs/DURABLE_JOBS.md`, "Draining before a release"). It is read on
+runbook is `docs/DURABLE_JOBS.md`, "Draining before a release"). The first
+release that includes `Admin/Drain`, and any rollback to an engine without it,
+use this hold, never the drain; later releases can use `Admin/Drain` and
+`Admin/Resume` instead (`docs/customizable-workflow/engine-v31.md`, "The
+drain"). Setting or clearing it restarts the app. It is read on
 every start, before the rate limit, so a held submission spends nothing.
 Every door says the one sentence *"New consults are paused for an update; try
 again in a few minutes."*:
@@ -769,8 +773,9 @@ az functionapp config appsettings set --name canada-east-ai-function \
 az functionapp config appsettings delete --name canada-east-ai-function \
     --resource-group consultologist_group --setting-names Jobs__HoldNewJobs
 
-# is it safe to release yet? (read-only; the task hub decides, not the index)
-HOST_ACCOUNT=consulthostcaeast INDEX_ACCOUNT=consultjobrecscaeast ./scripts/show-active-jobs.sh
+# is it safe to release yet? (read-only; the task hub decides, not the index;
+# TEXT_ACCOUNT, optional, also lists the jobs a drain parked)
+HOST_ACCOUNT=consulthostcaeast INDEX_ACCOUNT=consultjobrecscaeast TEXT_ACCOUNT=consulttextcaeast ./scripts/show-active-jobs.sh
 ```
 
 ## Storage stores
