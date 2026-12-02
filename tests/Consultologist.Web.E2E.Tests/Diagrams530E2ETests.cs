@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -81,18 +82,19 @@ public class Diagrams530E2ETests
     // ----- run diagrams ----------------------------------------------------------------------------------------------
 
     /// <summary>History under the policy, the run's row selected and its run diagram open.</summary>
-    private async Task<IPage> OpenRunDiagramAsync(Fixtures530.RunShape run)
+    private async Task<(IPage Page, ConcurrentQueue<string> Console)> OpenRunDiagramAsync(Fixtures530.RunShape run)
     {
         var page = await _fixture.Browser.NewPageAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
         try
         {
             await ApiMock.InstallAsync(page, run.Detail);
             await ProductionPolicy.OpenAsync(page, $"{_fixture.BaseUrl}/history");
+            var console = await MermaidProbe.WatchConsoleAsync(page);
 
             await page.ClickAsync("tbody tr", new() { Timeout = 30_000 });
             await page.ClickAsync(".run-dag-button", new() { Timeout = 30_000 });
             await page.WaitForSelectorAsync(".run-dag-panel .dag-view__canvas svg", new() { Timeout = 30_000 });
-            return page;
+            return (page, console);
         }
         catch
         {
@@ -107,7 +109,7 @@ public class Diagrams530E2ETests
     public async Task ARunDiagram_ShowsItsBoxesAndStates_UnderTheProductionPolicy(string name)
     {
         var run = Fixtures530.Run(name);
-        var page = await OpenRunDiagramAsync(run);
+        var (page, console) = await OpenRunDiagramAsync(run);
 
         try
         {
@@ -138,7 +140,7 @@ public class Diagrams530E2ETests
                 Assert.Equal(0, await dotted.CountAsync());
             }
 
-
+            Assert.Empty(MermaidProbe.LayoutFallbacks(console));
             await AssertNoViolationsAsync(page);
         }
         finally
@@ -151,7 +153,7 @@ public class Diagrams530E2ETests
     [Fact]
     public async Task TheRunDiagramsControls_CloseItAndReturnFocus()
     {
-        var page = await OpenRunDiagramAsync(Fixtures530.Run("chain-completed"));
+        var (page, console) = await OpenRunDiagramAsync(Fixtures530.Run("chain-completed"));
         try
         {
             var panel = page.Locator(".run-dag-panel");
@@ -166,7 +168,71 @@ public class Diagrams530E2ETests
             await Assertions.Expect(panel).ToHaveCountAsync(0);
             await AssertFocusOnOpenerAsync(page);
 
+            Assert.Empty(MermaidProbe.LayoutFallbacks(console));
             await AssertNoViolationsAsync(page);
+        }
+        finally
+        {
+            await page.CloseAsync();
+        }
+    }
+
+    /// <summary>A click on the backdrop, outside the panel, closes the dialog and returns focus; a click on the panel's title does not.</summary>
+    [Fact]
+    public async Task AClickOutsideTheRunDiagram_ClosesIt()
+    {
+        var (page, _) = await OpenRunDiagramAsync(Fixtures530.Run("chain-completed"));
+        try
+        {
+            var panel = page.Locator(".run-dag-panel");
+
+            // inside the panel: stays open
+            await page.Locator(".run-dag-panel__title").ClickAsync();
+            await Assertions.Expect(panel).ToHaveCountAsync(1);
+
+            var overlayBox = await page.Locator(".run-dag-overlay").BoundingBoxAsync();
+            var panelBox = await panel.BoundingBoxAsync();
+            Assert.NotNull(overlayBox);
+            Assert.NotNull(panelBox);
+            var x = overlayBox!.X + 2;
+            var y = overlayBox.Y + 2;
+            Assert.True(
+                x < panelBox!.X || x > panelBox.X + panelBox.Width || y < panelBox.Y || y > panelBox.Y + panelBox.Height,
+                "The point clicked is inside the panel.");
+
+            await page.Mouse.ClickAsync(x, y);
+
+            await Assertions.Expect(panel).ToHaveCountAsync(0);
+            await AssertFocusOnOpenerAsync(page);
+        }
+        finally
+        {
+            await page.CloseAsync();
+        }
+    }
+
+    /// <summary>Tab and Shift+Tab never leave the panel, and the close button is reached.</summary>
+    [Fact]
+    public async Task KeyboardFocus_StaysInsideTheRunDiagram()
+    {
+        var (page, _) = await OpenRunDiagramAsync(Fixtures530.Run("chain-completed"));
+        try
+        {
+            const string inside = "() => { const p = document.querySelector('.run-dag-panel'); return !!p && (p === document.activeElement || p.contains(document.activeElement)); }";
+            const string onClose = "() => (document.activeElement?.className ?? '').includes('run-dag-close')";
+            var reachedClose = false;
+
+            foreach (var key in new[] { "Tab", "Shift+Tab" })
+            {
+                for (var i = 1; i <= 12; i++)
+                {
+                    await page.Keyboard.PressAsync(key);
+                    Assert.True(await page.EvaluateAsync<bool>(inside), $"Focus left the run diagram after {key} press {i}.");
+                    reachedClose |= await page.EvaluateAsync<bool>(onClose);
+                }
+            }
+
+            Assert.True(reachedClose, "The close button was never reached by the keyboard.");
         }
         finally
         {

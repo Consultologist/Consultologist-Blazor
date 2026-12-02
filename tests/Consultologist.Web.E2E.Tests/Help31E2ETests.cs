@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Microsoft.Playwright;
 using Xunit;
@@ -107,7 +108,18 @@ public class Help31E2ETests
 
         try
         {
+            // the section's absence is only meaningful once the engine read has failed (this Playwright has no
+            // RunAndWaitForRequestFailedAsync: the same wait is a request-failed handler set before the navigation)
+            var engineFailed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            page.RequestFailed += (_, request) =>
+            {
+                if (request.Url.Contains("/Public/Engine"))
+                {
+                    engineFailed.TrySetResult();
+                }
+            };
             await page.GotoAsync($"{_fixture.BaseUrl}/help", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+            await engineFailed.Task.WaitAsync(TimeSpan.FromSeconds(30));
             await page.WaitForSelectorAsync("#glossary", new() { Timeout = 30_000 });
 
             await Assertions.Expect(page.Locator("h1")).ToBeVisibleAsync();
