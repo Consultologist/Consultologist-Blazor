@@ -247,7 +247,11 @@ Each notice reads:
   is `unknown`; a rerun after one that came once the version was stamped and the latest pointer moved, but before the
   pin did, publishes nothing again: the pin moves to the version whose stamp says it was migrated from the pinned
   version, and the answer is `published` with it ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549),
-  ruling 13).
+  ruling 13). The engine's list gives each package's owner's pin as stored (or none) and the package's latest version
+  beside the exact version the pin resolves to, and before a `--publish` run sends its first publish it saves them in
+  `pins-before-publish.json`, one entry per package, never rewritten or removed by a later run (a rerun adds only
+  packages not saved yet; a dry run writes nothing to it), for the rollback (§ 1.7;
+  [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1570), ruling 5).
 - **Recorded as a migration:** the version's publish record says *"migrated by the operator from
   <old version>"*, with the migration report attached: its hand edits, its notices and the choices
   the package was migrated with (§ 3.2). The bulk publish compares no text, so the report holds
@@ -339,6 +343,18 @@ production pins back** to the pre-migration versions if the new release misbehav
 recorded and announced to owners. The engine keeps running 30 throughout
 ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1447#issuecomment-6924497114)).
 
+- **Account pins go back with `scripts/restore-pins-v31.cs`** ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1570),
+  ruling 5; [registry operations](../registry-operations.md), "Restoring the pins"), over the engine's operator route
+  `Admin/RestorePin`, one account a call. It previews by default (`--write` writes) and reads the pins the bulk publish
+  saved before its first publish (§ 1.5) and the bulk publish's record. For each package published, it moves the
+  owner's pin from the 31 version the bulk publish gave it to the exact version the saved pin resolved to, **only while
+  the pin is still exactly that 31 version**, checked in the same conditional write that moves it: a pin changed since is
+  left alone and reported. It always writes an exact 5–30 version, never `@latest` or a name alone, since **`@latest`
+  still means 31**: the package's latest version stays the 31 one. It never moves a latest version, changes a published
+  version or another setting, or starts a job. Each result is recorded with its time, the old pin and the new; running
+  it again is safe. Moving forward again is the bulk publish's rerun, which moves each pin to the version already
+  migrated from it and publishes nothing new. Building the tool does not approve running it: **the owner approves each
+  production run.**
 - **The rollback is rehearsed on dev before the bump** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6993324671)): after the
   dry-run migration, the operator moves the pins back, runs a 30 job to completion, moves the
   pins forward again, and records how long each move took. A rollback that hasn't been

@@ -1074,7 +1074,7 @@ admit 31, both answer S09-001 as a 400 (`{ "error" }`) before anything is read. 
 
 | Endpoint | `[Function]` | What it does | Answer |
 |---|---|---|---|
-| `GET /api/Admin/MigratePackage` | `AdminMigratePackageList` | Lists every account's active account package below 31: each account's pin (`IWorkflowPackagePinResolver`), each distinct package read once as stored (`ActivePackages`, which the weekly summary's hand-edits line reads too), only `acct-…` names. | `{ "packages": [{ "owner", "name", "version", "specVersion" }], "notRead": n }`, `notRead` the pins and packages that could not be read |
+| `GET /api/Admin/MigratePackage` | `AdminMigratePackageList` | Lists every account's active account package below 31: each account's pin (`IWorkflowPackagePinResolver`), each distinct package read once as stored (`ActivePackages`, which the weekly summary's hand-edits line reads too), only `acct-…` names. #1570 (ruling 5, D12): each row also gives the owner's pin as the account setting holds it (`consult.workflowPackage`, or JSON `null` when the account has none) and the package's latest version (`IWorkflowPackageVersions`, this engine instance's read of the pointer, which may be up to 60 seconds old); `version` is the exact version the pin resolves to. | `{ "packages": [{ "owner", "name", "version", "specVersion", "pin", "latest" }], "notRead": n }`, `notRead` the pins and packages that could not be read, and the packages whose latest pointer, or whose owner's pin setting, could not be read (such a package is not listed) |
 | `POST /api/Admin/MigratePackage` | `AdminMigratePackage` | Migrates and publishes one package (`MigratePackage.RunAsync`). | below |
 
 **The body:** `{ "owner": <app user id>, "name": <package>, "options": <options.json> | null, "handEdits": { "<path>":
@@ -1148,6 +1148,39 @@ becoming `retry`, among them), as the migration report lists them; `report` the 
 ran); `options` the choices used, as `options.json` writes them; `defaults` A10-083 or null; `accountNotices` A11-018 and
 A11-019 as above; `movedReads` the files where a read moved to its own paragraph, as above. No member carries input, model or profile text: ids, versions, sentences, counts, hashes and the
 choices; the signature and the closing are read, never logged or answered.
+
+### Restoring a pin (`Admin/RestorePin`, #1570)
+
+The operator's rollback of the pins the bulk publish moved (part 10 § 1.7) is one engine route, one account a call,
+driven by `scripts/restore-pins-v31.cs` ([registry operations](registry-operations.md), "Restoring the pins"), which
+reads the pins the bulk publish saved before its first publish. `POST /api/Admin/RestorePin` (`[Function]`
+`AdminRestorePin`, `RestorePin.RunAsync`) is gated by the operator check alone, as the drain is: 401 without an
+account, 403 unless the account can use the app and is listed in `Operators__AppUserIds`. It writes a 5–30 version, so
+it does not ask whether the engine admits 31. CORS is applied, and each answer is `Cache-Control: no-store`.
+
+**The body:** `{ "owner": <app user id>, "name": <package>, "from": <version>, "to": <version>, "write": bool }`:
+`from` the exact 31 version the pin must still name, `to` the exact version to write, `write` false (or absent) a
+preview. A body that is not strict JSON, has another member, or gives a member of the wrong shape is a 400 with `error`
+naming the member.
+
+**What it does,** in order, writing nothing until the last step; a refusal is `not restored: <reason>`:
+
+1. `from` and `to` are each an exact version (`vYYYY.MM.N`, never `latest` or a name); the package is an account
+   package; the account exists; the package is the account's (`IWorkflowPackageOwnership.OwnsAsync`).
+2. `name@to` exists, loads as a 5–30 job start loads it (`IWorkflowPackageStore.ResolveAsync`), and is specVersion 5
+   to 30.
+3. The pin is read with its ETag (`IAccountSettingsStore.GetVersionedAsync`): none is `not restored: the account has no
+   pin.`; already `name@to` is `restored`, nothing written; anything but exactly `name@from` is `changed`, left alone.
+4. A preview answers `would restore`.
+5. The pin is replaced only while it is as read (`SaveIfUnchangedAsync`, the table's `If-Match`): `restored`; a pin
+   changed or removed between the read and the write (a 412, or the row gone) is `changed`, nothing written.
+
+It never moves a latest pointer, writes the registry, saves another setting or starts a job. A storage fault is not
+answered: it reaches the route as a 500 (the script records the row `unknown`). Log lines carry no request text.
+
+**The answer** (200): `{ "owner", "name", "from", "to", "outcome", "pin" }`, `outcome` `restored`, `would restore`,
+`changed` or `not restored: <reason>`, `pin` the pin as it is after the call (null when there is none, or when the
+request was refused before the pin was read).
 
 ## Sizing the deployment-wide limits (D10)
 
