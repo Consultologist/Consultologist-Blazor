@@ -829,6 +829,7 @@ public class RestorePinsScriptTests
     [InlineData(Letters, "pin found: " + Letters)]
     [InlineData(Letters + "@" + At31, "pin found: " + Letters + "@" + At31)]
     [InlineData(NoPinMember, "pin not recorded")]
+    [InlineData(" " + Letters + "@latest ", "pin found:  " + Letters + "@latest ")] // the engine reads the pin trimmed
     public async Task APinChangedBulkRow_WhosePinStillRunsThe31Version_Exits1(string pin, string said)
     {
         var engine = new FakeEngine();
