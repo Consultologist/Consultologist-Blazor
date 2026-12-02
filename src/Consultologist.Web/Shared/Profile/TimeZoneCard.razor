@@ -52,7 +52,7 @@
                         aria-label="Time zone"
                         value="@selected"
                         @onchange="args => selected = args.Value?.ToString() ?? string.Empty"
-                        disabled="@requestInProgress">
+                        disabled="@(loading || requestInProgress)">
                     <option value="">Choose a time zone…</option>
                     @foreach (var id in Options)
                     {
@@ -61,13 +61,13 @@
                 </select>
                 <FluentButton Appearance="Appearance.Neutral"
                               Class="time-zone-browser"
-                              Disabled="@requestInProgress"
+                              Disabled="@(loading || requestInProgress)"
                               @onclick="UseBrowserZoneAsync">
                     Use this browser's zone
                 </FluentButton>
                 <FluentButton Appearance="Appearance.Accent"
                               Class="time-zone-save"
-                              Disabled="@requestInProgress"
+                              Disabled="@(loading || requestInProgress)"
                               @onclick="SaveAsync">
                     Save
                 </FluentButton>
@@ -84,6 +84,8 @@
     private bool loaded;
     private string selected = string.Empty;
     private bool requestInProgress;
+    // #1575 (ruling 1, D1): true until the read ends, however it ends; the controls are drawn disabled meanwhile.
+    private bool loading = true;
     // A 403 on the read (a Pending or Disabled account): the card says nothing and offers no editing.
     private bool forbidden;
     // The exception of a sign-in that ended while saving; the Sign in again button redirects with it.
@@ -119,17 +121,25 @@
             message = "We couldn't load your time zone.";
             messageIntent = MessageIntent.Warning;
         }
-
-        if (string.IsNullOrWhiteSpace(saved))
+        finally
         {
-            saved = null;
-        }
+            if (string.IsNullOrWhiteSpace(saved))
+            {
+                saved = null;
+            }
 
-        selected = saved ?? string.Empty;
+            selected = saved ?? string.Empty;
+            loading = false;
+        }
     }
 
     private async Task UseBrowserZoneAsync()
     {
+        if (loading)
+        {
+            return;
+        }
+
         message = null;
         string? zone = null;
         try
@@ -154,6 +164,11 @@
 
     private async Task SaveAsync()
     {
+        if (loading)
+        {
+            return;
+        }
+
         requestInProgress = true;
         message = null;
         signInEnded = null;

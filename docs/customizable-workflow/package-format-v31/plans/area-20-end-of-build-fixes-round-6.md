@@ -70,15 +70,15 @@ Each goes in the PR body under *Decisions made during build*.
 **Interfaces:**
 - Produces: `ProfileCardCopy.LetterDetailsSaveTimedOutMessage` (D2's text); CSS rule `.applies-31-note` (D3).
 
-- [ ] **Step 1: bUnit tests, failing.** Each read is held with a `TaskCompletionSource<AccountSetting?>` the test completes.
+- [x] **Step 1: bUnit tests, failing.** Each read is held with a `TaskCompletionSource<AccountSetting?>` the test completes.
   - `TimeZoneProfileTests`: `WhileTheReadIsPending_TheSelectTheBrowserButtonAndSaveAreDisabled` (`.time-zone-select` has `disabled`; `.time-zone-browser` and `.time-zone-save` are disabled; after the read completes with a zone, none is, and the select holds the zone read); `WhileTheReadIsPending_AValueCannotBeChanged` (clicking `.time-zone-browser` and `.time-zone-save` while pending calls neither `consultologistBrowserTimeZone` nor `SaveSettingAsync`/`DeleteSettingAsync`); `AfterAFailedLoad_TheInputsAreEnabled` (the read throws `InvalidOperationException`: the load message shows and the three controls are enabled).
   - `LetterDetailsProfileTests`: theory `WhileAReadIsPending_TheInputsAndSaveAreDisabled(int pendingRead)` over 1, 2, 3 (the earlier reads completed, read *n* pending: `.letter-credentials-input`, `.letter-organisation-input`, `.letter-closing-input` have `disabled` and `.letter-details-save` is disabled; after every read completes none is, and each input holds what was read); `WhileAReadIsPending_SaveWritesNothing`; `AfterAFailedLoad_TheInputsAreEnabled`; `ATimeoutWhileSaving_SaysSomeDetailsMayAlreadyBeSaved` (credentials saved, the organisation write throws `TaskCanceledException("x", new TimeoutException())`: the message is `LetterDetailsSaveTimedOutMessage`, an error; the three inputs keep their text; no Sign in again button); the existing timed-out-save test of this card takes the new message, and the Time zone card's keeps its own.
-- [ ] **Step 2: Run them; they fail.**
-- [ ] **Step 3: Implement** D1 and D2 in both cards (the redirect on load stays as it is), and D3 in `app.css`.
-- [ ] **Step 4: bUnit green.**
-- [ ] **Step 5: Browser test.** `Profile31E2ETests`: `TheAppliesOnlyTo31Notes_AreStyled` (Profile with the engine admitting 31: the computed `font-style` of `.time-zone-card .applies-31-note` and `.letter-details-card .applies-31-note` is `italic`; Help's `#model-errors .applies-31-note` too, in this test or `Help31E2ETests`).
-- [ ] **Step 6: Full suites** (solution filter, then `.github/scripts/run-e2e.sh`). Green.
-- [ ] **Step 7: Commit** (`Tests (#1575)`, `Web (#1575)`), tick, push.
+- [x] **Step 2: Run them; they fail.**
+- [x] **Step 3: Implement** D1 and D2 in both cards (the redirect on load stays as it is), and D3 in `app.css`.
+- [x] **Step 4: bUnit green.**
+- [x] **Step 5: Browser test.** `Profile31E2ETests`: `TheAppliesOnlyTo31Notes_AreStyled` (Profile with the engine admitting 31: the computed `font-style` of `.time-zone-card .applies-31-note` and `.letter-details-card .applies-31-note` is `italic`; Help's `#model-errors .applies-31-note` too, in this test or `Help31E2ETests`).
+- [x] **Step 6: Full suites** (solution filter, then `.github/scripts/run-e2e.sh`). Green.
+- [x] **Step 7: Commit** (`Tests (#1575)`, `Web (#1575)`), tick, push.
 
 ### Task 2: the run-diagram browser tests catch a layout fallback (ruling 2)
 
@@ -164,3 +164,5 @@ Each goes in the PR body under *Decisions made during build*.
 ## Recorded in the build
 
 *(Each task adds what it chose that this plan does not state, and what it found.)*
+- Task 1: the cards' `UseBrowserZoneAsync` and `SaveAsync` also return at once while `loading`, besides the disabled controls, so a click that reaches a handler anyway changes and writes nothing. The load's tidy-up (`saved`/inputs set from what was read, `loading = false`) runs in the `finally`, so a redirect, a cancelled read, a 403 and a failure all leave the loading state.
+- Task 1: a timeout while saving Letter details is caught as a `TimeoutException` or an `OperationCanceledException` whose inner exception is a `TimeoutException`, before the generic catch; the Time zone card keeps its message. `TheAppliesOnlyTo31Notes_AreStyled` checks Help's note in the same test (it opens `/help` after `/profile` with the same mocked engine).

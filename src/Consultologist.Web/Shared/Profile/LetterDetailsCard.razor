@@ -50,7 +50,7 @@
                    value="@credentialsInput"
                    @onchange="args => credentialsInput = args.Value?.ToString() ?? string.Empty"
                    maxlength="@LetterDetails.MaxCredentialsLength"
-                   disabled="@requestInProgress"
+                   disabled="@(loading || requestInProgress)"
                    placeholder="For example, MD, FRCPC"
                    aria-label="Credentials" />
 
@@ -65,7 +65,7 @@
                    value="@organisationInput"
                    @onchange="args => organisationInput = args.Value?.ToString() ?? string.Empty"
                    maxlength="@LetterDetails.MaxOrganisationLength"
-                   disabled="@requestInProgress"
+                   disabled="@(loading || requestInProgress)"
                    placeholder="Your clinic or hospital"
                    aria-label="Organisation" />
 
@@ -81,7 +81,7 @@
                       value="@closingInput"
                       @onchange="args => closingInput = args.Value?.ToString() ?? string.Empty"
                       maxlength="@LetterDetails.MaxClosingLength"
-                      disabled="@requestInProgress"
+                      disabled="@(loading || requestInProgress)"
                       placeholder="The closing line, exactly as it should appear"
                       aria-label="Closing line"></textarea>
             @if (Previews && !string.IsNullOrWhiteSpace(closingInput))
@@ -105,7 +105,7 @@
             <div class="action-row">
                 <FluentButton Appearance="Appearance.Accent"
                               Class="letter-details-save"
-                              Disabled="@requestInProgress"
+                              Disabled="@(loading || requestInProgress)"
                               @onclick="SaveAsync">
                     Save
                 </FluentButton>
@@ -139,6 +139,8 @@
     private string organisationInput = string.Empty;
     private string closingInput = string.Empty;
     private bool requestInProgress;
+    // #1575 (ruling 1, D1): true until the reads end, however they end; the controls are drawn disabled meanwhile.
+    private bool loading = true;
     private string? message;
     private MessageIntent messageIntent = MessageIntent.Info;
 
@@ -169,14 +171,22 @@
             message = "We couldn't load your letter details.";
             messageIntent = MessageIntent.Warning;
         }
-
-        credentialsInput = savedCredentials ?? string.Empty;
-        organisationInput = savedOrganisation ?? string.Empty;
-        closingInput = savedClosing ?? string.Empty;
+        finally
+        {
+            credentialsInput = savedCredentials ?? string.Empty;
+            organisationInput = savedOrganisation ?? string.Empty;
+            closingInput = savedClosing ?? string.Empty;
+            loading = false;
+        }
     }
 
     private async Task SaveAsync()
     {
+        if (loading)
+        {
+            return;
+        }
+
         requestInProgress = true;
         message = null;
         signInEnded = null;
@@ -210,6 +220,13 @@
         {
             // The Api's refusal names the key and the limit, never the value.
             message = exception.Message;
+            messageIntent = MessageIntent.Error;
+        }
+        catch (Exception exception) when (exception is TimeoutException
+            || exception is OperationCanceledException { InnerException: TimeoutException })
+        {
+            // Up to three settings are written in turn, so an earlier one may be saved.
+            message = ProfileCardCopy.LetterDetailsSaveTimedOutMessage;
             messageIntent = MessageIntent.Error;
         }
         catch (Exception)
