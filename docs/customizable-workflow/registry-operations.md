@@ -717,10 +717,10 @@ not, restoring to the version migrated instead is the owner's decision, and the 
 no job.
 
 **The record.** After every package a `--write` run writes `restore-pins-record.json`, `{ "engine", "rows" }`, through a
-temporary file moved over it; each row is `{ "owner", "name", "oldPin", "newPin", "outcome", "time" }`, with `foundPin`
-before `time` in a `changed` row, `savedVersion` and `migratedFrom` before `time` in a
-`saved version differs from the version migrated` row (`oldPin` the 31 pin it asked to move, `newPin` the pin it asked for; each `null` when
-not known or not sent). A preview writes no record, so the last write run's results stay. A run carries forward the
+temporary file moved over it; each row is `{ "owner", "name", "oldPin", "newPin", "outcome", "time" }`. In every row
+`oldPin` is the 31 pin it asked to move and `newPin` the pin it asked for, each `null` when not known or not sent. A
+`changed` row also has `foundPin` before `time`, and a `saved version differs from the version migrated` row has
+`savedVersion` and `migratedFrom` before `time`. A preview writes no record, so the last write run's results stay. A run carries forward the
 latest earlier row of each package it did not ask for whose outcome is `restored` or `unknown: …`, as the bulk publish
 carries its own. A file it cannot read or write is said by the exception's type alone. It never writes `pins-before-publish.json`. **Running it
 again is safe:** after an `unknown` row, run it again; the engine reads the pin before it writes, so a pin moved before
