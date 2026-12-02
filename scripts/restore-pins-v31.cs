@@ -13,8 +13,10 @@
 // before the first publish, the exact version it resolved to, and the package's latest version) and
 // bulk-publish-record.json; either missing, not reading, or written for another --engine stops it (exit 2), nothing sent.
 // For each package of the record (its latest row), in its order, it reports one outcome. A package whose row is not
-// "published" is "not published: <not migrated, would publish or unknown>" (an unknown one may have been published, its
-// pin moved); a published row with no newVersion is "no 31 version recorded"; a package with no saved entry, or one that
+// "published" is "not published: <not migrated, would publish, pin changed or unknown>" (an unknown one may have been
+// published, its pin moved); one whose row is exactly "not migrated: The package is already at specVersion 31." is
+// "not published: already at specVersion 31" (a pin at 31 the restore can't account for); a published row with no
+// newVersion is "no 31 version recorded"; a package with no saved entry, or one that
 // does not read, is "nothing saved"; one whose owner had no pin is "no pin was set"; one whose saved version is not the
 // row's oldVersion (the version the engine migrated from), or whose row has no oldVersion, is "saved version differs
 // from the version migrated", both kept in its row (savedVersion, migratedFrom): restoring to the version migrated
@@ -22,25 +24,31 @@
 // base, as https://<host>, or http:// only for localhost, 127.0.0.1 or [::1], since the token is sent to it; nothing
 // else is called) to move the owner's pin from the 31 version the bulk publish gave it back to the exact version saved
 // (POST <url>/api/Admin/RestorePin, one account a call): never latest or a name alone, which would now mean 31. Without
-// --write it is a preview: the engine checks everything and writes nothing. The engine moves a pin only while it still
-// names exactly that 31 version, in one conditional write, and answers "restored", "would restore", "changed" (a pin
-// changed since, left alone, the pin found kept as foundPin) or "not restored: <reason>". It never changes a latest
-// version, a published version or any other setting, and starts no job.
+// --write it is a preview: the engine checks everything and writes nothing. The engine refuses unless the 31 version is
+// a published specVersion 31 version of the package migrated from the saved version, and moves a pin only while it still
+// names exactly that 31 version, in one conditional write; a write whose answer was lost but whose pin now names the
+// saved version is "restored". It answers "restored", "would restore", "changed" (a pin changed since, left alone) or
+// "not restored: <reason>". It never changes a latest version, a published version or any other setting, and starts no
+// job.
 //
 // After every row a --write run writes <operator folder>/restore-pins-record.json (each row: owner, name, oldPin, newPin,
-// outcome, time) through a temporary file moved over it; a preview prints its rows and writes no record, so the last
-// write run's results stay. An answer that does not come (a
+// outcome, then foundPin where it has one, then time) through a temporary file moved over it; a preview prints its rows
+// and writes no record, so the last write run's results stay. newPin is the pin written: <name>@<saved version> in a
+// restored row, null in every other. foundPin is the pin the engine found: always in a changed row (null when the pin is
+// gone), and in any other row that is not restored whose answer carried a pin. The printed line of a package sent still
+// ends "-> <name>@<saved version>: <outcome>". An answer that does not come (a
 // fault, a timeout, a lost answer) is "unknown: <fault>" and the run stops (exit 2): run it again, and the engine checks
 // the pin before it writes, so a pin restored already is reported "restored". A rerun carries forward the earlier
 // restored and unknown rows of the packages it did not ask for. It never writes pins-before-publish.json.
 //
 // To move forward to 31 again, rerun the bulk publish with --publish: it moves each pin to the version already migrated
-// from it, and publishes nothing new.
+// from it, only while the pin is still exactly that version ("pin changed" otherwise), and publishes nothing new.
 //
-// Exit codes: 0 every pin restored (or, without --write, would be; a package not published as not migrated or would
-// publish, whose pin never moved, does not count); 1 a pin not restored (changed, not restored: <reason>, no pin was set,
-// nothing saved, no 31 version recorded, saved version differs from the version migrated, not published: unknown);
-// 2 usage, a file missing, not reading or of another engine, a record that cannot be written, or an unknown row.
+// Exit codes: 0 every pin restored (or, without --write, would be; a package not published as not migrated, would
+// publish or pin changed, whose pin the bulk publish never moved, does not count); 1 a pin not restored (changed, not
+// restored: <reason>, no pin was set, nothing saved, no 31 version recorded, saved version differs from the version
+// migrated, not published: unknown, not published: already at specVersion 31); 2 usage, a file missing, not reading or
+// of another engine, a record that cannot be written, or an unknown row.
 // The logic is Consultologist.PackageFormat.RestorePinsScript, tested in tests/V31Publish/RestorePinsScriptTests.cs.
 
 using Consultologist.PackageFormat;
