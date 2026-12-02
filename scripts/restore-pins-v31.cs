@@ -35,8 +35,9 @@
 // outcome, then foundPin where it has one, then time) through a temporary file moved over it; a preview prints its rows
 // and writes no record, so the last write run's results stay. newPin is the pin written: <name>@<saved version> in a
 // restored row, null in every other. foundPin is the pin the engine found: always in a changed row (null when the pin is
-// gone), and in any other row that is not restored whose answer carried a pin. The printed line of a package sent still
-// ends "-> <name>@<saved version>: <outcome>". An answer that does not come (a
+// gone), and in any other row that is not restored whose answer carried a pin. The printed line of a package sent that the
+// engine answered ends "-> <name>@<saved version>: <outcome>", whatever its outcome; one it did not answer prints only an
+// "error:" line on stderr. An answer that does not come (a
 // fault, a timeout, a lost answer) is "unknown: <fault>" and the run stops (exit 2): run it again, and the engine checks
 // the pin before it writes, so a pin restored already is reported "restored". A rerun carries forward the earlier
 // restored and unknown rows of the packages it did not ask for. It never writes pins-before-publish.json.
