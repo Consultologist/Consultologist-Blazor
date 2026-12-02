@@ -370,12 +370,12 @@ public class ScriptsTests
             return Json(HttpStatusCode.OK, answer);
         }
 
-        /// <summary>#1570: <c>Admin/RestorePin</c>, as <c>RestorePin</c> decides it over the owner's pin.</summary>
         /// <summary>The version the list gives the package of <paramref name="owner"/>, the version a publish migrates from; null if not listed.</summary>
         private string? ListedVersion(string owner, string name) =>
             (List["packages"] as JsonArray)?.Select(p => p as JsonObject)
                 .FirstOrDefault(p => (string?)p?["owner"] == owner && (string?)p?["name"] == name)?["version"]?.GetValue<string>();
 
+        /// <summary>#1570: <c>Admin/RestorePin</c>, as <c>RestorePin</c> decides it over the owner's pin.</summary>
         private HttpResponseMessage Restore(JsonObject body)
         {
             var (owner, name, from, to, write) = ((string)body["owner"]!, (string)body["name"]!, (string)body["from"]!, (string)body["to"]!, (bool)body["write"]!);

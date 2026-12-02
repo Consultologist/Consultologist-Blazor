@@ -19,8 +19,16 @@ public class Help31E2ETests
     private async Task<IPage> NewPageAsync(Api31 api)
     {
         var page = await _fixture.Browser.NewPageAsync(new() { ViewportSize = new() { Width = 1280, Height = 600 } });
-        await ApiMock.Install31Async(page, api);
-        return page;
+        try
+        {
+            await ApiMock.Install31Async(page, api);
+            return page;
+        }
+        catch
+        {
+            await page.CloseAsync();
+            throw;
+        }
     }
 
     /// <summary>The 31 job's page: a failed job whose node row carries a model failure of kind <c>timeout</c>.</summary>
@@ -48,12 +56,19 @@ public class Help31E2ETests
         var gate = new TaskCompletionSource();
         var page = await NewPageAsync(new Api31 { Engine = Api31.EngineAdmitting31, EngineGate = gate.Task });
 
-        await page.GotoAsync($"{_fixture.BaseUrl}/help#model-error-cut-off", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-        await Assertions.Expect(page.Locator("h1")).ToBeVisibleAsync(new() { Timeout = 30_000 });
-        await Assertions.Expect(page.Locator("#model-errors")).ToHaveCountAsync(0);
-        gate.SetResult();
+        try
+        {
+            await page.GotoAsync($"{_fixture.BaseUrl}/help#model-error-cut-off", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+            await Assertions.Expect(page.Locator("h1")).ToBeVisibleAsync(new() { Timeout = 30_000 });
+            await Assertions.Expect(page.Locator("#model-errors")).ToHaveCountAsync(0);
+            gate.SetResult();
 
-        await Assertions.Expect(page.Locator("#model-error-cut-off")).ToBeInViewportAsync(new() { Timeout = 30_000 });
+            await Assertions.Expect(page.Locator("#model-error-cut-off")).ToBeInViewportAsync(new() { Timeout = 30_000 });
+        }
+        finally
+        {
+            await page.CloseAsync();
+        }
     }
 
     [Fact]
@@ -61,21 +76,28 @@ public class Help31E2ETests
     {
         var api = ApiWithATimedOutJob();
         var page = await NewPageAsync(api);
-        await page.GotoAsync($"{_fixture.BaseUrl}/history/{Fixtures31.JobId}", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+        try
+        {
+            await page.GotoAsync($"{_fixture.BaseUrl}/history/{Fixtures31.JobId}", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
 
-        var link = page.Locator("a.model-failure-help");
-        await link.WaitForAsync(new() { Timeout = 30_000 });
-        // Help's own read of the engine is held until its page has loaded, so the section appears after the move
-        var gate = new TaskCompletionSource();
-        api.EngineGate = gate.Task;
-        await link.ClickAsync();
+            var link = page.Locator("a.model-failure-help");
+            await link.WaitForAsync(new() { Timeout = 30_000 });
+            // Help's own read of the engine is held until its page has loaded, so the section appears after the move
+            var gate = new TaskCompletionSource();
+            api.EngineGate = gate.Task;
+            await link.ClickAsync();
 
-        await page.WaitForURLAsync("**/help#model-error-timeout");
-        Assert.EndsWith("/help#model-error-timeout", page.Url);
-        await Assertions.Expect(page.Locator("h1")).ToContainTextAsync("How Consultologist works");
-        await Assertions.Expect(page.Locator("#model-errors")).ToHaveCountAsync(0);
-        gate.SetResult();
-        await Assertions.Expect(page.Locator("#model-error-timeout")).ToBeInViewportAsync(new() { Timeout = 30_000 });
+            await page.WaitForURLAsync("**/help#model-error-timeout");
+            Assert.EndsWith("/help#model-error-timeout", page.Url);
+            await Assertions.Expect(page.Locator("h1")).ToContainTextAsync("How Consultologist works");
+            await Assertions.Expect(page.Locator("#model-errors")).ToHaveCountAsync(0);
+            gate.SetResult();
+            await Assertions.Expect(page.Locator("#model-error-timeout")).ToBeInViewportAsync(new() { Timeout = 30_000 });
+        }
+        finally
+        {
+            await page.CloseAsync();
+        }
     }
 
     [Fact]
@@ -83,10 +105,17 @@ public class Help31E2ETests
     {
         var page = await NewPageAsync(new Api31());
 
-        await page.GotoAsync($"{_fixture.BaseUrl}/help", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
-        await page.WaitForSelectorAsync("#glossary", new() { Timeout = 30_000 });
+        try
+        {
+            await page.GotoAsync($"{_fixture.BaseUrl}/help", new() { WaitUntil = WaitUntilState.DOMContentLoaded });
+            await page.WaitForSelectorAsync("#glossary", new() { Timeout = 30_000 });
 
-        await Assertions.Expect(page.Locator("h1")).ToBeVisibleAsync();
-        await Assertions.Expect(page.Locator("#model-errors")).ToHaveCountAsync(0);
+            await Assertions.Expect(page.Locator("h1")).ToBeVisibleAsync();
+            await Assertions.Expect(page.Locator("#model-errors")).ToHaveCountAsync(0);
+        }
+        finally
+        {
+            await page.CloseAsync();
+        }
     }
 }

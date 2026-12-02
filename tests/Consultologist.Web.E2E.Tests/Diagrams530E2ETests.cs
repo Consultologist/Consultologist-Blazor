@@ -44,20 +44,27 @@ public class Diagrams530E2ETests
     {
         var package = Fixtures530.Package(name);
         var page = await _fixture.Browser.NewPageAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
-        await ApiMock.InstallAsync(page);
-        await ProductionPolicy.OpenAsync(page, _fixture.BaseUrl);
-        var console = await MermaidProbe.WatchConsoleAsync(page);
-
-        var svg = await MermaidProbe.DrawAsync(page, Fixtures530.Diagram(package));
-
-        await AssertRealSizeAsync(svg);
-        foreach (var label in package.Labels)
+        try
         {
-            await Assertions.Expect(svg).ToContainTextAsync(label);
-        }
+            await ApiMock.InstallAsync(page);
+            await ProductionPolicy.OpenAsync(page, _fixture.BaseUrl);
+            var console = await MermaidProbe.WatchConsoleAsync(page);
 
-        Assert.Empty(MermaidProbe.LayoutFallbacks(console));
-        await AssertNoViolationsAsync(page);
+            var svg = await MermaidProbe.DrawAsync(page, Fixtures530.Diagram(package));
+
+            await AssertRealSizeAsync(svg);
+            foreach (var label in package.Labels)
+            {
+                await Assertions.Expect(svg).ToContainTextAsync(label);
+            }
+
+            Assert.Empty(MermaidProbe.LayoutFallbacks(console));
+            await AssertNoViolationsAsync(page);
+        }
+        finally
+        {
+            await page.CloseAsync();
+        }
     }
 
     /// <summary>The walk is built as the Api builds it: a 30 package's diagram is the <c>dag.mmd</c> stored beside it.</summary>
@@ -77,13 +84,22 @@ public class Diagrams530E2ETests
     private async Task<IPage> OpenRunDiagramAsync(Fixtures530.RunShape run)
     {
         var page = await _fixture.Browser.NewPageAsync(new() { ViewportSize = new() { Width = 1280, Height = 900 } });
-        await ApiMock.InstallAsync(page, run.Detail);
-        await ProductionPolicy.OpenAsync(page, $"{_fixture.BaseUrl}/history");
+        try
+        {
+            await ApiMock.InstallAsync(page, run.Detail);
+            await ProductionPolicy.OpenAsync(page, $"{_fixture.BaseUrl}/history");
 
-        await page.ClickAsync("tbody tr", new() { Timeout = 30_000 });
-        await page.ClickAsync(".run-dag-button", new() { Timeout = 30_000 });
-        await page.WaitForSelectorAsync(".run-dag-panel .dag-view__canvas svg", new() { Timeout = 30_000 });
-        return page;
+            await page.ClickAsync("tbody tr", new() { Timeout = 30_000 });
+            await page.ClickAsync(".run-dag-button", new() { Timeout = 30_000 });
+            await page.WaitForSelectorAsync(".run-dag-panel .dag-view__canvas svg", new() { Timeout = 30_000 });
+            return page;
+        }
+        catch
+        {
+            // the test closes the page it is given; one that never reached it is closed here
+            await page.CloseAsync();
+            throw;
+        }
     }
 
     [Theory]
@@ -93,35 +109,42 @@ public class Diagrams530E2ETests
         var run = Fixtures530.Run(name);
         var page = await OpenRunDiagramAsync(run);
 
-        var svg = page.Locator(".run-dag-panel .dag-view__canvas svg");
-        Assert.Empty(await page.Locator(".dag-view .muted-text").AllAsync());
-        await AssertRealSizeAsync(svg);
-
-        // each box carries its state's class: the class Mermaid gives the node's <g>, set by RunDagDiagram's `class` lines
-        foreach (var (state, box) in run.States)
+        try
         {
-            var node = page.Locator(".run-dag-panel g.node").Filter(new() { HasText = box }).First;
-            await Assertions.Expect(node).ToHaveClassAsync(new Regex($@"(^|\s){state}(\s|$)"));
-        }
+            var svg = page.Locator(".run-dag-panel .dag-view__canvas svg");
+            Assert.Empty(await page.Locator(".dag-view .muted-text").AllAsync());
+            await AssertRealSizeAsync(svg);
 
-        foreach (var text in run.Texts)
+            // each box carries its state's class: the class Mermaid gives the node's <g>, set by RunDagDiagram's `class` lines
+            foreach (var (state, box) in run.States)
+            {
+                var node = page.Locator(".run-dag-panel g.node").Filter(new() { HasText = box }).First;
+                await Assertions.Expect(node).ToHaveClassAsync(new Regex($@"(^|\s){state}(\s|$)"));
+            }
+
+            foreach (var text in run.Texts)
+            {
+                await Assertions.Expect(svg).ToContainTextAsync(text);
+            }
+
+            // a skipped or pruned box has dashed edges; a run without one draws none
+            var dotted = page.Locator(".run-dag-panel path.edge-pattern-dotted");
+            if (run.Dashed)
+            {
+                await Assertions.Expect(dotted.First).ToBeAttachedAsync();
+            }
+            else
+            {
+                Assert.Equal(0, await dotted.CountAsync());
+            }
+
+
+            await AssertNoViolationsAsync(page);
+        }
+        finally
         {
-            await Assertions.Expect(svg).ToContainTextAsync(text);
+            await page.CloseAsync();
         }
-
-        // a skipped or pruned box has dashed edges; a run without one draws none
-        var dotted = page.Locator(".run-dag-panel path.edge-pattern-dotted");
-        if (run.Dashed)
-        {
-            await Assertions.Expect(dotted.First).ToBeAttachedAsync();
-        }
-        else
-        {
-            Assert.Equal(0, await dotted.CountAsync());
-        }
-
-
-        await AssertNoViolationsAsync(page);
     }
 
     /// <summary>The dialog's controls: the close button and Escape close it, and focus returns to the button that opened it.</summary>
@@ -129,19 +152,26 @@ public class Diagrams530E2ETests
     public async Task TheRunDiagramsControls_CloseItAndReturnFocus()
     {
         var page = await OpenRunDiagramAsync(Fixtures530.Run("chain-completed"));
-        var panel = page.Locator(".run-dag-panel");
+        try
+        {
+            var panel = page.Locator(".run-dag-panel");
 
-        await page.ClickAsync(".run-dag-close");
-        await Assertions.Expect(panel).ToHaveCountAsync(0);
-        await AssertFocusOnOpenerAsync(page);
+            await page.ClickAsync(".run-dag-close");
+            await Assertions.Expect(panel).ToHaveCountAsync(0);
+            await AssertFocusOnOpenerAsync(page);
 
-        await page.ClickAsync(".run-dag-button");
-        await page.WaitForSelectorAsync(".run-dag-panel .dag-view__canvas svg", new() { Timeout = 30_000 });
-        await page.Keyboard.PressAsync("Escape");
-        await Assertions.Expect(panel).ToHaveCountAsync(0);
-        await AssertFocusOnOpenerAsync(page);
+            await page.ClickAsync(".run-dag-button");
+            await page.WaitForSelectorAsync(".run-dag-panel .dag-view__canvas svg", new() { Timeout = 30_000 });
+            await page.Keyboard.PressAsync("Escape");
+            await Assertions.Expect(panel).ToHaveCountAsync(0);
+            await AssertFocusOnOpenerAsync(page);
 
-        await AssertNoViolationsAsync(page);
+            await AssertNoViolationsAsync(page);
+        }
+        finally
+        {
+            await page.CloseAsync();
+        }
     }
 
     private static async Task AssertFocusOnOpenerAsync(IPage page)
