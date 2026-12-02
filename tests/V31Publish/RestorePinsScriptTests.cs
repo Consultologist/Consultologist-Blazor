@@ -724,6 +724,41 @@ public class RestorePinsScriptTests
     }
 
     [Fact]
+    public async Task APublishedRowCopiedAfterTheAlreadyAt31Row_IsSent()
+    {
+        // the operator's repair: the package's own published row, copied from the earlier record, after its not migrated row
+        var engine = new FakeEngine();
+        var folder = await PublishedAsync(engine, TwoAccounts());
+        try
+        {
+            var path = Path.Combine(folder, BulkPublishScript.RecordFile);
+            var record = ReadJson(folder, BulkPublishScript.RecordFile);
+            var rows = record["rows"]!.AsArray();
+            var published = rows[0]!.DeepClone();
+            rows.Add(new JsonObject
+            {
+                ["owner"] = Owner1, ["name"] = Letters, ["oldVersion"] = At31, ["newVersion"] = null,
+                ["outcome"] = "not migrated: " + Consultologist.PackageFormat.V31.Migration.MigrationSentences.AlreadyAt(31),
+                ["time"] = "2026-12-02T09:00:00.000Z",
+            });
+            rows.Add(published);
+            File.WriteAllText(path, record.ToJsonString());
+
+            var (exit, _, _) = await RestoreAsync(engine, folder, write: true);
+
+            // the last row of the package wins: it is sent and restored, as is the other
+            Assert.Equal(RestorePinsScript.Clean, exit);
+            Assert.Equal([(Owner2, Other, At31, "v2026.11.1", true), (Owner1, Letters, At31, "v2026.11.3", true)], Asked(engine));
+            Assert.Equal($"{Letters}@v2026.11.3", engine.Pins[Owner1]);
+            Assert.Equal([(Other, "restored"), (Letters, "restored")], Outcomes(folder));
+        }
+        finally
+        {
+            Delete(folder);
+        }
+    }
+
+    [Fact]
     public async Task APinChangedBulkRow_IsReported_AndLeavesTheExit()
     {
         var engine = new FakeEngine();
