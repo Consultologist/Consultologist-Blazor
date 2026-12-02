@@ -12,7 +12,7 @@ namespace Consultologist.Api.Tests.Scripts;
 public sealed class ShowActiveJobsTests : IDisposable
 {
     private const string HubFilter =
-        "(Name eq 'ConsultGenerationOrchestrator' or Name eq 'ConsultGenerationOrchestratorV31') and (RuntimeStatus eq 'Running' or RuntimeStatus eq 'Pending')";
+        "(Name eq 'ConsultGenerationOrchestrator' or Name eq 'ConsultGenerationOrchestratorV31') and (RuntimeStatus eq 'Running' or RuntimeStatus eq 'Pending' or RuntimeStatus eq 'Suspended')";
 
     private const string HubTable = "entity-hostexample-consultologistjobsInstances";
     private const string IndexTable = "entity-indexexample-ConsultGenerationJobIndex";
@@ -430,6 +430,147 @@ public sealed class ShowActiveJobsTests : IDisposable
         Assert.Equal("", run.Calls);
     }
 
+    [Theory]
+    [InlineData("hub")]
+    [InlineData("index")]
+    public void AFullPageWithAnEmptyMarker_NoVerdict(string table)
+    {
+        if (table == "hub")
+        {
+            Hub(Enumerable.Range(0, 1000).Select(i => Live($"job-{i}", V31, "Running")).ToArray());
+            Index();
+        }
+        else
+        {
+            Hub();
+            Index(Enumerable.Range(0, 1000).Select(i => Row($"job-{i}", "Running")).ToArray());
+        }
+
+        var run = Run();
+
+        AssertNoVerdict(run);
+        Assert.Contains("a full page came with no continuation marker", run.Stderr);
+    }
+
+    [Fact]
+    public void AFullPageWithAMarker_IsRead_AndItsLastPageEndsIt()
+    {
+        Page(HubTable, Marker("p2", "r2"), Enumerable.Range(0, 1000).Select(i => Live($"job-{i}", V31, "Running")).ToArray());
+        Page(HubTable + "@p2", null, Live("job-last", V530, "Running"));
+        Index();
+
+        var run = Run();
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.Equal("Wait: 1001 job(s) running or due", run.LastLine);
+    }
+
+    [Theory]
+    [InlineData(V530)]
+    [InlineData(V31)]
+    public void ASuspendedJob_Holds(string orchestrator)
+    {
+        Hub(Live("job-a", orchestrator, "Suspended"));
+        Index(Row("job-a", "Running"));
+
+        var run = Run();
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.Equal("Wait: 1 job(s) running or due", run.LastLine);
+        Assert.Contains("RuntimeStatus eq 'Suspended'", run.Calls);
+    }
+
+    [Fact]
+    public void ALiveJobWithNoIndexRow_Holds()
+    {
+        Hub(Live("job-31-a", V31, "Suspended"));
+        Index();
+
+        var run = Run();
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.Contains(run.Lines, line => line.StartsWith("job-31-a", StringComparison.Ordinal) && line.Contains("Suspended") && line.Contains("holds the release"));
+        Assert.Equal("Wait: 1 job(s) running or due", run.LastLine);
+    }
+
+    [Fact]
+    public void A530JobPending_Holds()
+    {
+        Hub(Live("job-530-a", V530, "Pending"));
+        Index(Row("job-530-a", "Queued"));
+
+        var run = Run();
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.Equal("Wait: 1 job(s) running or due", run.LastLine);
+    }
+
+    [Theory]
+    [InlineData("--window")]
+    [InlineData("--window abc")]
+    [InlineData("--window -5")]
+    [InlineData("--window 1.5")]
+    [InlineData("--unknown")]
+    public void TheWindowArgument_UsageErrors(string arguments)
+    {
+        Hub();
+        Index();
+
+        var run = Run(arguments.Split(' '));
+
+        Assert.Equal(2, run.ExitCode);
+        Assert.Equal("", run.Stdout);
+        Assert.Equal("", run.Calls);
+    }
+
+    [Fact]
+    public void ABlobOutsideTheParkedFolder_IsNotChecked()
+    {
+        Hub();
+        Index();
+        Blobs("personal-job-outputs", "drain/parked/job-31-p.json");
+        Blobs("org-job-outputs", "other/x.json");
+
+        var run = Run(text: true);
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.Contains(NotChecked, run.Lines);
+        Assert.Contains(run.Lines, line => line.Contains("job-31-p"));
+        Assert.Equal("No job is running, but 1 job(s) are parked by a drain: Resume before a release that uses the hold", run.LastLine);
+    }
+
+    [Theory]
+    [InlineData("personal-job-outputs")]
+    [InlineData("org-job-outputs")]
+    public void AFailedBlobListing_IsNotChecked_ForEitherContainer(string failing)
+    {
+        Hub();
+        Index();
+        Blobs("personal-job-outputs");
+        Blobs("org-job-outputs");
+        Fail($"blob-textexample-{failing}");
+
+        var run = Run(text: true);
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.Contains(NotChecked, run.Lines);
+        Assert.Equal(Safe, run.LastLine);
+    }
+
+    [Fact]
+    public void TheFakesRefusal_IsToldFromACannedFailure()
+    {
+        var refused = RunFake("storage", "entity", "query", "--account-name", "hostexample", "--table-name", "t");
+        Assert.Equal(97, refused.ExitCode);
+        Assert.Contains("without --auth-mode login", File.ReadAllText(Path.Combine(_canned, "refused.log")));
+
+        File.Delete(Path.Combine(_canned, "refused.log"));
+        Fail("entity-hostexample-t");
+        var failed = RunFake("storage", "entity", "query", "--account-name", "hostexample", "--auth-mode", "login", "--table-name", "t");
+        Assert.Equal(1, failed.ExitCode);
+        Assert.False(File.Exists(Path.Combine(_canned, "refused.log")));
+    }
+
     [Fact]
     public void TheScript_NamesBothOrchestrators()
     {
@@ -443,7 +584,7 @@ public sealed class ShowActiveJobsTests : IDisposable
         Assert.Equal(1, run.ExitCode);
         Assert.Equal("", run.Stdout);
         Assert.Single(run.Stderr.Split('\n', StringSplitOptions.RemoveEmptyEntries));
-        Assert.DoesNotContain("fake az:", run.Stderr);
+        Assert.Equal("", run.Refused);
     }
 
     private static Dictionary<string, object?> Live(string jobId, string orchestrator, string runtimeStatus) =>
@@ -518,7 +659,31 @@ public sealed class ShowActiveJobsTests : IDisposable
         var stderr = process.StandardError.ReadToEndAsync();
         Assert.True(process.WaitForExit(TimeSpan.FromSeconds(60)), "the script did not finish within a minute");
         var log = Path.Combine(_canned, "calls.log");
-        return new Result(process.ExitCode, stdout.Result, stderr.Result, File.Exists(log) ? File.ReadAllText(log) : "");
+        var refusals = Path.Combine(_canned, "refused.log");
+        var result = new Result(process.ExitCode, stdout.Result, stderr.Result, File.Exists(log) ? File.ReadAllText(log) : "",
+            File.Exists(refusals) ? File.ReadAllText(refusals) : "");
+        Assert.True(result.Refused == "", "the fake refused a call: " + result.Refused);
+
+        return result;
+    }
+
+    private (int ExitCode, string Stderr) RunFake(params string[] args)
+    {
+        var start = new ProcessStartInfo(Path.Combine(_root, "bin", "az"))
+        {
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        foreach (var arg in args)
+        {
+            start.ArgumentList.Add(arg);
+        }
+
+        start.Environment["FAKE_AZ_DIR"] = _canned;
+        using var process = Process.Start(start)!;
+        var stderr = process.StandardError.ReadToEnd();
+        process.WaitForExit();
+        return (process.ExitCode, stderr);
     }
 
     private static string ScriptPath()
@@ -532,7 +697,7 @@ public sealed class ShowActiveJobsTests : IDisposable
         return Path.Combine(dir!.FullName, "scripts", "show-active-jobs.sh");
     }
 
-    private sealed record Result(int ExitCode, string Stdout, string Stderr, string Calls)
+    private sealed record Result(int ExitCode, string Stdout, string Stderr, string Calls, string Refused)
     {
         public string[] Lines => Stdout.Split('\n').Select(line => line.TrimEnd()).ToArray();
 

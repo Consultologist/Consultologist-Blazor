@@ -9,7 +9,8 @@
 #   storage blob list --account-name A --container-name C                             blob-A-C.json
 #
 # A file printed is the call's output (exit 0). Where <name>.fail exists instead, the call fails (exit 1). A call it
-# has no canned answer for, or one without --auth-mode login, fails loudly (exit 97).
+# has no canned answer for, or one without --auth-mode login, fails loudly (exit 97) and is appended to
+# FAKE_AZ_DIR/refused.log, so a test can tell a refusal from a canned failure.
 
 set -u
 
@@ -19,6 +20,7 @@ printf '%s\n' "$call" >> "$dir/calls.log"
 
 refuse() {
     echo "fake az: $1: $call" >&2
+    printf '%s\n' "$1: $call" >> "$dir/refused.log"
     exit 97
 }
 
