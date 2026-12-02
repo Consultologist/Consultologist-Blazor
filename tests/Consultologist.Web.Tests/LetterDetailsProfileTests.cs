@@ -385,10 +385,102 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
         await page.Find(".letter-credentials-input").ChangeAsync(new() { Value = "MD" });
         await page.Find(".letter-details-save").ClickAsync(new());
 
-        Assert.Contains("We couldn't save your letter details.", page.Find(".letter-details-message").TextContent);
+        Assert.Contains(ProfileCardCopy.LetterDetailsSaveTimedOutMessage, page.Find(".letter-details-message").TextContent);
         Assert.Equal("MD", Value(page, ".letter-credentials-input"));
         Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
         Assert.Equal(0, Logins());
+    }
+
+    private static bool Disabled(IRenderedComponent<Profile> page, string selector) =>
+        page.Find(selector).HasAttribute("disabled");
+
+    private static readonly string[] AllControls =
+        [".letter-credentials-input", ".letter-organisation-input", ".letter-closing-input", ".letter-details-save"];
+
+    /// <summary>Reads before <paramref name="pendingRead"/> answer at once; that one waits for the test.</summary>
+    private TaskCompletionSource<AccountSettingResponse?> HoldRead(int pendingRead)
+    {
+        WithSaved(credentials: "MD", organisation: "Sample Oncology Clinic", closing: "Kind regards");
+        var read = new TaskCompletionSource<AccountSettingResponse?>();
+        var key = new[] { LetterDetails.CredentialsKey, LetterDetails.OrganisationKey, LetterDetails.ClosingKey }[pendingRead - 1];
+        AccountService.GetSettingAsync(key).Returns(read.Task);
+        return read;
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void WhileAReadIsPending_TheInputsAndSaveAreDisabled(int pendingRead)
+    {
+        var read = HoldRead(pendingRead);
+
+        var page = RenderProfile();
+
+        foreach (var selector in AllControls)
+        {
+            Assert.True(Disabled(page, selector), selector);
+        }
+
+        var keys = new[] { LetterDetails.CredentialsKey, LetterDetails.OrganisationKey, LetterDetails.ClosingKey };
+        var values = new[] { "MD", "Sample Oncology Clinic", "Kind regards" };
+        read.SetResult(new AccountSettingResponse(keys[pendingRead - 1], values[pendingRead - 1], "text/plain", DateTimeOffset.UtcNow));
+        page.WaitForAssertion(() => Assert.False(Disabled(page, ".letter-details-save")));
+
+        foreach (var selector in AllControls)
+        {
+            Assert.False(Disabled(page, selector), selector);
+        }
+
+        Assert.Equal("MD", Value(page, ".letter-credentials-input"));
+        Assert.Equal("Sample Oncology Clinic", Value(page, ".letter-organisation-input"));
+        Assert.Equal("Kind regards", Value(page, ".letter-closing-input"));
+    }
+
+    [Fact]
+    public async Task WhileAReadIsPending_SaveWritesNothing()
+    {
+        HoldRead(2);
+        var page = RenderProfile();
+
+        await page.Find(".letter-details-save").ClickAsync(new());
+
+        await AccountService.DidNotReceive().SaveSettingAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+        await AccountService.DidNotReceive().DeleteSettingAsync(Arg.Any<string>());
+    }
+
+    [Fact]
+    public void AfterAFailedLoad_TheInputsAreEnabled()
+    {
+        WithSaved();
+        LoadThrows(LetterDetails.OrganisationKey, new InvalidOperationException("secret-text"));
+
+        var page = RenderProfile();
+
+        Assert.Contains("We couldn't load your letter details.", page.Find(".letter-details-message").TextContent);
+        foreach (var selector in AllControls)
+        {
+            Assert.False(Disabled(page, selector), selector);
+        }
+    }
+
+    [Fact]
+    public async Task ATimeoutWhileSaving_SaysSomeDetailsMayAlreadyBeSaved()
+    {
+        WithSaved();
+        SaveThrows(LetterDetails.OrganisationKey, new TaskCanceledException("secret-text", new TimeoutException("secret-text")));
+        var page = RenderProfile();
+
+        await Type(page, "MD", "Sample Oncology Clinic", "Kind regards");
+        await page.Find(".letter-details-save").ClickAsync(new());
+
+        Assert.Contains(ProfileCardCopy.LetterDetailsSaveTimedOutMessage, page.Find(".letter-details-message").TextContent);
+        Assert.Equal("MD", Value(page, ".letter-credentials-input"));
+        Assert.Equal("Sample Oncology Clinic", Value(page, ".letter-organisation-input"));
+        Assert.Equal("Kind regards", Value(page, ".letter-closing-input"));
+        Assert.Empty(page.FindAll(".letter-details-sign-in"));
+        Assert.DoesNotContain("secret-text", page.Markup, StringComparison.Ordinal);
+        await AccountService.Received(1).SaveSettingAsync(LetterDetails.CredentialsKey, "MD", Arg.Any<string>());
     }
 
     [Fact]
