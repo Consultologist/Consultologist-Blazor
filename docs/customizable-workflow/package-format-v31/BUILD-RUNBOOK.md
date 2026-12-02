@@ -33,6 +33,7 @@ Read the parts your area touches in full before you plan.
 | 16 | end-of-build fixes, round 3 | #1556; added after area 15, with the same scope rule: the rulings in its issue |
 | 17 | end-of-build fixes, round 4 | #1560; added after area 16, with the same scope rule: the rulings in its issue |
 | 18 | end-of-build fixes, round 5 | #1570; added after area 17, with the same scope rule: the rulings in its issue |
+| 20 | end-of-build fixes, round 6 | #1575; added after area 18, with the same scope rule: the rulings in its issue. It runs before area 19, which isn't in the driver |
 
 ## Names
 
@@ -159,8 +160,8 @@ its tags.
 - **Goldens freeze ground truth.** Generate them with the code that the spec says produces them,
   read each one, and list every one under *Goldens to review*.
 
-## After area 18
+## After area 20
 
-The unattended build ends at area 18. Area 19 (#1571, turning 31 on) isn't in the driver, which merges
+The unattended build ends at area 20, which runs straight after area 18. Area 19 (#1571, turning 31 on) isn't in the driver, which merges
 each area it builds: area 19 must never be merged that way, so it waits for a tested safeguard. What follows in `index.md` § 5 (dev smoke runs, the go/no-go gate,
 the satellites, the bump, publishing, the migration and the pins) is the user's.
