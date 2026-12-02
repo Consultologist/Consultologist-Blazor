@@ -182,9 +182,12 @@ set; the bar is judged on a larger one. The details are in `producers.md`.
 
 1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
 2. Read area 18 on `m39-build`.
-3. Finish #1440's measuring half: write the larger set of whole fictional notes with expected
-   answers first, widen and fix the health detector's rule, then run all three. The scratch
-   files (the model among them) are in memory-backed `/tmp` and are gone after a reboot.
+3. Finish #1440's measuring half. The entailment model is dropped. Eight fictional notes with
+   expected answers are in `docs/research/Detected-Producer-Test-Notes.md`, **awaiting the
+   owner's review; nothing has been run on them.** After the review: widen and fix the health
+   detector's rule, then run the notes through the classifier and the health service. The
+   scratch files are in memory-backed `/tmp` and are gone after a reboot; the findings are in
+   `docs/research/Findings-Detected-Producer.md`.
 4. Then grill: grounding in retrieved sources (#1441, expected to add a value to `x-evidence`),
    #1415, #1416 and #1445. None of these four has been read in full yet.
 

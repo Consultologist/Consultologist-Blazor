@@ -333,6 +333,14 @@ the bar: the health service misses no negation but is behind on three other case
 entailment model misses negations. The set is sixteen single sentences written by the one who
 ran the measurement, so the bar is judged on the larger set.
 
+- **The entailment model is dropped** (the owner, 2026-12-02): it failed the one condition of the
+  bar that a rule cannot fix. The larger set is run through the classifier and the health service
+  only.
+- **The whole measurement, case by case, is in
+  [`docs/research/Findings-Detected-Producer.md`](../../research/Findings-Detected-Producer.md),**
+  and the larger set in
+  [`Detected-Producer-Test-Notes.md`](../../research/Detected-Producer-Test-Notes.md). The owner
+  asked for them there, outside this folder.
 - **The health detector's rule is widened before the larger set is run** (the owner,
   2026-12-02): it matches a list of names as well as the code, and treats a family relation in
   the same sentence as "about someone else". The rule is then fixed, and is not adjusted after
@@ -340,8 +348,9 @@ ran the measurement, so the bar is judged on the larger set.
 
 ## Still to do
 
-- **#1440's measuring half:** the larger set the bar is judged on, written as whole fictional
-  notes with their expected answers first, then run through the classifier and both detectors.
+- **#1440's measuring half:** the owner reviews the eight notes and their expected answers; then
+  the rule is widened and fixed, and the notes are run through the classifier and the health
+  service.
 - **Still to grill:** grounding in retrieved sources (#1441), closed formats as verifiable
   (#1415), one classifier answering several questions (#1416), and recording an agent's tool
   calls (#1445).
