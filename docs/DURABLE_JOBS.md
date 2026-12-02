@@ -278,8 +278,8 @@ earlier engine doesn't have: its orchestration input marks it drain-aware, and
 after its schedule wait it calls `check-drain` before anything else. So a job
 must not start running on one engine and continue on the other, in either
 direction. A job still asleep on its timer, or started before the release,
-isn't affected: the first has recorded nothing but its timer, and the second
-is not drain-aware, so its replay takes no new step.
+isn't affected: the first has not yet recorded a `check-drain` step, and the
+second is not drain-aware, so its replay takes no new step.
 
 ### The first engine release that includes the drain
 
@@ -370,7 +370,8 @@ Its last line is one of three:
 has already started, asleep on a durable timer for up to seven days
 (`ConsultGenerationEngine`, `context.CreateTimer`), so the hold cannot stop it
 and a drain cannot wait for it. It wakes on the new code, having recorded
-nothing but its timer. That is safe only while payload changes stay
+only the steps before its timer (for a 5–30
+job, the call that sets up its record). That is safe only while payload changes stay
 append-only, so a release that drains still keeps them that way, as the
 second line of defence. The script lists those jobs with their wake times
 (`--window`, default 30 minutes), so the release notes can name any that
