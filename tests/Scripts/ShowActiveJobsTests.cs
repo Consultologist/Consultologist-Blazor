@@ -283,13 +283,14 @@ public sealed class ShowActiveJobsTests : IDisposable
     {
         Hub();
         Index();
-        Blobs("personal-job-outputs", "drain/parked/job-31-p.json");
-        Fail("blob-org-job-outputs");
+        Fail("blob-personal-job-outputs");
+        Blobs("org-job-outputs");
 
         var run = Run(text: true);
 
         Assert.Equal(0, run.ExitCode);
         Assert.Contains(NotChecked, run.Lines);
+        Assert.Contains("storage blob list", run.Calls);
         Assert.Equal(Safe, run.LastLine);
     }
 
