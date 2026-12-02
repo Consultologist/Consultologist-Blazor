@@ -4,9 +4,9 @@
 # `az`, only by those tests; nothing else runs it. It answers from the canned files in FAKE_AZ_DIR and logs each call's
 # arguments, one call a line, to FAKE_AZ_DIR/calls.log.
 #
-#   storage entity query --table-name T            entity-T.json
-#   storage entity query --table-name T --marker nextpartitionkey=P …    entity-T@P.json
-#   storage blob list --container-name C           blob-C.json
+#   storage entity query --account-name A --table-name T                              entity-A-T.json
+#   storage entity query --account-name A --table-name T --marker nextpartitionkey=P …  entity-A-T@P.json
+#   storage blob list --account-name A --container-name C                             blob-A-C.json
 #
 # A file printed is the call's output (exit 0). Where <name>.fail exists instead, the call fails (exit 1). A call it
 # has no canned answer for, or one without --auth-mode login, fails loudly (exit 97).
@@ -35,11 +35,12 @@ value_of() {
 }
 
 [ "$(value_of --auth-mode)" = "login" ] || refuse "called without --auth-mode login"
+account="$(value_of --account-name)" || refuse "no --account-name"
 
 case "${1:-} ${2:-} ${3:-}" in
     "storage entity query")
         table="$(value_of --table-name)" || refuse "no --table-name"
-        name="entity-$table"
+        name="entity-$account-$table"
         if marker="$(value_of --marker)"; then
             case "$marker" in
                 nextpartitionkey=*) name="$name@${marker#nextpartitionkey=}" ;;
@@ -49,7 +50,7 @@ case "${1:-} ${2:-} ${3:-}" in
         ;;
     "storage blob list")
         container="$(value_of --container-name)" || refuse "no --container-name"
-        name="blob-$container"
+        name="blob-$account-$container"
         ;;
     *)
         refuse "no canned answer for"

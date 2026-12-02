@@ -14,8 +14,10 @@ public sealed class ShowActiveJobsTests : IDisposable
     private const string HubFilter =
         "(Name eq 'ConsultGenerationOrchestrator' or Name eq 'ConsultGenerationOrchestratorV31') and (RuntimeStatus eq 'Running' or RuntimeStatus eq 'Pending')";
 
-    private const string HubTable = "entity-consultologistjobsInstances";
-    private const string IndexTable = "entity-ConsultGenerationJobIndex";
+    private const string HubTable = "entity-hostexample-consultologistjobsInstances";
+    private const string IndexTable = "entity-indexexample-ConsultGenerationJobIndex";
+    private const string PersonalBlobs = "blob-textexample-personal-job-outputs";
+    private const string OrgBlobs = "blob-textexample-org-job-outputs";
     private const string V530 = "ConsultGenerationOrchestrator";
     private const string V31 = "ConsultGenerationOrchestratorV31";
     private const string Safe = "Safe to release";
@@ -283,7 +285,7 @@ public sealed class ShowActiveJobsTests : IDisposable
     {
         Hub();
         Index();
-        Fail("blob-personal-job-outputs");
+        Fail(PersonalBlobs);
         Blobs("org-job-outputs");
 
         var run = Run(text: true);
@@ -318,6 +320,114 @@ public sealed class ShowActiveJobsTests : IDisposable
 
         Assert.Equal(0, run.ExitCode);
         Assert.Equal("Wait: 1 job(s) running or due", run.LastLine);
+    }
+
+    [Fact]
+    public void AWakeTimeWithSevenFractionalDigits_SleepsThrough()
+    {
+        Hub(Live("job-530-a", V530, "Running"));
+        Index(Row("job-530-a", "Scheduled", wake: DateTimeOffset.UtcNow.AddHours(6).ToString("yyyy-MM-ddTHH:mm:ss") + ".1234567Z"));
+
+        var run = Run();
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.Equal(Safe, run.LastLine);
+    }
+
+    [Theory]
+    [InlineData("absent")]
+    [InlineData("null")]
+    public void APageWithoutAMarker_NoVerdict(string marker)
+    {
+        var page = marker == "absent" ? "{\"items\":[]}" : "{\"items\":[],\"nextMarker\":null}";
+        File.WriteAllText(Path.Combine(_canned, HubTable + ".json"), page);
+        Index();
+
+        AssertNoVerdict(Run());
+    }
+
+    [Fact]
+    public void AMalformedMarker_NoVerdict()
+    {
+        File.WriteAllText(Path.Combine(_canned, HubTable + ".json"), "{\"items\":[],\"nextMarker\":{\"nextpartitionkey\":\"p2\"}}");
+        Index();
+
+        AssertNoVerdict(Run());
+    }
+
+    [Fact]
+    public void AMarkerReturnedTwice_NoVerdict()
+    {
+        Page(HubTable, Marker("p2", "r2"));
+        Page(HubTable + "@p2", Marker("p2", "r2"));
+        Index();
+
+        AssertNoVerdict(Run());
+    }
+
+    [Fact]
+    public void AHubRowWithoutAPartitionKey_NoVerdict()
+    {
+        var live = Live("job-31-a", V31, "Running");
+        live.Remove("PartitionKey");
+        Hub(live);
+        Index();
+
+        AssertNoVerdict(Run());
+    }
+
+    [Fact]
+    public void IndexOutputThatIsNotJson_NoVerdict()
+    {
+        Hub();
+        File.WriteAllText(Path.Combine(_canned, IndexTable + ".json"), "WARNING: not what was asked for\n");
+
+        AssertNoVerdict(Run());
+    }
+
+    [Fact]
+    public void AnIndexSecondPage_IsRead()
+    {
+        Hub(Live("job-530-a", V530, "Running"));
+        Page(IndexTable, Marker("p2", "r2"));
+        Page(IndexTable + "@p2", null, Row("job-530-a", "Scheduled", DateTimeOffset.UtcNow.AddHours(6)));
+
+        var run = Run();
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.Contains(run.Lines, line => line.StartsWith("job-530-a", StringComparison.Ordinal) && line.Contains("sleeps through the release"));
+        Assert.Equal(Safe, run.LastLine);
+    }
+
+    [Fact]
+    public void APartialParkedListing_CountsWhatItSaw_AndIsNotChecked()
+    {
+        Hub();
+        Index();
+        Blobs("personal-job-outputs", "drain/parked/job-31-p.json");
+        Fail(OrgBlobs);
+
+        var run = Run(text: true);
+
+        Assert.Equal(0, run.ExitCode);
+        Assert.Contains(NotChecked, run.Lines);
+        Assert.Contains(run.Lines, line => line.Contains("job-31-p"));
+        Assert.Equal("No job is running, but 1 job(s) are parked by a drain: Resume before a release that uses the hold", run.LastLine);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void TheTextAccountWithNoContainers_IsAUsageError(string containers)
+    {
+        Hub();
+        Index();
+
+        var run = Run(true, containers);
+
+        Assert.Equal(2, run.ExitCode);
+        Assert.Equal("", run.Stdout);
+        Assert.Equal("", run.Calls);
     }
 
     [Fact]
@@ -362,13 +472,15 @@ public sealed class ShowActiveJobsTests : IDisposable
             JsonSerializer.Serialize(new { items = rows, nextMarker = next ?? new Dictionary<string, string>() }));
 
     private void Blobs(string container, params string[] names) =>
-        File.WriteAllText(Path.Combine(_canned, $"blob-{container}.json"), JsonSerializer.Serialize(names));
+        File.WriteAllText(Path.Combine(_canned, $"blob-textexample-{container}.json"), JsonSerializer.Serialize(names));
 
     private void Fail(string name) => File.WriteAllText(Path.Combine(_canned, name + ".fail"), "");
 
     private Result Run(params string[] args) => Run(text: false, args);
 
-    private Result Run(bool text, params string[] args)
+    private Result Run(bool text, params string[] args) => Run(text, null, args);
+
+    private Result Run(bool text, string? parkedContainers, params string[] args)
     {
         var start = new ProcessStartInfo("bash")
         {
@@ -394,6 +506,11 @@ public sealed class ShowActiveJobsTests : IDisposable
         if (text)
         {
             start.Environment["TEXT_ACCOUNT"] = "textexample";
+        }
+
+        if (parkedContainers != null)
+        {
+            start.Environment["PARKED_CONTAINERS"] = parkedContainers;
         }
 
         using var process = Process.Start(start)!;
