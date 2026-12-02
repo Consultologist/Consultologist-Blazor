@@ -631,7 +631,9 @@ pointer's own write, the pointer does not name the stamped version, and the reru
 version; the earlier one is left stamped, named by no pointer and no pin. One the
 engine no longer lists is at 31: it was published, and its row stays `unknown`, and every run exits 2 for it, until the
 operator writes `"published"` as that row's `outcome` in the record (its notices are not known: tell its owner from
-the 31 version's report). Send `owners.json` only when it lists no `unknown` package.
+the 31 version's report). If the pins may need restoring, write the row's `newVersion` too: the 31 version the
+package's latest pointer names (the restore reports a `published` row without it as `no 31 version recorded`, and does
+not send it). Send `owners.json` only when it lists no `unknown` package.
 
 **Exit codes:** 0, every package published (or would); 1, a package is not migrated, or an account's active package
 could not be read; 2, usage, a folder or an earlier record that does not read, a folder that names no package, a
@@ -661,8 +663,8 @@ S10-002; a migration refusal; a publish refusal, A11-001 among them), and writes
 
 After the bulk publish, the operator can move the owners' pins back to the 5–30 versions they named before it
 (#1570, ruling 5; part 10 § 1.7 of [the 31 design](package-format-v31/10-migration-and-tools.md#17-rollback-pins-back)). The
-engine moves one account's pin a call (`Admin/RestorePin`, [the engine at specVersion 31](engine-v31.md), "The bulk
-publish"); `scripts/restore-pins-v31.cs` drives it from the bulk publish's operator folder. **Building the tool does not
+engine moves one account's pin a call ([the engine at specVersion 31](engine-v31.md), "Restoring a pin
+(`Admin/RestorePin`, #1570)"); `scripts/restore-pins-v31.cs` drives it from the bulk publish's operator folder. **Building the tool does not
 approve running it: the owner approves each production run.**
 
 ```
@@ -673,12 +675,13 @@ dotnet run -v q --file scripts/restore-pins-v31.cs -- <operator folder> --engine
 It reads `pins-before-publish.json` and `bulk-publish-record.json`; either missing, not reading, or written for
 another engine (or the saved pins holding two entries for one package) stops it with exit 2, nothing sent. It talks
 only to the engine URL it is given, by the bulk publish's rule (`https://`, or `http://` only for this machine), with the
-token in `ACCESS_TOKEN`; the route takes an operator account, as the bulk publish's does. For each package the record has
-as `published`, in its order, it asks the engine to move the owner's pin from that row's `newVersion` (the 31 version
-the bulk publish gave it) to the entry's `resolved` version.
+token in `ACCESS_TOKEN`; the route takes an operator account, as the bulk publish's does. For each package of the
+record (its latest row), in its order, when the row is `published`, it asks the engine to move the owner's pin from
+that row's `newVersion` (the 31 version the bulk publish gave it) to the entry's `resolved` version.
 
 **Preview first.** Without `--write` it is a preview: the engine makes every check and writes nothing, and each package
-is `would restore` (or what it would be). Run it, read the record, then run it with `--write`.
+is `would restore` (or what it would be). A preview prints its rows and writes no record. Run it, read its lines, then
+run it with `--write`.
 
 **Each outcome:**
 
@@ -686,12 +689,19 @@ is `would restore` (or what it would be). Run it, read the record, then run it w
   `restored` again).
 - `would restore`: a preview whose write would be made.
 - `changed`: the pin no longer names exactly the 31 version the bulk publish gave it (its owner, or anyone, changed it
-  since, even between the engine's read and its write); it is left alone.
+  since, even between the engine's read and its write); it is left alone, and the pin the engine found is kept in the
+  row as `foundPin` (`null` when there is none).
 - `not restored: <reason>`: the engine refused, with nothing written: the saved version is not an exact version, does
   not exist, does not load or is not 5–30; the package is not the account's, or not an account package; the account
   does not exist, or has no pin.
 - `nothing saved`: the saved pins have no entry for the package, or one that does not read; not sent.
 - `no pin was set`: the account had no pin when it was saved; not sent (the tool never removes a pin).
+- `not published: not migrated`, `not published: would publish`: the package's latest row in the bulk record is not
+  migrated, or a dry run's; its pin never moved, so there is nothing to restore. Not sent.
+- `not published: unknown`: the package's latest row in the bulk record is `unknown` (or another outcome): it may have
+  been published and its pin moved to 31, and it is not restored. Settle the row first (*An `unknown` row* above), then
+  run the restore again. Not sent. Only the kind is written; the bulk row's text stays in the bulk record.
+- `no 31 version recorded`: the package's row is `published` but has no `newVersion`; not sent.
 - `unknown: <fault>`: the engine did not answer (an error status, a timeout, a lost answer, an answer with no outcome);
   the status, or the exception's type, never the answer's text. The run stops there.
 
@@ -702,16 +712,18 @@ package's latest version stays the 31 one. A pin saved as `name@latest` or as a 
 version saved with it. It never moves a latest pointer or changes a published version or any other setting, and it starts
 no job.
 
-**The record.** After every package it writes `restore-pins-record.json`, `{ "engine", "write", "rows" }`, through a
-temporary file moved over it; each row is `{ "owner", "name", "oldPin", "newPin", "outcome", "time" }` (`oldPin` the 31
-pin it asked to move, `newPin` the pin it asked for, `null` for a package not sent). A preview writes its rows too, with
-`write: false`. A run carries forward the latest earlier row of each package it did not ask for whose outcome is
-`restored` or `unknown: …`, as the bulk publish carries its own. It never writes `pins-before-publish.json`. **Running it
+**The record.** After every package a `--write` run writes `restore-pins-record.json`, `{ "engine", "rows" }`, through a
+temporary file moved over it; each row is `{ "owner", "name", "oldPin", "newPin", "outcome", "time" }`, with `foundPin`
+before `time` in a `changed` row (`oldPin` the 31 pin it asked to move, `newPin` the pin it asked for; each `null` when
+not known or not sent). A preview writes no record, so the last write run's results stay. A run carries forward the
+latest earlier row of each package it did not ask for whose outcome is `restored` or `unknown: …`, as the bulk publish
+carries its own. A file it cannot read or write is said by the exception's type alone. It never writes `pins-before-publish.json`. **Running it
 again is safe:** after an `unknown` row, run it again; the engine reads the pin before it writes, so a pin moved before
 the answer was lost is reported `restored`.
 
-**Exit codes:** 0, every pin restored (or, in a preview, would be); 1, a pin not restored (`changed`,
-`not restored: …`, `nothing saved`, `no pin was set`); 2, usage, a file missing, not reading or of another engine, a
+**Exit codes:** 0, every pin restored (or, in a preview, would be; `not published: not migrated` and
+`not published: would publish` do not count); 1, a pin not restored (`changed`, `not restored: …`, `nothing saved`,
+`no pin was set`, `not published: unknown`, `no 31 version recorded`); 2, usage, a file missing, not reading or of another engine, a
 record that cannot be written, or an `unknown` row.
 
 **Moving forward again.** Rerun the bulk publish with `--publish`. Each restored package is listed again at its 30
