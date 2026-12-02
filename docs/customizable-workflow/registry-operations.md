@@ -636,31 +636,35 @@ account's pin, and whether a 31 version of it is stamped), then rerun. A package
 and its answer replaces the `unknown` row. **A rerun moves the pin to the version already published** when the earlier
 publish stamped the version and set the latest pointer but faulted moving the pin: the engine reads the package's latest
 version first, and when its stamp's `migratedFrom` is the version the pin names, it publishes nothing again, moves the
-pin to that version and answers `published` with it, with the notices, choices and publish report that version stores
-(a dry run answers `would publish` with it and moves nothing). **It moves that pin only while the pin is still exactly
-`name@<the version migrated from>`** (#1575, ruling 3): the engine reads the pin with its ETag and writes the 31
-version with the same conditional write the restore uses, so a change made in between is never overwritten. Otherwise
-it writes nothing and answers `pin changed` (*A `pin changed` row*, below); a dry run reads the pin the same way and
-answers `pin changed` or `would publish`. A latest version migrated from another version, or
-published by hand, is not taken: the package is migrated and published as before. When the fault came at the latest
-pointer's own write, the pointer does not name the stamped version, and the rerun publishes the package again as a new
-version; the earlier one is left stamped, named by no pointer and no pin. One the
-engine no longer lists is at 31: it was published, and its row stays `unknown`, and every run exits 2 for it, until the
-operator writes `"published"` as that row's `outcome` in the record (its notices are not known: tell its owner from
-the 31 version's report). If the pins may need restoring, write the row's `newVersion` too: the 31 version the
-package's latest pointer names (the restore reports a `published` row without it as `no 31 version recorded`, and does
-not send it). Send `owners.json` only when it lists no `unknown` package.
+pin to that version and answers `published` with it, with the notices, choices and publish report that version stores (a
+dry run answers `would publish` with it and moves nothing). **It moves that pin only while the pin is still exactly
+`name@<the version migrated from>`** (#1575, ruling 3): the engine reads the pin with its ETag and writes the 31 version
+with the same conditional write the restore uses, so a change made in between is never overwritten. A pin it finds
+already exactly `name@<the 31 version>` is left as it is, and the answer is `published` (or `would publish`), as the
+restore answers `restored` for a pin already at its version. Otherwise it writes nothing and answers `pin changed` (*A
+`pin changed` row*, below); a dry run reads the pin the same way and answers `pin changed` or `would publish`. A latest
+version migrated from another version, or published by hand, is not taken: the package is migrated and published as
+before. When the fault came at the latest pointer's own write, the pointer does not name the stamped version, and the
+rerun publishes the package again as a new version; the earlier one is left stamped, named by no pointer and no pin. One
+the engine no longer lists is at 31: it was published, and its row stays `unknown`, and every run exits 2 for it, until
+the operator writes `"published"` as that row's `outcome` in the record (its notices are not known: tell its owner from
+the 31 version's report). If the pins may need restoring, write the row's `newVersion` too: the 31 version the package's
+latest pointer names (the restore reports a `published` row without it as `no 31 version recorded`, and does not send
+it). Send `owners.json` only when it lists no `unknown` package.
 
-**A `pin changed` row** (#1575, ruling 3). The rerun found the package already published at 31 from its pinned
-version, and the owner's pin no longer exactly `name@<the version migrated from>`: the owner (or anyone) changed it, or
-it is written `name@latest` or as a name alone, which follows the latest pointer to the 31 version by itself. The pin is
-left as found. The row is the engine's answer, as for any other outcome: `newVersion` is the 31 version, and a last
-member `pin` is the pin found (text, or `null` when there is none). The line is printed, the run exits 1 at least (an
-exit of 2 stays 2), and `owners.json` lists the package under `published` with the outcome `pin changed`. The row is not
-carried forward: a later run that does not list the package drops it. If the package's folder holds `options.json` or
-`hand-edits/`, that run stops with exit 2 before anything is sent, naming the folder as one that matches no package
-(*The folder*, above); set it aside then and run again. Tell the owner the 31 version is published and
-their pin was left as they set it; moving it is theirs.
+**A `pin changed` row** (#1575, ruling 3). The rerun found the package already published at 31 from its pinned version,
+and the owner's pin neither exactly `name@<the version migrated from>` nor exactly `name@<the 31 version>`: the owner
+(or anyone) changed it or removed it, or it is written `name@latest` or as a name alone. The pin is left as found. A pin
+written `name@latest` or as a name alone follows the latest pointer, which the bulk publish moved to the 31 version, so
+it runs the 31 version (once the engine's cached pointer is read again), and a rollback must count it: the restore moves
+only a pin that is exactly the 31 version, so it reports such a row and exits 1 (`not published: pin changed`,
+*Restoring the pins*, below). The row is the engine's answer, as for any other outcome: `newVersion` is the 31 version,
+and a last member `pin` is the pin found (text, or `null` when there is none). The line is printed, the run exits 1 at
+least (an exit of 2 stays 2), and `owners.json` lists the package under `published` with the outcome `pin changed`. The
+row is not carried forward: a later run that does not list the package drops it. If the package's folder holds
+`options.json` or `hand-edits/`, that run stops with exit 2 before anything is sent, naming the folder as one that
+matches no package (*The folder*, above); set it aside then and run again. Tell the owner the 31 version is published
+and their pin was left as they set it; moving it is theirs.
 
 **Exit codes:** 0, every package published (or would); 1, a package is not migrated or its pin changed, or, in a dry
 run, an account's active package could not be read; 2, usage, a `--publish` run whose list counts a package it could
@@ -734,9 +738,15 @@ run it with `--write`.
 - `no pin was set`: the account had no pin when it was saved; not sent (the tool never removes a pin).
 - `not published: not migrated`, `not published: would publish`: the package's latest row in the bulk record is not
   migrated, or a dry run's; its pin never moved, so there is nothing to restore. Not sent.
-- `not published: pin changed`: the package's latest row in the bulk record is the rerun's `pin changed`; the bulk
-  publish never moved that pin, so there is nothing to restore, and the exit stays as the other packages leave it. Not
-  sent.
+- `not published: pin changed`: the package's latest row in the bulk record is the rerun's `pin changed`: the rerun left
+  the pin as it found it. Not sent; the row's `foundPin` is the bulk row's `pin`, and the line says it (`(pin found:
+  <pin>)`, `(no pin found)`, or `(pin not recorded)` when the bulk row has no `pin` member or one that is not text).
+  When the pin is `null`, names another package, or is another exact version of the package than the row's `newVersion`,
+  it does not run the 31 version, and the exit stays as the other packages leave it. Any other pin runs, or may run, the
+  31 version: `name@latest` and the name alone follow the latest pointer, which the bulk publish moved to the 31
+  version; `name@<the 31 version>` is it; a pin not recorded is not known. The line then adds `, which may run the 31
+  version: tell the owner`, and the run exits 1 at least (an exit of 2 stays 2). The restore moves only a pin that is
+  exactly the 31 version, so such a pin is the owner's to set: tell the owner, as for `changed`.
 - `not published: already at specVersion 31`: the package's latest row in the bulk record is exactly
   `not migrated: The package is already at specVersion 31.`, with or without a saved entry. A later bulk run replaced
   the row of a package it had published, so its pin may be at 31 and the restore can't account for it: the run exits 1
@@ -769,31 +779,33 @@ package the engine did not answer (`unknown: <fault>`) prints no such line: only
 before the run stops.
 
 **The record.** After every package a `--write` run writes `restore-pins-record.json`, `{ "engine", "rows" }`, through a
-temporary file moved over it; each row is `{ "owner", "name", "oldPin", "newPin", "outcome", "time" }`, with
-`foundPin`, then `savedVersion` and `migratedFrom`, between `outcome` and `time` when the row has them. `oldPin` is the
-31 pin it asked to move, `null` when not known or not sent. **`newPin` is the pin written** (#1575, ruling 3):
-`<name>@<saved version>` in a `restored` row, and `null` in every other row, sent or not. **`foundPin` is the pin the
-engine found:** a `changed` row always has it (`null` when the pin is gone); any other row that is not `restored` has it
-when the engine's answer carried a pin (text); an `unknown` row and a row not sent have none. A `saved version differs
-from the version migrated` row has `savedVersion` and `migratedFrom`. A preview writes no record, so the last write
-run's results stay. A run carries forward the
-latest earlier row of each package it did not ask for whose outcome is `restored` or `unknown: …`, as the bulk publish
-carries its own, copied as it was written (a row written before #1575, with `newPin` set in a row that did not write,
-is read and kept as it is). A file it cannot read or write is said by the exception's type alone. It never writes `pins-before-publish.json`. **Running it
-again is safe:** after an `unknown` row, run it again; the engine reads the pin before it writes, so a pin moved before
-the answer was lost is reported `restored`.
+temporary file moved over it; each row is `{ "owner", "name", "oldPin", "newPin", "outcome", "time" }`, with `foundPin`,
+then `savedVersion` and `migratedFrom`, between `outcome` and `time` when the row has them. `oldPin` is the 31 pin it
+asked to move, `null` when not known or not sent. **`newPin` is the pin written, or found there already** (#1575, ruling
+3): `<name>@<saved version>` in a `restored` row, and `null` in every other row, sent or not. **`foundPin` is the pin
+found:** a `changed` row always has it (`null` when the pin is gone); a `not published: pin changed` row always has it,
+the bulk row's `pin` (`null` when that is `null`, missing or not text); any other row that is not `restored` has it when
+the engine's answer carried a pin (text); an `unknown` row and any other row not sent have none. A `saved version
+differs from the version migrated` row has `savedVersion` and `migratedFrom`. A preview writes no record, so the last
+write run's results stay. A run carries forward the latest earlier row of each package it did not ask for whose outcome
+is `restored` or `unknown: …`, as the bulk publish carries its own, copied as it was written (a row written before
+#1575, with `newPin` set in a row that did not write, is read and kept as it is). A file it cannot read or write is said
+by the exception's type alone. It never writes `pins-before-publish.json`. **Running it again is safe:** after an
+`unknown` row, run it again; the engine reads the pin before it writes, so a pin moved before the answer was lost is
+reported `restored`.
 
-**Exit codes:** 0, every pin restored (or, in a preview, would be; `not published: not migrated`,
-`not published: would publish` and `not published: pin changed` do not count); 1, a pin not restored (`changed`,
-`not restored: …`, `nothing saved`, `no pin was set`, `not published: unknown`, `not published: already at
-specVersion 31`, `no 31 version recorded`, `saved version differs from the version migrated`); 2, usage, a file
-missing, not reading or of another engine, a record that cannot be written, or an `unknown` row.
+**Exit codes:** 0, every pin restored (or, in a preview, would be; `not published: not migrated`, `not published: would
+publish` and a `not published: pin changed` whose pin does not run the 31 version do not count); 1, a pin not restored
+(`changed`, `not restored: …`, `nothing saved`, `no pin was set`, `not published: unknown`, `not published: already at
+specVersion 31`, a `not published: pin changed` whose pin may run the 31 version, `no 31 version recorded`, `saved
+version differs from the version migrated`); 2, usage, a file missing, not reading or of another engine, a record that
+cannot be written, or an `unknown` row.
 
 **Moving forward again.** Rerun the bulk publish with `--publish`. Each restored package is listed again at its 30
 version; the engine finds its latest version stamped as migrated from that version, publishes nothing new, moves the pin
-to that 31 version only while it is still exactly the restored version, and answers `published` with it; a pin changed
-since is left alone and answered `pin changed` (see *An `unknown` row* and *A `pin changed` row* above). The saved pins
-are not rewritten.
+to that 31 version only while it is still exactly the restored version (a pin found already at that 31 version is left
+as it is), and answers `published` with it; a pin changed since is left alone and answered `pin changed` (see *An
+`unknown` row* and *A `pin changed` row* above). The saved pins are not rewritten.
 
 ### Before 31 leaves preview
 
