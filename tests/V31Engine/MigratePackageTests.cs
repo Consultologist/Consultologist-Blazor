@@ -931,6 +931,64 @@ public class MigratePackageTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ARerun_WhosePinIsAlreadyThe31Version_IsPublished_AndNothingIsWritten(bool publish)
+    {
+        // the run resolves the pin to the version migrated from; by the conditional read it is already the 31 version
+        var rig = new Rig();
+        var version = await APublishWhosePinMoveFaults(rig);
+        rig.Pins.ResolvePinAsync(OwnerId, Arg.Any<CancellationToken>()).Returns(_ =>
+        {
+            rig.Owner($"{Name}@{version}");
+            return new WorkflowPackageRef(Name, "v2026.11.3");
+        });
+
+        var answer = await rig.RunAsync(Request(publish: publish));
+
+        Assert.Equal(publish ? MigratePackage.Published : MigratePackage.WouldPublish, (string?)answer["outcome"]);
+        Assert.Equal(version, (string?)answer["newVersion"]);
+        Assert.False(answer.ContainsKey("pin"));
+        Assert.Equal($"{Name}@{version}", rig.StoredPin);
+        await AssertNothingWrittenByTheRerun(rig);
+        await rig.Settings.DidNotReceiveWithAnyArgs().SaveIfUnchangedAsync(default!, default!, default!, default!, default!, default);
+    }
+
+    [Theory]
+    [InlineData(false)] // gone by the conditional read
+    [InlineData(true)] // deleted between the read and the write
+    public async Task ARerun_WhosePinIsGone_LeavesItAlone_AndSaysPinChanged(bool betweenTheReadAndTheWrite)
+    {
+        var rig = new Rig();
+        var version = await APublishWhosePinMoveFaults(rig);
+        if (betweenTheReadAndTheWrite)
+        {
+            rig.AfterVersionedRead = () =>
+            {
+                rig.Owner(null);
+                return Task.CompletedTask;
+            };
+        }
+        else
+        {
+            rig.Pins.ResolvePinAsync(OwnerId, Arg.Any<CancellationToken>()).Returns(_ =>
+            {
+                rig.Owner(null);
+                return new WorkflowPackageRef(Name, "v2026.11.3");
+            });
+        }
+
+        var answer = await rig.RunAsync(Request());
+
+        Assert.Equal(MigratePackage.PinChanged, (string?)answer["outcome"]);
+        Assert.Equal(version, (string?)answer["newVersion"]);
+        Assert.Equal("pin", answer.Last().Key);
+        Assert.Null(answer["pin"]);
+        Assert.Null(rig.StoredPin);
+        await AssertNothingWrittenByTheRerun(rig);
+    }
+
+    [Theory]
     [InlineData(Name + "@latest")]
     [InlineData(Name)]
     public async Task ARerunOfAPinWrittenAsLatest_LeavesItAlone(string pin)
