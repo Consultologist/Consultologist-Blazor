@@ -987,7 +987,10 @@ account can use the app and is listed in `Operators__AppUserIds`. CORS is applie
 `ConsultGenerationOrchestratorV31`) that are pending, or that are running and neither asleep on a schedule (custom
 status `Scheduled`) nor waiting for an update. Delivery runs inside the orchestration, so a job that is delivering
 counts as producing. It reads `Pending` and `Running` instances only: a `Suspended` instance is not counted
-by `producing`, though `scripts/show-active-jobs.sh` counts it and holds for it.
+by `producing`, though `scripts/show-active-jobs.sh` counts it and holds for it, its line's note
+`suspended: holds the release until it is resumed or terminated`. So a release that drains deploys on `producing: 0`
+only when every job line the script counts reads *"Waiting for an update to finish"*; a suspended job holds it until
+that job is resumed or terminated (`docs/DURABLE_JOBS.md`, "Later releases").
 
 **During a drain:**
 
@@ -1022,8 +1025,9 @@ The release workflow and its credential are the user's to edit; this build does 
 workflow must call these, as an operator account (a bearer token of an account in `Operators__AppUserIds`):
 
 1. `POST /api/Admin/Drain`, before deploying.
-2. `GET /api/Admin/Drain`, polled until `producing` is 0. If `producing` is still above 0 after 60 minutes, fail
-   the release and do not deploy.
+2. `GET /api/Admin/Drain`, polled until `producing` is 0, and `scripts/show-active-jobs.sh` run then: every job line
+   it counts reads *"Waiting for an update to finish"* (a `suspended` one holds the release until that job is
+   resumed or terminated). If `producing` is still above 0 after 60 minutes, fail the release and do not deploy.
 3. Deploy, then check that every instance has been replaced (`docs/DURABLE_JOBS.md`, "Checking that every instance
    has been replaced").
 4. `POST /api/Admin/Resume`, once those checks have passed.

@@ -302,21 +302,23 @@ could continue on an old one.
 
 ### Checking that every instance has been replaced
 
-The hold, or the drain, stays on until every instance runs the new build. After
-the deploy finishes:
+The hold, or the drain, stays on until every instance runs the release being
+deployed. After the deploy finishes:
 
 1. **Make one check.** It is two requests together: `GET Public/Engine`
-   reports the new release's `commit`, and `GET HttpProbe` answers 204.
+   reports the `commit` of the release being deployed, and `GET HttpProbe`
+   answers 204.
 2. **Repeat it, at least a minute after the last one,** until **10 checks in a
    row** have passed, over **at least 10 minutes**.
-3. **If a check fails, or `Public/Engine` shows the earlier build, start the
-   count again from zero.**
+3. **If a check fails, or `Public/Engine` shows the build being replaced,
+   start the count again from zero.**
 4. **Keep the hold at least 10 minutes after the deploy finishes,** and until
    the 10 checks have passed. Both must hold before it is cleared.
 
 This is a strong check, not proof. A request can't choose which instance
-answers it, so ten answers from the new build make an instance left on the
-earlier build unlikely, not impossible.
+answers it, so ten answers from the release being deployed make an instance
+left on the build being replaced unlikely, not impossible. In a rollback, the
+release being deployed is the earlier one.
 
 ### Rolling back to an engine without the drain
 
@@ -356,7 +358,10 @@ and Resume:
    `ConsultGenerationOrchestratorV31` (31), but only the `Pending` and `Running`
    ones that are not asleep on a schedule or waiting for an update. It does not
    count a `Suspended` instance, which the script does, so run the script as
-   well before the deploy.
+   well before the deploy. Deploy on `producing: 0` only when every job line
+   the script counts reads *"Waiting for an update to finish"*: a line whose
+   note says `suspended` holds the release until that job is resumed or
+   terminated, whatever `producing` says.
 3. Deploy, and check that every instance has been replaced (the steps under
    "Checking that every instance has been replaced").
 4. `POST Admin/Resume`: parked jobs start, and waiting ones go on. Resume only
@@ -377,7 +382,12 @@ on the host account): every instance of either orchestrator that is `Running`,
 `Pending` or `Suspended` (a suspended job holds like a running one). The script
 prints one line per job: its id, status, source, engine (`31` or `5-30`) and a
 note. A scheduled job beyond the window is noted as sleeping through the
-release and does not change the last line. The job index gives each one's
+release and does not change the last line. A suspended job's note is
+`suspended: holds the release until it is resumed or terminated`, whatever its
+index row says (one scheduled beyond the window keeps its own note, with
+`, suspended` added): a suspended job does not go on by itself, so under the
+hold it keeps the last line at `Wait` for ever, and under a drain `producing`
+does not count it. Resume it, or terminate it, and run the script again. The job index gives each one's
 status and wake time; where a job has several index rows, a row that is not
 `Queued` gives its status. The index alone is not enough: it holds rows left at
 `Queued` by starts whose orchestration was never scheduled (seven from August
@@ -402,7 +412,7 @@ Its last line is one of three:
 | Last line | With the hold (the first release, a rollback) | With the drain (a later release) |
 |---|---|---|
 | `Safe to release` | Nothing is running and no scheduled job wakes within the window. Nothing is parked, if the parked jobs were checked; in a rollback, if they weren't, `GET Admin/Drain` must say `parked: 0`. Deploy. | Nothing is running, and nothing is parked if that was checked. Deploy. |
-| `Wait: N job(s) running or due` | Keep the hold and run it again. | It counts the jobs waiting behind the drain too (*"Waiting for an update to finish"*), which carry across a deploy. `producing: 0` from `GET Admin/Drain` is the gate. |
+| `Wait: N job(s) running or due` | Keep the hold and run it again. A line whose note says `suspended` stays until that job is resumed or terminated. | It counts the jobs waiting behind the drain too (*"Waiting for an update to finish"*), which carry across a deploy. Deploy on `producing: 0` from `GET Admin/Drain` only when every job line it counts reads *"Waiting for an update to finish"*; a line whose note says `suspended` holds the release until that job is resumed or terminated (`producing` does not count it). |
 | `No job is running, but N job(s) are parked by a drain: Resume before a release that uses the hold` | A drain is on, or was left on. `POST Admin/Resume`, then run it again. | Expected during a drain: deploy, then Resume. |
 
 **A scheduled job further out is not waited for.** It is an orchestration that
