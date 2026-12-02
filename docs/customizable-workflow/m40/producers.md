@@ -319,14 +319,16 @@ rule, fixed beforehand, was yes when entailment is the top class.
 | Group | Cases | `generated` classifier | Text Analytics for health, fixed rule | Entailment model |
 |---|---|---|---|---|
 | Plain positives | 3 | 3 | 3 | 3 |
-| Negation | 7 | 7 | 7 | 5 |
+| Negation | 7 | 7 | 7 | 4 |
 | Hedging | 3 | 3 | 3 | 3 |
 | Brand name | 1 | 1 | 0 | 0 |
 | Misspelling | 1 | 1 | 0 | 1 |
 | Someone else | 1 | 1 | 0 | 0 |
 | Total | 16 | 16 | 13 | 11 |
 
-The seven negation cases here include the two-drug sentences. On this set neither detector meets
+The seven negation cases include the two sentences that name two drugs; the entailment model's
+three misses there are the two negations above and the two-drug sentence whose answer is yes. On
+this set neither detector meets
 the bar: the health service misses no negation but is behind on three other cases, and the
 entailment model misses negations. The set is sixteen single sentences written by the one who
 ran the measurement, so the bar is judged on the larger set.
