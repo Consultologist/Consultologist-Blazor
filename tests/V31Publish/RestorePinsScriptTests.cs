@@ -75,13 +75,12 @@ public class RestorePinsScriptTests
             Assert.Equal(["owner", "name", "from", "to", "write"], engine.Requests[0].Body!.Select(p => p.Key));
             Assert.Equal(
                 $"{Owner1} {Letters}@{At31} -> {Letters}@v2026.11.3: would restore\n{Owner2} {Other}@{At31} -> {Other}@v2026.11.1: would restore\n"
-                + "0 restored, 2 would restore, 0 changed, 0 not restored, 0 nothing saved, 0 no pin was set (preview; pass --write to restore); written restore-pins-record.json.\n",
+                + "0 restored, 2 would restore, 0 changed, 0 not restored, 0 nothing saved, 0 no pin was set (preview; pass --write to restore); no record written.\n",
                 output);
 
-            // nothing moved; the preview's rows are written, the file marked write: false
+            // nothing moved, and a preview writes no record: its rows are on the screen only
             Assert.Equal($"{Letters}@{At31}", engine.Pins[Owner1]);
-            Assert.False((bool)ReadJson(folder, RestorePinsScript.RecordFile)["write"]!);
-            Assert.Equal([(Letters, "would restore"), (Other, "would restore")], Outcomes(folder));
+            Assert.False(File.Exists(Path.Combine(folder, RestorePinsScript.RecordFile)));
         }
         finally
         {
@@ -103,7 +102,6 @@ public class RestorePinsScriptTests
             Assert.Equal($"{Letters}@v2026.11.3", engine.Pins[Owner1]);
             Assert.Equal($"{Other}@v2026.11.1", engine.Pins[Owner2]);
             Assert.EndsWith("2 restored, 0 would restore, 0 changed, 0 not restored, 0 nothing saved, 0 no pin was set; written restore-pins-record.json.\n", output, StringComparison.Ordinal);
-            Assert.True((bool)ReadJson(folder, RestorePinsScript.RecordFile)["write"]!);
             Assert.Equal([(Letters, "restored"), (Other, "restored")], Outcomes(folder));
         }
         finally
@@ -296,6 +294,8 @@ public class RestorePinsScriptTests
             Assert.Equal($"{Other}@v2026.11.1", engine.Pins[Owner2]);
             Assert.Contains($"{Owner1} {Letters}@{At31} -> {Letters}@v2026.11.3: changed\n", output, StringComparison.Ordinal);
             Assert.Equal([(Letters, "changed"), (Other, "restored")], Outcomes(folder));
+            // the pin the engine found, for whoever follows up with the owner
+            Assert.Equal("general@latest", (string?)ReadJson(folder, RestorePinsScript.RecordFile)["rows"]![0]!["foundPin"]);
 
             // a refusal is reported likewise, its reason kept
             engine.RestoreOutcomes[Other] = "not restored: the version does not exist.";
@@ -393,10 +393,13 @@ public class RestorePinsScriptTests
             Assert.Equal(pins, engine.Pins);
             Assert.Equal([(Letters, "restored"), (Other, "restored")], Outcomes(folder));
 
-            // and a preview after it says so too
-            (exit, _, _) = await RestoreAsync(engine, folder, write: false);
+            // and a preview after it says so too, leaving the write run's record as it was
+            var record = File.ReadAllBytes(Path.Combine(folder, RestorePinsScript.RecordFile));
+            string output;
+            (exit, output, _) = await RestoreAsync(engine, folder, write: false);
             Assert.Equal(RestorePinsScript.Clean, exit);
-            Assert.Equal([(Letters, "restored"), (Other, "restored")], Outcomes(folder));
+            Assert.StartsWith($"{Owner1} {Letters}@{At31} -> {Letters}@v2026.11.3: restored\n", output, StringComparison.Ordinal);
+            Assert.Equal(record, File.ReadAllBytes(Path.Combine(folder, RestorePinsScript.RecordFile)));
         }
         finally
         {
@@ -414,7 +417,7 @@ public class RestorePinsScriptTests
             await RestoreAsync(engine, folder, write: true, clock: new FixedClock(new DateTimeOffset(2026, 12, 3, 14, 5, 6, 789, TimeSpan.Zero)));
 
             var record = ReadJson(folder, RestorePinsScript.RecordFile);
-            Assert.Equal(["engine", "write", "rows"], record.Select(p => p.Key));
+            Assert.Equal(["engine", "rows"], record.Select(p => p.Key));
             Assert.Equal("https://engine.example.test/", (string?)record["engine"]);
             var rows = record["rows"]!.AsArray();
             Assert.All(rows, r => Assert.Equal(["owner", "name", "oldPin", "newPin", "outcome", "time"], r!.AsObject().Select(p => p.Key)));
@@ -455,6 +458,118 @@ public class RestorePinsScriptTests
         }
         finally
         {
+            Delete(folder);
+        }
+    }
+
+    [Fact]
+    public async Task APackageNotPublished_IsReported_AndNotSent()
+    {
+        // the bulk publish: Letters published, Nested not migrated (its pin never moved), Other unknown (it may have been
+        // published, its pin moved to 31)
+        var engine = new FakeEngine { Faulting = Other };
+        var folder = Directory.CreateTempSubdirectory("restore-pins-").FullName;
+        try
+        {
+            engine.List = ListingOf([.. TwoAccounts().Take(1), FakeEngine.Row(Owner1, Nested, "v2026.11.2"), TwoAccounts()[1]]);
+            Assert.Equal(BulkPublishScript.Fault, (await BulkAsync(engine, folder, publish: true)).Exit);
+            engine.Requests.Clear();
+
+            var (exit, output, _) = await RestoreAsync(engine, folder, write: true);
+
+            // an unknown package was not restored: at least exit 1; neither is sent
+            Assert.Equal(RestorePinsScript.NotRestoredExit, exit);
+            Assert.Equal([(Owner1, Letters, At31, "v2026.11.3", true)], Asked(engine));
+            Assert.Equal([(Letters, "restored"), (Nested, "not published: not migrated"), (Other, "not published: unknown")], Outcomes(folder));
+            Assert.Contains($"{Owner2} {Other}: not published: unknown\n", output, StringComparison.Ordinal);
+            Assert.Contains(", 1 not published (not migrated), 1 not published (unknown);", output, StringComparison.Ordinal);
+            var record = File.ReadAllText(Path.Combine(folder, RestorePinsScript.RecordFile));
+            Assert.DoesNotContain("500", record, StringComparison.Ordinal);
+            Assert.DoesNotContain("80,614", record, StringComparison.Ordinal);
+            var row = ReadJson(folder, RestorePinsScript.RecordFile)["rows"]![2]!;
+            Assert.Null((string?)row["oldPin"]);
+            Assert.Null((string?)row["newPin"]);
+        }
+        finally
+        {
+            Delete(folder);
+        }
+
+        // a package not migrated alone does not change the exit: its pin never moved
+        engine = new FakeEngine();
+        folder = Directory.CreateTempSubdirectory("restore-pins-").FullName;
+        try
+        {
+            engine.List = ListingOf(FakeEngine.Row(Owner1, Letters, "v2026.11.3"), FakeEngine.Row(Owner2, Nested, "v2026.11.2"));
+            Assert.Equal(BulkPublishScript.NotMigratedExit, (await BulkAsync(engine, folder, publish: true)).Exit);
+
+            var (exit, _, _) = await RestoreAsync(engine, folder, write: true);
+
+            Assert.Equal(RestorePinsScript.Clean, exit);
+            Assert.Equal([(Letters, "restored"), (Nested, "not published: not migrated")], Outcomes(folder));
+        }
+        finally
+        {
+            Delete(folder);
+        }
+    }
+
+    [Fact]
+    public async Task APublishedRowWithoutItsNewVersion_IsReportedAlone_AndTheOthersAreSent()
+    {
+        // an unknown row the operator marked "published" by hand, without the 31 version
+        var engine = new FakeEngine();
+        var folder = await PublishedAsync(engine, TwoAccounts());
+        try
+        {
+            var path = Path.Combine(folder, BulkPublishScript.RecordFile);
+            var record = ReadJson(folder, BulkPublishScript.RecordFile);
+            record["rows"]![0]!.AsObject().Remove("newVersion");
+            File.WriteAllText(path, record.ToJsonString());
+
+            var (exit, output, _) = await RestoreAsync(engine, folder, write: true);
+
+            Assert.Equal(RestorePinsScript.NotRestoredExit, exit);
+            Assert.Equal([(Owner2, Other, At31, "v2026.11.1", true)], Asked(engine));
+            Assert.Equal([(Letters, "no 31 version recorded"), (Other, "restored")], Outcomes(folder));
+            Assert.Contains($"{Owner1} {Letters}: no 31 version recorded\n", output, StringComparison.Ordinal);
+            Assert.Equal($"{Letters}@{At31}", engine.Pins[Owner1]);
+        }
+        finally
+        {
+            Delete(folder);
+        }
+    }
+
+    [Theory]
+    [InlineData(BulkPublishScript.RecordFile)]
+    [InlineData(BulkPublishScript.SavedPinsFile)]
+    [InlineData(RestorePinsScript.RecordFile)]
+    public async Task AFileThatCannotBeRead_IsSaidByTheExceptionsTypeAlone(string file)
+    {
+        var engine = new FakeEngine();
+        var folder = await PublishedAsync(engine, TwoAccounts());
+        var path = Path.Combine(folder, file);
+        try
+        {
+            if (file == RestorePinsScript.RecordFile)
+                await RestoreAsync(engine, folder, write: true);
+            engine.Requests.Clear();
+            var before = File.ReadAllBytes(path);
+            File.SetUnixFileMode(path, UnixFileMode.None);
+
+            var (exit, output, error) = await RestoreAsync(engine, folder, write: true);
+
+            Assert.Equal(RestorePinsScript.Fault, exit);
+            Assert.Contains($"{path} could not be read (UnauthorizedAccessException)", error, StringComparison.Ordinal);
+            Assert.DoesNotContain("denied", output + error, StringComparison.OrdinalIgnoreCase);
+            Assert.Empty(engine.Requests);
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            Assert.Equal(before, File.ReadAllBytes(path));
+        }
+        finally
+        {
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
             Delete(folder);
         }
     }
