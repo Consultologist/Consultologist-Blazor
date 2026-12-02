@@ -226,12 +226,15 @@ public sealed class MigratePackage(
         // outcome (a pin that names another package and a package that cannot be read included)
         answer.AccountNotices = await AccountNoticesAsync(request.Owner, ct);
 
-        // the package the account's pin names, as stored
+        // the package the account's pin names, as stored; #1575 (the final review): the pin is read with its ETag first, so
+        // the publish moves it only while it is still as read here (PublishMigratedAsync)
         WorkflowPackageSource source;
+        VersionedAccountSetting? pinRead;
         try
         {
+            pinRead = await settings.GetVersionedAsync(request.Owner, WorkflowPackagePinResolver.PackagePinSettingKey, ct);
             var pin = await pins.ResolvePinAsync(request.Owner, ct);
-            if (!WorkflowPackageNaming.IsAccountPackage(request.Name) || pin.Name != request.Name)
+            if (!WorkflowPackageNaming.IsAccountPackage(request.Name) || pin.Name != request.Name || pinRead is null)
                 return answer.NotMigrated(PackagePublishSentences.NotTheActivePackage(request.Name));
             source = await sources.ReadSourceAsync(pin, ct);
         }
@@ -367,15 +370,26 @@ public sealed class MigratePackage(
             return answer.As(WouldPublish);
         }
 
-        var (published, publishReport) = await publisher.PublishAsync(request.Owner, kind, publishRequest, request.Name, ct);
+        var (published, publishReport, pinMoved, pinFound) =
+            await publisher.PublishMigratedAsync(request.Owner, kind, publishRequest, request.Name, pinRead, ct);
         answer.Report = JsonNode.Parse(publishReport.ToCanonical());
         if (published is null)
             return answer.NotMigrated(FirstOf(publishReport));
 
+        answer.NewVersion = published.Version;
+        if (!pinMoved)
+        {
+            // #1575 (the final review): published, the pin changed while it was; it is left alone, as a rerun leaves it
+            logger.LogInformation(
+                "Bulk publish: an account package was migrated and published; its pin changed since it was read and was left alone. Package={Package}, From={From}, To={To}",
+                request.Name, answer.OldVersion, published.Version);
+            answer.Pin = pinFound;
+            return answer.As(PinChanged);
+        }
+
         logger.LogInformation(
             "Bulk publish: an account package was migrated and published. Package={Package}, From={From}, To={To}",
             request.Name, answer.OldVersion, published.Version);
-        answer.NewVersion = published.Version;
         return answer.As(Published);
     }
 
