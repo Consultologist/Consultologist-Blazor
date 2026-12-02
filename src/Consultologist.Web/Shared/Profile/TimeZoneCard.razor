@@ -106,9 +106,9 @@
         {
             exception.Redirect();
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException exception) when (exception.InnerException is not TimeoutException)
         {
-            // Not a failure to report.
+            // Not a failure to report. The card passes no token, so a timeout (its inner TimeoutException) is one.
         }
         catch (HttpRequestException exception) when (exception.StatusCode == System.Net.HttpStatusCode.Forbidden)
         {
@@ -187,9 +187,9 @@
             message = ProfileCardCopy.SignInEndedMessage;
             messageIntent = MessageIntent.Error;
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException exception) when (exception.InnerException is not TimeoutException)
         {
-            // Not a failure to report.
+            // Not a failure to report. The card passes no token, so a timeout (its inner TimeoutException) is one.
         }
         catch (HttpRequestException exception) when (exception.StatusCode == System.Net.HttpStatusCode.BadRequest)
         {
