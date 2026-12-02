@@ -732,7 +732,7 @@ to that 31 version and answers `published` with it (see *An `unknown` row* above
 
 ### Before 31 leaves preview
 
-31 is admitted outside preview (joins `AcceptedSpecVersions`, and the preview setting is removed) only once these
+31 is turned on outside preview by #1571 (area 19), with the preview setting removed in that deployment, only once these
 hold. They are the owner's conditions on #1508, word for word.
 
 From [the third comment](https://github.com/Consultologist/Consultologist-Blazor/issues/1508#issuecomment-7073314794)
@@ -759,6 +759,16 @@ From [the third fix-first group](https://github.com/Consultologist/Consultologis
 (item 5):
 
 > the live dev run of the edge-case packages checks that replies written line per line render as intended.
+
+**Decided since** ([#1570](https://github.com/Consultologist/Consultologist-Blazor/issues/1570), ruling 6, 2026-12-01;
+[index § 5](package-format-v31/index.md#5-phasing)): the contract releases and the dev tests come before `m39-build` is
+merged into `main`, and each contract release and its publishing change is a separate PR the owner approves. The first
+production engine release has 31 off; #1571 turns it on later, for every eligible account once that release is live,
+and the preview setting is removed as part of that deployment. Record storage is set up before 31 is on, and the
+operator checks that `judgement` version 1 exists in Foundry before any 31 run, since the engine attests the 31 agents
+against git only ([the engine at specVersion 31](engine-v31.md), "Before 31 leaves preview"). In the bulk publish, a
+migrated package's publish moves its latest version and the account's pin together; *Restoring the pins* above moves
+the pins back.
 
 **The edge-case packages** (#1508, Task 35). "These same packages" are the six small packages built for the cases the
 review of area 10 found, one each: `edge-missing-marker` (a reply that leaves a macro out), `edge-no-branch` (a flow that

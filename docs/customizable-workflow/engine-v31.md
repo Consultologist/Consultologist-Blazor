@@ -114,7 +114,8 @@ two files, a version that is not an integer or a missing member included, is the
 `InvalidOperationException` naming the file and the member. So a missing file, a file not of the published shape, or
 a manifest at another version stops the host (`InvalidOperationException`) rather than failing job starts. It is
 attested against git only, not against Foundry: `judgement` 1 exists in Foundry only once the contracts are released,
-and `AgentAttestationService` does not compare the 31 agents.
+and `AgentAttestationService` does not compare the 31 agents. So **the operator checks that `judgement` version 1
+exists in Foundry before any 31 run** (part 10 § 1.6).
 
 ## Starting a job
 
@@ -1206,8 +1207,8 @@ node's 429 waits pass `CapacityWaitMinutes` and it fails with S09-010. Record th
 
 ## Before 31 leaves preview (R7, #1508)
 
-31 is admitted outside preview (joins `AcceptedSpecVersions`, and `WorkflowPackages__PreviewSpecVersions` is removed)
-only once these hold. They are the owner's conditions on #1508, word for word; [registry operations](registry-operations.md)
+31 is turned on outside preview by #1571 (area 19; part 09 § 1.3), with `WorkflowPackages__PreviewSpecVersions` removed
+in that deployment, only once these hold. They are the owner's conditions on #1508, word for word; [registry operations](registry-operations.md)
 keeps the same list beside dev's registry.
 
 From [the third comment](https://github.com/Consultologist/Consultologist-Blazor/issues/1508#issuecomment-7073314794)
@@ -1237,3 +1238,14 @@ From [the third fix-first group](https://github.com/Consultologist/Consultologis
 (item 5):
 
 > the live dev run of the edge-case packages checks that replies written line per line render as intended.
+
+**Decided since** ([#1570](https://github.com/Consultologist/Consultologist-Blazor/issues/1570), ruling 6, 2026-12-01;
+[index § 5](package-format-v31/index.md#5-phasing)): the contract releases, the agents catalogue `v2026.12.2` among them,
+and the dev tests come before `m39-build` is merged into `main`; each contract release and its publishing change is a
+separate PR the owner approves. The first production engine release has 31 off, and #1571 turns it on later: once that
+release is live, 31 is on for every eligible account, and the preview setting is removed as part of that deployment,
+since the engine does not start while the setting lists a version the build already admits. Record storage
+(`ConsultGenerationRecordStorage__BlobServiceUri`, above) is set up before 31 is on. The engine attests the 31 agents
+against git only, so the operator checks that `judgement` version 1 exists in Foundry before any 31 run. Each deploy
+stops new jobs as `docs/DURABLE_JOBS.md`, "Draining before a release", says: the first engine release that includes the
+drain by the hold.

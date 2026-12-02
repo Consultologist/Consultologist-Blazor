@@ -213,7 +213,12 @@ Each notice reads:
   migrates. Each package's choices are its `options.json` beside its hand edits (§ 1.4), `{}` for
   each when the operator makes none.
 - **Pins move always** for a package that publishes at 31: each account pin moves to the migrated
-  version at publish.
+  version at publish. **Publishing a migrated package moves its latest version and the account's pin
+  together:** from that publish both name the 31 version, so the account's jobs of it run at 31
+  (moving the pins back is § 1.7).
+- **Record storage is set up before 31 is on** (index § 5, step 4; part 09 § 3.7): the records
+  account's blob service (`ConsultGenerationRecordStorage__BlobServiceUri`), where each 31 job's
+  `record.json` is written.
 - **A package that cannot be published at 31 keeps its 30 version and its pin**
   ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1508#issuecomment-7179842619), the
   clarification of B2): a publish refusal such as A11-001, or a migration refusal. Nothing is published at 31 for
@@ -297,23 +302,33 @@ Each notice reads:
 
 The order is index [§ 5](index.md#5-phasing)'s, and its step numbers are used here; this section
 only adds the migration's detail to the steps that concern it. Every deploy is preceded by a
-drain, so no job spans two builds ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)).
+drain, so no job spans two builds ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660));
+the first engine release that includes the drain, and a rollback to an engine without it, use the hold instead
+([DURABLE_JOBS.md](../../DURABLE_JOBS.md), "Draining before a release").
 
-- **Index step 1, the contracts:** the content repositories release first
+- **Index step 1, the contracts:** the content repositories release before the engine
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1447#issuecomment-6924905094)),
-  each one PR and its tags, with the engine's submodule pins moved to them:
+  each from its `m39-build` branch, with the engine's submodule pins moved to the released commits, all
+  before `m39-build` is merged into `main` ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1570) on 2026-12-01,
+  ruling 6). Each release, and any change to its repository's publishing, is a separate PR that the owner
+  approves:
   - `consultologist-package-format`: the spec text, its schemas (including `resolve.json`'s and
     `lock.json`'s), `bounds.json`, the built-in renderers and the conformance suite (§ 5);
-  - `consultologist-agents`: the migrated formats catalogue (`prose.json` and the `agent_*.json`
-    text formats retired in favour of the registry's plain formats, each format pure
-    shape, `$schema` in every format file, `formats/index.json`, `agents/bindings.json` keyed by
-    format and producer with no instructions (each format's instruction is its `description`,
-    part 02 § 5.1), a `$id` on every format,
-    `producer` removed,
-    every property listed in `required` with the optional ones nullable, each rewritten format
-    released as a new version, § 1.8),
-    and **new Foundry versions of every attested agent whose embedded schema changes**, with the
-    catalogue pins moved;
+  - `consultologist-agents`: the catalogue at 31, added **beside** the 5–30 catalogue. `agents/v31/`
+    holds the formats the catalogue owns (`classification.json` and `concept_list.json`, listed in
+    `formats/index.json`: pure shape, `$schema` and a `$id` in each, every property listed in
+    `required` with the optional ones nullable, § 1.8), `bindings.json` keyed by format and producer
+    with no instructions (each format's instruction is its `description`, part 02 § 5.1) and
+    `agents.json` (each bound agent version's `strictRejects`). Its one new agent is `judgement`
+    version 1 (`agents/judgement.yaml`); the others it binds are existing agent versions. **No 5–30
+    format, agent, binding, catalogue version or pin is retired or changed:** the branch's own check
+    (`scripts/check-v31.py`) holds the files the engine at 30 reads byte-identical to `main`. The
+    engine reads `agents/v31/` from its pinned submodule, not from the registry, and attests its agents
+    against git only (`V31AgentsCatalogue`): each must have its `agents/<name>.yaml` at that version.
+    On a merge to `main`, the repository's publish workflow creates the Foundry version of each changed
+    `agents/<name>.yaml`, so the release creates `judgement` version 1; no step of it publishes
+    `agents/v31/`. **The operator checks that `judgement` version 1 exists in Foundry before any 31
+    run,** because the engine's startup check does not;
   - `consultologist-provenance`: the new record contract (storage 12).
 - **Index step 2, the build, ends with a dry run on dev:** the build behind
   `WorkflowPackages__PreviewSpecVersions=31` on `canada-east-ai-function-dev`, with dev's own
@@ -324,15 +339,22 @@ drain, so no job spans two builds ([decided](https://github.com/Consultologist/C
   dev's registry under the same owners' ids, readable only by the operator, and deleted when the
   dry run ends ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6984396609)).
   The dry run measures real durations against the 30-minute job limit (part 09 § 3.4; [decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)).
-  The review of each account package (§ 1.5) uses the dry run's jobs.
+  The review of each account package (§ 1.5) uses the dry run's jobs. Only after the contracts are
+  released and these dev tests are done is `m39-build` merged into `main`; the first production engine
+  release has 31 off.
 - **Index step 3, the satellites,** are released and verified against migrated public packages
   (§ 7).
-- **Index step 4, the bump:** the engine accepts 31 beside 30, released after a drain, as with 29
-  and 30.
+- **Index step 4, the bump:** #1571 (area 19) turns 31 on, released after the hold or a drain as
+  `DURABLE_JOBS.md` says, and only when the owner approves it. Once that release is live, 31 is on for
+  every eligible account. The preview setting is removed as part of that deployment, since the engine
+  does not start while it lists a version the build already admits (part 09 § 2.1). Before it, record
+  storage is set up (§ 1.5) and the operator checks that `judgement` version 1 exists in Foundry
+  (step 1).
 - **Index step 5, the public example packages,** migrate in one PR in `consultologist-workflows`,
   tagged one per push, with a live smoke run each.
 - **Index step 6, account packages:** the notice to owners, the operator's bulk run (migrate, hand
-  edits, publish, pins moved), then each owner's report (§ 1.5).
+  edits, publish, which moves the package's latest version and the account's pin together), then each
+  owner's report (§ 1.5).
 - **Index step 7, the production and operator pins move,** on the package author's word.
 - **Afterwards, retirement of old specs** is #1450 (Milestone 40).
 
@@ -358,8 +380,9 @@ recorded and announced to owners. The engine keeps running 30 throughout
   migrated from it and publishes nothing new. Building the tool does not approve running it: **the owner approves each
   production run.**
 - **The rollback is rehearsed on dev before the bump** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6993324671)): after the
-  dry-run migration, the operator moves the pins back, runs a 30 job to completion, moves the
-  pins forward again, and records how long each move took. A rollback that hasn't been
+  dry-run migration, the operator moves the pins back (the restore tool, above), runs a 30 job to
+  completion, moves the pins forward again (the bulk publish's rerun), and records how long each move
+  took. A rollback that hasn't been
   rehearsed doesn't count towards the go/no-go gate (index § 5).
 - **The dry run also estimates the record's size and storage cost per job:** rows per job, bytes
   per row and the canonical record blob, from the dry run's jobs, reported before the bump (index § 5, step 4). It's one of the gate's conditions.
@@ -378,8 +401,8 @@ recorded and announced to owners. The engine keeps running 30 throughout
 At 31 every property of every format is listed in `required`, and an optional one is nullable
 (part 02 § 3.3). The migration rewrites today's formats to match ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6959885810), [#1447](https://github.com/Consultologist/Consultologist-Blazor/issues/1447#issuecomment-6959888494)):
 - **package formats and inputs' object fields** in each migrated package;
-- **the catalogue's formats,** released as new versions in the contracts release (index § 5,
-  step 1; § 1.6).
+- **the 31 catalogue's formats** (`agents/v31/formats/`), written so and released in the contracts
+  release (index § 5, step 1; § 1.6); the 5–30 catalogue's formats are unchanged.
 
 Agents then return explicit `null`s for optional fields where they used to leave the key out.
 **The record and History treat an explicit `null` as absent,** and the byte-equivalence report
