@@ -144,22 +144,6 @@ public class V31StartChecksRouteTests
     }
 
     [Fact]
-    public async Task A31RefWithThePreviewOff_IsA400_WithS09001()
-    {
-        var rig = new Rig(preview: null);
-        var packageRef = rig.Put();
-        rig.Store.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
-            .Throws(new WorkflowPackageSpecVersionException($"{packageRef.Name}@{packageRef.Version}", 31, WorkflowPackageManifestJson.ReaderSpecVersions.ToList()));
-
-        var response = await rig.GetAsync(packageRef);
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var error = (string)JsonNode.Parse(FakeHttp.TextOf(response))!["error"]!;
-        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), error);
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", error, ""));
-    }
-
-    [Fact]
     public async Task ALoadRefusal_IsTheSame400AsCurrent()
     {
         var rig = new Rig();
@@ -252,9 +236,9 @@ public class V31StartChecksRouteTests
     /// <summary>The route over the in-memory registry, the real compiled store and substituted account stores.</summary>
     private sealed class Rig
     {
-        public Rig(string? preview = "31", string? zone = null, string? signatures = null, string? credentials = null)
+        public Rig(string? zone = null, string? signatures = null, string? credentials = null)
         {
-            var admission = SpecVersionAdmissionTests.With(preview);
+            var admission = SpecVersionAdmissionTests.With(null);
             Compiled = new CompiledPackageStore(Registry, Registry, ThisEngine, admission, new EngineLimitSettings(new ConfigurationBuilder().Build()));
             Authorizer.AuthorizeAsync(Arg.Any<HttpRequestData>(), Arg.Any<CancellationToken>()).Returns(AdminDrainTests.Admin.Account(AppUserId));
             Set(AccountSettingKeys.TimeZone, zone);

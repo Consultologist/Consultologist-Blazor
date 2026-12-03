@@ -25,8 +25,8 @@ namespace Consultologist.Api.Tests.V31Engine;
 /// #1508 (specVersion 31, area 11, Task 18; part 09 §§ 4.2, 4.3; part 02 § 12; D12, D13): <c>WorkflowPackages/Current</c>
 /// describes a 31 package from its <c>resolve.json</c> (<see cref="V31PackageDescription"/>): its top-level nodes, its inputs
 /// in written order with each existing member filled and <c>Format</c> and <c>Channel</c> added, its deliverables, and
-/// <c>Macros</c> empty. The endpoint tries the compiled load first; with the preview setting unset a 31 pin is S09-001 as a
-/// 400, and a load refusal is its sentence as a 400 (Review Focus 4).
+/// <c>Macros</c> empty. The endpoint tries the compiled load first, and a load refusal is its sentence as a 400 (Review
+/// Focus 4).
 /// </summary>
 public class V31PackageDescriptionTests
 {
@@ -560,28 +560,6 @@ public class V31PackageDescriptionTests
     }
 
     [Fact]
-    public async Task Current_WithThePreviewUnset_AnswersA31PinWithS09001_As400()
-    {
-        // Review Focus 4: the setting removed on a deployment whose registry holds 31 versions. The compiled load reads
-        // nothing; today's path reads the manifest and its reader refuses 31, which is S09-001, never a 500.
-        var rig = new Rig(preview: null);
-        var (packageRef, _) = rig.Registry.Put(Golden("nested-note"));
-        rig.Pin(packageRef);
-        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).Returns<WorkflowPackage>(_ =>
-            throw Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
-                """{"specVersion":31,"name":"example-nested-note","version":"v2026.12.1"}""", packageRef.ToString(),
-                WorkflowPackageManifestJson.ReaderSpecVersions)));
-
-        var response = await rig.CurrentAsync();
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var error = (string)JsonNode.Parse(FakeHttp.TextOf(response))!["error"]!;
-        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), error);
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", error, ""));
-        Assert.Empty(rig.Registry.Reads);
-    }
-
-    [Fact]
     public async Task Current_WithThePreviewSet_AnswersAnUnstamped31VersionAsNotPublished()
     {
         // A folder publish left without its stamp does not exist for any reader: the compiled load passes it to today's
@@ -712,9 +690,9 @@ public class V31PackageDescriptionTests
     /// <summary><c>WorkflowPackages/Current</c> over the in-memory registry, the real compiled store and a substituted 5–30 store.</summary>
     private sealed class Rig
     {
-        public Rig(string? preview = "31")
+        public Rig()
         {
-            var admission = SpecVersionAdmissionTests.With(preview);
+            var admission = SpecVersionAdmissionTests.With(null);
             Compiled = new CompiledPackageStore(Registry, Registry, ThisEngine, admission, new EngineLimitSettings(new ConfigurationBuilder().Build()));
             var authorizer = Substitute.For<IAccountAuthorizer>();
             authorizer.AuthorizeAsync(Arg.Any<HttpRequestData>(), Arg.Any<CancellationToken>()).Returns(AdminDrainTests.Admin.Account(AppUserId));

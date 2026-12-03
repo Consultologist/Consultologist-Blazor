@@ -1274,7 +1274,7 @@ public class MigratePackageTests
 
     // ---- the route ----------------------------------------------------------------------------------------------------
 
-    private sealed class Route(Rig rig, string? preview = "31")
+    private sealed class Route(Rig rig)
     {
         public AppAccount? SignedIn { get; set; } = AdminDrainTests.Admin.Account(OperatorId);
 
@@ -1283,7 +1283,7 @@ public class MigratePackageTests
             var authorizer = Substitute.For<IAccountAuthorizer>();
             authorizer.AuthorizeAsync(Arg.Any<HttpRequestData>(), Arg.Any<CancellationToken>()).Returns(_ => SignedIn);
             return new AdminMigratePackage(
-                authorizer, SpecVersionAdmissionTests.With(preview), rig.Operation(), NullLogger<AdminMigratePackage>.Instance,
+                authorizer, SpecVersionAdmissionTests.With(null), rig.Operation(), NullLogger<AdminMigratePackage>.Instance,
                 new HashSet<string>(StringComparer.Ordinal) { OperatorId });
         }
 
@@ -1328,25 +1328,6 @@ public class MigratePackageTests
             route.SignedIn = account;
             Assert.Equal(expected, (await route.PostAsync(Body(publish: true))).StatusCode);
             Assert.Equal(expected, (await route.GetAsync()).StatusCode);
-        }
-
-        Assert.Empty(rig.Pins.ReceivedCalls());
-        Assert.Empty(rig.Accounts.ReceivedCalls());
-        rig.AssertNothingWritten();
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    public async Task Where31IsNotAdmitted_TheRouteAnswersS09001As400_AndNothingIsRead(string? preview)
-    {
-        var rig = new Rig();
-        var route = new Route(rig, preview);
-
-        foreach (var answer in new[] { await route.PostAsync(Body(publish: true)), await route.GetAsync() })
-        {
-            Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
-            Assert.Equal(SpecVersionAdmissionTests.With(preview).NotSupported(31), (string?)JsonNode.Parse(FakeHttp.TextOf(answer))!["error"]);
         }
 
         Assert.Empty(rig.Pins.ReceivedCalls());

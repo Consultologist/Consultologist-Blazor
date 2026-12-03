@@ -82,7 +82,7 @@ public class OperatorWeeklySummaryTests
     }
 
     [Fact]
-    public async Task WithNoSchedule_TheTimerIsOff()
+    public void WithNoSchedule_TheTimerIsOff()
     {
         // the pattern TextRetentionSweep uses: a %…% binding expression on a flat setting, so with it unset the function fails
         // indexing and is disabled, the host unaffected
@@ -94,21 +94,6 @@ public class OperatorWeeklySummaryTests
         var sweep = typeof(TextRetentionFunctions).GetMethod(nameof(TextRetentionFunctions.RunAsync))!
             .GetParameters().Select(p => p.GetCustomAttribute<TimerTriggerAttribute>()).Single(a => a != null)!;
         Assert.Equal("%TextRetentionSweepSchedule%", sweep.Schedule);
-
-        // and with the preview setting unset, a run that does fire reads nothing and sends nothing
-        var accounts = Substitute.For<IAccountStore>();
-        var index = Substitute.For<IConsultGenerationJobIndexStore>();
-        var mail = Substitute.For<IGraphMailClient>();
-        var pins = Substitute.For<IWorkflowPackagePinResolver>();
-        var sources = Substitute.For<IWorkflowPackageSources>();
-        var off = Summary(accounts, pins, sources, index: index, mail: mail, admission: SpecVersionAdmissionTests.With(null));
-
-        Assert.False(await off.RunOnceAsync(Now, CancellationToken.None));
-        Assert.Empty(accounts.ReceivedCalls());
-        Assert.Empty(index.ReceivedCalls());
-        Assert.Empty(mail.ReceivedCalls());
-        Assert.Empty(pins.ReceivedCalls());
-        Assert.Empty(sources.ReceivedCalls());
     }
 
     [Fact]
@@ -382,7 +367,6 @@ public class OperatorWeeklySummaryTests
         PublishedTypeRegistry? registry = null,
         IConsultGenerationJobIndexStore? index = null,
         IGraphMailClient? mail = null,
-        SpecVersionAdmission? admission = null,
         EngineLimitSettings? limits = null)
     {
         if (pins == null)
@@ -407,7 +391,7 @@ public class OperatorWeeklySummaryTests
             pins, sources, registry ?? Registry(), V31Job.Toolchain.Value, TestFormats.Catalog, OutputContractCatalog.Load(),
             limits ?? new EngineLimitSettings(new ConfigurationBuilder().Build()), NullLogger<OutstandingHandEdits>.Instance);
         return new OperatorWeeklySummary(
-            admission ?? SpecVersionAdmissionTests.With("31"), accounts, index, handEdits, mail ?? Substitute.For<IGraphMailClient>(),
+            SpecVersionAdmissionTests.With(null), accounts, index, handEdits, mail ?? Substitute.For<IGraphMailClient>(),
             Configuration(), NullLogger<OperatorWeeklySummary>.Instance);
     }
 

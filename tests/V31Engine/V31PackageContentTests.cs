@@ -26,8 +26,7 @@ namespace Consultologist.Api.Tests.V31Engine;
 /// #1508 (specVersion 31, area 11, Task 19; part 09 § 8.2; part 07 §§ 6, 7; D5, D14, D15; Review Focus 4):
 /// <c>WorkflowPackages/Current/Content</c> serves a stamped 31 version from its folder (every source file by path, the
 /// manifest as stored, <c>resolve.json</c>, <c>lock.json</c> and the publish report parsed from the stored bytes, and
-/// <c>MigratedFrom</c> from the stamp), after today's access check; with the preview setting unset a 31 version is S09-001
-/// as a 400. <c>WorkflowPackages/Ingest</c> reads a 31 zip read-only: steps 0 to 2 in memory, a refusal as the 400's
+/// <c>MigratedFrom</c> from the stamp), after today's access check. <c>WorkflowPackages/Ingest</c> reads a 31 zip read-only: steps 0 to 2 in memory, a refusal as the 400's
 /// sentences, S07-016 once when the zip held <c>resolve.json</c> or <c>lock.json</c>. A 5–30 package is answered as before.
 /// #1510 (area 13, D14): <c>WorkflowPackages/Current/Diagram</c> answers a stamped 31 version with the drawing of its stored
 /// <c>resolve.json</c>, behind the same admission and load.
@@ -258,26 +257,6 @@ public class V31PackageContentTests
     }
 
     [Fact]
-    public async Task Content_WithThePreviewUnset_AnswersA31VersionWithS09001_As400()
-    {
-        // Review Focus 4: the compiled load reads nothing; today's reader refuses 31, which is S09-001, never a 500.
-        var rig = new Rig(preview: null);
-        var stored = await PublishAsync(rig.Registry);
-        rig.Registry.ClearReads();
-        rig.Store.ResolveAsync(stored.Ref, Arg.Any<CancellationToken>()).Returns<WorkflowPackage>(_ =>
-            throw Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
-                stored.Text("manifest.json"), stored.Ref.ToString(), WorkflowPackageManifestJson.ReaderSpecVersions)));
-
-        var response = await rig.ContentAsync(stored.Ref);
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var error = (string)Body(response)["error"]!;
-        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), error);
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", error, ""));
-        Assert.Empty(rig.Registry.Reads);
-    }
-
-    [Fact]
     public async Task Content_AnswersALoadRefusal_WithItsSentence_As400()
     {
         var rig = new Rig();
@@ -351,26 +330,6 @@ public class V31PackageContentTests
         Assert.Equal(PackageDiagram.Generate(stored.Text(CompiledPackage.ResolveFile)), diagram);
         Assert.NotEqual(stored.Text(PackagePublish.DiagramFile), diagram);
         await rig.Store.DidNotReceiveWithAnyArgs().ResolveAsync(default!, default);
-    }
-
-    [Fact]
-    public async Task TheDiagramRoute_RefusesWhen31IsNotAdmitted()
-    {
-        // As Current/Content: the compiled load reads nothing; today's reader refuses 31, which is S09-001 as a 400.
-        var rig = new Rig(preview: null);
-        var stored = await PublishAsync(rig.Registry);
-        rig.Store.ResolveAsync(stored.Ref, Arg.Any<CancellationToken>()).Returns<WorkflowPackage>(_ =>
-            throw Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
-                stored.Text("manifest.json"), stored.Ref.ToString(), WorkflowPackageManifestJson.ReaderSpecVersions)));
-
-        var response = await rig.DiagramAsync(stored.Ref);
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var error = (string)Body(response)["error"]!;
-        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), error);
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", error, ""));
-        Assert.Null(Body(response)["diagram"]);
-        Assert.Empty(rig.Registry.Reads);
     }
 
     [Fact]
@@ -625,22 +584,7 @@ public class V31PackageContentTests
     }
 
     [Fact]
-    public async Task Ingest_OfA31Zip_WithThePreviewUnset_IsS09001_As400()
-    {
-        var rig = new Rig(preview: null);
-
-        var response = await rig.IngestAsync(Zip(ResolveFixture.NestedNote()));
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var error = (string)Body(response)["error"]!;
-        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), error);
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", error, ""));
-    }
-
-    [Theory]
-    [InlineData("31")]
-    [InlineData(null)]
-    public async Task Ingest_OfA5To30Zip_IsUnchanged(string? preview)
+    public async Task Ingest_OfA5To30Zip_IsUnchanged()
     {
         var manifest = V7Fixtures.Minimal();
         var files = new Dictionary<string, string>(V6Fixtures.Files(manifest), StringComparer.Ordinal)
@@ -650,7 +594,7 @@ public class V31PackageContentTests
         var zip = WorkflowPackageArchive.Zip(files);
 
         var today = new WorkflowPackageIngestor(OutputContractCatalog.Load(), Types).Ingest(zip);
-        var response = await new Rig(preview).IngestAsync(zip);
+        var response = await new Rig().IngestAsync(zip);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var expected = JsonNode.Parse(JsonSerializer.Serialize(new WorkflowPackageIngestResponse(today.Content!, today.Findings)));
@@ -661,9 +605,9 @@ public class V31PackageContentTests
     /// <summary>The endpoints over the in-memory registry, the real compiled store and ingestor, and a substituted 5–30 store.</summary>
     private sealed class Rig
     {
-        public Rig(string? preview = "31")
+        public Rig()
         {
-            var admission = SpecVersionAdmissionTests.With(preview);
+            var admission = SpecVersionAdmissionTests.With(null);
             Compiled = new CompiledPackageStore(Registry, Registry, ThisEngine, admission, new EngineLimitSettings(new ConfigurationBuilder().Build()));
             var authorizer = Substitute.For<IAccountAuthorizer>();
             authorizer.AuthorizeAsync(Arg.Any<HttpRequestData>(), Arg.Any<CancellationToken>()).Returns(AdminDrainTests.Admin.Account(AppUserId));

@@ -375,7 +375,7 @@ public class DrainDoorsTests
             rateLimiter.TryAcquireAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
                 .Returns(new RateLimitDecision(true, 60, 59, TimeSpan.FromMinutes(37)));
 
-            var admission = SpecVersionAdmissionTests.With("31");
+            var admission = SpecVersionAdmissionTests.With(null);
             var limits = new EngineLimitSettings(new ConfigurationBuilder().Build());
             var engine = EngineAttestation.Current(V29Catalog.Catalog, null);
             _starter = new ConsultGenerationJobStarter(

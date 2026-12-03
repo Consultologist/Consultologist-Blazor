@@ -22,8 +22,8 @@ public class CompiledPackageStoreTests
     private static readonly Lazy<EngineCapabilities> ThisEngine =
         new(() => V31Job.Factory().Current());
 
-    private static CompiledPackageStore Store(FakeRegistry registry, EngineCapabilities? engine = null, string? preview = "31") =>
-        new(registry, registry, engine == null ? ThisEngine : new Lazy<EngineCapabilities>(() => engine), SpecVersionAdmissionTests.With(preview),
+    private static CompiledPackageStore Store(FakeRegistry registry, EngineCapabilities? engine = null) =>
+        new(registry, registry, engine == null ? ThisEngine : new Lazy<EngineCapabilities>(() => engine), SpecVersionAdmissionTests.With(null),
             new EngineLimitSettings(new ConfigurationBuilder().Build()));
 
     private static CompiledGoldenTests.GoldenCase Golden(string name = "nested-note") =>
@@ -117,18 +117,6 @@ public class CompiledPackageStoreTests
 
         Assert.Null(load);
         Assert.Equal([PathOf(packageRef, PublishedStamp.FileName)], registry.Reads);
-    }
-
-    [Fact]
-    public async Task WithoutThePreview_ReadsNothing()
-    {
-        var registry = new FakeRegistry();
-        var (packageRef, _) = registry.Put(Golden());
-
-        var load = await Store(registry, preview: null).TryLoadAsync(packageRef, CancellationToken.None);
-
-        Assert.Null(load);
-        Assert.Empty(registry.Reads);
     }
 
     public static TheoryData<string, string, string> Tampered() => new()
@@ -243,7 +231,7 @@ public class CompiledPackageStoreTests
             else
                 r["requires"]!["spec"] = declared.ToString(System.Globalization.CultureInfo.InvariantCulture);
         });
-        var admission = SpecVersionAdmissionTests.With("31");
+        var admission = SpecVersionAdmissionTests.With(null);
 
         var load = await Store(registry).TryLoadAsync(packageRef, CancellationToken.None);
 

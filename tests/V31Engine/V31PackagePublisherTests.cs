@@ -24,8 +24,8 @@ namespace Consultologist.Api.Tests.V31Engine;
 /// <summary>
 /// #1508 (specVersion 31, area 11, Task 16; part 07 § 5; D2 to D5): <c>WorkflowPackages/Publish</c>'s 31 branch
 /// (<see cref="WorkflowPackagePublisher"/> into <see cref="V31PackagePublisher"/>) over substitutes for the registry, the
-/// settings, the ownership record and the operator's alerts, on the nested-note package with one passing test. With the
-/// preview setting unset a 31 publish answers S09-001 and touches nothing. Content is fictional (Margaret Okafor).
+/// settings, the ownership record and the operator's alerts, on the nested-note package with one passing test. Content
+/// is fictional (Margaret Okafor).
 /// </summary>
 public class V31PackagePublisherTests
 {
@@ -98,7 +98,7 @@ public class V31PackagePublisherTests
                 });
         }
 
-        public WorkflowPackagePublisher Publisher(string? preview = "31")
+        public WorkflowPackagePublisher Publisher()
         {
             var v31 = new V31PackagePublisher(
                 Registry, Writer, Settings, Ownership, Types, V31Job.Toolchain.Value, Limits, Alerts,
@@ -113,7 +113,7 @@ public class V31PackagePublisherTests
             return new WorkflowPackagePublisher(
                 Store, Writer, Settings, OutputContractCatalog.Load(), new FixedTimeProvider(Now),
                 NullLogger<WorkflowPackagePublisher>.Instance, Ownership, FormatCatalogLoader.Load(),
-                SpecVersionAdmissionTests.With(preview), v31);
+                SpecVersionAdmissionTests.With(null), v31);
         }
 
         /// <summary>The stored files of the write that won.</summary>
@@ -137,27 +137,7 @@ public class V31PackagePublisherTests
     private static JsonObject Manifest(IReadOnlyList<PublishFile> files) =>
         JsonNode.Parse(Text(files.Single(f => f.Path == "manifest.json").Bytes))!.AsObject();
 
-    // ---- not admitted -------------------------------------------------------------------------------------------------
-
-    [Fact]
-    public async Task WithThePreviewSettingUnset_A31Publish_AnswersS09001_AndReadsAndWritesNothing()
-    {
-        var rig = new Rig();
-
-        var result = await rig.Publisher(preview: null).PublishAsync(OwnerId, Kind, Request(await Files(), slug: "breast"), CancellationToken.None);
-
-        Assert.False(result.Succeeded);
-        Assert.False(result.Forbidden);
-        Assert.Equal([SpecVersionAdmissionTests.With(null).NotSupported(31)], result.Errors);
-        Assert.Null(result.Report);
-        Assert.Empty(rig.Options);
-        Assert.Empty(rig.Registry.ReceivedCalls());
-        Assert.Empty(rig.Writer.ReceivedCalls());
-        Assert.Empty(rig.Settings.ReceivedCalls());
-        Assert.Empty(rig.Ownership.ReceivedCalls());
-        Assert.Empty(rig.Store.ReceivedCalls());
-        Assert.Empty(rig.Alerts.ReceivedCalls());
-    }
+    // ---- the 31 branch ------------------------------------------------------------------------------------------------
 
     [Theory]
     [InlineData("{\"specVersion\": 30}")]

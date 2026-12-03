@@ -54,7 +54,7 @@ public class V31RerunTests
     [Fact]
     public async Task A31JobsResponse_ListsItsHeldInputs_WhileTheyAreHeld()
     {
-        var start = new V31JobStartTests.Start(preview: "31");
+        var start = new V31JobStartTests.Start();
         var response = await StartedPriorLettersAsync(start);
 
         var hydrated = await Transport(start.Inputs).HydrateOutputsAsync(response, CancellationToken.None);
@@ -70,7 +70,7 @@ public class V31RerunTests
     [Fact]
     public async Task A31JobsResponse_ListsItsHeldInputs_AndNoneOnceDropped()
     {
-        var start = new V31JobStartTests.Start(preview: "31");
+        var start = new V31JobStartTests.Start();
         var response = await StartedPriorLettersAsync(start);
         var runInputs = Substitute.For<IRunInputsStore>();
 
@@ -84,7 +84,7 @@ public class V31RerunTests
     [Fact]
     public async Task Rerunning_A31Job_StartsA31Job_WithTheSameInputs_AndRerunOf()
     {
-        var start = new V31JobStartTests.Start(preview: "31");
+        var start = new V31JobStartTests.Start();
         var response = await StartedPriorLettersAsync(start);
         var sourceDocument = Assert.Single(start.Inputs.Documents).Value;
         var transport = Transport(start.Inputs);
@@ -117,7 +117,7 @@ public class V31RerunTests
     [Fact]
     public async Task Rerunning_KeepsTheSignaturePick_WhenTheSourceRecordedJob()
     {
-        var start = new V31JobStartTests.Start(preview: "31", signatures: V31JobStartTests.Blocks());
+        var start = new V31JobStartTests.Start(signatures: V31JobStartTests.Blocks());
         var outcome = await start.RunAsync(V31JobStartTests.Signed(start.PutSigned(), "sig-2"));
         Assert.Null(outcome.Error);
         var response = Completed31(start);
@@ -128,7 +128,7 @@ public class V31RerunTests
         Assert.Equal("sig-2", request.SignatureBlockId);
 
         // a default pick is made afresh by the account
-        var byDefault = new V31JobStartTests.Start(preview: "31", signatures: V31JobStartTests.Blocks());
+        var byDefault = new V31JobStartTests.Start(signatures: V31JobStartTests.Blocks());
         Assert.Null((await byDefault.RunAsync(V31JobStartTests.Signed(byDefault.PutSigned(), null))).Error);
         var defaulted = Completed31(byDefault);
         Assert.Equal("default", defaulted.SignatureChosen);
@@ -138,7 +138,7 @@ public class V31RerunTests
     [Fact]
     public async Task Rerunning_AJobWhoseInputsWereDropped_IsRefusedAs30RefusesIt()
     {
-        var start = new V31JobStartTests.Start(preview: "31");
+        var start = new V31JobStartTests.Start();
         var at31 = await StartedPriorLettersAsync(start);
         var dropped = new DateTimeOffset(2026, 11, 20, 0, 0, 0, TimeSpan.Zero);
         var at30 = at31 with { SchemaVersion = 11 };
@@ -156,7 +156,7 @@ public class V31RerunTests
     [Fact]
     public async Task A31JobWhoseDocumentIsGone_IsLoudToRerun_AsA30Is()
     {
-        var start = new V31JobStartTests.Start(preview: "31");
+        var start = new V31JobStartTests.Start();
         var response = await StartedPriorLettersAsync(start);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
@@ -166,7 +166,7 @@ public class V31RerunTests
     [Fact]
     public async Task ARerunsVerdict_IsNullAt31()
     {
-        var start = new V31JobStartTests.Start(preview: "31");
+        var start = new V31JobStartTests.Start();
         var source = await StartedPriorLettersAsync(start);
         var baseline = ConsultGenerationJobs.RerunBaselineFor(source.JobId, source);
         Assert.Equal(source.JobId, baseline.SourceJobId);
@@ -218,7 +218,7 @@ public class V31RerunTests
     /// <summary>A 31 job whose <c>consult_draft</c> (typed) and <c>prior_letters</c> (a typed letter, then an earlier run's deliverable) were started.</summary>
     private static async Task<(V31JobStartTests.Start Start, ConsultGenerationJobResponse Source)> StartedFromAnEarlierRunAsync()
     {
-        var start = new V31JobStartTests.Start(preview: "31");
+        var start = new V31JobStartTests.Start();
         start.WithSourceRun(V31JobStartTests.SourceRun());
         var inputs = V31JobStartTests.Text(V31JobStartTests.Draft);
         inputs["prior_letters"] = ConsultInputValue.OfArray([ConsultInputValue.OfText(Letter)]);
@@ -273,7 +273,7 @@ public class V31RerunTests
         Assert.DoesNotContain("consult_draft", document["modelDerived"]!.AsArray().Select(n => (string?)n));
 
         // a source with nothing from an earlier run inherits nothing and records no model-derived member
-        var plain = new V31JobStartTests.Start(preview: "31");
+        var plain = new V31JobStartTests.Start();
         Assert.Null((await plain.RunAsync(plain.PutPriorLetters(), V31JobStartTests.Text(V31JobStartTests.Draft))).Error);
         var plainSource = Completed31(plain);
         Assert.Null(ConsultGenerationJobs.RerunOriginFor(plainSource.JobId, plainSource, null, true).InheritedInputOrigins?.GetValueOrDefault("consult_draft"));

@@ -121,7 +121,7 @@ public class PinHealthTests
         var registry = new FakeRegistry();
         registry.Latest["general"] = "v2026.08.1";
 
-        var report = await new PinHealthReporter(accounts, resolver, store, catalog, V31Job.StoreOver(registry), SpecVersionAdmissionTests.With("31"))
+        var report = await new PinHealthReporter(accounts, resolver, store, catalog, V31Job.StoreOver(registry), SpecVersionAdmissionTests.With(null))
             .RunAsync(CancellationToken.None);
 
         Assert.Equal(3, report.Accounts);
@@ -179,20 +179,6 @@ public class PinHealthTests
 
         Assert.Equal(PinHealthStatuses.Stranded, pin.Status);
         Assert.Equal("Workflow example-nested-note@v2026.12.1 isn't published.", pin.Reason);
-    }
-
-    [Fact]
-    public async Task A31Pin_WhereThirtyOneIsNotAdmitted_IsStranded_WithS09001()
-    {
-        var rig = new Rig31(preview: null);
-        var (packageRef, _) = rig.Registry.Put(RunFixture.Golden("nested-note"));
-        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).ThrowsAsync(ReaderRefuses31(packageRef));
-
-        var pin = await rig.RunAsync(packageRef);
-
-        Assert.Equal(PinHealthStatuses.Stranded, pin.Status);
-        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), pin.Reason);
-        Assert.Empty(rig.Registry.Reads);
     }
 
     [Fact]
@@ -262,7 +248,7 @@ public class PinHealthTests
     /// The reporter over one account pinned to the ref a test runs, the real 31 store over a <see cref="FakeRegistry"/>
     /// (31 admitted) and a substituted 5 to 30 store.
     /// </summary>
-    private sealed class Rig31(string? preview = "31")
+    private sealed class Rig31
     {
         public FakeRegistry Registry { get; } = new();
 
@@ -276,14 +262,14 @@ public class PinHealthTests
             pins.ResolvePinAsync("user-a", Arg.Any<CancellationToken>()).Returns(packageRef);
             var catalog = OutputContractCatalog.Load(Path.Combine(RepoRoot(), "external", "consultologist-agents", "agents"));
 
-            var report = await new PinHealthReporter(accounts, pins, Store, catalog, CompiledStore(), SpecVersionAdmissionTests.With(preview))
+            var report = await new PinHealthReporter(accounts, pins, Store, catalog, CompiledStore(), SpecVersionAdmissionTests.With(null))
                 .RunAsync(CancellationToken.None);
             return Assert.Single(report.Pins);
         }
 
         private CompiledPackageStore CompiledStore() =>
             new(Registry, Registry, new Lazy<Consultologist.PackageFormat.V31.EngineCapabilities>(() => V31Job.Factory().Current()),
-                SpecVersionAdmissionTests.With(preview), new EngineLimitSettings(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build()));
+                SpecVersionAdmissionTests.With(null), new EngineLimitSettings(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build()));
     }
 
     /// <summary>What the 5 to 30 reader throws for <paramref name="packageRef"/>'s 31 manifest.</summary>
