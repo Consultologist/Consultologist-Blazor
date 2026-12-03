@@ -28,6 +28,12 @@ public sealed class FormsIntake
     internal const int MaxInputs = 64;
     internal const int MaxValueLength = 256 * 1024;
 
+    /// <summary>
+    /// #1571 (D9): run-at-once's answer at a published 31 pin. At 31 only a form-channel input is filled from a response,
+    /// and its object is taken as held, so this door's 5–30 coercion does not apply; the response is held for the picker.
+    /// </summary>
+    internal const string HeldAt31 = "A specVersion 31 workflow doesn't run at once from a form response; the response is held for the picker.";
+
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     private readonly IAccountAuthorizer _authorizer;
@@ -38,6 +44,7 @@ public sealed class FormsIntake
     private readonly IConsultGenerationJobStarter _starter;
     private readonly IWorkflowPackagePinResolver _pinResolver;
     private readonly IWorkflowPackageStore _packageStore;
+    private readonly V31.ICompiledPackageStore _compiledStore;
     private readonly ILogger<FormsIntake> _logger;
 
     public FormsIntake(
@@ -49,6 +56,7 @@ public sealed class FormsIntake
         IConsultGenerationJobStarter starter,
         IWorkflowPackagePinResolver pinResolver,
         IWorkflowPackageStore packageStore,
+        V31.ICompiledPackageStore compiledStore,
         ILogger<FormsIntake> logger)
     {
         _authorizer = authorizer;
@@ -59,6 +67,7 @@ public sealed class FormsIntake
         _starter = starter;
         _pinResolver = pinResolver;
         _packageStore = packageStore;
+        _compiledStore = compiledStore;
         _logger = logger;
     }
 
@@ -221,6 +230,18 @@ public sealed class FormsIntake
         try
         {
             var pin = await _pinResolver.ResolvePinAsync(appUserId, cancellationToken);
+
+            // #1571 (D9): the 31 store first, as the job start asks it. A published 31 version (a plan, or a refusal) is held
+            // for the picker; no stamp, or a registry the 31 store could not read, is today's path, unchanged.
+            var load = await _compiledStore.TryLoadAsync(pin, cancellationToken);
+            if (load is { Unreadable: false })
+            {
+                _logger.LogInformation(
+                    "Forms run-at-once: the pinned package is specVersion 31; the response stays held. FormId={FormId}, ResponseId={ResponseId}",
+                    formId, responseId);
+                return new { error = HeldAt31 };
+            }
+
             var package = await _packageStore.ResolveAsync(pin, cancellationToken);
             declarations = package.Manifest.Inputs;
         }
