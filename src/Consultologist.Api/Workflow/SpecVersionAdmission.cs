@@ -73,8 +73,9 @@ public sealed class SpecVersionAdmission
             var entry = raw.Trim();
             if (!int.TryParse(entry, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var version))
             {
-                throw new InvalidOperationException(
-                    $"{PreviewSettingName} lists '{entry}', which is not a spec version: write a comma-separated list of integers, for example 31.");
+                throw new InvalidOperationException(Implemented.Count == 0
+                    ? $"{PreviewSettingName} lists '{entry}', which is not a spec version; {NoPreviewVersions}"
+                    : $"{PreviewSettingName} lists '{entry}', which is not a spec version: write a comma-separated list of integers, for example {Implemented[0].ToString(CultureInfo.InvariantCulture)}.");
             }
 
             if (WorkflowPackageValidator.AcceptedSpecVersions.Contains(version) || WorkflowPackageStore.SupportedSpecVersions.Contains(version))
