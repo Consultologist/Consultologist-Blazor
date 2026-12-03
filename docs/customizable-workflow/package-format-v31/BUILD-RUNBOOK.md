@@ -33,7 +33,8 @@ Read the parts your area touches in full before you plan.
 | 16 | end-of-build fixes, round 3 | #1556; added after area 15, with the same scope rule: the rulings in its issue |
 | 17 | end-of-build fixes, round 4 | #1560; added after area 16, with the same scope rule: the rulings in its issue |
 | 18 | end-of-build fixes, round 5 | #1570; added after area 17, with the same scope rule: the rulings in its issue |
-| 20 | end-of-build fixes, round 6 | #1575; added after area 18, with the same scope rule: the rulings in its issue. It runs before area 19, which isn't in the driver |
+| 20 | end-of-build fixes, round 6 | #1575; added after area 18, with the same scope rule: the rulings in its issue. It runs before area 19 |
+| 19 | turn on specVersion 31 | #1571; runs last, after area 20, with the same scope rule. **The driver never merges it:** see *Area 19* below |
 
 ## Names
 
@@ -45,7 +46,8 @@ Read the parts your area touches in full before you plan.
 | Area plan | `docs/customizable-workflow/package-format-v31/plans/area-NN-<slug>.md` |
 | Parent issue | title `M39 build: specVersion 31`, label `m39-build-parent`, Milestone 39 |
 | Area issue | title `M39 build, area NN: <subject>`, label `m39-area`, Milestone 39, a sub-issue of the parent |
-| Labels the driver reads | `m39-built` (merged; set by the driver), `needs-decision` (blocked; set by you) |
+| Labels the driver reads | `m39-built` (merged; set by the driver), `needs-decision` (blocked; set by you), `m39-ready-unmerged` (area 19's PR is ready and waits for the user; set by the driver) |
+| Label the driver sets on a PR | `do-not-merge` (area 19's PR) |
 
 The driver finds your work by these names, so they are exact.
 
@@ -96,7 +98,7 @@ step whose done line does not hold yet is where you start.
    PR's link on the area issue. Wait for the checks (`gh pr checks <n> --watch`); when one goes red,
    fix it, push, and wait again.
    *Done:* the PR is ready, every check is green, and the body is complete. **Stop here:** the
-   driver merges.
+   driver merges (area 19: the driver checks it and leaves it for the user; see *Area 19*).
 
 ### The PR body
 
@@ -160,8 +162,24 @@ its tags.
 - **Goldens freeze ground truth.** Generate them with the code that the spec says produces them,
   read each one, and list every one under *Goldens to review*.
 
-## After area 20
+## Area 19
 
-The unattended build ends at area 20, which runs straight after area 18. Area 19 (#1571, turning 31 on) isn't in the driver, which merges
-each area it builds: area 19 must never be merged that way, so it waits for a tested safeguard. What follows in `index.md` § 5 (dev smoke runs, the go/no-go gate,
-the satellites, the bump, publishing, the migration and the pins) is the user's.
+Area 19 (#1571) turns 31 on, so the user reviews and merges it; the driver never does. Your
+session runs as for any area, steps 1 to 7, with its scope the rulings in #1571. When the gate's
+checks all hold (a ready PR, no `needs-decision`, no protected path, every check green), the driver:
+
+- labels the PR `do-not-merge` and comments on it that it is ready for review and not merged;
+- labels #1571 `m39-ready-unmerged`, comments there, notifies the user and stops.
+
+The merge call refuses area 19 as well, whatever reaches it. On later runs the driver skips an
+area labelled `m39-ready-unmerged`, without a session. To have a session change the PR, the user
+removes that label. `tests/Scripts/RunAreasTests.cs` runs the real driver to prove all of this.
+
+The driver starts area 19 only once its issue has no `needs-decision` label, which is the user's
+to remove.
+
+## After area 19
+
+The unattended build ends at area 19, which runs straight after area 20 and is left unmerged. What
+follows in `index.md` § 5 (dev smoke runs, the go/no-go gate, the satellites, the bump, publishing,
+the migration and the pins) is the user's.
