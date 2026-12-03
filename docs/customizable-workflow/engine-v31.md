@@ -1110,13 +1110,19 @@ or gives a member of the wrong shape (or deletes `manifest.json`) is a 400 with 
    after a write that answered false (its answer lost), the answer is `published` with the version as `newVersion`.
    Otherwise (the pin is another value or none, or the write answers false and the pin read again is not the 31 version)
    nothing is written and the answer is `pin changed` (`MigratePackage.PinChanged`), with the 31 version as `newVersion`
-   and the pin found as `pin`. A pin written `name@latest` or as a name alone is not exact, so it is left alone too.
-   `name@latest` follows the latest pointer, which the bulk publish moved to the 31 version, so it runs the 31 version;
-   a name alone is not a pin the resolver reads (`WorkflowPackageRef.TryParse` needs exactly one `@`), so the account
-   falls back to the default package. The restore counts both, and any other pin of the package that is not an exact
-   version, since it cannot tell what such a pin runs and moves only a pin that is exactly the 31 version: it reports
-   such a `pin changed` row and exits 1 (`registry-operations.md`, "Restoring the pins"). A dry run reads the pin the
-   same way and answers `would publish` or `pin changed`, writing nothing. A latest version that is the pinned one, that
+   and the pin found as `pin`. A pin that isn't exact is left alone by this step too, but the full path doesn't bring
+   one here: `name@latest` resolves through the latest pointer, already the 31 version, so the package reads as already
+   at 31 and the answer is `not migrated`; a name alone is not a pin the resolver reads (`WorkflowPackageRef.TryParse`
+   needs exactly one `@`; the account falls back to the default package, #1578), so the answer is A11-016. The restore
+   moves only a pin that is exactly the 31 version, so it reports a `pin changed` row whose pin may run the 31 version
+   and exits 1 (`registry-operations.md`, "Restoring the pins"). **A first publish moves the pin the same way**
+   (#1575, the final review): the pin is read with its ETag (`GetVersionedAsync`) before it is resolved, and
+   `V31PackagePublisher.PublishMigratedAsync` writes it with `SaveIfUnchangedAsync` after the stamp and the latest
+   pointer. A pin changed or removed in between is left alone, and the answer is `pin changed` with the version just
+   published as `newVersion` and the pin found as `pin`; a write whose answer was lost, after which the pin reads as the
+   new version, answers `published`. An owner's own publish (`PublishAsync`) still writes the pin as at 5–30.
+   A dry run reads the pin the same way and answers `would publish` or `pin changed`, writing nothing. A latest version
+   that is the pinned one, that
    has no 31 stamp, that was published by hand (no `migratedFrom`) or migrated from another version is not taken: the
    steps below run as before. A fault reading the pointer or the version's files is a 500, as a storage fault of the
    publish is.

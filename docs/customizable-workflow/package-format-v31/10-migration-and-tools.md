@@ -255,10 +255,12 @@ Each notice reads:
   it is still exactly the version migrated from**
   ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1575), ruling 3), with the conditional write
   the restore uses (§ 1.7): a pin already exactly the 31 version is left as it is, and the answer is `published`; a pin
-  its owner changed or removed, or written `@latest` or as a name alone, is left alone, and the answer is `pin changed`,
-  with the 31 version and the pin found. A pin written `@latest` follows the latest pointer, which the bulk publish
-  moved to 31, so it runs the 31 version; the restore counts it, and any other pin of the package that is not an exact
-  version (the name alone among them), whose version it cannot tell (§ 1.7). The bulk publish records that row as
+  its owner changed or removed is left alone, and the answer is `pin changed`, with the 31 version and the pin found.
+  **A first publish moves the pin with the same conditional write**
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1575), the final review): the pin is read
+  with its ETag before the migration resolves it, so a pin changed or removed while its package is migrated and
+  published is left alone, and the answer is `pin changed`. A pin written `@latest` follows the latest pointer, so on a
+  rerun it reads as already at 31 and the answer is `not migrated`; the restore counts it (§ 1.7). The bulk publish records that row as
   answered, lists it in the owners' list under `published` with its outcome, exits 1 at least, and does not carry it
   forward. The engine's list gives each package's owner's pin as stored (or none) and the package's latest version
   beside the exact version the pin resolves to, and before a `--publish` run sends its first publish it saves them in

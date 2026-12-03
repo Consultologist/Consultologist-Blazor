@@ -90,6 +90,9 @@ public class MigratePackageTests
         /// <summary>When set, the next conditional write is made and then answers false, as a retry that meets its own 412 does.</summary>
         public bool LoseTheNextWritesAnswer { get; set; }
 
+        /// <summary>When set, the next conditional write throws it and writes nothing: the settings store faulted.</summary>
+        public Exception? FaultTheNextWrite { get; set; }
+
         /// <summary>The owner sets the pin (null: clears it); a new ETag, not recorded as a write of the run.</summary>
         public void Owner(string? pin)
         {
@@ -121,6 +124,12 @@ public class MigratePackageTests
                     OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
                 .Returns(call =>
                 {
+                    if (FaultTheNextWrite is { } fault)
+                    {
+                        FaultTheNextWrite = null;
+                        throw fault;
+                    }
+
                     if (StoredPin is null || (string)call[4] != $"W/\"{_pinETag}\"")
                         return false;
                     Owner((string)call[2]);
@@ -287,9 +296,10 @@ public class MigratePackageTests
         Assert.Equal("v2026.12.1", (string?)migration["newVersion"]);
         Assert.Equal(Name, (string?)JsonNode.Parse(Text(files.Single(f => f.Path == "manifest.json").Bytes))!["name"]);
 
-        // the pin moves as any publish moves it, as the owner's package
+        // the pin moves as the owner's package, with the table's conditional write alone (#1575, the final review)
         await rig.Writer.Received(1).SetLatestPointerAsync(Kind, Name, "v2026.12.1", Arg.Any<CancellationToken>());
-        await rig.Settings.Received(1).SaveAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, $"{Name}@v2026.12.1", "text/plain", Arg.Any<CancellationToken>());
+        Assert.Equal([$"{Name}@v2026.12.1"], rig.PinWrites);
+        await rig.Settings.DidNotReceiveWithAnyArgs().SaveAsync(default!, default!, default!, default!, default);
         await rig.Ownership.Received(1).RecordAsync(OwnerId, Name, Arg.Any<CancellationToken>());
 
         // no options.json: the defaults, said
@@ -567,6 +577,75 @@ public class MigratePackageTests
         rig.AssertNothingWritten();
     }
 
+    // ---- the first publish's pin move (#1575, the final review) ------------------------------------------------------
+
+    [Theory]
+    [InlineData("acct-0123456789ab-letters@v2026.11.2")] // the owner picked another version
+    [InlineData("acct-0123456789ab-other@v2026.12.1")] // or another package
+    [InlineData(null)] // or cleared the pin
+    public async Task AFirstPublish_WhosePinChangesWhileItIsPublished_LeavesItAlone_AndSaysPinChanged(string? picked)
+    {
+        var rig = new Rig();
+        // the owner changes the pin just after the run read it with its ETag, before the publish moves it
+        rig.AfterVersionedRead = () =>
+        {
+            rig.Owner(picked);
+            return Task.CompletedTask;
+        };
+
+        var answer = await rig.RunAsync(Request());
+
+        // the version is published and the latest pointer moved; the pin is left as the owner left it
+        Assert.Equal(MigratePackage.PinChanged, (string?)answer["outcome"]);
+        Assert.Equal(
+            ["owner", "name", "oldVersion", "newVersion", "outcome", "handEditsLeft", "notices", "report", "options", "defaults", "pin"],
+            answer.Select(p => p.Key));
+        Assert.Equal("v2026.11.3", (string?)answer["oldVersion"]);
+        Assert.Equal("v2026.12.1", (string?)answer["newVersion"]);
+        Assert.Equal(picked, (string?)answer["pin"]);
+        var (version, _, stamp) = Assert.Single(rig.Writes);
+        Assert.Equal("v2026.12.1", version);
+        Assert.Equal("v2026.11.3", stamp.MigratedFrom);
+        Assert.Equal("v2026.12.1", rig.Latest);
+        Assert.Equal(picked, rig.StoredPin);
+        Assert.Empty(rig.PinWrites);
+        await rig.Settings.DidNotReceiveWithAnyArgs().SaveAsync(default!, default!, default!, default!, default);
+    }
+
+    [Fact]
+    public async Task AFirstPublish_WhosePinWriteAnswerWasLost_IsPublished()
+    {
+        // the write is made, and its answer is a 412 (a retry that met its own write): the pin is read again, found moved
+        var rig = new Rig { LoseTheNextWritesAnswer = true };
+
+        var answer = await rig.RunAsync(Request());
+
+        Assert.Equal(MigratePackage.Published, (string?)answer["outcome"]);
+        Assert.Equal("v2026.12.1", (string?)answer["newVersion"]);
+        Assert.False(answer.ContainsKey("pin"));
+        Assert.Equal([$"{Name}@v2026.12.1"], rig.PinWrites);
+        Assert.Equal($"{Name}@v2026.12.1", rig.StoredPin);
+    }
+
+    [Fact]
+    public async Task AFirstPublish_ReadsThePinWithItsETag_BeforeItResolvesIt()
+    {
+        // a change made after the pin was resolved is caught too: the ETag is read first
+        var rig = new Rig();
+        rig.Pins.ResolvePinAsync(OwnerId, Arg.Any<CancellationToken>()).Returns(_ =>
+        {
+            rig.Owner($"{Name}@v2026.11.2");
+            return new WorkflowPackageRef(Name, "v2026.11.3");
+        });
+
+        var answer = await rig.RunAsync(Request());
+
+        Assert.Equal(MigratePackage.PinChanged, (string?)answer["outcome"]);
+        Assert.Equal($"{Name}@v2026.11.2", (string?)answer["pin"]);
+        Assert.Equal($"{Name}@v2026.11.2", rig.StoredPin);
+        Assert.Empty(rig.PinWrites);
+    }
+
     // ---- a rerun after a fault (#1549, ruling 13, D13) ------------------------------------------------------------------
 
     private static string Hash(char digit) => "sha256:" + new string(digit, 64);
@@ -578,8 +657,7 @@ public class MigratePackageTests
     /// </summary>
     private static async Task<string> APublishWhosePinMoveFaults(Rig rig, MigratePackageRequest? request = null)
     {
-        rig.Settings.SaveAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .ThrowsAsync(new RequestFailedException(503, "The account settings could not be written."));
+        rig.FaultTheNextWrite = new RequestFailedException(503, "The account settings could not be written.");
 
         await Assert.ThrowsAsync<RequestFailedException>(() => rig.RunAsync(request ?? Request()));
 
@@ -587,7 +665,7 @@ public class MigratePackageTests
         Assert.Equal("v2026.12.1", version);
         Assert.Equal("v2026.11.3", stamp.MigratedFrom);
         Assert.Equal(version, rig.Latest);
-        rig.Settings.SaveAsync(default!, default!, default!, default!, default).ReturnsForAnyArgs(Task.CompletedTask);
+        Assert.Empty(rig.PinWrites);
         foreach (var substitute in new object[] { rig.Registry, rig.Writer, rig.Settings, rig.Ownership, rig.Alerts })
             substitute.ClearReceivedCalls();
         return version;
@@ -645,8 +723,8 @@ public class MigratePackageTests
         Assert.Equal(published, version);
         Assert.Equal("v2026.11.3", stamp.MigratedFrom);
         await rig.Writer.Received(1).SetLatestPointerAsync(Kind, Name, published, Arg.Any<CancellationToken>());
-        await rig.Settings.Received(1).SaveAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, $"{Name}@{published}", "text/plain", Arg.Any<CancellationToken>());
-        Assert.Single(rig.Settings.ReceivedCalls(), c => c.GetMethodInfo().Name == nameof(IAccountSettingsStore.SaveAsync));
+        Assert.Equal([$"{Name}@{published}"], rig.PinWrites);
+        await rig.Settings.DidNotReceiveWithAnyArgs().SaveAsync(default!, default!, default!, default!, default);
     }
 
     [Theory]
@@ -667,7 +745,7 @@ public class MigratePackageTests
         var (version, _, written) = Assert.Single(rig.Writes);
         Assert.Equal("v2026.12.2", version);
         Assert.Equal("v2026.11.3", written.MigratedFrom);
-        await rig.Settings.Received(1).SaveAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, $"{Name}@v2026.12.2", "text/plain", Arg.Any<CancellationToken>());
+        Assert.Equal([$"{Name}@v2026.12.2"], rig.PinWrites);
     }
 
     // ---- where a read moved to its own paragraph (#1549, ruling 4, D14) ----------------------------------------------
@@ -991,10 +1069,11 @@ public class MigratePackageTests
     [Theory]
     [InlineData(Name + "@latest")]
     [InlineData(Name)]
-    public async Task ARerunOfAPinWrittenAsLatest_LeavesItAlone(string pin)
+    public async Task TheConditionalMove_LeavesAPinThatIsNotExactAlone(string pin)
     {
-        // not exact, so it is not moved: name@latest follows the latest pointer (now the 31 version); a name alone is
-        // not a pin the resolver reads, and the account falls back to the default package
+        // the conditional move's own rule: a pin that isn't exact is never moved. The full path doesn't bring one here (the
+        // resolver is stubbed to the version migrated from): the real resolver reads name@latest through the latest pointer,
+        // already the 31 version, so the package reads as already at 31; and a name alone isn't a pin it reads (#1578)
         var rig = new Rig();
         var version = await APublishWhosePinMoveFaults(rig);
         rig.Owner(pin);

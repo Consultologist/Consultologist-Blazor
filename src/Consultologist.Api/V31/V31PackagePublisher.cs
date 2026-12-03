@@ -160,6 +160,31 @@ public sealed class V31PackagePublisher(
     public async Task<(WorkflowPackagePublishResponse? Published, PublishReport Report)> PublishAsync(
         string appUserId, string? accountKind, WorkflowPackagePublishRequest request, string targetName, CancellationToken ct)
     {
+        var (published, report, _, _) = await PublishCoreAsync(appUserId, accountKind, request, targetName, pinRead: null, ct);
+        return (published, report);
+    }
+
+    /// <summary>
+    /// The operator's migration's publish (#1575, the final review): <see cref="PublishAsync"/>, but the pin moves only
+    /// while it is still as <paramref name="pinRead"/> read it, before the migration resolved it: the table's conditional
+    /// write (<see cref="IAccountSettingsStore.SaveIfUnchangedAsync"/>), so an owner's change made while their package is
+    /// migrated and published is never overwritten. The version is published and the latest pointer moved either way.
+    /// <c>PinMoved</c> is true when the pin is the new version after the call (written now, or found there after a write
+    /// whose answer was lost); else <c>PinFound</c> is the pin as read again (null: none). Unpublished, <c>PinMoved</c> is
+    /// false and nothing is read.
+    /// </summary>
+    public Task<(WorkflowPackagePublishResponse? Published, PublishReport Report, bool PinMoved, string? PinFound)> PublishMigratedAsync(
+        string appUserId, string? accountKind, WorkflowPackagePublishRequest request, string targetName,
+        VersionedAccountSetting pinRead, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(pinRead);
+        return PublishCoreAsync(appUserId, accountKind, request, targetName, pinRead, ct);
+    }
+
+    private async Task<(WorkflowPackagePublishResponse? Published, PublishReport Report, bool PinMoved, string? PinFound)> PublishCoreAsync(
+        string appUserId, string? accountKind, WorkflowPackagePublishRequest request, string targetName,
+        VersionedAccountSetting? pinRead, CancellationToken ct)
+    {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(targetName);
         var files = request.Files ?? new Dictionary<string, string>();
@@ -174,7 +199,7 @@ public sealed class V31PackagePublisher(
         {
             var outcome = await Pipeline(Upload(files, name, version.ToString()), OnVersion(options, version.ToString()));
             if (!outcome.Published)
-                return (null, await RefusedAsync(name, outcome.Report, ct));
+                return (null, await RefusedAsync(name, outcome.Report, ct), false, null);
 
             if (!await registry.IsPublishedAsync(accountKind, name, version.ToString(), ct))
             {
@@ -186,7 +211,10 @@ public sealed class V31PackagePublisher(
                 }
 
                 if (await registry.WriteAsync(accountKind, name, version.ToString(), outcome.Files, outcome.Stamp!, ct))
-                    return (await ActivateAsync(appUserId, accountKind, name, version.ToString(), outcome.Report, ct), outcome.Report);
+                {
+                    var (response, moved, found) = await ActivateAsync(appUserId, accountKind, name, version.ToString(), outcome.Report, pinRead, ct);
+                    return (response, outcome.Report, moved, found);
+                }
             }
 
             if (attempt == MaxPublishAttempts)
@@ -199,7 +227,7 @@ public sealed class V31PackagePublisher(
                     LockHash = null,
                     Refusals = [PackagePublishSentences.AlreadyPublished(name, version.ToString())],
                 };
-                return (null, await RefusedAsync(name, lost, ct));
+                return (null, await RefusedAsync(name, lost, ct), false, null);
             }
 
             var next = CalVerVersion.AssignNext(await ReadLatestAsync(accountKind, name, ct), nowUtc);
@@ -370,20 +398,42 @@ public sealed class V31PackagePublisher(
         }
     }
 
-    /// <summary>The latest pointer and the pin, after the stamp, as at 5–30; the response.</summary>
-    private async Task<WorkflowPackagePublishResponse> ActivateAsync(
-        string appUserId, string? accountKind, string name, string version, PublishReport report, CancellationToken ct)
+    /// <summary>
+    /// The latest pointer and the pin, after the stamp, as at 5–30; the response. With <paramref name="pinRead"/> (the
+    /// operator's migration), the pin is written only while it is still as that read found it; <c>Moved</c> and
+    /// <c>Found</c> as <see cref="PublishMigratedAsync"/> says. Without it, the pin is written (<c>Moved</c> true).
+    /// </summary>
+    private async Task<(WorkflowPackagePublishResponse Response, bool Moved, string? Found)> ActivateAsync(
+        string appUserId, string? accountKind, string name, string version, PublishReport report,
+        VersionedAccountSetting? pinRead, CancellationToken ct)
     {
         await writer.SetLatestPointerAsync(accountKind, name, version, ct);
         var concreteRef = $"{name}@{version}";
-        await SavePinAsync(appUserId, concreteRef, ct);
+        var response = new WorkflowPackagePublishResponse(
+            name, version, concreteRef, report.Warnings.Select(warning => warning.Sentence).ToList(), ReportElement(report));
+
+        if (pinRead is null)
+        {
+            await SavePinAsync(appUserId, concreteRef, ct);
+        }
+        else if (!await settings.SaveIfUnchangedAsync(
+                     appUserId, WorkflowPackagePinResolver.PackagePinSettingKey, concreteRef, "text/plain", pinRead.ETag, ct))
+        {
+            var again = (await settings.GetVersionedAsync(appUserId, WorkflowPackagePinResolver.PackagePinSettingKey, ct))?.Setting.Value;
+            if (again != concreteRef)
+            {
+                logger.LogInformation(
+                    "Published a 31 workflow package; the pin changed since it was read and was left alone. Ref={Ref}, ResolveHash={ResolveHash}, PublishedBy={PublishedBy}",
+                    concreteRef, report.ResolveHash, report.PublishedBy);
+                return (response, false, again);
+            }
+        }
 
         logger.LogInformation(
             "Published a 31 workflow package and flipped the pin. Ref={Ref}, ResolveHash={ResolveHash}, PublishedBy={PublishedBy}",
             concreteRef, report.ResolveHash, report.PublishedBy);
 
-        return new WorkflowPackagePublishResponse(
-            name, version, concreteRef, report.Warnings.Select(warning => warning.Sentence).ToList(), ReportElement(report));
+        return (response, true, concreteRef);
     }
 
     /// <summary>Logs each engine fault (its type or sentence id) and alerts the operator; nothing is written.</summary>

@@ -361,7 +361,9 @@ and Resume:
    well before the deploy. Deploy on `producing: 0` only when every job line
    the script counts reads *"Waiting for an update to finish"*: a line whose
    note says `suspended` holds the release until that job is resumed or
-   terminated, whatever `producing` says.
+   terminated, whatever `producing` says. Nothing ends that wait by itself:
+   the release workflow's time limit covers only `producing`, so resume or
+   terminate a suspended job before the release starts.
 3. Deploy, and check that every instance has been replaced (the steps under
    "Checking that every instance has been replaced").
 4. `POST Admin/Resume`: parked jobs start, and waiting ones go on. Resume only

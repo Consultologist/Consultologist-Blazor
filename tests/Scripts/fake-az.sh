@@ -6,7 +6,7 @@
 #
 #   storage entity query --account-name A --table-name T                              entity-A-T.json
 #   storage entity query --account-name A --table-name T --marker nextpartitionkey=P …  entity-A-T@P.json
-#   storage blob list --account-name A --container-name C                             blob-A-C.json
+#   storage blob list --account-name A --container-name C --prefix drain/parked/ --num-results '*'   blob-A-C.json
 #
 # A file printed is the call's output (exit 0). Where <name>.fail exists instead, the call fails (exit 1). A call it
 # has no canned answer for, or one without --auth-mode login, fails loudly (exit 97) and is appended to
@@ -52,6 +52,9 @@ case "${1:-} ${2:-} ${3:-}" in
         ;;
     "storage blob list")
         container="$(value_of --container-name)" || refuse "no --container-name"
+        # the script lists only the drain's folder, and every page of it
+        [ "$(value_of --prefix)" = "drain/parked/" ] || refuse "a blob listing without --prefix drain/parked/"
+        [ "$(value_of --num-results)" = "*" ] || refuse "a blob listing without --num-results '*'"
         name="blob-$account-$container"
         ;;
     *)

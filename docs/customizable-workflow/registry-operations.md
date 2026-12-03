@@ -654,11 +654,15 @@ it). Send `owners.json` only when it lists no `unknown` package.
 
 **A `pin changed` row** (#1575, ruling 3). The rerun found the package already published at 31 from its pinned version,
 and the owner's pin neither exactly `name@<the version migrated from>` nor exactly `name@<the 31 version>`: the owner
-(or anyone) changed it or removed it, or it is written `name@latest` or as a name alone. The pin is left as found. A pin
-written `name@latest` follows the latest pointer, which the bulk publish moved to the 31 version, so it runs the 31
-version (once the engine's cached pointer is read again). The restore moves only a pin that is exactly the 31 version,
-so it reports such a row and exits 1, as it does for any other pin of the package that is not an exact version (the name
-alone among them), whose version it cannot tell (`not published: pin changed`, *Restoring the pins*, below). The row is
+(or anyone) changed it or removed it since the rerun read it. The pin is left as found. **A first publish
+answers `pin changed` too** (#1575, the final review): the engine reads the pin with its ETag before it resolves it, and
+the publish moves the pin with the same conditional write, so a pin changed or removed while its package was migrated and
+published is left alone. The version is published and the latest pointer names it all the same. A pin written
+`name@latest` never reaches this step: on a rerun it follows the latest pointer, already the 31 version, so the row is
+`not migrated: The package is already at specVersion 31.` (the restore counts it, *Restoring the pins*, below); and a
+name alone isn't a pin the engine reads (the account runs the default package, #1578), so the row is `not migrated`. The
+restore moves only a pin that is exactly the 31 version, so it reports a `pin changed` row whose pin may run the 31
+version and exits 1 (`not published: pin changed`, *Restoring the pins*, below). The row is
 the engine's answer, as for any other outcome: `newVersion` is the 31 version, and a last member `pin` is the pin found
 (text, or `null` when there is none). The line is printed, the run exits 1 at least (an exit of 2 stays 2), and
 `owners.json` lists the package under `published` with the outcome `pin changed`. The row is not carried forward: a
