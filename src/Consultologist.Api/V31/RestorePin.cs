@@ -58,7 +58,7 @@ public sealed record RestorePinRequest(string Owner, string Name, string From, s
 /// are exact versions (never <c>latest</c>, never a name), the package is an account package, the account exists and the
 /// package is the account's; <c>name@to</c> exists, loads as a 5–30 job start loads it
 /// (<see cref="IWorkflowPackageStore.ResolveAsync"/>) and is at a <see cref="WorkflowPackageManifestJson.ReaderSpecVersions"/>
-/// version below 31; #1575 (ruling 3, D6): <c>name@from</c> has a 31 stamp in the account's registry
+/// version (5–30); #1575 (ruling 3, D6): <c>name@from</c> has a 31 stamp in the account's registry
 /// (<see cref="V31PackagePublisher.ReadMigratedFromAsync"/>) whose <c>migratedFrom</c> is <c>to</c>; the pin is read with
 /// its ETag (none: not restored; already <c>name@to</c>: <see cref="Restored"/>; anything but exactly <c>name@from</c>:
 /// <see cref="Changed"/>); a preview is <see cref="WouldRestore"/>; then the pin is replaced only while it is as read
