@@ -1,10 +1,14 @@
 using Azure;
 using Consultologist.Api.Agents;
 using Consultologist.Api.Auth;
+using Consultologist.Api.Tests.V31Engine;
+using Consultologist.Api.Tests.V31Run;
+using Consultologist.Api.V31;
 using Consultologist.Api.Workflow;
 using Consultologist.PackageFormat;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 
 namespace Consultologist.Api.Tests;
 
@@ -113,7 +117,12 @@ public class PinHealthTests
                 "acct-1234567890ab@v2026.08.3", "concept-list", "concept-list-v2", "output-contracts@v2026.07.1", Catalog));
         var catalog = OutputContractCatalog.Load(Path.Combine(RepoRoot(), "external", "consultologist-agents", "agents"));
 
-        var report = await new PinHealthReporter(accounts, resolver, store, catalog).RunAsync(CancellationToken.None);
+        // Neither version has a 31 stamp: the 31 store passes both to the 5 to 30 store.
+        var registry = new FakeRegistry();
+        registry.Latest["general"] = "v2026.08.1";
+
+        var report = await new PinHealthReporter(accounts, resolver, store, catalog, V31Job.StoreOver(registry), SpecVersionAdmissionTests.With("31"))
+            .RunAsync(CancellationToken.None);
 
         Assert.Equal(3, report.Accounts);
         Assert.Equal(catalog.ResolvedRef, report.Catalog);
@@ -130,6 +139,86 @@ public class PinHealthTests
     }
 
     [Fact]
+    public async Task A31Pin_ThatLoads_IsHealthy()
+    {
+        var rig = new Rig31();
+        var (packageRef, _) = rig.Registry.Put(RunFixture.Golden("nested-note"));
+
+        var pin = await rig.RunAsync(packageRef);
+
+        Assert.Equal(PinHealthStatuses.Healthy, pin.Status);
+        Assert.Null(pin.Reason);
+        await rig.Store.DidNotReceiveWithAnyArgs().ResolveAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task A31Pin_TheEngineRefuses_IsStranded_WithTheOperatorsDetail()
+    {
+        var rig = new Rig31();
+        var packageRef = rig.Registry.PutChanged(RunFixture.Golden("nested-note"), resolve: r => r["requires"]!["kinds"]!.AsArray().Add("teleport"));
+        var load = await V31Job.StoreOver(rig.Registry).TryLoadAsync(packageRef, CancellationToken.None);
+        Assert.Equal("S07-004", load!.RefusalId);
+
+        var pin = await rig.RunAsync(packageRef);
+
+        Assert.Equal(PinHealthStatuses.Stranded, pin.Status);
+        Assert.Equal(load.OperatorDetail ?? load.Refusal, pin.Reason);
+        await rig.Store.DidNotReceiveWithAnyArgs().ResolveAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task A31PinWithNoStamp_IsStranded_AsNotPublished()
+    {
+        // A publish that died before its stamp: the 5 to 30 reader meets the 31 manifest; the version isn't published, and
+        // the report never says the engine runs 5 to 30.
+        var rig = new Rig31();
+        var packageRef = new WorkflowPackageRef("example-nested-note", "v2026.12.1");
+        rig.Registry.Blobs[FakeRegistry.PathOf(packageRef, "manifest.json")] = System.Text.Encoding.UTF8.GetBytes("""{"specVersion":31}""");
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>())
+            .ThrowsAsync(new WorkflowPackageSpecVersionException(packageRef.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions));
+
+        var pin = await rig.RunAsync(packageRef);
+
+        Assert.Equal(PinHealthStatuses.Stranded, pin.Status);
+        Assert.Equal("Workflow example-nested-note@v2026.12.1 isn't published.", pin.Reason);
+    }
+
+    [Fact]
+    public async Task A31Pin_WhenTheRegistryCouldNotBeRead_IsUnreadable()
+    {
+        var rig = new Rig31();
+        var (packageRef, _) = rig.Registry.Put(RunFixture.Golden("nested-note"));
+        rig.Registry.ReadFailure = new RequestFailedException(503, "The server is busy.");
+        var load = await V31Job.StoreOver(rig.Registry).TryLoadAsync(packageRef, CancellationToken.None);
+        Assert.True(load!.Unreadable);
+
+        var pin = await rig.RunAsync(packageRef);
+
+        Assert.Equal(PinHealthStatuses.Unreadable, pin.Status);
+        Assert.Equal(load.OperatorDetail, pin.Reason);
+        Assert.DoesNotContain("busy", pin.Reason, StringComparison.Ordinal);
+        await rig.Store.DidNotReceiveWithAnyArgs().ResolveAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task A30Pin_IsReadAsBefore()
+    {
+        var rig = new Rig31();
+        var healthy = new WorkflowPackageRef("general", "v2026.08.1");
+        var stranded = new WorkflowPackageRef("acct-1234567890ab", "v2026.08.3");
+        var refusal = WorkflowPackageContentException.SchemaUnmatched(stranded.ToString(), "concept-list", Catalog);
+        rig.Store.ResolveAsync(stranded, Arg.Any<CancellationToken>()).ThrowsAsync(refusal);
+
+        Assert.Equal(PinHealthStatuses.Healthy, (await rig.RunAsync(healthy)).Status);
+        var pin = await rig.RunAsync(stranded);
+
+        Assert.Equal(PinHealthStatuses.Stranded, pin.Status);
+        Assert.Equal(refusal.Message, pin.Reason);
+        await rig.Store.Received(1).ResolveAsync(healthy, Arg.Any<CancellationToken>());
+        await rig.Store.Received(1).ResolveAsync(stranded, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public void TheResponse_CarriesExactlyTheReportFields()
     {
         Assert.Equal(
@@ -138,6 +227,30 @@ public class PinHealthTests
         Assert.Equal(
             new[] { "Accounts", "AppUserIds", "Reason", "Ref", "Status" },
             typeof(PinHealthEntry).GetProperties().Select(p => p.Name).Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// The reporter over one account pinned to the ref a test runs, the real 31 store over a <see cref="FakeRegistry"/>
+    /// (31 admitted) and a substituted 5 to 30 store.
+    /// </summary>
+    private sealed class Rig31
+    {
+        public FakeRegistry Registry { get; } = new();
+
+        public IWorkflowPackageStore Store { get; } = Substitute.For<IWorkflowPackageStore>();
+
+        public async Task<PinHealthEntry> RunAsync(WorkflowPackageRef packageRef)
+        {
+            var accounts = Substitute.For<IAccountStore>();
+            accounts.ListAsync(Arg.Any<CancellationToken>()).Returns(new List<AccountSummary> { new("user-a", AccountStatuses.Active) });
+            var pins = Substitute.For<IWorkflowPackagePinResolver>();
+            pins.ResolvePinAsync("user-a", Arg.Any<CancellationToken>()).Returns(packageRef);
+            var catalog = OutputContractCatalog.Load(Path.Combine(RepoRoot(), "external", "consultologist-agents", "agents"));
+
+            var report = await new PinHealthReporter(accounts, pins, Store, catalog, V31Job.StoreOver(Registry), SpecVersionAdmissionTests.With("31"))
+                .RunAsync(CancellationToken.None);
+            return Assert.Single(report.Pins);
+        }
     }
 
     private static string RepoRoot()

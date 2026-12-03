@@ -112,4 +112,28 @@ public class SpecVersionSetTests
         Assert.Contains("5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17", store.Message);
         Assert.DoesNotContain(WorkflowPackageValidator.DescribeAcceptedSpecVersions(), store.Message);
     }
+
+    [Fact]
+    public void A31Manifest_ReachingTheReader_SaysTheReaderDoesNotReadIt()
+    {
+        // A 31 package is admitted and read by the 31 store; the 5 to 30 reader
+        // meeting one says so rather than that the engine runs 5 to 30.
+        var at31 = Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
+            """{"specVersion":31}""", "general@v2026.12.1", WorkflowPackageManifestJson.ReaderSpecVersions));
+
+        Assert.Equal(31, at31.SpecVersion);
+        Assert.Equal(
+            "Workflow package general@v2026.12.1 is specVersion 31, which the specVersion 5 to 30 reader does not read.",
+            at31.Message);
+
+        var at3 = Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
+            """{"specVersion":3}""", "general@v2026.12.1", WorkflowPackageManifestJson.ReaderSpecVersions));
+
+        Assert.Equal(3, at3.SpecVersion);
+        Assert.Equal(
+            "Workflow package general@v2026.12.1 is specVersion 3; this engine runs specVersion "
+            + "5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17 or 18 or 19 or 20 "
+            + "or 21 or 22 or 23 or 24 or 25 or 26 or 27 or 28 or 29 or 30. Pre-v5 packages are archived and not executable.",
+            at3.Message);
+    }
 }

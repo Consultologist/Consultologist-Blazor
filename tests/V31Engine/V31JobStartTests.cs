@@ -72,6 +72,48 @@ public class V31JobStartTests
         Assert.Empty(start.Signals);
     }
 
+    [Fact]
+    public async Task A31PinWithNoStamp_IsNotPublished_As400()
+    {
+        // A publish that died before its stamp: the compiled load passes the version to today's path, whose reader meets the
+        // 31 manifest. With 31 admitted that is A06-004, as Current answers it, never that the engine runs 5 to 30.
+        var start = new Start(preview: "31");
+        var packageRef = new WorkflowPackageRef("example-nested-note", "v2026.12.1");
+        start.Registry.Blobs[FakeRegistry.PathOf(packageRef, "manifest.json")] = Encoding.UTF8.GetBytes("""{"specVersion":31}""");
+        start.PackageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
+            .Throws(new WorkflowPackageSpecVersionException(RefText(packageRef), 31, WorkflowPackageManifestJson.ReaderSpecVersions));
+
+        var outcome = await start.RunAsync(packageRef, Text(Draft));
+
+        Assert.Null(outcome.JobId);
+        Assert.Equal(ConsultGenerationJobStartError.VersionNotPublished, outcome.Error);
+        Assert.Equal("Workflow example-nested-note@v2026.12.1 isn't published.", outcome.ErrorDetail);
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, ConsultGenerationJobs.StatusFor(outcome.Error!.Value));
+        Assert.Empty(start.Scheduled);
+        Assert.Empty(start.Signals);
+    }
+
+    [Fact]
+    public async Task A31Pin_WhenTheRegistryCouldNotBeRead_IsRegistryUnavailable()
+    {
+        // A storage blip on publish.json: nothing is known of the version, which may well be stamped, so the answer is the
+        // registry's, retriable, never "isn't published".
+        var start = new Start(preview: "31");
+        var packageRef = start.Put("nested-note");
+        start.Registry.ReadFailure = new Azure.RequestFailedException(503, "The server is busy.");
+        start.PackageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
+            .Throws(new WorkflowPackageSpecVersionException(RefText(packageRef), 31, WorkflowPackageManifestJson.ReaderSpecVersions));
+
+        var outcome = await start.RunAsync(packageRef, Text(Draft));
+
+        Assert.Null(outcome.JobId);
+        Assert.Equal(ConsultGenerationJobStartError.RegistryUnavailable, outcome.Error);
+        Assert.Equal("Workflow package registry is unavailable.", outcome.ErrorDetail);
+        Assert.Equal(System.Net.HttpStatusCode.ServiceUnavailable, ConsultGenerationJobs.StatusFor(outcome.Error!.Value));
+        Assert.Empty(start.Scheduled);
+        Assert.Empty(start.Signals);
+    }
+
     public static TheoryData<string> RegistryFailures() => ["no latest pointer", "an invalid latest pointer", "a storage failure"];
 
     [Theory]

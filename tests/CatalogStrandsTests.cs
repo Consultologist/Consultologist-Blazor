@@ -145,11 +145,37 @@ public class CatalogStrandsTests
     }
 
     [Fact]
+    public async Task AStamped31Version_IsCountedApart_AndNeverStranded()
+    {
+        // A 31 version runs against the agents catalogue the engine bundles, checked at its load: a catalogue pin cannot
+        // strand it, and it is not a version the sweep could not read. Its inputs are an object, as 31 writes them.
+        var registry = new FakeRegistryReader();
+        registry.Put("general", "v2026.08.1", "manifest.json", Manifest());
+        registry.Put("general", "v2026.08.1", SchemaPath, TestOutputContracts.ConceptListSchema);
+        registry.Put("acct-1234567890ab", "v2026.12.1", "manifest.json",
+            """{"name":"acct-1234567890ab","version":"v2026.12.1","specVersion":31,"inputs":{"referral":{"label":"Referral","format":"plaintext","required":true}}}""");
+        registry.Put("acct-1234567890ab", "v2026.12.1", "publish.json", """{"specVersion":31}""");
+
+        var accounts = Substitute.For<IAccountStore>();
+        accounts.ListAsync(Arg.Any<CancellationToken>()).Returns(new List<AccountSummary>());
+        var resolver = new WorkflowPackagePinResolver(new FakeSettingsStore(), new FakeOwnership(), NullLogger<WorkflowPackagePinResolver>.Instance);
+        var catalogResolver = new CatalogResolver(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), (_, _) => Task.FromResult(Catalog));
+
+        var report = await new CatalogStrandSweeper(registry, accounts, resolver, catalogResolver).RunAsync(Catalog, CancellationToken.None);
+
+        Assert.Equal(2, report.Counts.Versions);
+        Assert.Equal(1, report.Counts.Checked);
+        Assert.Equal(1, report.Counts.Spec31);
+        Assert.Equal(0, report.Counts.SkippedUnsupportedSpec);
+        Assert.Empty(report.Versions);
+    }
+
+    [Fact]
     public void TheResponse_CarriesExactlyTheReportFields()
     {
         static string[] Names(Type t) => t.GetProperties().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray();
         Assert.Equal(new[] { "Candidate", "Counts", "Engine", "GeneratedAtUtc", "Versions" }, Names(typeof(CatalogStrandResponse)));
-        Assert.Equal(new[] { "Checked", "PublicRegistryRead", "SkippedNoSchema", "SkippedUnsupportedSpec", "Stamped", "Versions" }, Names(typeof(CatalogStrandCounts)));
+        Assert.Equal(new[] { "Checked", "PublicRegistryRead", "SkippedNoSchema", "SkippedUnsupportedSpec", "Spec31", "Stamped", "Versions" }, Names(typeof(CatalogStrandCounts)));
         Assert.Equal(new[] { "PinnedBy", "Ref", "Schemas", "Status" }, Names(typeof(CatalogStrandVersion)));
         Assert.Equal(new[] { "Reason", "SchemaId" }, Names(typeof(CatalogStrandSchema)));
     }

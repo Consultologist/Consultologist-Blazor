@@ -189,9 +189,10 @@ public class UnstampedVersionListingTests
 
         var report = await new CatalogStrandSweeper(registry, accounts, resolver, catalogResolver).RunAsync(catalog, CancellationToken.None);
 
-        // The 5–30 version and the stamped 31 (unsupported by the 5–30 sweep, as before); the unstamped 31 is no version.
+        // The 5–30 version and the stamped 31 (counted apart, D5 of #1571); the unstamped 31 is no version.
         Assert.Equal(2, report.Counts.Versions);
-        Assert.Equal(1, report.Counts.SkippedUnsupportedSpec);
+        Assert.Equal(1, report.Counts.Spec31);
+        Assert.Equal(0, report.Counts.SkippedUnsupportedSpec);
         Assert.DoesNotContain(report.Versions, v => v.Ref == "acct-1234567890ab@v2026.12.2");
     }
 
