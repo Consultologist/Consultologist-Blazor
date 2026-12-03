@@ -89,6 +89,25 @@ public sealed class RunAreasTests : IDisposable
         Assert.Contains("area 19 of the Milestone 39 build", run.Claude);
     }
 
+    /// <summary>The merge refuses area 19 by itself: with the gate's own stop cut out of a copy of the driver, nothing merges.</summary>
+    [Fact]
+    public void TheSecondGuard_RefusesArea19_WhenTheGateIsBypassed()
+    {
+        const string gateStop = "  if no_merge \"$nn\"; then\n    add_label \"$pr\" do-not-merge";
+        var driver = File.ReadAllText(DriverPath());
+        Assert.Contains(gateStop, driver);
+        var bypassed = Path.Combine(_root, "run-areas-bypassed.sh");
+        File.WriteAllText(bypassed, driver.Replace(gateStop, "  if false; then\n    add_label \"$pr\" do-not-merge"));
+        Area("19", issue: 9101, pr: 9201, sha: "a19a19a19");
+
+        var run = Run("19", driver: bypassed);
+
+        Assert.Equal(3, run.ExitCode);
+        Assert.DoesNotContain("/merge", run.Gh);
+        Assert.DoesNotContain("do-not-merge", run.Gh.Replace("name=do-not-merge", ""));
+        Assert.Contains("refused to merge PR #9201: the driver never merges area 19", run.Stdout);
+    }
+
     /// <summary>The area's issue, and its open pull request when <paramref name="pr"/> is set, as the driver's lookups answer them.</summary>
     private void Area(string nn, int issue, int? pr, string? sha, string labels = "m39-area")
     {
@@ -99,7 +118,7 @@ public sealed class RunAreasTests : IDisposable
         }
     }
 
-    private Result Run(string firstArea, int maxSessions = 8)
+    private Result Run(string firstArea, int maxSessions = 8, string? driver = null)
     {
         var start = new ProcessStartInfo("bash")
         {
@@ -107,7 +126,7 @@ public sealed class RunAreasTests : IDisposable
             RedirectStandardError = true,
             UseShellExecute = false,
         };
-        start.ArgumentList.Add(DriverPath());
+        start.ArgumentList.Add(driver ?? DriverPath());
         start.ArgumentList.Add(firstArea);
         foreach (var name in new[] { "NTFY_TOPIC", "M39_DRIVER_COPY" })
         {
