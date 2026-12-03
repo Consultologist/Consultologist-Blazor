@@ -89,10 +89,16 @@ public sealed class WorkflowPackageIngestor
         {
             return new WorkflowPackageIngestResult(null, Array.Empty<string>(), $"manifest.json is not valid JSON: {WorkflowPackageManifestJson.Describe(ex)}");
         }
+        catch (WorkflowPackageSpecVersionException ex) when (!_admission.Admits(ex.SpecVersion))
+        {
+            // #1571: a version this engine does not admit is S09-001, as publish answers it, listing every version it admits
+            // (the 5–30 reader's own sentence names only the versions it reads).
+            return new WorkflowPackageIngestResult(null, Array.Empty<string>(), _admission.NotSupported(ex.SpecVersion));
+        }
         catch (Exception ex)
         {
             // Read throws content exceptions carrying an author-facing sentence
-            // (unsupported specVersion, empty/malformed manifest) — surface it.
+            // (an empty or malformed manifest) — surface it.
             return new WorkflowPackageIngestResult(null, Array.Empty<string>(), ex.Message);
         }
 
