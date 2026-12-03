@@ -79,9 +79,7 @@ public class V31JobStartTests
         // 31 manifest. With 31 admitted that is A06-004, as Current answers it, never that the engine runs 5 to 30.
         var start = new Start(preview: "31");
         var packageRef = new WorkflowPackageRef("example-nested-note", "v2026.12.1");
-        start.Registry.Blobs[FakeRegistry.PathOf(packageRef, "manifest.json")] = Encoding.UTF8.GetBytes("""{"specVersion":31}""");
-        start.PackageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
-            .Throws(new WorkflowPackageSpecVersionException(RefText(packageRef), 31, WorkflowPackageManifestJson.ReaderSpecVersions));
+        start.PackageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>()).Throws(ReaderRefuses31(packageRef));
 
         var outcome = await start.RunAsync(packageRef, Text(Draft));
 
@@ -101,8 +99,7 @@ public class V31JobStartTests
         var start = new Start(preview: "31");
         var packageRef = start.Put("nested-note");
         start.Registry.ReadFailure = new Azure.RequestFailedException(503, "The server is busy.");
-        start.PackageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
-            .Throws(new WorkflowPackageSpecVersionException(RefText(packageRef), 31, WorkflowPackageManifestJson.ReaderSpecVersions));
+        start.PackageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>()).Throws(ReaderRefuses31(packageRef));
 
         var outcome = await start.RunAsync(packageRef, Text(Draft));
 
@@ -113,6 +110,11 @@ public class V31JobStartTests
         Assert.Empty(start.Scheduled);
         Assert.Empty(start.Signals);
     }
+
+    /// <summary>What the 5 to 30 reader throws for <paramref name="packageRef"/>'s 31 manifest.</summary>
+    private static WorkflowPackageSpecVersionException ReaderRefuses31(WorkflowPackageRef packageRef) =>
+        Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
+            """{"specVersion":31}""", RefText(packageRef), WorkflowPackageManifestJson.ReaderSpecVersions));
 
     public static TheoryData<string> RegistryFailures() => ["no latest pointer", "an invalid latest pointer", "a storage failure"];
 

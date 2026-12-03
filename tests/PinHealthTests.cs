@@ -173,9 +173,7 @@ public class PinHealthTests
         // the report never says the engine runs 5 to 30.
         var rig = new Rig31();
         var packageRef = new WorkflowPackageRef("example-nested-note", "v2026.12.1");
-        rig.Registry.Blobs[FakeRegistry.PathOf(packageRef, "manifest.json")] = System.Text.Encoding.UTF8.GetBytes("""{"specVersion":31}""");
-        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>())
-            .ThrowsAsync(new WorkflowPackageSpecVersionException(packageRef.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions));
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).ThrowsAsync(ReaderRefuses31(packageRef));
 
         var pin = await rig.RunAsync(packageRef);
 
@@ -184,11 +182,28 @@ public class PinHealthTests
     }
 
     [Fact]
+    public async Task A31Pin_WhereThirtyOneIsNotAdmitted_IsStranded_WithS09001()
+    {
+        var rig = new Rig31(preview: null);
+        var (packageRef, _) = rig.Registry.Put(RunFixture.Golden("nested-note"));
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).ThrowsAsync(ReaderRefuses31(packageRef));
+
+        var pin = await rig.RunAsync(packageRef);
+
+        Assert.Equal(PinHealthStatuses.Stranded, pin.Status);
+        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), pin.Reason);
+        Assert.Empty(rig.Registry.Reads);
+    }
+
+    [Fact]
     public async Task A31Pin_WhenTheRegistryCouldNotBeRead_IsUnreadable()
     {
+        // The 31 store could not read the stamp, so the 5 to 30 store answers, as at a job start; it meets the 31 manifest,
+        // and the answer is the 31 store's: Unreadable with the operator's detail, never "isn't published".
         var rig = new Rig31();
         var (packageRef, _) = rig.Registry.Put(RunFixture.Golden("nested-note"));
         rig.Registry.ReadFailure = new RequestFailedException(503, "The server is busy.");
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).ThrowsAsync(ReaderRefuses31(packageRef));
         var load = await V31Job.StoreOver(rig.Registry).TryLoadAsync(packageRef, CancellationToken.None);
         Assert.True(load!.Unreadable);
 
@@ -197,7 +212,21 @@ public class PinHealthTests
         Assert.Equal(PinHealthStatuses.Unreadable, pin.Status);
         Assert.Equal(load.OperatorDetail, pin.Reason);
         Assert.DoesNotContain("busy", pin.Reason, StringComparison.Ordinal);
-        await rig.Store.DidNotReceiveWithAnyArgs().ResolveAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task A30Pin_WhenTheRegistryCouldNotBeRead_IsUnreadable_AsBefore()
+    {
+        var rig = new Rig31();
+        var packageRef = new WorkflowPackageRef("general", "v2026.08.1");
+        rig.Registry.ReadFailure = new RequestFailedException(503, "The server is busy.");
+        var failure = new RequestFailedException(503, "The server is busy.");
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).ThrowsAsync(failure);
+
+        var pin = await rig.RunAsync(packageRef);
+
+        Assert.Equal(PinHealth.Classify(failure), (pin.Status, pin.Reason));
+        Assert.Equal((PinHealthStatuses.Unreadable, "RequestFailedException"), (pin.Status, pin.Reason));
     }
 
     [Fact]
@@ -233,7 +262,7 @@ public class PinHealthTests
     /// The reporter over one account pinned to the ref a test runs, the real 31 store over a <see cref="FakeRegistry"/>
     /// (31 admitted) and a substituted 5 to 30 store.
     /// </summary>
-    private sealed class Rig31
+    private sealed class Rig31(string? preview = "31")
     {
         public FakeRegistry Registry { get; } = new();
 
@@ -247,11 +276,20 @@ public class PinHealthTests
             pins.ResolvePinAsync("user-a", Arg.Any<CancellationToken>()).Returns(packageRef);
             var catalog = OutputContractCatalog.Load(Path.Combine(RepoRoot(), "external", "consultologist-agents", "agents"));
 
-            var report = await new PinHealthReporter(accounts, pins, Store, catalog, V31Job.StoreOver(Registry), SpecVersionAdmissionTests.With("31"))
+            var report = await new PinHealthReporter(accounts, pins, Store, catalog, CompiledStore(), SpecVersionAdmissionTests.With(preview))
                 .RunAsync(CancellationToken.None);
             return Assert.Single(report.Pins);
         }
+
+        private CompiledPackageStore CompiledStore() =>
+            new(Registry, Registry, new Lazy<Consultologist.PackageFormat.V31.EngineCapabilities>(() => V31Job.Factory().Current()),
+                SpecVersionAdmissionTests.With(preview), new EngineLimitSettings(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build()));
     }
+
+    /// <summary>What the 5 to 30 reader throws for <paramref name="packageRef"/>'s 31 manifest.</summary>
+    private static WorkflowPackageSpecVersionException ReaderRefuses31(WorkflowPackageRef packageRef) =>
+        Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
+            """{"specVersion":31}""", packageRef.ToString(), WorkflowPackageManifestJson.ReaderSpecVersions));
 
     private static string RepoRoot()
     {
