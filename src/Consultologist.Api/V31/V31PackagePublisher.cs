@@ -39,7 +39,7 @@ public sealed record PublishedMigration(string Version, JsonNode? MigrationRepor
 
 /// <summary>
 /// #1508 (specVersion 31, area 11; part 07 §§ 5, 9; D2 to D5): <c>WorkflowPackages/Publish</c> for a 31 package, entered by
-/// <see cref="WorkflowPackagePublisher"/> only where the preview setting admits 31, with the target name it decided as the
+/// <see cref="WorkflowPackagePublisher"/> only where the engine admits 31 (this build always does), with the target name it decided as the
 /// 5–30 path decides it. The version is the next CalVer, as at 5–30; the assigned name and version are written into
 /// <c>manifest.json</c> (a member replacement keeping every other member, its order and its nulls) before the pipeline
 /// (<see cref="PackagePublish.RunAsync"/>) runs, so <c>sourceHash</c> covers the manifest as stored. A manifest whose

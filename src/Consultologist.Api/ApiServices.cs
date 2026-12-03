@@ -194,7 +194,7 @@ public static class ApiServices
         services.AddScoped<IAgentAttempts>(sp => sp.GetRequiredService<AgentSectionGenerator>());
         services.AddSingleton<Consultologist.Api.V31.IRunInputsStore, Consultologist.Api.V31.RunInputsBlobStore>();
         // #1506 (area 09; R4): the toolchain a 31 job runs with, for its versionsRan (load-run-inputs-v31's); the 31 agents
-        // catalogue is read only when a 31 job asks.
+        // catalogue it names is the one resolved at startup.
         services.AddSingleton<Consultologist.Api.V31.EngineToolchain>();
         services.AddSingleton<Consultologist.Api.V31.V31JobStarter>();
         // #1505 (part 06 § 8; D10): a 31 job's delivery channels, email and pdf, over the mailbox and the account's

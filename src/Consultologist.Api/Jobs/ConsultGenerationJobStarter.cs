@@ -120,7 +120,7 @@ public enum ConsultGenerationJobStartError
     Held,
 
     // #1508 (specVersion 31, area 11; Review Focus 4): the pinned version is a spec version this deployment does not admit
-    // (31 with the preview setting unset): S09-001, a 400. Appended last.
+    // (31 where the engine does not admit it; this build always admits it): S09-001, a 400. Appended last.
     SpecVersionNotAdmitted,
 
     // #1571 (D3): the pinned version is a 31 one with no stamp (a publish that died before its last write), which the

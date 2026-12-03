@@ -297,7 +297,7 @@ public sealed class WorkflowPackagePublisher
     }
 
     /// <summary>
-    /// #1508 (specVersion 31, area 11; part 07 § 5; D2 to D5): the 31 branch. Not admitted (the preview setting unset): S09-001,
+    /// #1508 (specVersion 31, area 11; part 07 § 5; D2 to D5): the 31 branch. Not admitted (where the engine does not admit 31; this build always admits it): S09-001,
     /// before anything is read. Then the checks the 5–30 path makes before it reads the content, as it makes them: the
     /// operator's migration report (D5), the Source (optional here: none is an API publish, D4), its access unless uploaded,
     /// and the target name (<see cref="ResolveTargetNameAsync"/>). The 5–30 file checks are not applied: the pipeline's

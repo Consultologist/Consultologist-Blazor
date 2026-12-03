@@ -119,8 +119,8 @@ public sealed class WorkflowPackageIngestor
     }
 
     /// <summary>
-    /// #1508 (specVersion 31, area 11; part 07 § 7; D15): a 31 zip, its entries' bytes as uploaded. Not admitted (the
-    /// preview setting unset): S09-001. Otherwise steps 0 to 2 in memory (<see cref="SourceCheck.Run"/>: intake, which drops
+    /// #1508 (specVersion 31, area 11; part 07 § 7; D15): a 31 zip, its entries' bytes as uploaded. Not admitted (where
+    /// the engine does not admit 31; this build always admits it): S09-001. Otherwise steps 0 to 2 in memory (<see cref="SourceCheck.Run"/>: intake, which drops
     /// the evidence unread, the reader and every rule): a refusal is every sentence; else the content read-only, with
     /// S07-016 once when the zip held <c>resolve.json</c> or <c>lock.json</c>. Nothing is compiled, tested or stored.
     /// </summary>

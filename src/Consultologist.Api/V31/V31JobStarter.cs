@@ -17,7 +17,7 @@ namespace Consultologist.Api.V31;
 /// <summary>
 /// #1503 (specVersion 31, area 06; part 09 § 1.2 steps 1 to 6, § 5.3, § 7.2; part 06 § 10.4; R1, R4, R5; D5, D6, D9): the
 /// job-start door's 31 branch. <see cref="ConsultGenerationJobStarter"/> calls it after the hold, the rate limit and the
-/// package ref, and only this deployment runs 31 (<see cref="SpecVersionAdmission.Runs31"/>) asks the compiled store: a
+/// package ref, and only where the engine runs 31 (<see cref="SpecVersionAdmission.Runs31"/>; this build always does) asks the compiled store: a
 /// version with no 31 stamp is today's path's (null, after one <c>publish.json</c> read). A load refusal is a start failure
 /// recorded on the job (<c>RecordStartFailure</c>, the clinician's sentence; the operator's in the log). Otherwise the
 /// request's typed inputs, its documents and its references (#1509: <c>InputRefs</c>, <c>InputFormRefs</c> and
@@ -81,7 +81,7 @@ public sealed class V31JobStarter(
 
     /// <summary>
     /// Starts <paramref name="request"/> as a 31 job <paramref name="jobId"/> of <paramref name="packageRef"/>, or null when
-    /// this deployment does not run 31 or the version is not a 31 one, so today's path continues unchanged.
+    /// the version is not a 31 one (or the engine does not run 31; this build always runs it), so today's path continues unchanged.
     /// <paramref name="extract"/> is the starter's own reading of a request's documents against a manifest.
     /// </summary>
     internal async Task<ConsultGenerationJobStartOutcome?> StartAsync(
