@@ -272,7 +272,7 @@ public class V31PackageContentTests
     }
 
     [Fact]
-    public async Task Content_WithThePreviewSet_AnswersA31VersionWhoseStampCouldNotBeRead_503()
+    public async Task Content_AnswersA31VersionWhoseStampCouldNotBeRead_503()
     {
         var rig = new Rig();
         var stored = await PublishAsync(rig.Registry);

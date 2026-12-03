@@ -560,7 +560,7 @@ public class V31PackageDescriptionTests
     }
 
     [Fact]
-    public async Task Current_WithThePreviewSet_AnswersAnUnstamped31VersionAsNotPublished()
+    public async Task Current_AnswersAnUnstamped31VersionAsNotPublished()
     {
         // A folder publish left without its stamp does not exist for any reader: the compiled load passes it to today's
         // path, whose reader refuses 31; with 31 admitted that is A06-004, not S09-001.
@@ -692,7 +692,7 @@ public class V31PackageDescriptionTests
     }
 
     [Fact]
-    public async Task Current_WithThePreviewSet_AnswersA31PinWhoseStampCouldNotBeRead_503()
+    public async Task Current_AnswersA31PinWhoseStampCouldNotBeRead_503()
     {
         // A storage blip on publish.json: nothing is known of the version, which may well be stamped. Today's path then
         // reads the manifest, which is 31; the answer is the registry's, retriable, never "isn't published".
