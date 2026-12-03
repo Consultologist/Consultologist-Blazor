@@ -24,6 +24,17 @@ namespace Consultologist.PackageFormat;
 /// </summary>
 public static class WorkflowPackageManifestJson
 {
+    /// <summary>
+    /// The specVersions whose package is a manifest.json the specVersion 5 to 30
+    /// reader reads, the 5 to 30 validator validates and the 5 to 30 store
+    /// materialises (5 to 30, ascending). That is the reader's job, and it is not
+    /// what the engine admits: that is
+    /// <see cref="WorkflowPackageValidator.AcceptedSpecVersions"/> and
+    /// WorkflowPackageStore.SupportedSpecVersions, which the attestation and
+    /// S09-001 state. Every version listed here is admitted.
+    /// </summary>
+    public static readonly IReadOnlyList<int> ReaderSpecVersions = new[] { 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 };
+
     public static readonly JsonSerializerOptions ReadOptions = new()
     {
         PropertyNameCaseInsensitive = true,

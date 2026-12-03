@@ -21,8 +21,11 @@ namespace Consultologist.PackageFormat;
 public static partial class WorkflowPackageValidator
 {
     /// <summary>
-    /// The formats a package may be PUBLISHED against, which is deliberately not
-    /// the set WorkflowPackageStore will RUN. The two move independently so a
+    /// What the engine ADMITS: the formats a package may be PUBLISHED against,
+    /// which is deliberately not the set WorkflowPackageStore will RUN. This and
+    /// the store's set are the engine's one job, the one the attestation and
+    /// S09-001 state; the 5 to 30 reader's own job is
+    /// <see cref="WorkflowPackageManifestJson.ReaderSpecVersions"/>. The two move independently so a
     /// format can be published and validated against before the engine executes
     /// it — that is how v8 shipped (package-format-v8-design.md § 8). The
     /// invariant is Supported ⊆ Accepted, held by SpecVersionSetTests, and both
@@ -96,10 +99,10 @@ public static partial class WorkflowPackageValidator
         IReadOnlyDictionary<string, string> catalogSchemas,
         IReadOnlyDictionary<string, string>? stampedContracts = null,
         WorkflowFormatCatalog? formats = null) =>
-        Validate(manifest, files, catalogSchemas, stampedContracts, formats, AcceptedSpecVersions);
+        Validate(manifest, files, catalogSchemas, stampedContracts, formats, WorkflowPackageManifestJson.ReaderSpecVersions);
 
     /// <summary>
-    /// <paramref name="accepted"/> replaces <see cref="AcceptedSpecVersions"/> for
+    /// <paramref name="accepted"/> replaces <see cref="WorkflowPackageManifestJson.ReaderSpecVersions"/> for
     /// this call only — the refusal-sentence tests use it (and the v25 tests did,
     /// while 25 was wired but not yet accepted; A5 #1018 added it to the real set —
     /// and the v26 tests do, while 26 is wired but not yet accepted; #1150, the
@@ -3545,7 +3548,7 @@ public static partial class WorkflowPackageValidator
                 int? requiredVersion = WorkflowMacroPlaceholders.TryParse(token, out var lateNs, out var lateId)
                     ? lateNs switch
                     {
-                        "profile" when WorkflowMacroPlaceholders.ProfileFactsFor(AcceptedSpecVersions.Max()).Contains(lateId) => 12,
+                        "profile" when WorkflowMacroPlaceholders.ProfileFactsFor(WorkflowPackageManifestJson.ReaderSpecVersions.Max()).Contains(lateId) => 12,
                         WorkflowMacroPlaceholders.ItemNamespace when WorkflowDeclaredIds.IsValid(lateId) => 24,
                         _ => null
                     }
