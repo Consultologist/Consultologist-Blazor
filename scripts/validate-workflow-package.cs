@@ -65,9 +65,28 @@ if (!File.Exists(manifestPath))
 WorkflowPackageManifest? manifest;
 try
 {
-    manifest = JsonSerializer.Deserialize<WorkflowPackageManifest>(
-        File.ReadAllText(manifestPath),
-        WorkflowPackageManifestJson.ReadOptions);
+    var manifestText = File.ReadAllText(manifestPath);
+
+    // #1571 (D2): a 31 manifest is admitted, but it is not a 5 to 30 manifest, so it is not read as one: the validator's
+    // own sentence says so, after the script that checks a 31 package.
+    if (System.Text.Json.Nodes.JsonNode.Parse(manifestText) is System.Text.Json.Nodes.JsonObject declared
+        && declared["specVersion"] is System.Text.Json.Nodes.JsonValue value
+        && value.TryGetValue<int>(out var at)
+        && WorkflowPackageValidator.AcceptedSpecVersions.Contains(at)
+        && !WorkflowPackageManifestJson.ReaderSpecVersions.Contains(at))
+    {
+        var notChecked = WorkflowPackageValidator.Validate(
+            new WorkflowPackageManifest("", "", at), new Dictionary<string, string>(), new Dictionary<string, string>()).Errors;
+        Console.Error.WriteLine($"error: check a specVersion {at} package with scripts/check-workflow-package-v31.cs.");
+        foreach (var error in notChecked)
+        {
+            Console.Error.WriteLine($"error: {error}");
+        }
+
+        return 1;
+    }
+
+    manifest = JsonSerializer.Deserialize<WorkflowPackageManifest>(manifestText, WorkflowPackageManifestJson.ReadOptions);
 }
 catch (JsonException ex)
 {
