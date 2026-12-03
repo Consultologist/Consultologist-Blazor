@@ -144,16 +144,16 @@ public void WhatTheReaderReads_IsAlwaysAdmitted()
   - `PinHealthReporter`'s constructor gains `ICompiledPackageStore compiled` and `SpecVersionAdmission admission` (D4).
   - `CatalogStrandCounts(…, bool PublicRegistryRead, int Spec31)`; `CatalogStrandSkips.Spec31` if the sweep's skip is said by `CatalogStrands.Check` (D5).
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `SpecVersionSetTests.A31Manifest_ReachingTheReader_SaysTheReaderDoesNotReadIt`: `Read("""{"specVersion":31}""", "general@v2026.12.1", ReaderSpecVersions)` throws `WorkflowPackageSpecVersionException` with `SpecVersion == 31` and message `"Workflow package general@v2026.12.1 is specVersion 31, which the specVersion 5 to 30 reader does not read."`; `specVersion` 3 keeps today's sentence, word for word.
   - `V31JobStartTests.A31PinWithNoStamp_IsNotPublished_As400` (31 admitted; a version folder holding a 31 `manifest.json` and no `publish.json`): the outcome's error is `VersionNotPublished`, its detail `"Workflow <name>@<version> isn't published."`, `StatusFor` is 400, no job is recorded. `A31Pin_WhenTheRegistryCouldNotBeRead_IsRegistryUnavailable`: the compiled load is `Unreadable` and the 5–30 store then meets the 31 manifest → `RegistryUnavailable`. The existing `WithoutThePreviewSetting_A31PackageIsS09001_As400` stays green.
   - `PinHealthTests`: `A31Pin_ThatLoads_IsHealthy`, `A31Pin_TheEngineRefuses_IsStranded_WithTheOperatorsDetail`, `A31PinWithNoStamp_IsStranded_AsNotPublished`, `A31Pin_WhenTheRegistryCouldNotBeRead_IsUnreadable`, `A30Pin_IsReadAsBefore` (the 5–30 store is asked, the outcome as today's).
   - `CatalogStrandsTests`: `AStamped31Version_IsCountedApart_AndNeverStranded` (`Spec31 == 1`, `SkippedUnsupportedSpec == 0`, not in `Versions`' strands); `AnUnstamped31Version_IsNotCounted` stays as it is.
-- [ ] **Step 2: Run them; each fails** for the behaviour it names.
-- [ ] **Step 3: Implement** the Interfaces above. In `ConsultGenerationJobStarter`, the catch of `WorkflowPackageSpecVersionException` asks `_v31.NotStartedAsync` first; the general catch after it is unchanged. Log lines carry the pin and the kind, as the lines beside them do.
-- [ ] **Step 4: The script.** `check-catalog-strands-packages.cs` counts a 31 version apart from `skipped` in both passes and prints the count on its summary line; a test beside the scripts' existing tests if its logic is reachable from one, else Task 4's script row covers it.
-- [ ] **Step 5: Run the named tests, then the whole suite.** Green.
-- [ ] **Step 6: Commit** by concern, tick, push.
+- [x] **Step 2: Run them; each fails** for the behaviour it names.
+- [x] **Step 3: Implement** the Interfaces above. In `ConsultGenerationJobStarter`, the catch of `WorkflowPackageSpecVersionException` asks `_v31.NotStartedAsync` first; the general catch after it is unchanged. Log lines carry the pin and the kind, as the lines beside them do.
+- [x] **Step 4: The script.** `check-catalog-strands-packages.cs` counts a 31 version apart from `skipped` in both passes and prints the count on its summary line; a test beside the scripts' existing tests if its logic is reachable from one, else Task 4's script row covers it.
+- [x] **Step 5: Run the named tests, then the whole suite.** Green.
+- [x] **Step 6: Commit** by concern, tick, push.
 
 ### Task 3: The bump
 
@@ -240,3 +240,4 @@ For each row below, at each of 5, 30 and 31 (and a refused 4 or 32 where the doo
 *(Each task adds a line for any choice this plan does not state, and Task 3 lists the tests it removed.)*
 
 - Task 1: the uses the table lacked are the two added rows of the table above; no src or scripts use was missing. `scripts/migrate-workflow-package.cs`'s refusal says the specVersion is *"not one the 5 to 30 reader reads (5, 6, …, 30)"* (it said *"the engine accepts"*); no test asserts it.
+- Task 2: the catalogue sweep decides a stamped 31 version from the manifest's `specVersion` before `CatalogStrands.Check` (a 31 manifest's object `inputs` do not read as a 5–30 manifest), so `CatalogStrandSkips` gains no `Spec31`. The existing `UnstampedVersionListingTests.TheCatalogStrandSweep_DoesNotCountAnUnstamped31AsAVersion` (the brief's `AnUnstamped31Version_IsNotCounted`) now asserts its stamped 31 in `Spec31`, not `SkippedUnsupportedSpec`; its unstamped assertions are unchanged. Pin health answers a 31 manifest met by the 5–30 store with S09-001 where 31 is not admitted, as `WorkflowPackages.NotLoadedAt31` does. `PinHealthTests.Reporter_ResolvesEachDistinctRefOnce_ThroughTheStore` gives its registry the `general@latest` pointer, so the 31 store resolves the default pin as the 5–30 store does. The script also counts 31 versions in its formats pass, on that pass's line; no test runs the script (Task 4's row).
