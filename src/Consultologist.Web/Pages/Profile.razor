@@ -1797,7 +1797,7 @@
                     PF.WorkflowPackageManifest manifest;
                     try
                     {
-                        manifest = PF.WorkflowPackageManifestJson.Read(package.ManifestJson, "an imported package", PF.WorkflowPackageValidator.AcceptedSpecVersions);
+                        manifest = PF.WorkflowPackageManifestJson.Read(package.ManifestJson, "an imported package", PF.WorkflowPackageManifestJson.ReaderSpecVersions);
                     }
                     catch (Exception ex)
                     {
