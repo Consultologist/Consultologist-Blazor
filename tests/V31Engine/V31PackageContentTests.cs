@@ -649,19 +649,21 @@ public class V31PackageContentTests
     [InlineData(30)]
     public async Task Ingest_OfA5Or30Zip_IsReadAsBefore(int specVersion)
     {
-        // #1571: each end of the 5–30 reader's list, as the ingestor without the engine's admission reads it
+        // #1571: each end of the 5–30 reader's list
         var (manifestJson, files) = specVersion == 5
             ? (JsonSerializer.Serialize(V5Fixtures.Manifest(), WorkflowPackageManifestJson.WriteOptions), V5Fixtures.Files(V5Fixtures.Manifest()))
             : ByteEquivalenceFixtures.ReadPackage("general");
         var zip = WorkflowPackageArchive.Zip(new Dictionary<string, string>(files, StringComparer.Ordinal) { ["manifest.json"] = manifestJson });
 
-        var today = new WorkflowPackageIngestor(OutputContractCatalog.Load(), Types).Ingest(zip);
         var response = await new Rig().IngestAsync(zip);
 
+        // the content as the reader reads the fixture, independent of the ingestor (its findings are advisory, and not this
+        // test's question)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(specVersion, (int)Body(response)["Content"]!["SpecVersion"]!);
-        var expected = JsonNode.Parse(JsonSerializer.Serialize(new WorkflowPackageIngestResponse(today.Content!, today.Findings)));
-        Assert.True(JsonNode.DeepEquals(expected, Body(response)), FakeHttp.TextOf(response));
+        var manifest = WorkflowPackageManifestJson.Read(manifestJson, "the fixture", WorkflowPackageManifestJson.ReaderSpecVersions);
+        var expected = JsonNode.Parse(JsonSerializer.Serialize(WorkflowPackageContentResponse.For(manifest, files)));
+        Assert.True(JsonNode.DeepEquals(expected, Body(response)["Content"]), FakeHttp.TextOf(response));
     }
 
     [Theory]
