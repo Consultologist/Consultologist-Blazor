@@ -69,9 +69,7 @@ try
 
     // #1571 (D2): a 31 manifest is admitted, but it is not a 5 to 30 manifest, so it is not read as one: the validator's
     // own sentence says so, after the script that checks a 31 package.
-    if (System.Text.Json.Nodes.JsonNode.Parse(manifestText) is System.Text.Json.Nodes.JsonObject declared
-        && declared["specVersion"] is System.Text.Json.Nodes.JsonValue value
-        && value.TryGetValue<int>(out var at)
+    if (WorkflowPackageManifestJson.TryReadSpecVersion(manifestText, out var at)
         && WorkflowPackageValidator.AcceptedSpecVersions.Contains(at)
         && !WorkflowPackageManifestJson.ReaderSpecVersions.Contains(at))
     {
