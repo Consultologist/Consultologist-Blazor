@@ -65,6 +65,27 @@ public static class EditorFixtures
         };
     }
 
+    /// <summary>#1571: the v5 shape, the oldest the 5–30 reader reads: a string result naming the fanned node.</summary>
+    public static WorkflowPackageContentResponse V5() => Package("""
+        {
+          "name": "acct-1234567890ab",
+          "version": "v2026.07.1",
+          "specVersion": 5,
+          "templating": { "engine": "scriban", "engineVersion": "7.2.5" },
+          "data": { "standards": "data/standards/" },
+          "prompts": [
+            { "id": "draft-section", "file": "prompts/draft-section.md",
+              "variables": ["section_name", "consult_draft"] }
+          ],
+          "result": "node:draft-section",
+          "nodes": [
+            { "id": "draft-section", "forEach": "data:standards", "label": "Drafting section",
+              "prompt": "draft-section",
+              "bindings": { "section_name": "item:name", "consult_draft": "input:consult_draft" } }
+          ]
+        }
+        """, 5);
+
     /// <summary>The v6 shape: a string result naming an aggregator.</summary>
     public static WorkflowPackageContentResponse V6() => Package("""
         {

@@ -280,6 +280,19 @@ public class TemplatesV31Tests : ClientRenderTestContext
     }
 
     [Fact]
+    public void A5Package_StillEdits_AndIsOfferedTheUpgradeTo30Alone()
+    {
+        // #1571: the oldest version the 5–30 reader reads opens for editing; the newest it is offered is 30, never 31
+        var page = RenderEditor(EditorFixtures.V5());
+
+        Assert.Empty(page.FindComponents<V31PackageView>());
+        Assert.Single(page.FindAll(".editor-layout"));
+        Assert.Equal(
+            ["Upgrade to specVersion 30"],
+            page.FindAll("fluent-button").Select(button => button.TextContent.Trim()).Where(text => text.StartsWith("Upgrade to specVersion", StringComparison.Ordinal)));
+    }
+
+    [Fact]
     public void ThePickersLabel_SaysViewing_ForA31Package_AndEditing_ForA30One()
     {
         // Final review C4: a read-only 31 package is not being edited.
