@@ -75,6 +75,8 @@ Task 1 moves each *reader* row to `WorkflowPackageManifestJson.ReaderSpecVersion
 | `tests/ConformanceSuiteTests.cs`, `ConformanceFixtureExport.cs`, `PackageFormatSchemaTests.cs`, `PackageFormatSchemaExport.cs` | the 5–30 suite and schemas | reader |
 | `tests/V31ContractsTests.cs`, `tests/EngineAttestationTests.cs` | what is admitted and attested | admits |
 | `tests/WorkflowV*Tests.cs` and the rest | each by the question above | — |
+| Tests not named above that pass a list to `Read`, `Validate` or `Materialise` (`ManifestUnknownFieldTests`, `WorkflowPackageVersionRaiseTests`, `WorkflowNodeRenameTests`, `WorkflowFileMoveTests`, `ByteEquivalenceFixtures`, `V31Migration/MigrateNodesTests`, the `Templates*` Web tests, the E2E `Fixtures530`), build a list from `AcceptedSpecVersions` for `Validate` (`Accepting26` to `Accepting30`), or build `WorkflowPackageSpecVersionException(…, 31, list)` to stand for a refusal by `Read` (`V31Engine/*`, `SpecVersionSetTests.TheTwoRefusals_…`) | the 5–30 reader's list | reader |
+| `tests/WorkflowV*Tests.cs` `Assert.Contains(n, …)` on either list, `WorkflowV8Tests` (the value of `SupportedSpecVersions`), `SpecVersionSetTests` (published `supported`, the subset, the sentence) | what the engine admits | admits |
 
 ## Review Focus
 
@@ -100,7 +102,7 @@ Task 1 moves each *reader* row to `WorkflowPackageManifestJson.ReaderSpecVersion
 
 No behaviour changes in this task: both compiled-in lists still hold 5–30, so every existing test passes unchanged in what it expects.
 
-- [ ] **Step 1: Write the failing tests** in `SpecVersionSetTests`:
+- [x] **Step 1: Write the failing tests** in `SpecVersionSetTests`:
 
 ```csharp
 [Fact]
@@ -117,12 +119,12 @@ public void WhatTheReaderReads_IsAlwaysAdmitted()
 }
 ```
 
-- [ ] **Step 2: Run them; they fail to compile** (`ReaderSpecVersions` does not exist).
-- [ ] **Step 3: Add `ReaderSpecVersions`** and move every *reader* row of the table to it, in `src` and `scripts`. `RestorePin.Is5To30` becomes `ReaderSpecVersions.Contains(specVersion)`. Update the doc comments on `AcceptedSpecVersions`, `SupportedSpecVersions`, `NewestSpecVersion` and `RunnableSpecVersion` to say which job each does (present tense, no history added).
-- [ ] **Step 4: Move the *reader* tests** (the mirror tests' two ceilings and floor, the conformance and schema tests and exports, and each `WorkflowV*Tests` use that passes a list to `Read`, `Validate` or `Materialise`) to `ReaderSpecVersions`. Leave the *admits* tests alone.
-- [ ] **Step 5: Grep again** for both list names in `src`, `scripts` and `tests`; every remaining use is an *admits* row. Add any use the table lacks to the table, with its job.
-- [ ] **Step 6: Build and run the whole suite** (Global Constraints). Expected: green, with no expectation changed.
-- [ ] **Step 7: Commit** by concern (`PackageFormat`, `Api`, `Web`, `Scripts`, `Tests`), tick, push.
+- [x] **Step 2: Run them; they fail to compile** (`ReaderSpecVersions` does not exist).
+- [x] **Step 3: Add `ReaderSpecVersions`** and move every *reader* row of the table to it, in `src` and `scripts`. `RestorePin.Is5To30` becomes `ReaderSpecVersions.Contains(specVersion)`. Update the doc comments on `AcceptedSpecVersions`, `SupportedSpecVersions`, `NewestSpecVersion` and `RunnableSpecVersion` to say which job each does (present tense, no history added).
+- [x] **Step 4: Move the *reader* tests** (the mirror tests' two ceilings and floor, the conformance and schema tests and exports, and each `WorkflowV*Tests` use that passes a list to `Read`, `Validate` or `Materialise`) to `ReaderSpecVersions`. Leave the *admits* tests alone.
+- [x] **Step 5: Grep again** for both list names in `src`, `scripts` and `tests`; every remaining use is an *admits* row. Add any use the table lacks to the table, with its job.
+- [x] **Step 6: Build and run the whole suite** (Global Constraints). Expected: green, with no expectation changed.
+- [x] **Step 7: Commit** by concern (`PackageFormat`, `Api`, `Web`, `Scripts`, `Tests`), tick, push.
 
 ### Task 2: A 31 version on the 5–30 reader's paths says the truth
 
@@ -236,3 +238,5 @@ For each row below, at each of 5, 30 and 31 (and a refused 4 or 32 where the doo
 ## Recorded in the build
 
 *(Each task adds a line for any choice this plan does not state, and Task 3 lists the tests it removed.)*
+
+- Task 1: the uses the table lacked are the two added rows of the table above; no src or scripts use was missing. `scripts/migrate-workflow-package.cs`'s refusal says the specVersion is *"not one the 5 to 30 reader reads (5, 6, …, 30)"* (it said *"the engine accepts"*); no test asserts it.
