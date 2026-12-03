@@ -57,11 +57,27 @@ public sealed class V31JobStarter(
     };
 
     /// <summary>
-    /// #1508 (Review Focus 4): S09-001 for <paramref name="specVersion"/> when it is 31 and this deployment does not admit
-    /// it (the preview setting unset), for today's path to answer a 31 pin with; null otherwise.
+    /// #1571 (D3): how today's path answers a pin whose manifest is <paramref name="specVersion"/> when it is 31, as the read
+    /// endpoints answer it (<see cref="WorkflowPackages.NotLoadedAt31"/>); null otherwise. Not admitted (#1508, Review Focus
+    /// 4): S09-001. Admitted, the store is asked again: no stamp is A06-004's "isn't published"; anything else (the registry
+    /// could not be read, or the version now loads or is refused) is the registry's, retriable.
     /// </summary>
-    internal string? NotAdmitted(int specVersion) =>
-        specVersion == PublishedStamp.SpecVersion && !admission.Admits(specVersion) ? admission.NotSupported(specVersion) : null;
+    internal async Task<(ConsultGenerationJobStartError Error, string Detail)?> NotStartedAsync(
+        WorkflowPackageRef packageRef, int specVersion, CancellationToken ct)
+    {
+        if (specVersion != PublishedStamp.SpecVersion)
+            return null;
+        if (!admission.Admits(specVersion))
+            return (ConsultGenerationJobStartError.SpecVersionNotAdmitted, admission.NotSupported(specVersion));
+
+        var load = await store.TryLoadAsync(packageRef, ct);
+        if (load == null)
+            return (ConsultGenerationJobStartError.VersionNotPublished, CompiledPackageStore.NotPublished(packageRef.Name, packageRef.Version));
+
+        if (load.Unreadable)
+            logger.LogError("31 load could not read the registry at job start. Pin={Pin}, Detail={Detail}", packageRef, load.OperatorDetail);
+        return (ConsultGenerationJobStartError.RegistryUnavailable, "Workflow package registry is unavailable.");
+    }
 
     /// <summary>
     /// Starts <paramref name="request"/> as a 31 job <paramref name="jobId"/> of <paramref name="packageRef"/>, or null when

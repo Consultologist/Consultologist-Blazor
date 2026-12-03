@@ -121,7 +121,11 @@ public enum ConsultGenerationJobStartError
 
     // #1508 (specVersion 31, area 11; Review Focus 4): the pinned version is a spec version this deployment does not admit
     // (31 with the preview setting unset): S09-001, a 400. Appended last.
-    SpecVersionNotAdmitted
+    SpecVersionNotAdmitted,
+
+    // #1571 (D3): the pinned version is a 31 one with no stamp (a publish that died before its last write), which the
+    // compiled store does not start: A06-004's "isn't published", a 400, as WorkflowPackages/Current answers it. Appended last.
+    VersionNotPublished
 }
 
 /// <summary>
@@ -367,18 +371,19 @@ public sealed class ConsultGenerationJobStarter : IConsultGenerationJobStarter
         {
             package = await _packageStore.ResolveAsync(packageRef!, cancellationToken);
         }
-        catch (WorkflowPackageSpecVersionException ex) when (_v31?.NotAdmitted(ex.SpecVersion) is { } notAdmitted)
-        {
-            // #1508 (Review Focus 4): a 31 pin on a deployment that does not admit 31 (the preview setting unset): S09-001,
-            // a 400, as WorkflowPackages/Current and Current/Content answer it.
-            _logger.LogWarning(
-                "Rejected job start: the pinned package is a specVersion this deployment does not admit. Pin={Pin}, SpecVersion={SpecVersion}",
-                packageRef,
-                ex.SpecVersion);
-            return new ConsultGenerationJobStartOutcome(null, ConsultGenerationJobStartError.SpecVersionNotAdmitted, notAdmitted);
-        }
         catch (WorkflowPackageSpecVersionException ex)
         {
+            // #1508 (Review Focus 4), #1571 (D3): a 31 pin the 31 branch did not start is answered as WorkflowPackages/Current
+            // answers it: S09-001 where 31 is not admitted, else "isn't published" (no stamp) or the registry's.
+            if (_v31 != null && await _v31.NotStartedAsync(packageRef!, ex.SpecVersion, cancellationToken) is { } notStarted)
+            {
+                _logger.LogWarning(
+                    "Rejected job start: the pinned package is specVersion 31 and was not started at 31. Pin={Pin}, Kind={Kind}",
+                    packageRef,
+                    notStarted.Error);
+                return new ConsultGenerationJobStartOutcome(null, notStarted.Error, notStarted.Detail);
+            }
+
             // The package is there and readable; this engine will not run that
             // version. A warning, not an error — nothing is broken, and calling
             // it a registry outage sent people looking in the wrong place.
