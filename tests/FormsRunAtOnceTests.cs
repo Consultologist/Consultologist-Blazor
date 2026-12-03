@@ -2,7 +2,10 @@ using System.Text.Json;
 using Consultologist.Api.Auth;
 using Consultologist.Api.Forms;
 using Consultologist.Api.Jobs;
+using Azure;
 using Consultologist.Api.Models;
+using Consultologist.Api.Tests.V31Engine;
+using Consultologist.Api.Tests.V31Run;
 using Consultologist.Api.Workflow;
 using Consultologist.PackageFormat;
 using Microsoft.DurableTask.Client;
@@ -28,6 +31,8 @@ public class FormsRunAtOnceTests
     private readonly IWorkflowPackagePinResolver _pinResolver = Substitute.For<IWorkflowPackagePinResolver>();
     private readonly IWorkflowPackageStore _packageStore = Substitute.For<IWorkflowPackageStore>();
     private readonly DurableTaskClient _client = Substitute.For<DurableTaskClient>("test");
+    // #1571: the real 31 store over a registry holding no 31 stamp unless a test puts one, so a pin is the 5–30 store's.
+    private readonly FakeRegistry _registry = new();
 
     private FormsIntake CreateDoor()
     {
@@ -43,6 +48,7 @@ public class FormsRunAtOnceTests
                     new("urgent", "Urgency", Required: false, Type: "enum", Values: new List<string> { "Routine", "Urgent" })
                 }
             }));
+        _registry.Latest["general"] = "v2026.08.1";
 
         return new FormsIntake(
             Substitute.For<IAccountAuthorizer>(),
@@ -53,6 +59,7 @@ public class FormsRunAtOnceTests
             _starter,
             _pinResolver,
             _packageStore,
+            V31Job.StoreOver(_registry),
             NullLogger<FormsIntake>.Instance);
     }
 
@@ -245,5 +252,96 @@ public class FormsRunAtOnceTests
 
         Assert.Null(request);
         Assert.Equal("The response answers none of the package's declared inputs.", refusal);
+    }
+
+    // ---- #1571 (D9): run-at-once at a 31 pin holds the response for the picker ----
+
+    /// <summary>The door, its account pinned to <paramref name="pin"/> (after the fixture's own pin: the last stub wins).</summary>
+    private FormsIntake DoorPinnedTo(WorkflowPackageRef pin)
+    {
+        var door = CreateDoor();
+        _pinResolver.ResolvePinAsync("user-1", Arg.Any<CancellationToken>()).Returns(pin);
+        return door;
+    }
+
+    private static IReadOnlyDictionary<string, JsonElement> AReferral() =>
+        FormResponseJson.Strings(new Dictionary<string, string> { ["consult_draft"] = Referral });
+
+    public static TheoryData<string> Published31() => new() { "loads", "refused" };
+
+    [Theory]
+    [MemberData(nameof(Published31))]
+    public async Task APublished31Pin_IsHeldForThePicker_InTrueWords_AndNothingStarts(string kind)
+    {
+        var pin = kind == "loads"
+            ? _registry.Put(RunFixture.Golden("nested-note")).Ref
+            : _registry.PutChanged(RunFixture.Golden("nested-note"), resolve: r => r["requires"]!["kinds"]!.AsArray().Add("teleport"));
+        var door = DoorPinnedTo(pin);
+
+        var result = await door.StartRunAsync(_client, "user-1", "triage-intake", "17", AReferral(), CancellationToken.None);
+
+        using var answer = JsonDocument.Parse(JsonSerializer.Serialize(result));
+        Assert.Equal("error", Assert.Single(answer.RootElement.EnumerateObject()).Name);
+        Assert.Equal(
+            "A specVersion 31 workflow doesn't run at once from a form response; the response is held for the picker.",
+            answer.RootElement.GetProperty("error").GetString());
+        await _starter.DidNotReceiveWithAnyArgs().StartAsync(default!, default!, default!, default!, default);
+        await _packageStore.DidNotReceive().ResolveAsync(pin, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task A30Pin_RunsExactlyAsBefore()
+    {
+        var package = ByteEquivalence.ByteEquivalenceFixtures.Load("example-two-documents");
+        var pin = new WorkflowPackageRef(package.Manifest.Name, package.Manifest.Version);
+        var door = DoorPinnedTo(pin);
+        _packageStore.ResolveAsync(pin, Arg.Any<CancellationToken>()).Returns(package);
+        _starter.StartAsync(Arg.Any<DurableTaskClient>(), Arg.Any<ConsultGenerationRequest>(), Arg.Any<string>(), Arg.Any<ConsultGenerationJobOrigin>(), Arg.Any<CancellationToken>())
+            .Returns(new ConsultGenerationJobStartOutcome("job-1"));
+
+        var result = await door.StartRunAsync(_client, "user-1", "triage-intake", "17", AReferral(), CancellationToken.None);
+
+        Assert.Equal("""{"jobId":"job-1"}""", JsonSerializer.Serialize(result));
+        await _starter.Received(1).StartAsync(
+            _client,
+            Arg.Is<ConsultGenerationRequest>(request =>
+                request.Inputs!.Count == 1
+                && request.Inputs["consult_draft"].Text == Referral
+                && request.InputFormRefs!["consult_draft"] == new ConsultInputFormRef("triage-intake", "17")),
+            "user-1",
+            Arg.Any<ConsultGenerationJobOrigin>(),
+            Arg.Any<CancellationToken>());
+        Assert.Contains($"{pin.Name}/{pin.Version}/publish.json", _registry.Reads);
+    }
+
+    public static TheoryData<string> Unpublished31() => new() { "no stamp", "unreadable registry" };
+
+    [Theory]
+    [MemberData(nameof(Unpublished31))]
+    public async Task A31PinWithNoStamp_OrAnUnreadableRegistry_GetsTodaysCouldNotBeReadAnswer(string kind)
+    {
+        WorkflowPackageRef pin;
+        if (kind == "no stamp")
+        {
+            pin = new WorkflowPackageRef("example-nested-note", "v2026.12.1");
+        }
+        else
+        {
+            pin = _registry.Put(RunFixture.Golden("nested-note")).Ref;
+            _registry.ReadFailure = new RequestFailedException(503, "The server is busy.");
+        }
+
+        var door = DoorPinnedTo(pin);
+        _packageStore.ResolveAsync(pin, Arg.Any<CancellationToken>())
+            .Returns<WorkflowPackage>(_ => throw new WorkflowPackageSpecVersionException(
+                pin.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageStore.SupportedSpecVersions));
+
+        var result = await door.StartRunAsync(_client, "user-1", "triage-intake", "17", AReferral(), CancellationToken.None);
+
+        Assert.Equal(
+            """{"error":"The pinned package could not be read; the response is held for the picker."}""",
+            JsonSerializer.Serialize(result));
+        await _starter.DidNotReceiveWithAnyArgs().StartAsync(default!, default!, default!, default!, default);
+        await _packageStore.Received(1).ResolveAsync(pin, Arg.Any<CancellationToken>());
     }
 }
