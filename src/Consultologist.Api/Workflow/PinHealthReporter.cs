@@ -66,17 +66,19 @@ public sealed class PinHealthReporter
 
         foreach (var (value, packageRef) in refs)
         {
-            var load = await _compiled.TryLoadAsync(packageRef, cancellationToken);
-            if (load is { Unreadable: false })
-            {
-                outcomes[value] = load.Plan != null
-                    ? (PinHealthStatuses.Healthy, null)
-                    : (PinHealthStatuses.Stranded, load.OperatorDetail ?? load.Refusal);
-                continue;
-            }
-
+            V31.CompiledLoad? load = null;
             try
             {
+                // Inside the pin's try: a fault of the 31 load is this pin's outcome, as any other is.
+                load = await _compiled.TryLoadAsync(packageRef, cancellationToken);
+                if (load is { Unreadable: false })
+                {
+                    outcomes[value] = load.Plan != null
+                        ? (PinHealthStatuses.Healthy, null)
+                        : (PinHealthStatuses.Stranded, load.OperatorDetail ?? load.Refusal);
+                    continue;
+                }
+
                 await _store.ResolveAsync(packageRef, cancellationToken);
                 outcomes[value] = (PinHealthStatuses.Healthy, null);
             }
