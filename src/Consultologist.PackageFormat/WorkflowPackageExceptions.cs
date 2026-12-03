@@ -11,15 +11,16 @@ namespace Consultologist.PackageFormat;
 /// logged it as an error. SpecVersionNotYetExecutable already existed for this
 /// and was raised nowhere.
 ///
-/// #1571 (D2): a 31 package met by the specVersion 5 to 30 reader (a list without 31) is admitted and read by the 31
-/// store, so the sentence says the reader does not read it, never that the engine runs 5 to 30.
+/// #1571 (D2): <c>admitted</c> is what the engine admits. A version it admits that the reader refused (31) is
+/// read by the 31 store, so the sentence says the reader does not read it; any other version is told the versions the
+/// engine runs, the admitted list (or, given none, the list the reader was given).
 /// </summary>
 public sealed class WorkflowPackageSpecVersionException : Exception
 {
-    public WorkflowPackageSpecVersionException(string packageRef, int specVersion, IReadOnlyList<int> supported)
-        : base(specVersion == V31.PublishedStamp.SpecVersion && !supported.Contains(specVersion)
+    public WorkflowPackageSpecVersionException(string packageRef, int specVersion, IReadOnlyList<int> supported, IReadOnlyList<int>? admitted = null)
+        : base(admitted != null && admitted.Contains(specVersion)
             ? $"Workflow package {packageRef} is specVersion {specVersion}, which the specVersion 5 to 30 reader does not read."
-            : $"Workflow package {packageRef} is specVersion {specVersion}; this engine runs specVersion {string.Join(" or ", supported)}. Pre-v5 packages are archived and not executable.")
+            : $"Workflow package {packageRef} is specVersion {specVersion}; this engine runs specVersion {string.Join(" or ", admitted ?? supported)}. Pre-v5 packages are archived and not executable.")
     {
         SpecVersion = specVersion;
     }

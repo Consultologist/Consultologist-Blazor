@@ -64,12 +64,15 @@ public static class WorkflowPackageManifestJson
     /// shape. The order is the whole point (#416) and it lives here rather than
     /// at the call site because nothing constructs WorkflowPackageStore outside
     /// dependency injection — a rule inlined there could not be tested, and a
-    /// mutation that reversed it passed the entire suite.
+    /// mutation that reversed it passed the entire suite. #1571: <paramref name="supportedSpecVersions"/> is what this
+    /// reader reads (the gate); <paramref name="admittedSpecVersions"/>, what the engine admits, words the refusal
+    /// (<see cref="WorkflowPackageSpecVersionException"/>).
     /// </summary>
     public static WorkflowPackageManifest Read(
         string manifestJson,
         string packageRef,
-        IReadOnlyList<int> supportedSpecVersions)
+        IReadOnlyList<int> supportedSpecVersions,
+        IReadOnlyList<int>? admittedSpecVersions = null)
     {
         if (!TryReadSpecVersion(manifestJson, out var declaredSpecVersion))
         {
@@ -83,7 +86,7 @@ public static class WorkflowPackageManifestJson
         // (#1571): the 31 store reads it, this reader does not.
         if (!supportedSpecVersions.Contains(declaredSpecVersion))
         {
-            throw new WorkflowPackageSpecVersionException(packageRef, declaredSpecVersion, supportedSpecVersions);
+            throw new WorkflowPackageSpecVersionException(packageRef, declaredSpecVersion, supportedSpecVersions, admittedSpecVersions);
         }
 
         try
