@@ -1351,23 +1351,52 @@ public class EmailIntakeProcessorTests
             Arg.Any<CancellationToken>());
     }
 
+    /// <summary>#1571: the account pinned to a 5–30 version, <paramref name="package"/> as the 5–30 store loads it; no 31 stamp.</summary>
+    private WorkflowPackageRef With5To30Pin(WorkflowPackage package)
+    {
+        var pin = new WorkflowPackageRef(package.Manifest.Name, package.Manifest.Version);
+        _pinResolver.ResolvePinAsync("user-1", Arg.Any<CancellationToken>()).Returns(pin);
+        _packageStore.ResolveAsync(pin, Arg.Any<CancellationToken>()).Returns(package);
+        return pin;
+    }
+
     [Fact]
     public async Task A30Pin_IsReadFromThe5To30Store_AsBefore()
     {
-        WithV7Package();
+        var pin = With5To30Pin(ByteEquivalence.ByteEquivalenceFixtures.Load("example-two-documents"));
         SetupAcceptedSender(Message(hasAttachments: true));
         WithAttachments(Attachment("prior_notes.txt", "Old records."));
 
         var summary = await CreateProcessor().RunOnceAsync(_client, CancellationToken.None);
 
         Assert.Equal(1, summary.Accepted);
-        await _compiled.Received(1).TryLoadAsync(new WorkflowPackageRef("general", "latest"), Arg.Any<CancellationToken>());
-        await _packageStore.Received(1).ResolveAsync(new WorkflowPackageRef("general", "latest"), Arg.Any<CancellationToken>());
+        await _compiled.Received(1).TryLoadAsync(pin, Arg.Any<CancellationToken>());
+        await _packageStore.Received(1).ResolveAsync(pin, Arg.Any<CancellationToken>());
         await _starter.Received(1).StartAsync(
             _client,
             Arg.Is<ConsultGenerationRequest>(r => r.Inputs!["consult_draft"] == "Referral body" && r.InputFiles!.ContainsKey("prior_notes")),
             "user-1",
             Arg.Any<ConsultGenerationJobOrigin>(),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task A5Pin_DeclaresNoInputs_AndIsReadFromThe5To30Store_AsBefore()
+    {
+        var pin = With5To30Pin(ReaderPackages.At(5));
+        SetupAcceptedSender(Message(hasAttachments: true));
+        WithAttachments(Attachment("prior_notes.txt", "Old records."));
+
+        var summary = await CreateProcessor().RunOnceAsync(_client, CancellationToken.None);
+
+        Assert.Equal(1, summary.Rejected);
+        await _compiled.Received(1).TryLoadAsync(pin, Arg.Any<CancellationToken>());
+        await _packageStore.Received(1).ResolveAsync(pin, Arg.Any<CancellationToken>());
+        await _mail.Received(1).SendMailAsync(
+            Mailbox,
+            "doc@example.com",
+            Arg.Any<string>(),
+            Arg.Is<string>(body => body.Contains("accepts a single input")),
             Arg.Any<CancellationToken>());
     }
 
