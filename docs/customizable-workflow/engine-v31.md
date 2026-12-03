@@ -45,9 +45,9 @@ job, at every version.
 stamp with `specVersion` 31 takes the 31 path. Anything else takes today's path untouched: no stamp, a 5–30
 stamp, or a stamp that cannot be read. So every read of a 5–30 version that asks the 31 store first costs one extra
 read of `publish.json`: a job start, `Current`, `Content`, `Diagram` and `StartChecks` each make it, pin health makes it
-once for each distinct pin, and the email door makes it when it reads the pinned package's declared inputs (so an email
-start makes it twice: the door's, then the start's). Only a built plan is cached, so for a version with no 31 stamp the
-read is made again on every call.
+once for each distinct pin, and the email door and the forms door's run-at-once each make it before their start (so a
+start from either makes it twice: the door's, then the start's). Only a built plan is cached, so for a version with no
+31 stamp the read is made again on every call.
 
 ## The load, step by step
 
@@ -216,7 +216,10 @@ and whether its channel is `form`.
   held to its format by `RunInputsBuilder` as a typed value is (A06-012), since a 31 format has no 5–30 declaration to coerce
   by. A value the request sends beside the reference must equal it; one left out is filled from it. A form reference on any
   other input is refused in today's words for an answer a form cannot fill (*"The response's answer for input '<id>' cannot
-  be filled from a form answer."*), and a questionnaire file in today's words for an input that takes none.
+  be filled from a form answer."*), and a questionnaire file in today's words for an input that takes none. The forms
+  door's run-at-once (`FormsIntake.StartRunAsync`) asks the 31 store first and, at a published 31 pin, starts nothing:
+  the response is held for the picker, which sends these references, and the flow is told *"A specVersion 31 workflow
+  doesn't run at once from a form response; the response is held for the picker."* (D9 of #1571's plan).
 
 A refusal is today's, outcome and words: no job is recorded, and the sender is told nothing more than a 5–30 start tells
 it. The header records an element from an earlier run with origin `previous-run`, `jobId` (the run it came from),
