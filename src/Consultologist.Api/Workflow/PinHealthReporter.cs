@@ -12,10 +12,11 @@ namespace Consultologist.Api.Workflow;
 ///
 /// #1571 (D4): as a job start does, the 31 store is asked first. A loaded plan
 /// is Healthy; a refusal is Stranded with the operator's detail (else the
-/// sentence); a registry it could not read is Unreadable with the operator's
-/// detail (the failure's type and status, never its message). A version with
-/// no 31 stamp is the 5 to 30 store's, as before, except a 31 manifest there:
-/// a 31 version with no stamp, Stranded as not published.
+/// sentence). A version with no 31 stamp, or a registry the 31 store could
+/// not read, is the 5 to 30 store's, as before, except a 31 manifest there:
+/// Unreadable with the 31 store's operator detail (the failure's type and
+/// status, never its message) when it could not read the registry, else
+/// Stranded as not published.
 /// </summary>
 public sealed class PinHealthReporter
 {
@@ -65,14 +66,12 @@ public sealed class PinHealthReporter
 
         foreach (var (value, packageRef) in refs)
         {
-            if (await _compiled.TryLoadAsync(packageRef, cancellationToken) is { } load)
+            var load = await _compiled.TryLoadAsync(packageRef, cancellationToken);
+            if (load is { Unreadable: false })
             {
-                outcomes[value] = load switch
-                {
-                    { Plan: not null } => (PinHealthStatuses.Healthy, null),
-                    { Unreadable: true } => (PinHealthStatuses.Unreadable, load.OperatorDetail),
-                    _ => (PinHealthStatuses.Stranded, load.OperatorDetail ?? load.Refusal),
-                };
+                outcomes[value] = load.Plan != null
+                    ? (PinHealthStatuses.Healthy, null)
+                    : (PinHealthStatuses.Stranded, load.OperatorDetail ?? load.Refusal);
                 continue;
             }
 
@@ -83,10 +82,13 @@ public sealed class PinHealthReporter
             }
             catch (PackageFormat.WorkflowPackageSpecVersionException ex) when (ex.SpecVersion == PackageFormat.V31.PublishedStamp.SpecVersion)
             {
-                // As WorkflowPackages/Current answers it: S09-001 where 31 is not admitted, else no stamp.
-                outcomes[value] = (PinHealthStatuses.Stranded, _admission.Runs31
-                    ? V31.CompiledPackageStore.NotPublished(packageRef.Name, packageRef.Version)
-                    : _admission.NotSupported(ex.SpecVersion));
+                // As WorkflowPackages/Current answers it: S09-001 where 31 is not admitted; else the 31 store's unreadable
+                // registry, or no stamp.
+                outcomes[value] = !_admission.Runs31
+                    ? (PinHealthStatuses.Stranded, _admission.NotSupported(ex.SpecVersion))
+                    : load is { Unreadable: true }
+                        ? (PinHealthStatuses.Unreadable, load.OperatorDetail)
+                        : (PinHealthStatuses.Stranded, V31.CompiledPackageStore.NotPublished(packageRef.Name, packageRef.Version));
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
