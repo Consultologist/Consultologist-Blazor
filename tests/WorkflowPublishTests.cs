@@ -1610,6 +1610,94 @@ public class WorkflowPackageLineageTests
 
         Assert.Contains("gone@v2026.07.1", ex.Message, StringComparison.Ordinal);
     }
+
+    private static readonly System.Text.Json.JsonSerializerOptions TypedRead = new() { PropertyNameCaseInsensitive = true };
+
+    /// <summary>
+    /// #1571: a stored <c>manifest.json</c> at <paramref name="specVersion"/>: 5 the v5 case naming
+    /// <c>general@v2026.07.6</c>, 30 and 31 the in-repo <c>example-two-documents</c> (vendored and migrated), each naming
+    /// <c>general@v2026.07.9</c>.
+    /// </summary>
+    private static string StoredManifest(int specVersion) => specVersion switch
+    {
+        5 => System.Text.Json.JsonSerializer.Serialize(
+            V5Fixtures.Manifest() with { DerivedFrom = "general@v2026.07.6" }, WorkflowPackageManifestJson.WriteOptions),
+        30 => File.ReadAllText(Path.Combine(ByteEquivalence.ByteEquivalenceFixtures.Root, "vendored", "example-two-documents", "manifest.json")),
+        31 => File.ReadAllText(Path.Combine(ByteEquivalence.ByteEquivalenceFixtures.Root, "migrated", "example-two-documents", "manifest.json")),
+        _ => throw new ArgumentOutOfRangeException(nameof(specVersion)),
+    };
+
+    [Theory]
+    [InlineData(5, "general@v2026.07.6")]
+    [InlineData(30, "general@v2026.07.9")]
+    [InlineData(31, "general@v2026.07.9")]
+    public void TheLineage_ReadsDerivedFrom_FromAStoredManifest_AtEachVersion(int specVersion, string expected)
+    {
+        Assert.Equal(expected, WorkflowPackageLineageResolver.DerivedFromOf(StoredManifest(specVersion), "example-two-documents@v2026.11.3"));
+    }
+
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public void AtFiveAndThirty_TheLineageReadsWhatTheTypedManifestRead(int specVersion)
+    {
+        var stored = StoredManifest(specVersion);
+
+        Assert.Equal(
+            System.Text.Json.JsonSerializer.Deserialize<WorkflowPackageManifest>(stored, TypedRead)!.DerivedFrom,
+            WorkflowPackageLineageResolver.DerivedFromOf(stored, "example-two-documents@v2026.11.3"));
+    }
+
+    [Theory]
+    [InlineData("""{"name":"general","version":"v2026.11.3","specVersion":30}""")]
+    [InlineData("""{"name":"general","version":"v2026.11.3","specVersion":30,"derivedFrom":null}""")]
+    [InlineData("""{"name":"general","version":"v2026.11.3","specVersion":30,"DerivedFrom":"general@v2026.07.6"}""")]
+    [InlineData("""{"name":"general","version":"v2026.11.3","specVersion":30,"derivedFrom":"general@v2026.07.5","derivedFrom":"general@v2026.07.6"}""")]
+    public void TheMembersSpelling_IsReadAsTheTypedManifestReadIt(string stored)
+    {
+        Assert.Equal(
+            System.Text.Json.JsonSerializer.Deserialize<WorkflowPackageManifest>(stored, TypedRead)!.DerivedFrom,
+            WorkflowPackageLineageResolver.DerivedFromOf(stored, "general@v2026.11.3"));
+    }
+
+    [Fact]
+    public async Task TheChain_ThroughA31Version_ReachesIts30AncestorAndThatOnesRoot()
+    {
+        var at31 = System.Text.Json.Nodes.JsonNode.Parse(StoredManifest(31))!.AsObject();
+        at31["version"] = "v2026.12.1";
+        at31["derivedFrom"] = "example-two-documents@v2026.11.3";
+        var registry = new Dictionary<string, string>
+        {
+            ["example-two-documents@v2026.12.1"] = at31.ToJsonString(),
+            ["example-two-documents@v2026.11.3"] = StoredManifest(30),
+            ["general@v2026.07.9"] = System.Text.Json.JsonSerializer.Serialize(V5Fixtures.Manifest(), WorkflowPackageManifestJson.WriteOptions),
+        };
+
+        var chain = await WorkflowPackageLineageResolver.WalkAsync(
+            Ref("example-two-documents@v2026.12.1"),
+            reference => Task.FromResult(WorkflowPackageLineageResolver.DerivedFromOf(registry[reference.ToString()], reference.ToString())));
+
+        Assert.Equal(new[] { "example-two-documents@v2026.12.1", "example-two-documents@v2026.11.3", "general@v2026.07.9" }, chain);
+    }
+
+    [Theory]
+    [InlineData("{ not json")]
+    [InlineData("[]")]
+    [InlineData("\"general\"")]
+    [InlineData("""{"specVersion":30,"derivedFrom":7}""")]
+    public void AManifestTheLineageCannotRead_IsAJsonException_AsBefore(string stored)
+    {
+        Assert.ThrowsAny<System.Text.Json.JsonException>(() => System.Text.Json.JsonSerializer.Deserialize<WorkflowPackageManifest>(stored, TypedRead));
+        Assert.ThrowsAny<System.Text.Json.JsonException>(() => WorkflowPackageLineageResolver.DerivedFromOf(stored, "general@v2026.11.3"));
+    }
+
+    [Fact]
+    public void AManifestThatIsJsonNull_IsEmptyOrMalformed_AsBefore()
+    {
+        var ex = Assert.Throws<InvalidOperationException>(() => WorkflowPackageLineageResolver.DerivedFromOf("null", "general@v2026.11.3"));
+
+        Assert.Equal("Workflow package manifest for 'general@v2026.11.3' is empty or malformed.", ex.Message);
+    }
 }
 
 public class AccountPackageListingTests
