@@ -15,7 +15,7 @@ namespace Consultologist.Api.Tests;
 /// </summary>
 public static class V30Package
 {
-    public static readonly IReadOnlyCollection<int> Accepting30 = WorkflowPackageValidator.AcceptedSpecVersions.Append(29).Append(30).Distinct().ToList();
+    public static readonly IReadOnlyCollection<int> Accepting30 = WorkflowPackageManifestJson.ReaderSpecVersions.Append(29).Append(30).Distinct().ToList();
 
     public const string SectionPlan = """
         { "type": "object", "producer": "custom", "outputMacros": false,

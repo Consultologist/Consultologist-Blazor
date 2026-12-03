@@ -16,7 +16,7 @@ namespace Consultologist.Api.Tests;
 /// </summary>
 public static class V28Package
 {
-    public static readonly IReadOnlyCollection<int> Accepting28 = WorkflowPackageValidator.AcceptedSpecVersions.Append(28).ToList();
+    public static readonly IReadOnlyCollection<int> Accepting28 = WorkflowPackageManifestJson.ReaderSpecVersions.Append(28).ToList();
 
     /// <summary>The 28 minimal as JSON text and its files.</summary>
     public static (string ManifestJson, Dictionary<string, string> Files) MinimalJson()

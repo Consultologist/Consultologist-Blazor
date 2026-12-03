@@ -570,7 +570,7 @@ public class V31PackageDescriptionTests
         rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).Returns<WorkflowPackage>(_ =>
             throw Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
                 """{"specVersion":31,"name":"example-nested-note","version":"v2026.12.1"}""", packageRef.ToString(),
-                WorkflowPackageStore.SupportedSpecVersions)));
+                WorkflowPackageManifestJson.ReaderSpecVersions)));
 
         var response = await rig.CurrentAsync();
 
@@ -590,7 +590,7 @@ public class V31PackageDescriptionTests
         var packageRef = new WorkflowPackageRef("example-nested-note", "v2026.12.1");
         rig.Pin(packageRef);
         rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>())
-            .ThrowsAsync(new WorkflowPackageSpecVersionException(packageRef.ToString(), 31, WorkflowPackageStore.SupportedSpecVersions));
+            .ThrowsAsync(new WorkflowPackageSpecVersionException(packageRef.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions));
 
         var response = await rig.CurrentAsync();
 
@@ -701,7 +701,7 @@ public class V31PackageDescriptionTests
         rig.Pin(packageRef);
         rig.Registry.ReadFailure = new Azure.RequestFailedException(503, "unavailable");
         rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>())
-            .ThrowsAsync(new WorkflowPackageSpecVersionException(packageRef.ToString(), 31, WorkflowPackageStore.SupportedSpecVersions));
+            .ThrowsAsync(new WorkflowPackageSpecVersionException(packageRef.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions));
 
         var response = await rig.CurrentAsync();
 

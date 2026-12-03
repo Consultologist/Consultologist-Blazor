@@ -57,7 +57,7 @@ public class V31JobStartTests
         var start = new Start(preview: null);
         var packageRef = start.Put("nested-note");
         start.PackageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
-            .Throws(new WorkflowPackageSpecVersionException(RefText(packageRef), 31, WorkflowPackageStore.SupportedSpecVersions.ToList()));
+            .Throws(new WorkflowPackageSpecVersionException(RefText(packageRef), 31, WorkflowPackageManifestJson.ReaderSpecVersions.ToList()));
 
         var outcome = await start.RunAsync(packageRef, Text(Draft));
 

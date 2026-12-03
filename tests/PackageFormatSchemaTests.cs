@@ -40,7 +40,7 @@ public class PackageFormatSchemaTests
     {
         var data = new TheoryData<int>();
 
-        foreach (var specVersion in WorkflowPackageStore.SupportedSpecVersions)
+        foreach (var specVersion in WorkflowPackageManifestJson.ReaderSpecVersions)
         {
             data.Add(specVersion);
         }
@@ -231,7 +231,7 @@ public class PackageFormatSchemaTests
     {
         // A format an author is told to conform to, with nothing to conform
         // against, is the gap #407 was filed about.
-        foreach (var specVersion in WorkflowPackageStore.SupportedSpecVersions)
+        foreach (var specVersion in WorkflowPackageManifestJson.ReaderSpecVersions)
         {
             PublishedSchema(specVersion);
         }

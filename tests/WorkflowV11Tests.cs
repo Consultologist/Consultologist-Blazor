@@ -111,7 +111,7 @@ public class WorkflowV11GateTests
         Assert.DoesNotContain("\"signature\"", json);
         Assert.DoesNotContain("\"reproducible\"", json);
         Assert.Equal(json, WorkflowV10StructureTests.Write(
-            WorkflowPackageManifestJson.Read(json, "v10", WorkflowPackageValidator.AcceptedSpecVersions)));
+            WorkflowPackageManifestJson.Read(json, "v10", WorkflowPackageManifestJson.ReaderSpecVersions)));
     }
 }
 

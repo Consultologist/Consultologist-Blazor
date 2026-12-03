@@ -27,7 +27,7 @@ public class PackageFormatSchemaExport
 
         Directory.CreateDirectory(outDir!);
 
-        foreach (var specVersion in WorkflowPackageStore.SupportedSpecVersions)
+        foreach (var specVersion in WorkflowPackageManifestJson.ReaderSpecVersions)
         {
             File.WriteAllText(
                 Path.Combine(outDir!, $"package-format-v{specVersion}.schema.json"),

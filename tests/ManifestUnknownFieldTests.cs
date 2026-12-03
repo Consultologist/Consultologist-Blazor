@@ -185,7 +185,7 @@ public class ManifestUnknownFieldTests
             """;
 
         var exception = Assert.Throws<WorkflowPackageSpecVersionException>(() =>
-            WorkflowPackageManifestJson.Read(archived, "general@v2026.07.4", WorkflowPackageStore.SupportedSpecVersions));
+            WorkflowPackageManifestJson.Read(archived, "general@v2026.07.4", WorkflowPackageManifestJson.ReaderSpecVersions));
 
         Assert.Equal(3, exception.SpecVersion);
         Assert.Contains("archived and not executable", exception.Message, StringComparison.Ordinal);
@@ -200,7 +200,7 @@ public class ManifestUnknownFieldTests
         // is a 422 with the detail rather than a registry outage.
         var exception = Assert.Throws<WorkflowPackageContentException>(() =>
             WorkflowPackageManifestJson.Read(
-                WithExtra("\"formatRef\": \"x\""), "general@v2026.08.1", WorkflowPackageStore.SupportedSpecVersions));
+                WithExtra("\"formatRef\": \"x\""), "general@v2026.08.1", WorkflowPackageManifestJson.ReaderSpecVersions));
 
         Assert.Contains("$.formatRef", exception.Message, StringComparison.Ordinal);
     }
@@ -209,7 +209,7 @@ public class ManifestUnknownFieldTests
     public void ASupportedPackageThatIsClean_Reads()
     {
         var manifest = WorkflowPackageManifestJson.Read(
-            MinimalV8, "general@v2026.08.1", WorkflowPackageStore.SupportedSpecVersions);
+            MinimalV8, "general@v2026.08.1", WorkflowPackageManifestJson.ReaderSpecVersions);
 
         Assert.Equal(8, manifest.SpecVersion);
         Assert.Equal("general", manifest.Name);

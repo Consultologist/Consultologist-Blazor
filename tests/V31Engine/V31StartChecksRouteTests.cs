@@ -149,7 +149,7 @@ public class V31StartChecksRouteTests
         var rig = new Rig(preview: null);
         var packageRef = rig.Put();
         rig.Store.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
-            .Throws(new WorkflowPackageSpecVersionException($"{packageRef.Name}@{packageRef.Version}", 31, WorkflowPackageStore.SupportedSpecVersions.ToList()));
+            .Throws(new WorkflowPackageSpecVersionException($"{packageRef.Name}@{packageRef.Version}", 31, WorkflowPackageManifestJson.ReaderSpecVersions.ToList()));
 
         var response = await rig.GetAsync(packageRef);
 

@@ -292,7 +292,7 @@ public class WorkflowV10StructureTests
         Assert.Contains("\"items\":{\"type\":\"array\",\"items\":\"number\"}", json);
         Assert.Contains("\"items\":\"text\"", json); // prior_notes, the v9 way
 
-        var back = WorkflowPackageManifestJson.Read(json, "grid", WorkflowPackageValidator.AcceptedSpecVersions);
+        var back = WorkflowPackageManifestJson.Read(json, "grid", WorkflowPackageManifestJson.ReaderSpecVersions);
         var grid = back.Inputs!.Single(i => i.Id == "grid");
         Assert.Equal(WorkflowInputTypes.Array, grid.Items!.Type);
         Assert.Equal(WorkflowInputTypes.Number, grid.Items.Items!.Type);
@@ -307,7 +307,7 @@ public class WorkflowV10StructureTests
 
         Assert.DoesNotContain("\"kind\"", json);
         Assert.DoesNotContain("{\"type\":\"object\"", json.Replace("\"items\":\"object\"", string.Empty));
-        Assert.Equal(json, Write(WorkflowPackageManifestJson.Read(json, "v9", WorkflowPackageValidator.AcceptedSpecVersions)));
+        Assert.Equal(json, Write(WorkflowPackageManifestJson.Read(json, "v9", WorkflowPackageManifestJson.ReaderSpecVersions)));
     }
 
     [Fact]

@@ -248,7 +248,7 @@ public class V31PackageContentTests
         var stored = await PublishAsync(rig.Registry);
         rig.Registry.Blobs.TryRemove(FakeRegistry.PathOf(stored.Ref, PublishedStamp.FileName), out _);
         rig.Store.ResolveAsync(stored.Ref, Arg.Any<CancellationToken>())
-            .ThrowsAsync(new WorkflowPackageSpecVersionException(stored.Ref.ToString(), 31, WorkflowPackageStore.SupportedSpecVersions));
+            .ThrowsAsync(new WorkflowPackageSpecVersionException(stored.Ref.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions));
 
         var response = await rig.ContentAsync(stored.Ref);
 
@@ -266,7 +266,7 @@ public class V31PackageContentTests
         rig.Registry.ClearReads();
         rig.Store.ResolveAsync(stored.Ref, Arg.Any<CancellationToken>()).Returns<WorkflowPackage>(_ =>
             throw Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
-                stored.Text("manifest.json"), stored.Ref.ToString(), WorkflowPackageStore.SupportedSpecVersions)));
+                stored.Text("manifest.json"), stored.Ref.ToString(), WorkflowPackageManifestJson.ReaderSpecVersions)));
 
         var response = await rig.ContentAsync(stored.Ref);
 
@@ -298,7 +298,7 @@ public class V31PackageContentTests
         var stored = await PublishAsync(rig.Registry);
         rig.Registry.ReadFailure = new Azure.RequestFailedException(503, "unavailable");
         rig.Store.ResolveAsync(stored.Ref, Arg.Any<CancellationToken>())
-            .ThrowsAsync(new WorkflowPackageSpecVersionException(stored.Ref.ToString(), 31, WorkflowPackageStore.SupportedSpecVersions));
+            .ThrowsAsync(new WorkflowPackageSpecVersionException(stored.Ref.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions));
 
         var response = await rig.ContentAsync(stored.Ref);
 
@@ -361,7 +361,7 @@ public class V31PackageContentTests
         var stored = await PublishAsync(rig.Registry);
         rig.Store.ResolveAsync(stored.Ref, Arg.Any<CancellationToken>()).Returns<WorkflowPackage>(_ =>
             throw Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
-                stored.Text("manifest.json"), stored.Ref.ToString(), WorkflowPackageStore.SupportedSpecVersions)));
+                stored.Text("manifest.json"), stored.Ref.ToString(), WorkflowPackageManifestJson.ReaderSpecVersions)));
 
         var response = await rig.DiagramAsync(stored.Ref);
 

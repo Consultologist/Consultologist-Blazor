@@ -2124,9 +2124,9 @@ public partial class MigrateNodesTests
     {
         var catalog = WithAnEnumFormat();
         var (json, files) = Reshaped(GatedLeaf, root => WithACoverKind(root, "letter_kind"), CoverKindPrompts());
-        var manifest = WorkflowPackageManifestJson.Read(json, $"{GatedLeaf}@v2026.11.1", WorkflowPackageValidator.AcceptedSpecVersions);
+        var manifest = WorkflowPackageManifestJson.Read(json, $"{GatedLeaf}@v2026.11.1", WorkflowPackageManifestJson.ReaderSpecVersions);
         var package = WorkflowPackageStore.PackageOf(WorkflowPackageStore.Materialise(
-            $"{GatedLeaf}@v2026.11.1", manifest, files, null, V29Catalog.Catalog, catalog, WorkflowPackageValidator.AcceptedSpecVersions));
+            $"{GatedLeaf}@v2026.11.1", manifest, files, null, V29Catalog.Catalog, catalog, WorkflowPackageManifestJson.ReaderSpecVersions));
         Assert.True(WorkflowNodeRoles.IsClassifierOf(package.Nodes!.Single(n => n.Id == "cover_kind"), package));
 
         var asked = Asked30(await RunAt30(package, ScenarioOf("no-branch", _ => { })));

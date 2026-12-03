@@ -41,7 +41,7 @@ internal static class Fixtures530
     /// <summary>The manifest as the Api reads one (strict, the accepted versions), then drawn with the walk the Api passes from 25.</summary>
     public static string Diagram(PackageShape package)
     {
-        var manifest = WorkflowPackageManifestJson.Read(package.ManifestJson, package.Name, WorkflowPackageValidator.AcceptedSpecVersions);
+        var manifest = WorkflowPackageManifestJson.Read(package.ManifestJson, package.Name, WorkflowPackageManifestJson.ReaderSpecVersions);
         CheckSpecVersion(package, manifest);
         manifest = WorkflowImpliedPaths.WithImpliedPrompts(manifest, package.Files);
         var walk = manifest.SpecVersion >= 25 ? WorkflowDerivedEdges.WalkOf(manifest, package.Files, Catalogue.Value) : null;

@@ -13,7 +13,7 @@ namespace Consultologist.Api.Tests;
 /// </summary>
 public static class V27Package
 {
-    public static readonly IReadOnlyCollection<int> Accepting27 = WorkflowPackageValidator.AcceptedSpecVersions.Append(27).ToList();
+    public static readonly IReadOnlyCollection<int> Accepting27 = WorkflowPackageManifestJson.ReaderSpecVersions.Append(27).ToList();
 
     /// <summary>The 26 minimal at specVersion 27 — a version raise, nothing else.</summary>
     public static (WorkflowPackageManifest Manifest, Dictionary<string, string> Files) Minimal()

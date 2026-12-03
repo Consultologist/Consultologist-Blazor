@@ -118,7 +118,7 @@ public class WorkflowV12GateTests
         Assert.DoesNotContain("\"check\"", json);
         Assert.DoesNotContain("\"op\"", json);
         Assert.Equal(json, WorkflowV10StructureTests.Write(
-            WorkflowPackageManifestJson.Read(json, "v11", WorkflowPackageValidator.AcceptedSpecVersions)));
+            WorkflowPackageManifestJson.Read(json, "v11", WorkflowPackageManifestJson.ReaderSpecVersions)));
     }
 }
 
@@ -1107,7 +1107,7 @@ public class WorkflowV12ConditionalMacroTests
 
         Assert.Contains("{\"id\":\"disclaimer\",\"when\":\"node:scope == in_scope\"}", json);
         Assert.Equal(json, WorkflowV10StructureTests.Write(
-            WorkflowPackageManifestJson.Read(json, "v12", WorkflowPackageValidator.AcceptedSpecVersions)));
+            WorkflowPackageManifestJson.Read(json, "v12", WorkflowPackageManifestJson.ReaderSpecVersions)));
 
         // A placed-and-gated entry carries all three keys in declared order.
         manifest = manifest with
@@ -1119,7 +1119,7 @@ public class WorkflowV12ConditionalMacroTests
         var placed = WorkflowV10StructureTests.Write(manifest);
         Assert.Contains("{\"id\":\"disclaimer\",\"before\":\"node:section-instructions\",\"when\":\"node:scope == in_scope\"}", placed);
         Assert.Equal(placed, WorkflowV10StructureTests.Write(
-            WorkflowPackageManifestJson.Read(placed, "v12", WorkflowPackageValidator.AcceptedSpecVersions)));
+            WorkflowPackageManifestJson.Read(placed, "v12", WorkflowPackageManifestJson.ReaderSpecVersions)));
     }
 }
 

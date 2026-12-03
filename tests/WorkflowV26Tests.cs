@@ -14,7 +14,7 @@ namespace Consultologist.Api.Tests;
 /// </summary>
 public static class V26Package
 {
-    public static readonly IReadOnlyCollection<int> Accepting26 = WorkflowPackageValidator.AcceptedSpecVersions.Append(26).ToList();
+    public static readonly IReadOnlyCollection<int> Accepting26 = WorkflowPackageManifestJson.ReaderSpecVersions.Append(26).ToList();
 
     /// <summary>
     /// The minimal 26 package: extract (concept_list), scope (classification),

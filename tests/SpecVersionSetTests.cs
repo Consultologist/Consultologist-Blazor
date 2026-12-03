@@ -78,6 +78,19 @@ public class SpecVersionSetTests
     }
 
     [Fact]
+    public void TheReader_Reads5To30()
+    {
+        Assert.Equal(Enumerable.Range(5, 26), WorkflowPackageManifestJson.ReaderSpecVersions);
+    }
+
+    [Fact]
+    public void WhatTheReaderReads_IsAlwaysAdmitted()
+    {
+        Assert.Empty(WorkflowPackageManifestJson.ReaderSpecVersions.Except(WorkflowPackageStore.SupportedSpecVersions));
+        Assert.Empty(WorkflowPackageManifestJson.ReaderSpecVersions.Except(WorkflowPackageValidator.AcceptedSpecVersions));
+    }
+
+    [Fact]
     public void TheRefusalSentence_StillReadsAsASentence()
     {
         // The set became a constant and the prose became generated; this pins
@@ -94,7 +107,7 @@ public class SpecVersionSetTests
         // verbatim in different tests, and one generator producing both would
         // silently change whichever it did not match.
         var store = new WorkflowPackageSpecVersionException(
-            "general@v2026.08.1", 3, WorkflowPackageStore.SupportedSpecVersions);
+            "general@v2026.08.1", 3, WorkflowPackageManifestJson.ReaderSpecVersions);
 
         Assert.Contains("5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 16 or 17", store.Message);
         Assert.DoesNotContain(WorkflowPackageValidator.DescribeAcceptedSpecVersions(), store.Message);
