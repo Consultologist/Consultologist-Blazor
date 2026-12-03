@@ -78,7 +78,9 @@ public static class WorkflowPackageManifestJson
 
         // Before the shape: a pre-v5 package is made of retired vocabulary, and
         // refusing it as a parse error would replace the sentence that explains
-        // it is archived with one about a field nobody asked about.
+        // it is archived with one about a field nobody asked about. A 31 package
+        // given ReaderSpecVersions is refused the same way, in its own sentence
+        // (#1571): the 31 store reads it, this reader does not.
         if (!supportedSpecVersions.Contains(declaredSpecVersion))
         {
             throw new WorkflowPackageSpecVersionException(packageRef, declaredSpecVersion, supportedSpecVersions);
