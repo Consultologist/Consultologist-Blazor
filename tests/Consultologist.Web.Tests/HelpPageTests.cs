@@ -58,6 +58,21 @@ public class HelpPageTests : ClientRenderTestContext
     }
 
     [Fact]
+    public void WithTheEngineAccepting31_AndNoPreview_TheSectionShows_AsUnderThePreview()
+    {
+        // #1571: the engine after the bump lists 31 among the accepted versions and has no preview versions.
+        WorkflowService.GetEngineAsync().Returns(new EngineView("abc", null, null,
+            AcceptedSpecVersions: Enumerable.Range(5, 27).ToArray(), PreviewSpecVersions: Array.Empty<int>()));
+        var accepted = Render<Consultologist.Web.Pages.Help>();
+
+        Admit31(asPreview: true);
+        var preview = Render<Consultologist.Web.Pages.Help>();
+
+        Assert.Equal(Note, accepted.Find("#model-errors p").TextContent.Trim());
+        Assert.Equal(preview.Find("#model-errors").TextContent, accepted.Find("#model-errors").TextContent);
+    }
+
+    [Fact]
     public void AFragment_IsScrolledTo_OnceTheSectionShows()
     {
         var engine = new TaskCompletionSource<EngineView?>(TaskCreationOptions.RunContinuationsAsynchronously);
