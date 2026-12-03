@@ -139,6 +139,42 @@ public class PinHealthTests
     }
 
     [Fact]
+    public async Task APinWhose31LoadFaults_IsClassified_AndTheReportGoesOn()
+    {
+        var faulting = new WorkflowPackageRef("acct-1234567890ab", "v2026.12.1");
+        var healthy = new WorkflowPackageRef("general", "v2026.11.3");
+        var accounts = Substitute.For<IAccountStore>();
+        accounts.ListAsync(Arg.Any<CancellationToken>()).Returns(new List<AccountSummary>
+        {
+            new("user-a", AccountStatuses.Active),
+            new("user-b", AccountStatuses.Active),
+        });
+        var pins = Substitute.For<IWorkflowPackagePinResolver>();
+        pins.ResolvePinAsync("user-a", Arg.Any<CancellationToken>()).Returns(faulting);
+        pins.ResolvePinAsync("user-b", Arg.Any<CancellationToken>()).Returns(healthy);
+        var compiled = Substitute.For<ICompiledPackageStore>();
+        compiled.TryLoadAsync(faulting, Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<CompiledLoad?>(new InvalidOperationException("Sample Oncology Clinic's registry answered oddly.")));
+        var store = Substitute.For<IWorkflowPackageStore>();
+        store.ResolveAsync(healthy, Arg.Any<CancellationToken>()).Returns(new WorkflowPackage(V7Fixtures.MultiDeliverable()));
+        var catalog = OutputContractCatalog.Load(Path.Combine(RepoRoot(), "external", "consultologist-agents", "agents"));
+        var reporter = new PinHealthReporter(accounts, pins, store, catalog, compiled, SpecVersionAdmissionTests.With(null));
+
+        var report = await reporter.RunAsync(CancellationToken.None);
+
+        var faulted = report.Pins.Single(pin => pin.Ref == faulting.ToString());
+        Assert.Equal(PinHealthStatuses.Unreadable, faulted.Status);
+        Assert.Equal(nameof(InvalidOperationException), faulted.Reason);
+        Assert.Equal(PinHealthStatuses.Healthy, report.Pins.Single(pin => pin.Ref == healthy.ToString()).Status);
+        await store.DidNotReceive().ResolveAsync(faulting, Arg.Any<CancellationToken>());
+
+        // A cancellation is still not a pin's outcome: it ends the run.
+        compiled.TryLoadAsync(faulting, Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<CompiledLoad?>(new OperationCanceledException()));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => reporter.RunAsync(CancellationToken.None));
+    }
+
+    [Fact]
     public async Task A31Pin_ThatLoads_IsHealthy()
     {
         var rig = new Rig31();
