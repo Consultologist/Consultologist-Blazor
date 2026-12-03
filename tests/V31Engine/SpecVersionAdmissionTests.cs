@@ -1,5 +1,7 @@
+using Consultologist.Api.Tests.V31Source;
 using Consultologist.Api.Workflow;
 using Consultologist.PackageFormat;
+using Consultologist.PackageFormat.V31;
 using Microsoft.Extensions.Configuration;
 
 namespace Consultologist.Api.Tests.V31Engine;
@@ -73,6 +75,18 @@ public class SpecVersionAdmissionTests
     }
 
     [Theory]
+    [InlineData("abc")]
+    [InlineData("3.1")]
+    public void AnEntryThatIsNotASpecVersion_StopsTheHost_AndSaysToRemoveTheSetting(string preview)
+    {
+        var thrown = Assert.Throws<InvalidOperationException>(() => With(preview));
+
+        Assert.Equal(
+            $"WorkflowPackages__PreviewSpecVersions lists '{preview}', which is not a spec version; this build has no preview versions, so remove the setting.",
+            thrown.Message);
+    }
+
+    [Theory]
     [InlineData(32)]
     [InlineData(4)]
     public void NotSupported_ListsTheVersionsTo31(int specVersion)
@@ -85,6 +99,13 @@ public class SpecVersionAdmissionTests
             sentence);
         Assert.StartsWith($"specVersion {specVersion} is not supported: this engine accepts specVersion 5, 6, ", sentence, StringComparison.Ordinal);
         Assert.EndsWith(", 28, 29, 30 or 31 (pre-v5 packages are archived; see registry-operations.md).", sentence, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void NotSupported_IsS09001sRow()
+    {
+        // The row's template is written for 31 ("specVersion 31 is not supported: … <list> …"): only <list> is a placeholder
+        V31Contract.AssertSentence(new SourceRefusal("S09-001", With(null).NotSupported(31), ""));
     }
 
     [Fact]
