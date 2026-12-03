@@ -66,44 +66,53 @@ clinician sees the sentence there first.
 
 ### 1.3 Which spec versions an engine admits
 
-- **The compiled-in list** stays `WorkflowPackageValidator.AcceptedSpecVersions` (publish) and
-  `WorkflowPackageStore.SupportedSpecVersions` (load), 5–30 today. **Turning 31 on is the bump**
+- **The compiled-in list** is `WorkflowPackageValidator.AcceptedSpecVersions` (publish) and
+  `WorkflowPackageStore.SupportedSpecVersions` (load), 5–31. **Turning 31 on is the bump**
   (index § 5, step 4): #1571 (area 19), a separate PR outside the unattended build, released after a
-  drain. Adding 31 to both lists is not all it does, since `SupportedSpecVersions` also decides what
-  the 5–30 reader reads; #1571 holds the rest. Once its release is live, 31 is on for every eligible
-  account.
-- **Before the bump, the preview setting admits 31 on dev alone** (§ 2).
-- **Production without the setting** answers a 31 publish or load with today's sentence:
+  drain, added 31 to both lists. Once its release is live, 31 is on for every eligible account.
+- **The 5–30 reader reads 5–30 alone.** A 31 package is loaded from its compiled documents, never
+  read as a 5–30 `manifest.json`; the versions the 5–30 reader reads are a list of their own,
+  `WorkflowPackageManifestJson.ReaderSpecVersions`, 5–30.
+- **The engine has no preview versions,** so the preview setting (§ 2.1) is removed with the bump:
+  a host whose setting lists any value, 31 included, does not start.
+- **A version the engine does not admit** (4 or 32, for example) is answered at publish and load
+  with S09-001. Its row is written for 31, the version it answered before the bump:
   *"specVersion 31 is not supported: this engine accepts specVersion <list> (pre-v5 packages are
-  archived; see registry-operations.md)."*
+  archived; see registry-operations.md)."* The engine writes the version it refuses where the row
+  writes 31, and <list> ends in 31: for 32, *"specVersion 32 is not supported: this engine accepts
+  specVersion <list> (pre-v5 packages are archived; see registry-operations.md)."* with <list>
+  ending *"… 29, 30 or 31"*.
 
 ## 2. The dev preview setting and dev's registry
 
 Decided on [#1447](https://github.com/Consultologist/Consultologist-Blazor/issues/1447#issuecomment-6957669427):
-31 is proven on `canada-east-ai-function-dev` first, with dev's own package registry, and
-production's registry never sees a 31 package until the bump. The first production engine release
-of this build has 31 off; #1571 (area 19) turns it on later (index § 5).
+Before the bump, 31 was proven on `canada-east-ai-function-dev` first, through the preview setting,
+with dev's own package registry, so production's registry saw no 31 package until the bump. The
+first production engine release of this build has 31 off; #1571 (area 19) turns it on later
+(index § 5). An engine that admits 31 has no preview versions, so the setting lists nothing.
 
 ### 2.1 `WorkflowPackages__PreviewSpecVersions`
 
 | | |
 |---|---|
-| **Type** | a comma-separated list of integers, for example `31` |
-| **Unset or empty** | no preview versions: only the compiled-in list is admitted. This is production's value, always |
-| **Effect** | each listed version is admitted **beside** the compiled-in list, everywhere a version is checked: publish, import, load, job start, `WorkflowPackages/Current` |
-| **Allowed values** | only versions this build implements but has not yet released. In Milestone 39 that is `31` alone |
-| **Set on** | `canada-east-ai-function-dev` only |
+| **Type** | a comma-separated list of integers |
+| **Unset or empty** | no preview versions: only the compiled-in list is admitted. Since the bump this is the only value an engine starts with |
+| **Effect** | in a build that has preview versions, each listed version is admitted **beside** the compiled-in list, everywhere a version is checked: publish, import, load, job start, `WorkflowPackages/Current` |
+| **Allowed values** | only versions the build implements but has not yet released. Before the bump that was `31` alone; since the bump there are none |
+| **Set on** | no app. Before the bump, `canada-east-ai-function-dev` alone, with `31` |
 | **Removed** | as part of the deployment that turns 31 on (#1571, index § 5, step 4) |
 
-- **A listed version this build doesn't implement** stops the host at startup, naming the
+- **A listed version the build doesn't implement** stops the host at startup, naming the
   setting and the value ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6980307806)): a typo must not silently admit nothing, and an
   unimplemented version must never be admitted.
-- **A listed version this build already admits** (one in its compiled-in lists) stops the host at
-  startup in the same way. So once a build admits 31, the engine does not start while the setting
-  still lists 31: the setting is removed as part of that deployment.
+- **A listed version the build already admits** (one in its compiled-in lists, 31 since the bump)
+  stops the host at startup in the same way, and says to remove the setting. So the engine does not
+  start while the setting still lists 31: the setting is removed as part of the deployment that
+  turns 31 on.
 - **The engine attestation** (`EngineAttestation`) lists preview versions separately, as
   `PreviewSpecVersions`, beside `AcceptedSpecVersions` and `SupportedSpecVersions`, so an
   attestation never presents a preview version as released ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6980307806)).
+  Since the bump `AcceptedSpecVersions` holds 31 and `PreviewSpecVersions` is empty.
 
 ### 2.2 Dev's own registry
 
@@ -867,7 +876,8 @@ The wording below is the starting text. It follows the style rules in [index § 
   is decided):
   *"The compiled workflow <package>@<version> doesn't match its published hash, so it can't be
   run. Tell the operator."*
-- 31 not admitted (production before the bump, #1571), today's sentence:
+- A version the engine does not admit (§ 1.3), written for 31, the engine writing the version it
+  refuses in 31's place:
   *"specVersion 31 is not supported: this engine accepts specVersion <list> (pre-v5 packages are
   archived; see registry-operations.md)."*
 - A satellite that can't show an input (#1447): *"This workflow needs the web app"*, with a link.
