@@ -133,7 +133,7 @@ foreach (var package in chain.Packages.OrderBy(p => p.Name, StringComparer.Ordin
 
         // Already unloadable whatever this catalog says: the store refuses the
         // spec version before it ever consults a contract.
-        if (spec is not int specVersion || !WorkflowPackageStore.SupportedSpecVersions.Contains(specVersion))
+        if (spec is not int specVersion || !WorkflowPackageManifestJson.ReaderSpecVersions.Contains(specVersion))
         {
             skipped++;
             continue;
@@ -270,7 +270,7 @@ if (File.Exists(formatsIndexPath))
             var reference = $"{package.Name}@{version}";
             var spec = package.SpecVersions?.GetValueOrDefault(version);
 
-            if (spec is not int specVersion || specVersion < 25 || !WorkflowPackageStore.SupportedSpecVersions.Contains(specVersion))
+            if (spec is not int specVersion || specVersion < 25 || !WorkflowPackageManifestJson.ReaderSpecVersions.Contains(specVersion))
             {
                 continue;
             }

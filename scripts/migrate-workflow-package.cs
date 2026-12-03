@@ -349,7 +349,7 @@ if (to == 28)
     foreach (var path in added28) Console.Out.WriteLine($"add: {path}");
     foreach (var path in rewritten28) Console.Out.WriteLine($"rewrite: {path}");
 
-    var manifest28 = WorkflowPackageManifestJson.Read(result28.ManifestJson, $"{name}@{version}", WorkflowPackageValidator.AcceptedSpecVersions);
+    var manifest28 = WorkflowPackageManifestJson.Read(result28.ManifestJson, $"{name}@{version}", WorkflowPackageManifestJson.ReaderSpecVersions);
     var validation28 = WorkflowPackageValidator.Validate(manifest28, result28.Files, catalogSchemas, formats: formats);
     foreach (var warning in validation28.Warnings) Console.Out.WriteLine($"warning: {warning}");
     foreach (var error in validation28.Errors) Console.Error.WriteLine($"error: {error}");
@@ -406,7 +406,7 @@ if (to is 29 or 30)
         return 1;
     }
 
-    var raisedManifest = WorkflowPackageManifestJson.Read(raised.ManifestJson, $"{name}@{version}", WorkflowPackageValidator.AcceptedSpecVersions);
+    var raisedManifest = WorkflowPackageManifestJson.Read(raised.ManifestJson, $"{name}@{version}", WorkflowPackageManifestJson.ReaderSpecVersions);
     var raisedValidation = WorkflowPackageValidator.Validate(raisedManifest, raised.Files, catalogSchemas, formats: formats);
     foreach (var warning in raisedValidation.Warnings) Console.Out.WriteLine($"warning: {warning}");
     foreach (var error in raisedValidation.Errors) Console.Error.WriteLine($"error: {error}");
@@ -436,9 +436,9 @@ if (from >= 25)
     return 1;
 }
 
-if (!WorkflowPackageValidator.AcceptedSpecVersions.Contains(from))
+if (!WorkflowPackageManifestJson.ReaderSpecVersions.Contains(from))
 {
-    Console.Error.WriteLine($"error: specVersion {from} is not one the engine accepts ({string.Join(", ", WorkflowPackageValidator.AcceptedSpecVersions)}).");
+    Console.Error.WriteLine($"error: specVersion {from} is not one the 5 to 30 reader reads ({string.Join(", ", WorkflowPackageManifestJson.ReaderSpecVersions)}).");
     return 1;
 }
 
