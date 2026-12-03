@@ -144,6 +144,34 @@ public class CatalogStrandsTests
         Assert.Equal(2, stranded.PinnedBy);
     }
 
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public async Task TheSweep_ChecksA5Or30Version_AsTheReaderReadsIt(int specVersion)
+    {
+        // #1571: each end of the 5–30 reader's list is checked against the candidate, neither skipped nor counted as 31
+        var registry = new FakeRegistryReader();
+        registry.Put("general", "v2026.08.1", "manifest.json", Manifest(spec: specVersion));
+        registry.Put("general", "v2026.08.1", SchemaPath, TestOutputContracts.ConceptListSchema);
+        registry.Put("acct-1234567890ab", "v2026.08.3", "manifest.json", Manifest(spec: specVersion).Replace("\"general\"", "\"acct-1234567890ab\"").Replace("v2026.08.1", "v2026.08.3"));
+        registry.Put("acct-1234567890ab", "v2026.08.3", SchemaPath, Drifted);
+
+        var accounts = Substitute.For<IAccountStore>();
+        accounts.ListAsync(Arg.Any<CancellationToken>()).Returns(new List<AccountSummary>());
+        var resolver = new WorkflowPackagePinResolver(new FakeSettingsStore(), new FakeOwnership(), NullLogger<WorkflowPackagePinResolver>.Instance);
+        var catalogResolver = new CatalogResolver(new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build(), (_, _) => Task.FromResult(Catalog));
+
+        var report = await new CatalogStrandSweeper(registry, accounts, resolver, catalogResolver).RunAsync(Catalog, CancellationToken.None);
+
+        Assert.Equal(2, report.Counts.Versions);
+        Assert.Equal(2, report.Counts.Checked);
+        Assert.Equal(0, report.Counts.SkippedUnsupportedSpec);
+        Assert.Equal(0, report.Counts.Spec31);
+        var stranded = Assert.Single(report.Versions);
+        Assert.Equal("acct-1234567890ab@v2026.08.3", stranded.Ref);
+        Assert.Equal(PinHealthStatuses.Stranded, stranded.Status);
+    }
+
     [Fact]
     public async Task AStamped31Version_IsCountedApart_AndNeverStranded()
     {

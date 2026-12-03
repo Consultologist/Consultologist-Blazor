@@ -23,7 +23,7 @@ public class UnstampedVersionListingTests
 
     private static string Path(string version, string file) => $"{Name}/{version}/{file}";
 
-    /// <summary>A 5–30 version with its stamp, a 5–30 version from before stamps, a stamped 31 and an unstamped 31.</summary>
+    /// <summary>A 30 version with its stamp, a 5 version from before stamps, a stamped 31 and an unstamped 31.</summary>
     private static List<string> Listing(bool stampThe31 = false)
     {
         var blobs = new List<string>
@@ -47,8 +47,8 @@ public class UnstampedVersionListingTests
 
     private static readonly Dictionary<string, string> Manifests = new(StringComparer.Ordinal)
     {
-        [Path("v2026.08.1", "manifest.json")] = Manifest(9, "Stamped nine"),
-        [Path("v2026.08.2", "manifest.json")] = Manifest(8, "Before stamps"),
+        [Path("v2026.08.1", "manifest.json")] = Manifest(30, "Stamped thirty"),
+        [Path("v2026.08.2", "manifest.json")] = Manifest(5, "Before stamps"),
         [Path("v2026.12.1", "manifest.json")] = Manifest(31, "Stamped thirty-one"),
         [Path("v2026.12.2", "manifest.json")] = Manifest(31, "In flight"),
     };
@@ -85,8 +85,8 @@ public class UnstampedVersionListingTests
 
         Assert.Equal(["v2026.08.1", "v2026.08.2", "v2026.12.1", "v2026.12.2"], summary!.Versions);
         Assert.Equal(31, summary.SpecVersions!["v2026.12.2"]);
-        Assert.Equal(9, summary.SpecVersions["v2026.08.1"]);
-        Assert.Equal(8, summary.SpecVersions["v2026.08.2"]);
+        Assert.Equal(30, summary.SpecVersions["v2026.08.1"]);
+        Assert.Equal(5, summary.SpecVersions["v2026.08.2"]);
         Assert.Equal("In flight", summary.Titles!["v2026.12.2"]);
         Assert.Equal("Before stamps", summary.Titles["v2026.08.2"]);
     }
@@ -128,7 +128,7 @@ public class UnstampedVersionListingTests
     [Fact]
     public void Build_DropsAnUnstamped31_AndKeepsA5To30WithOrWithoutItsStamp()
     {
-        var specVersions = new Dictionary<string, int> { ["v2026.08.1"] = 9, ["v2026.08.2"] = 8, ["v2026.12.1"] = 31, ["v2026.12.2"] = 31 };
+        var specVersions = new Dictionary<string, int> { ["v2026.08.1"] = 30, ["v2026.08.2"] = 5, ["v2026.12.1"] = 31, ["v2026.12.2"] = 31 };
         var titles = new Dictionary<string, string> { ["v2026.08.1"] = "A", ["v2026.12.2"] = "In flight" };
 
         var summary = AccountPackageListing.Build(Name, Listing(), """{ "version": "v2026.12.1" }""", specVersions, titles);
@@ -147,6 +147,7 @@ public class UnstampedVersionListingTests
     {
         var blobs = new[]
         {
+            "general/v2026.07.1/manifest.json",
             "general/v2026.08.1/manifest.json",
             "general/v2026.08.1/publish.json",
             "general/v2026.12.1/manifest.json",
@@ -156,7 +157,8 @@ public class UnstampedVersionListingTests
         };
         var specVersions = new Dictionary<string, int>
         {
-            ["general/v2026.08.1"] = 9,
+            ["general/v2026.07.1"] = 5,
+            ["general/v2026.08.1"] = 30,
             ["general/v2026.12.1"] = 31,
             ["general/v2026.12.2"] = 31,
             ["test/general/v2026.12.3"] = 31,
@@ -167,8 +169,9 @@ public class UnstampedVersionListingTests
 
         var general = Assert.Single(chain.Packages);
         Assert.Equal("general", general.Name);
-        Assert.Equal(["v2026.08.1", "v2026.12.1"], general.Versions);
-        Assert.Equal(["v2026.08.1", "v2026.12.1"], general.SpecVersions!.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["v2026.07.1", "v2026.08.1", "v2026.12.1"], general.Versions);
+        Assert.Equal([5, 30, 31], new[] { "v2026.07.1", "v2026.08.1", "v2026.12.1" }.Select(version => general.SpecVersions![version]));
+        Assert.Equal(["v2026.07.1", "v2026.08.1", "v2026.12.1"], general.SpecVersions!.Keys.Order(StringComparer.Ordinal));
     }
 
     [Fact]

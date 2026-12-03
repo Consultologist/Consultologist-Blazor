@@ -147,6 +147,22 @@ public static class V5Fixtures
         => WorkflowPackageValidator.Validate(manifest, files ?? Files(manifest), TestOutputContracts.CatalogSchemas);
 }
 
+/// <summary>
+/// #1571: a package at each end of the 5–30 reader's list as the store's load leaves it (the manifest read with
+/// <see cref="WorkflowPackageManifestJson.ReaderSpecVersions"/>, then materialised): this file's canonical 5 package, and
+/// the vendored <c>general</c> at 30.
+/// </summary>
+internal static class ReaderPackages
+{
+    public static WorkflowPackage At(int specVersion) => specVersion switch
+    {
+        5 => ByteEquivalence.ByteEquivalenceFixtures.Load(
+            "general", JsonSerializer.Serialize(V5Fixtures.Manifest(), WorkflowPackageManifestJson.WriteOptions), V5Fixtures.Files(V5Fixtures.Manifest())),
+        30 => ByteEquivalence.ByteEquivalenceFixtures.Load("general"),
+        _ => throw new ArgumentOutOfRangeException(nameof(specVersion), specVersion, "5 or 30"),
+    };
+}
+
 public class WorkflowBindingValueTests
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };

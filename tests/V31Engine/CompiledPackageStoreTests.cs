@@ -220,6 +220,7 @@ public class CompiledPackageStoreTests
 
     [Theory]
     [InlineData("requires.spec", 32)]
+    [InlineData("requires.spec", 4)]
     [InlineData("specVersion", 30)]
     public async Task RequiresSpecOtherThan31_IsS09001(string member, int declared)
     {
@@ -238,6 +239,7 @@ public class CompiledPackageStoreTests
         Assert.Null(load!.Plan);
         Assert.Equal("S09-001", load.RefusalId);
         Assert.Equal(admission.NotSupported(declared), load.Refusal);
+        Assert.EndsWith(", 29, 30 or 31 (pre-v5 packages are archived; see registry-operations.md).", load.Refusal, StringComparison.Ordinal);
     }
 
     [Theory]

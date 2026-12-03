@@ -1121,6 +1121,37 @@ public class WorkflowPackagePublisherTests
         Assert.Empty(writer.Blobs);
         Assert.Null(await settings.GetAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, CancellationToken.None));
     }
+
+    [Fact]
+    public async Task A30Publish_GoesThroughThe5To30Validator_AndIsStoredAt30()
+    {
+        // #1571: the newest version the 5–30 validator checks publishes as before (the 5 case is every V5Fixtures publish above)
+        var (publisher, writer, _) = CreatePublisher();
+        var (manifest, files) = V30Package.Minimal();
+
+        var result = await publisher.PublishAsync(OwnerId, null, Request(manifest: manifest, files: files), CancellationToken.None);
+
+        Assert.True(result.Succeeded, string.Join(" | ", result.Errors));
+        Assert.Equal(30, writer.ReadManifest(AccountName, "v2026.07.1").SpecVersion);
+        Assert.Equal("v2026.07.1", writer.LatestPointers[AccountName]);
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(32)]
+    public async Task APublishAtAVersionTheEngineDoesNotAdmit_IsS09001_ListingTheVersionsTo31_AndWritesNothing(int specVersion)
+    {
+        // the version beside the refused one: a 5 package at 4, a 30 package at 32 (its files as 25 and later lay them out)
+        var (publisher, writer, _) = CreatePublisher();
+        var (manifest, files) = specVersion < 5 ? (V5Fixtures.Manifest(), V5Fixtures.Files(V5Fixtures.Manifest())) : V30Package.Minimal();
+
+        var result = await publisher.PublishAsync(OwnerId, null, Request(manifest: manifest with { SpecVersion = specVersion }, files: files), CancellationToken.None);
+
+        Assert.False(result.Succeeded);
+        var refusal = Assert.Single(result.Errors, error => error.StartsWith($"specVersion {specVersion} is not supported", StringComparison.Ordinal));
+        Assert.EndsWith(", 29, 30 or 31 (pre-v5 packages are archived; see registry-operations.md).", refusal, StringComparison.Ordinal);
+        Assert.Empty(writer.Blobs);
+    }
 }
 
 internal sealed class FixedTimeProvider : TimeProvider

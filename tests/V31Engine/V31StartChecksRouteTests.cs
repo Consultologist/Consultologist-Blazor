@@ -143,6 +143,25 @@ public class V31StartChecksRouteTests
         Assert.Empty(body.NeedsProfile);
     }
 
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public async Task A5Or30Version_IsLoadedOnTodaysPath_AndAnswersEmptyLists(int specVersion)
+    {
+        // #1571: with no preview setting, the 31 load reads the stamp alone and finds none; the 5–30 store loads the version
+        var rig = new Rig();
+        var package = ReaderPackages.At(specVersion);
+        var packageRef = new WorkflowPackageRef(package.Manifest.Name, package.Manifest.Version);
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).Returns(package);
+
+        var body = await rig.AskAsync(packageRef);
+
+        Assert.Empty(body.Refusals);
+        Assert.Empty(body.NeedsProfile);
+        await rig.Store.Received(1).ResolveAsync(packageRef, Arg.Any<CancellationToken>());
+        Assert.Equal([FakeRegistry.PathOf(packageRef, PublishedStamp.FileName)], rig.Registry.Reads);
+    }
+
     [Fact]
     public async Task ALoadRefusal_IsTheSame400AsCurrent()
     {

@@ -233,6 +233,24 @@ public class PinHealthTests
         await rig.Store.Received(1).ResolveAsync(stranded, Arg.Any<CancellationToken>());
     }
 
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public async Task A5Or30Pin_ThatLoads_IsHealthy(int specVersion)
+    {
+        // #1571: with no preview setting, the 31 store finds no stamp and the 5 to 30 store loads the version
+        var rig = new Rig31();
+        var package = ReaderPackages.At(specVersion);
+        var packageRef = new WorkflowPackageRef(package.Manifest.Name, package.Manifest.Version);
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).Returns(package);
+
+        var pin = await rig.RunAsync(packageRef);
+
+        Assert.Equal(PinHealthStatuses.Healthy, pin.Status);
+        Assert.Null(pin.Reason);
+        await rig.Store.Received(1).ResolveAsync(packageRef, Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public void TheResponse_CarriesExactlyTheReportFields()
     {

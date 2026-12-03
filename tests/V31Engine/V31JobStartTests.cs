@@ -384,6 +384,33 @@ public class V31JobStartTests
         Assert.Empty(on.Inputs.Documents);
     }
 
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public async Task A5Or30Package_StartsOnTodaysPath_ItsPayloadAsWithoutThe31Branch(int specVersion)
+    {
+        // #1571: each end of the 5–30 reader's list, with no preview setting: the 31 load reads the stamp alone, and the
+        // entity's Initialize and the orchestration's input are byte for byte the starter's without its 31 branch
+        var package = ReaderPackages.At(specVersion);
+        var packageRef = new WorkflowPackageRef(package.Manifest.Name, package.Manifest.Version);
+        // the draft as the legacy member (which back-fills consult_draft from 7), the one request every 5–30 package takes
+        var request = new ConsultGenerationRequest(Draft, RefText(packageRef));
+
+        var off = new Start(package30: package, v31Branch: false);
+        var offOutcome = await off.RunAsync(request);
+        var on = new Start(package30: package);
+        var onOutcome = await on.RunAsync(request);
+
+        Assert.Null(offOutcome.Error);
+        Assert.Null(onOutcome.Error);
+        Assert.Equal(nameof(ConsultGenerationOrchestrator), Assert.Single(on.Scheduled).Name);
+        var initialize = Assert.IsType<ConsultGenerationJobInitialize>(Assert.Single(on.Signals).Payload);
+        Assert.Equal(specVersion, initialize.PackageSpecVersion);
+        Assert.Equal(Masked(off, offOutcome.JobId!), Masked(on, onOutcome.JobId!));
+        Assert.Equal([FakeRegistry.PathOf(packageRef, PublishedStamp.FileName)], on.Registry.Reads);
+        Assert.Empty(on.Inputs.Documents);
+    }
+
     [Fact]
     public async Task A30Start_NeverReadsThe31EnginesCapabilities()
     {

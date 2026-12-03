@@ -298,6 +298,31 @@ public class MigrateScriptTests
     }
 
     [Fact]
+    public void A31Folder_IsRefused_AsAlreadyAt31_AndNothingIsWritten()
+    {
+        // #1571: the migration of a folder already at 31 says so (A10-015), exits 2 and writes nothing
+        var edited = MigrationFixture.Edited("example-problem-list");
+        var dir = FolderOf(edited.ManifestJson, edited.Files);
+        try
+        {
+            var before = Contents(dir);
+
+            var (exit, output, error) = Run(dir, "--write");
+
+            Assert.Equal(Migration31Script.Refused, exit);
+            Assert.Equal(before, Contents(dir));
+            Assert.Equal("error: The package is already at specVersion 31.", Lines(error)[0]);
+            V31Contract.AssertSentence(new SourceRefusal("A10-015", Lines(error)[0]["error: ".Length..], ""));
+            Assert.EndsWith("nothing written.", Lines(error)[^1], StringComparison.Ordinal);
+            Assert.DoesNotContain("dag.mmd", output, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
     public void TheSnapshot_OnAnEdited31Folder_WritesTheSnapshotTest()
     {
         // Part 10 § 4, D13: once the hand edits are made, --snapshot writes the file Snapshot gives.

@@ -1233,6 +1233,22 @@ public class MigratePackageTests
     }
 
     [Fact]
+    public async Task TheList_HoldsA5Package_AtItsVersion()
+    {
+        // #1571: the oldest version the 5–30 reader reads is listed as a 30 one is
+        var rig = new Rig(version: "v2026.08.1");
+        rig.Accounts.ListAsync(Arg.Any<CancellationToken>()).Returns([new AccountSummary(OwnerId, "Active")]);
+        var manifest = V5Fixtures.Manifest();
+        rig.Sources.ReadSourceAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>()).Returns(new WorkflowPackageSource(
+            $"{Name}@v2026.08.1", 5, System.Text.Json.JsonSerializer.Serialize(manifest, WorkflowPackageManifestJson.WriteOptions), V5Fixtures.Files(manifest), null));
+
+        var (packages, notRead) = await rig.Operation().ListAsync(CancellationToken.None);
+
+        Assert.Equal([new AccountPackageBelow31(OwnerId, Name, "v2026.08.1", 5, null, "v2026.08.1")], packages);
+        Assert.Equal(0, notRead);
+    }
+
+    [Fact]
     public async Task TheList_GivesEachRowsPinAndLatest()
     {
         var rig = new Rig();

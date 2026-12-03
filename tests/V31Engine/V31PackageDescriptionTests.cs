@@ -654,6 +654,28 @@ public class V31PackageDescriptionTests
         Assert.Equal([FakeRegistry.PathOf(packageRef, PublishedStamp.FileName)], rig.Registry.Reads);
     }
 
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public async Task Current_DescribesA5Or30Version_OnTodaysPath(int specVersion)
+    {
+        // #1571: each end of the 5–30 reader's list, with no preview setting: the 31 load reads the stamp alone, finds none,
+        // and the version is described as today's path describes it
+        var rig = new Rig();
+        var package = ReaderPackages.At(specVersion);
+        var packageRef = new WorkflowPackageRef(package.Manifest.Name, package.Manifest.Version);
+        rig.Pin(packageRef);
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).Returns(package);
+
+        var response = await rig.CurrentAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = JsonNode.Parse(FakeHttp.TextOf(response))!;
+        Assert.Equal(specVersion, (int)body["SpecVersion"]!);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(JsonSerializer.Serialize(WorkflowPackages.Describe(package))), body), FakeHttp.TextOf(response));
+        Assert.Equal([FakeRegistry.PathOf(packageRef, PublishedStamp.FileName)], rig.Registry.Reads);
+    }
+
     [Fact]
     public async Task Current_TakesTodaysPath_WhenTheRegistryCannotBeRead()
     {

@@ -117,6 +117,10 @@ public class RestorePinTests
     /// <summary>A 31 version the migration published from <c>v2026.11.2</c>, not from <see cref="At30"/> (#1575, D6).</summary>
     private const string FromAnother31 = "v2026.12.3";
 
+    /// <summary>#1571: a 5 version of the package, and the 31 version the migration published from it.</summary>
+    private const string At5 = "v2026.08.1";
+    private const string From5 = "v2026.12.4";
+
     private static readonly Lazy<PublishedTypeRegistry> Types = new(() => new PublishedTypeRegistry(AppContext.BaseDirectory, OutputContractCatalog.ResolveDirectory()));
 
     private static string Hash(char digit) => "sha256:" + new string(digit, 64);
@@ -145,6 +149,7 @@ public class RestorePinTests
             Published(At31, At30);
             Published(ByHand31, null);
             Published(FromAnother31, "v2026.11.2");
+            Published(From5, At5);
             Ownership.OwnsAsync(OwnerId, Name, Arg.Any<CancellationToken>()).Returns(true);
             Sources.ReadSourceAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>()).Returns(call =>
             {
@@ -152,6 +157,7 @@ public class RestorePinTests
                 return asked.Version switch
                 {
                     At30 or "v2026.11.1" => new WorkflowPackageSource(asked.ToString(), 30, "{\"specVersion\": 30}", new Dictionary<string, string>(), null),
+                    At5 => new WorkflowPackageSource(asked.ToString(), 5, "{\"specVersion\": 5}", new Dictionary<string, string>(), null),
                     At31 => new WorkflowPackageSource(asked.ToString(), 31, "{\"specVersion\": 31}", new Dictionary<string, string>(), null),
                     _ => throw new InvalidOperationException(
                         $"Workflow package blob '{asked.Name}/{asked.Version}/manifest.json' was not found.", new RequestFailedException(404, "Not Found")),
@@ -162,7 +168,7 @@ public class RestorePinTests
                 var asked = (WorkflowPackageRef)call[0];
                 return asked.Version == "v2026.11.1"
                     ? throw new WorkflowPackageContentException($"Workflow package {asked} failed specVersion-30 validation.")
-                    : new WorkflowPackage(new WorkflowPackageManifest(asked.Name, asked.Version, 30));
+                    : new WorkflowPackage(new WorkflowPackageManifest(asked.Name, asked.Version, asked.Version == At5 ? 5 : 30));
             });
             Settings.PlaceAsync(OwnerId, PinKey, $"{Name}@{At31}").GetAwaiter().GetResult();
         }
@@ -200,6 +206,20 @@ public class RestorePinTests
             answer.ToJsonString());
         Assert.Equal($"{Name}@{At30}", await rig.PinAsync());
         Assert.Equal([(OwnerId, PinKey, $"{Name}@{At30}")], rig.Settings.Writes);
+    }
+
+    [Fact]
+    public async Task APinAtThe31VersionMigratedFromA5Version_IsRestored_ToThat5Version()
+    {
+        // #1571: the oldest version the 5–30 reader reads is restored to as a 30 one is
+        var rig = new Rig();
+        await rig.Settings.PlaceAsync(OwnerId, PinKey, $"{Name}@{From5}");
+
+        var answer = await rig.RunAsync(Request(from: From5, to: At5));
+
+        Assert.Equal(RestorePin.Restored, (string?)answer["outcome"]);
+        Assert.Equal($"{Name}@{At5}", await rig.PinAsync());
+        Assert.Equal([(OwnerId, PinKey, $"{Name}@{At5}")], rig.Settings.Writes);
     }
 
     [Fact]

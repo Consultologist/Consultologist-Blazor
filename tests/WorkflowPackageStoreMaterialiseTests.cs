@@ -134,6 +134,19 @@ public class WorkflowPackageStoreMaterialiseTests
     }
 
     [Fact]
+    public void A5Package_LoadsTheStoresWay_AtItsVersion()
+    {
+        // #1571: the oldest version the 5–30 reader reads still loads: read with ReaderSpecVersions, then materialised
+        var package = ReaderPackages.At(5);
+
+        Assert.Equal(5, package.Manifest.SpecVersion);
+        Assert.Equal(V5Fixtures.Manifest().Prompts!.Select(prompt => prompt.Id).Order(StringComparer.Ordinal), package.Prompts!.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal("section-instructions", package.ResultNodeId);
+        Assert.Null(package.Results);
+        Assert.Equal(["hpi", "pmh"], package.Data!.Collections["standards"].Items.Select(item => item.Id));
+    }
+
+    [Fact]
     public void Below26_TextsIsNull_AndPromptsAreKeyedById()
     {
         var (manifest, files) = V25Package.Minimal();
