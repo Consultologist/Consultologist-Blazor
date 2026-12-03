@@ -43,7 +43,11 @@ job, at every version.
 **The stamp chooses the path (D1).** A 31 version's stamp is `publish.json` in its folder:
 `{ "specVersion": 31, "resolveHash": "sha256:…", "lockHash": "sha256:…" }`. The engine reads the stamp first. A
 stamp with `specVersion` 31 takes the 31 path. Anything else takes today's path untouched: no stamp, a 5–30
-stamp, or a stamp that cannot be read. So every 5–30 start costs one extra read of `publish.json`.
+stamp, or a stamp that cannot be read. So every read of a 5–30 version that asks the 31 store first costs one extra
+read of `publish.json`: a job start, `Current`, `Content`, `Diagram` and `StartChecks` each make it, pin health makes it
+once for each distinct pin, and the email door makes it when it reads the pinned package's declared inputs (so an email
+start makes it twice: the door's, then the start's). Only a built plan is cached, so for a version with no 31 stamp the
+read is made again on every call.
 
 ## The load, step by step
 
@@ -1328,6 +1332,14 @@ This build (area 19) turns 31 on. It is released only once the owner approves it
 4. **Once this build is live, 31 is on for every eligible account, with no separate switch.** What follows is index
    § 5, steps 5 to 7: the example packages are published at 31, the operator bulk-migrates every account package
    ("The bulk publish", above), and the production and operator pins move.
+   On a production host, the moment this build is live:
+   - the 31 agents catalogue (`agents/v31`) is resolved at every startup (`ApiServices.ResolveAtStartup`), and a defect
+     in it stops the host;
+   - every read of a 5–30 version that asks the 31 store first makes the one extra read of `publish.json` ("Two load
+     paths", above);
+   - the weekly summary runs, reading the job index and mailing the operator, if `OperatorWeeklySummarySchedule` is set;
+   - Profile's letter-details hint and previews and its time-zone card, and Help's model-errors section, show for every
+     account, since each shows where the engine attests 31.
 5. **Rolling back** is the previous build, with the pins restored ([registry operations](registry-operations.md),
    "Restoring the pins"). The preview setting is not put back on production.
 6. **The PR** stays unmerged until the owner approves the release. If `m39-build` is merged or deleted first, GitHub
