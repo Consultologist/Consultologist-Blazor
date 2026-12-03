@@ -96,7 +96,29 @@ public class SpecVersionSetTests
         // The set became a constant and the prose became generated; this pins
         // the wording so that refactor cannot quietly reword a message an
         // author reads. Note it is NOT the store's phrasing — see below.
-        Assert.Equal("5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 or 30", WorkflowPackageValidator.DescribeAcceptedSpecVersions());
+        Assert.Equal("5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 or 31", WorkflowPackageValidator.DescribeAcceptedSpecVersions());
+    }
+
+    [Fact]
+    public void TheEngineAdmits5To31()
+    {
+        Assert.Equal(Enumerable.Range(5, 27), WorkflowPackageValidator.AcceptedSpecVersions);
+        Assert.Equal(Enumerable.Range(5, 27), WorkflowPackageStore.SupportedSpecVersions);
+    }
+
+    [Fact]
+    public void TheValidator_HandedA31Manifest_RunsNo5To30Rule()
+    {
+        // A while node is refused below 30 and checked at 30; a 31 manifest meets neither, nor the templating check.
+        var manifest = new WorkflowPackageManifest(
+            "general", "v2026.12.1", 31,
+            Nodes: [new WorkflowNodeSpec("refine", "Refining the summary", While: "node.judge.value.verdict != \"good\"", Max: 3)]);
+
+        var result = WorkflowPackageValidator.Validate(
+            manifest, new Dictionary<string, string>(), new Dictionary<string, string>());
+
+        Assert.Equal(["specVersion 31 is not checked by the specVersion 5 to 30 validator."], result.Errors);
+        Assert.Empty(result.Warnings);
     }
 
     [Fact]

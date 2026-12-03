@@ -74,29 +74,27 @@ public class EngineAttestationTests
     }
 
     [Fact]
-    public void Describe_ListsThePreviewVersionsApart()
+    public void Describe_Attests31_AndNoPreviewVersions()
     {
-        // #1503 (part 09 § 2.1): a preview version is attested on its own, never
-        // as released: the two lists stay the compiled-in ones either way.
-        var with = EngineAttestation.Describe("1.0.0", "output-contracts@v2026.07.2", null, null, DateTimeOffset.UnixEpoch,
-            previewSpecVersions: V31Engine.SpecVersionAdmissionTests.With("31").Preview);
-        var without = EngineAttestation.Describe("1.0.0", "output-contracts@v2026.07.2", null, null, DateTimeOffset.UnixEpoch,
+        // #1571: the two lists end in 31, and PreviewSpecVersions stays on the wire, empty: this build has none.
+        var response = EngineAttestation.Describe("1.0.0", "output-contracts@v2026.07.2", null, null, DateTimeOffset.UnixEpoch,
             previewSpecVersions: V31Engine.SpecVersionAdmissionTests.With(null).Preview);
         var unsaid = EngineAttestation.Describe("1.0.0", "output-contracts@v2026.07.2", null, null, DateTimeOffset.UnixEpoch);
 
-        Assert.Equal(new[] { 31 }, with.PreviewSpecVersions);
-        Assert.Empty(without.PreviewSpecVersions);
-        Assert.NotNull(unsaid.PreviewSpecVersions);
-        Assert.Empty(unsaid.PreviewSpecVersions);
-        foreach (var response in new[] { with, without, unsaid })
+        foreach (var attested in new[] { response, unsaid })
         {
-            Assert.Same(WorkflowPackageValidator.AcceptedSpecVersions, response.AcceptedSpecVersions);
-            Assert.Same(WorkflowPackageStore.SupportedSpecVersions, response.SupportedSpecVersions);
+            Assert.Same(WorkflowPackageValidator.AcceptedSpecVersions, attested.AcceptedSpecVersions);
+            Assert.Same(WorkflowPackageStore.SupportedSpecVersions, attested.SupportedSpecVersions);
+            Assert.Equal(31, attested.AcceptedSpecVersions[^1]);
+            Assert.Equal(31, attested.SupportedSpecVersions[^1]);
+            Assert.NotNull(attested.PreviewSpecVersions);
+            Assert.Empty(attested.PreviewSpecVersions);
+            Assert.Equal("[]", JsonSerializer.SerializeToNode(attested)!["PreviewSpecVersions"]!.ToJsonString());
         }
 
-        // On the wire beside the two lists, as an empty list when there are none.
-        Assert.Equal("[31]", JsonSerializer.SerializeToNode(with)!["PreviewSpecVersions"]!.ToJsonString());
-        Assert.Equal("[]", JsonSerializer.SerializeToNode(without)!["PreviewSpecVersions"]!.ToJsonString());
+        var json = JsonSerializer.SerializeToNode(response)!;
+        Assert.Equal(31, (int)json["AcceptedSpecVersions"]!.AsArray()[^1]!);
+        Assert.Equal(31, (int)json["SupportedSpecVersions"]!.AsArray()[^1]!);
     }
 
     [Fact]
@@ -220,7 +218,7 @@ public class EngineAttestationTests
         var properties = typeof(EngineAttestationResponse).GetProperties().Select(p => p.Name).Order(StringComparer.Ordinal);
         Assert.Equal(
             // #1063: Features — the deployment's capabilities (speechToText), no PHI.
-            // #1503: PreviewSpecVersions — the versions admitted on dev before the bump (part 09 § 2.1).
+            // #1503: PreviewSpecVersions — the preview versions the setting admits (part 09 § 2.1); empty in this build (#1571).
             new[] { "AcceptedSpecVersions", "ApiHost", "Commit", "Features", "GeneratedAtUtc", "OutputContracts", "PackageFormat", "PreviewSpecVersions", "Provenance", "Release", "Scriban", "SupportedSpecVersions", "Version" },
             properties);
     }
