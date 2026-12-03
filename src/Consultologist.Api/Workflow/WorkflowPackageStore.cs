@@ -144,10 +144,7 @@ public sealed class WorkflowPackageStore : IWorkflowPackageStore, IWorkflowPacka
 
         var manifestJson = await DownloadTextAsync(packageRef.Name, $"{packageRef.Name}/{version}/manifest.json", cancellationToken);
 
-        // Version first, then shape (#416). The rule lives in
-        // WorkflowPackageManifestJson because it is testable there and was not
-        // testable here.
-        var manifest = WorkflowPackageManifestJson.Read(manifestJson, cacheKey, WorkflowPackageManifestJson.ReaderSpecVersions, SupportedSpecVersions);
+        var manifest = ReadManifest(manifestJson, cacheKey);
 
         var loaded = await LoadPromptsAsync(packageRef.Name, version, manifest, cancellationToken);
         var package = PackageOf(loaded);
@@ -156,6 +153,15 @@ public sealed class WorkflowPackageStore : IWorkflowPackageStore, IWorkflowPacka
         _logger.LogInformation("Workflow package resolved. Package={Package}, SpecVersion={SpecVersion}, Prompts={PromptCount}", cacheKey, manifest.SpecVersion, package.Prompts?.Count ?? 0);
         return package;
     }
+
+    /// <summary>
+    /// The load's read of a stored manifest: version first, then shape (#416, the rule in
+    /// <see cref="WorkflowPackageManifestJson.Read"/>). The gate is what the 5–30 reader reads; a refused version is told
+    /// what this engine admits (<see cref="SupportedSpecVersions"/>): 31 that the 5–30 reader does not read it, any other
+    /// version the versions the engine runs (#1571).
+    /// </summary>
+    internal static WorkflowPackageManifest ReadManifest(string manifestJson, string cacheKey) =>
+        WorkflowPackageManifestJson.Read(manifestJson, cacheKey, WorkflowPackageManifestJson.ReaderSpecVersions, SupportedSpecVersions);
 
     /// <inheritdoc />
     public Task<string> ResolveVersionAsync(WorkflowPackageRef packageRef, CancellationToken cancellationToken) =>
