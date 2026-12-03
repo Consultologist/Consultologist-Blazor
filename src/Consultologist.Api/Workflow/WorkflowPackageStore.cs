@@ -53,7 +53,11 @@ public sealed record WorkflowPackageSource(
 
 public sealed class WorkflowPackageStore : IWorkflowPackageStore, IWorkflowPackageVersions, IWorkflowPackageSources
 {
-    /// <summary>A manifest declares the rule set it was validated under (package-format-v6-design.md § 9).</summary>
+    /// <summary>
+    /// What the engine admits at load, which is what the attestation states (a manifest declares the rule set it was
+    /// validated under: package-format-v6-design.md § 9). The versions the 5–30 store reads and materialises are
+    /// <see cref="WorkflowPackageManifestJson.ReaderSpecVersions"/>.
+    /// </summary>
     // v12 (#623): the engine runs twelve — the last rung of the v12 ladder
     // (package-format-v12-design.md § 12), after the format registry
     // published the v12 document, schema and conformance suite as one
@@ -142,7 +146,7 @@ public sealed class WorkflowPackageStore : IWorkflowPackageStore, IWorkflowPacka
         // Version first, then shape (#416). The rule lives in
         // WorkflowPackageManifestJson because it is testable there and was not
         // testable here.
-        var manifest = WorkflowPackageManifestJson.Read(manifestJson, cacheKey, SupportedSpecVersions);
+        var manifest = WorkflowPackageManifestJson.Read(manifestJson, cacheKey, WorkflowPackageManifestJson.ReaderSpecVersions);
 
         var loaded = await LoadPromptsAsync(packageRef.Name, version, manifest, cancellationToken);
         var package = PackageOf(loaded);
@@ -176,7 +180,7 @@ public sealed class WorkflowPackageStore : IWorkflowPackageStore, IWorkflowPacka
         var exact = new WorkflowPackageRef(packageRef.Name, version);
         var manifestJson = await download(exact.Name, $"{exact.Name}/{version}/{WorkflowPackageRef.ManifestFileName}", cancellationToken);
         int? specVersion = WorkflowPackageMigrationChain.TryReadVersion(manifestJson, out _, out var read) ? read : null;
-        if (specVersion is not { } at || !SupportedSpecVersions.Contains(at))
+        if (specVersion is not { } at || !WorkflowPackageManifestJson.ReaderSpecVersions.Contains(at))
         {
             return new WorkflowPackageSource(exact.ToString(), specVersion, manifestJson, new Dictionary<string, string>(StringComparer.Ordinal), null);
         }
@@ -424,7 +428,7 @@ public sealed class WorkflowPackageStore : IWorkflowPackageStore, IWorkflowPacka
             ? await _formatsResolver.GetAsync(formatsRef, cancellationToken)
             : _formats;
 
-        return Materialise(packageRef, manifest, files, stamp, catalog, formats, WorkflowPackageValidator.AcceptedSpecVersions, _logger);
+        return Materialise(packageRef, manifest, files, stamp, catalog, formats, WorkflowPackageManifestJson.ReaderSpecVersions, _logger);
     }
 
     /// <summary>

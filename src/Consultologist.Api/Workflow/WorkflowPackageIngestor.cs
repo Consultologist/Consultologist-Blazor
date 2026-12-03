@@ -83,7 +83,7 @@ public sealed class WorkflowPackageIngestor
         WorkflowPackageManifest manifest;
         try
         {
-            manifest = WorkflowPackageManifestJson.Read(manifestText, "the imported package", WorkflowPackageValidator.AcceptedSpecVersions);
+            manifest = WorkflowPackageManifestJson.Read(manifestText, "the imported package", WorkflowPackageManifestJson.ReaderSpecVersions);
         }
         catch (JsonException ex)
         {

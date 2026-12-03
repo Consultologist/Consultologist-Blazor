@@ -57,7 +57,7 @@ public sealed record RestorePinRequest(string Owner, string Name, string From, s
 /// to an exact 5–30 version of the same package. In order, writing nothing until the last step: <c>from</c> and <c>to</c>
 /// are exact versions (never <c>latest</c>, never a name), the package is an account package, the account exists and the
 /// package is the account's; <c>name@to</c> exists, loads as a 5–30 job start loads it
-/// (<see cref="IWorkflowPackageStore.ResolveAsync"/>) and is at a <see cref="WorkflowPackageStore.SupportedSpecVersions"/>
+/// (<see cref="IWorkflowPackageStore.ResolveAsync"/>) and is at a <see cref="WorkflowPackageManifestJson.ReaderSpecVersions"/>
 /// version below 31; #1575 (ruling 3, D6): <c>name@from</c> has a 31 stamp in the account's registry
 /// (<see cref="V31PackagePublisher.ReadMigratedFromAsync"/>) whose <c>migratedFrom</c> is <c>to</c>; the pin is read with
 /// its ETag (none: not restored; already <c>name@to</c>: <see cref="Restored"/>; anything but exactly <c>name@from</c>:
@@ -151,11 +151,11 @@ public sealed class RestorePin(
     }
 
     /// <summary>
-    /// Whether <paramref name="specVersion"/> is 5–30: one the 5–30 store supports and below 31, so a 31 version is refused
-    /// even once 31 joins <see cref="WorkflowPackageStore.SupportedSpecVersions"/>.
+    /// Whether <paramref name="specVersion"/> is 5–30: one the 5–30 reader reads
+    /// (<see cref="WorkflowPackageManifestJson.ReaderSpecVersions"/>).
     /// </summary>
     private static bool Is5To30(int specVersion) =>
-        WorkflowPackageStore.SupportedSpecVersions.Contains(specVersion) && specVersion < WorkflowPackageMigration30To31.Target;
+        WorkflowPackageManifestJson.ReaderSpecVersions.Contains(specVersion);
 
     /// <summary>
     /// Why <paramref name="target"/> cannot be restored to, or null: a version that does not exist (its blob is not found),

@@ -103,7 +103,7 @@ public sealed class CatalogStrandSweeper
                     ? cached
                     : files[path] = _registry.TryDownloadAsync(name, $"{name}/{version}/{path}", cancellationToken).GetAwaiter().GetResult(),
                 catalogForCheck,
-                WorkflowPackageStore.SupportedSpecVersions,
+                WorkflowPackageManifestJson.ReaderSpecVersions,
                 out var skip,
                 out var stamped);
 
