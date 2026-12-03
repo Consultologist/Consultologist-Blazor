@@ -147,7 +147,7 @@ public sealed class WorkflowPackageStore : IWorkflowPackageStore, IWorkflowPacka
         // Version first, then shape (#416). The rule lives in
         // WorkflowPackageManifestJson because it is testable there and was not
         // testable here.
-        var manifest = WorkflowPackageManifestJson.Read(manifestJson, cacheKey, WorkflowPackageManifestJson.ReaderSpecVersions);
+        var manifest = WorkflowPackageManifestJson.Read(manifestJson, cacheKey, WorkflowPackageManifestJson.ReaderSpecVersions, SupportedSpecVersions);
 
         var loaded = await LoadPromptsAsync(packageRef.Name, version, manifest, cancellationToken);
         var package = PackageOf(loaded);

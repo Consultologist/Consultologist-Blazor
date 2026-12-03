@@ -83,7 +83,7 @@ public sealed class WorkflowPackageIngestor
         WorkflowPackageManifest manifest;
         try
         {
-            manifest = WorkflowPackageManifestJson.Read(manifestText, "the imported package", WorkflowPackageManifestJson.ReaderSpecVersions);
+            manifest = WorkflowPackageManifestJson.Read(manifestText, "the imported package", WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageValidator.AcceptedSpecVersions);
         }
         catch (JsonException ex)
         {
@@ -91,8 +91,7 @@ public sealed class WorkflowPackageIngestor
         }
         catch (WorkflowPackageSpecVersionException ex) when (!_admission.Admits(ex.SpecVersion))
         {
-            // #1571: a version this engine does not admit is S09-001, as publish answers it, listing every version it admits
-            // (the 5–30 reader's own sentence names only the versions it reads).
+            // #1571: a version this engine does not admit is S09-001, the author's sentence for it, as publish answers it.
             return new WorkflowPackageIngestResult(null, Array.Empty<string>(), _admission.NotSupported(ex.SpecVersion));
         }
         catch (Exception ex)
