@@ -21,17 +21,15 @@ namespace Consultologist.PackageFormat;
 public static partial class WorkflowPackageValidator
 {
     /// <summary>
-    /// What the engine ADMITS: the formats a package may be PUBLISHED against,
-    /// which is deliberately not the set WorkflowPackageStore will RUN. This and
-    /// the store's set are the engine's one job, the one the attestation and
-    /// S09-001 state; the 5 to 30 reader's own job is
-    /// <see cref="WorkflowPackageManifestJson.ReaderSpecVersions"/>. The two move independently so a
-    /// format can be published and validated against before the engine executes
-    /// it — that is how v8 shipped (package-format-v8-design.md § 8). The
+    /// What the engine admits: 5 to 31, the 5 to 30 reader's list
+    /// (<see cref="WorkflowPackageManifestJson.ReaderSpecVersions"/>) and 31.
+    /// This and WorkflowPackageStore.SupportedSpecVersions are what the
+    /// attestation and S09-001 state; a 31 package is read, checked and loaded
+    /// by the 31 engine, never by the 5 to 30 reader or this validator. The
     /// invariant is Supported ⊆ Accepted, held by SpecVersionSetTests, and both
     /// are checked against the published spec-versions.json there too.
     /// </summary>
-    public static readonly IReadOnlyList<int> AcceptedSpecVersions = new[] { 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 };
+    public static readonly IReadOnlyList<int> AcceptedSpecVersions = [.. WorkflowPackageManifestJson.ReaderSpecVersions, 31];
 
     /// <summary>
     /// "5, 6, 7 or 8" — the order a sentence reads in, which is not what
@@ -102,11 +100,13 @@ public static partial class WorkflowPackageValidator
         Validate(manifest, files, catalogSchemas, stampedContracts, formats, WorkflowPackageManifestJson.ReaderSpecVersions);
 
     /// <summary>
-    /// <paramref name="accepted"/> replaces <see cref="WorkflowPackageManifestJson.ReaderSpecVersions"/> for
-    /// this call only — the refusal-sentence tests use it (and the v25 tests did,
-    /// while 25 was wired but not yet accepted; A5 #1018 added it to the real set —
-    /// and the v26 tests do, while 26 is wired but not yet accepted; #1150, the
-    /// bump is #1149).
+    /// <paramref name="accepted"/> replaces <see cref="WorkflowPackageManifestJson.ReaderSpecVersions"/> as
+    /// the versions this call validates (tests pass their own). A version
+    /// outside it is refused with S09-001, whose sentence lists
+    /// <see cref="AcceptedSpecVersions"/> (what the engine admits), not
+    /// <paramref name="accepted"/>. A version the engine admits that the reader
+    /// does not read (31) is answered before any rule, with the one sentence
+    /// that this validator does not check it.
     /// </summary>
     internal static ValidationResult Validate(
         WorkflowPackageManifest manifest,
@@ -118,6 +118,14 @@ public static partial class WorkflowPackageValidator
     {
         var errors = new List<string>();
         var warnings = new List<string>();
+
+        // #1571 (D2): 31 is admitted and checked by the 31 engine; no 5 to 30 rule runs on it.
+        if (AcceptedSpecVersions.Contains(manifest.SpecVersion) && !WorkflowPackageManifestJson.ReaderSpecVersions.Contains(manifest.SpecVersion))
+        {
+            errors.Add($"specVersion {manifest.SpecVersion} is not checked by the specVersion 5 to 30 validator.");
+            return new ValidationResult(errors, warnings);
+        }
+
         var at25 = manifest.SpecVersion >= 25;
         var at26 = manifest.SpecVersion >= 26;
         var at27 = manifest.SpecVersion >= 27;
