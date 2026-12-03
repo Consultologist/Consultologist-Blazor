@@ -182,6 +182,22 @@ public class PinHealthTests
     }
 
     [Fact]
+    public async Task A32PinWithNoStamp_IsStranded_ListingTheVersionsTheEngineRuns()
+    {
+        // #1571: the 5 to 30 store's reader refuses 32 with the versions the engine admits and runs, 5 to 31
+        var rig = new Rig31();
+        var packageRef = new WorkflowPackageRef("example-nested-note", "v2026.12.5");
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).ThrowsAsync(Assert.Throws<WorkflowPackageSpecVersionException>(() =>
+            WorkflowPackageManifestJson.Read("""{"specVersion":32}""", packageRef.ToString(), WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageStore.SupportedSpecVersions)));
+
+        var pin = await rig.RunAsync(packageRef);
+
+        Assert.Equal(PinHealthStatuses.Stranded, pin.Status);
+        Assert.StartsWith("Workflow package example-nested-note@v2026.12.5 is specVersion 32; this engine runs specVersion 5 or 6 or ", pin.Reason, StringComparison.Ordinal);
+        Assert.EndsWith(" or 29 or 30 or 31. Pre-v5 packages are archived and not executable.", pin.Reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A31Pin_WhenTheRegistryCouldNotBeRead_IsUnreadable()
     {
         // The 31 store could not read the stamp, so the 5 to 30 store answers, as at a job start; it meets the 31 manifest,
@@ -293,7 +309,7 @@ public class PinHealthTests
     /// <summary>What the 5 to 30 reader throws for <paramref name="packageRef"/>'s 31 manifest.</summary>
     private static WorkflowPackageSpecVersionException ReaderRefuses31(WorkflowPackageRef packageRef) =>
         Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
-            """{"specVersion":31}""", packageRef.ToString(), WorkflowPackageManifestJson.ReaderSpecVersions));
+            """{"specVersion":31}""", packageRef.ToString(), WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageValidator.AcceptedSpecVersions));
 
     private static string RepoRoot()
     {

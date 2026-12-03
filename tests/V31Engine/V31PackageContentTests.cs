@@ -248,7 +248,7 @@ public class V31PackageContentTests
         var stored = await PublishAsync(rig.Registry);
         rig.Registry.Blobs.TryRemove(FakeRegistry.PathOf(stored.Ref, PublishedStamp.FileName), out _);
         rig.Store.ResolveAsync(stored.Ref, Arg.Any<CancellationToken>())
-            .ThrowsAsync(new WorkflowPackageSpecVersionException(stored.Ref.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions));
+            .ThrowsAsync(new WorkflowPackageSpecVersionException(stored.Ref.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageValidator.AcceptedSpecVersions));
 
         var response = await rig.ContentAsync(stored.Ref);
 
@@ -278,7 +278,7 @@ public class V31PackageContentTests
         var stored = await PublishAsync(rig.Registry);
         rig.Registry.ReadFailure = new Azure.RequestFailedException(503, "unavailable");
         rig.Store.ResolveAsync(stored.Ref, Arg.Any<CancellationToken>())
-            .ThrowsAsync(new WorkflowPackageSpecVersionException(stored.Ref.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions));
+            .ThrowsAsync(new WorkflowPackageSpecVersionException(stored.Ref.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageValidator.AcceptedSpecVersions));
 
         var response = await rig.ContentAsync(stored.Ref);
 

@@ -89,9 +89,30 @@ public class V31JobStartTests
     }
 
     /// <summary>What the 5 to 30 reader throws for <paramref name="packageRef"/>'s 31 manifest.</summary>
-    private static WorkflowPackageSpecVersionException ReaderRefuses31(WorkflowPackageRef packageRef) =>
+    private static WorkflowPackageSpecVersionException ReaderRefuses31(WorkflowPackageRef packageRef) => ReaderRefuses(packageRef, 31);
+
+    /// <summary>What the 5–30 store's reader throws for a manifest at <paramref name="specVersion"/> (its two lists, #1571).</summary>
+    private static WorkflowPackageSpecVersionException ReaderRefuses(WorkflowPackageRef packageRef, int specVersion) =>
         Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
-            """{"specVersion":31}""", RefText(packageRef), WorkflowPackageManifestJson.ReaderSpecVersions));
+            $$"""{"specVersion":{{specVersion}}}""", RefText(packageRef), WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageStore.SupportedSpecVersions));
+
+    [Fact]
+    public async Task A32PinWithNoStamp_IsNotYetExecutable_ListingTheVersionsTheEngineRuns()
+    {
+        // #1571: no 31 stamp, so the 5–30 store reads the manifest; its refusal lists 5 to 31, and the error is as before
+        var start = new Start();
+        var packageRef = new WorkflowPackageRef("example-nested-note", "v2026.12.5");
+        start.PackageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>()).Throws(ReaderRefuses(packageRef, 32));
+
+        var outcome = await start.RunAsync(packageRef, Text(Draft));
+
+        Assert.Null(outcome.JobId);
+        Assert.Equal(ConsultGenerationJobStartError.SpecVersionNotYetExecutable, outcome.Error);
+        Assert.StartsWith("Workflow package example-nested-note@v2026.12.5 is specVersion 32; this engine runs specVersion 5 or 6 or ", outcome.ErrorDetail, StringComparison.Ordinal);
+        Assert.EndsWith(" or 29 or 30 or 31. Pre-v5 packages are archived and not executable.", outcome.ErrorDetail, StringComparison.Ordinal);
+        Assert.Empty(start.Scheduled);
+        Assert.Empty(start.Signals);
+    }
 
     public static TheoryData<string> RegistryFailures() => ["no latest pointer", "an invalid latest pointer", "a storage failure"];
 
