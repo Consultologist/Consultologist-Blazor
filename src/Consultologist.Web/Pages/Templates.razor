@@ -6299,7 +6299,7 @@
                 IReadOnlyList<PF.TemplatePreviewGate> gates = Array.Empty<PF.TemplatePreviewGate>();
                 try
                 {
-                    var manifest = PF.WorkflowPackageManifestJson.Read(ComposeManifest().GetRawText(), content?.Ref ?? "the package", PF.WorkflowPackageManifestJson.ReaderSpecVersions);
+                    var manifest = PF.WorkflowPackageManifestJson.Read(ComposeManifest().GetRawText(), content?.Ref ?? "the package", PF.WorkflowPackageManifestJson.ReaderSpecVersions, PF.WorkflowPackageValidator.AcceptedSpecVersions);
                     // v28 (#1285): the prompts a 28 manifest implies, as the engine reads them.
                     var previewFiles = AssembleFiles();
                     manifest = PF.WorkflowImpliedPaths.WithImpliedPrompts(manifest, previewFiles);
@@ -11786,7 +11786,7 @@
         PF.WorkflowPackageManifest manifest;
         try
         {
-            manifest = PF.WorkflowPackageManifestJson.Read(ComposeManifest().GetRawText(), content?.Ref ?? "the package", PF.WorkflowPackageManifestJson.ReaderSpecVersions);
+            manifest = PF.WorkflowPackageManifestJson.Read(ComposeManifest().GetRawText(), content?.Ref ?? "the package", PF.WorkflowPackageManifestJson.ReaderSpecVersions, PF.WorkflowPackageValidator.AcceptedSpecVersions);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -20470,7 +20470,7 @@
 
         files.Remove("manifest.json");
 
-        var manifest = PF.WorkflowPackageManifestJson.Read(manifestText, "the imported package", accepted);
+        var manifest = PF.WorkflowPackageManifestJson.Read(manifestText, "the imported package", accepted, PF.WorkflowPackageValidator.AcceptedSpecVersions);
         var manifestElement = JsonDocument.Parse(manifestText).RootElement.Clone();
         var content = new WorkflowPackageContentResponse(manifest.Name, manifest.Version, manifest.SpecVersion, manifestElement, files);
         return new ImportedPackage(content, manifest, files);
