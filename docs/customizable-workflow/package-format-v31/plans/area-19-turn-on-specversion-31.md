@@ -45,6 +45,10 @@ Each goes in the PR body under *Decisions made during build*.
 | D7 | 1 | **The `Runs31` guards stay.** `SpecVersionAdmission.Runs31` is now always true, and the branches that answer a 31 door with S09-001 are no longer reachable for 31. They are left as written (a small diff the owner can read and revert as one); the tests of those branches go, since nothing can reach them. Removing the guards belongs with retiring old versions (#1450). |
 | D8 | 3 | **`spec-versions.json` at 31:** `supported` and `documents` gain 31; `preview` becomes `{}`; a new member `"directories": { "31": "v31" }` keeps where 31's schemas, constants and conformance live. `schemas` (one schema per 5–30 version) is unchanged. |
 | D9 | 1 | **Forms run-at-once at a 31 pin holds the response for the picker,** as it did under the preview, and says so truly: *"A specVersion 31 workflow doesn't run at once from a form response; the response is held for the picker."* Making it run is a design choice left to the owner: at 31 only a form-channel input is filled from a response and its object is taken as held, so the door's 5–30 coercion does not apply (the options are in *Recorded in the build*). |
+| D10 | review 1 | **The release steps' startup check.** *Releasing 31*'s deployment step requires, before the deploy, the full test suite green on the exact commit tagged for the release (the three checks `tests.yml` runs: the Api tests, the Web tests and the browser suite) and the previous release ready to redeploy; and, after it, `GET /api/HttpProbe` answering 204 beside `Public/Engine` attesting 31, by the count `docs/DURABLE_JOBS.md`, "Checking that every instance has been replaced", gives. *Rolling back* names redeploying the previous release as the first move if the host does not start. |
+| D11 | review 2 | **A publish whose `Source` the 5–30 store's reader refuses** (`WorkflowPackageSpecVersionException`) is refused with that exception's message as its one error, logged as the catch beside it logs. Not `Forbidden`; nothing is recorded or written. |
+| D12 | review 3 | **`V31PackagePublisher.IsV31` calls `WorkflowPackageManifestJson.TryReadSpecVersion`,** so the two cannot differ: the member is matched without regard to case, the first one written decides, and the value is the integer 31. |
+| D13 | review 4 | **Pin health can show `name@latest isn't published`:** the 31 store answers a version with no stamp with a null load, which carries no version, and the reporter then words the sentence from the pin's own ref. It now names the version the pin resolved to, read through `IWorkflowPackageVersions` (the store's pointer and its 60-second cache, so no further read of the registry); a fault of that read is the pin's `PinHealth.Classify` outcome. |
 
 ## Every use of the two lists
 
@@ -87,6 +91,9 @@ Task 1 moves each *reader* row to `WorkflowPackageManifestJson.ReaderSpecVersion
 3. **A 31 manifest handed to a 5–30 tool** (the validate and migrate scripts, a Profile bundle import, the Editor's fallback import): refused with D2's sentence, and never validated as a 30 package. *(Task 2: `A31Manifest_ReachingTheReader_SaysTheReaderDoesNotReadIt`; Task 3: `TheValidator_HandedA31Manifest_RunsNo5To30Rule`; Task 4: the scripts' rows.)*
 4. **A page reading `Public/Engine` after the bump:** `AcceptedSpecVersions` holds 31, `PreviewSpecVersions` is present and empty, and Help and Profile show what they showed under the preview. *(Task 3: `WithTheEngineAccepting31_AndNoPreview_…` in `HelpPageTests` and `LetterDetailsProfileTests`.)*
 5. **A package at a version the engine does not admit (4, 32):** S09-001 lists *"… 29, 30 or 31"*, at publish, import and load. *(Task 3: `TheRefusalSentence_StillReadsAsASentence`; Task 4: the matrix's refused rows.)*
+6. **An Editor publish forked from a 31 version** (its `Source` a 31 ref, its body a 5–30 package): refused with the reader's sentence, a refusal and not a 500, and nothing written. *(Task 7: `APublishWhoseSourceTheReaderRefuses_IsRefusedInTheReadersWords_AndWritesNothing`.)*
+7. **A 31 manifest written `SpecVersion`:** every door that asks `IsV31` sends it where `TryReadSpecVersion` says it goes, the 31 branch. *(Task 8: `IsV31_ReadsTheVersion_AsTryReadSpecVersionDoes`, `A31PackageWrittenWithSpecVersion_TakesThe31Branch_AtPublishAndAtImport`.)*
+8. **An account pinned to `name@latest` whose newest version is a 31 folder with no stamp:** pin health names the version, not `latest`. *(Task 9: `A31PinAtLatest_WithNoStamp_NamesTheVersionItResolvedTo`.)*
 
 ---
 
@@ -232,6 +239,94 @@ For each row below, at each of 5, 30 and 31 (and a refused 4 or 32 where the doo
 - [x] **Step 3: `docs/CONFIGURATION.md`:** the setting's row says what it does in this build.
 - [x] **Step 4: Check the docs' own tests** (`dotnet test tests/Consultologist.Api.Tests.csproj --filter "FullyQualifiedName~Docs|FullyQualifiedName~PublicByDesign|FullyQualifiedName~V31Contracts"`, and any test that reads these files: grep the tests for each file's name). Then the whole suite. Green.
 - [x] **Step 5: Commit** (`Docs (#1571): …`), tick, push.
+
+## The rulings after the review of #1581
+
+The owner's four rulings of the review (the last comment on #1571, *Rulings after the review of #1581*; read your task's ruling there in full). Tasks 6 to 9, one per ruling, on the same branch and PR. Not in them: D9 is accepted as built, and the package format's five broken links are the contract release's.
+
+### Task 6: A startup check in the release steps (review ruling 1)
+
+**Files:**
+- Modify: `docs/customizable-workflow/engine-v31.md` (*Releasing 31 (#1571)*, steps 3 and 5)
+
+- [ ] **Step 1: Check the three facts the words rest on,** and stop and report if one does not hold: no deploy workflow under `.github/workflows` runs a test (read them; never edit them); `GET /api/HttpProbe` answers 204 (`src/Consultologist.Api/Probes/HttpProbe.cs`); every startup resolves the 31 agents catalogue (`ApiServices.ResolveAtStartup`).
+- [ ] **Step 2: The deployment step** (step 3) says why first: every startup of this build resolves the 31 agents catalogue, so a defect in it stops the whole host, 5–30 jobs included, and the deploy itself runs no tests. Then its sub-steps, in order (D10):
+  1. the full test suite is green on the exact commit tagged for the release: the Api tests, the Web tests and the browser suite, as `tests.yml` runs them;
+  2. the previous release is ready to redeploy before the deploy starts;
+  3. stop new jobs and drain (as now);
+  4. remove the preview setting (as now, its sentence unchanged);
+  5. deploy;
+  6. check that `GET /api/HttpProbe` answers 204 and that `GET /api/Public/Engine` attests 31 under `AcceptedSpecVersions`, with `PreviewSpecVersions` empty, counted as `docs/DURABLE_JOBS.md`, "Checking that every instance has been replaced", says (link it).
+- [ ] **Step 3: *Rolling back*** (step 5) opens with: if the host does not start, or the check of step 3 fails, the first move is to redeploy the previous release, which was made ready before the deploy. The rest of the step is unchanged.
+- [ ] **Step 4: Run the docs' tests** (`dotnet test tests/Consultologist.Api.Tests.csproj --filter "FullyQualifiedName~Docs|FullyQualifiedName~PublicByDesign|FullyQualifiedName~V31Contracts"`, and grep the tests for `engine-v31.md`). Green.
+- [ ] **Step 5: Commit** (`Docs (#1571): …`), tick, push.
+
+### Task 7: A publish whose Source the reader refuses (review ruling 2)
+
+**Files:**
+- Modify: `src/Consultologist.Api/Workflow/WorkflowPackagePublisher.cs` (the resolve of the source in `PublishAsync`)
+- Test: `tests/WorkflowPublishTests.cs`
+
+**Interfaces:**
+- Consumes: `WorkflowPackageStore.ReadManifest(string manifestJson, string cacheKey)` (internal; throws the store's own `WorkflowPackageSpecVersionException`); the class's `CreatePublisher()`, `Request(…)`, `OwnerId`, `FakeRegistryWriter.Blobs`.
+
+- [ ] **Step 1: Write the failing test** in `WorkflowPublishTests`:
+
+```csharp
+[Theory]
+[InlineData(31, "Workflow package general@v2026.12.1 is specVersion 31, which the specVersion 5 to 30 reader does not read.")]
+[InlineData(32, null)]
+[InlineData(4, null)]
+public async Task APublishWhoseSourceTheReaderRefuses_IsRefusedInTheReadersWords_AndWritesNothing(int sourceSpecVersion, string? sentence)
+```
+
+  The source `general@v2026.12.1` resolves by throwing what `WorkflowPackageStore.ReadManifest($$"""{"specVersion":{{sourceSpecVersion}}}""", "general@v2026.12.1")` throws; the body published is a valid 30 package, not `FromUpload`. It asserts: no exception escapes; `!result.Succeeded`; `!result.Forbidden`; `result.Errors` is the one sentence, the exception's own message (for 31 the literal above; for 32 and 4 it starts `"Workflow package general@v2026.12.1 is specVersion <n>; this engine runs specVersion 5 or 6 or "` and ends `" or 30 or 31. Pre-v5 packages are archived and not executable."`); `writer.Blobs` is empty; ownership recorded nothing (as the class's other refusals assert it, if they do).
+- [ ] **Step 2: Run it; it fails** with the exception escaping `PublishAsync`.
+- [ ] **Step 3: Catch `WorkflowPackageSpecVersionException`** beside the existing catch of the source's resolve: log a warning as that catch does (the exception and `Source={Source}`), and return `new WorkflowPackagePublishResult(null, new[] { ex.Message })` (D11). The existing catch and its sentence are unchanged. Check every other `_packageStore.ResolveAsync` and `ReadSourceAsync` call of the publisher and of `PublishV31Async`'s path for the same escape; fix one found the same way with its own test, and record it.
+- [ ] **Step 4: The route.** Find the test that shows `WorkflowPackages/Publish` answering a refusal's errors (its status), and confirm this result takes that path and not the 500; if no test shows it for a refusal without `Forbidden`, add one at the route for the 31 source.
+- [ ] **Step 5: Run the class, then build and run the whole suite.** Green.
+- [ ] **Step 6: Commit** (`Tests (#1571): …`, `Api (#1571): …`), add the door's cells to *The matrix* (a row *Publish: the Source*), tick, push.
+
+### Task 8: IsV31 reads the version as the reader does (review ruling 3)
+
+**Files:**
+- Modify: `src/Consultologist.Api/V31/V31PackagePublisher.cs` (`IsV31`)
+- Test: `tests/V31Engine/V31PackagePublisherTests.cs`, `tests/V31Engine/V31PackageContentTests.cs` (the import)
+
+**Interfaces:**
+- Consumes: `WorkflowPackageManifestJson.TryReadSpecVersion(string manifestJson, out int specVersion)`.
+- Produces: `IsV31(files)` is `files` holds a non-null `manifest.json` && `TryReadSpecVersion(text, out var v)` && `v == 31` (D12). Its doc comment says so.
+
+- [ ] **Step 1: Write the failing tests.**
+  - `V31PackagePublisherTests.IsV31_ReadsTheVersion_AsTryReadSpecVersionDoes`, a theory over manifest texts: `{"SpecVersion": 31}` → true; `{"SPECVERSION": 31}` → true; `{"SpecVersion": 30}` → false; `{"specVersion": 30, "SpecVersion": 31}` → false and `{"SpecVersion": 31, "specVersion": 30}` → true (the first written decides); and, for every row and every row of the existing theory `OnlyAManifestFileWhoseSpecVersionIsTheInteger31_TakesThe31Branch`, `IsV31` equals `TryReadSpecVersion(text, out var v) && v == 31`.
+  - `A31PackageWrittenWithSpecVersion_TakesThe31Branch_AtPublishAndAtImport` (one test per door, in the class that owns it): an in-repo migrated 31 package whose `manifest.json` writes the member `SpecVersion`. At publish (`WorkflowPackagePublisher`, `Manifest` null as a 31 request has it) the answer is the 31 pipeline's, never the 5–30 path's *"Manifest is required."*; at `WorkflowPackages/Ingest` it takes `IngestV31`. Assert the exact answer each door gives and record it in *Recorded in the build*. If the 31 pipeline faults (an exception, not a refusal) on that manifest, stop and report.
+- [ ] **Step 2: Run them; the `SpecVersion` rows fail.**
+- [ ] **Step 3: Implement** the Interfaces block. The existing theory stays green.
+- [ ] **Step 4: Grep `src` and `scripts`** for other reads of `specVersion` by its exact casing that decide which reader reads a manifest (`["specVersion"]`, `GetProperty("specVersion")`, `TryGetProperty("specVersion"`). List each with what it decides in *Recorded in the build*; change none in this task unless it is a door that asks whether a `manifest.json` is 31 before the 5–30 reader, which moves to `TryReadSpecVersion` with a test.
+- [ ] **Step 5: Build and run the whole suite.** Green.
+- [ ] **Step 6: Commit** by concern, tick, push.
+
+### Task 9: Pin health names the version that was resolved (review ruling 4)
+
+**Files:**
+- Modify: `src/Consultologist.Api/Workflow/PinHealthReporter.cs`
+- Test: `tests/PinHealthTests.cs`
+
+**Interfaces:**
+- Consumes: `IWorkflowPackageVersions.ResolveVersionAsync(WorkflowPackageRef, CancellationToken)` → `Task<string>` (registered in `ApiServices` as the store).
+- Produces: `PinHealthReporter`'s constructor gains `IWorkflowPackageVersions versions`, after `compiled`.
+
+It can (D13): a pin `name@latest` whose pointer names a 31 folder with no `publish.json` gets a null load, the 5–30 store's reader refuses the manifest, and the reporter words `CompiledPackageStore.NotPublished(packageRef.Name, packageRef.Version)` from the pin, whose version is `latest`.
+
+- [ ] **Step 1: Write the failing tests** in `PinHealthTests`:
+  - `A31PinAtLatest_WithNoStamp_NamesTheVersionItResolvedTo`: the pin `example-nested-note@latest`, the versions resolving it to `v2026.12.1`, the 31 load null, the 5–30 store throwing the reader's refusal of 31 for `example-nested-note@v2026.12.1`: Stranded, reason exactly `"Workflow example-nested-note@v2026.12.1 isn't published."`.
+  - `A31PinAtLatest_WhoseVersionCannotBeResolvedAgain_IsClassifiedAsThatFault`: the same, the versions throwing `InvalidOperationException`: the outcome equals `PinHealth.Classify` of that exception, and a second pin in the same report still gets its outcome.
+  - `A31PinWithNoStamp_IsStranded_AsNotPublished` (an exact pin) stays as it is: it pins the sentence for a version written out.
+- [ ] **Step 2: Run them; the first fails** with `…@latest isn't published.`
+- [ ] **Step 3: Implement.** In the catch of the reader's 31 refusal, the not-published branch alone resolves the version through `versions` when the pin `IsLatest` (an exact pin reads nothing more), inside its own `try`: a fault that is not `OperationCanceledException` is `PinHealth.Classify`'s outcome. The S09-001 and unreadable branches are unchanged. Update every construction of the reporter in the tests.
+- [ ] **Step 4: The same sentence elsewhere.** For `V31JobStarter.NotStartedAsync` and `WorkflowPackages.NotLoadedAt31` (each words `NotPublished` from a ref's own version), find from their callers whether a `latest` ref can reach them, and record the answer with its evidence in *Recorded in the build* for the owner; change neither here (the ruling is pin health's).
+- [ ] **Step 5: Build and run the whole suite.** Green.
+- [ ] **Step 6: Commit** by concern, add the test to the matrix's *Pins: health* row, tick, push.
 
 ## The matrix
 
