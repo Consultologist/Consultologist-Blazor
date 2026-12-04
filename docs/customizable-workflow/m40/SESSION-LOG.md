@@ -178,18 +178,40 @@ definition because the `judgement` agent is not published yet, got 16 of 16. A s
 model run with ONNX Runtime got 11, missing two negations. Neither detector meets the bar on this
 set; the bar is judged on a larger one. The details are in `producers.md`.
 
+**On eight whole fictional notes and two questions,** the classifier got 16 of 16 and the health
+service 11 (13 with line wraps removed). A classifier carrying `evidence` kept every answer and
+all 70 of its quotes passed the exact match. The write-up is in
+`docs/research/Findings-Detected-Producer.md` and the notes beside it; both files sit outside the
+M40 folder at the owner's request.
+
+**The owner stopped on 2026-12-02 to think and settled the round on 2026-12-04**
+(`producers.md` § What is built, and how a detector is bound). `detected` is built in Milestone
+40 with Text Analytics for health as its first detector, by the owner's ruling, though it did not
+pass the bar. A `detect` node names a format and the detector is picked by a `detected` row in
+`bindings.json`, with the attested detectors in a new `detectors.json`. The owner also ruled that
+a package can call services under `.consultologist.ai`; its shape is decided with #1441.
+
+**State on 2026-12-04:** the changes made after `d5344a47` are in the working tree, not
+committed; the owner's last instruction on committing was "Need to think about this before
+commiting the changes in notes". The scripts and raw replies are copied to
+`/home/factory/Projects/M40/scratch-detect/` (outside the repository; the 173 MB model was not
+kept, and `/tmp` is memory-backed).
+
+**Not done yet, and waiting on the owner's word:**
+
+- The eight-note and `grounded` results and this round's decisions are **not posted** on #1440
+  or #1439.
+- The two Milestone 42 issues (attention readings; an author's choice among bindings) are **not
+  opened**. #1479 is to be read first.
+
 **Next session:**
 
 1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
 2. Read area 18 on `m39-build`.
-3. Finish #1440's measuring half. The entailment model is dropped. Eight fictional notes with
-   expected answers are in `docs/research/Detected-Producer-Test-Notes.md`, **awaiting the
-   owner's review; nothing has been run on them.** After the review: widen and fix the health
-   detector's rule, then run the notes through the classifier and the health service. The
-   scratch files are in memory-backed `/tmp` and are gone after a reboot; the findings are in
-   `docs/research/Findings-Detected-Producer.md`.
-4. Then grill: grounding in retrieved sources (#1441, expected to add a value to `x-evidence`),
-   #1415, #1416 and #1445. None of these four has been read in full yet.
+3. Read #1479, then open the two Milestone 42 issues and post on #1440 and #1439, on the owner's
+   word.
+4. Grill grounding in retrieved sources (#1441): it is expected to add a value to `x-evidence`,
+   and it now carries the API node. Then #1415, #1416 and #1445, none read in full yet.
 
 ## Session 2 (2026-11-26 and 2026-11-27): the inputs group, eight rounds
 

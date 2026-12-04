@@ -346,11 +346,104 @@ ran the measurement, so the bar is judged on the larger set.
   the same sentence as "about someone else". The rule is then fixed, and is not adjusted after
   results come in.
 
+### The eight notes, and a `grounded` classifier (2026-12-02)
+
+Case by case in the findings file. In short:
+
+- **Two questions were asked of each note** (the owner): "is letrozole recommended?", which is
+  yes when the physician recommends it even if the patient declines, and "is letrozole in the
+  patient's plan?".
+- **The classifier got 16 of 16; the health service 11 of 16,** or 13 with the notes' line wraps
+  removed. Its own misses are a hedge far from the drug ("could be considered" at the end of a
+  plan item) and past use with no marker ("started letrozole in January 2024").
+- **The service reports each mention separately,** with its own offset and assertion, which is
+  what lets a rule tell a recommendation from a plan.
+- **A classifier carrying `evidence` kept every answer right, and all 70 quotes it wrote passed
+  the exact match.** The whitespace rule mattered, the `reason` stayed in the model's own words,
+  and no retry was seen.
+
+### What is built, and how a detector is bound (2026-12-02 and 2026-12-04)
+
+The owner stopped on 2026-12-02 to think, and settled the round on 2026-12-04.
+
+**The ruling on the bar.** `detected` is built in Milestone 40 with Text Analytics for health as
+its first detector, although it did not pass the bar. Its measured misses are written in its
+catalogue entry. The bar stays as the test a later detector is reported against. This replaces
+round 3's "built only if the measurement passes the bar".
+
+**A `detect` node names a format, not a detector.** It writes `format` and
+`producer: "detected"`, and the detector is picked by a binding, as an agent is at 31 (v31 part
+02 § 7, #1385). This replaces round 3's "names a detector from the catalogue". The format check
+then runs on every node: the engine checks the detector's mapped reply against the format.
+
+```json
+// a node in the package (member names illustrative)
+"findings": { "kind": "detect", "producer": "detected",
+              "format": "clinical_findings", "text": "note" }
+
+// bindings.json: the producer level is already there; only `generated` has rows at 31
+"clinical_findings": {
+  "detected": { "detectorName": "text-analytics-health", "detectorVersion": 1 }
+}
+
+// detectors.json, beside agents.json: the attested detectors
+"text-analytics-health": { "1": {
+  "service": "azure-language-healthcare",
+  "apiVersion": "2023-04-01", "modelVersion": "2023-12-01",
+  "format": { "$ref": "clinical_findings" },
+  "limits": [ "what it was measured on, the score, the known misses" ]
+} }
+```
+
+- **`detectors.json` lists the attested detectors,** keyed by name and then version, the shape
+  `agents.json` has. A version is one fixed set: the service, its API version, its model
+  version, the format and the limits. A new model version from the service is a new version
+  here.
+- **`bindings.json` stays** and gains `detected` rows. Moving a row to another version, or to
+  another detector that returns the same format, is a change to the catalogue; a published
+  package keeps what its `lock.json` pinned.
+- **A detector's `format` is a `$ref`** to a catalogue format (the owner's wording). Publishing
+  the catalogue checks that a `detected` binding's format is the one its detector declares.
+- **`limits` is a required member** of a detector's entry. The editor shows it.
+- **No service address is in the package or the catalogue.** A definition names a service; the
+  engine configuration holds the address and the list of allowed hosts, as it holds the Foundry
+  address for agents today.
+
+**The findings format.**
+
+- **A registry format `span`** of `{ text, offset, length }`, in Unicode code points. Every
+  finding that points into the text has a `span` member referencing it.
+- **The engine writes in the defaults the service leaves out:** every finding carries
+  `certainty`, `conditionality` and `association`.
+- **Every code the service returns is kept,** as a list of `{ system, code }`; a `computed` node
+  after the `detect` node keeps the systems an author wants.
+- **Relations are kept,** in a `relations` list beside `findings`. They come in the same service
+  call.
+
+**The editor (Milestone 41).** One section named "Agents and detectors", with a subsection for
+each, read from `agents.json`, `detectors.json`, `bindings.json` and the package's
+`resolve.json`. It is a view: no file is merged or replaced. It shows the bindings read-only.
+It is not called "contracts": "output contracts" is the v4 per-node schema catalogue (#93).
+
+**Left to new issues in Milestone 42 (not opened yet):**
+
+- **Attention readings as a second detector.** They need an open-weight model that we host, and
+  are not measured in Milestone 40.
+- **An author's choice among several bindings.** Not in Milestone 40: each format and producer
+  has one agent or detector, and #1385 decided that a node cannot name an agent. The shape
+  floated: the catalogue lists several attested candidates with one default, a package picks
+  among those only, and the engine configuration can narrow the list for a deployment. #1479
+  (an agent chosen by producer alone) touches the same file and is to be read before the issue
+  is worded.
+
+**The API node.** The owner's ruling: a package can call services hosted under
+`.consultologist.ai`. The engine allows only `https` hosts on its configured list and follows
+no redirect off it. The node kind, the producer its value carries, and how a query holding
+patient text is recorded (#245, #368) are decided in the #1441 round, which is about what was
+retrieved from such services.
+
 ## Still to do
 
-- **#1440's measuring half:** the owner reviews the eight notes and their expected answers; then
-  the rule is widened and fixed, and the notes are run through the classifier and the health
-  service.
 - **Still to grill:** grounding in retrieved sources (#1441), closed formats as verifiable
   (#1415), one classifier answering several questions (#1416), and recording an agent's tool
   calls (#1445).
