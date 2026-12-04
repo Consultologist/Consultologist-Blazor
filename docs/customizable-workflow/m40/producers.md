@@ -383,7 +383,7 @@ then runs on every node: the engine checks the detector's mapped reply against t
 
 // bindings.json: the producer level is already there; only `generated` has rows at 31
 "clinical_findings": {
-  "detected": { "detectorName": "text-analytics-health", "detectorVersion": 1 }
+  "detected": { "name": "text-analytics-health", "version": 1 }
 }
 
 // detectors.json, beside agents.json: the attested detectors
@@ -408,6 +408,25 @@ then runs on every node: the engine checks the detector's mapped reply against t
 - **No service address is in the package or the catalogue.** A definition names a service; the
   engine configuration holds the address and the list of allowed hosts, as it holds the Foundry
   address for agents today.
+
+**Binding rows are `{ name, version }` for agents and detectors alike** (2026-12-04). The
+producer above the row says which list to read: `detected` reads `detectors.json`, the other
+producers read `agents.json`.
+
+- **Renamed at 32:** `agentName` and `agentVersion` in `bindings.json`, and in `resolve.json`'s
+  `bindings` section (v31 part 07), which also keeps `via`. `resolve.json` is rewritten at every
+  publish, and a package never writes an agent's name, so the migration from 31 rewrites nothing
+  in a package for this.
+- **The catalogue gets a folder for 32** beside `agents/v31/`, holding the new `bindings.json`
+  and `detectors.json`. The 31 files stay as they are.
+- **The record needs no rename.** A node row already has
+  `"agent": { "name", "version", "binding" }` (v31 part 08). A `detect` node's row has a
+  `detector` member of the same shape. The row's own `kind` (`"agent"` or `"detect"`) says which
+  to expect, so no second `kind` is added.
+
+**The next spec version is written as 32 from here on.** Milestone 40 builds it: `detected`,
+`grounded` and `x-evidence`, the inputs decisions and #1547 all need it. The number is taken
+when building starts, in case Milestone 39 uses it first for a fix.
 
 **The findings format.**
 

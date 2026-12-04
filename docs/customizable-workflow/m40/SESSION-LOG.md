@@ -198,10 +198,15 @@ choice among several bindings). #1479 was read for #1586; it is not grilled yet.
 open. The scripts and raw replies are in `/home/factory/Projects/M40/scratch-detect/` (outside
 the repository; the 173 MB model was not kept).
 
+**After the close, the same day:** binding rows become `{ name, version }` for agents and
+detectors alike at 32, a `detect` row in the record gets a `detector` member shaped like `agent`,
+and the next spec version is written as 32. `m39-build` moved on 2026-12-04: the contract pins
+are at their releases (`v2026.12.1`) and area 19 is merged. Posted on #1440 as a second comment; committed and pushed.
+
 **Next session:**
 
 1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
-2. Read area 18 on `m39-build`.
+2. Read areas 18 and 19 on `m39-build`.
 3. Grill grounding in retrieved sources (#1441): it is expected to add a value to `x-evidence`,
    and it now carries the API node (the node kind, the producer of its value, and how a query
    holding patient text is recorded).
