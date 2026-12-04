@@ -1325,13 +1325,19 @@ This build (area 19) turns 31 on. It is released only once the owner approves it
      branch's commit, and never a version number already published.
 2. **The owner tests this build on dev** before it is released: it starts with `WorkflowPackages__PreviewSpecVersions`
    removed, and the migration, 31 jobs and 5–30 jobs all work.
-3. **The deployment:**
-   1. stop new jobs and drain, as "The drain" (above) says;
-   2. **remove `WorkflowPackages__PreviewSpecVersions`** from the app's settings, as part of the deployment. With it
+3. **The deployment.** Every startup of this build resolves the 31 agents catalogue, so a defect in it stops the whole
+   host, 5–30 jobs included, and the deploy itself runs no tests. So, in order:
+   1. the full test suite is green on the exact commit tagged for the release: the Api tests, the Web tests and the
+      browser suite, as `tests.yml` runs them;
+   2. the previous release is ready to redeploy before the deploy starts;
+   3. stop new jobs and drain, as "The drain" (above) says;
+   4. **remove `WorkflowPackages__PreviewSpecVersions`** from the app's settings, as part of the deployment. With it
       still listing 31 the host does not start, and says so: *"WorkflowPackages__PreviewSpecVersions lists '31', which
       this build already admits; this build has no preview versions, so remove the setting."*;
-   3. deploy;
-   4. check that `GET /api/Public/Engine` attests 31 under `AcceptedSpecVersions`, with `PreviewSpecVersions` empty.
+   5. deploy;
+   6. check that `GET /api/HttpProbe` answers 204 and that `GET /api/Public/Engine` attests 31 under
+      `AcceptedSpecVersions`, with `PreviewSpecVersions` empty, counted as [`docs/DURABLE_JOBS.md`](../DURABLE_JOBS.md),
+      "Checking that every instance has been replaced", says.
 4. **Once this build is live, 31 is on for every eligible account, with no separate switch.** What follows is index
    § 5, steps 5 to 7: the example packages are published at 31, the operator bulk-migrates every account package
    ("The bulk publish", above), and the production and operator pins move.
@@ -1343,7 +1349,9 @@ This build (area 19) turns 31 on. It is released only once the owner approves it
    - the weekly summary runs, reading the job index and mailing the operator, if `OperatorWeeklySummarySchedule` is set;
    - Profile's letter-details hint and previews and its time-zone card, and Help's model-errors section, show for every
      account, since each shows where the engine attests 31.
-5. **Rolling back** is the previous build, with the pins restored ([registry operations](registry-operations.md),
-   "Restoring the pins"). The preview setting is not put back on production.
+5. **Rolling back.** If the host does not start, or the check of step 3 fails, the first move is to redeploy the previous
+   release, which was made ready before the deploy. Rolling back is the previous build, with the pins restored
+   ([registry operations](registry-operations.md), "Restoring the pins"). The preview setting is not put back on
+   production.
 6. **The PR** stays unmerged until the owner approves the release. If `m39-build` is merged or deleted first, GitHub
    may change the PR's base to `main`, so its base is checked before anything is done with it.
