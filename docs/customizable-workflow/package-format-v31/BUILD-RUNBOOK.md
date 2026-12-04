@@ -154,7 +154,8 @@ its tags.
   Azure, milestones and closing issues belong to the user and the driver. Area issues stay open
   until the user merges `m39-build` into `main`.
 - **31 stays off in production.** Every area lands with 31 outside the compiled-in accepted
-  versions, admitted only through `WorkflowPackages__PreviewSpecVersions` (part 09 § 2.1).
+  versions, admitted only through `WorkflowPackages__PreviewSpecVersions` (part 09 § 2.1). The
+  one exception is area 19, which turns 31 on and is never merged by the driver (*Area 19*).
 - **Protected paths:** `.github/`, `.claude/`, `scripts/m39-build/`, `AGENTS.md`, `CLAUDE.md` and
   this runbook change only by the user's hand. A PR that touches them is refused by the driver; a
   hook on the server refuses the edit. A trap worth adding to `AGENTS.md` goes in the PR body under
@@ -172,8 +173,12 @@ checks all hold (a ready PR, no `needs-decision`, no protected path, every check
 - labels #1571 `m39-ready-unmerged`, comments there, notifies the user and stops.
 
 The merge call refuses area 19 as well, whatever reaches it. On later runs the driver skips an
-area labelled `m39-ready-unmerged`, without a session. To have a session change the PR, the user
-removes that label. `tests/Scripts/RunAreasTests.cs` runs the real driver to prove all of this.
+area labelled `m39-ready-unmerged`, without a session. `tests/Scripts/RunAreasTests.cs` runs the
+real driver to prove all of this.
+
+To have a session change the PR, the user records the changes on #1571, sets the PR back to draft
+and removes that label. A ready PR whose checks are green would only be labelled again; a draft
+fails the gate, so the driver starts a session.
 
 The driver starts area 19 only once its issue has no `needs-decision` label, which is the user's
 to remove.
