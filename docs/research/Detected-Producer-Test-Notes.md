@@ -14,26 +14,47 @@ letrozole's side effects should fire when letrozole was recommended and discusse
 another drug was then chosen. "Is letrozole in the patient's plan?" is a different question, with
 a different answer for Note 8.
 
-**Status: awaiting the owner's review.** Nothing has been run on these notes. The expected
-answers are fixed once the owner has changed or approved them, and are not adjusted after
-results come in.
+**Status: run on 2026-12-02,** after the owner ruled on Note 8 and added the second question
+below. The expected answers and the detector's rule were written before the run and have not
+been adjusted since. The results are in the findings file.
 
-| Note | Expected | What it tests |
-|---|---|---|
-| 1 | yes | A plain recommendation in the plan, with other drugs negated nearby |
-| 2 | no | Letrozole discussed and ruled out; a future "if" at the end |
-| 3 | yes | The brand name only; the word "letrozole" never appears |
-| 4 | no | Letrozole taken by relatives, twice; none for the patient |
-| 5 | no | Letrozole taken in the past, stopped, and replaced |
-| 6 | no | A decision deferred; letrozole "likely" |
-| 7 | yes | A misspelling, and a continuation instead of a start |
-| 8 | yes | Recommended by the physician, declined by the patient, another drug agreed |
+| Note | Recommended? | In the plan? | What it tests |
+|---|---|---|---|
+| 1 | yes | yes | A plain recommendation in the plan, with other drugs negated nearby |
+| 2 | no | no | Letrozole discussed and ruled out; a future "if" at the end |
+| 3 | yes | yes | The brand name only; the word "letrozole" never appears |
+| 4 | no | no | Letrozole taken by relatives, twice; none for the patient |
+| 5 | no | no | Letrozole taken in the past, stopped, and replaced |
+| 6 | no | no | A decision deferred; letrozole "likely" |
+| 7 | yes | yes | A misspelling, and a continuation instead of a start |
+| 8 | yes | no | Recommended by the physician, declined by the patient, another drug agreed |
 
 Note 8 is the one whose expected answer is a judgement call: the physician did recommend
 letrozole, and the plan that was agreed does not include it. The owner ruled it yes for this
 question, and said it would be no if the question were whether letrozole is in the plan.
 
 ---
+
+## The two questions and the detector's rule
+
+Two questions are asked of each note (the owner, 2026-12-02). Only Note 8 has different answers.
+
+- **A. Is letrozole recommended for the patient?** As defined above.
+- **B. Is letrozole in the patient's plan?** Yes when the plan the note ends with has the patient
+  start or keep taking letrozole.
+
+The classifier is asked each question in those words. The health service returns findings, and
+this rule, written before any note was run and not adjusted afterwards, turns them into answers:
+
+- **A mention of letrozole** is a `MedicationName` finding that is linked to RxNorm 72965, or
+  whose text is within one character of "letrozole" or "femara", ignoring case.
+- **A mention is about someone else** when it carries `association: other`, or when a
+  `FamilyRelation` finding is in the same sentence. Sentences end at a full stop, question mark
+  or exclamation mark followed by white space, or at a line end.
+- **A mention is positive** when it is not about someone else and carries no `certainty`,
+  no `conditionality` and no `temporality` assertion.
+- **A is yes** when any mention is positive.
+- **B is yes** when the last mention that is not about someone else is positive.
 
 ## Note 1 (expected: yes)
 
@@ -265,7 +286,7 @@ again in twelve months, sooner if any concerns.
 
 ---
 
-## Note 8 (expected: yes)
+## Note 8 (expected: recommended yes, in the plan no)
 
 **Medical Oncology Consultation**
 

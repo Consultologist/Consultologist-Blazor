@@ -144,13 +144,112 @@ A wrong answer is in bold. The last column is what Detector 1 returned for each 
 - **What SNLI's CC BY-SA 4.0 licence means** for a model trained on it.
 - **The published `judgement` agent,** which did not exist yet.
 
-## Where it stands
+## After the sixteen sentences
 
 - **Detector 2 is dropped** (the owner, 2026-12-02). It failed the one condition of the bar that
   a rule cannot fix.
-- **Detector 1 does not meet the bar on this set as measured,** but misses no negation. Its rule
-  is widened before the next set is run, to match a list of names as well as the code and to
-  treat a family relation in the same sentence as "about someone else", and is then fixed.
+- **Detector 1 does not meet the bar on that set as measured,** but misses no negation. Its rule
+  was widened before the next set was run, and then fixed.
 - **The bar is judged on a larger set:** whole fictional consult notes with the expected answers
-  written before any detector sees them, run through the classifier and Detector 1. The notes are
-  in [`Detected-Producer-Test-Notes.md`](Detected-Producer-Test-Notes.md).
+  written first, in [`Detected-Producer-Test-Notes.md`](Detected-Producer-Test-Notes.md).
+
+## The eight notes (2026-12-02)
+
+Eight whole fictional notes and two questions: A, "Is letrozole recommended for the patient?",
+and B, "Is letrozole in the patient's plan?". The notes, the expected answers and Detector 1's
+rule are in the test-notes file, all written before the run. The classifier was asked each
+question in those words; Detector 1 ran at model version `2023-12-01`.
+
+| Note | What it tests | Classifier A | Classifier B | Detector 1 A | Detector 1 B |
+|---|---|---|---|---|---|
+| 1 | plain recommendation | right | right | right | right |
+| 2 | ruled out, then "could be considered" later | right | right | **wrong** | **wrong** |
+| 3 | "Femara" only | right | right | right | right |
+| 4 | mother and sister took it | right | right | **wrong** | **wrong** |
+| 5 | past use, stopped | right | right | **wrong** | right |
+| 6 | decision deferred | right | right | right | right |
+| 7 | "letrazole", a continuation | right | right | right | right |
+| 8 | recommended, then declined | right | right | right | right |
+| **Total** | | 8 | 8 | 5 | 6 |
+
+- **The classifier: 16 of 16. Detector 1: 11 of 16.**
+- **The service reports each mention separately.** In Note 8 it returned "My recommendation was
+  letrozole" with no assertion and "She declined letrozole" as `certainty: negative`, each with
+  its own offset. That is what lets a rule answer A yes and B no, and it got both right.
+- **Note 2 is the service's miss.** "at which point letrozole could be considered" came back
+  with no assertion. In the sixteen sentences "may be considered" was marked uncertain and
+  conditional.
+- **Note 5 is the service's miss.** "started letrozole 2.5 mg daily in January 2024" came back
+  with no assertion, so nothing marks it as past. The two later mentions ("stopped taking",
+  "Remain off") were marked negative, which is why B came out right.
+- **Note 4 is the test's miss.** The notes are wrapped at about 100 characters and the rule ends
+  a sentence at a line end; the wrap fell between "Her sister" and "letrozole".
+
+**A diagnostic run, made after seeing the results:** the same notes with the line wraps removed
+and the same rule. Note 4 came out right on both questions. The service's findings for Notes 2
+and 5 were the same. That gives 13 of 16. The table above stays as the measured result.
+
+**Against the bar, Detector 1 fails on whole notes either way:** Note 2 is a hedge the classifier
+catches and the service does not mark, and its findings hold nothing a rule could use. It is good
+at explicit negation beside the drug, and weaker at "later", "previously" and conditions spread
+across a sentence.
+
+## A `grounded` classifier on the same texts (2026-12-02)
+
+The classifier again, with only its schema changed: an `evidence` member, a list of
+`{ source, quote }`, as decided for the `grounded` producer (#1439). Instructions, model and
+reasoning effort were unchanged. The `quote` description said: "A passage copied from the source
+exactly, character for character: no changed spelling, no added or dropped words, no ellipsis."
+The prompt named the text `input.consult_draft`. A throwaway script made the check: Unicode NFC,
+runs of whitespace collapsed to one space, case kept, then an exact match.
+
+| Set | Answers right | Quotes written | Quotes found |
+|---|---|---|---|
+| Sixteen sentences, one run | 16 of 16 | 16 | 16 |
+| Eight notes, both questions, first run | 16 of 16 | 28 | 28 |
+| Eight notes, both questions, second run | 16 of 16 | 26 | 26 |
+
+- **70 quotes, none failing,** each occurring once in its text, each naming the right source.
+- **The quotes keep what the note says.** For Note 7: "Plan. Continue letrazole 2.5 milligrams
+  daily, repeat prescription for twelve months given." For Note 3: "Femara 2.5 mg by mouth once
+  daily, starting today."
+- **The `reason` is still the model's own words.** Beside the Note 7 quote the reason says
+  "continuing letrozole 2.5 mg daily"; for Note 4 it writes "tumor" where the note has "tumour".
+  Only `evidence` is checked.
+- **A "no" still had quotes.** For Note 4: "hormone-blocking tablets have no role in her
+  treatment". No reply had an empty list.
+- **The whitespace rule mattered.** Some quotes carried the note's line breaks and one had a
+  space where the note breaks the line; all pass only because whitespace is collapsed.
+- **A quote may start inside a list item.** The Note 3 quote drops the leading "1." and still
+  matches.
+- **Not the same on every run:** the second run wrote 26 quotes where the first wrote 28.
+
+One whole reply, for Note 8 and question B:
+
+```json
+{
+  "answer": false,
+  "reason": "Letrozole was recommended but the patient declined it; the plan specifies tamoxifen instead.",
+  "evidence": [
+    { "source": "input.consult_draft", "quote": "She declined letrozole." },
+    { "source": "input.consult_draft", "quote": "1. Tamoxifen 20 mg daily for five years." }
+  ]
+}
+```
+
+Limits: the set is small and fictional, and one person wrote the notes and the wording of the
+`evidence` descriptions. No quote failed, so the retry path is untested, and nothing here says
+how often a quote fails on messier text such as a scanned referral. The check shows that a quote
+exists, not that it supports the answer.
+
+## Where it stands
+
+- **`grounded` did here what `detected` was meant to do:** an answer tied to passages in the
+  note and checked by the engine, at the classifier's accuracy. It is not the same on every run.
+- **The owner intends to build `detected` all the same,** with Text Analytics for health as its
+  first detector and its measured misses documented with it. The decisions are in
+  [`producers.md`](../customizable-workflow/m40/producers.md).
+- **Attention readings are not measured in Milestone 40.**
+- **The scripts and raw replies** were kept outside the repository, in
+  `/home/factory/Projects/M40/scratch-detect/` on the planning machine. The model file was not
+  kept.
