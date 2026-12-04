@@ -91,25 +91,17 @@ public sealed class V31PackagePublisher(
     /// <summary>The pipeline; a test's seam.</summary>
     internal Func<IReadOnlyDictionary<string, byte[]>, PublishOptions, Task<PublishOutcome>> Pipeline { get; init; } = PackagePublish.RunAsync;
 
-    /// <summary>D3: whether the request's files are a 31 package: <c>manifest.json</c> parses as an object whose <c>specVersion</c> is the integer 31.</summary>
-    public static bool IsV31(IReadOnlyDictionary<string, string>? files)
-    {
-        if (files == null || !files.TryGetValue(ManifestFile, out var text) || text == null)
-            return false;
-
-        try
-        {
-            return JsonNode.Parse(text) is JsonObject manifest
-                && manifest["specVersion"] is JsonValue value
-                && value.GetValueKind() == JsonValueKind.Number
-                && value.TryGetValue<int>(out var specVersion)
-                && specVersion == 31;
-        }
-        catch (Exception e) when (e is JsonException or InvalidOperationException or ArgumentException or FormatException)
-        {
-            return false;
-        }
-    }
+    /// <summary>
+    /// D3, D12: whether the request's files are a 31 package: they hold a non-null <c>manifest.json</c> whose text
+    /// <see cref="WorkflowPackageManifestJson.TryReadSpecVersion"/> reads as the integer 31 (the member's name matched
+    /// case-insensitively, the first one written deciding), the way every other reader of a manifest reads it.
+    /// </summary>
+    public static bool IsV31(IReadOnlyDictionary<string, string>? files) =>
+        files != null
+        && files.TryGetValue(ManifestFile, out var text)
+        && text != null
+        && WorkflowPackageManifestJson.TryReadSpecVersion(text, out var specVersion)
+        && specVersion == 31;
 
     /// <summary>
     /// D5: null when the request may go on. A migration report from a caller who is not the operator is today's forbidden
