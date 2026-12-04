@@ -558,6 +558,30 @@ public class V31PackageContentTests
         Assert.Empty(rig.Registry.Changes);
     }
 
+    [Fact]
+    public async Task A31PackageWrittenWithSpecVersion_TakesThe31Branch_AtImport()
+    {
+        var rig = new Rig();
+        var upload = ResolveFixture.NestedNote();
+        var manifest = SourceFixture.Text(upload, "manifest.json");
+        var renamed = manifest.Replace("\"specVersion\"", "\"SpecVersion\"", StringComparison.Ordinal);
+        Assert.NotEqual(manifest, renamed);
+        upload.With("manifest.json", renamed);
+
+        var response = await rig.IngestAsync(Zip(upload));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = Body(response);
+        Assert.Equal(
+            [
+                "The manifest is missing 'specVersion'; every member is written, and null means none.",
+                "The manifest in 'manifest.json' declares unknown member 'SpecVersion'. Did you mean 'specVersion'?",
+            ],
+            body["errors"]!.AsArray().Select(e => (string)e!));
+        Assert.Equal("The manifest is missing 'specVersion'; every member is written, and null means none.", (string)body["error"]!);
+        Assert.Empty(rig.Registry.Changes);
+    }
+
     public static TheoryData<string[]> Evidence() => [["resolve.json"], ["lock.json"], ["resolve.json", "lock.json", "publish-report.json", "publish.json"]];
 
     [Theory]

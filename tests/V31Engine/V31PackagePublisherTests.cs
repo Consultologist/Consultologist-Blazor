@@ -153,6 +153,53 @@ public class V31PackagePublisherTests
         Assert.False(V31PackagePublisher.IsV31(null));
     }
 
+    [Theory]
+    [InlineData("{\"SpecVersion\": 31}", true)]
+    [InlineData("{\"SPECVERSION\": 31}", true)]
+    [InlineData("{\"SpecVersion\": 30}", false)]
+    [InlineData("{\"specVersion\": 30, \"SpecVersion\": 31}", false)]
+    [InlineData("{\"SpecVersion\": 31, \"specVersion\": 30}", true)]
+    [InlineData("{\"specVersion\": 31}", true)]
+    [InlineData("{\"specVersion\": 30}", false)]
+    [InlineData("{\"specVersion\": \"31\"}", false)]
+    [InlineData("{\"specVersion\": 31.5}", false)]
+    [InlineData("[31]", false)]
+    [InlineData("not json", false)]
+    [InlineData("null", false)]
+    public void IsV31_ReadsTheVersion_AsTryReadSpecVersionDoes(string manifest, bool expected)
+    {
+        var files = new Dictionary<string, string> { ["manifest.json"] = manifest };
+
+        Assert.Equal(expected, V31PackagePublisher.IsV31(files));
+        Assert.Equal(WorkflowPackageManifestJson.TryReadSpecVersion(manifest, out var version) && version == 31, V31PackagePublisher.IsV31(files));
+    }
+
+    [Fact]
+    public void IsV31_IsFalse_ForANullManifestFileValue() =>
+        Assert.False(V31PackagePublisher.IsV31(new Dictionary<string, string>(StringComparer.Ordinal) { ["manifest.json"] = null! }));
+
+    [Fact]
+    public async Task A31PackageWrittenWithSpecVersion_TakesThe31Branch_AtPublish()
+    {
+        var rig = new Rig();
+        var files = await Files();
+        var renamed = files["manifest.json"].Replace("\"specVersion\"", "\"SpecVersion\"", StringComparison.Ordinal);
+        Assert.NotEqual(files["manifest.json"], renamed);
+        files["manifest.json"] = renamed;
+
+        var result = await rig.Publisher().PublishAsync(OwnerId, Kind, Request(files), CancellationToken.None);
+
+        Assert.False(result.Succeeded);
+        Assert.False(result.Forbidden);
+        Assert.Equal(
+            [
+                "The manifest is missing 'specVersion'; every member is written, and null means none.",
+                "The manifest in 'manifest.json' declares unknown member 'SpecVersion'. Did you mean 'specVersion'?",
+            ],
+            result.Errors);
+        rig.AssertNothingWritten();
+    }
+
     // ---- published ----------------------------------------------------------------------------------------------------
 
     [Fact]
