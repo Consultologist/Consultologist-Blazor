@@ -191,27 +191,22 @@ pass the bar. A `detect` node names a format and the detector is picked by a `de
 `bindings.json`, with the attested detectors in a new `detectors.json`. The owner also ruled that
 a package can call services under `.consultologist.ai`; its shape is decided with #1441.
 
-**State on 2026-12-04:** the changes made after `d5344a47` are in the working tree, not
-committed; the owner's last instruction on committing was "Need to think about this before
-commiting the changes in notes". The scripts and raw replies are copied to
-`/home/factory/Projects/M40/scratch-detect/` (outside the repository; the 173 MB model was not
-kept, and `/tmp` is memory-backed).
-
-**Not done yet, and waiting on the owner's word:**
-
-- The eight-note and `grounded` results and this round's decisions are **not posted** on #1440
-  or #1439.
-- The two Milestone 42 issues (attention readings; an author's choice among bindings) are **not
-  opened**. #1479 is to be read first.
+**State at the close on 2026-12-04:** everything is committed and pushed. Posted: the eight-note
+results and the round's decisions on #1440, and the `grounded` classifier's results on #1439.
+Opened in Milestone 42: #1585 (attention readings as a second detector) and #1586 (an author's
+choice among several bindings). #1479 was read for #1586; it is not grilled yet. #1440 is left
+open. The scripts and raw replies are in `/home/factory/Projects/M40/scratch-detect/` (outside
+the repository; the 173 MB model was not kept).
 
 **Next session:**
 
 1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
 2. Read area 18 on `m39-build`.
-3. Read #1479, then open the two Milestone 42 issues and post on #1440 and #1439, on the owner's
-   word.
-4. Grill grounding in retrieved sources (#1441): it is expected to add a value to `x-evidence`,
-   and it now carries the API node. Then #1415, #1416 and #1445, none read in full yet.
+3. Grill grounding in retrieved sources (#1441): it is expected to add a value to `x-evidence`,
+   and it now carries the API node (the node kind, the producer of its value, and how a query
+   holding patient text is recorded).
+4. Then #1479 (the `via` value, now with `detected` rows in `bindings.json`), #1415, #1416 and
+   #1445. Ask the owner whether #1440 closes.
 
 ## Session 2 (2026-11-26 and 2026-11-27): the inputs group, eight rounds
 

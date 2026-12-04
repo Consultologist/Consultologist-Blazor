@@ -425,16 +425,16 @@ each, read from `agents.json`, `detectors.json`, `bindings.json` and the package
 `resolve.json`. It is a view: no file is merged or replaced. It shows the bindings read-only.
 It is not called "contracts": "output contracts" is the v4 per-node schema catalogue (#93).
 
-**Left to new issues in Milestone 42 (not opened yet):**
+**Left to Milestone 42, as two issues opened on 2026-12-04:**
 
-- **Attention readings as a second detector.** They need an open-weight model that we host, and
+- **Attention readings as a second detector (#1585).** They need an open-weight model that we host, and
   are not measured in Milestone 40.
-- **An author's choice among several bindings.** Not in Milestone 40: each format and producer
+- **An author's choice among several bindings (#1586).** Not in Milestone 40: each format and producer
   has one agent or detector, and #1385 decided that a node cannot name an agent. The shape
   floated: the catalogue lists several attested candidates with one default, a package picks
   among those only, and the engine configuration can narrow the list for a deployment. #1479
-  (an agent chosen by producer alone) touches the same file and is to be read before the issue
-  is worded.
+  (an agent chosen by producer alone, Milestone 40) touches the same file; #1586 leaves the
+  `via` value for a chosen binding to be decided with it.
 
 **The API node.** The owner's ruling: a package can call services hosted under
 `.consultologist.ai`. The engine allows only `https` hosts on its configured list and follows
