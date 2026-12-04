@@ -257,6 +257,18 @@ public class PinHealthTests
     }
 
     [Fact]
+    public async Task A31PinAtLatest_WhoseResolveIsCancelled_EndsTheRun()
+    {
+        var rig = new Rig31();
+        var latest = new WorkflowPackageRef("example-nested-note", "latest");
+        rig.Registry.Latest["example-nested-note"] = "v2026.12.1";
+        rig.Versions.ResolveVersionAsync(latest, Arg.Any<CancellationToken>()).Returns(Task.FromException<string>(new OperationCanceledException()));
+        rig.Store.ResolveAsync(latest, Arg.Any<CancellationToken>()).ThrowsAsync(ReaderRefuses31(latest));
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => rig.RunAllAsync(latest));
+    }
+
+    [Fact]
     public async Task A32PinWithNoStamp_IsStranded_ListingTheVersionsTheEngineRuns()
     {
         // #1571: the 5 to 30 store's reader refuses 32 with the versions the engine admits and runs, 5 to 31

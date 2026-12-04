@@ -1173,7 +1173,7 @@ public class WorkflowPackagePublisherTests
     [Fact]
     public async Task TheRoute_AnswersAPublishWhoseSourceTheReaderRefuses_400WithTheReadersSentence()
     {
-        // the refusal is a 400 { errors } with no Forbidden and no report, not the 500 an escaping exception made
+        // the refusal is a 400 { errors } with no Forbidden and no report; no exception escapes to a 500
         const string source = "general@v2026.12.1";
         var refusal = Assert.Throws<WorkflowPackageSpecVersionException>(() =>
             WorkflowPackageStore.ReadManifest("""{"specVersion":31}""", source));
