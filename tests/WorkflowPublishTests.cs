@@ -3,6 +3,7 @@ using Consultologist.Api.Auth;
 using Consultologist.Api.Workflow;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
+using NSubstitute;
 
 using Consultologist.PackageFormat;
 namespace Consultologist.Api.Tests;
@@ -1151,6 +1152,84 @@ public class WorkflowPackagePublisherTests
         var refusal = Assert.Single(result.Errors, error => error.StartsWith($"specVersion {specVersion} is not supported", StringComparison.Ordinal));
         Assert.EndsWith(", 29, 30 or 31 (pre-v5 packages are archived; see registry-operations.md).", refusal, StringComparison.Ordinal);
         Assert.Empty(writer.Blobs);
+    }
+
+    private static WorkflowPackagePublisher PublisherWhoseSourceIsRefused(WorkflowPackageSpecVersionException refusal, FakeRegistryWriter writer, FakeOwnership ownership)
+    {
+        var store = Substitute.For<IWorkflowPackageStore>();
+        store.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
+            .Returns<Task<WorkflowPackage>>(_ => throw refusal);
+        return new WorkflowPackagePublisher(
+            store,
+            writer,
+            new FakeSettingsStore(),
+            Catalog,
+            new FixedTimeProvider(new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero)),
+            NullLogger<WorkflowPackagePublisher>.Instance,
+            ownership,
+            TestFormats.Catalog);
+    }
+
+    [Fact]
+    public async Task TheRoute_AnswersAPublishWhoseSourceTheReaderRefuses_400WithTheReadersSentence()
+    {
+        // the refusal is a 400 { errors } with no Forbidden and no report, not the 500 an escaping exception made
+        const string source = "general@v2026.12.1";
+        var refusal = Assert.Throws<WorkflowPackageSpecVersionException>(() =>
+            WorkflowPackageStore.ReadManifest("""{"specVersion":31}""", source));
+        var writer = new FakeRegistryWriter();
+        var authorizer = Substitute.For<IAccountAuthorizer>();
+        authorizer.AuthorizeAsync(Arg.Any<Microsoft.Azure.Functions.Worker.Http.HttpRequestData>(), Arg.Any<CancellationToken>())
+            .Returns(Consultologist.Api.Tests.V31Engine.AdminDrainTests.Admin.Account(OwnerId));
+        var functions = new WorkflowPackages(
+            Substitute.For<IWorkflowPackageStore>(), Substitute.For<IWorkflowPackagePinResolver>(),
+            PublisherWhoseSourceIsRefused(refusal, writer, new FakeOwnership()),
+            ingestor: null!, lineage: null!, containerFactory: null!, authorizer,
+            Substitute.For<IWorkflowPackageOwnership>(), NullLogger<WorkflowPackages>.Instance);
+        var (manifest, files) = V30Package.Minimal();
+        var body = System.Text.Json.JsonSerializer.Serialize(Request(source: source, manifest: manifest, files: files), WorkflowPackageManifestJson.WriteOptions);
+
+        var response = await functions.PublishAsync(Consultologist.Api.Tests.V31Engine.FakeHttp.Request("POST", body));
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+        var answered = System.Text.Json.Nodes.JsonNode.Parse(Consultologist.Api.Tests.V31Engine.FakeHttp.TextOf(response))!;
+        Assert.Equal(refusal.Message, (string)Assert.Single(answered["errors"]!.AsArray())!);
+        Assert.Empty(writer.Blobs);
+    }
+
+    [Theory]
+    [InlineData(31, "Workflow package general@v2026.12.1 is specVersion 31, which the specVersion 5 to 30 reader does not read.")]
+    [InlineData(32, null)]
+    [InlineData(4, null)]
+    public async Task APublishWhoseSourceTheReaderRefuses_IsRefusedInTheReadersWords_AndWritesNothing(int sourceSpecVersion, string? sentence)
+    {
+        // the source resolves by throwing what the 5-30 reader throws for it; the body is a valid 30 package
+        const string source = "general@v2026.12.1";
+        var refusal = Assert.Throws<WorkflowPackageSpecVersionException>(() =>
+            WorkflowPackageStore.ReadManifest($$"""{"specVersion":{{sourceSpecVersion}}}""", source));
+        var writer = new FakeRegistryWriter();
+        var ownership = new FakeOwnership();
+        var publisher = PublisherWhoseSourceIsRefused(refusal, writer, ownership);
+        var (manifest, files) = V30Package.Minimal();
+
+        var result = await publisher.PublishAsync(OwnerId, null, Request(source: source, manifest: manifest, files: files), CancellationToken.None);
+
+        Assert.False(result.Succeeded);
+        Assert.False(result.Forbidden);
+        var error = Assert.Single(result.Errors);
+        Assert.Equal(refusal.Message, error);
+        if (sentence != null)
+        {
+            Assert.Equal(sentence, error);
+        }
+        else
+        {
+            Assert.StartsWith($"Workflow package general@v2026.12.1 is specVersion {sourceSpecVersion}; this engine runs specVersion 5 or 6 or ", error, StringComparison.Ordinal);
+            Assert.EndsWith(" or 30 or 31. Pre-v5 packages are archived and not executable.", error, StringComparison.Ordinal);
+        }
+
+        Assert.Empty(writer.Blobs);
+        Assert.Empty(ownership.Records);
     }
 }
 
