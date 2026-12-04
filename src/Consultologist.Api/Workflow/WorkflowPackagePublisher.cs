@@ -158,6 +158,12 @@ public sealed class WorkflowPackagePublisher
                     null,
                     new[] { $"Source package {sourceRef} could not be resolved: it is not in the registry or is not executable." });
             }
+            catch (WorkflowPackageSpecVersionException ex)
+            {
+                // The 5-30 reader refuses the source's specVersion in its own sentence.
+                _logger.LogWarning(ex, "Publish rejected: source package's specVersion is not read. Source={Source}", sourceRef);
+                return new WorkflowPackagePublishResult(null, new[] { ex.Message });
+            }
         }
 
         var name = target.Name!;
