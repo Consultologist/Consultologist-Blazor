@@ -121,7 +121,7 @@ public class PinHealthTests
         var registry = new FakeRegistry();
         registry.Latest["general"] = "v2026.08.1";
 
-        var report = await new PinHealthReporter(accounts, resolver, store, catalog, V31Job.StoreOver(registry), SpecVersionAdmissionTests.With(null))
+        var report = await new PinHealthReporter(accounts, resolver, store, catalog, V31Job.StoreOver(registry), Substitute.For<IWorkflowPackageVersions>(), SpecVersionAdmissionTests.With(null))
             .RunAsync(CancellationToken.None);
 
         Assert.Equal(3, report.Accounts);
@@ -158,7 +158,7 @@ public class PinHealthTests
         var store = Substitute.For<IWorkflowPackageStore>();
         store.ResolveAsync(healthy, Arg.Any<CancellationToken>()).Returns(new WorkflowPackage(V7Fixtures.MultiDeliverable()));
         var catalog = OutputContractCatalog.Load(Path.Combine(RepoRoot(), "external", "consultologist-agents", "agents"));
-        var reporter = new PinHealthReporter(accounts, pins, store, catalog, compiled, SpecVersionAdmissionTests.With(null));
+        var reporter = new PinHealthReporter(accounts, pins, store, catalog, compiled, Substitute.For<IWorkflowPackageVersions>(), SpecVersionAdmissionTests.With(null));
 
         var report = await reporter.RunAsync(CancellationToken.None);
 
@@ -215,6 +215,45 @@ public class PinHealthTests
 
         Assert.Equal(PinHealthStatuses.Stranded, pin.Status);
         Assert.Equal("Workflow example-nested-note@v2026.12.1 isn't published.", pin.Reason);
+        await rig.Versions.DidNotReceiveWithAnyArgs().ResolveVersionAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task A31PinAtLatest_WithNoStamp_NamesTheVersionItResolvedTo()
+    {
+        var rig = new Rig31();
+        var latest = new WorkflowPackageRef("example-nested-note", "latest");
+        var resolved = new WorkflowPackageRef("example-nested-note", "v2026.12.1");
+        rig.Registry.Latest["example-nested-note"] = "v2026.12.1";
+        rig.Versions.ResolveVersionAsync(latest, Arg.Any<CancellationToken>()).Returns("v2026.12.1");
+        rig.Store.ResolveAsync(latest, Arg.Any<CancellationToken>()).ThrowsAsync(ReaderRefuses31(resolved));
+
+        var pin = await rig.RunAsync(latest);
+
+        Assert.Equal(PinHealthStatuses.Stranded, pin.Status);
+        Assert.Equal("Workflow example-nested-note@v2026.12.1 isn't published.", pin.Reason);
+    }
+
+    [Fact]
+    public async Task A31PinAtLatest_WhoseVersionCannotBeResolvedAgain_IsClassifiedAsThatFault()
+    {
+        var rig = new Rig31();
+        var latest = new WorkflowPackageRef("example-nested-note", "latest");
+        var other = new WorkflowPackageRef("other-note", "latest");
+        var fault = new InvalidOperationException("The pointer vanished.");
+        rig.Registry.Latest["example-nested-note"] = "v2026.12.1";
+        rig.Registry.Latest["other-note"] = "v2026.12.2";
+        rig.Versions.ResolveVersionAsync(latest, Arg.Any<CancellationToken>()).Returns(Task.FromException<string>(fault));
+        rig.Versions.ResolveVersionAsync(other, Arg.Any<CancellationToken>()).Returns("v2026.12.2");
+        rig.Store.ResolveAsync(latest, Arg.Any<CancellationToken>()).ThrowsAsync(ReaderRefuses31(latest));
+        rig.Store.ResolveAsync(other, Arg.Any<CancellationToken>()).ThrowsAsync(ReaderRefuses31(other));
+
+        var report = await rig.RunAllAsync(latest, other);
+
+        var faulted = report.Pins.Single(pin => pin.Ref == latest.ToString());
+        Assert.Equal(PinHealth.Classify(fault), (faulted.Status, faulted.Reason));
+        var second = report.Pins.Single(pin => pin.Ref == other.ToString());
+        Assert.Equal((PinHealthStatuses.Stranded, "Workflow other-note@v2026.12.2 isn't published."), (second.Status, second.Reason));
     }
 
     [Fact]
@@ -324,17 +363,38 @@ public class PinHealthTests
 
         public IWorkflowPackageStore Store { get; } = Substitute.For<IWorkflowPackageStore>();
 
-        public async Task<PinHealthEntry> RunAsync(WorkflowPackageRef packageRef)
+        /// <summary>Answers an exact ref's own version, as the store does; a test overrides it for a <c>latest</c> ref.</summary>
+        public IWorkflowPackageVersions Versions { get; } = DefaultVersions();
+
+        private static IWorkflowPackageVersions DefaultVersions()
+        {
+            var versions = Substitute.For<IWorkflowPackageVersions>();
+            versions.ResolveVersionAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
+                .Returns(call => call.Arg<WorkflowPackageRef>().Version);
+            return versions;
+        }
+
+        public async Task<PinHealthEntry> RunAsync(WorkflowPackageRef packageRef) =>
+            Assert.Single((await RunAllAsync(packageRef)).Pins);
+
+        /// <summary>One account per ref, in order.</summary>
+        public async Task<PinHealthResponse> RunAllAsync(params WorkflowPackageRef[] packageRefs)
         {
             var accounts = Substitute.For<IAccountStore>();
-            accounts.ListAsync(Arg.Any<CancellationToken>()).Returns(new List<AccountSummary> { new("user-a", AccountStatuses.Active) });
             var pins = Substitute.For<IWorkflowPackagePinResolver>();
-            pins.ResolvePinAsync("user-a", Arg.Any<CancellationToken>()).Returns(packageRef);
+            var list = new List<AccountSummary>();
+            for (var i = 0; i < packageRefs.Length; i++)
+            {
+                var user = "user-" + i;
+                list.Add(new(user, AccountStatuses.Active));
+                pins.ResolvePinAsync(user, Arg.Any<CancellationToken>()).Returns(packageRefs[i]);
+            }
+
+            accounts.ListAsync(Arg.Any<CancellationToken>()).Returns(list);
             var catalog = OutputContractCatalog.Load(Path.Combine(RepoRoot(), "external", "consultologist-agents", "agents"));
 
-            var report = await new PinHealthReporter(accounts, pins, Store, catalog, CompiledStore(), SpecVersionAdmissionTests.With(null))
+            return await new PinHealthReporter(accounts, pins, Store, catalog, CompiledStore(), Versions, SpecVersionAdmissionTests.With(null))
                 .RunAsync(CancellationToken.None);
-            return Assert.Single(report.Pins);
         }
 
         private CompiledPackageStore CompiledStore() =>
