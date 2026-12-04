@@ -5389,8 +5389,10 @@
     private IReadOnlyList<string> EffectiveTags => tagsEdit ?? LoadedTags;
 
     /// <summary>
-    /// Mirrors WorkflowPackageValidator.AcceptedSpecVersions' maximum — the
-    /// newest format the registry will PUBLISH. Kept by hand so the client never
+    /// Mirrors the maximum of WorkflowPackageManifestJson.ReaderSpecVersions — the
+    /// newest format the Editor composes and imports (the engine's own set,
+    /// WorkflowPackageValidator.AcceptedSpecVersions, is what the registry
+    /// will PUBLISH). Kept by hand so the client never
     /// fetches it (WorkflowPackagePicker mirrors the floor the same way);
     /// internal so SpecVersionMirrorTests can prove the mirror still matches
     /// the library's set. Not necessarily runnable: see RunnableSpecVersion.
@@ -5417,8 +5419,9 @@
     private const int LastStagedSpecVersion = 24;
 
     /// <summary>
-    /// Mirrors WorkflowPackageStore.SupportedSpecVersions' maximum — the
-    /// newest format the engine will RUN. Below NewestSpecVersion while a
+    /// Mirrors the maximum of WorkflowPackageManifestJson.ReaderSpecVersions — the
+    /// newest format the Editor authors and the 5–30 store runs (the engine's
+    /// own set, WorkflowPackageStore.SupportedSpecVersions, is what it admits). Below NewestSpecVersion while a
     /// format is publishable but not yet executable (v10 § 10, #492), which
     /// the editor says up front rather than letting an author publish into
     /// silence: the not-yet-runnable notice, its publish-success sentence
@@ -6296,7 +6299,7 @@
                 IReadOnlyList<PF.TemplatePreviewGate> gates = Array.Empty<PF.TemplatePreviewGate>();
                 try
                 {
-                    var manifest = PF.WorkflowPackageManifestJson.Read(ComposeManifest().GetRawText(), content?.Ref ?? "the package", PF.WorkflowPackageValidator.AcceptedSpecVersions);
+                    var manifest = PF.WorkflowPackageManifestJson.Read(ComposeManifest().GetRawText(), content?.Ref ?? "the package", PF.WorkflowPackageManifestJson.ReaderSpecVersions, PF.WorkflowPackageValidator.AcceptedSpecVersions);
                     // v28 (#1285): the prompts a 28 manifest implies, as the engine reads them.
                     var previewFiles = AssembleFiles();
                     manifest = PF.WorkflowImpliedPaths.WithImpliedPrompts(manifest, previewFiles);
@@ -11783,7 +11786,7 @@
         PF.WorkflowPackageManifest manifest;
         try
         {
-            manifest = PF.WorkflowPackageManifestJson.Read(ComposeManifest().GetRawText(), content?.Ref ?? "the package", PF.WorkflowPackageValidator.AcceptedSpecVersions);
+            manifest = PF.WorkflowPackageManifestJson.Read(ComposeManifest().GetRawText(), content?.Ref ?? "the package", PF.WorkflowPackageManifestJson.ReaderSpecVersions, PF.WorkflowPackageValidator.AcceptedSpecVersions);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -20371,7 +20374,7 @@
             ImportedPackage built;
             try
             {
-                built = BuildImportedContent(bytes, PF.WorkflowPackageValidator.AcceptedSpecVersions);
+                built = BuildImportedContent(bytes, PF.WorkflowPackageManifestJson.ReaderSpecVersions);
             }
             catch (JsonException ex)
             {
@@ -20467,7 +20470,7 @@
 
         files.Remove("manifest.json");
 
-        var manifest = PF.WorkflowPackageManifestJson.Read(manifestText, "the imported package", accepted);
+        var manifest = PF.WorkflowPackageManifestJson.Read(manifestText, "the imported package", accepted, PF.WorkflowPackageValidator.AcceptedSpecVersions);
         var manifestElement = JsonDocument.Parse(manifestText).RootElement.Clone();
         var content = new WorkflowPackageContentResponse(manifest.Name, manifest.Version, manifest.SpecVersion, manifestElement, files);
         return new ImportedPackage(content, manifest, files);
@@ -20478,7 +20481,7 @@
     // corrupt stored import falls back to the registry rather than wedging.
     private void ApplyStoredImport(ImportDraft draft)
     {
-        var built = BuildImportedContent(Convert.FromBase64String(draft.ZipBase64), PF.WorkflowPackageValidator.AcceptedSpecVersions);
+        var built = BuildImportedContent(Convert.FromBase64String(draft.ZipBase64), PF.WorkflowPackageManifestJson.ReaderSpecVersions);
         content = built.Content;
         importZipBase64 = draft.ZipBase64;
         editingRef = null;

@@ -24,8 +24,8 @@ namespace Consultologist.Api.Tests.V31Engine;
 /// <summary>
 /// #1508 (specVersion 31, area 11, Task 16; part 07 § 5; D2 to D5): <c>WorkflowPackages/Publish</c>'s 31 branch
 /// (<see cref="WorkflowPackagePublisher"/> into <see cref="V31PackagePublisher"/>) over substitutes for the registry, the
-/// settings, the ownership record and the operator's alerts, on the nested-note package with one passing test. With the
-/// preview setting unset a 31 publish answers S09-001 and touches nothing. Content is fictional (Margaret Okafor).
+/// settings, the ownership record and the operator's alerts, on the nested-note package with one passing test. Content
+/// is fictional (Margaret Okafor).
 /// </summary>
 public class V31PackagePublisherTests
 {
@@ -98,7 +98,7 @@ public class V31PackagePublisherTests
                 });
         }
 
-        public WorkflowPackagePublisher Publisher(string? preview = "31")
+        public WorkflowPackagePublisher Publisher()
         {
             var v31 = new V31PackagePublisher(
                 Registry, Writer, Settings, Ownership, Types, V31Job.Toolchain.Value, Limits, Alerts,
@@ -113,7 +113,7 @@ public class V31PackagePublisherTests
             return new WorkflowPackagePublisher(
                 Store, Writer, Settings, OutputContractCatalog.Load(), new FixedTimeProvider(Now),
                 NullLogger<WorkflowPackagePublisher>.Instance, Ownership, FormatCatalogLoader.Load(),
-                SpecVersionAdmissionTests.With(preview), v31);
+                SpecVersionAdmissionTests.With(null), v31);
         }
 
         /// <summary>The stored files of the write that won.</summary>
@@ -137,27 +137,7 @@ public class V31PackagePublisherTests
     private static JsonObject Manifest(IReadOnlyList<PublishFile> files) =>
         JsonNode.Parse(Text(files.Single(f => f.Path == "manifest.json").Bytes))!.AsObject();
 
-    // ---- not admitted -------------------------------------------------------------------------------------------------
-
-    [Fact]
-    public async Task WithThePreviewSettingUnset_A31Publish_AnswersS09001_AndReadsAndWritesNothing()
-    {
-        var rig = new Rig();
-
-        var result = await rig.Publisher(preview: null).PublishAsync(OwnerId, Kind, Request(await Files(), slug: "breast"), CancellationToken.None);
-
-        Assert.False(result.Succeeded);
-        Assert.False(result.Forbidden);
-        Assert.Equal([SpecVersionAdmissionTests.With(null).NotSupported(31)], result.Errors);
-        Assert.Null(result.Report);
-        Assert.Empty(rig.Options);
-        Assert.Empty(rig.Registry.ReceivedCalls());
-        Assert.Empty(rig.Writer.ReceivedCalls());
-        Assert.Empty(rig.Settings.ReceivedCalls());
-        Assert.Empty(rig.Ownership.ReceivedCalls());
-        Assert.Empty(rig.Store.ReceivedCalls());
-        Assert.Empty(rig.Alerts.ReceivedCalls());
-    }
+    // ---- the 31 branch ------------------------------------------------------------------------------------------------
 
     [Theory]
     [InlineData("{\"specVersion\": 30}")]
@@ -171,6 +151,53 @@ public class V31PackagePublisherTests
         Assert.False(V31PackagePublisher.IsV31(new Dictionary<string, string> { ["manifest.json"] = manifest }));
         Assert.False(V31PackagePublisher.IsV31(new Dictionary<string, string> { ["nodes/index.json"] = "{\"specVersion\": 31}" }));
         Assert.False(V31PackagePublisher.IsV31(null));
+    }
+
+    [Theory]
+    [InlineData("{\"SpecVersion\": 31}", true)]
+    [InlineData("{\"SPECVERSION\": 31}", true)]
+    [InlineData("{\"SpecVersion\": 30}", false)]
+    [InlineData("{\"specVersion\": 30, \"SpecVersion\": 31}", false)]
+    [InlineData("{\"SpecVersion\": 31, \"specVersion\": 30}", true)]
+    [InlineData("{\"specVersion\": 31}", true)]
+    [InlineData("{\"specVersion\": 30}", false)]
+    [InlineData("{\"specVersion\": \"31\"}", false)]
+    [InlineData("{\"specVersion\": 31.5}", false)]
+    [InlineData("[31]", false)]
+    [InlineData("not json", false)]
+    [InlineData("null", false)]
+    public void IsV31_ReadsTheVersion_AsTryReadSpecVersionDoes(string manifest, bool expected)
+    {
+        var files = new Dictionary<string, string> { ["manifest.json"] = manifest };
+
+        Assert.Equal(expected, V31PackagePublisher.IsV31(files));
+        Assert.Equal(WorkflowPackageManifestJson.TryReadSpecVersion(manifest, out var version) && version == 31, V31PackagePublisher.IsV31(files));
+    }
+
+    [Fact]
+    public void IsV31_IsFalse_ForANullManifestFileValue() =>
+        Assert.False(V31PackagePublisher.IsV31(new Dictionary<string, string>(StringComparer.Ordinal) { ["manifest.json"] = null! }));
+
+    [Fact]
+    public async Task A31PackageWrittenWithSpecVersion_TakesThe31Branch_AtPublish()
+    {
+        var rig = new Rig();
+        var files = await Files();
+        var renamed = files["manifest.json"].Replace("\"specVersion\"", "\"SpecVersion\"", StringComparison.Ordinal);
+        Assert.NotEqual(files["manifest.json"], renamed);
+        files["manifest.json"] = renamed;
+
+        var result = await rig.Publisher().PublishAsync(OwnerId, Kind, Request(files), CancellationToken.None);
+
+        Assert.False(result.Succeeded);
+        Assert.False(result.Forbidden);
+        Assert.Equal(
+            [
+                "The manifest is missing 'specVersion'; every member is written, and null means none.",
+                "The manifest in 'manifest.json' declares unknown member 'SpecVersion'. Did you mean 'specVersion'?",
+            ],
+            result.Errors);
+        rig.AssertNothingWritten();
     }
 
     // ---- published ----------------------------------------------------------------------------------------------------

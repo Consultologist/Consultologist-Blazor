@@ -32,10 +32,9 @@ namespace Consultologist.Api.Tests.V31Engine;
 
 /// <summary>
 /// #1503 (specVersion 31, area 06; part 09 § 1.2 steps 1 to 6, § 5.3; R1; D6): a 31 job starts through the real starter.
-/// With the preview setting unset a 31 package is answered as today and nothing of 31 is asked; with it, the version's
-/// stamped pair is loaded, the account and the inputs checked, the inputs held, the entity initialised with the hashes
-/// and the limits, and the job scheduled on <see cref="ConsultGenerationOrchestratorV31"/>; a refusal is a start failure
-/// recorded on the job. A 30 package starts exactly as before either way. The starter's stores are substituted as
+/// The version's stamped pair is loaded, the account and the inputs checked, the inputs held, the entity initialised with
+/// the hashes and the limits, and the job scheduled on <see cref="ConsultGenerationOrchestratorV31"/>; a refusal is a start
+/// failure recorded on the job. A 30 package starts exactly as the starter without its 31 branch starts it. The starter's stores are substituted as
 /// <see cref="EngineRun"/> wires them. Content is fictional (Margaret Okafor, Dr A. Sample).
 /// </summary>
 public class V31JobStartTests
@@ -51,23 +50,66 @@ public class V31JobStartTests
     private const string Zone = "America/Toronto";
 
     [Fact]
-    public async Task WithoutThePreviewSetting_A31PackageIsS09001_As400()
+    public async Task A31PinWithNoStamp_IsNotPublished_As400()
     {
-        // #1508 (Review Focus 4): nothing of 31 is asked; today's reader refuses the 31 pin, which is S09-001 as a 400.
-        var start = new Start(preview: null);
-        var packageRef = start.Put("nested-note");
-        start.PackageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
-            .Throws(new WorkflowPackageSpecVersionException(RefText(packageRef), 31, WorkflowPackageStore.SupportedSpecVersions.ToList()));
+        // A publish that died before its stamp: the compiled load passes the version to today's path, whose reader meets the
+        // 31 manifest. With 31 admitted that is A06-004, as Current answers it, never that the engine runs 5 to 30.
+        var start = new Start();
+        var packageRef = new WorkflowPackageRef("example-nested-note", "v2026.12.1");
+        start.PackageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>()).Throws(ReaderRefuses31(packageRef));
 
         var outcome = await start.RunAsync(packageRef, Text(Draft));
 
         Assert.Null(outcome.JobId);
-        Assert.Equal(ConsultGenerationJobStartError.SpecVersionNotAdmitted, outcome.Error);
-        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), outcome.ErrorDetail);
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", outcome.ErrorDetail!, ""));
+        Assert.Equal(ConsultGenerationJobStartError.VersionNotPublished, outcome.Error);
+        Assert.Equal("Workflow example-nested-note@v2026.12.1 isn't published.", outcome.ErrorDetail);
         Assert.Equal(System.Net.HttpStatusCode.BadRequest, ConsultGenerationJobs.StatusFor(outcome.Error!.Value));
-        Assert.Equal(0, start.Store.Calls);
-        Assert.Empty(start.Registry.Reads);
+        Assert.Empty(start.Scheduled);
+        Assert.Empty(start.Signals);
+    }
+
+    [Fact]
+    public async Task A31Pin_WhenTheRegistryCouldNotBeRead_IsRegistryUnavailable()
+    {
+        // A storage blip on publish.json: nothing is known of the version, which may well be stamped, so the answer is the
+        // registry's, retriable, never "isn't published".
+        var start = new Start();
+        var packageRef = start.Put("nested-note");
+        start.Registry.ReadFailure = new Azure.RequestFailedException(503, "The server is busy.");
+        start.PackageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>()).Throws(ReaderRefuses31(packageRef));
+
+        var outcome = await start.RunAsync(packageRef, Text(Draft));
+
+        Assert.Null(outcome.JobId);
+        Assert.Equal(ConsultGenerationJobStartError.RegistryUnavailable, outcome.Error);
+        Assert.Equal("Workflow package registry is unavailable.", outcome.ErrorDetail);
+        Assert.Equal(System.Net.HttpStatusCode.ServiceUnavailable, ConsultGenerationJobs.StatusFor(outcome.Error!.Value));
+        Assert.Empty(start.Scheduled);
+        Assert.Empty(start.Signals);
+    }
+
+    /// <summary>What the 5 to 30 reader throws for <paramref name="packageRef"/>'s 31 manifest.</summary>
+    private static WorkflowPackageSpecVersionException ReaderRefuses31(WorkflowPackageRef packageRef) => ReaderRefuses(packageRef, 31);
+
+    /// <summary>What the 5–30 store's reader throws for a manifest at <paramref name="specVersion"/> (its two lists, #1571).</summary>
+    private static WorkflowPackageSpecVersionException ReaderRefuses(WorkflowPackageRef packageRef, int specVersion) =>
+        Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
+            $$"""{"specVersion":{{specVersion}}}""", RefText(packageRef), WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageStore.SupportedSpecVersions));
+
+    [Fact]
+    public async Task A32PinWithNoStamp_IsNotYetExecutable_ListingTheVersionsTheEngineRuns()
+    {
+        // #1571: no 31 stamp, so the 5–30 store reads the manifest; its refusal lists 5 to 31, and the error is as before
+        var start = new Start();
+        var packageRef = new WorkflowPackageRef("example-nested-note", "v2026.12.5");
+        start.PackageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>()).Throws(ReaderRefuses(packageRef, 32));
+
+        var outcome = await start.RunAsync(packageRef, Text(Draft));
+
+        Assert.Null(outcome.JobId);
+        Assert.Equal(ConsultGenerationJobStartError.SpecVersionNotYetExecutable, outcome.Error);
+        Assert.StartsWith("Workflow package example-nested-note@v2026.12.5 is specVersion 32; this engine runs specVersion 5 or 6 or ", outcome.ErrorDetail, StringComparison.Ordinal);
+        Assert.EndsWith(" or 29 or 30 or 31. Pre-v5 packages are archived and not executable.", outcome.ErrorDetail, StringComparison.Ordinal);
         Assert.Empty(start.Scheduled);
         Assert.Empty(start.Signals);
     }
@@ -76,7 +118,7 @@ public class V31JobStartTests
 
     [Theory]
     [MemberData(nameof(RegistryFailures))]
-    public async Task ARegistryFailure_IsAnsweredAsWithThePreviewOff(string condition)
+    public async Task ARegistryFailure_IsAnsweredAsWithoutThe31Branch(string condition)
     {
         // the 5–30 store and the 31 load read the same registry: whatever it does to today's start (the store's
         // ResolveAsync, as WorkflowPackageStore throws for the condition), it does to the version's resolution and reads
@@ -87,9 +129,9 @@ public class V31JobStartTests
             _ => new Azure.RequestFailedException(503, "The server is busy."),
         };
 
-        async Task<(ConsultGenerationJobStartOutcome? Outcome, Exception? Thrown, Start Start)> RunAsync(string? preview, bool atRead)
+        async Task<(ConsultGenerationJobStartOutcome? Outcome, Exception? Thrown, Start Start)> RunAsync(bool v31Branch, bool atRead)
         {
-            var start = new Start(preview);
+            var start = new Start(v31Branch: v31Branch);
             if (atRead)
                 start.Registry.ReadFailure = Failure();
             else
@@ -107,8 +149,8 @@ public class V31JobStartTests
 
         foreach (var atRead in condition == "a storage failure" ? new[] { false, true } : [false])
         {
-            var off = await RunAsync(null, atRead);
-            var on = await RunAsync("31", atRead);
+            var off = await RunAsync(false, atRead);
+            var on = await RunAsync(true, atRead);
 
             Assert.Equal(off.Outcome, on.Outcome);
             Assert.Equal(off.Thrown?.GetType(), on.Thrown?.GetType());
@@ -149,7 +191,7 @@ public class V31JobStartTests
     [Fact]
     public async Task WithIt_AJobIsScheduledOnTheV31Orchestrator()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         var packageRef = start.Put("nested-note");
         var pair = CompiledGoldenTests.Published(RunFixture.Golden("nested-note"));
 
@@ -215,7 +257,7 @@ public class V31JobStartTests
     {
         // #1507 (R8, D18): the delivery address and delivery.emailPdf, as the start's origin read them (#518), travel in the
         // orchestration's input; the document password does not (it is read at the attempt)
-        var start = new Start(preview: "31");
+        var start = new Start();
         var packageRef = start.Put("nested-note");
 
         var outcome = await start.RunAsync(
@@ -231,7 +273,7 @@ public class V31JobStartTests
     [Fact]
     public async Task ALoadRefusal_IsARecordedStartFailure()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         var packageRef = start.Put("nested-note");
         var resolvePath = FakeRegistry.PathOf(packageRef, CompiledPackage.ResolveFile);
         start.Registry.Blobs[resolvePath] = [.. start.Registry.Blobs[resolvePath], (byte)' '];
@@ -254,7 +296,7 @@ public class V31JobStartTests
     [Fact]
     public async Task AnAccountWithNoTimeZone_IsRefusedAtStart()
     {
-        var start = new Start(preview: "31", timeZone: null);
+        var start = new Start(timeZone: null);
         var packageRef = start.Put("nested-note");
 
         var outcome = await start.RunAsync(packageRef, Text(Draft));
@@ -272,7 +314,7 @@ public class V31JobStartTests
     [Fact]
     public async Task EveryRefusal_IsRecorded_InOneStartFailure()
     {
-        var start = new Start(preview: "31", timeZone: "Mars/Phobos");
+        var start = new Start(timeZone: "Mars/Phobos");
         var packageRef = start.Put("nested-note");
 
         var outcome = await start.RunAsync(packageRef, Text("   "));
@@ -286,7 +328,7 @@ public class V31JobStartTests
     [Fact]
     public async Task AnUndeclaredInput_IsRecorded_ButNeverQuotedToTheSender()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         var packageRef = start.Put("nested-note");
         var inputs = Text(Draft);
         inputs["Okafor_referral"] = ConsultInputValue.OfText(Draft);
@@ -303,7 +345,7 @@ public class V31JobStartTests
     public async Task AnUndeclaredInput_AndNoTimeZone_TellTheSenderOnlyTheZone()
     {
         // the record holds every sentence; the sender is told every one but the undeclared ids' (A06-013), which quotes them
-        var start = new Start(preview: "31", timeZone: null);
+        var start = new Start(timeZone: null);
         var packageRef = start.Put("nested-note");
         var inputs = Text(Draft);
         inputs["Okafor_referral"] = ConsultInputValue.OfText(Draft);
@@ -319,7 +361,7 @@ public class V31JobStartTests
     [Fact]
     public async Task ADocumentSentToATextInput_ArrivesAsItsText()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         var packageRef = start.Put("nested-note");
         var request = new ConsultGenerationRequest(
             null,
@@ -339,7 +381,7 @@ public class V31JobStartTests
     }
 
     [Fact]
-    public async Task A30Package_WithThePreviewSettingOn_StartsExactlyAsBefore()
+    public async Task A30Package_StartsExactlyAsWithoutThe31Branch()
     {
         var package = ByteEquivalenceFixtures.Load("example-prior-letters");
         var inputs = new Dictionary<string, ConsultInputValue>(StringComparer.Ordinal)
@@ -348,9 +390,9 @@ public class V31JobStartTests
             ["prior_letters"] = ConsultInputValue.OfArray([ConsultInputValue.OfText("Dear Dr A. Sample, Margaret Okafor was seen in clinic. (Fictional.)")]),
         };
 
-        var off = new Start(preview: null, package30: package);
+        var off = new Start(package30: package, v31Branch: false);
         var offOutcome = await off.RunAsync(PackageRefOf(package), inputs);
-        var on = new Start(preview: "31", package30: package);
+        var on = new Start(package30: package);
         var onOutcome = await on.RunAsync(PackageRefOf(package), inputs);
 
         Assert.Null(offOutcome.Error);
@@ -364,12 +406,37 @@ public class V31JobStartTests
     }
 
     [Theory]
-    [InlineData(null)]
-    [InlineData("31")]
-    public async Task A30Start_NeverReadsThe31EnginesCapabilities(string? preview)
+    [InlineData(5)]
+    [InlineData(30)]
+    public async Task A5Or30Package_StartsOnTodaysPath_ItsPayloadAsWithoutThe31Branch(int specVersion)
     {
-        // #1505 R15 (the final review): the 31 store's engine capabilities hold the 31 agents catalogue; a 5-30 start, with
-        // the preview unset or admitting 31, never builds them, so a defect in agents/v31 cannot fail it
+        // #1571: each end of the 5–30 reader's list, with no preview setting: the 31 load reads the stamp alone, and the
+        // entity's Initialize and the orchestration's input are byte for byte the starter's without its 31 branch
+        var package = ReaderPackages.At(specVersion);
+        var packageRef = new WorkflowPackageRef(package.Manifest.Name, package.Manifest.Version);
+        // the draft as the legacy member (which back-fills consult_draft from 7), the one request every 5–30 package takes
+        var request = new ConsultGenerationRequest(Draft, RefText(packageRef));
+
+        var off = new Start(package30: package, v31Branch: false);
+        var offOutcome = await off.RunAsync(request);
+        var on = new Start(package30: package);
+        var onOutcome = await on.RunAsync(request);
+
+        Assert.Null(offOutcome.Error);
+        Assert.Null(onOutcome.Error);
+        Assert.Equal(nameof(ConsultGenerationOrchestrator), Assert.Single(on.Scheduled).Name);
+        var initialize = Assert.IsType<ConsultGenerationJobInitialize>(Assert.Single(on.Signals).Payload);
+        Assert.Equal(specVersion, initialize.PackageSpecVersion);
+        Assert.Equal(Masked(off, offOutcome.JobId!), Masked(on, onOutcome.JobId!));
+        Assert.Equal([FakeRegistry.PathOf(packageRef, PublishedStamp.FileName)], on.Registry.Reads);
+        Assert.Empty(on.Inputs.Documents);
+    }
+
+    [Fact]
+    public async Task A30Start_NeverReadsThe31EnginesCapabilities()
+    {
+        // #1505 R15 (the final review): the 31 store's engine capabilities hold the 31 agents catalogue; a 5-30 start never
+        // builds them, so a defect in agents/v31 cannot fail it
         var touched = 0;
         var capabilities = new Lazy<EngineCapabilities>(() =>
         {
@@ -383,7 +450,7 @@ public class V31JobStartTests
             ["prior_letters"] = ConsultInputValue.OfArray([ConsultInputValue.OfText("Dear Dr A. Sample, Margaret Okafor was seen in clinic. (Fictional.)")]),
         };
 
-        var start = new Start(preview, package30: package, engineCapabilities: capabilities);
+        var start = new Start(package30: package, engineCapabilities: capabilities);
         var outcome = await start.RunAsync(PackageRefOf(package), inputs);
 
         Assert.Null(outcome.Error);
@@ -398,10 +465,10 @@ public class V31JobStartTests
         var draft = new Dictionary<string, ConsultInputValue>(StringComparer.Ordinal) { ["consult_draft"] = ConsultInputValue.OfText(Draft) };
 
         var package30 = ByteEquivalenceFixtures.Load("example-prior-letters");
-        var at30 = new Start(preview: "31", package30: package30);
+        var at30 = new Start(package30: package30);
         var outcome30 = await at30.RunAsync(PackageRefOf(package30), draft);
 
-        var at31 = new Start(preview: "31");
+        var at31 = new Start();
         var packageRef31 = at31.PutPriorLetters();
         var outcome31 = await at31.RunAsync(packageRef31, draft);
 
@@ -412,7 +479,7 @@ public class V31JobStartTests
         Assert.False(Assert.Single(at31.Inputs.Documents).Value["inputs"]!.AsObject().ContainsKey("prior_letters"));
 
         // and an empty list, supplied, starts too
-        var at31Empty = new Start(preview: "31");
+        var at31Empty = new Start();
         var withNone = new Dictionary<string, ConsultInputValue>(draft, StringComparer.Ordinal) { ["prior_letters"] = ConsultInputValue.OfArray([]) };
         var outcomeEmpty = await at31Empty.RunAsync(at31Empty.PutPriorLetters(), withNone);
         Assert.Null(outcomeEmpty.Error);
@@ -426,7 +493,7 @@ public class V31JobStartTests
     [InlineData(false)]
     public async Task AMacroChoice_IsItsBooleanInputsValue(bool choice)
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         var packageRef = start.PutChoices();
 
         var outcome = await start.RunAsync(WithChoices(packageRef, Text(Draft), ("letrozole", choice)));
@@ -449,7 +516,7 @@ public class V31JobStartTests
     [Fact]
     public async Task AMacroChoiceAgreeingWithTheInputSent_IsAccepted()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         var packageRef = start.PutChoices();
         var inputs = Text(Draft);
         inputs["letrozole"] = ConsultInputValue.OfBoolean(true);
@@ -466,7 +533,7 @@ public class V31JobStartTests
     public async Task AMacroChoiceNamingNoMacro_IsRefused(string id)
     {
         // #1507 (R7): an entry is keyed by a macro; an id the package does not declare, and a declared input, name none.
-        var start = new Start(preview: "31");
+        var start = new Start();
         var packageRef = start.PutChoices();
 
         var outcome = await start.RunAsync(WithChoices(packageRef, Text(Draft), (id, true)));
@@ -484,7 +551,7 @@ public class V31JobStartTests
     [Fact]
     public async Task AMacroChoiceAgainstTheSameInputSentDifferently_IsRefused()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         var packageRef = start.PutChoices();
         var inputs = Text(Draft);
         inputs["letrozole"] = ConsultInputValue.OfBoolean(false);
@@ -505,7 +572,7 @@ public class V31JobStartTests
     [Fact]
     public async Task TheChosenBlock_IsTheDefault()
     {
-        var start = new Start(preview: "31", signatures: Blocks());
+        var start = new Start(signatures: Blocks());
         var packageRef = start.PutSigned();
 
         var outcome = await start.RunAsync(packageRef, Text(Draft));
@@ -531,7 +598,7 @@ public class V31JobStartTests
     [Fact]
     public async Task ABlockNamedByTheRequest_IsThisJobs()
     {
-        var start = new Start(preview: "31", signatures: Blocks());
+        var start = new Start(signatures: Blocks());
         var packageRef = start.PutSigned();
 
         var outcome = await start.RunAsync(Signed(packageRef, "sig-2"));
@@ -545,7 +612,7 @@ public class V31JobStartTests
     [Fact]
     public async Task NamingTheChosenBlock_IsStillTheDefault()
     {
-        var start = new Start(preview: "31", signatures: Blocks());
+        var start = new Start(signatures: Blocks());
         var packageRef = start.PutSigned();
 
         var outcome = await start.RunAsync(Signed(packageRef, "sig-1"));
@@ -558,7 +625,7 @@ public class V31JobStartTests
     [Fact]
     public async Task ABlockThatIsNotTheAccounts_RefusesTheStart()
     {
-        var start = new Start(preview: "31", signatures: Blocks());
+        var start = new Start(signatures: Blocks());
         var packageRef = start.PutSigned();
 
         var outcome = await start.RunAsync(Signed(packageRef, "sig-9"));
@@ -581,7 +648,7 @@ public class V31JobStartTests
         var signature = ResolveSentences.SignatureNotSet();
         foreach (var (signatures, requested) in new[] { (Blocks(chosen: "sig-3"), (string?)null), (Blocks(), "sig-3"), (Blocks(chosen: null), null) })
         {
-            var start = new Start(preview: "31", signatures: signatures);
+            var start = new Start(signatures: signatures);
             var packageRef = start.PutSigned();
 
             var outcome = await start.RunAsync(Signed(packageRef, requested));
@@ -599,7 +666,7 @@ public class V31JobStartTests
     public async Task APackageThatReadsNoSignature_RecordsNeither()
     {
         // the request's block is not even the account's: a package that reads no signature does not look
-        var start = new Start(preview: "31", signatures: Blocks());
+        var start = new Start(signatures: Blocks());
         var packageRef = start.Put("nested-note");
 
         var outcome = await start.RunAsync(Signed(packageRef, "sig-9"));
@@ -630,9 +697,9 @@ public class V31JobStartTests
             ["prior_letters"] = ConsultInputValue.OfArray([ConsultInputValue.OfText("Dear Dr A. Sample, Margaret Okafor was seen in clinic. (Fictional.)")]),
         };
 
-        var without = new Start(preview: "31", package30: package, signatures: Blocks());
+        var without = new Start(package30: package, signatures: Blocks());
         var withoutOutcome = await without.RunAsync(new ConsultGenerationRequest(null, package.Ref, Inputs: inputs));
-        var with = new Start(preview: "31", package30: package, signatures: Blocks());
+        var with = new Start(package30: package, signatures: Blocks());
         var withOutcome = await with.RunAsync(new ConsultGenerationRequest(null, package.Ref, Inputs: inputs, SignatureBlockId: "sig-9"));
 
         Assert.Null(withoutOutcome.Error);
@@ -650,7 +717,7 @@ public class V31JobStartTests
         // the note's if reads an input only, and is false (the input sent false) or null (left out): 30's refusal and words
         foreach (var billing in new bool?[] { false, null })
         {
-            var start = new Start(preview: "31");
+            var start = new Start();
             var packageRef = start.PutGated(Billed);
             var inputs = Text(Draft);
             if (billing is { } sent)
@@ -671,7 +738,7 @@ public class V31JobStartTests
         }
 
         // and with the input sent true, it starts
-        var billed = new Start(preview: "31");
+        var billed = new Start();
         var billedInputs = Text(Draft);
         billedInputs["include_billing"] = ConsultInputValue.OfBoolean(true);
         Assert.Null((await billed.RunAsync(billed.PutGated(Billed), billedInputs)).Error);
@@ -682,7 +749,7 @@ public class V31JobStartTests
     public async Task AStart_WhereNoDeliverableCanExist_WithADeliverableWhoseIfReadsANode_Starts()
     {
         // a node's value is not known at the start (read now, it would be null and the if false): the note may exist, so the run decides
-        var start = new Start(preview: "31");
+        var start = new Start();
         var packageRef = start.PutGated("{ \"!\": [{ \"blank\": [{ \"var\": \"node.plan.value\" }] }] }");
 
         var outcome = await start.RunAsync(packageRef, Text(Draft));
@@ -694,7 +761,7 @@ public class V31JobStartTests
     [Fact]
     public async Task AStart_WhereNoDeliverableCanExist_WithAnUnconditionalDeliverable_Starts()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         var packageRef = start.PutGated(Billed, unconditional: true);
 
         var outcome = await start.RunAsync(packageRef, Text(Draft));
@@ -716,7 +783,7 @@ public class V31JobStartTests
     [Fact]
     public async Task AnInputRef_ToAnEarlierRunsDeliverable_FillsATextInput_WithThatText()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.WithSourceRun(SourceRun());
 
         var outcome = await start.RunAsync(new ConsultGenerationRequest(
@@ -740,7 +807,7 @@ public class V31JobStartTests
     public async Task ARequiredInputSentOnlyByRef_IsNoLongerA06011()
     {
         // consult_draft is required; the request sends it only as a reference, and no typed input at all
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.WithSourceRun(SourceRun());
         var request = new ConsultGenerationRequest(
             null, RefText(start.Put("nested-note")), InputRefs: Refs("consult_draft", new ConsultInputRef(SourceJob, "consult")));
@@ -755,7 +822,7 @@ public class V31JobStartTests
     [Fact]
     public async Task InputRefs_InAnArray_KeepTheirPositionAmongTypedRowsAndDocuments()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.WithSourceRun(SourceRun());
         var inputs = Text(Draft);
         inputs["prior_letters"] = ConsultInputValue.OfArray([ConsultInputValue.OfText("Typed letter (fictional).")]);
@@ -783,7 +850,7 @@ public class V31JobStartTests
             initialize.InputDocumentOrigins!["prior_letters"].Select(o => o.Kind));
 
         // a lone reference to an array of text is a list of one
-        var alone = new Start(preview: "31");
+        var alone = new Start();
         alone.WithSourceRun(SourceRun());
         var lone = await alone.RunAsync(new ConsultGenerationRequest(
             null, RefText(alone.PutPriorLetters()), Inputs: Text(Draft), InputRefs: Refs("prior_letters", new ConsultInputRef(SourceJob, "consult"))));
@@ -795,7 +862,7 @@ public class V31JobStartTests
     public async Task APreviousRunElement_IsRecordedWithItsOriginAndSourceJob()
     {
         // a text input one reference filled: the input is the previous-run element
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.WithSourceRun(SourceRun());
         Assert.Null((await start.RunAsync(new ConsultGenerationRequest(
             null, RefText(start.Put("nested-note")), InputRefs: Refs("consult_draft", new ConsultInputRef(SourceJob, "consult"))))).Error);
@@ -810,7 +877,7 @@ public class V31JobStartTests
         Assert.DoesNotContain("Okafor", input.ToJsonString(), StringComparison.Ordinal);
 
         // an element of an array: each element its own origin, the previous-run one with its source
-        var mixed = new Start(preview: "31");
+        var mixed = new Start();
         mixed.WithSourceRun(SourceRun());
         var inputs = Text(Draft);
         inputs["prior_letters"] = ConsultInputValue.OfArray([ConsultInputValue.OfText("Typed letter (fictional).")]);
@@ -826,7 +893,7 @@ public class V31JobStartTests
     [Fact]
     public async Task A31StartFromAnEarlierRun_WritesTheLineageLink_As30Does()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.WithSourceRun(SourceRun());
         var outcome = await start.RunAsync(new ConsultGenerationRequest(
             null, RefText(start.Put("nested-note")), InputRefs: Refs("consult_draft", new ConsultInputRef(SourceJob, "consult"))));
@@ -852,7 +919,7 @@ public class V31JobStartTests
     [Fact]
     public async Task A31StartWithNoRefs_WritesNone()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         Assert.Null((await start.RunAsync(new ConsultGenerationRequest(null, RefText(start.Put("nested-note")), Inputs: Text(Draft)))).Error);
 
         await start.Links.DidNotReceiveWithAnyArgs().WriteAsync(default!, default);
@@ -894,7 +961,7 @@ public class V31JobStartTests
     [Fact]
     public async Task AnInputRef_ToA31JobsReleasedDeliverable_FillsTheInput_AndIsRecordedPreviousRun()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.SourceRun31();
 
         var outcome = await start.RunAsync(new ConsultGenerationRequest(
@@ -920,7 +987,7 @@ public class V31JobStartTests
 
         // the shared resolver: a 5–30 start reads the same deliverable from the same record
         var package = ByteEquivalenceFixtures.Load("example-prior-letters");
-        var at30 = new Start(preview: null, package30: package);
+        var at30 = new Start(package30: package);
         at30.SourceRun31();
         var outcome30 = await at30.RunAsync(new ConsultGenerationRequest(
             null,
@@ -938,7 +1005,7 @@ public class V31JobStartTests
     [Fact]
     public async Task AnInputRef_ToA31JobsDeliverableInAFolder_Resolves()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.SourceRun31(resultId: "emr.note");
 
         var outcome = await start.RunAsync(new ConsultGenerationRequest(
@@ -957,7 +1024,7 @@ public class V31JobStartTests
     [InlineData("failed")]
     public async Task AnInputRef_ToA31JobsDeliverableThatWasNotReleased_IsRefused(string state)
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.SourceRun31(state: state);
 
         var outcome = await start.RunAsync(new ConsultGenerationRequest(
@@ -975,7 +1042,7 @@ public class V31JobStartTests
     [Fact]
     public async Task AnInputRef_ToA31JobWithNoSuchDeliverable_SaysSo()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.SourceRun31();
 
         var outcome = await start.RunAsync(new ConsultGenerationRequest(
@@ -994,7 +1061,7 @@ public class V31JobStartTests
     {
         // #1543 (the final review, minor b): a corrupt stored row is no deliverable, as the record's routes treat an
         // unreadable row; the start is refused with the sentence, not failed by the parse.
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.SourceRun31();
         start.RecordRows.ReadAsync(SourceJob, "deliverable.letter", Arg.Any<CancellationToken>()).Returns(new RecordRow("deliverable", "deliverable.letter", stored));
 
@@ -1010,7 +1077,7 @@ public class V31JobStartTests
     [Fact]
     public async Task AnInputRef_ToA31JobWhoseTextWasDropped_IsRefusedAsDeleted()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.SourceRun31(dropped: new DateTimeOffset(2026, 11, 3, 9, 0, 0, TimeSpan.Zero));
 
         var outcome = await start.RunAsync(new ConsultGenerationRequest(
@@ -1022,7 +1089,7 @@ public class V31JobStartTests
         _ = start.RecordBlobs.DidNotReceiveWithAnyArgs().ReadTextAsync(default, default!, default!, default!, default);
 
         // a text that is not there at all (the record's text gone without the job's mark): the same refusal, with no date
-        var missing = new Start(preview: "31");
+        var missing = new Start();
         missing.SourceRun31(text: null);
         var gone = await missing.RunAsync(new ConsultGenerationRequest(
             null, RefText(missing.Put("nested-note")), InputRefs: Refs("consult_draft", new ConsultInputRef(SourceJob, "consult"))));
@@ -1034,7 +1101,7 @@ public class V31JobStartTests
     public async Task AnInputRef_ToA31JobsTextThatDoesNotMatchItsHash_IsRefusedAsDeleted()
     {
         // a text written after its row settled (a late write) is never taken as the deliverable's
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.SourceRun31(composedHash: CanonicalJson.HashText("Another letter (fictional)."));
 
         var outcome = await start.RunAsync(new ConsultGenerationRequest(
@@ -1049,7 +1116,7 @@ public class V31JobStartTests
     [Fact]
     public async Task AnInputRef_ToAnotherAccounts31Job_IsRefusedAsNotFound()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.SourceRun31(appUserId: "user-2");
 
         var outcome = await start.RunAsync(new ConsultGenerationRequest(
@@ -1062,7 +1129,7 @@ public class V31JobStartTests
         _ = start.RecordBlobs.DidNotReceiveWithAnyArgs().ReadTextAsync(default, default!, default!, default!, default);
 
         // a 31 run that did not complete: refused before its record is read
-        var failed = new Start(preview: "31");
+        var failed = new Start();
         failed.SourceRun31(status: ConsultGenerationJobStatuses.Failed);
         var notCompleted = await failed.RunAsync(new ConsultGenerationRequest(
             null, RefText(failed.Put("nested-note")), InputRefs: Refs("consult_draft", new ConsultInputRef(SourceJob, "consult"))));
@@ -1075,7 +1142,7 @@ public class V31JobStartTests
     public async Task AFormRef_FillsAFormChannelObjectInput()
     {
         // the held response's answer is the input's value; the request need not repeat it
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.WithHeldResponse("intake", IntakeJson);
 
         var outcome = await start.RunAsync(new ConsultGenerationRequest(
@@ -1088,11 +1155,11 @@ public class V31JobStartTests
         Assert.False(held.ContainsKey("modelDerived"));
 
         // sent with it, the same value is accepted; another is refused as 30 refuses it
-        var same = new Start(preview: "31");
+        var same = new Start();
         same.WithHeldResponse("intake", IntakeJson);
         Assert.Null((await same.RunAsync(Intake(same, ConsultInputValue.FromJson(IntakeJson), formRef: true))).Error);
 
-        var other = new Start(preview: "31");
+        var other = new Start();
         other.WithHeldResponse("intake", IntakeJson);
         var refused = await other.RunAsync(Intake(other, ConsultInputValue.FromJson("""{"reason":"Another reason (fictional).","urgent":false}"""), formRef: true));
         Assert.Equal(ConsultGenerationJobStartError.InputFormRefMismatch, refused.Error);
@@ -1101,7 +1168,7 @@ public class V31JobStartTests
         Assert.Empty(other.Scheduled);
 
         // the answer is held to the input's format like a typed value (A06-012)
-        var misfit = new Start(preview: "31");
+        var misfit = new Start();
         misfit.WithHeldResponse("intake", """{"reason":"Second opinion (fictional).","urgent":"soon"}""");
         var unfit = await misfit.RunAsync(new ConsultGenerationRequest(
             null, RefText(misfit.PutIntake()), Inputs: Text(Draft),
@@ -1113,7 +1180,7 @@ public class V31JobStartTests
     [Fact]
     public async Task AFormFile_FillsAFormChannelObjectInput()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
 
         var outcome = await start.RunAsync(Intake(start, null, formRef: false));
 
@@ -1122,7 +1189,7 @@ public class V31JobStartTests
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(IntakeJson), held["inputs"]!["intake"]!["value"]));
 
         // a value sent beside the file must be the file's
-        var other = new Start(preview: "31");
+        var other = new Start();
         var refused = await other.RunAsync(Intake(other, ConsultInputValue.FromJson("""{"reason":"Another reason (fictional).","urgent":true}"""), formRef: false));
         Assert.Equal(ConsultGenerationJobStartError.InputFormFileMismatch, refused.Error);
         Assert.Equal("Input 'intake' does not equal the questionnaire file's value.", refused.ErrorDetail);
@@ -1134,9 +1201,9 @@ public class V31JobStartTests
         // a questionnaire file sent to a text input: the 30 start's outcome and words
         var file = new Dictionary<string, InputFilePayload> { ["consult_draft"] = new("application/json", Encoding.UTF8.GetBytes(IntakeJson)) };
         var package = ByteEquivalenceFixtures.Load("example-prior-letters");
-        var at30 = new Start(preview: null, package30: package);
+        var at30 = new Start(package30: package);
         var outcome30 = await at30.RunAsync(new ConsultGenerationRequest(null, RefText(PackageRefOf(package)), Inputs: Text(Draft), InputFormFiles: file));
-        var at31 = new Start(preview: "31");
+        var at31 = new Start();
         var outcome31 = await at31.RunAsync(new ConsultGenerationRequest(null, RefText(at31.Put("nested-note")), Inputs: Text(Draft), InputFormFiles: file));
 
         Assert.Equal(ConsultGenerationJobStartError.InputFormFileInvalid, outcome31.Error);
@@ -1150,7 +1217,7 @@ public class V31JobStartTests
         // part 02 § 8.3 allows channel form only on an object, and a 31 start fills only such an input from a held response
         // (30 would coerce a text answer into a text input; 31 has no declaration to coerce by). The refusal comes first:
         // neither the response's row nor its values are read.
-        var byRef = new Start(preview: "31");
+        var byRef = new Start();
         byRef.WithHeldResponse("consult_draft", JsonSerializer.Serialize(Draft));
         var refused = await byRef.RunAsync(new ConsultGenerationRequest(
             null, RefText(byRef.Put("nested-note")), Inputs: Text(Draft),
@@ -1167,7 +1234,7 @@ public class V31JobStartTests
     [Fact]
     public async Task A5To30Start_ResolvesItsRefsExactlyAsBefore()
     {
-        // a 30 package's reference is resolved by today's path, the preview on or off, to the same Initialize and payload
+        // a 30 package's reference is resolved by today's path, with or without the 31 branch, to the same Initialize and payload
         var package = ByteEquivalenceFixtures.Load("example-prior-letters");
         var request = new ConsultGenerationRequest(
             null,
@@ -1182,10 +1249,10 @@ public class V31JobStartTests
                 ["prior_letters"] = [new ConsultInputRef(SourceJob, "consult", Position: 0)],
             });
 
-        var off = new Start(preview: null, package30: package);
+        var off = new Start(package30: package, v31Branch: false);
         off.WithSourceRun(SourceRun());
         var offOutcome = await off.RunAsync(request);
-        var on = new Start(preview: "31", package30: package);
+        var on = new Start(package30: package);
         on.WithSourceRun(SourceRun());
         var onOutcome = await on.RunAsync(request);
 
@@ -1229,11 +1296,11 @@ public class V31JobStartTests
         ConsultGenerationJobState source, ConsultInputRef reference)
     {
         var package = ByteEquivalenceFixtures.Load("example-prior-letters");
-        var at30 = new Start(preview: null, package30: package);
+        var at30 = new Start(package30: package);
         at30.WithSourceRun(source);
         var outcome30 = await at30.RunAsync(new ConsultGenerationRequest(null, RefText(PackageRefOf(package)), InputRefs: Refs("consult_draft", reference)));
 
-        var at31 = new Start(preview: "31");
+        var at31 = new Start();
         at31.WithSourceRun(source);
         var outcome31 = await at31.RunAsync(new ConsultGenerationRequest(null, RefText(at31.Put("nested-note")), InputRefs: Refs("consult_draft", reference)));
         return (outcome30, (outcome31, at31));
@@ -1291,7 +1358,7 @@ public class V31JobStartTests
     {
         async Task<ConsultGenerationJobInitialize> StartWith(string draft)
         {
-            var start = new Start(preview: "31");
+            var start = new Start();
             var outcome = await start.RunAsync(start.Put("nested-note"), Text(draft));
             Assert.Null(outcome.Error);
             return Assert.IsType<ConsultGenerationJobInitialize>(Assert.Single(start.Signals).Payload);
@@ -1322,7 +1389,7 @@ public class V31JobStartTests
     [Fact]
     public async Task ADocumentInput_RecordsItsExtraction()
     {
-        var start = new Start(preview: "31");
+        var start = new Start();
         var packageRef = start.Put("nested-note");
         var request = new ConsultGenerationRequest(
             null,
@@ -1363,7 +1430,7 @@ public class V31JobStartTests
         Assert.True(input.ContainsKey("ocr") && input["ocr"] is null);
 
         // a typed input: origin typed, and none of the three
-        var typed = new Start(preview: "31");
+        var typed = new Start();
         Assert.Null((await typed.RunAsync(typed.Put("nested-note"), Text(Draft))).Error);
         var typedEntity = Entity();
         await typedEntity.Initialize(FakeOrchestrationContext.RoundTrip<ConsultGenerationJobInitialize>(
@@ -1379,7 +1446,7 @@ public class V31JobStartTests
     {
         // #1508 (ruling 4, item 5; part 08 § 3.1): an image-only PDF read by OCR records the model's dated version
         // (AnalyzeResult.ModelVersion), not "prebuilt-read" alone, in the input's extraction versions
-        var start = new Start(preview: "31");
+        var start = new Start();
         start.Ocr.IsConfigured.Returns(true);
         start.Ocr.ReadAsync(Arg.Any<byte[]>(), Arg.Any<int?>(), Arg.Any<CancellationToken>()).Returns(new DocumentOcrResult(
             DocumentOcrStatus.Extracted, Draft, "docintel/1.0.0+abc12345", 0.99, "2024-11-30"));
@@ -1420,7 +1487,7 @@ public class V31JobStartTests
     public async Task A31Job_WritesNothingRetiredAt12()
     {
         // part 08 § 3: macroChoices, excludedMacros and classifications are retired at 12, as is the signature snapshot
-        var start = new Start(preview: "31", signatures: Blocks());
+        var start = new Start(signatures: Blocks());
         var packageRef = start.PutChoices();
 
         var outcome = await start.RunAsync(WithChoices(packageRef, Text(Draft), ("letrozole", true)));
@@ -1440,7 +1507,7 @@ public class V31JobStartTests
     [Fact]
     public async Task ToRecordHeader_HasEveryMember_AndNoText()
     {
-        var start = new Start(preview: "31", signatures: Blocks());
+        var start = new Start(signatures: Blocks());
         var outcome = await start.RunAsync(start.PutSigned(), Text(Draft));
         Assert.Null(outcome.Error);
 
@@ -1560,15 +1627,17 @@ public class V31JobStartTests
     /// <summary>
     /// The real starter over substituted stores, a <see cref="FakeRegistry"/> and the real 31 store (counted). #1570
     /// (RestorePinPathTests): a test may give the account's pin resolver, its settings store and the registry, to share them
-    /// with the other operations it runs.
+    /// with the other operations it runs. #1571: <paramref name="v31Branch"/> false builds the starter with no 31 branch, the
+    /// 5–30 starter a 30 start is compared with.
     /// </summary>
     internal sealed class Start
     {
         private readonly ConsultGenerationJobStarter _starter;
 
         public Start(
-            string? preview, string? timeZone = Zone, WorkflowPackage? package30 = null, string? signatures = null, Lazy<EngineCapabilities>? engineCapabilities = null,
-            IWorkflowPackagePinResolver? pins = null, IAccountSettingsStore? accountSettings = null, FakeRegistry? registry = null)
+            string? timeZone = Zone, WorkflowPackage? package30 = null, string? signatures = null, Lazy<EngineCapabilities>? engineCapabilities = null,
+            IWorkflowPackagePinResolver? pins = null, IAccountSettingsStore? accountSettings = null, FakeRegistry? registry = null,
+            bool v31Branch = true)
         {
             Registry = registry ?? new FakeRegistry();
             var settings = accountSettings ?? Substitute.For<IAccountSettingsStore>();
@@ -1610,7 +1679,7 @@ public class V31JobStartTests
                     return Task.FromResult(options!.InstanceId!);
                 });
 
-            var admission = SpecVersionAdmissionTests.With(preview);
+            var admission = SpecVersionAdmissionTests.With(null);
             var limits = new EngineLimitSettings(new ConfigurationBuilder().Build());
             Store = new CountingStore(new CompiledPackageStore(Registry, Registry, engineCapabilities ?? ThisEngine, admission, limits));
             var engine = EngineAttestation.Current(V29Catalog.Catalog, null);
@@ -1634,7 +1703,7 @@ public class V31JobStartTests
                 TestFormats.Catalog,
                 null,
                 null,
-                new V31JobStarter(admission, Store, Inputs, limits, accounts, settings, engine, NullLogger<V31JobStarter>.Instance, null, Links),
+                v31Branch ? new V31JobStarter(admission, Store, Inputs, limits, accounts, settings, engine, NullLogger<V31JobStarter>.Instance, null, Links) : null,
                 recordRows: RecordRows,
                 recordBlobs: RecordBlobs);
         }

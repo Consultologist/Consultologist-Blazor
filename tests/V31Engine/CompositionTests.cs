@@ -61,8 +61,8 @@ public class CompositionTests
     public void TheHostsRegistrations_GiveThePublisherIts31Branch_AndTheAdmission()
     {
         // #1508 (area 11, Task 16): the publisher takes both through optional constructor parameters; a registration gone
-        // missing would answer every 31 publish S09-001 even where the preview setting admits 31
-        using var provider = HostServices(preview: "31");
+        // missing would answer every 31 publish S09-001 though the engine admits 31
+        using var provider = HostServices();
         var publisher = provider.GetRequiredService<WorkflowPackagePublisher>();
 
         Assert.Same(provider.GetRequiredService<V31PackagePublisher>(), FieldOf<V31PackagePublisher>(publisher));
@@ -98,34 +98,10 @@ public class CompositionTests
     }
 
     [Fact]
-    public void TheHostsStartup_LoadsThe31AgentsCatalogue_SoADefectStopsTheHost()
+    public void NoRegistrationAndNoFunctionClass_ReadsTheV31Catalogue_WhenBuilt()
     {
-        // #1504 (D9): what Program.cs resolves before the host runs (ApiServices.ResolveAtStartup) includes the 31 agents
-        // catalogue; resolved lazily, a missing or incoherent agents/v31 would instead fail every job start, 5-30 included.
-        using (var provider = HostServices(preview: "31"))
-        {
-            ApiServices.ResolveAtStartup(provider);
-            Assert.Contains(("judgement", 1), provider.GetRequiredService<V31AgentsCatalogue>().Agents);
-        }
-
-        using var broken = HostServices(services => services.AddSingleton<V31AgentsCatalogue>(
-            _ => throw new InvalidOperationException("The 31 agents catalogue file 'agents/v31/agents.json' was not found.")), preview: "31");
-        Assert.Contains("agents/v31", Assert.Throws<InvalidOperationException>(() => ApiServices.ResolveAtStartup(broken)).Message);
-    }
-
-    [Fact]
-    public void WithPreviewUnset_StartupNeverReadsTheV31Catalogue()
-    {
-        // #1505 ruling 7 (R15): a 5-30 host does not touch agents/v31; a catalogue that throws when touched is never touched
-        using var provider = HostServices(services => services.AddSingleton<V31AgentsCatalogue>(
-            _ => throw new InvalidOperationException("The 31 agents catalogue was read.")));
-        ApiServices.ResolveAtStartup(provider);
-    }
-
-    [Fact]
-    public void WithPreviewUnset_NoRegistrationAndNoFunctionClass_ReadsTheV31Catalogue()
-    {
-        // #1505 ruling 7 (R15), the final review: not only the startup resolve. Every registration of the host's container
+        // #1505 ruling 7 (R15), the final review: the catalogue is read only where it is used (the startup resolve, a 31
+        // load, a 31 agent call), never by building what takes it. Every registration of the host's container
         // (the job starter, whose 31 branch's store holds the engine's capabilities, among them) and every function class,
         // built as the worker builds one, is built with a catalogue that throws when touched, and none touches it. Only the
         // catalogue's own seams are left out: the catalogue, the capabilities built from it, and their factory.
@@ -178,14 +154,30 @@ public class CompositionTests
     }
 
     [Fact]
-    public void WithPreviewAdmitting31_StartupResolvesIt()
+    public void TheHost_WithThePreviewSettingStillListing31_DoesNotStart()
     {
+        // #1571 (ruling 2, D6): this build admits 31 itself, so a deployment that still sets the preview setting stops
         using var provider = HostServices(preview: "31");
-        ApiServices.ResolveAtStartup(provider);
-        Assert.Contains(("judgement", 1), provider.GetRequiredService<V31AgentsCatalogue>().Agents);
+
+        var thrown = Assert.Throws<InvalidOperationException>(() => ApiServices.ResolveAtStartup(provider));
+        Assert.Equal(
+            "WorkflowPackages__PreviewSpecVersions lists '31', which this build already admits; this build has no preview versions, so remove the setting.",
+            thrown.Message);
+    }
+
+    [Fact]
+    public void TheHost_WithNoPreviewSetting_Resolves31sCatalogueAtStartup()
+    {
+        // #1571: 31 is admitted with no setting, so startup resolves the 31 agents catalogue and a defect in it stops the host
+        using (var provider = HostServices())
+        {
+            ApiServices.ResolveAtStartup(provider);
+            Assert.True(provider.GetRequiredService<SpecVersionAdmission>().Runs31);
+            Assert.Contains(("judgement", 1), provider.GetRequiredService<V31AgentsCatalogue>().Agents);
+        }
 
         using var broken = HostServices(services => services.AddSingleton<V31AgentsCatalogue>(
-            _ => throw new InvalidOperationException("The 31 agents catalogue file 'agents/v31/agents.json' was not found.")), preview: "31");
+            _ => throw new InvalidOperationException("The 31 agents catalogue file 'agents/v31/agents.json' was not found.")));
         Assert.Contains("agents/v31", Assert.Throws<InvalidOperationException>(() => ApiServices.ResolveAtStartup(broken)).Message);
     }
 

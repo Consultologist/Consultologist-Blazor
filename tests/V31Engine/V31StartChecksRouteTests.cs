@@ -143,20 +143,23 @@ public class V31StartChecksRouteTests
         Assert.Empty(body.NeedsProfile);
     }
 
-    [Fact]
-    public async Task A31RefWithThePreviewOff_IsA400_WithS09001()
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public async Task A5Or30Version_IsLoadedOnTodaysPath_AndAnswersEmptyLists(int specVersion)
     {
-        var rig = new Rig(preview: null);
-        var packageRef = rig.Put();
-        rig.Store.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
-            .Throws(new WorkflowPackageSpecVersionException($"{packageRef.Name}@{packageRef.Version}", 31, WorkflowPackageStore.SupportedSpecVersions.ToList()));
+        // #1571: with no preview setting, the 31 load reads the stamp alone and finds none; the 5–30 store loads the version
+        var rig = new Rig();
+        var package = ReaderPackages.At(specVersion);
+        var packageRef = new WorkflowPackageRef(package.Manifest.Name, package.Manifest.Version);
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).Returns(package);
 
-        var response = await rig.GetAsync(packageRef);
+        var body = await rig.AskAsync(packageRef);
 
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var error = (string)JsonNode.Parse(FakeHttp.TextOf(response))!["error"]!;
-        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), error);
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", error, ""));
+        Assert.Empty(body.Refusals);
+        Assert.Empty(body.NeedsProfile);
+        await rig.Store.Received(1).ResolveAsync(packageRef, Arg.Any<CancellationToken>());
+        Assert.Equal([FakeRegistry.PathOf(packageRef, PublishedStamp.FileName)], rig.Registry.Reads);
     }
 
     [Fact]
@@ -252,9 +255,9 @@ public class V31StartChecksRouteTests
     /// <summary>The route over the in-memory registry, the real compiled store and substituted account stores.</summary>
     private sealed class Rig
     {
-        public Rig(string? preview = "31", string? zone = null, string? signatures = null, string? credentials = null)
+        public Rig(string? zone = null, string? signatures = null, string? credentials = null)
         {
-            var admission = SpecVersionAdmissionTests.With(preview);
+            var admission = SpecVersionAdmissionTests.With(null);
             Compiled = new CompiledPackageStore(Registry, Registry, ThisEngine, admission, new EngineLimitSettings(new ConfigurationBuilder().Build()));
             Authorizer.AuthorizeAsync(Arg.Any<HttpRequestData>(), Arg.Any<CancellationToken>()).Returns(AdminDrainTests.Admin.Account(AppUserId));
             Set(AccountSettingKeys.TimeZone, zone);

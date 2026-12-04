@@ -7,9 +7,9 @@ using Microsoft.Extensions.Configuration;
 namespace Consultologist.Api.Tests.V31Engine;
 
 /// <summary>
-/// #1503 (specVersion 31, area 06; part 09 §§ 1.3, 2.1): which spec versions the engine admits. The compiled-in lists stay
-/// 5–30; <c>WorkflowPackages__PreviewSpecVersions</c> admits a version this build implements but has not released beside
-/// them, and anything else in it stops the host at startup, naming the setting and the value.
+/// #1503 (specVersion 31, area 06; part 09 §§ 1.3, 2.1), #1571: which spec versions the engine admits. The compiled-in
+/// lists are 5–31 and this build has no preview versions, so any value of <c>WorkflowPackages__PreviewSpecVersions</c>
+/// stops the host at startup, naming the setting and the value.
 /// </summary>
 public class SpecVersionAdmissionTests
 {
@@ -18,55 +18,55 @@ public class SpecVersionAdmissionTests
             .AddInMemoryCollection(new Dictionary<string, string?> { ["WorkflowPackages:PreviewSpecVersions"] = preview })
             .Build());
 
+    private const string AlreadyAdmits =
+        "WorkflowPackages__PreviewSpecVersions lists '{0}', which this build already admits; this build has no preview versions, so remove the setting.";
+
+    private const string DoesNotImplement =
+        "WorkflowPackages__PreviewSpecVersions lists '{0}', which this build doesn't implement; this build has no preview versions, so remove the setting.";
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData(" ")]
-    public void Unset_AdmitsOnlyTheCompiledInList(string? preview)
+    public void WithNoSetting_TheEngineAdmits5To31(string? preview)
     {
-        var admission = With(preview);
+        foreach (var admission in new[] { With(preview), new SpecVersionAdmission(new ConfigurationBuilder().Build()) })
+        {
+            Assert.True(admission.Admits(5));
+            Assert.True(admission.Admits(30));
+            Assert.True(admission.Admits(31));
+            Assert.True(admission.Runs31);
+            Assert.False(admission.Admits(4));
+            Assert.False(admission.Admits(32));
+            Assert.Empty(admission.Preview);
+        }
+    }
 
-        Assert.True(admission.Admits(30));
-        Assert.True(admission.Admits(5));
-        Assert.False(admission.Admits(31));
-        Assert.False(admission.Runs31);
-        Assert.Empty(admission.Preview);
+    [Theory]
+    [InlineData("31", "31")]
+    [InlineData(" 31 ", "31")]
+    [InlineData("30", "30")]
+    [InlineData("30,31", "30")]
+    public void AListedVersionTheBuildAdmits_StopsTheHost_AndSaysToRemoveTheSetting(string preview, string offending)
+    {
+        var thrown = Assert.Throws<InvalidOperationException>(() => With(preview));
+
+        Assert.Equal(string.Format(System.Globalization.CultureInfo.InvariantCulture, AlreadyAdmits, offending), thrown.Message);
     }
 
     [Fact]
-    public void Unset_WithNoSettingAtAll_AdmitsOnlyTheCompiledInList()
+    public void AListedVersionTheBuildDoesNotImplement_StopsTheHost()
     {
-        var admission = new SpecVersionAdmission(new ConfigurationBuilder().Build());
+        var thrown = Assert.Throws<InvalidOperationException>(() => With("32"));
 
-        Assert.False(admission.Admits(31));
-        Assert.Empty(admission.Preview);
+        Assert.Equal(string.Format(System.Globalization.CultureInfo.InvariantCulture, DoesNotImplement, "32"), thrown.Message);
     }
 
     [Theory]
-    [InlineData("31")]
-    [InlineData(" 31 ")]
-    [InlineData("31,31")]
-    public void Listed31_IsAdmittedBesideTheList(string preview)
-    {
-        var admission = With(preview);
-
-        Assert.True(admission.Admits(31));
-        Assert.True(admission.Runs31);
-        Assert.True(admission.Admits(30));
-        Assert.True(admission.Admits(5));
-        Assert.False(admission.Admits(4));
-        Assert.False(admission.Admits(32));
-        Assert.Equal(new[] { 31 }, admission.Preview);
-    }
-
-    [Theory]
-    [InlineData("32", "32")]
-    [InlineData("31,32", "32")]
     [InlineData("x", "x")]
     [InlineData("31;", "31;")]
-    [InlineData("30", "30")]
     [InlineData("-1", "-1")]
-    public void AnUnimplementedOrMalformedValue_StopsTheHost(string preview, string offending)
+    public void AMalformedOrUnimplementedValue_StopsTheHost(string preview, string offending)
     {
         var thrown = Assert.Throws<InvalidOperationException>(() => With(preview));
 
@@ -74,27 +74,45 @@ public class SpecVersionAdmissionTests
         Assert.Contains($"'{offending}'", thrown.Message, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void NotSupported_IsS09001()
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("3.1")]
+    public void AnEntryThatIsNotASpecVersion_StopsTheHost_AndSaysToRemoveTheSetting(string preview)
     {
-        var without = With(null).NotSupported(31);
-        var with = With("31").NotSupported(31);
+        var thrown = Assert.Throws<InvalidOperationException>(() => With(preview));
 
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", without, ""));
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", with, ""));
-        // <list> is the validator's own wording, the preview versions added after it in order.
         Assert.Equal(
-            $"specVersion 31 is not supported: this engine accepts specVersion {WorkflowPackageValidator.DescribeAcceptedSpecVersions()} (pre-v5 packages are archived; see registry-operations.md).",
-            without);
-        Assert.Contains("specVersion 5, 6, ", with, StringComparison.Ordinal);
-        Assert.Contains(", 29, 30 or 31 (pre-v5", with, StringComparison.Ordinal);
+            $"WorkflowPackages__PreviewSpecVersions lists '{preview}', which is not a spec version; this build has no preview versions, so remove the setting.",
+            thrown.Message);
+    }
+
+    [Theory]
+    [InlineData(32)]
+    [InlineData(4)]
+    public void NotSupported_ListsTheVersionsTo31(int specVersion)
+    {
+        // S09-001's row names 31, the version it was written for; the version refused here is 4 or 32
+        var sentence = With(null).NotSupported(specVersion);
+
+        Assert.Equal(
+            $"specVersion {specVersion} is not supported: this engine accepts specVersion {WorkflowPackageValidator.DescribeAcceptedSpecVersions()} (pre-v5 packages are archived; see registry-operations.md).",
+            sentence);
+        Assert.StartsWith($"specVersion {specVersion} is not supported: this engine accepts specVersion 5, 6, ", sentence, StringComparison.Ordinal);
+        Assert.EndsWith(", 28, 29, 30 or 31 (pre-v5 packages are archived; see registry-operations.md).", sentence, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void TheCompiledInSets_AreUnchanged()
+    public void NotSupported_IsS09001sRow()
     {
-        Assert.DoesNotContain(31, WorkflowPackageValidator.AcceptedSpecVersions);
-        Assert.DoesNotContain(31, WorkflowPackageStore.SupportedSpecVersions);
-        Assert.Equal(new[] { 31 }, SpecVersionAdmission.Implemented);
+        // The row's template is written for 31 ("specVersion 31 is not supported: … <list> …"): only <list> is a placeholder
+        V31Contract.AssertSentence(new SourceRefusal("S09-001", With(null).NotSupported(31), ""));
+    }
+
+    [Fact]
+    public void TheCompiledInSets_Hold31_AndNoVersionIsAPreview()
+    {
+        Assert.Contains(31, WorkflowPackageValidator.AcceptedSpecVersions);
+        Assert.Contains(31, WorkflowPackageStore.SupportedSpecVersions);
+        Assert.Empty(SpecVersionAdmission.Implemented);
     }
 }

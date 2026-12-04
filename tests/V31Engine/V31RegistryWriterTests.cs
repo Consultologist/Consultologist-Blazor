@@ -52,7 +52,7 @@ public class V31RegistryWriterTests
         writer.WriteAsync(Kind, publish.Name, publish.Version, publish.Files, publish.Stamp, CancellationToken.None);
 
     private static CompiledPackageStore Store(FakeRegistry registry) =>
-        new(registry, registry, ThisEngine, SpecVersionAdmissionTests.With("31"), new EngineLimitSettings(new ConfigurationBuilder().Build()));
+        new(registry, registry, ThisEngine, SpecVersionAdmissionTests.With(null), new EngineLimitSettings(new ConfigurationBuilder().Build()));
 
     [Fact]
     public async Task TheFiles_AreWrittenInTheirOrder_ThenTheStampLast_CreatedOnlyIfAbsent()

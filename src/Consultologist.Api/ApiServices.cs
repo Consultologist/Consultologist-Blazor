@@ -28,17 +28,17 @@ public static class ApiServices
     /// <summary>
     /// What <c>Program.cs</c> resolves after the host is built and before it runs, so a bad setting or catalogue fails at
     /// startup, not at the first job: #1503's <see cref="SpecVersionAdmission"/> and
-    /// <see cref="Consultologist.Api.V31.EngineLimitSettings"/>, and #1504's <see cref="Consultologist.Api.V31.V31AgentsCatalogue"/>
-    /// when <see cref="SpecVersionAdmission.Runs31"/>, so a defect in it stops the host rather than failing a 31 job. With the
-    /// preview setting unset it is not read at all (#1505 R15): its consumers take it lazily (the 31 store's engine
-    /// capabilities, the 31 agent activity's catalogue), and only a 31 load or a 31 agent call reads it.
+    /// <see cref="Consultologist.Api.V31.EngineLimitSettings"/>, and #1504's <see cref="Consultologist.Api.V31.V31AgentsCatalogue"/>.
+    /// Every host admits 31 (#1571), so the 31 agents catalogue is resolved at every startup and a defect in it stops the
+    /// host rather than failing a 31 job. Its consumers still take it lazily (the 31 store's engine capabilities, the 31
+    /// agent activity's catalogue); this is the read that makes it fail before the first job.
     /// </summary>
     public static void ResolveAtStartup(IServiceProvider services)
     {
         ArgumentNullException.ThrowIfNull(services);
         var admission = services.GetRequiredService<SpecVersionAdmission>();
         services.GetRequiredService<Consultologist.Api.V31.EngineLimitSettings>();
-        // #1505 (R15): only a host that admits 31 resolves the 31 catalogue; a 5–30 host never touches agents/v31.
+        // #1571: every host admits 31, so every startup resolves the 31 catalogue (agents/v31), and a defect in it stops the host.
         if (admission.Runs31)
         {
             services.GetRequiredService<Consultologist.Api.V31.V31AgentsCatalogue>();
@@ -166,7 +166,7 @@ public static class ApiServices
         services.AddSingleton<PublicRegistryReader>();
         services.AddSingleton<PublicChain>();
         // #1503 (part 09 § 2.1): which spec versions this engine admits — the compiled-in
-        // list, and beside it WorkflowPackages__PreviewSpecVersions (dev only). The 31
+        // list, 5 to 31, and beside it WorkflowPackages__PreviewSpecVersions, which may list nothing. The 31
         // engine's limits (ConsultGeneration__*). Both are resolved below, before the host
         // runs, so a bad value stops the host at startup.
         services.AddSingleton<SpecVersionAdmission>();
@@ -178,8 +178,8 @@ public static class ApiServices
         services.AddSingleton<Consultologist.Api.V31.IRegistryFiles, Consultologist.Api.V31.BlobRegistryFiles>();
         // #1504 (D9): the 31 agents catalogue (agents/v31, bundled from the pinned agents repo), loaded and attested once:
         // its agents are among what this engine runs, and an agent call's sent format leaves out their strictRejects.
-        // #1505 (R15): its consumers take it, and the capabilities built from it, lazily, so a host that does not run 31
-        // never reads agents/v31 (only ResolveAtStartup, when 31 is admitted, reads it before the first job).
+        // #1505 (R15): its consumers take it, and the capabilities built from it, lazily; every host admits 31 (#1571), so
+        // ResolveAtStartup reads agents/v31 at every startup, before the first job, and a defect in it stops the host.
         services.AddSingleton(_ => Consultologist.Api.V31.V31AgentsCatalogue.Load());
         services.AddSingleton(sp => new Lazy<Consultologist.Api.V31.V31AgentsCatalogue>(
             () => sp.GetRequiredService<Consultologist.Api.V31.V31AgentsCatalogue>()));
@@ -194,7 +194,7 @@ public static class ApiServices
         services.AddScoped<IAgentAttempts>(sp => sp.GetRequiredService<AgentSectionGenerator>());
         services.AddSingleton<Consultologist.Api.V31.IRunInputsStore, Consultologist.Api.V31.RunInputsBlobStore>();
         // #1506 (area 09; R4): the toolchain a 31 job runs with, for its versionsRan (load-run-inputs-v31's); the 31 agents
-        // catalogue is read only when a 31 job asks.
+        // catalogue it names is the one resolved at startup.
         services.AddSingleton<Consultologist.Api.V31.EngineToolchain>();
         services.AddSingleton<Consultologist.Api.V31.V31JobStarter>();
         // #1505 (part 06 § 8; D10): a 31 job's delivery channels, email and pdf, over the mailbox and the account's
@@ -209,7 +209,7 @@ public static class ApiServices
         services.AddSingleton<IWorkflowPackageSources>(sp => sp.GetRequiredService<WorkflowPackageStore>());
         services.AddSingleton(_ => new Consultologist.Api.V31.PublishedTypeRegistry());
         services.AddSingleton<Consultologist.Api.V31.OutstandingHandEdits>();
-        // #1508 (area 11): WorkflowPackages/Publish's 31 branch, entered only where the preview setting admits 31; its
+        // #1508 (area 11): WorkflowPackages/Publish's 31 branch, entered for a 31 package; its
         // registry writer writes a version's folder over the registry's blobs (IRegistryFiles), the stamp last.
         services.AddSingleton<Consultologist.Api.V31.IV31RegistryWriter, Consultologist.Api.V31.V31RegistryWriter>();
         services.AddSingleton<Consultologist.Api.V31.V31PackagePublisher>();

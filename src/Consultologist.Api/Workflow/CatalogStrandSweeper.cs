@@ -47,7 +47,7 @@ public sealed class CatalogStrandSweeper
         var versions = found.OrderBy(v => v.Name, StringComparer.Ordinal).ThenBy(v => v.Version, StringComparer.Ordinal).ToList();
         var pinnedBy = await CountPinsAsync(cancellationToken);
         var listed = new List<CatalogStrandVersion>();
-        int checkedCount = 0, stampedCount = 0, unsupported = 0, noSchema = 0, unstamped31 = 0;
+        int checkedCount = 0, stampedCount = 0, unsupported = 0, noSchema = 0, unstamped31 = 0, spec31 = 0;
 
         foreach (var (name, version) in versions)
         {
@@ -61,9 +61,18 @@ public sealed class CatalogStrandSweeper
             }
 
             // #1508: a 31 version whose stamp is not listed does not exist yet (its writer writes the stamp last).
-            if (AccountPackageListing.IsUnstamped31($"{name}/{version}", AccountPackageListing.ReadSpecVersion(manifestJson), listedBlobs))
+            var specVersion = AccountPackageListing.ReadSpecVersion(manifestJson);
+            if (AccountPackageListing.IsUnstamped31($"{name}/{version}", specVersion, listedBlobs))
             {
                 unstamped31++;
+                continue;
+            }
+
+            // #1571 (D5): a stamped 31 version runs against the agents catalogue the engine bundles, checked at its load, so
+            // no catalogue pin strands it; it is counted apart, and its manifest is never read as a 5 to 30 one.
+            if (specVersion == PackageFormat.V31.PublishedStamp.SpecVersion)
+            {
+                spec31++;
                 continue;
             }
 
@@ -103,7 +112,7 @@ public sealed class CatalogStrandSweeper
                     ? cached
                     : files[path] = _registry.TryDownloadAsync(name, $"{name}/{version}/{path}", cancellationToken).GetAwaiter().GetResult(),
                 catalogForCheck,
-                WorkflowPackageStore.SupportedSpecVersions,
+                WorkflowPackageManifestJson.ReaderSpecVersions,
                 out var skip,
                 out var stamped);
 
@@ -122,7 +131,7 @@ public sealed class CatalogStrandSweeper
             candidate.ResolvedRef,
             EngineAttestation.CommitOf(typeof(CatalogStrandSweeper).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion),
             DateTimeOffset.UtcNow,
-            new CatalogStrandCounts(versions.Count - unstamped31, checkedCount, stampedCount, unsupported, noSchema, _registry.HasPublicRegistry),
+            new CatalogStrandCounts(versions.Count - unstamped31, checkedCount, stampedCount, unsupported, noSchema, _registry.HasPublicRegistry, spec31),
             listed);
     }
 

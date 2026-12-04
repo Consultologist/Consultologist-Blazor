@@ -13,8 +13,8 @@ namespace Consultologist.Api.Jobs;
 /// <summary>
 /// #1508 (specVersion 31, area 11, Task 36; part 10 § 1.5; R21): the operator's bulk publish, one account package a call,
 /// driven by <c>scripts/bulk-publish-v31.cs</c>. Gated as <c>Admin/Drain</c> is (401 without an account; 403 unless the
-/// account can use the app and is listed in <c>Operators__AppUserIds</c>), then, where the preview setting does not admit
-/// 31, S09-001 as a 400 before anything is read. <c>GET Admin/MigratePackage</c> lists every account's active account
+/// account can use the app and is listed in <c>Operators__AppUserIds</c>), then, where the engine does not admit 31 (this
+/// build always admits it), S09-001 as a 400 before anything is read. <c>GET Admin/MigratePackage</c> lists every account's active account
 /// package below 31 (<c>{ "packages": [{ "owner", "name", "version", "specVersion", "pin", "latest" }], "notRead": n }</c>;
 /// #1570, D12: <c>pin</c> the account's pin as stored, or null, and <c>latest</c> the package's latest version);
 /// <c>POST Admin/MigratePackage</c> migrates and publishes one (<see cref="MigratePackage.RunAsync"/>; a body it cannot

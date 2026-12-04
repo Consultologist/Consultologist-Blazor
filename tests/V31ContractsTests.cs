@@ -72,16 +72,18 @@ public class V31ContractsTests
     [Fact]
     public void The31Sets_HaveJoinedTheLadders()
     {
+        // #1571 (ruling 3, D8): the package format lists 31 as supported, its document beside the others, no preview, and
+        // its schemas, constants and conformance in v31
         var specVersions = Json(PackageFormat("spec-versions.json"));
-        Assert.DoesNotContain(31, Ints(specVersions["supported"]));
-        Assert.False(specVersions["documents"]!.AsObject().ContainsKey("31"));
-
-        var document = (string)specVersions["preview"]!["31"]!["document"]!;
+        Assert.Contains(31, Ints(specVersions["supported"]));
+        var document = (string)specVersions["documents"]!["31"]!;
         Assert.Equal("package-format-v31.md", document);
         Assert.Contains("specVersion 31", File.ReadAllText(Existing(PackageFormat(document))));
+        Assert.False(specVersions["preview"]!.AsObject().ContainsKey("31"));
+        Assert.Equal("v31", (string)specVersions["directories"]!["31"]!);
 
         // #1506 (part 08 § 13; D14): the engine writes them, so storage 12 and definitions 7, 7 and 4 are in the ladders
-        // and the preview holds none of them; the package format's 31 stays a preview (31 is off in production).
+        // and the preview holds none of them.
         var provenance = Json(Provenance("provenance-versions.json"));
         Assert.Equal(12, Ints(provenance["recordStorageVersions"])[^1]);
         Assert.Equal(7, Ints(provenance["nodeHashVersions"])[^1]);
@@ -94,8 +96,8 @@ public class V31ContractsTests
                 Assert.Empty(Ints(numbers));
         }
 
-        Assert.DoesNotContain(31, WorkflowPackageStore.SupportedSpecVersions);
-        Assert.DoesNotContain(31, WorkflowPackageValidator.AcceptedSpecVersions);
+        Assert.Contains(31, WorkflowPackageStore.SupportedSpecVersions);
+        Assert.Contains(31, WorkflowPackageValidator.AcceptedSpecVersions);
     }
 
     [Fact]

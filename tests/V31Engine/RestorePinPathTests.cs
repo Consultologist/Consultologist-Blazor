@@ -109,7 +109,7 @@ public class RestorePinPathTests
 
         // 3. a job started for the account, with no package named: its pin resolves the 30 version, which has no 31 stamp in
         // the registry, so it takes the 5–30 path and schedules ConsultGenerationOrchestrator
-        var start = new V31JobStartTests.Start(preview: "31", pins: pins, accountSettings: settings, registry: registry);
+        var start = new V31JobStartTests.Start(pins: pins, accountSettings: settings, registry: registry);
         start.PackageStore.ResolveAsync(new WorkflowPackageRef(Name, At30), Arg.Any<CancellationToken>()).Returns(package30);
         registry.ClearReads();
         var started = await start.RunAsync(new ConsultGenerationRequest(null, null, Inputs: new Dictionary<string, ConsultInputValue>(StringComparer.Ordinal)

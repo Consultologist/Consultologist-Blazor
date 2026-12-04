@@ -83,16 +83,21 @@ public sealed class WorkflowPackageIngestor
         WorkflowPackageManifest manifest;
         try
         {
-            manifest = WorkflowPackageManifestJson.Read(manifestText, "the imported package", WorkflowPackageValidator.AcceptedSpecVersions);
+            manifest = WorkflowPackageManifestJson.Read(manifestText, "the imported package", WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageValidator.AcceptedSpecVersions);
         }
         catch (JsonException ex)
         {
             return new WorkflowPackageIngestResult(null, Array.Empty<string>(), $"manifest.json is not valid JSON: {WorkflowPackageManifestJson.Describe(ex)}");
         }
+        catch (WorkflowPackageSpecVersionException ex) when (!_admission.Admits(ex.SpecVersion))
+        {
+            // #1571: a version this engine does not admit is S09-001, the author's sentence for it, as publish answers it.
+            return new WorkflowPackageIngestResult(null, Array.Empty<string>(), _admission.NotSupported(ex.SpecVersion));
+        }
         catch (Exception ex)
         {
             // Read throws content exceptions carrying an author-facing sentence
-            // (unsupported specVersion, empty/malformed manifest) — surface it.
+            // (an empty or malformed manifest) — surface it.
             return new WorkflowPackageIngestResult(null, Array.Empty<string>(), ex.Message);
         }
 
@@ -114,8 +119,8 @@ public sealed class WorkflowPackageIngestor
     }
 
     /// <summary>
-    /// #1508 (specVersion 31, area 11; part 07 § 7; D15): a 31 zip, its entries' bytes as uploaded. Not admitted (the
-    /// preview setting unset): S09-001. Otherwise steps 0 to 2 in memory (<see cref="SourceCheck.Run"/>: intake, which drops
+    /// #1508 (specVersion 31, area 11; part 07 § 7; D15): a 31 zip, its entries' bytes as uploaded. Not admitted (where
+    /// the engine does not admit 31; this build always admits it): S09-001. Otherwise steps 0 to 2 in memory (<see cref="SourceCheck.Run"/>: intake, which drops
     /// the evidence unread, the reader and every rule): a refusal is every sentence; else the content read-only, with
     /// S07-016 once when the zip held <c>resolve.json</c> or <c>lock.json</c>. Nothing is compiled, tested or stored.
     /// </summary>

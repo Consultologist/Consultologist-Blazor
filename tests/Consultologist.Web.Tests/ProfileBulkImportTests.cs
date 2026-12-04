@@ -112,4 +112,52 @@ public class ProfileBulkImportTests : ClientRenderTestContext
             Assert.Empty(page.FindAll("input[aria-label^='Name for']"));
         });
     }
+
+    [Fact]
+    public void AnExportHolding31_SaysTheReaderDoesNotReadIt_AndStagesNothing()
+    {
+        // #1571 (D2): a 31 package is admitted, and is not one the 5 to 30 reader reads
+        WithAccount();
+        var page = Render<Profile>();
+
+        Upload(page, OnePackageExport(31), "packages.zip");
+
+        page.WaitForAssertion(() =>
+        {
+            Assert.Equal(
+                "A package in packages.zip could not be read: Workflow package an imported package is specVersion 31, which the specVersion 5 to 30 reader does not read.",
+                Said(page.Find(".import-error").TextContent));
+            Assert.Empty(page.FindAll("input[aria-label^='Name for']"));
+        });
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(32)]
+    public void AnExportHoldingAVersionTheEngineDoesNotAdmit_ListsWhatTheEngineRuns_AndStagesNothing(int specVersion)
+    {
+        // #1571: the refusal lists the versions the engine admits and runs, 5 to 31
+        WithAccount();
+        var page = Render<Profile>();
+
+        Upload(page, OnePackageExport(specVersion), "packages.zip");
+
+        page.WaitForAssertion(() =>
+        {
+            var error = Said(page.Find(".import-error").TextContent);
+            Assert.StartsWith($"A package in packages.zip could not be read: Workflow package an imported package is specVersion {specVersion}; this engine runs specVersion 5 or 6 or ", error, StringComparison.Ordinal);
+            Assert.EndsWith(" or 29 or 30 or 31. Pre-v5 packages are archived and not executable.", error, StringComparison.Ordinal);
+            Assert.Empty(page.FindAll("input[aria-label^='Name for']"));
+        });
+    }
+
+    private static byte[] OnePackageExport(int specVersion) =>
+        WorkflowPackageArchive.Zip(new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["acct-a1b2/triage/manifest.json"] = $$"""{"name":"acct-a1b2/triage","version":"v2026.12.1","specVersion":{{specVersion}}}""",
+            ["acct-a1b2/triage/prompts/draft.md"] = "triage",
+        });
+
+    /// <summary>The message bar's text from the sentence's start (the bar's icon names itself before it).</summary>
+    private static string Said(string text) => text[text.IndexOf("A package in ", StringComparison.Ordinal)..].Trim();
 }

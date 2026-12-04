@@ -148,10 +148,10 @@ public class WorkflowV25Tests
         Assert.True(result.IsValid, string.Join(" | ", result.Errors));
 
         var json = System.Text.Json.JsonSerializer.Serialize(manifest, V25Fixtures.Wire);
-        var read = WorkflowPackageManifestJson.Read(json, "test/minimal@v1", WorkflowPackageStore.SupportedSpecVersions);
+        var read = WorkflowPackageManifestJson.Read(json, "test/minimal@v1", WorkflowPackageManifestJson.ReaderSpecVersions);
         Assert.Equal(25, read.SpecVersion);
         Assert.Throws<WorkflowPackageSpecVersionException>(() =>
-            WorkflowPackageManifestJson.Read(json.Replace("\"specVersion\": 25", "\"specVersion\": 31"), "test/minimal@v1", WorkflowPackageStore.SupportedSpecVersions));
+            WorkflowPackageManifestJson.Read(json.Replace("\"specVersion\": 25", "\"specVersion\": 31"), "test/minimal@v1", WorkflowPackageManifestJson.ReaderSpecVersions));
     }
 
     [Fact]

@@ -62,7 +62,7 @@ public class TemplatesRenameFolderItemTests : ClientRenderTestContext
 
     private PF.WorkflowPackageValidator.ValidationResult Validated() =>
         PF.WorkflowPackageValidator.Validate(
-            PF.WorkflowPackageManifestJson.Read(sent!.Manifest.GetRawText(), "sent", PF.WorkflowPackageValidator.AcceptedSpecVersions),
+            PF.WorkflowPackageManifestJson.Read(sent!.Manifest.GetRawText(), "sent", PF.WorkflowPackageManifestJson.ReaderSpecVersions),
             sent.Files.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal),
             new Dictionary<string, string>(StringComparer.Ordinal),
             null,

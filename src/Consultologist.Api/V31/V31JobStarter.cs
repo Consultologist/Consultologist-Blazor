@@ -17,7 +17,7 @@ namespace Consultologist.Api.V31;
 /// <summary>
 /// #1503 (specVersion 31, area 06; part 09 § 1.2 steps 1 to 6, § 5.3, § 7.2; part 06 § 10.4; R1, R4, R5; D5, D6, D9): the
 /// job-start door's 31 branch. <see cref="ConsultGenerationJobStarter"/> calls it after the hold, the rate limit and the
-/// package ref, and only this deployment runs 31 (<see cref="SpecVersionAdmission.Runs31"/>) asks the compiled store: a
+/// package ref, and only where the engine runs 31 (<see cref="SpecVersionAdmission.Runs31"/>; this build always does) asks the compiled store: a
 /// version with no 31 stamp is today's path's (null, after one <c>publish.json</c> read). A load refusal is a start failure
 /// recorded on the job (<c>RecordStartFailure</c>, the clinician's sentence; the operator's in the log). Otherwise the
 /// request's typed inputs, its documents and its references (#1509: <c>InputRefs</c>, <c>InputFormRefs</c> and
@@ -57,15 +57,31 @@ public sealed class V31JobStarter(
     };
 
     /// <summary>
-    /// #1508 (Review Focus 4): S09-001 for <paramref name="specVersion"/> when it is 31 and this deployment does not admit
-    /// it (the preview setting unset), for today's path to answer a 31 pin with; null otherwise.
+    /// #1571 (D3): how today's path answers a pin whose manifest is <paramref name="specVersion"/> when it is 31, as the read
+    /// endpoints answer it (<see cref="WorkflowPackages.NotLoadedAt31"/>); null otherwise. Not admitted (#1508, Review Focus
+    /// 4): S09-001. Admitted, the store is asked again: no stamp is A06-004's "isn't published"; anything else (the registry
+    /// could not be read, or the version now loads or is refused) is the registry's, retriable.
     /// </summary>
-    internal string? NotAdmitted(int specVersion) =>
-        specVersion == PublishedStamp.SpecVersion && !admission.Admits(specVersion) ? admission.NotSupported(specVersion) : null;
+    internal async Task<(ConsultGenerationJobStartError Error, string Detail)?> NotStartedAsync(
+        WorkflowPackageRef packageRef, int specVersion, CancellationToken ct)
+    {
+        if (specVersion != PublishedStamp.SpecVersion)
+            return null;
+        if (!admission.Admits(specVersion))
+            return (ConsultGenerationJobStartError.SpecVersionNotAdmitted, admission.NotSupported(specVersion));
+
+        var load = await store.TryLoadAsync(packageRef, ct);
+        if (load == null)
+            return (ConsultGenerationJobStartError.VersionNotPublished, CompiledPackageStore.NotPublished(packageRef.Name, packageRef.Version));
+
+        if (load.Unreadable)
+            logger.LogError("31 load could not read the registry at job start. Pin={Pin}, Detail={Detail}", packageRef, load.OperatorDetail);
+        return (ConsultGenerationJobStartError.RegistryUnavailable, "Workflow package registry is unavailable.");
+    }
 
     /// <summary>
     /// Starts <paramref name="request"/> as a 31 job <paramref name="jobId"/> of <paramref name="packageRef"/>, or null when
-    /// this deployment does not run 31 or the version is not a 31 one, so today's path continues unchanged.
+    /// the version is not a 31 one (or the engine does not run 31; this build always runs it), so today's path continues unchanged.
     /// <paramref name="extract"/> is the starter's own reading of a request's documents against a manifest.
     /// </summary>
     internal async Task<ConsultGenerationJobStartOutcome?> StartAsync(
