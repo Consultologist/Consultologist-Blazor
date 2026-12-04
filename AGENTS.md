@@ -176,3 +176,15 @@ loudly when it is not there — never skip.
 `None`.* The Flex Consumption shape does not populate them through those
 JMESPath paths. Probe the app over HTTP instead — `GET /api/HttpProbe`
 returns 204 — which is better evidence anyway.
+
+### A specVersion 31 `manifest.json` doesn't fit the 5–30 manifest model
+
+*Symptom: a `JsonException` (an endpoint answers 500, or a script says
+"manifest.json does not parse") that names `$.inputs` and
+`List<WorkflowInputSpec>`, on a package that validates.* At 31, `inputs` is an
+object keyed by id. The 5–30 `WorkflowPackageManifest` expects a list, so
+deserialising a 31 `manifest.json` straight into it throws. Three doors and two
+scripts had this fault in area 19 (#1571). To read one member of a stored
+manifest at any version, use `JsonDocument`, or read the version first with
+`WorkflowPackageManifestJson.TryReadSpecVersion`. To read a 5–30 package, go
+through `WorkflowPackageManifestJson.Read`, which refuses 31 with a sentence.
