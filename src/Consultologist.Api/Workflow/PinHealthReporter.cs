@@ -25,6 +25,7 @@ public sealed class PinHealthReporter
     private readonly IWorkflowPackageStore _store;
     private readonly OutputContractCatalog _catalog;
     private readonly V31.ICompiledPackageStore _compiled;
+    private readonly IWorkflowPackageVersions _versions;
     private readonly SpecVersionAdmission _admission;
 
     public PinHealthReporter(
@@ -33,6 +34,7 @@ public sealed class PinHealthReporter
         IWorkflowPackageStore store,
         OutputContractCatalog catalog,
         V31.ICompiledPackageStore compiled,
+        IWorkflowPackageVersions versions,
         SpecVersionAdmission admission)
     {
         _accounts = accounts;
@@ -40,6 +42,7 @@ public sealed class PinHealthReporter
         _store = store;
         _catalog = catalog;
         _compiled = compiled;
+        _versions = versions;
         _admission = admission;
     }
 
@@ -86,11 +89,29 @@ public sealed class PinHealthReporter
             {
                 // As WorkflowPackages/Current answers it: S09-001 where 31 is not admitted; else the 31 store's unreadable
                 // registry, or no stamp.
-                outcomes[value] = !_admission.Runs31
-                    ? (PinHealthStatuses.Stranded, _admission.NotSupported(ex.SpecVersion))
-                    : load is { Unreadable: true }
-                        ? (PinHealthStatuses.Unreadable, load.OperatorDetail)
-                        : (PinHealthStatuses.Stranded, V31.CompiledPackageStore.NotPublished(packageRef.Name, packageRef.Version));
+                if (!_admission.Runs31)
+                {
+                    outcomes[value] = (PinHealthStatuses.Stranded, _admission.NotSupported(ex.SpecVersion));
+                }
+                else if (load is { Unreadable: true })
+                {
+                    outcomes[value] = (PinHealthStatuses.Unreadable, load.OperatorDetail);
+                }
+                else
+                {
+                    // A latest pin is worded at the version its pointer names, as the reader's refusal was for it; an exact pin reads nothing.
+                    try
+                    {
+                        var version = packageRef.IsLatest
+                            ? await _versions.ResolveVersionAsync(packageRef, cancellationToken)
+                            : packageRef.Version;
+                        outcomes[value] = (PinHealthStatuses.Stranded, V31.CompiledPackageStore.NotPublished(packageRef.Name, version));
+                    }
+                    catch (Exception resolveFault) when (resolveFault is not OperationCanceledException)
+                    {
+                        outcomes[value] = PinHealth.Classify(resolveFault);
+                    }
+                }
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
