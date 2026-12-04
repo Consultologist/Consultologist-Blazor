@@ -297,7 +297,7 @@ public async Task APublishWhoseSourceTheReaderRefuses_IsRefusedInTheReadersWords
 - Consumes: `WorkflowPackageManifestJson.TryReadSpecVersion(string manifestJson, out int specVersion)`.
 - Produces: `IsV31(files)` is `files` holds a non-null `manifest.json` && `TryReadSpecVersion(text, out var v)` && `v == 31` (D12). Its doc comment says so.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `V31PackagePublisherTests.IsV31_ReadsTheVersion_AsTryReadSpecVersionDoes`, a theory over manifest texts: `{"SpecVersion": 31}` → true; `{"SPECVERSION": 31}` → true; `{"SpecVersion": 30}` → false; `{"specVersion": 30, "SpecVersion": 31}` → false and `{"SpecVersion": 31, "specVersion": 30}` → true (the first written decides); and, for every row and every row of the existing theory `OnlyAManifestFileWhoseSpecVersionIsTheInteger31_TakesThe31Branch`, `IsV31` equals `TryReadSpecVersion(text, out var v) && v == 31`.
   - `A31PackageWrittenWithSpecVersion_TakesThe31Branch_AtPublishAndAtImport` (one test per door, in the class that owns it): an in-repo migrated 31 package whose `manifest.json` writes the member `SpecVersion`. At publish (`WorkflowPackagePublisher`, `Manifest` null as a 31 request has it) the answer is the 31 pipeline's, never the 5–30 path's *"Manifest is required."*; at `WorkflowPackages/Ingest` it takes `IngestV31`. Assert the exact answer each door gives and record it in *Recorded in the build*. If the 31 pipeline faults (an exception, not a refusal) on that manifest, stop and report.
 - [x] **Step 2: Run them; the `SpecVersion` rows fail.**

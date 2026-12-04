@@ -1328,15 +1328,18 @@ This build (area 19) turns 31 on. It is released only once the owner approves it
 3. **The deployment.** Every startup of this build resolves the 31 agents catalogue, so a defect in it stops the whole
    host, 5–30 jobs included, and the deploy itself runs no tests. So, in order:
    1. the full test suite is green on the exact commit tagged for the release: the Api tests, the Web tests and the
-      browser suite, as `tests.yml` runs them;
+      browser suite, as `tests.yml` runs them, and the Admin tests (`tests/Consultologist.Admin.Tests`), which no
+      workflow runs, so they are run by hand. `dotnet test Consultologist.sln --filter
+      "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` runs the Api, Web and Admin tests together (the solution
+      holds those three test projects and the browser project);
    2. the previous release is ready to redeploy before the deploy starts;
    3. stop new jobs and drain, as "The drain" (above) says;
    4. **remove `WorkflowPackages__PreviewSpecVersions`** from the app's settings, as part of the deployment. With it
       still listing 31 the host does not start, and says so: *"WorkflowPackages__PreviewSpecVersions lists '31', which
       this build already admits; this build has no preview versions, so remove the setting."*;
    5. deploy;
-   6. check that `GET /api/HttpProbe` answers 204 and that `GET /api/Public/Engine` attests 31 under
-      `AcceptedSpecVersions`, with `PreviewSpecVersions` empty, counted as [`docs/DURABLE_JOBS.md`](../DURABLE_JOBS.md),
+   6. check that `GET /api/HttpProbe` answers 204 and that `GET /api/Public/Engine` reports the `commit` of the
+      release being deployed and attests 31 under `AcceptedSpecVersions`, with `PreviewSpecVersions` empty, counted as [`docs/DURABLE_JOBS.md`](../DURABLE_JOBS.md),
       "Checking that every instance has been replaced", says.
 4. **Once this build is live, 31 is on for every eligible account, with no separate switch.** What follows is index
    § 5, steps 5 to 7: the example packages are published at 31, the operator bulk-migrates every account package
