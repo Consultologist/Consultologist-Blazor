@@ -615,6 +615,15 @@ header.header.app-header {
 	overflow-wrap: break-word;
 }
 
+/* #1575 (ruling 1, D3): the "applies only to specVersion 31" notes. */
+.applies-31-note {
+	margin: 0;
+	color: var(--consultologist-text-muted);
+	line-height: 1.6;
+	font-size: 0.85rem;
+	font-style: italic;
+}
+
 .state-panel {
 	display: flex;
 	flex-direction: column;

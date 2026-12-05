@@ -860,6 +860,10 @@
                                       maxlength="@SignatureBlocks.MaxTextLength"
                                       placeholder="The signature text, exactly as it should appear"
                                       aria-label="Signature text"></textarea>
+                            @if (previews31)
+                            {
+                                <p class="muted-text letter-details-hint signature-hint">End a line with \ or leave a blank line.</p>
+                            }
                             <div class="action-row">
                                 <FluentButton Appearance="Appearance.Accent"
                                               Class="signature-save"
@@ -881,6 +885,12 @@
                     }
                 </div>
             </section>
+
+            @* #1509 (Task 21): the Letter details a 31 package reads (credentials, organisation, closing line). *@
+            @if (previews31)
+            {
+                <Consultologist.Web.Shared.Profile.LetterDetailsCard Previews="@previews31" Signature="@SignatureBlocks.Chosen(signatureSet)?.Text" />
+            }
 
             @* #543: how a pushed form response becomes a consult — empty until
                chosen, the unset line saying what unset means (the #518 rule). *@
@@ -1267,6 +1277,13 @@
             </section>
             <section class="profile-group">
                 <h2 class="profile-group__title">Account</h2>
+
+            @* #1509 (Task 22): the account's time zone, which sets what a workflow's date means. *@
+            @if (previews31)
+            {
+                <Consultologist.Web.Shared.Profile.TimeZoneCard />
+            }
+
             <section class="content-card">
                 <div class="form-stack">
                     <h3 class="panel-title">
@@ -1530,6 +1547,8 @@
 
     private AccountMeResponse? account;
     private string? engineCommit;
+    // #1549 (ruling 5, D15): the engine admits 31, so the Letter details previews and the line-break hints show.
+    private bool previews31;
     private string? accountErrorMessage;
     private string? linkedInMessage;
     private MessageIntent linkedInMessageIntent = MessageIntent.Info;
@@ -1634,6 +1653,7 @@
         // #412: anonymous attestation; null when unreachable, shown as such.
         var engine = await WorkflowService.GetEngineAsync();
         engineCommit = string.IsNullOrWhiteSpace(engine?.Commit) ? null : engine.Commit;
+        previews31 = engine?.Admits(31) == true;
 
         // #806: the account's own packages, for the registry export.
         myPackages = await WorkflowService.GetMyPackagesAsync() ?? [];

@@ -7,15 +7,21 @@ Everything in this repository is **public by design** — the engine, its
 design records, and these notes. What is not here is the operator's material
 (the private storage account's recipes, roles, repair), which lives in a
 private operations repository and is named, never linked, where a public page
-would otherwise have carried it (#397).
+would otherwise have carried it (#397). The operator's guide to model-service
+errors, [model-service-errors.md](model-service-errors.md), is public: it says
+what to check for each cause an alert names (#1556), and holds no recipe and no
+secret.
 
 ## Consult generation & jobs
 
 - [CONSULT_GENERATION_WORKFLOW.md](CONSULT_GENERATION_WORKFLOW.md) — end-to-end consult generation workflow
 - [CONSULT_GENERATION_EVENTS.md](CONSULT_GENERATION_EVENTS.md) — consult generation event flow
+- [model-service-errors.md](model-service-errors.md) — the operator's guide to a 31 job the model service failed: one section per kind the `job-failed` alert names, what the clinician was told and what to check (#1556)
 - [DURABLE_JOBS.md](DURABLE_JOBS.md) — durable jobs, server-sent events, and .NET version notes
 - [ASYNC_DELIVERY.md](ASYNC_DELIVERY.md) — design record for the async-delivery arc: scheduled runs, email intake, encrypted document delivery (#157–#159; implemented 2026-07-25)
 - [DOCUMENT_INPUT.md](DOCUMENT_INPUT.md) — design record for reading documents into declared inputs: one parser, two sources (#234)
+- [the engine at specVersion 31](customizable-workflow/engine-v31.md) — loading and starting a 31 job (preview), every setting with its default, the limits and retries, the drain before a deploy and what the release workflow calls, sizing the deployment-wide limits (#1503), and since area 08 delivery, the `delivering` status, the operator's alerts and the engine-fault log (#1505), and since area 11 publishing, `Current` and `Content` at 31, import, and what must hold before 31 leaves preview (#1508), and since area 13 `dag.mmd` at publish and `Current/Diagram` at 31 (#1510)
+- [the package format as a library](customizable-workflow/package-format-library.md) — the 31 library (`Consultologist.PackageFormat.V31`): the source, the types, the resolver, the run, the templates, checks, deliverables and delivery (#1505), the migration (#1507), publish with its in-package tests and report (#1508), and the diagram, `V31/Diagram` (#1510)
 - [PARALLEL_AGENTS.md](PARALLEL_AGENTS.md) — parallel section calls, backend parallelism, async jobs
 - [NEW_AGENTS.md](NEW_AGENTS.md) — new Azure AI Foundry agents
 - [SNOMED_TOOL_FAILURES.md](SNOMED_TOOL_FAILURES.md) — diagnosis and fix for `search_concepts` tool failures (250-character Snowstorm term limit; resolved 2026-07-09)

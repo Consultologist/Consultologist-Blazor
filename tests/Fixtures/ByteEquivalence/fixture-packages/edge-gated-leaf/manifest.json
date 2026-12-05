@@ -1,0 +1,106 @@
+{
+  "name": "edge-gated-leaf",
+  "version": "v2026.11.1",
+  "specVersion": 30,
+  "derivedFrom": null,
+  "title": "Edge case: a leaf only a skipped deliverable reads",
+  "description": "An edge-case fixture (#1549, ruling 3): the deliverable urgent_letter reads the case urgent_plan, which takes its one branch only when the classifier triage answers urgent, and the leaf cover_note, which no other deliverable reads; when the case takes no branch 30 skips urgent_letter and never runs cover_note. summary_note, from the problem loop and summary, keeps the start from being refused. Fictional; not intended for clinical use.",
+  "tags": [
+    "fixture"
+  ],
+  "templating": {
+    "engine": "scriban",
+    "engineVersion": "7.2.5"
+  },
+  "inputs": [
+    {
+      "id": "consult_draft",
+      "label": "Consult draft",
+      "required": true
+    },
+    {
+      "id": "problems",
+      "label": "Problem list",
+      "required": true,
+      "type": "array",
+      "items": "text"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "triage",
+      "label": "Is the referral routine?",
+      "format": "classification",
+      "with": {
+        "values": [
+          "routine",
+          "urgent"
+        ]
+      },
+      "onInvalid": "fail"
+    },
+    {
+      "id": "problem_loop",
+      "label": "Problem list",
+      "for": "item in input.problems",
+      "nodes": [
+        "problem_draft"
+      ],
+      "ret": "node.problem_draft"
+    },
+    {
+      "id": "problem_draft",
+      "label": "Drafting a problem",
+      "format": "prose"
+    },
+    {
+      "id": "summary",
+      "label": "Drafting the summary",
+      "format": "prose"
+    },
+    {
+      "id": "urgent_plan",
+      "label": "The plan, when the referral is urgent",
+      "case": "node.triage.value",
+      "branches": [
+        {
+          "when": [
+            "urgent"
+          ],
+          "nodes": [
+            "urgent_plan_text"
+          ],
+          "ret": "node.urgent_plan_text"
+        }
+      ]
+    },
+    {
+      "id": "urgent_plan_text",
+      "label": "Drafting the urgent plan",
+      "format": "prose"
+    },
+    {
+      "id": "cover_note",
+      "label": "Drafting the cover note",
+      "format": "prose"
+    }
+  ],
+  "deliverables": [
+    {
+      "id": "summary_note",
+      "label": "Summary note",
+      "sources": [
+        "node.problem_loop",
+        "node.summary"
+      ]
+    },
+    {
+      "id": "urgent_letter",
+      "label": "Urgent letter",
+      "sources": [
+        "node.urgent_plan",
+        "node.cover_note"
+      ]
+    }
+  ]
+}

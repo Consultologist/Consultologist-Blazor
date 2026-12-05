@@ -1241,19 +1241,38 @@ internal sealed class FakeSettingsStore : IAccountSettingsStore
 {
     private readonly Dictionary<(string AppUserId, string Key), AccountSetting> _settings = new();
 
+    // #1570 (D14): a new ETag for each write, as the table gives one
+    private readonly Dictionary<(string AppUserId, string Key), string> _etags = new();
+    private int _writes;
+
     public Task<AccountSetting?> GetAsync(string appUserId, string key, CancellationToken cancellationToken) =>
         Task.FromResult(_settings.TryGetValue((appUserId, key), out var setting) ? setting : null);
 
     public Task SaveAsync(string appUserId, string key, string value, string contentType, CancellationToken cancellationToken)
     {
         _settings[(appUserId, key)] = new AccountSetting(key, value, contentType, DateTimeOffset.UtcNow);
+        _etags[(appUserId, key)] = $"W/\"{++_writes}\"";
         return Task.CompletedTask;
     }
 
     public Task DeleteAsync(string appUserId, string key, CancellationToken cancellationToken)
     {
         _settings.Remove((appUserId, key));
+        _etags.Remove((appUserId, key));
         return Task.CompletedTask;
+    }
+
+    public Task<VersionedAccountSetting?> GetVersionedAsync(string appUserId, string key, CancellationToken cancellationToken) =>
+        Task.FromResult(_settings.TryGetValue((appUserId, key), out var setting)
+            ? new VersionedAccountSetting(setting, _etags[(appUserId, key)])
+            : null);
+
+    public async Task<bool> SaveIfUnchangedAsync(string appUserId, string key, string value, string contentType, string etag, CancellationToken cancellationToken)
+    {
+        if (!_etags.TryGetValue((appUserId, key), out var current) || current != etag)
+            return false;
+        await SaveAsync(appUserId, key, value, contentType, cancellationToken);
+        return true;
     }
 
     public Task<int> DeleteAllAsync(string appUserId, CancellationToken cancellationToken)
@@ -1262,6 +1281,7 @@ internal sealed class FakeSettingsStore : IAccountSettingsStore
         foreach (var key in keys)
         {
             _settings.Remove(key);
+            _etags.Remove(key);
         }
 
         return Task.FromResult(keys.Count);

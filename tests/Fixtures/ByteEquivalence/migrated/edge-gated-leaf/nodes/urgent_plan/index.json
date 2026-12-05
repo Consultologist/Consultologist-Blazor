@@ -1,0 +1,31 @@
+{
+  "kind": "case",
+  "label": "The plan, when the referral is urgent",
+  "description": null,
+  "format": "markdown_block",
+  "reproducible": false,
+  "producer": "computed",
+  "modelDerived": true,
+  "runDependent": false,
+  "profileCarrying": false,
+  "case": "node.triage.value.value",
+  "branches": [
+    {
+      "when": [
+        "urgent"
+      ],
+      "nodes": [
+        "urgent_plan_text"
+      ],
+      "ret": "node.urgent_plan.urgent_plan_text"
+    },
+    {
+      "when": [
+        "routine"
+      ],
+      "nodes": [],
+      "ret": null
+    }
+  ],
+  "else": null
+}

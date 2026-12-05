@@ -132,7 +132,8 @@ Printed (§ 8): `item.id ≠ "billing" or input.include_billing.value = true`.
 
 **Never readable by JSON Logic:** `profile.*` (no condition and no computed expression reads the
 profile, [decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1386#issuecomment-6924497801)),
-`snippet.*`, `part.*`, `macro.*`, `renderer.*` and `deliverable.*`. A snippet folder's item data
+`snippet.*`, `part.*`, `macro.*` and `renderer.*`, and `deliverable.*` except in a rule under
+`checks/`, which may read a deliverable's `.content`, `.value` and `.state` (part 06 § 6.7). A snippet folder's item data
 is read through the loop that iterates it (`item.value.title`).
 
 **`.title` may be compared** in conditions and computed expressions, as a `string`: publish
@@ -155,7 +156,7 @@ Every `var` is a dependency edge, as every template read is, except reads of ear
 | `until` on a `for` | the item's body nodes by bare id, `item`, anything that runs before the loop; `pass`, `param`, `run` | as above |
 | `until` on a `while` | as the `while` | as above |
 | check `if` | as part 06 says; in a check loop, `item` is the `.items` element (`item.state`) | as above |
-| deliverable `if` | `input`, a node's **`.value`** (data), `run` | `.content` (text), `check.*` (a possible cycle), `profile`, deliverables ([corrected](https://github.com/Consultologist/Consultologist-Blazor/issues/1406#issuecomment-6924497456)) |
+| deliverable `if` | `input`, a node's **`.value`** (data) and `.state`, `run` | `.content` (text), `check.*` (a possible cycle), `profile`, deliverables ([corrected](https://github.com/Consultologist/Consultologist-Blazor/issues/1406#issuecomment-6924497456)) |
 | part `if` | what the node's prompt reads, data roots only | as above |
 | macro `if`, macro folder `if` | evaluated **where the macro is placed**: what the placing node's prompt reads, data roots only | `param.*` (a shared macro must not depend on one function's parameter, [#1419](https://github.com/Consultologist/Consultologist-Blazor/issues/1419#issuecomment-6897801178)) |
 | production leaf `if` (§ 3) | what a template at its place reads, data roots only | as above |
@@ -308,13 +309,13 @@ nullable; "text" is any text format (`plaintext`, `markdown_block`, `markdown_in
 | `if` | 3 or more, odd count: `[c1, a1, c2, a2, …, else]` | conditions, then branches of one type | the branches' type | a `null` condition is false | lazy; an even count (no else) is refused, since every member is explicit (#1394) |
 | `and`, `or` | 2 or more | `boolean` (nullable allowed) | `boolean` | `null` is false | short-circuits; standard JSON Logic returns an operand, which is a boolean here because operands are typed boolean |
 | `!` | 1 | `boolean` (nullable allowed) | `boolean` | `!null` is `true` | refused on text, numbers, lists and objects (not a blank test, [decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1386#issuecomment-6878721006)) |
-| `===`, `!==` | 2 | two data values of one type, or either `null` | `boolean` | `null` is compared as a value: `null === null` is true | refused on text, lists and objects; an enum literal must be a value of the enum |
+| `===`, `!==` | 2 | two data values of one type, or either `null` | `boolean` | `null` is compared as a value: `null === null` is true | on text, lists and objects, only a comparison with `null` (`x === null`, `x !== null`) is accepted, as the test that tells absent from empty; comparing two values (`x === "Dr Smith"`) is refused; an enum literal must be a value of the enum |
 | `<`, `>`, `<=`, `>=` | exactly 2 | two `number`s, or two `date`s | `boolean` | **false** when either operand is `null` (no coercion to 0) | dates compare chronologically; the 3-operand "between" form is refused (one spelling: `and` of two comparisons) |
 | `+`, `*` | 2 or more | `number` | `number` | `null` if any operand is `null` | strings are never coerced |
 | `-` | 1 (negation) or 2 | `number` | `number` | `null` if any operand is `null` | |
 | `/`, `%` | 2 | `number` | `number` | `null` if any operand is `null`; division or remainder by zero gives `null` | |
 | `min`, `max` | 1 or more | `number` | `number` | `null` if any operand is `null` | part of arithmetic |
-| `in` (list) | 2: `[needle, list]` | data needle; a `list` of the same data type | `boolean` | `null` needle: true only if the list holds `null`; `null` list: false | membership: `input.note_type.value in ["consult", "follow_up"]` |
+| `in` (list) | 2: `[needle, list]` | data needle; a `list` of the same data type; or a text needle and a written list of string literals ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1508#issuecomment-7171415045), item 2) | `boolean` | `null` needle: true only if the list holds `null`; `null` list: false | membership: `input.note_type.value in ["consult", "follow_up"]`; a text is a member when it is exactly one of the literals (ordinal), the form the migration gives 30's `x == "lit"` on text |
 | `in` (text) | 2: `[needle, haystack]` | a `string` needle; a text or `string` haystack | `boolean` | either `null`: false | exact, case-sensitive substring search (ordinal); on Markdown it searches the source ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1386#issuecomment-6878673101)) |
 | `cat` | 2 or more | `string`, `number`, plain-text formats | `string` when every operand is `string`; `plaintext` otherwise | a `null` operand contributes `""` (json-logic-js writes `"null"`) | Markdown operands refused (convert with `plain` first, so one result has one media type); numbers in the invariant culture |
 
@@ -352,7 +353,7 @@ definitions and null behaviour)
 | `trim` | `trim(x)` | text-like (see below) | leading and trailing whitespace removed | `null` |
 | `starts_with` | `starts_with(x, prefix)` | `boolean` | ordinal, case-sensitive prefix test; on Markdown, of the source | `false` if either is `null` |
 | `ends_with` | `ends_with(x, suffix)` | `boolean` | ordinal, case-sensitive suffix test | `false` if either is `null` |
-| `plain` | `plain(x)` | `plaintext` | Markdown converted to plain text by the same conversion as plain-text output (#1397; Markdig with the listed extensions, [#1385](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6924903111)); a plain-text operand is returned unchanged | `null` |
+| `plain` | `plain(x)` | `plaintext` | Markdown converted to plain text by the same conversion as plain-text output (#1397; Markdig with the listed extensions, [#1385](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6924903111): the 31 bundle of [part 02 § 5.2](02-types-and-inputs.md), HTML off, so raw HTML and a generic attribute's `{…}` stay as text); a table's cells are separated by a space, so a word search over the result cannot match across two cells; a plain-text operand is returned unchanged | `null` |
 | `matches` | `matches(x, pattern)` | `boolean` | § 5.3 | `false` if `x` is `null` |
 | `has_word` | `has_word(x, word)` | `boolean` | § 5.3 | `false` if `x` is `null` |
 
@@ -385,14 +386,20 @@ definitions and null behaviour)
 - **Typing:** `x` is a text format or `string` data. On Markdown it searches the source.
 - **Engine:** the I-Regexp pattern is translated to .NET per RFC 9485 § 5 (for example `.`
   becomes `[^\n\r]`) and run with `RegexOptions.NonBacktracking | RegexOptions.CultureInvariant`.
-- **`matches` doesn't depend on the clock** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)): there is no wall-clock time-out, so a
-  replay gives the same decision. Each pattern is compiled at publish with the engine's exact
+- **Each evaluation has a time limit, and its decision is stored** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1503), [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1505#issuecomment-7064144103), 3):
+  an evaluation of `matches` or `has_word` that takes longer than the engine's setting
+  (`ConsultGeneration__RegexMilliseconds`, 2 seconds by default) fails the node or the condition
+  that owns it, said as `A06-001` at run time. So a result can differ between a run and its
+  replay, and a rule that holds either is evaluated in an activity whose outcome is stored in the
+  orchestration's history; a replay reads the decision and never times the pattern again (part 09
+  § 3.1). Each pattern is compiled at publish with the engine's exact
   options; a counted repetition (`{n,m}`) is at most **100**; the text searched is at most
   **1 MiB** (longer text fails the node that owns the condition, § 11.3). .NET's non-backtracking
   matching is linear in the text, so these bounds bound the work. Decision times come from the
-  orchestration's replay-safe clock. (.NET matches UTF-16
-  units, so the conformance suite carries vectors with characters outside the Basic
-  Multilingual Plane to prove the translation counts code points.)
+  orchestration's replay-safe clock. (.NET matches UTF-16 units. The translation makes literals,
+  `.` and classes match whole code points. `\p{…}` and `\P{…}` are judged on Basic Multilingual
+  Plane code points only, so a code point outside it is in no `\p{…}` and in every `\P{…}`.
+  The fix is Milestone 40's, [#1554](https://github.com/Consultologist/Consultologist-Blazor/issues/1554), a major version of `matches`. The conformance vectors pin the behaviour.)
 - **The record** keeps the pattern (package text, part of the printed condition) and the true or
   false result. **The matched text is never recorded.**
 
@@ -549,8 +556,9 @@ The checker types every rule against the dialect (part 02), reading formats as t
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1386#issuecomment-6878621423)):
   - **data** (`string`, `number`, `boolean`, `date`) supports `===`, `!==`, `in` (membership),
     and orderings on numbers and dates;
-  - **text** supports `blank`, `size`, `words`, `lines`, `in` (search), `starts_with`,
-    `ends_with`, `matches`, `has_word`, `lower`, `trim`, `plain` and `cat` (plain text only).
+  - **text** supports `blank`, `size`, `words`, `lines`, `in` (search, and membership in a written
+    list of string literals), `starts_with`, `ends_with`, `matches`, `has_word`, `lower`, `trim`,
+    `plain` and `cat` (plain text only).
 - **Refused on text:** `===`/`!==` against a literal or another text; `<`, `>`, `<=`, `>=`;
   `substr`; `!` as a blank test.
 - **Numbers** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)) are IEEE doubles. An operation whose result isn't finite (an overflow,
@@ -681,7 +689,7 @@ Every rule below is decided (linked, or in [part 03's decision](https://github.c
 
 Placeholders: `<site>` names the declaration as its sentences do elsewhere: `Node 'x'`,
 `Loop 'x'`, `While 'x'`, `Check 'x'`, `Deliverable 'x'`, `Macro 'x'`, `Part 'p' of node 'x'`,
-`Computed node 'x'`, and inside a function
+`Computed node 'x'` (`Check 'x'` for an entry under `checks/`, which is computed too), and inside a function
 `Node 'x' in function 'f'`. `<member>` is `if`, `while`, `until` or `expression`. `<path>` is a
 `var` path; `<format>` a format's type string (part 02).
 
@@ -704,16 +712,16 @@ Placeholders: `<site>` names the declaration as its sentences do elsewhere: `Nod
 | *"\<site\> reads \<path\>.title, but \<format\> is a plain enum with no titles; read .value, or give the format oneOf with const and title."* | rule decided (part 02) |
 | *"\<site\> compares \<path\>.title with "\<text\>", which is not one of its titles (\<titles\>)."* | rule decided (part 02) |
 | *"\<site\> reads profile.\<field\>; profile fields are read only in deliverable templates and macro bodies, never in conditions or computed expressions."* | rule decided ([#1386](https://github.com/Consultologist/Consultologist-Blazor/issues/1386#issuecomment-6924497801)) |
-| *"\<site\> reads \<root\>.\<rest\>; JSON Logic reads input, node, check, item, pass, param and run."* (for `snippet`, `part`, `macro`, `renderer`, `deliverable`) | rule decided (§ 4.1) |
+| *"\<site\> reads \<root\>.\<rest\>; JSON Logic reads input, node, check, item, pass, param and run."* (for `snippet`, `part`, `macro`, `renderer`, and `deliverable` outside `checks/`) | rule decided (§ 4.1) |
 | *"Deliverable '\<id\>' if reads node.\<id\>.content; a deliverable's if reads data (.value), not text."* | rule decided ([#1406](https://github.com/Consultologist/Consultologist-Blazor/issues/1406)) |
 | *"Deliverable '\<id\>' if reads check.\<id\>; a deliverable's existence can't depend on a check."* | as above |
 | *"Macro '\<id\>' if reads param.\<name\>; a macro's if is shared, so it can't depend on one function's parameter."* | rule decided ([#1419](https://github.com/Consultologist/Consultologist-Blazor/issues/1419#issuecomment-6897801178)) |
 | *"\<site\> compares \<path\> with "\<value\>", which is not one of its values (\<values\>)."* | rule decided (v25's enum rule) |
 | *"\<site\> reads \<path\>.value.\<field\>, which not every member of \<format\> declares."* | rule decided (#1385 decision 5) |
 | *"\<site\> \<member\> yields \<format\>; a condition yields a boolean."* | rule decided (§ 3) |
-| *"Computed node '\<id\>' yields \<format\>; it declares \<format\>."* | rule decided (v30's let sentence, adapted) |
-| *"Computed node '\<id\>' builds \<format\> without \<field\>; object must give every property of the format."* | rule decided (§ 5.4) |
-| *"Computed node '\<id\>' builds \<format\> with \<field\>, which the format doesn't declare."* | as above |
+| *"\<site\> yields \<format\>; it declares \<format\>."* | rule decided (v30's let sentence, adapted) |
+| *"\<site\> builds \<format\> without \<field\>; object must give every property of the format."* | rule decided (§ 5.4) |
+| *"\<site\> builds \<format\> with \<field\>, which the format doesn't declare."* | as above |
 | *"\<site\> gives \<operation\> a computed \<operand\>; \<operand\> must be written as a literal."* | rule decided ([#1400](https://github.com/Consultologist/Consultologist-Blazor/issues/1400#issuecomment-6905611896), [failWith](https://github.com/Consultologist/Consultologist-Blazor/issues/1386#issuecomment-6919283116), [min](https://github.com/Consultologist/Consultologist-Blazor/issues/1395#issuecomment-6978700251)); `<operand>` is `pattern`, `word`, `failWith` or `count_pass`'s `min` |
 | *"\<site\> gives count_pass a min of \<n\>; min is a whole number, 0 or more."* | rule decided ([part 06](https://github.com/Consultologist/Consultologist-Blazor/issues/1395#issuecomment-6978700251)) |
 | *"\<site\> pattern "\<pattern\>" is not I-Regexp (RFC 9485): \<reason\>."* | rule decided |
@@ -732,7 +740,7 @@ Placeholders: `<site>` names the declaration as its sentences do elsewhere: `Nod
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1386#issuecomment-6925165013)),
   one line per value or decision:
   *"\<site\> \<member\> reads run.\<fact\>; its decision can differ between runs with the same inputs."*
-  and *"Computed node '\<id\>' reads \<run.fact or path\>, which is run-dependent; its value can differ between runs with the same inputs."*
+  and *"\<site\> reads \<run.fact or path\>, which is run-dependent; its value can differ between runs with the same inputs."*
 - **Model-derived** is shown, not warned: History, the diagram and the Editor mark each
   model-derived value and decision (§ 4.5); the Editor shows:
   *"computed from model text: node.\<id\>"*.

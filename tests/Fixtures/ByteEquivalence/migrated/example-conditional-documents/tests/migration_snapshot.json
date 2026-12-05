@@ -1,0 +1,37 @@
+{
+  "description": [
+    "The migration's snapshot (chapter 10 § 10.12): the migrated package run offline on fictional inputs and generated replies,",
+    "its prompts and deliverables pinned by hash."
+  ],
+  "inputs": {
+    "consult_draft": "Stub reply for input.consult_draft (2796a5cc).",
+    "seen_on": "2026-06-21",
+    "encounter_kind": "new_patient",
+    "include_billing": true
+  },
+  "profile": {},
+  "run": {},
+  "outputs": {
+    "node.sections_consult_note_section.consult_note_section:assessment": "Stub reply for node.sections_consult_note_section.consult_note_section:assessment (7c030a84).",
+    "node.sections_consult_note_section.consult_note_section:plan": "Stub reply for node.sections_consult_note_section.consult_note_section:plan (7c849527)."
+  },
+  "expect": {
+    "prompts": {
+      "node.sections_consult_note_section.consult_note_section:assessment": {
+        "hash": "sha256:1cd38ecefc69fb3bd4f216eb04c6a6c915e0d65d67b4ec6d6b8c520b982513df"
+      },
+      "node.sections_consult_note_section.consult_note_section:plan": {
+        "hash": "sha256:d66f939ebf84a4804b465bdd33a1b1eba7f13415a90ddd9468c5e240a0c34c28"
+      }
+    },
+    "deliverables": {
+      "deliverable.consult_note": {
+        "state": "released",
+        "hash": "sha256:9c16d41a98e015fb559abf5b0dfcb96d9e153d1c6b4325a67681e2137dd7ed74"
+      },
+      "deliverable.progress_note": {
+        "state": "skipped"
+      }
+    }
+  }
+}

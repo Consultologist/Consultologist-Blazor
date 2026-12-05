@@ -343,6 +343,14 @@ A template reads each loop item's `state` and `reason` through `.items`
   sentences, because it can land in the deliverable.
 - A branch on `state` handles every state or ends with an `else`; an unknown state is refused
   ([Part 05](05-templates-and-macros.md#25-a-body-if-tests-recorded-facts-only)).
+- **A loop over `.items` writes its fixed text for every item,** the ones that did not run too.
+  Publish warns ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1508), Q4) when a
+  deliverable's `for` over a loop's `.items` writes literal text beyond white space, or reads anything
+  but its item (or a `for` over that item), outside every `if` that tests the item's `state`:
+  *"Deliverable '<id>' writes fixed text for every item of <loop key> at line <n>, also for items that
+  did not run. Loop over .value, or guard on state."* A loop over `.value` sees the completed items
+  only; a body inside `{{ if s.state == "completed" }} … {{ else }}{{ end }}` (any branch of a chain
+  testing the item's `state`) is the author's choice per state.
 
 ### 6.3 What a deliverable reads
 
@@ -371,8 +379,8 @@ node with `plain`, or a renderer); the only automatic step is escaping
 
 | Deliverable `format` | May read | Refused |
 |---|---|---|
-| `markdown_block` | `markdown_block`; `markdown_inline` inside a line; plain-text formats (escaped); `string` and `number` data (escaped) | objects (use a renderer or a node) |
-| `plaintext` | plain-text formats; `string` and `number` data | any Markdown (convert in a node) |
+| `markdown_block` | `markdown_block`, on its own line; `markdown_inline` inside a line; plain-text formats (escaped); `string` and `number` data (escaped) | objects (use a renderer or a node); a `markdown_block` read with text before or after it on its line (S05-066, S05-067, [part 05 § 2.6](05-templates-and-macros.md#26-placement-forms-and-whitespace)) |
+| `plaintext` | plain-text formats; `string` and `number` data | any Markdown (convert in a node); a read no single format describes: an interpolated string (`{{ $"{node.x.content}" }}`, which publish cannot type) or a union with a Markdown member, said as *no single format* (convert in a node) |
 | an object format | exactly that format, as `{{ node.x.value }}` and nothing else | everything else |
 
 - **Escaping:** plain text and data read into Markdown are escaped, protecting only the
@@ -380,13 +388,33 @@ node with `plain`, or a renderer); the only automatic step is escaping
   the plain text. The substitution's hash is taken **after** escaping. **The escape set is
   CommonMark's backslash escapes for ASCII punctuation,** published with test vectors in the
   conformance suite ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1395#issuecomment-6978700251)).
+  **Leading indentation is protected too:** the first space or tab of each line of the plain
+  text is written as its character reference (`&#32;`, `&#9;`), so a line led by four spaces
+  or a tab is not a code block; the rest of the line is escaped as above. A line of white space only is escaped so too, and Markdown text that is only
+  white space and these two references is still empty (`failIfEmpty`, `whenEmpty`) ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1505)).
+  **Each line ending stays a line ending:** at 31 a single line ending is not a break (part 02
+  § 5.2), so the escape writes **two spaces before each line ending** (a hard break; `\r\n` is
+  one ending, and a lone `\r` is one too): `"a\nb"` escapes to `"a  \nb"`. A blank line's ending
+  gains them as well (`"a\n\nb"` to `"a  \n  \nb"`), which Markdown still reads as a blank line,
+  so paragraphs stay paragraphs. Two spaces rather than `\`, because the escape works piece by
+  piece and a piece cannot know whether its line ending ends a paragraph, where a `\` would show
+  and two spaces are dropped. The rule is local to the line ending, so escaping piece by piece is
+  escaping whole, except where a cut falls inside one `\r\n`: `"x\r"` then `"\ny"` escape to a
+  paragraph break where `"x\r\ny"` escapes to a hard break (the composer then records the unit's
+  text as one substitution, as for any escape that reads across a cut). `markdown_escape` stays 1.0.0, as it is not yet frozen
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1509#issuecomment-7209167166), item 1).
 - **The template's own literal text is typed too:** a `plaintext` deliverable may not write
   Markdown syntax (a line starting `#`, `-`, `*` or `>`, or a `**` pair). A Markdown
   deliverable's literal text is the author's Markdown. An object deliverable allows nothing
   but its single expression.
 - **An object deliverable's output** is canonical JSON (RFC 8785).
-- **`profile.signature` and `profile.closing` are `plaintext`,** so a Markdown deliverable reads
-  them escaped.
+- **`profile.signature` and `profile.closing` are `markdown_block`**
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1543), ruling 2; #1408 had them
+  `plaintext`), since a `markdown_inline` value cannot hold a line ending and these keep several lines. A Markdown
+  deliverable or macro body reads them **unescaped**, each on its own line (`Sincerely,`, a blank line,
+  then the closing); a line break inside them is the author's `\` or a blank line, as in any Markdown body. A
+  `plaintext` deliverable that reads either is refused by the rule above (any Markdown): no conversion is built (a
+  decision of the build, for the owner). `name`, `credentials` and `organisation` stay `string`, escaped in Markdown.
 
 ### 6.5 Headings are the author's
 
@@ -496,15 +524,23 @@ sections puts the heading inside a loop or a recorded-fact `if`.
 | `hold` | not released, recorded as *held: empty*; the other deliverables go on |
 | `fail` | the job fails, naming the deliverable |
 
+**A deliverable that could be released empty is warned at publish** ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1508), Q3):
+a text deliverable with no `if` and `whenEmpty: release` that reads at least one node, where every node
+and check it reads may not run (it is not always valued, [part 04 § 7.6](04-loops-and-functions.md#76-one-ret-always-valued-one-format)),
+gets *"Deliverable '<id>' could be released with nothing in it: everything it reads may not run. Give it
+an if, or whenEmpty: hold."* Its other reads (an input, a snippet's text, the profile) are not judged. The
+package publishes; the migration writes the `if` itself ([Part 10](10-migration-and-tools.md)).
+
 **An object-format deliverable is never empty** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1395#issuecomment-6978700251)): its canonical JSON is never
 blank, so `whenEmpty` has no effect there, but is still written (#1394).
 
 ### 6.7 Deliverables are terminal
 
 - **Nodes may not read deliverables,** and other deliverables may not either.
-- **Checks may** read a deliverable's `.content`.
+- **Checks may** read a deliverable's `.content`, `.value` and `.state` (§ 1.2, § 7).
 - Text a later node wants to reuse is made by a `rendered` node, which both read.
-- **The graph:** nodes, then deliverables, then their checks, then release.
+- **The graph:** nodes, then deliverables, then their checks, then release. A gate comes after
+  the deliverables it gates, so `graph.order` leaves `gates` edges out (part 07 § 2.7).
 
 ## 7. Gating and outcomes
 
@@ -588,6 +624,22 @@ deliverables/
   The job doesn't fail, and the document stays in History.
 - **A bundle holds released deliverables only** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1395#issuecomment-6978700251)): a held, skipped, failed or
   blocked one is left out, and History lists what was left out and why.
+- **`pdf` keeps 30's promise** ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7082078968)): it sends the message
+  with each document as a password-protected PDF; with no document password, or attachments over the message budget
+  (2 MiB, the set dropped whole), it sends the link-only email instead, as 30's reply did. That destination is `sent`,
+  its attempt *sent link-only* and its reason *no document password* or *attachments over the budget* (part 08 § 10).
+  The delivery address and the account's choice to be emailed are read once, when the job starts, as at 30 ("a
+  choice changed mid-run does not change what was promised"); the password is read at the attempt.
+- **A job whose every deliverable is blocked still sends the link-only email** ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7086202369)),
+  as 30's reply did: a job that completes having released nothing, with a deliverable blocked or held that `email`
+  or `pdf` delivers, sends one link-only message, saying that no document could be sent, with the History link. It
+  holds no clinical text: the documents' labels only (package text). Each `email` or `pdf` destination those
+  deliverables list is recorded from that one message: `sent`, its attempt *sent link-only* and its reason *every
+  deliverable blocked*.
+- **`emr`, `zip` and the account's kind-to-endpoint section are Milestone 40**
+  ([#1443](https://github.com/Consultologist/Consultologist-Blazor/issues/1443), [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7082078968)):
+  until then no account can set them up, and each such destination is *not sent: EMR isn't set up for this account*
+  (or *…Zip…*).
 - `description` and `items` follow every folder's `index.json` ([Part 01](01-files-and-scopes.md));
   #1406's examples show only `delivery` and `bundle`.
 
@@ -633,9 +685,14 @@ it's recorded ([decided](https://github.com/Consultologist/Consultologist-Blazor
 | `profile.name` | `string` | never: a missing value refuses the job (§ 10.4) | `Dr A. Sample` |
 | `profile.credentials` | `string` | never | `MD, FRCPC` |
 | `profile.organisation` | `string` | never | `Sample Oncology Clinic` |
-| `profile.signature` | `plaintext` | never | the chosen signature block |
-| `profile.closing` | `plaintext` | never | a closing line or contact block |
+| `profile.signature` | `markdown_block` | never | the chosen signature block |
+| `profile.closing` | `markdown_block` | never | a closing line or contact block |
 
+- **`signature` and `closing` are `markdown_block`**
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1543), ruling 2; #1408 had them
+  `plaintext`): a `markdown_inline` value cannot hold a line ending, so `block` is the one format that keeps several
+  lines. They are read unescaped, each on its own line (§ 6.4), and the contract's `profile.json` and its schema say
+  so (the schema's `format` enum is `string`, `plaintext`, `markdown_block`).
 - **Adding a field later is compatible;** removing or retyping one is a format change.
 - `profile.closing` is the home of a clinician's fixed boilerplate (#1412). Personal macros are
   #1417.
@@ -672,6 +729,9 @@ it's recorded ([decided](https://github.com/Consultologist/Consultologist-Blazor
   Create page) ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1389#issuecomment-6979794633)). Packages never name blocks. There's no signature snapshot at
   31: the signature is a profile read, recorded by hash, and its text lives in the deliverable,
   under text retention.
+- **A block of several lines keeps them only when each ends with `\` or a blank line stands between them,** as
+  any `markdown_block` text (a single line ending inside a paragraph is a space at 31); the bulk publish tells an
+  owner whose chosen block or closing would be joined (A11-018, A11-019; [part 10 § 1.5](10-migration-and-tools.md#15-account-packages-by-the-operator)); and the files where a read moved to its own paragraph, A11-020).
 
 ### 10.4 A missing field refuses the job
 
@@ -709,6 +769,9 @@ registry** (the table in § 10.1), never the author's own profile.
   ([decided 2026-11-17](https://github.com/Consultologist/Consultologist-Blazor/issues/1408#issuecomment-6957668236)),
   with limits of 120, 200 and 4,000 characters (the last the same as a signature block,
   [decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1393#issuecomment-6980307806)).
+  The closing, like a signature block, is stored as typed and read as `markdown_block` (§ 10.1): a line of it breaks
+  where the author ends it with `\` or leaves a blank line, since at 31 a single line ending is not a break
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1543), ruling 2).
 - **The account time zone** (an IANA name, for `run.date`) is an **account setting, not a profile
   field:** it's never read as `profile.*`. It's a select list that starts empty, with a "Use this
   browser's zone" button that fills it only when clicked. The zone is recorded beside

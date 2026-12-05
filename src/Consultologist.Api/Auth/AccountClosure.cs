@@ -32,6 +32,8 @@ public sealed class AccountClosure
     private readonly IConsultGenerationJobIndexStore _index;
     private readonly IConsultGenerationJobEventStore _events;
     private readonly ILegacyJobEventDelete _legacyEvents;
+    private readonly V31.IRecordRowStore _recordRows;
+    private readonly V31.IRecordBlobStore _recordBlobs;
     private readonly IConsultGenerationLinkStore _links;
     private readonly IFormResponseStore _formResponses;
     private readonly IJobOutputsBlobStore _outputsBlobs;
@@ -48,6 +50,8 @@ public sealed class AccountClosure
         IConsultGenerationJobIndexStore index,
         IConsultGenerationJobEventStore events,
         ILegacyJobEventDelete legacyEvents,
+        V31.IRecordRowStore recordRows,
+        V31.IRecordBlobStore recordBlobs,
         IConsultGenerationLinkStore links,
         IFormResponseStore formResponses,
         IJobOutputsBlobStore outputsBlobs,
@@ -63,6 +67,8 @@ public sealed class AccountClosure
         _index = index;
         _events = events;
         _legacyEvents = legacyEvents;
+        _recordRows = recordRows;
+        _recordBlobs = recordBlobs;
         _links = links;
         _formResponses = formResponses;
         _outputsBlobs = outputsBlobs;
@@ -107,6 +113,11 @@ public sealed class AccountClosure
         // whole prefix in every text container, kind-blind.
         foreach (var job in jobs)
         {
+            // #1506 (final review F5): record rows exist only for a storage-12 job, which its index row says
+            // (RecordStorage); a job without it never reaches the record table, which a host with 31 off has never
+            // created, and no job's entity is read for it.
+            var holdsRecordRows = job.RecordStorage >= V31.RecordSealer.SealedFrom;
+
             if (!ConsultGenerationJobEntity.IsTerminal(job.Status))
             {
                 var entityId = new EntityInstanceId(nameof(ConsultGenerationJobEntity), job.JobId);
@@ -124,11 +135,25 @@ public sealed class AccountClosure
 
             await _events.DeleteJobAsync(job.JobId, cancellationToken);
             await _legacyEvents.DeleteJobAsync(job.JobId, cancellationToken);
+            // #1506: a storage-12 job's record rows (one partition per job). A failure stops the closure as the events'
+            // does; the closure row is the claim, so a re-run resumes. The record's blobs (text/ and record.json) are
+            // under {appUserId}/ and go with the prefix delete below.
+            if (holdsRecordRows)
+            {
+                await _recordRows.DeleteJobAsync(job.JobId, cancellationToken);
+            }
         }
 
         var blobs = await _outputsBlobs.DeleteAccountAsync(appUserId, cancellationToken)
             + await _inputsBlobs.DeleteAccountAsync(appUserId, cancellationToken)
             + await _formResponseBlobs.DeleteAccountAsync(appUserId, cancellationToken);
+
+        // R5 (#1509): record.json is in the records account's job-records container, under {appUserId}/. As with the rows
+        // (F5), only an account with a storage-12 job reaches it; a host with 31 off never touches that account.
+        if (jobs.Any(job => job.RecordStorage >= V31.RecordSealer.SealedFrom))
+        {
+            await _recordBlobs.DeleteAccountRecordsAsync(appUserId, cancellationToken);
+        }
 
         // 2. Packages: the ownership rows are the authoritative fork set
         // (#462 — a bare acct-<12hex> prefix can collide across accounts, so

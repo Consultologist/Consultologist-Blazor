@@ -234,6 +234,49 @@ else. Since #546 every start also inverts its origins into the
 job, ids only, never deleted while the account exists) — the "used by"
 side of History's lineage; account closure (#559) is its one deleter.
 
+### The record of a specVersion 31 job (#1506, record storage 12)
+
+A 31 job's record is not in the entity (design: [part 08](customizable-workflow/package-format-v31/08-record.md) § 1.1).
+It is in two places, and nothing in it holds a value from an input, a model or a profile except the retained text,
+which is only ever in blobs:
+
+- **The table `ConsultGenerationRecordRows`**, on the records account (the `ConsultGenerationRecordStorage` section if
+  set, else `AccountStorage`, as the other job tables; created on a 31 job's first write). One row per record row:
+  partition key the job id, row key the record key escaped for Azure Tables (an escaped key past 512 UTF-16 characters is `~`
+  and its SHA-256 hex), and the properties `key` (the true key), `section` (`node`, `check`, `deliverable`, `delivery` or
+  `decision`), `row` (the row's canonical JSON, continued in `row1`, `row2`… past 30,000 characters) and `hash`. A row is
+  written once (insert-if-absent) and never rewritten. Holds hashes, ids, counts, reasons and package text only. A row
+  larger than a table row holds (1 MiB, in UTF-16) is not written, and its job fails with A09-002 naming its key. The
+  job index row of a storage-12 job carries `RecordStorage` (12), which the sweep and closure read instead of the
+  job's entity; a 5–30 job's index row has no such property.
+- **The text blobs**, in `<kind>-job-outputs` beside the job's output blob, on the text account, under
+  `{appUserId}/{jobId}/text/`: `{sha256 hex of the row key}.produced.json` and `….settled.json`: the retained text
+  (replies, prompts as sent, renderer inputs and outputs, composed deliverables, item names from inputs or models, a
+  `check_result`'s lists, run-spot and substitution text).
+- **`record.json`**, in the container `job-records` of the **records account** (`consultjobrecscaeast`), named
+  `{appUserId}/{jobId}/record.json`: the canonical record document, sealed at the job's end with `recordHash` stamped on
+  the entity. It is permanent and holds no patient data, so **no lifecycle rule applies to the container** (the 30-day
+  rule is the text account's). The container is created on the first write. Account closure deletes the account's
+  `{appUserId}/` prefix there. The blob service is `ConsultGenerationRecordStorage__BlobServiceUri`; unset, the document
+  goes to a `job-records` container of the text account, where its 30-day rule deletes it (the next read restores it from
+  the rows), and the host says so once at startup in a warning naming the setting.
+  **To do on each Function App (operator):** set `ConsultGenerationRecordStorage__BlobServiceUri` to
+  `https://consultjobrecscaeast.blob.core.windows.net`, and give its user-assigned identity Storage Blob Data Contributor
+  on the records account (it may hold it already, for the tables). A document written before this change stays in
+  `<kind>-job-outputs` of the text account until the 30-day rule removes it; it is not moved, and the next read
+  assembles it from the rows into `job-records`.
+
+**What deletes what.** The 7-day text sweep seals the job if it is not yet sealed, then deletes the `text/` blobs
+(`DropText` follows), and rewrites no row, so `recordHash` holds after the drop; a job it cannot seal keeps its text for
+the next pass. It never deletes `record.json` or a row. `record.json` is in the records account (above), which the 30-day lifecycle
+policy does not reach. The document is still a materialisation (decided in the build, #1506): if it is gone (a
+deployment without the records setting, or a record sealed before the move), the next read (`GET …/Record`)
+assembles it again from the rows and the header, checks it against the stamped `recordHash`, and writes it back only if
+it matches (a mismatch is an engine fault, logged with both hashes, and nothing is written). Account closure (#559)
+deletes every row of every job of the account (`DeleteJobAsync`, after the job's events), the text blobs with the
+account's `{appUserId}/` prefix in the text account, and the `{appUserId}/` prefix of `job-records` in the records
+account. A 5–30 job has none of this.
+
 ## After Setup
 
 In the storage account, Durable Functions will create runtime artifacts such as
