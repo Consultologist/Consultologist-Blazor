@@ -263,7 +263,7 @@ There are two ways to stop new jobs while the engine empties:
   queued and starts by itself once the hold clears. It is an app setting, so
   **setting it restarts the app, and so does clearing it**; running jobs replay
   and carry on.
-- **The drain**, `POST Admin/Drain` and `POST Admin/Resume`
+- **The drain**, `POST Operator/Drain` and `POST Operator/Resume`
   (`docs/customizable-workflow/engine-v31.md`, "The drain"). Every door still
   answers a new job with its id and parks it (`drain/parked/<jobId>.json` on
   the text account; the job reads *"Waiting for an update to finish"*) until
@@ -326,10 +326,10 @@ A rollback to that engine uses the hold, **never Drain**: the engine rolled
 back to has no Resume, so a parked job would never start, and a job waiting
 behind the drain would replay on an engine without `check-drain`.
 
-1. **Resume first**, on the engine still running: `POST Admin/Resume` (safe to
+1. **Resume first**, on the engine still running: `POST Operator/Resume` (safe to
    call when no drain is on).
 2. **Hold new jobs:** set `Jobs__HoldNewJobs=true` (the app restarts).
-3. **Check that nothing is parked:** `GET Admin/Drain` says `parked: 0`, or the
+3. **Check that nothing is parked:** `GET Operator/Drain` says `parked: 0`, or the
    script, with `TEXT_ACCOUNT`, says `Parked jobs: none.`
 4. **Read the script's job lines before the deploy, not only its last line.** A
    job the script marks `31` in its engine column that is asleep on its timer
@@ -352,8 +352,8 @@ Once the drain has been tested on dev (`engine-v31.md`, "To check on dev, and
 to keep"), a release from an engine with the drain to another can use Drain
 and Resume:
 
-1. `POST Admin/Drain`.
-2. Poll `GET Admin/Drain` until `producing` is 0. It counts both
+1. `POST Operator/Drain`.
+2. Poll `GET Operator/Drain` until `producing` is 0. It counts both
    orchestrators, `ConsultGenerationOrchestrator` (5–30) and
    `ConsultGenerationOrchestratorV31` (31), but only the `Pending` and `Running`
    ones that are not asleep on a schedule or waiting for an update. It does not
@@ -366,7 +366,7 @@ and Resume:
    terminate a suspended job before the release starts.
 3. Deploy, and check that every instance has been replaced (the steps under
    "Checking that every instance has been replaced").
-4. `POST Admin/Resume`: parked jobs start, and waiting ones go on. Resume only
+4. `POST Operator/Resume`: parked jobs start, and waiting ones go on. Resume only
    after those checks pass, for the same reason as the hold: a parked job must
    not start on an instance that has not been replaced. The drain stays on at
    least 10 minutes after the deploy finishes, and until the checks pass.
@@ -390,7 +390,7 @@ scheduled beyond the window keeps its own note, with `, suspended` added): a
 suspended job does not go on by itself, so under the hold it keeps the last line
 at `Wait` for ever, and under a drain `producing` does not count it. Resume or
 terminate that orchestration instance itself (its instance id is the job's id),
-not `POST Admin/Resume`, which ends a drain and does not resume a suspended
+not `POST Operator/Resume`, which ends a drain and does not resume a suspended
 instance; then run the script again. The job index gives each one's status and
 wake time; where a job has several index rows, a row that is not `Queued` gives
 its status. The index alone is not enough: it holds rows left at `Queued` by
@@ -409,15 +409,15 @@ have been cut.
 and a sign-in that can list that account's blobs, the script lists the parked
 jobs' blobs (their names hold only the job's id) and says `Parked jobs: none.`
 or how many. Without it, or if that listing fails, it says *"Parked jobs: not
-checked. Ask the engine: GET Admin/Drain."*
+checked. Ask the engine: GET Operator/Drain."*
 
 Its last line is one of three:
 
 | Last line | With the hold (the first release, a rollback) | With the drain (a later release) |
 |---|---|---|
-| `Safe to release` | Nothing is running and no scheduled job wakes within the window. Nothing is parked, if the parked jobs were checked; in a rollback, if they weren't, `GET Admin/Drain` must say `parked: 0`. Deploy. | Nothing is running, and nothing is parked if that was checked. Deploy. |
-| `Wait: N job(s) running or due` | Keep the hold and run it again. A line whose note says `suspended` stays until that job is resumed or terminated. | It counts the jobs waiting behind the drain too (*"Waiting for an update to finish"*), which carry across a deploy. Deploy on `producing: 0` from `GET Admin/Drain` only when every job line it counts reads *"Waiting for an update to finish"*; a line whose note says `suspended` holds the release until that job is resumed or terminated (`producing` does not count it). |
-| `No job is running, but N job(s) are parked by a drain: Resume before a release that uses the hold` | A drain is on, or was left on. `POST Admin/Resume`, then run it again. | Expected during a drain: deploy, then Resume. |
+| `Safe to release` | Nothing is running and no scheduled job wakes within the window. Nothing is parked, if the parked jobs were checked; in a rollback, if they weren't, `GET Operator/Drain` must say `parked: 0`. Deploy. | Nothing is running, and nothing is parked if that was checked. Deploy. |
+| `Wait: N job(s) running or due` | Keep the hold and run it again. A line whose note says `suspended` stays until that job is resumed or terminated. | It counts the jobs waiting behind the drain too (*"Waiting for an update to finish"*), which carry across a deploy. Deploy on `producing: 0` from `GET Operator/Drain` only when every job line it counts reads *"Waiting for an update to finish"*; a line whose note says `suspended` holds the release until that job is resumed or terminated (`producing` does not count it). |
+| `No job is running, but N job(s) are parked by a drain: Resume before a release that uses the hold` | A drain is on, or was left on. `POST Operator/Resume`, then run it again. | Expected during a drain: deploy, then Resume. |
 
 **A scheduled job further out is not waited for.** It is an orchestration that
 has already started, asleep on a durable timer for up to seven days

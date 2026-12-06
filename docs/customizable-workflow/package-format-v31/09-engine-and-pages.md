@@ -355,7 +355,7 @@ no path is unbounded for this count. Past the engine's `jobInstances` (10,000) p
 
 **No job spans two builds** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660); built under #1491). The drain is defined as follows ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6994467727)):
 
-- **The release workflow calls `POST Admin/Drain` before deploying and `POST Admin/Resume` after the deploy,
+- **The release workflow calls `POST Operator/Drain` before deploying and `POST Operator/Resume` after the deploy,
   once the checks that every instance has been replaced have passed.**
   The first engine release that includes the drain replaces an engine without it, so it stops new
   jobs with the hold (`Jobs__HoldNewJobs`) instead, as does a rollback to such an engine; Drain and
