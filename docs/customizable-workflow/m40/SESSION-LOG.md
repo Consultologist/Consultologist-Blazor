@@ -3,6 +3,46 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 4 (2026-12-06): the milestone and M39's areas 17 to 20 re-read
+
+**The milestone on 2026-12-06:** 77 open, 4 closed. Since 2026-11-30: #1538 closed; two issues
+added, both from the M39 build and neither in the extraction and production group:
+
+- **#1578:** a workflow pin that is not `name@version` or `name@latest` is saved and silently
+  runs the default package. Applies to every spec version.
+- **#1582:** a form response does not run at once at a 31 pin; it is held for the picker. The
+  owner accepted this for M39.
+
+**M39 on 2026-12-06:**
+
+- **`m39-build` is merged into `main`** (#1568, 2026-12-05), and release `v2026.12.1` was made
+  the same day. The v31 design and the build are now on `main`. The `m39-build` branch still
+  exists at `bef2176e`.
+- **31 is not turned on.** `package-format@v2026.12.1` publishes 31 under `preview`, with
+  `supported` still 5 to 30. Area 19 (#1571, PR #1581) turns it on; it is built and held
+  unmerged for the owner. Milestone 39 is still open.
+- **The contract pins are at their releases** (#1584): `package-format@v2026.12.1`,
+  `provenance@v2026.12.1`, and the agents catalogue at `v2026.12.2` with `judgement` version 1
+  in Foundry.
+- **Area 17 (#1564):** a 31 step uses a reply only when the response is `completed`; a reply cut
+  off at its length limit is the tenth failure kind, `cut-off` (S09-025); a blocked reply is
+  `filtered` whatever its status; a 408 is retried as `timeout`.
+- **Areas 18 (#1574) and 20 (#1577):** Help and Profile cards that apply only to 31, the job
+  check script, restoring pins after the bulk publish (`Admin/RestorePin`), and the release
+  steps. Nothing in them changes the package format.
+- **Area 19's finding, now a trap in `AGENTS.md`** (#1583): a 31 `manifest.json` read into the
+  5 to 30 model throws, because `inputs` is an object at 31.
+
+**What bears on Milestone 40:**
+
+- **The reconciliation pass named in `README.md` is not due yet:** M39 is on `main` but not
+  done. `m40-planning` is behind `main`. Held under the name "reconciliation with main" until
+  the owner says M39 is done.
+- **A `detect` or service node needs its own failure kinds decided.** Area 17's ten kinds are
+  for the model service; a detector's or a service's errors are not among them.
+- **The `judgement` agent is published as version 1,** so the classifier can now be called as
+  the agent, not as its definition sent directly (the 2026-12-02 runs did the latter).
+
 ## Session 3 (2026-11-30): the milestone and M39's areas 12 to 16 re-read
 
 Re-read the milestone and what M39 built since 2026-11-27, and corrected the inputs decisions

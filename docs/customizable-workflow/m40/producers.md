@@ -461,8 +461,59 @@ no redirect off it. The node kind, the producer its value carries, and how a que
 patient text is recorded (#245, #368) are decided in the #1441 round, which is about what was
 retrieved from such services.
 
+## Round 4 (2026-12-06): retrieved sources (#1441)
+
+**Today** retrieval is done by the model: the `concept-extraction` agent calls the SNOMED server
+as a tool (`mcp.snomed.consultologist.ai`) and chooses its own queries. The engine sees none of
+it: at 31 the record's `terminology` is `null`, and tool calls are left to #1445.
+
+**The round's main point:** when the engine does the retrieval as a node, the result is an
+ordinary value that an agent node reads, and `grounded` already checks quotes against what a
+node read. So #1441 adds no producer on the model's side and no `x-evidence` value. Its
+"`generated` from recorded sources" is a `grounded` node reading a `retrieved` value.
+
+- **Retrieval in Milestone 40 is a node the engine runs.** The engine can record exactly what
+  came back only when it makes the call itself. Tools the model calls stay with #1445.
+- **The node kind is `retrieve` and its producer is `retrieved`,** a new value placed second:
+  `computed`, `retrieved`, `extracted`, `detected`, `grounded`, `generated`. The value is
+  exactly what the service returned, and no model made it. This is the API node the owner ruled
+  in on 2026-12-04.
+- **A service is bound as a detector is.** The node writes a format and
+  `producer: "retrieved"`, a row in `bindings.json` picks `{ name, version }`, and
+  `services.json` holds the attested services. The node passes its arguments in a `with`
+  object, typed against the service's declared input format. Addresses and the allowed hosts
+  stay in the engine configuration.
+- **The source's edition is on the record.** Each service's entry says how its edition is read
+  (for SNOMED, the edition, version and import date, which #403 asked for), and the row keeps
+  it beside the reply's hash.
+- **`reproducible` is the author's to set on a `retrieve` node** (the owner, replacing the
+  recommendation that it is never claimed): most services return the same reply for the same
+  version and edition.
+- **An agent node that quotes a retrieved value is `grounded`,** and `source` may name a text
+  member inside a value it read, for example `"node.guideline.value.passages[2].text"`. The
+  promise is unchanged: the quote was found, not that it supports the claim.
+- **A query is recorded as the node's reads, under the existing rules:** hashes kept
+  permanently, text for seven days (#368), nothing in telemetry (#245). A service's entry has a
+  required member saying that it does not log queries.
+- **Citations stay one evidence list per value** in Milestone 40. An author who wants claims
+  cited one by one writes a format that is a list of claims, each with its own `evidence`
+  member.
+
+- **The agreement rule counts an `evidence` member at any depth.** A node is `grounded` when
+  its format has an evidence list anywhere inside it, and every quote at every depth is
+  checked. (The owner's answer to this question repeated the next one's text after "Yes"; it is
+  recorded as accepted and was pointed out to the owner.)
+- **A `reproducible` `retrieve` node fails its promise only when the arguments and the edition
+  are both the same and the reply differs.** The same arguments with a new edition is recorded
+  as a change of edition.
+- **Failure kinds for a `retrieve` and a `detect` node are decided together,** from the ten
+  kinds 31 has for the model service (v31 part 09). Still open.
+
+**To find before the plan:** whether the SNOMED server offers a plain HTTP route beside its
+tool endpoint, which decides how the engine calls the first service.
+
 ## Still to do
 
-- **Still to grill:** grounding in retrieved sources (#1441), closed formats as verifiable
+- **Still to grill:** closed formats as verifiable
   (#1415), one classifier answering several questions (#1416), and recording an agent's tool
   calls (#1445).
