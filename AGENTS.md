@@ -188,3 +188,15 @@ scripts had this fault in area 19 (#1571). To read one member of a stored
 manifest at any version, use `JsonDocument`, or read the version first with
 `WorkflowPackageManifestJson.TryReadSpecVersion`. To read a 5–30 package, go
 through `WorkflowPackageManifestJson.Read`, which refuses 31 with a sentence.
+
+### An HTTP function whose route begins with `Admin` answers 404
+
+*Symptom: a new endpoint answers 404 on the deployed app, with an empty body,
+while `az functionapp function list` shows it and its tests pass.* The host
+logs *"The 'X' function is in error: The specified route conflicts with one or
+more built in routes"* at startup and never maps it. It reserves a route that
+begins with `admin` (any case), even under the `api` prefix, although the docs
+name only the root `/admin`. The drain, the bulk publish and the pin restore
+shipped on `Admin/…` in v2026.12.1 and were dead until they moved to
+`Operator/…`. `FunctionRegistrationTests.NoHttpRoute_BeginsWithAReservedSegment`
+guards it; operator endpoints go under `Operator/`.

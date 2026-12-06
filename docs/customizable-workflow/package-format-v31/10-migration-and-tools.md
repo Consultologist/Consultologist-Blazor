@@ -236,7 +236,7 @@ Each notice reads:
   folder (`OperatorRunTests.TheOperatorsRun`, with `BYTE_EQUIVALENCE_PACKAGES`;
   [the library](../package-format-library.md), "The operator's run") where a package's
   `migration_snapshot` scenario exists; nothing requires it.
-- **The bulk publish** is the engine's operator route `Admin/MigratePackage`, one account package a call, driven by
+- **The bulk publish** is the engine's operator route `Operator/MigratePackage`, one account package a call, driven by
   `scripts/bulk-publish-v31.cs` over every account's active account package below 31 ([the engine at specVersion
   31](../engine-v31.md), "The bulk publish"; [registry operations](../registry-operations.md), "The bulk publish"). It
   migrates the package the account's pin names (A11-016 when it does not: *"<package> is not the account's active
@@ -381,7 +381,7 @@ recorded and announced to owners. The engine keeps running 30 throughout
 
 - **Account pins go back with `scripts/restore-pins-v31.cs`**
   ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1570), ruling 5; [registry
-  operations](../registry-operations.md), "Restoring the pins"), over the engine's operator route `Admin/RestorePin`,
+  operations](../registry-operations.md), "Restoring the pins"), over the engine's operator route `Operator/RestorePin`,
   one account a call. It previews by default (`--write` writes) and reads the pins the bulk publish saved before its
   first publish (§ 1.5) and the bulk publish's record. For each package published, it moves the owner's pin from the 31
   version the bulk publish gave it to the exact version the saved pin resolved to, **only while the pin is still exactly

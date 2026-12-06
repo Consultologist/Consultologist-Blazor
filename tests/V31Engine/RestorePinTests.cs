@@ -20,7 +20,7 @@ namespace Consultologist.Api.Tests.V31Engine;
 
 /// <summary>
 /// #1570 (ruling 5, the engine's side; D13, D14): the restore of one account's pin after the bulk publish
-/// (<see cref="RestorePin"/>) and its route (<c>Admin/RestorePin</c>), over substitutes for the accounts, the ownership and
+/// (<see cref="RestorePin"/>) and its route (<c>Operator/RestorePin</c>), over substitutes for the accounts, the ownership and
 /// the stored packages, and a settings store that gives each write its own ETag. The bulk publish moved the owner's pin to
 /// <c>v2026.12.1</c> (31); the restore moves it back to <c>v2026.11.3</c> (30) only while it is still exactly that.
 /// #1575 (ruling 3, D5, D6): a write that worked but whose answer was lost is <c>restored</c>; <c>from</c> must be a 31
@@ -391,7 +391,7 @@ public class RestorePinTests
             authorizer.AuthorizeAsync(Arg.Any<HttpRequestData>(), Arg.Any<CancellationToken>()).Returns(_ => SignedIn);
             var functions = new AdminRestorePin(
                 authorizer, rig.Operation(), NullLogger<AdminRestorePin>.Instance, new HashSet<string>(StringComparer.Ordinal) { OperatorId });
-            return functions.RestoreAsync(FakeHttp.Request("POST", body, new Uri("https://api.example.test/api/Admin/RestorePin")));
+            return functions.RestoreAsync(FakeHttp.Request("POST", body, new Uri("https://api.example.test/api/Operator/RestorePin")));
         }
     }
 

@@ -519,7 +519,7 @@ same case (its own `close_line` test) written with `--write <out> --version v202
 
 The operator migrates every account's package to 31 and publishes it as a new version of that account's package
 (part 10 § 1.5 of [the 31 design](package-format-v31/10-migration-and-tools.md#15-account-packages-by-the-operator)).
-The engine does one package a call (`Admin/MigratePackage`, [the engine at specVersion 31](engine-v31.md), "The bulk
+The engine does one package a call (`Operator/MigratePackage`, [the engine at specVersion 31](engine-v31.md), "The bulk
 publish"); `scripts/bulk-publish-v31.cs` drives it over every account. Running it against production, sending the
 owners' notices and moving production pins stay the user's (R21). The route counts and runs the migration's snapshot at the
 deployment's configured limits (`ConsultGeneration__*`); the two CI scripts and `scripts/migrate-workflow-package.cs` keep the
@@ -705,7 +705,7 @@ S10-002; a migration refusal; a publish refusal, A11-001 among them), and writes
 After the bulk publish, the operator can move the owners' pins back to the 5–30 versions they named before it
 (#1570, ruling 5; part 10 § 1.7 of [the 31 design](package-format-v31/10-migration-and-tools.md#17-rollback-pins-back)). The
 engine moves one account's pin a call ([the engine at specVersion 31](engine-v31.md), "Restoring a pin
-(`Admin/RestorePin`, #1570)"); `scripts/restore-pins-v31.cs` drives it from the bulk publish's operator folder. **Building the tool does not
+(`Operator/RestorePin`, #1570)"); `scripts/restore-pins-v31.cs` drives it from the bulk publish's operator folder. **Building the tool does not
 approve running it: the owner approves each production run.**
 
 ```

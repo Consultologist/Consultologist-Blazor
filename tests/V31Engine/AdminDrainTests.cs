@@ -18,7 +18,7 @@ using NSubstitute;
 namespace Consultologist.Api.Tests.V31Engine;
 
 /// <summary>
-/// #1503 (part 09 § 3.6; D9): <c>POST Admin/Drain</c>, <c>POST Admin/Resume</c> and <c>GET Admin/Drain</c>, through their
+/// #1503 (part 09 § 3.6; D9): <c>POST Operator/Drain</c>, <c>POST Operator/Resume</c> and <c>GET Operator/Drain</c>, through their
 /// functions over a request fake: gated as the <c>Operator/*</c> endpoints are (401 without an account, 403 for one not
 /// an operator); the drain and the status say whether the engine drains, how many of its orchestrations are producing
 /// (running, and neither waiting for an update nor asleep on a schedule) and how many jobs are parked; Resume schedules
@@ -263,7 +263,7 @@ internal static class FakeHttp
         var context = Substitute.For<FunctionContext>();
         context.InstanceServices.Returns(services.BuildServiceProvider());
         context.CancellationToken.Returns(cancellationToken);
-        var request = new FakeRequest(context, method, url ?? new Uri("https://api.example.test/api/Admin/Drain"));
+        var request = new FakeRequest(context, method, url ?? new Uri("https://api.example.test/api/Operator/Drain"));
         if (body != null)
         {
             request.Body.Write(body);

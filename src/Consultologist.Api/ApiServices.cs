@@ -214,16 +214,16 @@ public static class ApiServices
         services.AddSingleton<Consultologist.Api.V31.IV31RegistryWriter, Consultologist.Api.V31.V31RegistryWriter>();
         services.AddSingleton<Consultologist.Api.V31.V31PackagePublisher>();
         // #1503 (part 09 § 3.6; D9): the drain before a deploy — its state on the text account (drain/ in the job outputs'
-        // container), read on every call; both starters park behind it; Admin/Drain, Admin/Resume and GET Admin/Drain drive it.
+        // container), read on every call; both starters park behind it; Operator/Drain, Operator/Resume and GET Operator/Drain drive it.
         services.AddSingleton<IDrainBlobs, TextDrainBlobs>();
         services.AddSingleton<IEngineDrain, EngineDrain>();
         services.AddScoped<AdminDrain>();
-        // #1508 (area 11, Task 36; R21): the operator's bulk publish, one account package a call (Admin/MigratePackage, gated
-        // as Admin/Drain is), driven by scripts/bulk-publish-v31.cs.
+        // #1508 (area 11, Task 36; R21): the operator's bulk publish, one account package a call (Operator/MigratePackage, gated
+        // as Operator/Drain is), driven by scripts/bulk-publish-v31.cs.
         services.AddSingleton<Consultologist.Api.V31.MigratePackage>();
         services.AddScoped<AdminMigratePackage>();
-        // #1570 (ruling 5, D13, D14): the restore of one account's pin after the bulk publish (Admin/RestorePin, gated as
-        // Admin/Drain is), driven by scripts/restore-pins-v31.cs.
+        // #1570 (ruling 5, D13, D14): the restore of one account's pin after the bulk publish (Operator/RestorePin, gated as
+        // Operator/Drain is), driven by scripts/restore-pins-v31.cs.
         services.AddSingleton<Consultologist.Api.V31.RestorePin>();
         services.AddScoped<AdminRestorePin>();
         // #449/#398: the build's attestation, computed once — served at Public/Engine

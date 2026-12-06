@@ -21,7 +21,7 @@ public sealed record ParkedJob(string JobId, string OrchestratorName, string Inp
 
 /// <summary>
 /// #1503 (part 09 § 3.6; D9): the drain before a deploy. While the engine drains, every door still answers a new job with
-/// its id, and the starter parks the job's orchestration input here instead of scheduling it; <c>Admin/Resume</c> ends the
+/// its id, and the starter parks the job's orchestration input here instead of scheduling it; <c>Operator/Resume</c> ends the
 /// drain and schedules what is parked, oldest first. Every call reads the engine's own storage; nothing is cached, so
 /// every instance of the engine agrees.
 /// </summary>

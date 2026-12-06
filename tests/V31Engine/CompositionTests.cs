@@ -48,7 +48,7 @@ public class CompositionTests
     [Fact]
     public void TheHostsRegistrations_WireThePinRestore_ToTheOperatorsSetting()
     {
-        // #1570 (ruling 5, D13): Admin/RestorePin resolves, and reads Operators__AppUserIds as Admin/Drain does
+        // #1570 (ruling 5, D13): Operator/RestorePin resolves, and reads Operators__AppUserIds as Operator/Drain does
         using var provider = HostServices();
         using var scope = provider.CreateScope();
         var route = scope.ServiceProvider.GetRequiredService<AdminRestorePin>();

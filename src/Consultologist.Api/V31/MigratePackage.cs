@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 namespace Consultologist.Api.V31;
 
 /// <summary>
-/// #1508 (area 11, Task 36; R21): what <c>POST Admin/MigratePackage</c> is asked: the account (<paramref name="Owner"/>,
+/// #1508 (area 11, Task 36; R21): what <c>POST Operator/MigratePackage</c> is asked: the account (<paramref name="Owner"/>,
 /// its app user id), its active package (<paramref name="Name"/>), the package's <c>options.json</c> (<paramref name="Options"/>,
 /// null for none: the defaults), the operator's hand edits (<paramref name="HandEdits"/>, path to text, null deleting the
 /// file as a <c>.deleted</c> file does; <c>manifest.json</c> the manifest) and whether to publish (<paramref name="Publish"/>;
@@ -92,7 +92,7 @@ public sealed record MigratePackageRequest(
 }
 
 /// <summary>
-/// #1508 (Task 36): one row of <c>GET Admin/MigratePackage</c>: an account, its active account package below 31, its version
+/// #1508 (Task 36): one row of <c>GET Operator/MigratePackage</c>: an account, its active account package below 31, its version
 /// and <c>specVersion</c> (null when its manifest does not read). #1570 (ruling 5, D12): with the account's pin as stored
 /// (<paramref name="Pin"/>, the raw setting, null when it has none) and the package's latest version (<paramref name="Latest"/>).
 /// </summary>
@@ -216,7 +216,7 @@ public sealed class MigratePackage(
         return (rows.OrderBy(r => r.Owner, StringComparer.Ordinal).ThenBy(r => r.Name, StringComparer.Ordinal).ToList(), notRead);
     }
 
-    /// <summary>The answer to <paramref name="request"/>, as <c>POST Admin/MigratePackage</c> gives it.</summary>
+    /// <summary>The answer to <paramref name="request"/>, as <c>POST Operator/MigratePackage</c> gives it.</summary>
     public async Task<JsonObject> RunAsync(MigratePackageRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);

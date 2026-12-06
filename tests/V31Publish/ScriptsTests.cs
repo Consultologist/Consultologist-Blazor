@@ -281,9 +281,9 @@ public class ScriptsTests
     internal static readonly Uri Engine = new("https://engine.example.test");
 
     /// <summary>
-    /// An in-process engine: it answers <c>Admin/MigratePackage</c> as the route does, and records every request. #1570
+    /// An in-process engine: it answers <c>Operator/MigratePackage</c> as the route does, and records every request. #1570
     /// (ruling 5): each list row has its owner's pin and the package's latest version (D12); a publish moves the owner's pin
-    /// in <see cref="Pins"/>, and <c>Admin/RestorePin</c> is answered over <see cref="Pins"/> as the route decides. #1575
+    /// in <see cref="Pins"/>, and <c>Operator/RestorePin</c> is answered over <see cref="Pins"/> as the route decides. #1575
     /// (ruling 3): a <c>pin changed</c> answer has the owner's pin last (D7); the restore refuses a <c>from</c> that is not a 31
     /// version this engine published, or one not migrated from <c>to</c> (<see cref="Migrated"/>, D6), and a refusal carries
     /// no pin, as the route answers.
@@ -388,7 +388,7 @@ public class ScriptsTests
             (List["packages"] as JsonArray)?.Select(p => p as JsonObject)
                 .FirstOrDefault(p => (string?)p?["owner"] == owner && (string?)p?["name"] == name)?["version"]?.GetValue<string>();
 
-        /// <summary>#1570: <c>Admin/RestorePin</c>, as <c>RestorePin</c> decides it over the owner's pin.</summary>
+        /// <summary>#1570: <c>Operator/RestorePin</c>, as <c>RestorePin</c> decides it over the owner's pin.</summary>
         private HttpResponseMessage Restore(JsonObject body)
         {
             var (owner, name, from, to, write) = ((string)body["owner"]!, (string)body["name"]!, (string)body["from"]!, (string)body["to"]!, (bool)body["write"]!);
@@ -479,7 +479,7 @@ public class ScriptsTests
                 output);
 
             // it talks only to the engine it is given, with the operator's token, the list first
-            Assert.All(engine.Requests, r => Assert.Equal(new Uri("https://engine.example.test/api/Admin/MigratePackage"), r.Uri));
+            Assert.All(engine.Requests, r => Assert.Equal(new Uri("https://engine.example.test/api/Operator/MigratePackage"), r.Uri));
             Assert.All(engine.Requests, r => Assert.Equal("Bearer operator-token", r.Authorization));
             Assert.Equal([HttpMethod.Get, HttpMethod.Post, HttpMethod.Post, HttpMethod.Post], engine.Requests.Select(r => r.Method));
 
@@ -676,7 +676,7 @@ public class ScriptsTests
             var (exit, _, error) = await BulkAsync(engine, folder, publish: true);
 
             Assert.Equal(BulkPublishScript.Fault, exit);
-            Assert.Contains($"error: POST https://engine.example.test/api/Admin/MigratePackage for {Owner1} {Nested}: 500 boom", error, StringComparison.Ordinal);
+            Assert.Contains($"error: POST https://engine.example.test/api/Operator/MigratePackage for {Owner1} {Nested}: 500 boom", error, StringComparison.Ordinal);
 
             // what was on disk when the second request arrived: the first's row
             Assert.NotNull(onDiskAtSecond);
@@ -967,7 +967,7 @@ public class ScriptsTests
             var engine = new FakeEngine { List = new JsonObject { ["error"] = "not a list" } };
             var (exit, _, error) = await BulkAsync(engine, folder, publish: true);
             Assert.Equal(BulkPublishScript.Fault, exit);
-            Assert.StartsWith("error: GET https://engine.example.test/api/Admin/MigratePackage did not answer the list", error, StringComparison.Ordinal);
+            Assert.StartsWith("error: GET https://engine.example.test/api/Operator/MigratePackage did not answer the list", error, StringComparison.Ordinal);
             Assert.False(File.Exists(Path.Combine(folder, BulkPublishScript.RecordFile)));
 
             // an options.json that does not read is said before anything is sent
