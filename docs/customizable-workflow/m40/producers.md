@@ -678,5 +678,6 @@ checking against that reason.
   (#1479), the operation set's typing and `substr` (#1471), closed formats as verifiable
   (#1415), one classifier answering several questions (#1416), and recording an agent's tool
   calls (#1445).
-- **#1440 and #1441 stay open.** #1440 closes when `detected` is built. Unchecked for #1440: the
+- **#1441 is closed** (2026-12-06, on the owner's word). **#1440 stays open** and closes when
+  `detected` is built. Unchecked for #1440: the
   health service's price and limits on a paid tier, and Canada Central.

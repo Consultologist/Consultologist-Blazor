@@ -70,9 +70,8 @@ publish refuses any other spelling.
 
 **State at the close on 2026-12-06:** everything is committed and pushed, and nothing is held.
 Posted after the first save: how a service is called, on #1441; `requires` and the confirmed
-defaults, on #1440; the formatter and the stored forms, on #1471. #1440 and #1441 stay open
-(#1440 until `detected` is built; #1441's two open points are settled, and closing it is the
-owner's call).
+defaults, on #1440; the formatter and the stored forms, on #1471. #1440 stays open
+(#1440 until `detected` is built). **#1441 is closed,** on the owner's word, after the save.
 
 **Saved for the owner, not answered:** whether the next round is #1479, the `via` value, now
 that `bindings.json` has `detected` and `retrieved` rows (recommended: yes), then #1471's round,
