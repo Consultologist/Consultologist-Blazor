@@ -304,6 +304,33 @@ public class OfflineRunTests
         Assert.Equal(RowState.Failed, run.Rows.Single(r => r.Key == "node.inline").State);
     }
 
+    /// <summary>
+    /// The live dev run of 2026-12-06: Foundry's concept-extraction agent answers under its own strict schema, which has no
+    /// <c>source</c>, while 31's <c>concept_list</c> requires one on each concept (#1504 ruling 3: "which the engine already
+    /// stamps"). The runner stamps it, as 30's engine did, before it holds the reply to the format, so the node completes.
+    /// </summary>
+    [Fact]
+    public async Task AConceptListReply_WithNoSource_IsStampedWithTheNodesSource_AndFits()
+    {
+        var plan = RunFixture.Plan(Formats());
+        var run = await OfflineRun.RunAsync(plan, Request(plan, new JsonObject(), new Dictionary<string, JsonNode?>(StringComparer.Ordinal)
+        {
+            ["node.terms"] = JsonNode.Parse("""{ "concepts": [ { "term": "Type 2 diabetes", "type": "disorder", "id": null, "isSnomedConcept": false, "isActive": true, "support": null } ] }"""),
+        }));
+
+        Assert.Equal(RowState.Completed, run.Rows.Single(r => r.Key == "node.terms").State);
+    }
+
+    [Fact]
+    public void TheStamp_IsTheWellKnownSource_ElseTheNodesId_AndKeepsAGivenSource()
+    {
+        var reply = JsonNode.Parse("""{ "concepts": [ { "term": "a" }, { "term": "b", "source": "kept" } ] }""");
+        var stamped = ConceptSources.Stamp(reply, "extract_patient_concepts")!.AsObject()["concepts"]!.AsArray();
+        Assert.Equal("patient", (string?)stamped[0]!["source"]);
+        Assert.Equal("kept", (string?)stamped[1]!["source"]);
+        Assert.Equal("terms", (string?)ConceptSources.Stamp(JsonNode.Parse("""{ "concepts": [ { "term": "a" } ] }"""), "terms")!["concepts"]![0]!["source"]);
+    }
+
     [Fact]
     public async Task TheRun_ReadsNoClock()
     {
