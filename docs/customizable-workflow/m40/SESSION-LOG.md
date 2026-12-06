@@ -43,6 +43,52 @@ added, both from the M39 build and neither in the extraction and production grou
 - **The `judgement` agent is published as version 1,** so the classifier can now be called as
   the agent, not as its definition sent directly (the 2026-12-02 runs did the latter).
 
+**Decided with the owner on 2026-12-06** (all in `producers.md`):
+
+- **Round 4, retrieved sources (#1441):** retrieval is a `retrieve` node the engine runs, with a
+  new producer `retrieved` placed second; a service is bound like a detector, with
+  `services.json`; an agent node quoting a retrieved value is `grounded`, so no producer and no
+  `x-evidence` value is added on the model's side.
+- **Failures of `detect` and `retrieve` nodes:** eight of 31's ten kinds reused, one new kind
+  `redirected`, an invalid reply always fails the node, and neither node has `onInvalid`.
+- **The rule language (#1440, #1471):** 31's JSON Logic cannot walk a list. 32 adds `filter`,
+  `map`, `some`, `all`, `none`, `reduce`, `merge`, `missing_some`, `first` and `last`, with the
+  element read as `item.value`. The engine adds a sentence number and `temporality` to each
+  finding. `adata` is dropped.
+
+**Posted:** round 4 on #1441; the failures on #1440 and #1441; the rule language on #1440 and
+#1471.
+
+**Decided after the first save, the same day** (`producers.md` § Facts found on 2026-12-06):
+`requires` at 32 gains `detect`, `retrieve`, `detectors` and `services`; a service is called by
+a plain HTTP request, and Milestone 40 builds only that, with the SNOMED service reading the
+terminology server at `snomed.consultologist.ai` directly; an edition is an argument the request
+pins; an argument that can hold patient text goes in the request body. For JSON Logic: a
+formatter of the `cargo fmt` kind rewrites a package's files to the one stored form (`if`; two
+comparisons joined by `and`; `item.value` and `item.accumulator` inside list operations), and
+publish refuses any other spelling.
+
+**State at the close on 2026-12-06:** everything is committed and pushed, and nothing is held.
+Posted after the first save: how a service is called, on #1441; `requires` and the confirmed
+defaults, on #1440; the formatter and the stored forms, on #1471. #1440 and #1441 stay open
+(#1440 until `detected` is built; #1441's two open points are settled, and closing it is the
+owner's call).
+
+**Saved for the owner, not answered:** whether the next round is #1479, the `via` value, now
+that `bindings.json` has `detected` and `retrieved` rows (recommended: yes), then #1471's round,
+then #1415, #1416 and #1445.
+
+**Next session:**
+
+1. Re-read the milestone, and check `main` for area 19 (#1571, PR #1581) and whether Milestone
+   39 is closed; the reconciliation with `main` waits for that.
+2. Put the saved question on the next round to the owner.
+3. #1471's round has three things left: the typing of the list operations, whether `first` and
+   `last` conflict with 31's reason for refusing list positions in a path (#1406), and
+   `substr`, after #1386's reason for refusing it is read.
+4. Unchecked facts: the health service's price and limits on a paid tier, and Canada Central;
+   the cost of building the data object per element in a list operation.
+
 ## Session 3 (2026-11-30): the milestone and M39's areas 12 to 16 re-read
 
 Re-read the milestone and what M39 built since 2026-11-27, and corrected the inputs decisions

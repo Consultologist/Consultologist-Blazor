@@ -580,8 +580,103 @@ node's row: `failure`, `{ kind, status }`, for a call that gave no usable reply,
 **To find before the plan:** whether the SNOMED server offers a plain HTTP route beside its
 tool endpoint, which decides how the engine calls the first service.
 
+## Facts found on 2026-12-06, and what they settled
+
+**The health service's defaults (confirmed in Microsoft's page on assertion detection).** The
+reply leaves out any value equal to the default: `certainty` `positive`, `conditionality`
+`none`, `association` `subject`, `temporality` `current`. These are the values the trial
+assumed. The page describes `past` as covering treatment begun before the current visit, which
+matches the Note 5 miss.
+
+**The Corvus evaluator (read in the library's documentation for 5.8.12, not run).** The engine
+registers its own compiler for nearly every operation, and Corvus checks those before its
+built-in ones. A registered operation receives its operands as compiled rules it can run on any
+data, so our own `filter` can run its test once per element on a data object holding the usual
+roots plus `item`. No rewriting step is needed. The cost of building that object per element is
+unmeasured.
+
+**The SNOMED server's routes** (its README, `Tauheed-Elahee/snomed-snowstorm-mcp`). One plain
+HTTP route, `GET /api/Public/Terminology`, returns the loaded edition. Everything else is a tool
+on its tool endpoint: `search_concepts`, `get_concept`, `get_parents`, `get_children`,
+`get_ancestors`, `get_terminology_info`. So the engine cannot look up a concept over plain HTTP
+today: either it calls the tool itself, with no model involved, or the server gains routes. A
+packaged .NET client library for the protocol exists; its licence and version are unchecked.
+
+**`requires` at 31** (v31 part 07 § 3.1) lists the node kinds and custom operations used and
+`agents` as name to exact version, and the engine checks it before a job starts.
+
+**Decided (2026-12-06): `requires` at 32.** `kinds` gains `detect` and `retrieve`; two new
+members, `detectors` and `services`, shaped like `agents` (name to exact version, `{}` for
+none); `operations` lists `first` and `last` when used, with the standard list operations
+covered by the evaluator's version; and an engine with no address configured for a detector or
+a service refuses the job before it starts, naming what is missing.
+
+**The SNOMED hosts, probed on 2026-12-06 with read-only requests** (the owner gave the
+addresses):
+
+- **`snomed.consultologist.ai` serves the SNOMED International browser, with the Snowstorm
+  server's own HTTP interface behind it** at `/snowstorm/snomed-ct/` (Snowstorm 10.9.1),
+  answering without a sign-in. A concept is read at a named edition in the path:
+  `GET /snowstorm/snomed-ct/MAIN/2025-11-30/concepts/404684003` returns JSON. The FHIR
+  interface is at `/snowstorm/snomed-ct/fhir`.
+- **An unknown path on that host answers 200 with the browser's HTML page,** not a 404. A
+  service call must check the reply's content type; this is the "reply the engine cannot read"
+  case, `server-error`.
+- **`mcp.snomed.consultologist.ai`** is the tool endpoint the agent uses, with
+  `GET /api/Public/Terminology` for the edition (it answered `Version: 2025-11-30`, import date
+  2025-12-21).
+- **Writes:** not probed. The owner says they are closed off in the server's systemd
+  configuration, from memory of the setup.
+
+**Decided (2026-12-06): how a service is called.**
+
+- **A service is called by a plain HTTP request** to an address under the allowed hosts. An
+  entry in `services.json` holds the path, the method and the reply's expected content type.
+  There is no tool-call style; the tool endpoint stays for agents.
+- **Milestone 40 builds plain HTTP only,** with the SNOMED service reading the terminology
+  server directly as the first entry.
+- **Where a service takes an edition, it is an argument the request pins.** The entry marks
+  which argument is the edition, and the record keeps the value sent.
+- **An argument that can hold patient text is sent in the request body, never in the address,**
+  since addresses end up in server and proxy logs. A search by term is such a case; a lookup by
+  concept id is not.
+
+**Second spellings in JSON Logic (2026-12-06).** In the reference implementation `?:` runs the
+same code as `if`, and a three-operand `<` is `a < b and b < c`; both are original JSON Logic.
+
+- **Decided:** `!!`, `==`, `!=` and `log` stay refused at 32.
+- **Decided: a formatter of the `cargo fmt` kind.** It rewrites the package's files to the one
+  stored form, and publish refuses any other spelling and names the formatter. So 31's rule
+  holds: what is written is what `resolve.json` stores (v31 part 03 § 2.2). It lives in the
+  package format library, and the editor runs it on paste and on save.
+- **The stored forms are `if`,** which every 31 package already holds, **and two comparisons
+  joined by `and`.** The formatter rewrites `?:` and the three-operand comparison to them.
+- **The formatter rewrites a native path inside a list operation to `item.value.…`,** so the
+  element is read one way in every stored rule and a rule pasted from another JSON Logic tool
+  works.
+- **The formatter leaves `!!`, `==`, `!=` and `log` alone,** so publish still refuses them:
+  rewriting them would change what the rule means.
+
+- **A member named like a root is not banned.** The stored form is never ambiguous
+  (`item.value.node.x` is the element's member, `node.x` is our root). When a pasted native path
+  starts with a root's name and the element's format has a member of that name, the formatter
+  changes nothing and reports both spellings for the author to pick.
+- **In `reduce` the element is `item.value` and the result so far is `item.accumulator`.**
+  Native `reduce` gives its rule an object `{ current, accumulator }`; the formatter rewrites
+  those names. This keeps one way of reading the element in every list operation and adds no
+  root. A `reduce` inside another list operation reaches the outer one as `item.parent`. The
+  starting value, the rule's result and `item.accumulator` must have one type, checked at
+  publish.
+
+**To read in #1471's round:** 31 refuses list indexes in a path because a positional read of a
+list is the pairing #1406 rules out; `first` and `last` read one list by position and need
+checking against that reason.
+
 ## Still to do
 
-- **Still to grill:** closed formats as verifiable
+- **Still to grill:** the `via` value now that bindings have `detected` and `retrieved` rows
+  (#1479), the operation set's typing and `substr` (#1471), closed formats as verifiable
   (#1415), one classifier answering several questions (#1416), and recording an agent's tool
   calls (#1445).
+- **#1440 and #1441 stay open.** #1440 closes when `detected` is built. Unchecked for #1440: the
+  health service's price and limits on a paid tier, and Canada Central.
