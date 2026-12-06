@@ -30,7 +30,7 @@
 // instead is the owner's decision. None of these is sent. For every other package it asks the engine at <url> (its
 // base, as https://<host>, or http:// only for localhost, 127.0.0.1 or [::1], since the token is sent to it; nothing
 // else is called) to move the owner's pin from the 31 version the bulk publish gave it back to the exact version saved
-// (POST <url>/api/Admin/RestorePin, one account a call): never latest, which would now mean 31, or a name alone, which
+// (POST <url>/api/Operator/RestorePin, one account a call): never latest, which would now mean 31, or a name alone, which
 // the engine does not read as a pin of the package. Without
 // --write it is a preview: the engine checks everything and writes nothing. The engine refuses unless the 31 version is
 // a published specVersion 31 version of the package migrated from the saved version, and moves a pin only while it still

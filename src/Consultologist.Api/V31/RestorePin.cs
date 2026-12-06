@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace Consultologist.Api.V31;
 
 /// <summary>
-/// #1570 (ruling 5, D13): what <c>POST Admin/RestorePin</c> is asked: the account (<paramref name="Owner"/>, its app user
+/// #1570 (ruling 5, D13): what <c>POST Operator/RestorePin</c> is asked: the account (<paramref name="Owner"/>, its app user
 /// id), its package (<paramref name="Name"/>), the exact version the pin must still name (<paramref name="From"/>, the 31
 /// version the bulk publish gave it), the exact version to write (<paramref name="To"/>) and whether to write
 /// (<paramref name="Write"/>; false is a preview).
@@ -89,7 +89,7 @@ public sealed class RestorePin(
     /// <summary>The outcome of a restore refused begins so; its reason follows.</summary>
     public const string NotRestoredPrefix = "not restored: ";
 
-    /// <summary>The answer to <paramref name="request"/>, as <c>POST Admin/RestorePin</c> gives it.</summary>
+    /// <summary>The answer to <paramref name="request"/>, as <c>POST Operator/RestorePin</c> gives it.</summary>
     public async Task<JsonObject> RunAsync(RestorePinRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);

@@ -9,7 +9,7 @@ namespace Consultologist.Api.Tests.V31Publish;
 /// #1570 (ruling 5, the operator's side; D13, D15): <c>scripts/restore-pins-v31.cs</c> over <see cref="RestorePinsScript"/>.
 /// Each test first runs the bulk publish (<see cref="BulkPublishScript"/>) against <see cref="ScriptsTests.FakeEngine"/>, which
 /// saves the pins and moves each published package's pin to <c>v2026.12.1</c>; the restore then asks the same fake engine's
-/// <c>Admin/RestorePin</c>, which decides over the owners' pins as the route does. As for the bulk publish, no test runs
+/// <c>Operator/RestorePin</c>, which decides over the owners' pins as the route does. As for the bulk publish, no test runs
 /// the script as a process: its logic is the library's, and the script's text is pinned.
 /// </summary>
 public class RestorePinsScriptTests
@@ -18,7 +18,7 @@ public class RestorePinsScriptTests
     private const string Third = "acct-aaaaaaaaaaaa-third";
     private const string At31 = "v2026.12.1";
 
-    private static readonly Uri RestoreRoute = new("https://engine.example.test/api/Admin/RestorePin");
+    private static readonly Uri RestoreRoute = new("https://engine.example.test/api/Operator/RestorePin");
 
     /// <summary>Two accounts, each pinned to the exact version of its own package.</summary>
     private static JsonObject[] TwoAccounts() =>
@@ -951,7 +951,7 @@ public class RestorePinsScriptTests
         Assert.Contains("return await RestorePinsScript.RunAsync(", script, StringComparison.Ordinal);
         Assert.Contains("return RestorePinsScript.Fault;", script, StringComparison.Ordinal);
         Assert.Equal("ACCESS_TOKEN", RestorePinsScript.TokenVariable);
-        Assert.Equal("api/Admin/RestorePin", RestorePinsScript.Route);
+        Assert.Equal("api/Operator/RestorePin", RestorePinsScript.Route);
     }
 
     [Fact]

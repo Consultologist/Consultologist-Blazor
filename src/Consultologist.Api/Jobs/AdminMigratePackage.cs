@@ -12,12 +12,12 @@ namespace Consultologist.Api.Jobs;
 
 /// <summary>
 /// #1508 (specVersion 31, area 11, Task 36; part 10 § 1.5; R21): the operator's bulk publish, one account package a call,
-/// driven by <c>scripts/bulk-publish-v31.cs</c>. Gated as <c>Admin/Drain</c> is (401 without an account; 403 unless the
+/// driven by <c>scripts/bulk-publish-v31.cs</c>. Gated as <c>Operator/Drain</c> is (401 without an account; 403 unless the
 /// account can use the app and is listed in <c>Operators__AppUserIds</c>), then, where the preview setting does not admit
-/// 31, S09-001 as a 400 before anything is read. <c>GET Admin/MigratePackage</c> lists every account's active account
+/// 31, S09-001 as a 400 before anything is read. <c>GET Operator/MigratePackage</c> lists every account's active account
 /// package below 31 (<c>{ "packages": [{ "owner", "name", "version", "specVersion", "pin", "latest" }], "notRead": n }</c>;
 /// #1570, D12: <c>pin</c> the account's pin as stored, or null, and <c>latest</c> the package's latest version);
-/// <c>POST Admin/MigratePackage</c> migrates and publishes one (<see cref="MigratePackage.RunAsync"/>; a body it cannot
+/// <c>POST Operator/MigratePackage</c> migrates and publishes one (<see cref="MigratePackage.RunAsync"/>; a body it cannot
 /// read is a 400 with <c>error</c>). CORS is applied and each answer is <c>Cache-Control: no-store</c>.
 /// </summary>
 public sealed class AdminMigratePackage(
@@ -25,12 +25,12 @@ public sealed class AdminMigratePackage(
     SpecVersionAdmission admission,
     MigratePackage migrate,
     ILogger<AdminMigratePackage> logger,
-    // Tests name the operators; the engine reads Operators__AppUserIds, as Admin/Drain does.
+    // Tests name the operators; the engine reads Operators__AppUserIds, as Operator/Drain does.
     IReadOnlySet<string>? operators = null)
 {
     [Function("AdminMigratePackage")]
     public async Task<HttpResponseData> MigrateAsync(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "Admin/MigratePackage")] HttpRequestData req)
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "Operator/MigratePackage")] HttpRequestData req)
     {
         var cancellationToken = req.FunctionContext.CancellationToken;
         if (await RefusalAsync(req, cancellationToken) is { } refused)
@@ -41,7 +41,7 @@ public sealed class AdminMigratePackage(
         var (request, error) = MigratePackageRequest.Read(await req.ReadAsStringAsync() ?? "");
         if (request is null)
         {
-            logger.LogWarning("Admin/MigratePackage: the body does not read.");
+            logger.LogWarning("Operator/MigratePackage: the body does not read.");
             return await RespondAsync(req, HttpStatusCode.BadRequest, new JsonObject { ["error"] = error }, cancellationToken);
         }
 
@@ -50,7 +50,7 @@ public sealed class AdminMigratePackage(
 
     [Function("AdminMigratePackageList")]
     public async Task<HttpResponseData> ListAsync(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "Admin/MigratePackage")] HttpRequestData req)
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "Operator/MigratePackage")] HttpRequestData req)
     {
         var cancellationToken = req.FunctionContext.CancellationToken;
         if (await RefusalAsync(req, cancellationToken) is { } refused)

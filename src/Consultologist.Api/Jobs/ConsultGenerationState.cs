@@ -1073,7 +1073,7 @@ public sealed class ConsultGenerationJobEntity : TaskEntity<ConsultGenerationJob
     }
 
     /// <summary>
-    /// #1503 (D9): <c>Admin/Resume</c> scheduled the job's parked orchestration: it is Queued again, or Scheduled while
+    /// #1503 (D9): <c>Operator/Resume</c> scheduled the job's parked orchestration: it is Queued again, or Scheduled while
     /// its time is still to come. Only a job still waiting changes, so a resume landing after the orchestration's own
     /// <see cref="MarkRunning"/> changes nothing.
     /// </summary>
@@ -3133,7 +3133,7 @@ public static class ConsultGenerationJobStatuses
 
     /// <summary>
     /// #1503 (part 09 § 3.6, S09-018; D9): a job held behind a drain — started during one (its orchestration parked), or
-    /// a scheduled one whose timer ended during one. Not terminal; it starts after <c>Admin/Resume</c>.
+    /// a scheduled one whose timer ended during one. Not terminal; it starts after <c>Operator/Resume</c>.
     /// </summary>
     public const string WaitingForUpdate = "Waiting for an update to finish";
 

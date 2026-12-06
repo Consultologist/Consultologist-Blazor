@@ -10,7 +10,7 @@ namespace Consultologist.PackageFormat;
 
 /// <summary>
 /// #1508 (Task 36): what <c>scripts/bulk-publish-v31.cs</c> was given: the operator's folder, the engine's URL (its base;
-/// the script calls only <c>&lt;engine&gt;/api/Admin/MigratePackage</c>) and whether to publish (without
+/// the script calls only <c>&lt;engine&gt;/api/Operator/MigratePackage</c>) and whether to publish (without
 /// <c>--publish</c>, a dry run).
 /// </summary>
 public sealed record BulkPublishArguments(string Folder, Uri Engine, bool Publish);
@@ -19,10 +19,10 @@ public sealed record BulkPublishArguments(string Folder, Uri Engine, bool Publis
 /// #1508 (specVersion 31, area 11, Task 36; part 10 § 1.5; R11, R18, R21; ruled on #1508, comments 5 to 8; the final
 /// review of Part F): the operator's bulk publish, here so it is tested; the script reads its arguments and the token, and
 /// calls <see cref="RunAsync"/>. It asks the engine for every account's active account package below 31
-/// (<c>GET Admin/MigratePackage</c>), reads each one's <c>options.json</c> and <c>hand-edits/</c> from
+/// (<c>GET Operator/MigratePackage</c>), reads each one's <c>options.json</c> and <c>hand-edits/</c> from
 /// <c>&lt;operator folder&gt;/&lt;owner&gt;/&lt;name&gt;/</c> (a package with no folder has neither: the defaults, no edits),
 /// checks every folder before it sends anything (a folder holding either that names no listed package and no carried row is
-/// <see cref="Fault"/>, nothing sent), then sends each package (<c>POST Admin/MigratePackage</c>), one at a time, in the
+/// <see cref="Fault"/>, nothing sent), then sends each package (<c>POST Operator/MigratePackage</c>), one at a time, in the
 /// engine's order. After every row it writes <see cref="RecordFile"/> (one row per package: the engine's answer and the
 /// time) and <see cref="OwnersFile"/> (per owner: the packages published, each with the notices the owner must see; the
 /// packages not migrated, each with its reason, S10-005 and A11-015; the packages <c>unknown</c>, each with A11-017; and,
@@ -78,7 +78,7 @@ public static class BulkPublishScript
     public const string DeletedSuffix = ".deleted";
 
     /// <summary>The engine's route, below its base.</summary>
-    public const string Route = "api/Admin/MigratePackage";
+    public const string Route = "api/Operator/MigratePackage";
 
     /// <summary>The variable that holds the operator account's bearer token.</summary>
     public const string TokenVariable = "ACCESS_TOKEN";

@@ -9,7 +9,7 @@
 //
 // It asks the engine at <url> (its base, as https://<host>, or http:// only for localhost, 127.0.0.1 or [::1], since the
 // token is sent to it; nothing else is called) for every account's active account package below 31
-// (GET <url>/api/Admin/MigratePackage), then migrates each one there (POST, one package a call): without --publish a dry
+// (GET <url>/api/Operator/MigratePackage), then migrates each one there (POST, one package a call): without --publish a dry
 // run, which writes nothing in the registry and moves no pin. The operator folder holds, for a package,
 // <owner>/<name>/options.json (its migration choices; absent: the defaults) and <owner>/<name>/hand-edits/ (each file
 // replaces or adds its path in the migrated package; <path>.deleted removes <path>). Every folder is read before anything
