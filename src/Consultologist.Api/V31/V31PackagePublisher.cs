@@ -63,7 +63,7 @@ public sealed class V31PackagePublisher(
     IOperatorAlerts alerts,
     TimeProvider clock,
     ILogger<V31PackagePublisher> logger,
-    // Tests name the operators; the engine reads Operators__AppUserIds, as Admin/Drain does.
+    // Tests name the operators; the engine reads Operators__AppUserIds, as Operator/Drain does.
     IReadOnlySet<string>? operators = null)
 {
     /// <summary>D4's <c>publishedBy</c>: a request carrying the Editor's <c>Source</c>.</summary>

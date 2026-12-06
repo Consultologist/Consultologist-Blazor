@@ -33,7 +33,7 @@
 # PARKED. With TEXT_ACCOUNT, the jobs a drain parked are read as the blobs
 # drain/parked/<jobId>.json in PARKED_CONTAINERS. Without it, or if that
 # listing fails, it says "Parked jobs: not checked. Ask the engine: GET
-# Admin/Drain." (the parked jobs it did see still count).
+# Operator/Drain." (the parked jobs it did see still count).
 #
 # Every page of every table is read. A query that fails, an answer that is not
 # the JSON expected, a row without a column read, or a full page (1000 rows)
@@ -246,7 +246,7 @@ def main():
     print()
     all_parked = set(waiting) | set(parked)
     if not checked:
-        print("Parked jobs: not checked. Ask the engine: GET Admin/Drain.")
+        print("Parked jobs: not checked. Ask the engine: GET Operator/Drain.")
         if all_parked:
             print(f"Parked jobs seen ({len(all_parked)}):")
     elif all_parked:

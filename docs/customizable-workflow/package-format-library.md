@@ -2485,7 +2485,7 @@ This area carries a specVersion 30 package to 31. It is four pure pieces of the 
 
 The script `scripts/migrate-workflow-package.cs --to 31` runs the rewrite on a folder. The operator's run over a folder
 of account packages is a test (D10). Nothing in this area publishes a migrated version, moves a pin or tells an owner:
-area 11's publish path ("publish" below) stores a migrated version, and its bulk publish (`Admin/MigratePackage`,
+area 11's publish path ("publish" below) stores a migrated version, and its bulk publish (`Operator/MigratePackage`,
 driven by `BulkPublishScript`; "The bulk publish" below) migrates and publishes each account's package, moves its pin and
 writes the owners' list. Running it against production and telling the owners are the user's (part 10 § 1.5).
 
@@ -3121,7 +3121,7 @@ something unknown or passes the node budget gives `false`, as the run's expansio
 
 ### The bulk publish (part 10 § 1.5; #1508, comments 5 to 8, R11, R21)
 
-The operator's migration of every account's package is the engine's operator route `Admin/MigratePackage`
+The operator's migration of every account's package is the engine's operator route `Operator/MigratePackage`
 (`MigratePackage.RunAsync` in the Api; [the engine at specVersion 31](engine-v31.md), "The bulk publish"), one account
 package a call, and `BulkPublishScript.RunAsync` in the library, which `scripts/bulk-publish-v31.cs` calls
 ([registry operations](registry-operations.md), "The bulk publish"). The route migrates the package the account's pin

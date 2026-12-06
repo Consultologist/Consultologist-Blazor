@@ -180,6 +180,9 @@ public sealed partial class PlanRunner
             var entry = instance.Entry;
             state.Replies++;
             var (value, parsed) = notOfFormat ? (null, false) : plan.Formats.Read(reply, entry.Format);
+            // #1504 ruling 3: a concept_list's source is the engine's stamp, not the agent's (ConceptSources).
+            if (parsed && ConceptSources.IsConceptList(plan, entry.Format))
+                value = ConceptSources.Stamp(value, entry.Id);
             var fits = parsed ? plan.Formats.Validate(value, entry.Format) : null;
             if (fits is not { Valid: true })
             {

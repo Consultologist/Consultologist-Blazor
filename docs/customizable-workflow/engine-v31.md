@@ -1000,9 +1000,9 @@ account can use the app and is listed in `Operators__AppUserIds`. CORS is applie
 
 | Endpoint | `[Function]` | What it does | Answer |
 |---|---|---|---|
-| `POST /api/Admin/Drain` | `AdminDrain` | Begins a drain. Calling it again changes nothing. | `{ "draining": true, "producing": n, "parked": n }` |
-| `GET /api/Admin/Drain` | `AdminDrainStatus` | Says where the drain stands. | `{ "draining": bool, "producing": n, "parked": n }` |
-| `POST /api/Admin/Resume` | `AdminResume` | Ends the drain, schedules every parked job oldest first, once each, and raises `engine-resumed` for every orchestration waiting behind it. | `{ "draining": false, "started": n }`, where `started` counts only the jobs this call scheduled |
+| `POST /api/Operator/Drain` | `AdminDrain` | Begins a drain. Calling it again changes nothing. | `{ "draining": true, "producing": n, "parked": n }` |
+| `GET /api/Operator/Drain` | `AdminDrainStatus` | Says where the drain stands. | `{ "draining": bool, "producing": n, "parked": n }` |
+| `POST /api/Operator/Resume` | `AdminResume` | Ends the drain, schedules every parked job oldest first, once each, and raises `engine-resumed` for every orchestration waiting behind it. | `{ "draining": false, "started": n }`, where `started` counts only the jobs this call scheduled |
 
 `producing` counts this engine's orchestrations (`ConsultGenerationOrchestrator` and
 `ConsultGenerationOrchestratorV31`) that are pending, or that are running and neither asleep on a schedule (custom
@@ -1045,16 +1045,16 @@ The flag survives a deploy, so the new build keeps parking jobs until Resume.
 The release workflow and its credential are the user's to edit; this build does not touch `.github/`. The
 workflow must call these, as an operator account (a bearer token of an account in `Operators__AppUserIds`):
 
-1. `POST /api/Admin/Drain`, before deploying.
-2. `GET /api/Admin/Drain`, polled until `producing` is 0, and `scripts/show-active-jobs.sh` run then: every job line
+1. `POST /api/Operator/Drain`, before deploying.
+2. `GET /api/Operator/Drain`, polled until `producing` is 0, and `scripts/show-active-jobs.sh` run then: every job line
    it counts reads *"Waiting for an update to finish"* (a `suspended` one holds the release until that job is
    resumed or terminated). If `producing` is still above 0 after 60 minutes, fail the release and do not deploy.
 3. Deploy, then check that every instance has been replaced (`docs/DURABLE_JOBS.md`, "Checking that every instance
    has been replaced").
-4. `POST /api/Admin/Resume`, once those checks have passed.
+4. `POST /api/Operator/Resume`, once those checks have passed.
 
 If the release is abandoned at step 2, the drain stays on and new jobs keep parking until someone calls
-`POST /api/Admin/Resume`. `Jobs__HoldNewJobs` is separate and works as before.
+`POST /api/Operator/Resume`. `Jobs__HoldNewJobs` is separate and works as before.
 
 These steps are for a release from an engine with the drain to another, once the drain has been tested on dev. The
 first engine release that includes the drain replaces one that has no Drain route, so it uses `Jobs__HoldNewJobs`
@@ -1067,7 +1067,7 @@ never Drain, after a Resume. `docs/DURABLE_JOBS.md`, "Draining before a release"
 - **`producing` relies on custom status, unverified against a live task hub.** Both instance queries (the status's
   and Resume's wake-up) set `FetchInputsAndOutputs = true`, because nothing in the client's documentation shows
   the custom status comes back without it. This has not been tried against a live task hub. Check it once on
-  dev: with only a scheduled job asleep on its timer and nothing else running, `GET Admin/Drain` must say
+  dev: with only a scheduled job asleep on its timer and nothing else running, `GET Operator/Drain` must say
   `producing: 0`. The cost of the flag is reading the inputs of the few orchestrations running during a drain;
   none is logged or kept.
 - **A narrow double-schedule window.** A start that parks re-reads the flag afterwards. If the drain has ended (a
@@ -1092,7 +1092,7 @@ never Drain, after a Resume. `docs/DURABLE_JOBS.md`, "Draining before a release"
   `seal-record-v31` (after `FinalizeJob`), and the entity `RecordV31Rows` and `RecordV31Seal`. **Drain 31
   orchestrations before deploying this build**, as above.
 
-## The bulk publish (`Admin/MigratePackage`, #1508 Task 36)
+## The bulk publish (`Operator/MigratePackage`, #1508 Task 36)
 
 The operator's migration of the accounts' packages (part 10 § 1.5) is one engine route, one account package a call,
 driven by `scripts/bulk-publish-v31.cs` ([registry operations](registry-operations.md), "The bulk publish"). Both
@@ -1104,8 +1104,8 @@ that answer is not reached. CORS is applied, and each answers with
 
 | Endpoint | `[Function]` | What it does | Answer |
 |---|---|---|---|
-| `GET /api/Admin/MigratePackage` | `AdminMigratePackageList` | Lists every account's active account package below 31: each account's pin (`IWorkflowPackagePinResolver`), each distinct package read once as stored (`ActivePackages`, which the weekly summary's hand-edits line reads too), only `acct-…` names. #1570 (ruling 5, D12): each row also gives the owner's pin as the account setting holds it (`consult.workflowPackage`, or JSON `null` when the account has none) and the package's latest version (`IWorkflowPackageVersions`, this engine instance's read of the pointer, which may be up to 60 seconds old); `version` is the exact version the pin resolves to. | `{ "packages": [{ "owner", "name", "version", "specVersion", "pin", "latest" }], "notRead": n }`, `notRead` the pins and packages that could not be read, and the packages whose latest pointer, or whose owner's pin setting, could not be read (such a package is not listed) |
-| `POST /api/Admin/MigratePackage` | `AdminMigratePackage` | Migrates and publishes one package (`MigratePackage.RunAsync`). | below |
+| `GET /api/Operator/MigratePackage` | `AdminMigratePackageList` | Lists every account's active account package below 31: each account's pin (`IWorkflowPackagePinResolver`), each distinct package read once as stored (`ActivePackages`, which the weekly summary's hand-edits line reads too), only `acct-…` names. #1570 (ruling 5, D12): each row also gives the owner's pin as the account setting holds it (`consult.workflowPackage`, or JSON `null` when the account has none) and the package's latest version (`IWorkflowPackageVersions`, this engine instance's read of the pointer, which may be up to 60 seconds old); `version` is the exact version the pin resolves to. | `{ "packages": [{ "owner", "name", "version", "specVersion", "pin", "latest" }], "notRead": n }`, `notRead` the pins and packages that could not be read, and the packages whose latest pointer, or whose owner's pin setting, could not be read (such a package is not listed) |
+| `POST /api/Operator/MigratePackage` | `AdminMigratePackage` | Migrates and publishes one package (`MigratePackage.RunAsync`). | below |
 
 **The body:** `{ "owner": <app user id>, "name": <package>, "options": <options.json> | null, "handEdits": { "<path>":
 "<text>" | null }, "publish": bool }`. `options` null (or absent) is the defaults; in `handEdits` a text replaces or adds
@@ -1199,11 +1199,11 @@ ran); `options` the choices used, as `options.json` writes them; `defaults` A10-
 A11-019 as above; `movedReads` the files where a read moved to its own paragraph, as above. No member carries input, model or profile text: ids, versions, sentences, counts, hashes and the
 choices; the signature and the closing are read, never logged or answered.
 
-### Restoring a pin (`Admin/RestorePin`, #1570)
+### Restoring a pin (`Operator/RestorePin`, #1570)
 
 The operator's rollback of the pins the bulk publish moved (part 10 § 1.7) is one engine route, one account a call,
 driven by `scripts/restore-pins-v31.cs` ([registry operations](registry-operations.md), "Restoring the pins"), which
-reads the pins the bulk publish saved before its first publish. `POST /api/Admin/RestorePin` (`[Function]`
+reads the pins the bulk publish saved before its first publish. `POST /api/Operator/RestorePin` (`[Function]`
 `AdminRestorePin`, `RestorePin.RunAsync`) is gated by the operator check alone, as the drain is: 401 without an
 account, 403 unless the account can use the app and is listed in `Operators__AppUserIds`. It writes a 5–30 version, so
 it does not ask whether the engine admits 31. CORS is applied, and each answer is `Cache-Control: no-store`.

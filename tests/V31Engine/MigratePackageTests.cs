@@ -25,7 +25,7 @@ namespace Consultologist.Api.Tests.V31Engine;
 
 /// <summary>
 /// #1508 (specVersion 31, area 11, Task 36; part 10 § 1.5; R11, R18, R21; ruled on #1508, comments 5 to 8): the operator's
-/// migrate-and-publish of one account package (<see cref="MigratePackage"/>) and its route (<c>Admin/MigratePackage</c>),
+/// migrate-and-publish of one account package (<see cref="MigratePackage"/>) and its route (<c>Operator/MigratePackage</c>),
 /// over substitutes for the accounts, the pins, the stored packages, the registry, the settings and the alerts, with the
 /// vendored 30 packages as stored: <c>example-two-documents</c> migrates cleanly, <c>example-problem-list</c> has a hand edit
 /// (its fixture's edits make it), <c>example-nested-note</c> passes the instances one job may open (A11-001). A package that
@@ -1304,10 +1304,10 @@ public class MigratePackageTests
         }
 
         public Task<HttpResponseData> PostAsync(string body) =>
-            Functions().MigrateAsync(FakeHttp.Request("POST", body, new Uri("https://api.example.test/api/Admin/MigratePackage")));
+            Functions().MigrateAsync(FakeHttp.Request("POST", body, new Uri("https://api.example.test/api/Operator/MigratePackage")));
 
         public Task<HttpResponseData> GetAsync() =>
-            Functions().ListAsync(FakeHttp.Request("GET", null, new Uri("https://api.example.test/api/Admin/MigratePackage")));
+            Functions().ListAsync(FakeHttp.Request("GET", null, new Uri("https://api.example.test/api/Operator/MigratePackage")));
     }
 
     private static string Body(bool publish = false) =>

@@ -408,18 +408,10 @@ public static class ByteEquivalence
     /// </summary>
     private static JsonNode? WithConceptSource(JsonNode? value, string key30, RunPlan plan, string key31)
     {
-        if (!IsConceptList(plan, key31) || value is not JsonObject { } reply || reply["concepts"] is not JsonArray concepts)
+        if (!IsConceptList(plan, key31))
             return value;
         var colon = key30.IndexOf(':', StringComparison.Ordinal);
-        var node = colon < 0 ? key30 : key30[..colon];
-        var source = WorkflowNodeDefaults.WellKnownConceptSources.GetValueOrDefault(node, node);
-        foreach (var concept in concepts.OfType<JsonObject>())
-        {
-            if (!concept.ContainsKey("source"))
-                concept["source"] = source;
-        }
-
-        return reply;
+        return ConceptSources.Stamp(value, colon < 0 ? key30 : key30[..colon]);
     }
 
     /// <summary>Whether the agent entry a 31 row key is an instance of has the registry's <c>concept_list</c> format.</summary>
@@ -427,14 +419,7 @@ public static class ByteEquivalence
     {
         var end = key31.IndexOfAny([':', '#']);
         var entryKey = end < 0 ? key31 : key31[..end];
-        return plan.Entries.TryGetValue(entryKey, out var entry)
-            && entry.Format is JsonObject { Count: 1 } site
-            && SourceLayout.Text(site["$ref"]) is { } reference
-            && plan.Document["formats"]?["$defs"] is JsonObject bundle
-            && reference.StartsWith("#/$defs/", StringComparison.Ordinal)
-            && bundle[reference["#/$defs/".Length..]] is JsonObject format
-            && SourceLayout.Text(format["$id"]) is { } id
-            && id.StartsWith("urn:consultologist:format:concept_list@", StringComparison.Ordinal);
+        return plan.Entries.TryGetValue(entryKey, out var entry) && ConceptSources.IsConceptList(plan, entry.Format);
     }
 
     /// <summary>The expanded format of the agent entry a 31 row key is an instance of, or null.</summary>

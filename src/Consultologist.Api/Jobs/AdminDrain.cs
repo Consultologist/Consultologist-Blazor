@@ -12,8 +12,8 @@ namespace Consultologist.Api.Jobs;
 /// <summary>
 /// #1503 (part 09 § 3.6; D9): the drain's three endpoints, for the release workflow, gated as the <c>Operator/*</c>
 /// endpoints are (an account listed in <c>Operators__AppUserIds</c> that can use the app; 401 without an account, 403
-/// otherwise). <c>POST Admin/Drain</c> begins a drain and says where it stands; <c>GET Admin/Drain</c> says where it
-/// stands (<c>{ "draining", "producing", "parked" }</c>), polled until <c>producing</c> is 0; <c>POST Admin/Resume</c> ends
+/// otherwise). <c>POST Operator/Drain</c> begins a drain and says where it stands; <c>GET Operator/Drain</c> says where it
+/// stands (<c>{ "draining", "producing", "parked" }</c>), polled until <c>producing</c> is 0; <c>POST Operator/Resume</c> ends
 /// it, schedules every parked job oldest first, once, and wakes every orchestration waiting behind it
 /// (<c>{ "draining": false, "started" }</c>). The 60-minute cap is the workflow's.
 /// </summary>
@@ -33,7 +33,7 @@ public sealed class AdminDrain(
 
     [Function("AdminDrain")]
     public async Task<HttpResponseData> DrainAsync(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "Admin/Drain")] HttpRequestData req,
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "Operator/Drain")] HttpRequestData req,
         [DurableClient] DurableTaskClient client)
     {
         var cancellationToken = req.FunctionContext.CancellationToken;
@@ -45,14 +45,14 @@ public sealed class AdminDrain(
         await drain.BeginAsync(cancellationToken);
         var status = await StatusOfAsync(client, cancellationToken);
         logger.LogWarning(
-            "Engine drain begun: new jobs are parked until Admin/Resume. Producing={Producing}, Parked={Parked}",
+            "Engine drain begun: new jobs are parked until Operator/Resume. Producing={Producing}, Parked={Parked}",
             status.producing, status.parked);
         return await RespondAsync(req, status, cancellationToken);
     }
 
     [Function("AdminDrainStatus")]
     public async Task<HttpResponseData> StatusAsync(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "Admin/Drain")] HttpRequestData req,
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "Operator/Drain")] HttpRequestData req,
         [DurableClient] DurableTaskClient client)
     {
         var cancellationToken = req.FunctionContext.CancellationToken;
@@ -66,7 +66,7 @@ public sealed class AdminDrain(
 
     [Function("AdminResume")]
     public async Task<HttpResponseData> ResumeAsync(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "Admin/Resume")] HttpRequestData req,
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "Operator/Resume")] HttpRequestData req,
         [DurableClient] DurableTaskClient client)
     {
         var cancellationToken = req.FunctionContext.CancellationToken;
@@ -175,7 +175,7 @@ public sealed class AdminDrain(
     /// <summary>
     /// The refusal for a caller who is not an operator (401 without an account; 403 unless the account can use the app and
     /// is in <paramref name="operators"/>, or <c>Operators__AppUserIds</c> when null); null for an operator. The operator
-    /// routes' one gate (#1508, Task 36: <c>Admin/MigratePackage</c> too).
+    /// routes' one gate (#1508, Task 36: <c>Operator/MigratePackage</c> too).
     /// </summary>
     internal static async Task<HttpResponseData?> OperatorRefusalAsync(
         IAccountAuthorizer authorizer, IReadOnlySet<string>? operators, HttpRequestData req, CancellationToken cancellationToken)

@@ -14,8 +14,9 @@
 #   M39_CHECK_MINUTES how long to wait for a PR's checks        (default 120)
 #   NTFY_TOPIC        if set, notifications also go to https://ntfy.sh/$NTFY_TOPIC
 #
-# Exit codes: 0 every area built; 3 needs the user (a block, or a refused PR); 4 an area ran out
-# of sessions; 5 the setup is wrong.
+# Exit codes: 0 every area built (or, for an area in NO_MERGE_AREAS, ready and waiting for the
+# user); 3 needs the user (a block, a refused PR, or a no-merge area's PR just made ready); 4 an
+# area ran out of sessions; 5 the setup is wrong.
 #
 # Every GitHub call is REST (gh api): gh's GraphQL commands fail on this repo (AGENTS.md).
 set -euo pipefail
@@ -41,7 +42,15 @@ CHECK_MINUTES="${M39_CHECK_MINUTES:-120}"
 # A PR touching any of these is refused: CI, this driver, the agent's instructions and settings
 # change by the user's hand only.
 PROTECTED='(^(\.github/|scripts/m39-build/)|(^|/)\.claude/|(^|/)(AGENTS|CLAUDE(\.local)?)\.md$|^docs/customizable-workflow/package-format-v31/BUILD-RUNBOOK\.md$)'
-AREAS=(00 01 02 03 04 05 06 07 08 09 10 11 12 13)
+AREAS=(00 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 20 19)
+# Areas the driver builds and checks but never merges: area 19 turns 31 on, so the user reviews
+# and merges its PR. The gate stops before the merge, and the merge refuses them again.
+NO_MERGE_AREAS=(19)
+no_merge() {
+  local area
+  for area in "${NO_MERGE_AREAS[@]}"; do [[ "$area" == "$1" ]] && return 0; done
+  return 1
+}
 
 log()    { printf '%s  %s\n' "$(date -u +%FT%TZ)" "$*"; }
 notify() {
@@ -86,7 +95,8 @@ untampered() {
     && [[ -z "$(git -C "$ROOT" status --porcelain --ignored --untracked-files=all -- "${GUARDED[@]}")" ]]
 }
 untampered || { echo "$ROOT differs from origin/main in ${GUARDED[*]}." >&2; exit 5; }
-for label in "m39-area:1d76db" "m39-build-parent:0e8a16" "m39-built:5319e7" "needs-decision:d93f0b"; do
+for label in "m39-area:1d76db" "m39-build-parent:0e8a16" "m39-built:5319e7" "needs-decision:d93f0b" \
+             "do-not-merge:b60205" "m39-ready-unmerged:fbca04"; do
   gh api -X POST "repos/$REPO/labels" -f name="${label%%:*}" -f color="${label##*:}" >/dev/null 2>&1 || true
 done
 
@@ -105,8 +115,23 @@ area_pr() {
 add_label() { gh api -X POST "repos/$REPO/issues/$1/labels" -f "labels[]=$2" >/dev/null; }
 comment()   { gh api -X POST "repos/$REPO/issues/$1/comments" -f body="$2" >/dev/null; }
 
+# Merges exactly the commit that was checked; a newer push makes GitHub refuse. The second guard:
+# a no-merge area is refused here too, whatever path reached this call.
+# Returns 0 merged, 10 the merge failed, 20 refused.
+merge_pr() {
+  local nn=$1 pr=$2 sha=$3
+  if no_merge "$nn"; then
+    GATE_REASON="refused to merge PR #$pr: the driver never merges area $nn"; return 20
+  fi
+  if ! gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=merge -f sha="$sha" >/dev/null 2>"$LOGS/merge-$pr.err"; then
+    GATE_REASON="merging PR #$pr failed: $(head -c 300 "$LOGS/merge-$pr.err")"; return 10
+  fi
+  GATE_REASON="PR #$pr merged into $BASE at $sha"
+}
+
 # --- the gate -------------------------------------------------------------------------------
-# Returns 0 merged, 10 the area needs another session, 20 the user is needed.
+# Returns 0 merged, 10 the area needs another session, 20 the user is needed, 30 a no-merge
+# area's PR is ready: every check held, and it waits for the user's review.
 GATE_REASON=""
 gate() {
   local nn=$1 pr draft sha
@@ -136,12 +161,16 @@ gate() {
   local red; red=$(awk -F'\t' '$3 != "success" && $3 != "skipped" && $3 != "neutral" {print $1"="$3}' <<<"$runs")
   [[ -z "$red" ]] || { GATE_REASON="PR #$pr has failing checks: $(tr '\n' ' ' <<<"$red")"; return 10; }
 
-  # Merge exactly the commit that was checked; a newer push makes GitHub refuse.
-  if ! gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=merge -f sha="$sha" >/dev/null 2>"$LOGS/merge-$pr.err"; then
-    GATE_REASON="merging PR #$pr failed: $(head -c 300 "$LOGS/merge-$pr.err")"; return 10
+  if no_merge "$nn"; then
+    add_label "$pr" do-not-merge
+    comment "$pr" "Ready for review, not merged: every check the driver makes held at $sha. The driver never merges area $nn; the user reviews and merges it."
+    GATE_REASON="PR #$pr is ready at $sha, not merged: the driver never merges area $nn"
+    return 30
   fi
-  GATE_REASON="PR #$pr merged into $BASE at $sha"
-  return 0
+
+  local rc=0
+  merge_pr "$nn" "$pr" "$sha" || rc=$?
+  return $rc
 }
 
 # --- sessions -------------------------------------------------------------------------------
@@ -159,6 +188,7 @@ run_session() {
 # --- the loop -------------------------------------------------------------------------------
 start="${1:-00}"
 started=false
+unmerged=()
 for nn in "${AREAS[@]}"; do
   [[ "$nn" == "$start" ]] && started=true
   $started || continue
@@ -172,6 +202,9 @@ for nn in "${AREAS[@]}"; do
 
     read -r issue labels <<<"$(area_issue "$nn")"
     if [[ ",${labels:-}," == *",m39-built,"* ]]; then log "Area $nn: already built (#$issue)"; break; fi
+    if [[ ",${labels:-}," == *",m39-ready-unmerged,"* ]]; then
+      log "Area $nn: ready and not merged (#$issue); it waits for your review"; unmerged+=("$nn"); break
+    fi
     if [[ ",${labels:-}," == *",needs-decision,"* ]]; then
       notify "Area $nn is blocked: #$issue needs a decision."; exit 3
     fi
@@ -186,6 +219,10 @@ for nn in "${AREAS[@]}"; do
             git -C "$ROOT" fetch -q origin --prune
             break ;;
         20) notify "Area $nn needs you: $GATE_REASON."; exit 3 ;;
+        30) add_label "$issue" m39-ready-unmerged
+            comment "$issue" "Ready for review, not merged: $GATE_REASON."
+            notify "Area $nn is ready for your review: $GATE_REASON."
+            exit 3 ;;
         *)  log "Area $nn: $GATE_REASON" ;;
       esac
     fi
@@ -202,4 +239,8 @@ for nn in "${AREAS[@]}"; do
 done
 
 $started || { echo "Unknown first area: $start" >&2; exit 5; }
-notify "All areas are built on $BASE. Review and merge $BASE into main when ready."
+if (( ${#unmerged[@]} )); then
+  notify "Every other area is built on $BASE. Area ${unmerged[*]} is ready and not merged: review and merge its PR, then $BASE into main."
+else
+  notify "All areas are built on $BASE. Review and merge $BASE into main when ready."
+fi

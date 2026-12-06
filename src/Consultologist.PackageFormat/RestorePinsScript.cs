@@ -5,7 +5,7 @@ namespace Consultologist.PackageFormat;
 
 /// <summary>
 /// #1570 (ruling 5, D13): what <c>scripts/restore-pins-v31.cs</c> was given: the operator's folder (the bulk publish's), the
-/// engine's URL (its base; the script calls only <c>&lt;engine&gt;/api/Admin/RestorePin</c>) and whether to write (without
+/// engine's URL (its base; the script calls only <c>&lt;engine&gt;/api/Operator/RestorePin</c>) and whether to write (without
 /// <c>--write</c>, a preview).
 /// </summary>
 public sealed record RestorePinsArguments(string Folder, Uri Engine, bool Write);
@@ -25,7 +25,7 @@ public sealed record RestorePinsArguments(string Folder, Uri Engine, bool Write)
 /// null, its <c>resolved</c> not text), is <see cref="NothingSaved"/>; one saved with no pin is <see cref="NoPinWasSet"/>;
 /// one whose saved <c>resolved</c> is not the row's <c>oldVersion</c> (the version the engine migrated from), or whose row
 /// has no <c>oldVersion</c>, is <see cref="SavedVersionDiffers"/>, both versions kept in its row (<c>savedVersion</c>,
-/// <c>migratedFrom</c>): restoring to the version migrated instead is the owner's decision; none of these is sent. Any other is sent (<c>POST Admin/RestorePin</c>, one account a call) to move the pin from the
+/// <c>migratedFrom</c>): restoring to the version migrated instead is the owner's decision; none of these is sent. Any other is sent (<c>POST Operator/RestorePin</c>, one account a call) to move the pin from the
 /// row's <c>newVersion</c> (the 31 version the bulk publish gave it) to the saved <c>resolved</c> version, the exact version
 /// the pin named before, whatever form the saved pin had (<c>latest</c>, a name alone). The engine decides and answers
 /// <see cref="Restored"/>, <see cref="WouldRestore"/>, <see cref="Changed"/> or <see cref="NotRestoredPrefix"/> with its
@@ -62,7 +62,7 @@ public static class RestorePinsScript
     public const string RecordFile = "restore-pins-record.json";
 
     /// <summary>The engine's route, below its base.</summary>
-    public const string Route = "api/Admin/RestorePin";
+    public const string Route = "api/Operator/RestorePin";
 
     /// <summary>The variable that holds the operator account's bearer token, the bulk publish's.</summary>
     public const string TokenVariable = BulkPublishScript.TokenVariable;

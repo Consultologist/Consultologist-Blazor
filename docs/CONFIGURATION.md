@@ -749,9 +749,9 @@ az storage entity delete --account-name consultjobrecscaeast --auth-mode login \
 
 The switch that drains the engine before a release (v29 design § 7; the
 runbook is `docs/DURABLE_JOBS.md`, "Draining before a release"). The first
-release that includes `Admin/Drain`, and any rollback to an engine without it,
-use this hold, never the drain; later releases can use `Admin/Drain` and
-`Admin/Resume` instead (`docs/customizable-workflow/engine-v31.md`, "The
+release that includes `Operator/Drain`, and any rollback to an engine without it,
+use this hold, never the drain; later releases can use `Operator/Drain` and
+`Operator/Resume` instead (`docs/customizable-workflow/engine-v31.md`, "The
 drain"). Setting or clearing it restarts the app. It is read on
 every start, before the rate limit, so a held submission spends nothing.
 Every door says the one sentence *"New consults are paused for an update; try

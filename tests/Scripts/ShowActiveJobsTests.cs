@@ -23,7 +23,7 @@ public sealed class ShowActiveJobsTests : IDisposable
     private const string V530 = "ConsultGenerationOrchestrator";
     private const string V31 = "ConsultGenerationOrchestratorV31";
     private const string Safe = "Safe to release";
-    private const string NotChecked = "Parked jobs: not checked. Ask the engine: GET Admin/Drain.";
+    private const string NotChecked = "Parked jobs: not checked. Ask the engine: GET Operator/Drain.";
     private const string Waiting = "Waiting for an update to finish";
 
     private readonly string _root = Directory.CreateTempSubdirectory("show-active-jobs-").FullName;

@@ -44,6 +44,29 @@ public class FunctionRegistrationTests
         Assert.Empty(duplicates);
     }
 
+    /// <summary>
+    /// v2026.12.1 went live with the drain, the bulk publish and the pin restore on <c>Admin/…</c> routes, and the
+    /// Functions host refused all six at startup (<i>"The specified route conflicts with one or more built in
+    /// routes"</i>), so each answered 404, on dev and in production. The host reserves a route that begins with
+    /// <c>admin</c>, in any case, even under the <c>api</c> prefix; nothing in the build saw it, because tests call the
+    /// methods, not the host's router. No route may begin with <c>admin</c> or <c>runtime</c>.
+    /// </summary>
+    [Fact]
+    public void NoHttpRoute_BeginsWithAReservedSegment()
+    {
+        var offenders = FunctionMethods()
+            .SelectMany(m => m.GetParameters()
+                .Select(p => p.GetCustomAttribute<HttpTriggerAttribute>())
+                .Where(a => a != null)
+                .Select(a => (Name: m.GetCustomAttribute<FunctionAttribute>()!.Name, Route: a!.Route ?? m.GetCustomAttribute<FunctionAttribute>()!.Name)))
+            .Where(f => f.Route.TrimStart('/').StartsWith("admin", StringComparison.OrdinalIgnoreCase)
+                || f.Route.TrimStart('/').StartsWith("runtime", StringComparison.OrdinalIgnoreCase))
+            .Select(f => $"{f.Name}: {f.Route}")
+            .ToList();
+
+        Assert.Empty(offenders);
+    }
+
     [Fact]
     public void WorkflowFormats_IsAnAuthenticatedGet_WithPreflight()
     {
