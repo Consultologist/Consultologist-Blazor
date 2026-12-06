@@ -461,6 +461,47 @@ no redirect off it. The node kind, the producer its value carries, and how a que
 patient text is recorded (#245, #368) are decided in the #1441 round, which is about what was
 retrieved from such services.
 
+### The rule language: can a `computed` node make the answer? (2026-12-06)
+
+**31's JSON Logic cannot express the measurement's rule.** It refuses `map`, `filter`, `some`,
+`all`, `none` and `reduce` (v31 part 03 § 5.1), so an expression cannot walk a list, and the rule
+has to pick the letrozole mentions out of about 68 findings per note. A `for` loop with a
+`computed` node inside, tested with `in`, answers "recommended?" at the cost of a record row per
+finding, and cannot answer "in the plan?", which needs the last mention.
+
+**A trial** rewrote the rule as JSON Logic and ran it on the saved replies for the eight notes,
+with a small evaluator that adds list operations
+(`/home/factory/Projects/M40/scratch-detect/jsonlogic_trial.py`, outside the repository). It gave
+11 of 16, the same answer as the original script on every note and both questions. It used
+`filter`, `map`, `some` and `last`, read the element as `item.value` with the other roots still
+readable, and needed a sentence number on each finding. The near-spelling test became a written
+list (`letrozole`, `letrazole`, `femara`), which gave the same answers here.
+
+**Decided by the owner:**
+
+- **32 adds list operations to expressions,** with the element read as `item.value`, the name
+  31's loops already use: `filter`, `map`, `some`, `all` and `none`, typed. The detail is
+  settled in #1471's round.
+- **32 adds `first` and `last` on a list,** each `null` on an empty list.
+- **The engine adds a sentence number to each finding,** by one fixed, versioned rule that
+  treats a single line break as a space. That removes the Note 4 miss, which came from line
+  wraps. The owner: this keeps to the Markdown and Scriban norm, raises no exception in the
+  engine, and is to be kept throughout the engine.
+- **`temporality` is a fourth member the engine always writes,** beside `certainty`,
+  `conditionality` and `association`. The service's default values for all four are still to be
+  confirmed in Microsoft's pages; the service never returned `temporality` on these notes.
+- **`adata` is dropped.** A `computed` node after a `detect` node does what it was for.
+- **32 also accepts `reduce`, `merge` and `missing_some`.** With the five above, every standard
+  operation that adds an ability is in. Standard JSON Logic alone would not be enough: inside a
+  standard list operation `var` reads only the element, and it has no `first` or `last`.
+- **Still refused at 32:** `==` and `!=` (they convert types before comparing), `log` (its
+  operand can be patient text, #245), the second spellings (`!!`, `?:`, three-operand
+  comparisons; `resolve.json` holds one canonical form) and Corvus's extras.
+- **`substr` is decided in #1471's round,** after #1386's reason for refusing it is read.
+
+**To check before the plan:** whether the Corvus evaluator can keep the other roots readable
+inside a list operation, or the engine must rewrite the expression first.
+
 ## Round 4 (2026-12-06): retrieved sources (#1441)
 
 **Today** retrieval is done by the model: the `concept-extraction` agent calls the SNOMED server
