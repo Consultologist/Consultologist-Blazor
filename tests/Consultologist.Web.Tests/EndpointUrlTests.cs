@@ -144,6 +144,23 @@ public class EndpointUrlTests
     }
 
     [Fact]
+    public async Task TheEngineView_Binds31AmongTheAcceptedVersions_AndAnEmptyPreview()
+    {
+        // #1571: Public/Engine after the bump.
+        var accepted = string.Join(",", Enumerable.Range(5, 27));
+        var handler = new RecordingHandler($$"""{"Commit":"abc","AcceptedSpecVersions":[{{accepted}}],"SupportedSpecVersions":[{{accepted}}],"PreviewSpecVersions":[]}""");
+        var service = new WorkflowEndpointService(new HttpClient(handler), Configuration, West, Tokens(), new TestNavigation(), Substitute.For<ILogger<WorkflowEndpointService>>());
+
+        var engine = await service.GetEngineAsync();
+
+        Assert.Equal(Enumerable.Range(5, 27), engine?.AcceptedSpecVersions);
+        Assert.Empty(engine!.PreviewSpecVersions!);
+        Assert.True(engine.Admits(31));
+        Assert.True(engine.Admits(5));
+        Assert.False(engine.Admits(32));
+    }
+
+    [Fact]
     public async Task TheWorkflowService_ReadsTheFormatsCatalogue_AuthenticatedAtTheChosenLocation()
     {
         // v25 (C1 #1007): GET WorkflowFormats is authorised (CanUseApp), so the request

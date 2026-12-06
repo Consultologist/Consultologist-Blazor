@@ -25,8 +25,8 @@ namespace Consultologist.Api.Tests.V31Engine;
 /// #1508 (specVersion 31, area 11, Task 18; part 09 §§ 4.2, 4.3; part 02 § 12; D12, D13): <c>WorkflowPackages/Current</c>
 /// describes a 31 package from its <c>resolve.json</c> (<see cref="V31PackageDescription"/>): its top-level nodes, its inputs
 /// in written order with each existing member filled and <c>Format</c> and <c>Channel</c> added, its deliverables, and
-/// <c>Macros</c> empty. The endpoint tries the compiled load first; with the preview setting unset a 31 pin is S09-001 as a
-/// 400, and a load refusal is its sentence as a 400 (Review Focus 4).
+/// <c>Macros</c> empty. The endpoint tries the compiled load first, and a load refusal is its sentence as a 400 (Review
+/// Focus 4).
 /// </summary>
 public class V31PackageDescriptionTests
 {
@@ -560,29 +560,7 @@ public class V31PackageDescriptionTests
     }
 
     [Fact]
-    public async Task Current_WithThePreviewUnset_AnswersA31PinWithS09001_As400()
-    {
-        // Review Focus 4: the setting removed on a deployment whose registry holds 31 versions. The compiled load reads
-        // nothing; today's path reads the manifest and its reader refuses 31, which is S09-001, never a 500.
-        var rig = new Rig(preview: null);
-        var (packageRef, _) = rig.Registry.Put(Golden("nested-note"));
-        rig.Pin(packageRef);
-        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).Returns<WorkflowPackage>(_ =>
-            throw Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
-                """{"specVersion":31,"name":"example-nested-note","version":"v2026.12.1"}""", packageRef.ToString(),
-                WorkflowPackageStore.SupportedSpecVersions)));
-
-        var response = await rig.CurrentAsync();
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var error = (string)JsonNode.Parse(FakeHttp.TextOf(response))!["error"]!;
-        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), error);
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", error, ""));
-        Assert.Empty(rig.Registry.Reads);
-    }
-
-    [Fact]
-    public async Task Current_WithThePreviewSet_AnswersAnUnstamped31VersionAsNotPublished()
+    public async Task Current_AnswersAnUnstamped31VersionAsNotPublished()
     {
         // A folder publish left without its stamp does not exist for any reader: the compiled load passes it to today's
         // path, whose reader refuses 31; with 31 admitted that is A06-004, not S09-001.
@@ -590,7 +568,7 @@ public class V31PackageDescriptionTests
         var packageRef = new WorkflowPackageRef("example-nested-note", "v2026.12.1");
         rig.Pin(packageRef);
         rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>())
-            .ThrowsAsync(new WorkflowPackageSpecVersionException(packageRef.ToString(), 31, WorkflowPackageStore.SupportedSpecVersions));
+            .ThrowsAsync(new WorkflowPackageSpecVersionException(packageRef.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageValidator.AcceptedSpecVersions));
 
         var response = await rig.CurrentAsync();
 
@@ -676,6 +654,28 @@ public class V31PackageDescriptionTests
         Assert.Equal([FakeRegistry.PathOf(packageRef, PublishedStamp.FileName)], rig.Registry.Reads);
     }
 
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public async Task Current_DescribesA5Or30Version_OnTodaysPath(int specVersion)
+    {
+        // #1571: each end of the 5–30 reader's list, with no preview setting: the 31 load reads the stamp alone, finds none,
+        // and the version is described as today's path describes it
+        var rig = new Rig();
+        var package = ReaderPackages.At(specVersion);
+        var packageRef = new WorkflowPackageRef(package.Manifest.Name, package.Manifest.Version);
+        rig.Pin(packageRef);
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).Returns(package);
+
+        var response = await rig.CurrentAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = JsonNode.Parse(FakeHttp.TextOf(response))!;
+        Assert.Equal(specVersion, (int)body["SpecVersion"]!);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(JsonSerializer.Serialize(WorkflowPackages.Describe(package))), body), FakeHttp.TextOf(response));
+        Assert.Equal([FakeRegistry.PathOf(packageRef, PublishedStamp.FileName)], rig.Registry.Reads);
+    }
+
     [Fact]
     public async Task Current_TakesTodaysPath_WhenTheRegistryCannotBeRead()
     {
@@ -692,7 +692,7 @@ public class V31PackageDescriptionTests
     }
 
     [Fact]
-    public async Task Current_WithThePreviewSet_AnswersA31PinWhoseStampCouldNotBeRead_503()
+    public async Task Current_AnswersA31PinWhoseStampCouldNotBeRead_503()
     {
         // A storage blip on publish.json: nothing is known of the version, which may well be stamped. Today's path then
         // reads the manifest, which is 31; the answer is the registry's, retriable, never "isn't published".
@@ -701,7 +701,7 @@ public class V31PackageDescriptionTests
         rig.Pin(packageRef);
         rig.Registry.ReadFailure = new Azure.RequestFailedException(503, "unavailable");
         rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>())
-            .ThrowsAsync(new WorkflowPackageSpecVersionException(packageRef.ToString(), 31, WorkflowPackageStore.SupportedSpecVersions));
+            .ThrowsAsync(new WorkflowPackageSpecVersionException(packageRef.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageValidator.AcceptedSpecVersions));
 
         var response = await rig.CurrentAsync();
 
@@ -712,9 +712,9 @@ public class V31PackageDescriptionTests
     /// <summary><c>WorkflowPackages/Current</c> over the in-memory registry, the real compiled store and a substituted 5–30 store.</summary>
     private sealed class Rig
     {
-        public Rig(string? preview = "31")
+        public Rig()
         {
-            var admission = SpecVersionAdmissionTests.With(preview);
+            var admission = SpecVersionAdmissionTests.With(null);
             Compiled = new CompiledPackageStore(Registry, Registry, ThisEngine, admission, new EngineLimitSettings(new ConfigurationBuilder().Build()));
             var authorizer = Substitute.For<IAccountAuthorizer>();
             authorizer.AuthorizeAsync(Arg.Any<HttpRequestData>(), Arg.Any<CancellationToken>()).Returns(AdminDrainTests.Admin.Account(AppUserId));

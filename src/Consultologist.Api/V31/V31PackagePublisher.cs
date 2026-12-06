@@ -39,7 +39,7 @@ public sealed record PublishedMigration(string Version, JsonNode? MigrationRepor
 
 /// <summary>
 /// #1508 (specVersion 31, area 11; part 07 §§ 5, 9; D2 to D5): <c>WorkflowPackages/Publish</c> for a 31 package, entered by
-/// <see cref="WorkflowPackagePublisher"/> only where the preview setting admits 31, with the target name it decided as the
+/// <see cref="WorkflowPackagePublisher"/> only where the engine admits 31 (this build always does), with the target name it decided as the
 /// 5–30 path decides it. The version is the next CalVer, as at 5–30; the assigned name and version are written into
 /// <c>manifest.json</c> (a member replacement keeping every other member, its order and its nulls) before the pipeline
 /// (<see cref="PackagePublish.RunAsync"/>) runs, so <c>sourceHash</c> covers the manifest as stored. A manifest whose
@@ -91,25 +91,17 @@ public sealed class V31PackagePublisher(
     /// <summary>The pipeline; a test's seam.</summary>
     internal Func<IReadOnlyDictionary<string, byte[]>, PublishOptions, Task<PublishOutcome>> Pipeline { get; init; } = PackagePublish.RunAsync;
 
-    /// <summary>D3: whether the request's files are a 31 package: <c>manifest.json</c> parses as an object whose <c>specVersion</c> is the integer 31.</summary>
-    public static bool IsV31(IReadOnlyDictionary<string, string>? files)
-    {
-        if (files == null || !files.TryGetValue(ManifestFile, out var text) || text == null)
-            return false;
-
-        try
-        {
-            return JsonNode.Parse(text) is JsonObject manifest
-                && manifest["specVersion"] is JsonValue value
-                && value.GetValueKind() == JsonValueKind.Number
-                && value.TryGetValue<int>(out var specVersion)
-                && specVersion == 31;
-        }
-        catch (Exception e) when (e is JsonException or InvalidOperationException or ArgumentException or FormatException)
-        {
-            return false;
-        }
-    }
+    /// <summary>
+    /// D3, D12: whether the request's files are a 31 package: they hold a non-null <c>manifest.json</c> whose text
+    /// <see cref="WorkflowPackageManifestJson.TryReadSpecVersion"/> reads as the integer 31 (the member's name matched
+    /// case-insensitively, the first one written deciding), the way every other reader of a manifest reads it.
+    /// </summary>
+    public static bool IsV31(IReadOnlyDictionary<string, string>? files) =>
+        files != null
+        && files.TryGetValue(ManifestFile, out var text)
+        && text != null
+        && WorkflowPackageManifestJson.TryReadSpecVersion(text, out var specVersion)
+        && specVersion == 31;
 
     /// <summary>
     /// D5: null when the request may go on. A migration report from a caller who is not the operator is today's forbidden

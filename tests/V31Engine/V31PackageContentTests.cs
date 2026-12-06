@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Consultologist.Api.Agents;
 using Consultologist.Api.Auth;
+using Consultologist.Api.Tests.ByteEquivalence;
 using Consultologist.Api.Tests.V31Resolve;
 using Consultologist.Api.Tests.V31Source;
 using Consultologist.Api.V31;
@@ -26,8 +27,7 @@ namespace Consultologist.Api.Tests.V31Engine;
 /// #1508 (specVersion 31, area 11, Task 19; part 09 § 8.2; part 07 §§ 6, 7; D5, D14, D15; Review Focus 4):
 /// <c>WorkflowPackages/Current/Content</c> serves a stamped 31 version from its folder (every source file by path, the
 /// manifest as stored, <c>resolve.json</c>, <c>lock.json</c> and the publish report parsed from the stored bytes, and
-/// <c>MigratedFrom</c> from the stamp), after today's access check; with the preview setting unset a 31 version is S09-001
-/// as a 400. <c>WorkflowPackages/Ingest</c> reads a 31 zip read-only: steps 0 to 2 in memory, a refusal as the 400's
+/// <c>MigratedFrom</c> from the stamp), after today's access check. <c>WorkflowPackages/Ingest</c> reads a 31 zip read-only: steps 0 to 2 in memory, a refusal as the 400's
 /// sentences, S07-016 once when the zip held <c>resolve.json</c> or <c>lock.json</c>. A 5–30 package is answered as before.
 /// #1510 (area 13, D14): <c>WorkflowPackages/Current/Diagram</c> answers a stamped 31 version with the drawing of its stored
 /// <c>resolve.json</c>, behind the same admission and load.
@@ -248,33 +248,13 @@ public class V31PackageContentTests
         var stored = await PublishAsync(rig.Registry);
         rig.Registry.Blobs.TryRemove(FakeRegistry.PathOf(stored.Ref, PublishedStamp.FileName), out _);
         rig.Store.ResolveAsync(stored.Ref, Arg.Any<CancellationToken>())
-            .ThrowsAsync(new WorkflowPackageSpecVersionException(stored.Ref.ToString(), 31, WorkflowPackageStore.SupportedSpecVersions));
+            .ThrowsAsync(new WorkflowPackageSpecVersionException(stored.Ref.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageValidator.AcceptedSpecVersions));
 
         var response = await rig.ContentAsync(stored.Ref);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(CompiledPackageStore.NotPublished(stored.Ref.Name, stored.Ref.Version), (string)Body(response)["error"]!);
         Assert.Null(Body(response)["Files"]);
-    }
-
-    [Fact]
-    public async Task Content_WithThePreviewUnset_AnswersA31VersionWithS09001_As400()
-    {
-        // Review Focus 4: the compiled load reads nothing; today's reader refuses 31, which is S09-001, never a 500.
-        var rig = new Rig(preview: null);
-        var stored = await PublishAsync(rig.Registry);
-        rig.Registry.ClearReads();
-        rig.Store.ResolveAsync(stored.Ref, Arg.Any<CancellationToken>()).Returns<WorkflowPackage>(_ =>
-            throw Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
-                stored.Text("manifest.json"), stored.Ref.ToString(), WorkflowPackageStore.SupportedSpecVersions)));
-
-        var response = await rig.ContentAsync(stored.Ref);
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var error = (string)Body(response)["error"]!;
-        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), error);
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", error, ""));
-        Assert.Empty(rig.Registry.Reads);
     }
 
     [Fact]
@@ -292,13 +272,13 @@ public class V31PackageContentTests
     }
 
     [Fact]
-    public async Task Content_WithThePreviewSet_AnswersA31VersionWhoseStampCouldNotBeRead_503()
+    public async Task Content_AnswersA31VersionWhoseStampCouldNotBeRead_503()
     {
         var rig = new Rig();
         var stored = await PublishAsync(rig.Registry);
         rig.Registry.ReadFailure = new Azure.RequestFailedException(503, "unavailable");
         rig.Store.ResolveAsync(stored.Ref, Arg.Any<CancellationToken>())
-            .ThrowsAsync(new WorkflowPackageSpecVersionException(stored.Ref.ToString(), 31, WorkflowPackageStore.SupportedSpecVersions));
+            .ThrowsAsync(new WorkflowPackageSpecVersionException(stored.Ref.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageValidator.AcceptedSpecVersions));
 
         var response = await rig.ContentAsync(stored.Ref);
 
@@ -334,6 +314,27 @@ public class V31PackageContentTests
         Assert.Equal([FakeRegistry.PathOf(packageRef, PublishedStamp.FileName)], rig.Registry.Reads);
     }
 
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public async Task Content_OfA5Or30Version_IsTodaysContent(int specVersion)
+    {
+        // #1571: each end of the 5–30 reader's list, with no preview setting: the 31 load reads the stamp alone, finds none,
+        // and the version is served as today's path serves it
+        var rig = new Rig();
+        var package = ReaderPackages.At(specVersion);
+        var packageRef = new WorkflowPackageRef(package.Manifest.Name, package.Manifest.Version);
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).Returns(package);
+
+        var response = await rig.ContentAsync(packageRef);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(specVersion, ContentOf(response).SpecVersion);
+        var today = JsonNode.Parse(JsonSerializer.Serialize(WorkflowPackageContentResponse.For(package.Manifest, package.SourceFiles!)));
+        Assert.True(JsonNode.DeepEquals(today, Body(response)), FakeHttp.TextOf(response));
+        Assert.Equal([FakeRegistry.PathOf(packageRef, PublishedStamp.FileName)], rig.Registry.Reads);
+    }
+
     // ---- Current/Diagram (#1510, area 13, D14) ----------------------------------------------------------------------------
 
     [Fact]
@@ -351,26 +352,6 @@ public class V31PackageContentTests
         Assert.Equal(PackageDiagram.Generate(stored.Text(CompiledPackage.ResolveFile)), diagram);
         Assert.NotEqual(stored.Text(PackagePublish.DiagramFile), diagram);
         await rig.Store.DidNotReceiveWithAnyArgs().ResolveAsync(default!, default);
-    }
-
-    [Fact]
-    public async Task TheDiagramRoute_RefusesWhen31IsNotAdmitted()
-    {
-        // As Current/Content: the compiled load reads nothing; today's reader refuses 31, which is S09-001 as a 400.
-        var rig = new Rig(preview: null);
-        var stored = await PublishAsync(rig.Registry);
-        rig.Store.ResolveAsync(stored.Ref, Arg.Any<CancellationToken>()).Returns<WorkflowPackage>(_ =>
-            throw Assert.Throws<WorkflowPackageSpecVersionException>(() => WorkflowPackageManifestJson.Read(
-                stored.Text("manifest.json"), stored.Ref.ToString(), WorkflowPackageStore.SupportedSpecVersions)));
-
-        var response = await rig.DiagramAsync(stored.Ref);
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var error = (string)Body(response)["error"]!;
-        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), error);
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", error, ""));
-        Assert.Null(Body(response)["diagram"]);
-        Assert.Empty(rig.Registry.Reads);
     }
 
     [Fact]
@@ -434,6 +415,26 @@ public class V31PackageContentTests
         Assert.Null(Body(response)["diagram"]);
         Assert.Contains(rig.Log.Entries, e => e.Level == Microsoft.Extensions.Logging.LogLevel.Error && e.Message.Contains("could not be read at 31", StringComparison.Ordinal));
         Assert.DoesNotContain("registry.example.test", rig.Log.Everything, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public async Task TheDiagramRoute_DrawsA5Or30Version_AsTodaysPathDrawsIt(int specVersion)
+    {
+        // #1571: the 31 load reads the stamp alone and finds none; the drawing is the manifest's, and from 25 the reads its
+        // templates make
+        var rig = new Rig();
+        var package = ReaderPackages.At(specVersion);
+        var packageRef = new WorkflowPackageRef(package.Manifest.Name, package.Manifest.Version);
+        rig.Store.ResolveAsync(packageRef, Arg.Any<CancellationToken>()).Returns(package);
+
+        var response = await rig.DiagramAsync(packageRef);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var walk = specVersion >= 25 ? WorkflowDerivedEdges.WalkOf(package.Manifest, package.SourceFiles!, package.Formats) : null;
+        Assert.Equal(WorkflowDagDiagram.Generate(package.Manifest, walk), (string)Body(response)["diagram"]!);
+        Assert.Equal([FakeRegistry.PathOf(packageRef, PublishedStamp.FileName)], rig.Registry.Reads);
     }
 
     // ---- The migration report (D10) -------------------------------------------------------------------------------------
@@ -557,6 +558,30 @@ public class V31PackageContentTests
         Assert.Empty(rig.Registry.Changes);
     }
 
+    [Fact]
+    public async Task A31PackageWrittenWithSpecVersion_TakesThe31Branch_AtImport()
+    {
+        var rig = new Rig();
+        var upload = ResolveFixture.NestedNote();
+        var manifest = SourceFixture.Text(upload, "manifest.json");
+        var renamed = manifest.Replace("\"specVersion\"", "\"SpecVersion\"", StringComparison.Ordinal);
+        Assert.NotEqual(manifest, renamed);
+        upload.With("manifest.json", renamed);
+
+        var response = await rig.IngestAsync(Zip(upload));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = Body(response);
+        Assert.Equal(
+            [
+                "The manifest is missing 'specVersion'; every member is written, and null means none.",
+                "The manifest in 'manifest.json' declares unknown member 'SpecVersion'. Did you mean 'specVersion'?",
+            ],
+            body["errors"]!.AsArray().Select(e => (string)e!));
+        Assert.Equal("The manifest is missing 'specVersion'; every member is written, and null means none.", (string)body["error"]!);
+        Assert.Empty(rig.Registry.Changes);
+    }
+
     public static TheoryData<string[]> Evidence() => [["resolve.json"], ["lock.json"], ["resolve.json", "lock.json", "publish-report.json", "publish.json"]];
 
     [Theory]
@@ -625,22 +650,7 @@ public class V31PackageContentTests
     }
 
     [Fact]
-    public async Task Ingest_OfA31Zip_WithThePreviewUnset_IsS09001_As400()
-    {
-        var rig = new Rig(preview: null);
-
-        var response = await rig.IngestAsync(Zip(ResolveFixture.NestedNote()));
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var error = (string)Body(response)["error"]!;
-        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(31), error);
-        V31Contract.AssertSentence(new SourceRefusal("S09-001", error, ""));
-    }
-
-    [Theory]
-    [InlineData("31")]
-    [InlineData(null)]
-    public async Task Ingest_OfA5To30Zip_IsUnchanged(string? preview)
+    public async Task Ingest_OfA5To30Zip_IsUnchanged()
     {
         var manifest = V7Fixtures.Minimal();
         var files = new Dictionary<string, string>(V6Fixtures.Files(manifest), StringComparer.Ordinal)
@@ -650,7 +660,7 @@ public class V31PackageContentTests
         var zip = WorkflowPackageArchive.Zip(files);
 
         var today = new WorkflowPackageIngestor(OutputContractCatalog.Load(), Types).Ingest(zip);
-        var response = await new Rig(preview).IngestAsync(zip);
+        var response = await new Rig().IngestAsync(zip);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var expected = JsonNode.Parse(JsonSerializer.Serialize(new WorkflowPackageIngestResponse(today.Content!, today.Findings)));
@@ -658,12 +668,53 @@ public class V31PackageContentTests
         Assert.Equal(manifest.SpecVersion, (int)Body(response)["Content"]!["SpecVersion"]!);
     }
 
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public async Task Ingest_OfA5Or30Zip_IsReadAsBefore(int specVersion)
+    {
+        // #1571: each end of the 5–30 reader's list
+        var (manifestJson, files) = specVersion == 5
+            ? (JsonSerializer.Serialize(V5Fixtures.Manifest(), WorkflowPackageManifestJson.WriteOptions), V5Fixtures.Files(V5Fixtures.Manifest()))
+            : ByteEquivalenceFixtures.ReadPackage("general");
+        var zip = WorkflowPackageArchive.Zip(new Dictionary<string, string>(files, StringComparer.Ordinal) { ["manifest.json"] = manifestJson });
+
+        var response = await new Rig().IngestAsync(zip);
+
+        // the content as the reader reads the fixture, independent of the ingestor (its findings are advisory, and not this
+        // test's question)
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(specVersion, (int)Body(response)["Content"]!["SpecVersion"]!);
+        var manifest = WorkflowPackageManifestJson.Read(manifestJson, "the fixture", WorkflowPackageManifestJson.ReaderSpecVersions);
+        var expected = JsonNode.Parse(JsonSerializer.Serialize(WorkflowPackageContentResponse.For(manifest, files)));
+        Assert.True(JsonNode.DeepEquals(expected, Body(response)["Content"]), FakeHttp.TextOf(response));
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(32)]
+    public async Task Ingest_OfAZipAtAVersionTheEngineDoesNotAdmit_IsS09001_ListingTheVersionsTo31(int specVersion)
+    {
+        var manifest = V5Fixtures.Manifest() with { SpecVersion = specVersion };
+        var zip = WorkflowPackageArchive.Zip(new Dictionary<string, string>(V5Fixtures.Files(V5Fixtures.Manifest()), StringComparer.Ordinal)
+        {
+            ["manifest.json"] = JsonSerializer.Serialize(manifest, WorkflowPackageManifestJson.WriteOptions),
+        });
+
+        var response = await new Rig().IngestAsync(zip);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var error = (string)Body(response)["error"]!;
+        Assert.Equal(SpecVersionAdmissionTests.With(null).NotSupported(specVersion), error);
+        Assert.EndsWith(", 29, 30 or 31 (pre-v5 packages are archived; see registry-operations.md).", error, StringComparison.Ordinal);
+    }
+
     /// <summary>The endpoints over the in-memory registry, the real compiled store and ingestor, and a substituted 5–30 store.</summary>
     private sealed class Rig
     {
-        public Rig(string? preview = "31")
+        public Rig()
         {
-            var admission = SpecVersionAdmissionTests.With(preview);
+            var admission = SpecVersionAdmissionTests.With(null);
             Compiled = new CompiledPackageStore(Registry, Registry, ThisEngine, admission, new EngineLimitSettings(new ConfigurationBuilder().Build()));
             var authorizer = Substitute.For<IAccountAuthorizer>();
             authorizer.AuthorizeAsync(Arg.Any<HttpRequestData>(), Arg.Any<CancellationToken>()).Returns(AdminDrainTests.Admin.Account(AppUserId));

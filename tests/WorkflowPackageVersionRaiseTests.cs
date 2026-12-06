@@ -39,7 +39,7 @@ public class WorkflowPackageVersionRaiseTests
         var (manifest, files) = V26Package.Minimal();
 
         var raised = WorkflowPackageVersionRaise.To(Json(manifest), files, 27);
-        var at27 = WorkflowPackageManifestJson.Read(raised.ManifestJson, "raised", WorkflowPackageValidator.AcceptedSpecVersions);
+        var at27 = WorkflowPackageManifestJson.Read(raised.ManifestJson, "raised", WorkflowPackageManifestJson.ReaderSpecVersions);
 
         Assert.Equal(27, at27.SpecVersion);
         Assert.Empty(WorkflowPackageValidator.Validate(at27, raised.Files, TestOutputContracts.CatalogSchemas, null, V25Package.Catalog()).Errors);

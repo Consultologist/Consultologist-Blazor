@@ -13,21 +13,6 @@ namespace Consultologist.Api.Workflow;
 /// </summary>
 public sealed class WorkflowPackageLineageResolver
 {
-    /// <summary>
-    /// Permissive on purpose, unlike the load and publish paths (#416). Lineage
-    /// walks backwards through history, and history contains manifests this
-    /// engine would refuse to run — general@v2026.07.4 still carries the retired
-    /// sectionSteps vocabulary. Refusing an ancestor would break the chain
-    /// display for every descendant, over a package nobody is trying to execute.
-    ///
-    /// Tighten where a manifest is about to be used; stay permissive where one
-    /// is only being traversed.
-    /// </summary>
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
-
     private readonly WorkflowPackageBlobContainerFactory _containers;
     private readonly ConcurrentDictionary<string, string?> _derivedFromCache = new(StringComparer.Ordinal);
 
@@ -123,11 +108,51 @@ public sealed class WorkflowPackageLineageResolver
             throw new InvalidOperationException($"Workflow package '{cacheKey}' was not found in the registry.", lastMiss);
         }
 
-        var manifest = JsonSerializer.Deserialize<WorkflowPackageManifest>(manifestJson, JsonOptions)
-            ?? throw new InvalidOperationException($"Workflow package manifest for '{cacheKey}' is empty or malformed.");
+        var derivedFrom = DerivedFromOf(manifestJson, cacheKey);
+        _derivedFromCache.TryAdd(cacheKey, derivedFrom);
+        return derivedFrom;
+    }
 
-        _derivedFromCache.TryAdd(cacheKey, manifest.DerivedFrom);
-        return manifest.DerivedFrom;
+    /// <summary>
+    /// The <c>derivedFrom</c> of a stored <c>manifest.json</c>, read alone (#1571), so a manifest at any spec version, 31
+    /// included, gives it: the member matched by name without regard to case, the last one when it is written twice, as
+    /// the typed 5 to 30 manifest read it.
+    ///
+    /// Permissive on purpose, unlike the load and publish paths (#416). Lineage
+    /// walks backwards through history, and history contains manifests this
+    /// engine would refuse to run — general@v2026.07.4 still carries the retired
+    /// sectionSteps vocabulary. Refusing an ancestor would break the chain
+    /// display for every descendant, over a package nobody is trying to execute.
+    ///
+    /// Tighten where a manifest is about to be used; stay permissive where one
+    /// is only being traversed.
+    /// </summary>
+    /// <exception cref="JsonException">The text is not JSON, not an object, or its <c>derivedFrom</c> is not a string or null.</exception>
+    /// <exception cref="InvalidOperationException">The text is the JSON <c>null</c>.</exception>
+    internal static string? DerivedFromOf(string manifestJson, string packageRef)
+    {
+        using var document = JsonDocument.Parse(manifestJson);
+        var root = document.RootElement;
+        if (root.ValueKind == JsonValueKind.Null)
+            throw new InvalidOperationException($"Workflow package manifest for '{packageRef}' is empty or malformed.");
+        if (root.ValueKind != JsonValueKind.Object)
+            throw new JsonException($"Workflow package manifest for '{packageRef}' is not a JSON object.");
+
+        string? derivedFrom = null;
+        foreach (var member in root.EnumerateObject())
+        {
+            if (!string.Equals(member.Name, "derivedFrom", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            derivedFrom = member.Value.ValueKind switch
+            {
+                JsonValueKind.String => member.Value.GetString(),
+                JsonValueKind.Null => null,
+                _ => throw new JsonException($"Workflow package manifest for '{packageRef}' has a derivedFrom that is not a string."),
+            };
+        }
+
+        return derivedFrom;
     }
 }
 

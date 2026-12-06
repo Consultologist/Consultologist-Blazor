@@ -134,7 +134,7 @@ public static class WorkflowPackageMigrationChain
         var manifest = version < 28
             ? JsonSerializer.Deserialize<WorkflowPackageManifest>(json, WorkflowPackageManifestJson.ReadOptions)
                 ?? throw new JsonException("The migrated manifest is empty.")
-            : WorkflowPackageManifestJson.Read(json, "migrated", WorkflowPackageValidator.AcceptedSpecVersions);
+            : WorkflowPackageManifestJson.Read(json, "migrated", WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageValidator.AcceptedSpecVersions);
         return WorkflowPackageValidator.Validate(manifest, files, NoCatalogSchemas, formats: formats).Errors;
     }
 

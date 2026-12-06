@@ -2777,6 +2777,8 @@ public sealed class ConsultGenerationJobs
             ConsultGenerationJobStartError.Held => HttpStatusCode.ServiceUnavailable,
             // #1508 (Review Focus 4): S09-001, as a 31 publish, import, Current or Content answers it.
             ConsultGenerationJobStartError.SpecVersionNotAdmitted => HttpStatusCode.BadRequest,
+            // #1571 (D3): A06-004, as WorkflowPackages/Current answers a 31 version with no stamp.
+            ConsultGenerationJobStartError.VersionNotPublished => HttpStatusCode.BadRequest,
             _ => HttpStatusCode.InternalServerError
         };
 

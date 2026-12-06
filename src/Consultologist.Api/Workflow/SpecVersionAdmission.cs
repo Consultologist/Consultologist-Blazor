@@ -7,10 +7,11 @@ namespace Consultologist.Api.Workflow;
 /// <summary>
 /// #1503 (specVersion 31, area 06; part 09 §§ 1.3, 2.1): which spec versions this engine admits. The compiled-in lists
 /// (<see cref="WorkflowPackageValidator.AcceptedSpecVersions"/>, <see cref="WorkflowPackageStore.SupportedSpecVersions"/>)
-/// stay 5–30 until the bump; <c>WorkflowPackages__PreviewSpecVersions</c> (dev only) admits each listed version beside
-/// them. A listed version this build doesn't implement, one already released, or an entry that isn't an integer stops the
-/// host at startup (Program.cs resolves this before the host runs), naming the setting and the value: a typo must not
-/// silently admit nothing, and an unimplemented version must never be admitted.
+/// are 5–31 (#1571); <c>WorkflowPackages__PreviewSpecVersions</c> (dev only) admits each listed version of
+/// <see cref="Implemented"/> beside them. A listed version this build doesn't implement, one already released, or an entry
+/// that isn't an integer stops the host at startup (Program.cs resolves this before the host runs), naming the setting and
+/// the value: a typo must not silently admit nothing, and an unimplemented version must never be admitted. This build has
+/// no preview versions, so any value stops the host and says to remove the setting.
 /// </summary>
 public sealed class SpecVersionAdmission
 {
@@ -19,8 +20,11 @@ public sealed class SpecVersionAdmission
 
     private const string PreviewSettingName = "WorkflowPackages__PreviewSpecVersions";
 
-    /// <summary>The versions this build implements but has not released: the only values the preview setting may list.</summary>
-    public static readonly IReadOnlyList<int> Implemented = [31];
+    // #1571 (D6): what a listed version is told when the build has nothing it may list.
+    private const string NoPreviewVersions = "this build has no preview versions, so remove the setting.";
+
+    /// <summary>The versions this build implements but has not released: the only values the preview setting may list. None in this build.</summary>
+    public static readonly IReadOnlyList<int> Implemented = [];
 
     public SpecVersionAdmission(IConfiguration configuration)
     {
@@ -69,20 +73,23 @@ public sealed class SpecVersionAdmission
             var entry = raw.Trim();
             if (!int.TryParse(entry, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var version))
             {
-                throw new InvalidOperationException(
-                    $"{PreviewSettingName} lists '{entry}', which is not a spec version: write a comma-separated list of integers, for example 31.");
+                throw new InvalidOperationException(Implemented.Count == 0
+                    ? $"{PreviewSettingName} lists '{entry}', which is not a spec version; {NoPreviewVersions}"
+                    : $"{PreviewSettingName} lists '{entry}', which is not a spec version: write a comma-separated list of integers, for example {Implemented[0].ToString(CultureInfo.InvariantCulture)}.");
             }
 
             if (WorkflowPackageValidator.AcceptedSpecVersions.Contains(version) || WorkflowPackageStore.SupportedSpecVersions.Contains(version))
             {
-                throw new InvalidOperationException(
-                    $"{PreviewSettingName} lists '{entry}', which this build already admits; list only versions it implements but has not released ({Describe(Implemented)}).");
+                throw new InvalidOperationException(Implemented.Count == 0
+                    ? $"{PreviewSettingName} lists '{entry}', which this build already admits; {NoPreviewVersions}"
+                    : $"{PreviewSettingName} lists '{entry}', which this build already admits; list only versions it implements but has not released ({Describe(Implemented)}).");
             }
 
             if (!Implemented.Contains(version))
             {
-                throw new InvalidOperationException(
-                    $"{PreviewSettingName} lists '{entry}', which this build doesn't implement; it may list only {Describe(Implemented)}.");
+                throw new InvalidOperationException(Implemented.Count == 0
+                    ? $"{PreviewSettingName} lists '{entry}', which this build doesn't implement; {NoPreviewVersions}"
+                    : $"{PreviewSettingName} lists '{entry}', which this build doesn't implement; it may list only {Describe(Implemented)}.");
             }
 
             preview.Add(version);

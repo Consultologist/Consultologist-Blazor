@@ -1,4 +1,3 @@
-using Consultologist.Api.Tests.ByteEquivalence;
 using Consultologist.Api.Workflow;
 using Consultologist.PackageFormat;
 
@@ -12,12 +11,15 @@ namespace Consultologist.Api.Tests.V31Engine;
 /// </summary>
 public class WorkflowPackageSourcesTests
 {
-    [Fact]
-    public async Task APackageBelow31_IsItsStoredManifestText_AndItsPublishedFiles()
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public async Task APackageBelow31_IsItsStoredManifestText_AndItsPublishedFiles(int specVersion)
     {
-        var package = ByteEquivalenceFixtures.Load("general");
+        // #1571: each end of the 5–30 reader's list is loaded, as the 5–30 load leaves it
+        var package = ReaderPackages.At(specVersion);
         // the stored bytes, with the spacing and member order a parse and a write would not keep
-        var stored = "{\n  \"specVersion\" :   30,\n  \"name\": \"general\"\n}\n";
+        var stored = $"{{\n  \"specVersion\" :   {specVersion},\n  \"name\": \"general\"\n}}\n";
         var downloads = new List<string>();
         var resolved = new List<WorkflowPackageRef>();
 
@@ -37,7 +39,7 @@ public class WorkflowPackageSourcesTests
             CancellationToken.None);
 
         Assert.Equal("general@v2026.11.3", source.Ref);
-        Assert.Equal(30, source.SpecVersion);
+        Assert.Equal(specVersion, source.SpecVersion);
         Assert.Same(stored, source.ManifestJson);
         Assert.Equal(package.SourceFiles, source.Files);
         Assert.Same(package.Formats, source.Formats);

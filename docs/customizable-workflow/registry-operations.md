@@ -235,6 +235,15 @@ half of the pre-bump check runs on the agents repo's pull request through
 `scripts/check-catalog-strands-packages.cs`; both call
 `WorkflowPackageStore.ResolveContracts`, so they cannot drift.
 
+**At specVersion 31 (#1571).** Pin health asks the 31 store first, as a job start does. A 31 version that loads is
+`Healthy`; one the engine refuses is `Stranded`, with the operator's detail; one with no stamp (a publish that died
+before its last write) is `Stranded` with *"Workflow \<name\>@\<version\> isn't published."*; one whose registry could
+not be read is `Unreadable`, with the failure's type and status. A 5–30 pin is read as before. The catalogue sweep
+counts a stamped 31 version apart, as `Spec31`, and not in `SkippedUnsupportedSpec`: it runs against the agents
+catalogue the engine bundles, checked at its load, so no catalogue pin strands it. An unstamped 31 version is not
+counted. `scripts/check-catalog-strands-packages.cs` counts them the same way and prints the count on each pass's
+summary line (*"… at specVersion 31 (checked at their load)"*).
+
 ## Verifying a record (#402)
 
 A job record's hashes are defined byte for byte in the provenance registry
@@ -333,13 +342,14 @@ time and CalVer already answer "when", and git / the `acct-*` name already answe
 > contracts, so a specVersion 25 package validates and stamps offline; a
 > package below 25 is migrated on disk by `migrate-workflow-package.cs`.)*
 
-## specVersion 31 (#1508, preview)
+## specVersion 31 (#1508)
 
 *Part 07 §§ 4.4, 5 and 6 and part 09 § 2 of
 [the 31 design](package-format-v31/index.md). How the engine publishes and serves a 31 version is in
 [the engine at specVersion 31](engine-v31.md), "Publish, `Current`, `Content` and import"; the library's pipeline in
-[the package format as a library](package-format-library.md), "specVersion 31: publish".* Nothing here applies
-unless `WorkflowPackages__PreviewSpecVersions` admits 31, which only dev does.
+[the package format as a library](package-format-library.md), "specVersion 31: publish".* Every host of this build
+admits 31 (#1571): the compiled-in lists are 5–31, and `WorkflowPackages__PreviewSpecVersions` lists nothing. How 31
+is released is in [the engine at specVersion 31](engine-v31.md), "Releasing 31 (#1571)".
 
 ### A 31 version's folder
 
@@ -410,6 +420,10 @@ the pinned content repositories: the type registry from `external/consultologist
 with no `ConsultGeneration__*` settings (the spec's starting values), so a run is the same anywhere. The clock is the
 system's. The check script draws the diagram as the engine does (`PackageDiagram.Generate`, #1510, D13); the re-render
 draws none.
+
+`scripts/validate-workflow-package.cs` is the 5–30 check. Handed a 31 folder, it says *"error: check a specVersion 31
+package with scripts/check-workflow-package-v31.cs."*, then the validator's *"error: specVersion 31 is not checked by
+the specVersion 5 to 30 validator."*, and exits 1.
 
 **`scripts/check-workflow-package-v31.cs`** checks a package folder, or publishes it for CI:
 
@@ -854,6 +868,10 @@ operator checks that `judgement` version 1 exists in Foundry before any 31 run, 
 against git only ([the engine at specVersion 31](engine-v31.md), "Before 31 leaves preview"). In the bulk publish, a
 migrated package's publish moves its latest version and the account's pin together; *Restoring the pins* above moves
 the pins back.
+
+**The release steps,** in order, are in [the engine at specVersion 31](engine-v31.md), "Releasing 31 (#1571)": what
+must be done first, the owner's test on dev, the deployment that removes `WorkflowPackages__PreviewSpecVersions`, what
+follows once 31 is on, and the rollback.
 
 **The edge-case packages** (#1508, Task 35). "These same packages" are the six small packages built for the cases the
 review of area 10 found, one each: `edge-missing-marker` (a reply that leaves a macro out), `edge-no-branch` (a flow that

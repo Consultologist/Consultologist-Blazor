@@ -24,6 +24,17 @@ namespace Consultologist.PackageFormat;
 /// </summary>
 public static class WorkflowPackageManifestJson
 {
+    /// <summary>
+    /// The specVersions whose package is a manifest.json the specVersion 5 to 30
+    /// reader reads, the 5 to 30 validator validates and the 5 to 30 store
+    /// materialises (5 to 30, ascending). That is the reader's job, and it is not
+    /// what the engine admits: that is
+    /// <see cref="WorkflowPackageValidator.AcceptedSpecVersions"/> and
+    /// WorkflowPackageStore.SupportedSpecVersions, which the attestation and
+    /// S09-001 state. Every version listed here is admitted.
+    /// </summary>
+    public static readonly IReadOnlyList<int> ReaderSpecVersions = new[] { 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 };
+
     public static readonly JsonSerializerOptions ReadOptions = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -53,12 +64,15 @@ public static class WorkflowPackageManifestJson
     /// shape. The order is the whole point (#416) and it lives here rather than
     /// at the call site because nothing constructs WorkflowPackageStore outside
     /// dependency injection — a rule inlined there could not be tested, and a
-    /// mutation that reversed it passed the entire suite.
+    /// mutation that reversed it passed the entire suite. #1571: <paramref name="supportedSpecVersions"/> is what this
+    /// reader reads (the gate); <paramref name="admittedSpecVersions"/>, what the engine admits, words the refusal
+    /// (<see cref="WorkflowPackageSpecVersionException"/>).
     /// </summary>
     public static WorkflowPackageManifest Read(
         string manifestJson,
         string packageRef,
-        IReadOnlyList<int> supportedSpecVersions)
+        IReadOnlyList<int> supportedSpecVersions,
+        IReadOnlyList<int>? admittedSpecVersions = null)
     {
         if (!TryReadSpecVersion(manifestJson, out var declaredSpecVersion))
         {
@@ -67,10 +81,12 @@ public static class WorkflowPackageManifestJson
 
         // Before the shape: a pre-v5 package is made of retired vocabulary, and
         // refusing it as a parse error would replace the sentence that explains
-        // it is archived with one about a field nobody asked about.
+        // it is archived with one about a field nobody asked about. A 31 package
+        // given ReaderSpecVersions is refused the same way, in its own sentence
+        // (#1571): the 31 store reads it, this reader does not.
         if (!supportedSpecVersions.Contains(declaredSpecVersion))
         {
-            throw new WorkflowPackageSpecVersionException(packageRef, declaredSpecVersion, supportedSpecVersions);
+            throw new WorkflowPackageSpecVersionException(packageRef, declaredSpecVersion, supportedSpecVersions, admittedSpecVersions);
         }
 
         try

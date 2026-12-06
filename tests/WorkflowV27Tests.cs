@@ -13,7 +13,7 @@ namespace Consultologist.Api.Tests;
 /// </summary>
 public static class V27Package
 {
-    public static readonly IReadOnlyCollection<int> Accepting27 = WorkflowPackageValidator.AcceptedSpecVersions.Append(27).ToList();
+    public static readonly IReadOnlyCollection<int> Accepting27 = WorkflowPackageManifestJson.ReaderSpecVersions.Append(27).ToList();
 
     /// <summary>The 26 minimal at specVersion 27 — a version raise, nothing else.</summary>
     public static (WorkflowPackageManifest Manifest, Dictionary<string, string> Files) Minimal()
@@ -110,7 +110,7 @@ public static class V27Package
 public class WorkflowV27Tests
 {
     [Fact]
-    public void ThePublicEntry_Accepts27_SinceTheBump_AndRefuses31()
+    public void ThePublicEntry_Accepts27_SinceTheBump_AndRefuses32()
     {
         // #1237: the accepted set carries 27 (with the store's set and both of the
         // editor's ceilings). The seam and the public door agree; the version
@@ -122,8 +122,8 @@ public class WorkflowV27Tests
         Assert.Empty(result.Errors);
         Assert.Empty(V27Package.Errors(V27Package.Minimal()));
 
-        var next = WorkflowPackageValidator.Validate(manifest with { SpecVersion = 31 }, files, TestOutputContracts.CatalogSchemas, null, V25Package.Catalog());
-        Assert.Contains(next.Errors, e => e.StartsWith("specVersion 31 is not supported", StringComparison.Ordinal));
+        var next = WorkflowPackageValidator.Validate(manifest with { SpecVersion = 32 }, files, TestOutputContracts.CatalogSchemas, null, V25Package.Catalog());
+        Assert.Contains(next.Errors, e => e.StartsWith("specVersion 32 is not supported", StringComparison.Ordinal));
     }
 
     [Fact]

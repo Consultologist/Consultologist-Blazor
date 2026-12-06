@@ -95,7 +95,31 @@ reference, retiring the mirror — a follow-up decided on its own evidence
 remedy — publish the validator as a package — is now one `dotnet pack`
 away.
 
-## specVersion 31: the source reader (preview)
+## specVersion 31 in the engine's lists (#1571)
+
+Since area 19 the engine admits 31. Three lists do two jobs:
+
+- **What the engine admits** (publish, load, the attestation, S09-001's list):
+  `WorkflowPackageValidator.AcceptedSpecVersions` and `WorkflowPackageStore.SupportedSpecVersions`, both 5–31.
+  `Supported ⊆ Accepted` still holds.
+- **What the 5–30 reader reads:** `WorkflowPackageManifestJson.ReaderSpecVersions`, 5–30. It is the gate of the 5–30
+  reader, the 5–30 validator and the 5–30 store's load; a 31 package is loaded from its compiled documents by the 31
+  store and never read as a 5–30 `manifest.json`. The Web app and the scripts read the same list.
+
+`WorkflowPackageManifestJson.Read(manifestJson, packageRef, supportedSpecVersions, admittedSpecVersions)` takes the
+reader's list as its gate and, beside it, the list the engine admits, which words its refusal
+(`WorkflowPackageSpecVersionException`). A refused version the engine admits (31) is *"Workflow package \<ref\> is
+specVersion 31, which the specVersion 5 to 30 reader does not read."*; any other is *"Workflow package \<ref\> is
+specVersion 32; this engine runs specVersion 5 or 6 … or 30 or 31. Pre-v5 packages are archived and not executable."*,
+the admitted list (or, given none, the reader's). `WorkflowPackageValidator.Validate` handed a 31 manifest answers
+*"specVersion 31 is not checked by the specVersion 5 to 30 validator."* and runs no 5–30 rule on it. A version the
+engine does not admit (4, 32) is S09-001 at publish, its list ending *"29, 30 or 31"*.
+
+In the Api, `SpecVersionAdmission.Runs31` is always true, so every 31 branch below runs, and the 31 agents catalogue
+is resolved at every startup. `WorkflowPackages__PreviewSpecVersions` lists nothing: this build has no preview
+versions, and any value stops the host ([the engine at specVersion 31](engine-v31.md), "Settings").
+
+## specVersion 31: the source reader
 
 *Area 02 of the Milestone 39 build (#1499). Built from
 [files and scopes](package-format-v31/01-files-and-scopes.md) and the file shapes of
@@ -211,9 +235,10 @@ without the variable the test does nothing.
 
 ### Not wired in
 
-Nothing in the engine calls the reader yet. 31 stays outside `AcceptedSpecVersions`.
+When area 02 was built, nothing in the engine called the reader. Publish and import call it since area 11; 31 is
+in `AcceptedSpecVersions` since #1571 ("specVersion 31 in the engine's lists", above).
 
-## specVersion 31: types (preview)
+## specVersion 31: types
 
 *Area 03 of the Milestone 39 build (#1500). Built from
 [types and inputs](package-format-v31/02-types-and-inputs.md), § 8 of
@@ -400,9 +425,10 @@ the reader's section above).
 
 ### Not wired in
 
-Nothing in the engine calls any of it yet. 31 stays outside `AcceptedSpecVersions`.
+When this area was built, nothing in the engine called any of it. Publish and the 31 run call it since areas 06 and
+11; 31 is in `AcceptedSpecVersions` since #1571 ("specVersion 31 in the engine's lists", above).
 
-## specVersion 31: JSON Logic (preview)
+## specVersion 31: JSON Logic
 
 *Area 04 of the Milestone 39 build (#1501). Built from
 [expressions](package-format-v31/03-expressions.md), with part 02 for the formats a rule is typed
@@ -583,9 +609,10 @@ Each export deletes and rewrites its folders and the `cases` of `v31/conformance
 
 ### Not wired in
 
-Nothing in the engine calls any of it yet. 31 stays outside `AcceptedSpecVersions`.
+When this area was built, nothing in the engine called any of it. Publish and the 31 run call it since areas 06 and
+11; 31 is in `AcceptedSpecVersions` since #1571 ("specVersion 31 in the engine's lists", above).
 
-## specVersion 31: the resolver and the lock (preview)
+## specVersion 31: the resolver and the lock
 
 *Area 05 of the Milestone 39 build (#1502). Built from
 [compiled documents](package-format-v31/07-compiled-documents.md) §§ 1 to 4 and 7,
@@ -1148,12 +1175,11 @@ CONFORMANCE_EXPORT_V31=<content repo root> dotnet test tests/Consultologist.Api.
 
 ### Not wired in
 
-No publish path compiles a 31 package yet, and 31 stays outside `AcceptedSpecVersions`. Since area 06
-(the next section) the engine calls `CompiledPackage.Verify`, `RequiresCheck.Engine` and
-`RequiresCheck.Profile` when it loads and starts a 31 job, which it does only where
-`WorkflowPackages__PreviewSpecVersions` lists 31.
+Publish compiles a 31 package since area 11 ("publish", below), and 31 is in `AcceptedSpecVersions` since #1571.
+Since area 06 (the next section) the engine calls `CompiledPackage.Verify`, `RequiresCheck.Engine` and
+`RequiresCheck.Profile` when it loads and starts a 31 job, which every host of this build does.
 
-## specVersion 31: the run (preview)
+## specVersion 31: the run
 
 *Area 06 of the Milestone 39 build (#1503). Built from
 [the engine and the pages](package-format-v31/09-engine-and-pages.md) §§ 1, 2.1, 3.1 to 3.4 and 3.6,
@@ -1541,7 +1567,7 @@ The library's tests are in `tests/V31Run/`:
   decision and the result. `GOLDEN_UPDATE_V31=1` rewrites them, and `Golden/.gitattributes` keeps them LF.
 - `PlanRunnerNestingTests` holds the ceiling and the loop caps under three nested parallel loops of 10.
 
-## specVersion 31: templates (preview)
+## specVersion 31: templates
 
 *Area 07 of the Milestone 39 build (#1504). Built from
 [templates and macros](package-format-v31/05-templates-and-macros.md) in full, with
@@ -2108,11 +2134,11 @@ CONFORMANCE_EXPORT_V31=<content repo root> dotnet test tests/Consultologist.Api.
 
 ### Not wired in
 
-31 stays outside `AcceptedSpecVersions`. The engine runs templates only where
-`WorkflowPackages__PreviewSpecVersions` lists 31: its two activities call `AgentTurn` and `RenderTurn` (see
+31 is in `AcceptedSpecVersions` since #1571, and every host of this build runs templates: its two activities call
+`AgentTurn` and `RenderTurn` (see
 [the engine at specVersion 31](engine-v31.md)).
 
-## specVersion 31: checks, deliverables and delivery (preview)
+## specVersion 31: checks, deliverables and delivery
 
 *Area 08 of the Milestone 39 build (#1505). Built from
 [checks, deliverables and the profile](package-format-v31/06-checks-deliverables-profile.md) (part 06) and
@@ -2430,14 +2456,14 @@ the dialect and renderer goldens, the escape vectors, and `tests/V31Types/Golden
 
 ### Not wired in
 
-31 stays outside `AcceptedSpecVersions`. The engine runs delivery, the alerts and the engine-fault log only where
-`WorkflowPackages__PreviewSpecVersions` lists 31. The weekly summary runs only when its schedule
+31 is in `AcceptedSpecVersions` since #1571, and every host of this build runs delivery, the alerts and the
+engine-fault log. The weekly summary runs only when its schedule
 (`OperatorWeeklySummarySchedule`) is set; an alert is always raised and logged, and mailed only when
 `Operators__AlertAddress` and the mailbox are both set; the job-slow timer is a host timer on every 31 run (see [the
 engine at specVersion 31](engine-v31.md)). The 5–30 path, `SendEmailIntakeReplyActivity`,
 `ConsultGenerationOrchestrator` and `RecordDelivery` are read and reused, not changed in behaviour.
 
-## specVersion 31: migration (preview)
+## specVersion 31: migration
 
 *Area 10 of the Milestone 39 build (#1507). Built from
 [migration and tools](package-format-v31/10-migration-and-tools.md) (part 10) §§ 1 to 5 and
@@ -2930,11 +2956,11 @@ summary). No sentence, notice or report entry carries a value from an input, a m
 
 ### Not wired in
 
-31 stays outside `AcceptedSpecVersions` and `SupportedSpecVersions`. Nothing in the engine migrates a package at run
+31 is in `AcceptedSpecVersions` and `SupportedSpecVersions` since #1571. Nothing in the engine migrates a package at run
 time: the weekly summary migrates in memory to count, and writes nothing. The 5–30 path keeps its behaviour; the two
 moves into the library (the stage to 24, the 31 start's input building) are behind the tests that existed.
 
-## specVersion 31: publish (preview)
+## specVersion 31: publish
 
 *Area 11 of the Milestone 39 build (#1508). Built from
 [compiled documents](package-format-v31/07-compiled-documents.md) (part 07) §§ 4.4 and 5 to 10,
@@ -2944,7 +2970,7 @@ moves into the library (the stage to 24, the 31 start's input building) are behi
 [the plan](package-format-v31/plans/area-11-registry-and-publish.md) for the decisions (the owner's rulings R1 to R9 on
 #1508, the decisions D1 to D16, and Part F's R10 to R21 for the rulings of 2026-11-25 and 2026-11-26). How the engine publishes, serves `Current` and `Content`, and imports is in
 [the engine at specVersion 31](engine-v31.md), "Publish, `Current`, `Content` and import"; dev's registry, the two
-scripts and the conditions before 31 leaves preview are in [registry operations](registry-operations.md),
+scripts and the conditions before 31 is released are in [registry operations](registry-operations.md),
 "specVersion 31".*
 
 This area publishes a 31 package end to end. The library side is one pure call, `PackagePublish.RunAsync`
@@ -3150,12 +3176,12 @@ and A11-011 are not shipped as packages, as S07-014 is not); the content reposit
 
 ### Not wired in
 
-31 stays outside `AcceptedSpecVersions` and `SupportedSpecVersions`. Every 31 branch of the Api (publish, import,
-`Current`, `Content`, job start) asks `SpecVersionAdmission` first, and without the preview setting answers S09-001 as
-a 400. The 5–30 publish, import and content paths keep their behaviour; the response records changed by trailing
+31 is in `AcceptedSpecVersions` and `SupportedSpecVersions` since #1571. Every 31 branch of the Api (publish, import,
+`Current`, `Content`, job start) asks `SpecVersionAdmission` first; where 31 is not admitted it answers S09-001 as a
+400, which this build does not reach. The 5–30 publish, import and content paths keep their behaviour; the response records changed by trailing
 optional members only.
 
-## specVersion 31: the diagram (preview)
+## specVersion 31: the diagram
 
 *Area 13 of the Milestone 39 build (#1510). Built from
 [the engine and the pages](package-format-v31/09-engine-and-pages.md) (part 09) § 10, with
@@ -3289,7 +3315,7 @@ content repository did not change for the diagram.
 
 ### Not wired in
 
-31 stays outside `AcceptedSpecVersions` and `SupportedSpecVersions`; `Current/Diagram`'s 31 branch asks
+31 is in `AcceptedSpecVersions` and `SupportedSpecVersions` since #1571; `Current/Diagram`'s 31 branch asks
 `SpecVersionAdmission`, as `Current/Content`'s does. `graph.edges` still holds no edge inside a function (#1527,
 Milestone 40); the interactive graph (#1399) and Graphviz (#1454) are Milestone 40. How GitHub draws `doc`, `tag-rect`
 and `layout: elk` is not tested by this build (D15).

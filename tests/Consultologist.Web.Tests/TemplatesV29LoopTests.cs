@@ -42,7 +42,7 @@ public class TemplatesV29LoopTests : ClientRenderTestContext
                 new WorkflowPackagePublishResponse("acct-1234567890ab", "v2026.11.2", "acct-1234567890ab@v2026.11.2"),
                 Array.Empty<string>()));
 
-    private static readonly IReadOnlyList<int> Accepting29 = PF.WorkflowPackageValidator.AcceptedSpecVersions;
+    private static readonly IReadOnlyList<int> Accepting29 = PF.WorkflowPackageManifestJson.ReaderSpecVersions;
 
     [Fact]
     public void TheLoopPicker_OffersANodesArrayFields_AndNotAProseOrABodyNode()

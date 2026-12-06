@@ -1,4 +1,4 @@
-# The engine at specVersion 31 (preview)
+# The engine at specVersion 31
 
 *Area 06 of the Milestone 39 build (#1503). Built from
 [the engine and the pages](package-format-v31/09-engine-and-pages.md) §§ 1, 2.1, 3.1 to 3.4 and 3.6, and
@@ -13,7 +13,8 @@ library ("specVersion 31: migration" in the same guide); by the owner's rulings 
 a 31 start (`MacroChoices` keyed by a macro's id), in delivery (`pdf` falls back to the link-only email) and in the
 weekly summary (the hand-edits line). Area 11 (#1508) publishes a 31 package through `WorkflowPackages/Publish`, serves
 it through `Current` and `Current/Content`, and imports it ("Publish, `Current`, `Content` and import" below); the
-library's side is "specVersion 31: publish".*
+library's side is "specVersion 31: publish". Area 19 (#1571) turns 31 on: the compiled-in lists admit it, and the
+preview setting lists nothing.*
 
 This page is for whoever deploys and operates the engine. It covers:
 
@@ -23,13 +24,14 @@ This page is for whoever deploys and operates the engine. It covers:
 - delivery, the `delivering` status, the operator's alerts and the engine-fault log;
 - the drain that comes before every deploy, and what the release workflow must call;
 - how to size the deployment-wide limits;
-- what must hold before 31 leaves preview.
+- what must hold before 31 is released, and the release steps.
 
-**31 runs only where `WorkflowPackages__PreviewSpecVersions` lists it.** Without that setting nothing on this
-page changes what the engine does. No 31 code path reads storage, every door answers a 31 package as it does
-today, and the compiled-in lists (`WorkflowPackageValidator.AcceptedSpecVersions`,
-`WorkflowPackageStore.SupportedSpecVersions`) stay 5–30. The drain is the exception: it applies to every job,
-at every version, from this build on.
+**31 runs wherever this build runs (#1571).** The compiled-in lists (`WorkflowPackageValidator.AcceptedSpecVersions`,
+`WorkflowPackageStore.SupportedSpecVersions`) are 5–31, so `SpecVersionAdmission.Runs31` is always true. The 5–30
+reader reads a list of its own, `WorkflowPackageManifestJson.ReaderSpecVersions` (5–30): a 31 package is loaded from
+its compiled documents and is never read as a 5–30 `manifest.json`. `WorkflowPackages__PreviewSpecVersions` lists
+nothing: this build has no preview versions, and any value stops the host ("Settings"). The drain applies to every
+job, at every version.
 
 ## Two load paths
 
@@ -41,8 +43,11 @@ at every version, from this build on.
 **The stamp chooses the path (D1).** A 31 version's stamp is `publish.json` in its folder:
 `{ "specVersion": 31, "resolveHash": "sha256:…", "lockHash": "sha256:…" }`. The engine reads the stamp first. A
 stamp with `specVersion` 31 takes the 31 path. Anything else takes today's path untouched: no stamp, a 5–30
-stamp, or a stamp that cannot be read. So while 31 is previewed, every 5–30 start costs one extra read of
-`publish.json`.
+stamp, or a stamp that cannot be read. So every read of a 5–30 version that asks the 31 store first costs one extra
+read of `publish.json`: a job start, `Current`, `Content`, `Diagram` and `StartChecks` each make it, pin health makes it
+once for each distinct pin, and the email door and the forms door's run-at-once each make it before their start (so a
+start from either makes it twice: the door's, then the start's). Only a built plan is cached, so for a version with no
+31 stamp the read is made again on every call.
 
 ## The load, step by step
 
@@ -51,7 +56,7 @@ returns `null` when the version is not a 31 one. Otherwise it returns a
 `CompiledLoad(RunPlan? Plan, string? Refusal, string? RefusalId, string? OperatorDetail, bool Unreadable = false)`.
 It runs these steps in order:
 
-1. **Nothing is read** unless `SpecVersionAdmission.Runs31`.
+1. **Nothing is read** unless `SpecVersionAdmission.Runs31`, which is always true in this build.
 2. **The pin.** `latest` is resolved through the 5–30 store's own pointer read and cache
    (`IWorkflowPackageVersions`); any other version is used as written.
 3. **The cache.** A plan already built for `name@version` is returned and nothing is read. A stamped folder never
@@ -106,8 +111,8 @@ version against git: the bundled manifest `agents/<name>.yaml` must exist and de
 - `Holds(name, version)`.
 
 `ApiServices.ResolveAtStartup` resolves it, with `SpecVersionAdmission` and `EngineLimitSettings`, before the host
-runs, but only when `WorkflowPackages__PreviewSpecVersions` admits 31: a 5–30 host never touches `agents/v31` (#1505,
-R15). Nothing else reads it there either: the 31 store (`CompiledPackageStore`) takes the engine's capabilities, and
+runs. It resolves it only when the engine runs 31 (#1505, R15), and every host of this build runs 31, so every
+startup reads `agents/v31` (#1571). Nothing else reads it at startup: the 31 store (`CompiledPackageStore`) takes the engine's capabilities, and
 the 31 agent activity the catalogue, as a `Lazy<…>`, so only a 31 load or a 31 agent call reads it
 (`CompositionTests` builds every registration and function class with a catalogue that throws). Every defect in the
 two files, a version that is not an integer or a missing member included, is the catalogue's own
@@ -122,7 +127,8 @@ exists in Foundry before any 31 run** (part 10 § 1.6).
 `ConsultGenerationJobStarter.StartAsync` calls the 31 branch (`V31JobStarter`) after the hold, the rate limit and
 the package ref, and before today's `ResolveAsync`. A `null` load continues on today's path unchanged. So does
 an `Unreadable` one, after a warning with the operator's detail: today's path reads the same registry and answers
-the failure exactly as it does with the preview off, for a 5–30 package too. The branch does this:
+the failure as it would without the 31 branch, for a 5–30 package too ("A job started on a 31 version that did not
+load at 31", below, for a 31 package). The branch does this:
 
 1. **A load refusal** becomes a start failure on the job (`RecordStartFailure`, with the clinician's sentence;
    the operator's detail goes to the log). The outcome is `PackageContentRejected`, with the job's id.
@@ -210,7 +216,10 @@ and whether its channel is `form`.
   held to its format by `RunInputsBuilder` as a typed value is (A06-012), since a 31 format has no 5–30 declaration to coerce
   by. A value the request sends beside the reference must equal it; one left out is filled from it. A form reference on any
   other input is refused in today's words for an answer a form cannot fill (*"The response's answer for input '<id>' cannot
-  be filled from a form answer."*), and a questionnaire file in today's words for an input that takes none.
+  be filled from a form answer."*), and a questionnaire file in today's words for an input that takes none. The forms
+  door's run-at-once (`FormsIntake.StartRunAsync`) asks the 31 store first and, at a published 31 pin, starts nothing:
+  the response is held for the picker, which sends these references, and the flow is told *"A specVersion 31 workflow
+  doesn't run at once from a form response; the response is held for the picker."* (D9 of #1571's plan).
 
 A refusal is today's, outcome and words: no job is recorded, and the sender is told nothing more than a 5–30 start tells
 it. The header records an element from an earlier run with origin `previous-run`, `jobId` (the run it came from),
@@ -253,7 +262,7 @@ start's order (A08-004 in S06-031's place when `signatureBlockId` names a block 
 S06-008), and `NeedsProfile` is the plan's `needs.profile`. It reads the account with the starter's own code
 (`V31JobStarter.ProfileAsync`, `TimeZoneAsync` and `AccountRefusals`), so a start gives the same sentences. Input
 refusals are not in it (the page's own checks cover them and the start repeats them), and no profile value is. A load
-refusal is the same 400 `{ error }` as `Current`'s, S09-001 when 31 is not admitted; a version below 31 answers two empty lists.
+refusal is the same 400 `{ error }` as `Current`'s; a version below 31 answers two empty lists.
 
 ## The orchestration
 
@@ -626,11 +635,11 @@ called only for an account with a storage-12 job; a failure stops the closure). 
 (`ConsultGenerationJobIndex`'s `RecordStorage`, written only for a job at storage 12 or later), so for a 5–30 job they
 make the calls they made before 31: no entity read and no record store. A 5–30 row is written through the entity type
 it always was, so its stored properties are unchanged. A 31 job indexed before this column existed has none and is
-treated as 5–30; such jobs exist only on dev preview, so nothing is migrated.
+treated as 5–30; such jobs exist only on dev, from before the bump, so nothing is migrated.
 
 **Deploying: drain 31 orchestrations first.** A 31 history now holds `write-record-rows-v31` and `seal-record-v31`
 calls, and the entity gains the operations `RecordV31Rows` and `RecordV31Seal`. An orchestration in flight across this
-build would fail its replay. **Run the drain (above) before deploying this build.** Only dev admits 31; a 5–30
+build would fail its replay. **Run the drain (above) before deploying this build.** A 5–30
 orchestration is unchanged. `seal-record-v31` is the first activity to bind `[DurableClient]`; the seal is best effort,
 so a binding failure shows only as the log line, and should be looked for on the first dev run.
 
@@ -679,8 +688,8 @@ response) and `Guide:` the link to that kind's section of the operator's guide,
 
 **The weekly summary** (`OperatorWeeklySummary`) is a timer function on `%OperatorWeeklySummarySchedule%`, an
 NCRONTAB value, for example `0 0 7 * * 1`. **Unset, the function is disabled** and the host is unaffected, as the
-text retention timer is. It reads nothing unless the engine runs 31 (`WorkflowPackages__PreviewSpecVersions`
-admits it), even with the schedule set. It lists every account's jobs from the job index that ended in the 7 days
+text retention timer is. It reads nothing unless the engine runs 31 (`SpecVersionAdmission.Runs31`, always true in
+this build). It lists every account's jobs from the job index that ended in the 7 days
 before the run, at every version, and mails `Jobs`, `Failures`, the p50 and p90 of the durations (nearest rank) and
 two lines areas 09 and 10 fill. `Largest record` (#1508, area 11) is the largest record sealed in the week:
 `Largest record: <n> bytes, <rows> rows (job <id>)`, the numbers in the invariant culture with thousands separators. The
@@ -731,11 +740,12 @@ endpoint logs it at error level, *31 publish engine fault*, with the sentence id
 
 *Part 07 §§ 5 to 7, part 09 §§ 2, 4 and 8.2. The pipeline itself is the library's: "specVersion 31: publish" in
 [the package format as a library](package-format-library.md). Dev's registry, the CI and re-render scripts, and the
-conditions before 31 leaves preview are in [registry operations](registry-operations.md), "specVersion 31".*
+conditions before 31 is released are in [registry operations](registry-operations.md), "specVersion 31".*
 
-Every 31 branch below asks `SpecVersionAdmission` before it reads anything. With `WorkflowPackages__PreviewSpecVersions`
-unset, a 31 publish, import, `Current`, `Content` and job start each answer **S09-001** as a 400, never a 500, and the
-5–30 path is untouched.
+Every 31 branch below asks `SpecVersionAdmission` before it reads anything. This build admits 31, so each takes its
+31 branch; the **S09-001** answer each gives a 31 package where 31 is not admitted is left in the code and is not
+reached. A package at a version the engine does not admit (4, 32) is answered at publish and import with S09-001 as a
+400, its list ending *"29, 30 or 31"*. The 5–30 path is untouched.
 
 ### Publish
 
@@ -744,7 +754,7 @@ unset, a 31 publish, import, `Current`, `Content` and job start each answer **S0
 and every file, `manifest.json` included, as text in `Files` (written as UTF-8 without a byte-order mark). The branch
 (`WorkflowPackagePublisher.PublishV31Async`, then `V31PackagePublisher`) does this:
 
-1. **Admission**, before anything is read: S09-001 unless 31 is admitted.
+1. **Admission**, before anything is read: S09-001 unless 31 is admitted (it always is in this build).
 2. **A migration report** (the trailing request member `MigrationReport`, area 10's `migration-report.json`) is
    accepted only from an account in `Operators__AppUserIds`, as the drain's endpoints are (else 403, *"A migration
    report is accepted only from the operator."*), and only with `oldVersion` and `newVersion` as text and no member written twice in any object (else 400).
@@ -822,7 +832,7 @@ A plan answers 200 with `V31PackageDescription.Describe(plan)`, from `resolve.js
   title of the format it names, else its name.
 
 A load refusal (S09-009, S09-014, a `requires` sentence) is 400 `{ error }` with the job's sentence. A 31 version with
-no stamp is 400 A06-004 (*"isn't published"*) when 31 is admitted, and S09-001 when it is not. A registry that cannot be
+no stamp is 400 A06-004 (*"isn't published"*). A registry that cannot be
 read for a 31 version is 503 *"Workflow package registry is unavailable."*, as at 5–30. A version with no 31 stamp takes
 today's path, after the one stamp read.
 
@@ -855,29 +865,40 @@ none. As `Current/Content` serves the version, only an integrity refusal of the 
 400 with its sentence; any other refusal (a version this engine will not run, S07-004 among them) is still drawn, 200.
 A `resolve.json` absent when the route reads it is A06-004 too, and a registry failure while reading it is 503
 *"Workflow package registry is unavailable."*, logged by the failure's type and status (a load that could not read the
-registry takes today's path, which answers the same 503). With 31 not admitted the answer is S09-001, as for `Current`. A version with no 31 stamp takes today's path
+registry takes today's path, which answers the same 503). A version with no 31 stamp takes today's path
 (`WorkflowDagDiagram`).
 
 ### Import
 
 `POST WorkflowPackages/Ingest` reads the zip's entries as bytes. A zip whose `manifest.json` is a 31 manifest takes the
-31 branch: S09-001 unless admitted; otherwise the source check only (`SourceCheck.Run`: intake, which drops the
+31 branch: the source check only (`SourceCheck.Run`: intake, which drops the
 evidence unread, the reader and every rule). A refusal is 400 `{ error, errors }`. Otherwise 200 with the content
 (source files but `manifest.json`, `SpecVersion` 31, `Resolve`, `Lock` and `PublishReport` null), empty `Findings`, and
 `Notices` holding S07-016 once when the zip held a `resolve.json` or `lock.json`. An uploaded `dag.mmd` is dropped.
-Nothing is compiled, tested or stored by an import. A 5–30 zip is read exactly as before.
+Nothing is compiled, tested or stored by an import. A 5–30 zip is read exactly as before. A zip at a version the
+engine does not admit (4, 32) is S09-001, a 400, its list ending *"29, 30 or 31"*.
 
-### A job started on a 31 pin with the preview off
+### A job started on a 31 version that did not load at 31
 
-`ConsultGenerationJobStarter` answers a 31 pin it cannot admit with the error `SpecVersionNotAdmitted` and S09-001, a
-400, where it gave an unhandled spec-version message before. Other versions it does not run keep
-`SpecVersionNotYetExecutable` (422).
+A 31 version the compiled store did not start reaches today's path, whose 5–30 reader refuses it
+(`WorkflowPackageSpecVersionException`). `ConsultGenerationJobStarter` then asks the 31 branch
+(`V31JobStarter.NotStartedAsync`) and answers as the read endpoints answer it (`WorkflowPackages.NotLoadedAt31`):
+
+- **Not published** (no stamp: a publish that died before its last write): the error `VersionNotPublished`, a 400,
+  with A06-004, *"Workflow \<name\>@\<version\> isn't published."*
+- **The registry could not be read:** `RegistryUnavailable`, a 503, *"Workflow package registry is unavailable."*,
+  with a log line carrying the pin and the operator's detail.
+
+A version the engine does not run, 4 or 32 for example, keeps `SpecVersionNotYetExecutable`, a 422, with the 5–30
+reader's sentence listing the versions to 31: *"Workflow package \<ref\> is specVersion 32; this engine runs specVersion
+5 or 6 … or 30 or 31. Pre-v5 packages are archived and not executable."* `SpecVersionNotAdmitted` (S09-001, a 400) is the
+answer where 31 is not admitted, which this build does not reach.
 
 ## The pages (area 12, #1509)
 
 *What the Create, History, Profile and Editor pages read of the engine at 31; the decisions are in the plan
-`package-format-v31/plans/area-12-create-and-history.md` (its *Recorded in the build* lists every choice a task took). Nothing here
-admits 31 in production: the admission lists are untouched.*
+`package-format-v31/plans/area-12-create-and-history.md` (its *Recorded in the build* lists every choice a task took). The pages
+admit nothing themselves: they read what `Public/Engine` attests, which in this build holds 31.*
 
 - **The start checks.** `GET WorkflowPackages/Current/StartChecks` (`V31StartChecksRoute`), above, answers the account's
   sentences before a start. The Create page (`Consults.razor`, `Shared/Create31/StartChecks31.razor`) asks it after a 31 load,
@@ -935,7 +956,7 @@ re-read for that job.
 
 | Setting | Default | What it is |
 |---|---|---|
-| `WorkflowPackages__PreviewSpecVersions` | unset | A comma-separated list of the spec versions admitted beside the compiled-in list. Only `31` is allowed. It is meant for the dev app (`canada-east-ai-function-dev`) only; the engine does not enforce that, so an app runs 31 wherever the setting is given. It is removed as part of the deployment that turns 31 on (#1571). An entry that is not an integer, is already released (5–30) or is not implemented stops the host. The attestation lists it apart, as `PreviewSpecVersions` (`[]` when unset). |
+| `WorkflowPackages__PreviewSpecVersions` | unset | Lists nothing in this build. In a build that has preview versions it is a comma-separated list of the versions admitted beside the compiled-in list. This build has none (`SpecVersionAdmission.Implemented` is empty) and admits 31 in its compiled-in lists, so any value stops the host. 31, or another version the build admits: *"WorkflowPackages__PreviewSpecVersions lists '31', which this build already admits; this build has no preview versions, so remove the setting."* A version it does not implement: *"WorkflowPackages__PreviewSpecVersions lists '32', which this build doesn't implement; this build has no preview versions, so remove the setting."* An entry that is not an integer: *"WorkflowPackages__PreviewSpecVersions lists 'x', which is not a spec version; this build has no preview versions, so remove the setting."* It is removed as part of the deployment that turns 31 on ("Releasing 31", below). The attestation lists preview versions apart, as `PreviewSpecVersions`: `[]` in this build. |
 | `ConsultGeneration__MaxAgentCallsPerJob` | 16 | The per-job ceiling: agent calls in flight at once (`maxAgentCalls`) |
 | `ConsultGeneration__CapacityWaitMinutes` | 10 | The minutes a node may wait on 429s in all |
 | `ConsultGeneration__ServiceAttempts` | 5 | The attempts a node's call gets for other service failures |
@@ -1065,19 +1086,20 @@ never Drain, after a Resume. `docs/DURABLE_JOBS.md`, "Draining before a release"
   second timer (the `job-slow` timer, at `startedAt` plus 80% of `jobMinutes`), and a completed run that has
   something to send calls `deliver-v31` and its timers and `alert-operator-v31`. So an orchestration that was
   mid-flight on the build before area 08 would fail its replay. Run the drain (above) before the deploy that
-  carries it, and for any later deploy that changes what a 31 orchestration calls. Only dev admits 31, so the cost
-  is the few preview jobs running then; a 5–30 orchestration is unchanged. **Area 09's build changes the shape again:**
+  carries it, and for any later deploy that changes what a 31 orchestration calls. The cost is the 31 jobs running
+  then; a 5–30 orchestration is unchanged. **Area 09's build changes the shape again:**
   every 31 history gains `write-record-rows-v31` (once per round that recorded anything and at the end) and
   `seal-record-v31` (after `FinalizeJob`), and the entity `RecordV31Rows` and `RecordV31Seal`. **Drain 31
-  orchestrations before deploying this build**, as above; only dev admits 31.
+  orchestrations before deploying this build**, as above.
 
 ## The bulk publish (`Operator/MigratePackage`, #1508 Task 36)
 
 The operator's migration of the accounts' packages (part 10 § 1.5) is one engine route, one account package a call,
 driven by `scripts/bulk-publish-v31.cs` ([registry operations](registry-operations.md), "The bulk publish"). Both
 functions are anonymous at the Functions level and gated in code as the drain's are: 401 without an account, 403
-unless the account can use the app and is listed in `Operators__AppUserIds`. Then, where the preview setting does not
-admit 31, both answer S09-001 as a 400 (`{ "error" }`) before anything is read. CORS is applied, and each answers with
+unless the account can use the app and is listed in `Operators__AppUserIds`. Then both ask `SpecVersionAdmission`, and
+where 31 is not admitted answer S09-001 as a 400 (`{ "error" }`) before anything is read; this build admits 31, so
+that answer is not reached. CORS is applied, and each answers with
 `Cache-Control: no-store`.
 
 | Endpoint | `[Function]` | What it does | Answer |
@@ -1244,7 +1266,7 @@ node's 429 waits pass `CapacityWaitMinutes` and it fails with S09-010. Record th
 
 31 is turned on outside preview by #1571 (area 19; part 09 § 1.3), with `WorkflowPackages__PreviewSpecVersions` removed
 in that deployment, only once these hold. They are the owner's conditions on #1508, word for word; [registry operations](registry-operations.md)
-keeps the same list beside dev's registry.
+keeps the same list beside dev's registry. The release steps are in "Releasing 31 (#1571)", below.
 
 From [the third comment](https://github.com/Consultologist/Consultologist-Blazor/issues/1508#issuecomment-7073314794)
 (item 3):
@@ -1284,3 +1306,55 @@ since the engine does not start while the setting lists a version the build alre
 against git only, so the operator checks that `judgement` version 1 exists in Foundry before any 31 run. Each deploy
 stops new jobs as `docs/DURABLE_JOBS.md`, "Draining before a release", says: the first engine release that includes the
 drain stops new jobs with the hold.
+
+## Releasing 31 (#1571)
+
+This build (area 19) turns 31 on. It is released only once the owner approves it, in this order.
+
+1. **What must be done first** ([index § 5](package-format-v31/index.md#5-phasing)):
+   - the contracts are released, and `m39-build` is merged into `main` and released with 31 off (steps 1 and 2);
+   - the satellites are updated (step 3);
+   - the go/no-go gate holds on dev: its five conditions are in index § 5, "Before the bump (step 4), a go/no-go
+     gate";
+   - the owner's conditions in "Before 31 leaves preview" (above) hold;
+   - record storage is set up: `ConsultGenerationRecordStorage__BlobServiceUri`, container `job-records`
+     ("Settings");
+   - the operator has checked that `judgement` version 1 exists in Foundry;
+   - the package-format release that lists 31 as supported is approved under a **new version number** and released,
+     and this build's pin (`external/consultologist-package-format`) is moved to the released commit: never the
+     branch's commit, and never a version number already published.
+2. **The owner tests this build on dev** before it is released: it starts with `WorkflowPackages__PreviewSpecVersions`
+   removed, and the migration, 31 jobs and 5–30 jobs all work.
+3. **The deployment.** Every startup of this build resolves the 31 agents catalogue, so a defect in it stops the whole
+   host, 5–30 jobs included, and the deploy itself runs no tests. So, in order:
+   1. the full test suite is green on the exact commit tagged for the release: the Api tests, the Web tests and the
+      browser suite, as `tests.yml` runs them, and the Admin tests (`tests/Consultologist.Admin.Tests`), which no
+      workflow runs, so they are run by hand. `dotnet test Consultologist.sln --filter
+      "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` runs the Api, Web and Admin tests together (the solution
+      holds those three test projects and the browser project);
+   2. the previous release is ready to redeploy before the deploy starts;
+   3. stop new jobs and drain, as "The drain" (above) says;
+   4. **remove `WorkflowPackages__PreviewSpecVersions`** from the app's settings, as part of the deployment. With it
+      still listing 31 the host does not start, and says so: *"WorkflowPackages__PreviewSpecVersions lists '31', which
+      this build already admits; this build has no preview versions, so remove the setting."*;
+   5. deploy;
+   6. check that `GET /api/HttpProbe` answers 204 and that `GET /api/Public/Engine` reports the `commit` of the
+      release being deployed and attests 31 under `AcceptedSpecVersions`, with `PreviewSpecVersions` empty, counted as [`docs/DURABLE_JOBS.md`](../DURABLE_JOBS.md),
+      "Checking that every instance has been replaced", says.
+4. **Once this build is live, 31 is on for every eligible account, with no separate switch.** What follows is index
+   § 5, steps 5 to 7: the example packages are published at 31, the operator bulk-migrates every account package
+   ("The bulk publish", above), and the production and operator pins move.
+   On a production host, the moment this build is live:
+   - the 31 agents catalogue (`agents/v31`) is resolved at every startup (`ApiServices.ResolveAtStartup`), and a defect
+     in it stops the host;
+   - every read of a 5–30 version that asks the 31 store first makes the one extra read of `publish.json` ("Two load
+     paths", above);
+   - the weekly summary runs, reading the job index and mailing the operator, if `OperatorWeeklySummarySchedule` is set;
+   - Profile's letter-details hint and previews and its time-zone card, and Help's model-errors section, show for every
+     account, since each shows where the engine attests 31.
+5. **Rolling back.** If the host does not start, or the check of step 3 fails, the first move is to redeploy the previous
+   release, which was made ready before the deploy. Rolling back is the previous build, with the pins restored
+   ([registry operations](registry-operations.md), "Restoring the pins"). The preview setting is not put back on
+   production.
+6. **The PR** stays unmerged until the owner approves the release. If `m39-build` is merged or deleted first, GitHub
+   may change the PR's base to `main`, so its base is checked before anything is done with it.

@@ -22,8 +22,8 @@ public class CompiledPackageStoreTests
     private static readonly Lazy<EngineCapabilities> ThisEngine =
         new(() => V31Job.Factory().Current());
 
-    private static CompiledPackageStore Store(FakeRegistry registry, EngineCapabilities? engine = null, string? preview = "31") =>
-        new(registry, registry, engine == null ? ThisEngine : new Lazy<EngineCapabilities>(() => engine), SpecVersionAdmissionTests.With(preview),
+    private static CompiledPackageStore Store(FakeRegistry registry, EngineCapabilities? engine = null) =>
+        new(registry, registry, engine == null ? ThisEngine : new Lazy<EngineCapabilities>(() => engine), SpecVersionAdmissionTests.With(null),
             new EngineLimitSettings(new ConfigurationBuilder().Build()));
 
     private static CompiledGoldenTests.GoldenCase Golden(string name = "nested-note") =>
@@ -117,18 +117,6 @@ public class CompiledPackageStoreTests
 
         Assert.Null(load);
         Assert.Equal([PathOf(packageRef, PublishedStamp.FileName)], registry.Reads);
-    }
-
-    [Fact]
-    public async Task WithoutThePreview_ReadsNothing()
-    {
-        var registry = new FakeRegistry();
-        var (packageRef, _) = registry.Put(Golden());
-
-        var load = await Store(registry, preview: null).TryLoadAsync(packageRef, CancellationToken.None);
-
-        Assert.Null(load);
-        Assert.Empty(registry.Reads);
     }
 
     public static TheoryData<string, string, string> Tampered() => new()
@@ -232,6 +220,7 @@ public class CompiledPackageStoreTests
 
     [Theory]
     [InlineData("requires.spec", 32)]
+    [InlineData("requires.spec", 4)]
     [InlineData("specVersion", 30)]
     public async Task RequiresSpecOtherThan31_IsS09001(string member, int declared)
     {
@@ -243,13 +232,14 @@ public class CompiledPackageStoreTests
             else
                 r["requires"]!["spec"] = declared.ToString(System.Globalization.CultureInfo.InvariantCulture);
         });
-        var admission = SpecVersionAdmissionTests.With("31");
+        var admission = SpecVersionAdmissionTests.With(null);
 
         var load = await Store(registry).TryLoadAsync(packageRef, CancellationToken.None);
 
         Assert.Null(load!.Plan);
         Assert.Equal("S09-001", load.RefusalId);
         Assert.Equal(admission.NotSupported(declared), load.Refusal);
+        Assert.EndsWith(", 29, 30 or 31 (pre-v5 packages are archived; see registry-operations.md).", load.Refusal, StringComparison.Ordinal);
     }
 
     [Theory]

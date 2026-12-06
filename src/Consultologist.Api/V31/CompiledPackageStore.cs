@@ -223,7 +223,7 @@ public interface ICompiledPackageStore
 
 /// <summary>
 /// #1503 (specVersion 31, area 06; part 09 §§ 1.1, 1.2 steps 1 to 5; part 07 §§ 3, 4.4, 5; D1, D2, D4, D5): the 31 load.
-/// Nothing is read unless this deployment runs 31 (<see cref="SpecVersionAdmission.Runs31"/>). The ref's version is
+/// Nothing is read unless the engine runs 31 (<see cref="SpecVersionAdmission.Runs31"/>; this build always does). The ref's version is
 /// resolved as the 5–30 store resolves it (its pointer read and cache); then <c>publish.json</c> is read, and a version
 /// without a 31 stamp is today's path's (null) after that one read. Otherwise <c>resolve.json</c> and <c>lock.json</c>
 /// are read (either absent: A06-004), verified against the stamp (<see cref="CompiledPackage.Verify"/>: S07-006 shown as
@@ -233,8 +233,8 @@ public interface ICompiledPackageStore
 /// plan with the engine's regex limit. A plan is cached in memory per <c>name@version</c>, holding its
 /// <c>resolveHash</c>; a stamped folder never changes, so a second load reads nothing. A refusal is not cached. Safe to
 /// call concurrently: two first loads may both build, and the first plan stored is the one both return. The engine's
-/// capabilities are read only here, for a stamped version, so a host that does not run 31 never builds them, nor the 31
-/// agents catalogue they hold (#1505 R15).
+/// capabilities are read only here, for a stamped version; the 31 agents catalogue they hold is resolved at every startup
+/// (<see cref="ApiServices.ResolveAtStartup"/>), since this build always runs 31 (#1505 R15, #1571).
 /// </summary>
 public sealed class CompiledPackageStore(
     IRegistryFiles files,

@@ -51,7 +51,7 @@ public class TemplatesV28ReadWriteTests : ClientRenderTestContext
 
     private PF.WorkflowPackageValidator.ValidationResult Validated()
     {
-        var manifest = PF.WorkflowPackageManifestJson.Read(sent!.Manifest.GetRawText(), "sent", PF.WorkflowPackageValidator.AcceptedSpecVersions);
+        var manifest = PF.WorkflowPackageManifestJson.Read(sent!.Manifest.GetRawText(), "sent", PF.WorkflowPackageManifestJson.ReaderSpecVersions);
         return PF.WorkflowPackageValidator.Validate(
             manifest,
             sent.Files.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal),

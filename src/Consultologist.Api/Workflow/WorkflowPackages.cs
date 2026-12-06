@@ -131,8 +131,8 @@ public sealed class WorkflowPackages
     }
 
     /// <summary>
-    /// #1508 (Review Focus 4): a 31 version that today's path met, on a read endpoint. With 31 not admitted (the preview
-    /// setting unset) it is S09-001. Admitted, and the compiled <paramref name="load"/> could not read the registry: nothing
+    /// #1508 (Review Focus 4): a 31 version that today's path met, on a read endpoint. Where the engine does not admit
+    /// 31 (this build always admits it) it is S09-001. Admitted, and the compiled <paramref name="load"/> could not read the registry: nothing
     /// is known of the version, which may well be stamped, so the registry is unavailable, as today's path says it.
     /// Admitted, and the load found no stamp: the version isn't published (A06-004).
     /// </summary>

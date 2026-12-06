@@ -116,10 +116,10 @@ internal static class ByteEquivalenceFixtures
         var version = document.RootElement.GetProperty("version").GetString()!;
         var packageRef = $"{name}@{version}";
 
-        var manifest = WorkflowPackageManifestJson.Read(manifestJson, packageRef, WorkflowPackageValidator.AcceptedSpecVersions);
+        var manifest = WorkflowPackageManifestJson.Read(manifestJson, packageRef, WorkflowPackageManifestJson.ReaderSpecVersions);
 
         return WorkflowPackageStore.PackageOf(WorkflowPackageStore.Materialise(
-            packageRef, manifest, files, null, V29Catalog.Catalog, TestFormats.Catalog, WorkflowPackageValidator.AcceptedSpecVersions));
+            packageRef, manifest, files, null, V29Catalog.Catalog, TestFormats.Catalog, WorkflowPackageManifestJson.ReaderSpecVersions));
     }
 
     private static IReadOnlyList<VendoredPackage> ReadIndex()

@@ -90,7 +90,7 @@ public sealed class V31StartChecksRoute(
         }
 
         // As Current: today's reader meets the version. Below 31 it resolves (nothing to check); a 31 version it
-        // refuses is S09-001 with the preview unset.
+        // refuses is answered as Current answers it (S09-001 where the engine does not admit 31; this build always admits it).
         try
         {
             await packages.ResolveAsync(packageRef, cancellationToken);

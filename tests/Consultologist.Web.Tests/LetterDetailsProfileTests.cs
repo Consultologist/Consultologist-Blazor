@@ -627,6 +627,23 @@ public class LetterDetailsProfileTests : ClientRenderTestContext
     }
 
     [Fact]
+    public void WithTheEngineAccepting31_AndNoPreview_ThePreviewsAndTheHintShow()
+    {
+        // #1571: the engine after the bump lists 31 among the accepted versions and has no preview versions.
+        WorkflowService.GetEngineAsync().Returns(new EngineView("abc", null, null,
+            AcceptedSpecVersions: Enumerable.Range(5, 27).ToArray(), PreviewSpecVersions: Array.Empty<int>()));
+        WithSaved(closing: "Kind regards,\nDr A. Sample");
+        WithChosenSignature("Dr A. Sample");
+
+        var page = RenderProfile();
+
+        Assert.Single(page.FindAll(".letter-details-card"));
+        Assert.Single(page.FindAll(".letter-closing-preview"));
+        Assert.Single(page.FindAll(".letter-signature-preview"));
+        Assert.Equal(2, page.FindAll(".letter-details-hint").Count);
+    }
+
+    [Fact]
     public void TheSignaturesPreview_RendersTheChosenBlock()
     {
         WithEngineAdmitting31();

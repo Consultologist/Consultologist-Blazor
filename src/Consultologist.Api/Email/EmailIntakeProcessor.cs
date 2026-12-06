@@ -58,6 +58,7 @@ public sealed class EmailIntakeProcessor
     private readonly IConsultGenerationJobStarter _jobStarter;
     private readonly IWorkflowPackagePinResolver _pinResolver;
     private readonly IWorkflowPackageStore _packageStore;
+    private readonly V31.ICompiledPackageStore _compiledStore;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<EmailIntakeProcessor> _logger;
 
@@ -69,6 +70,7 @@ public sealed class EmailIntakeProcessor
         IConsultGenerationJobStarter jobStarter,
         IWorkflowPackagePinResolver pinResolver,
         IWorkflowPackageStore packageStore,
+        V31.ICompiledPackageStore compiledStore,
         TimeProvider timeProvider,
         ILogger<EmailIntakeProcessor> logger)
     {
@@ -79,6 +81,7 @@ public sealed class EmailIntakeProcessor
         _jobStarter = jobStarter;
         _pinResolver = pinResolver;
         _packageStore = packageStore;
+        _compiledStore = compiledStore;
         _timeProvider = timeProvider;
         _logger = logger;
     }
@@ -479,12 +482,30 @@ public sealed class EmailIntakeProcessor
     /// the authority on legality, so a miss here degrades to legacy assignment
     /// rather than failing the message. The store caches resolved versions, so
     /// this is a cache hit by the time the starter asks again.
+    ///
+    /// #1571: as the job start does, the 31 store is asked first. A 31 pin's
+    /// declarations are its plan's, as the starter reads the request against
+    /// them (<see cref="V31.V31JobStarter.ManifestOf"/>); a refused load is
+    /// read as a miss here, since the starter records the refusal. A version
+    /// with no 31 stamp, or a registry the 31 store could not read, is the
+    /// 5 to 30 store's, as before.
     /// </summary>
     private async Task<IReadOnlyList<WorkflowInputSpec>> DeclaredInputsAsync(string appUserId, CancellationToken cancellationToken)
     {
         try
         {
             var packageRef = await _pinResolver.ResolvePinAsync(appUserId, cancellationToken);
+            var load = await _compiledStore.TryLoadAsync(packageRef, cancellationToken);
+            if (load is { Unreadable: false })
+            {
+                if (load.Plan is { } plan)
+                    return V31.V31JobStarter.ManifestOf(plan).Inputs!;
+
+                _logger.LogWarning(
+                    "Email intake could not read the pinned package's declared inputs; assigning as legacy. RefusalId={RefusalId}", load.RefusalId);
+                return Array.Empty<WorkflowInputSpec>();
+            }
+
             var package = await _packageStore.ResolveAsync(packageRef, cancellationToken);
 
             // #428: the declarations themselves, not just the ids — which input

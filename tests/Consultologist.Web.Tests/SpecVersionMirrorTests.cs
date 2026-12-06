@@ -22,7 +22,7 @@ public class SpecVersionMirrorTests
     public void ThePickersFloor_IsTheOldestFormatTheEngineRuns()
     {
         Assert.Equal(
-            WorkflowPackageStore.SupportedSpecVersions.Min(),
+            WorkflowPackageManifestJson.ReaderSpecVersions.Min(),
             WorkflowPackagePicker.MinSupportedSpecVersion);
     }
 
@@ -60,7 +60,7 @@ public class SpecVersionMirrorTests
         // lag by name; #1164 brought the editor's chain to 26 — the equality again;
         // #1237 moved the set and both ceilings to 27 at once.
         Assert.Equal(
-            WorkflowPackageValidator.AcceptedSpecVersions.Max(),
+            WorkflowPackageManifestJson.ReaderSpecVersions.Max(),
             Templates.NewestSpecVersion);
     }
 
@@ -71,7 +71,7 @@ public class SpecVersionMirrorTests
         // at. The two ceilings meet whenever the engine runs the newest format
         // the registry accepts — as they do at ten (#500).
         Assert.Equal(
-            WorkflowPackageStore.SupportedSpecVersions.Max(),
+            WorkflowPackageManifestJson.ReaderSpecVersions.Max(),
             Templates.RunnableSpecVersion);
     }
 

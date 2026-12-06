@@ -59,6 +59,7 @@ using Consultologist.Api.Workflow;
 using Microsoft.Extensions.Configuration;
 
 using Consultologist.PackageFormat;
+using Consultologist.PackageFormat.V31;
 const string DefaultRegistry = "https://consultpubcaeast.blob.core.windows.net";
 const string PackagesContainer = "workflow-packages";
 
@@ -123,6 +124,11 @@ var stranded = new List<string>();
 var checkedCount = 0;
 var stampedCount = 0;
 var skipped = 0;
+// #1571 (D5): stamped 31 versions, counted apart from skipped. A 31 version
+// runs against the agents catalogue the engine bundles, checked at its load,
+// so no catalogue publish strands one. (An unstamped 31 version is not in the
+// chain: it does not exist yet.)
+var spec31 = 0;
 
 foreach (var package in chain.Packages.OrderBy(p => p.Name, StringComparer.Ordinal))
 {
@@ -131,9 +137,15 @@ foreach (var package in chain.Packages.OrderBy(p => p.Name, StringComparer.Ordin
         var reference = $"{package.Name}@{version}";
         var spec = package.SpecVersions?.GetValueOrDefault(version);
 
+        if (spec == PublishedStamp.SpecVersion)
+        {
+            spec31++;
+            continue;
+        }
+
         // Already unloadable whatever this catalog says: the store refuses the
         // spec version before it ever consults a contract.
-        if (spec is not int specVersion || !WorkflowPackageStore.SupportedSpecVersions.Contains(specVersion))
+        if (spec is not int specVersion || !WorkflowPackageManifestJson.ReaderSpecVersions.Contains(specVersion))
         {
             skipped++;
             continue;
@@ -261,6 +273,7 @@ if (File.Exists(formatsIndexPath))
 
     var formats = formatsCheck.Catalog!;
     var formatChecked = 0;
+    var formatSpec31 = 0;
     Console.Out.WriteLine($"candidate: {formats.ResolvedRef} ({formats.Formats.Count} formats)");
 
     foreach (var package in chain.Packages.OrderBy(p => p.Name, StringComparer.Ordinal))
@@ -270,7 +283,13 @@ if (File.Exists(formatsIndexPath))
             var reference = $"{package.Name}@{version}";
             var spec = package.SpecVersions?.GetValueOrDefault(version);
 
-            if (spec is not int specVersion || specVersion < 25 || !WorkflowPackageStore.SupportedSpecVersions.Contains(specVersion))
+            if (spec == PublishedStamp.SpecVersion)
+            {
+                formatSpec31++;
+                continue;
+            }
+
+            if (spec is not int specVersion || specVersion < 25 || !WorkflowPackageManifestJson.ReaderSpecVersions.Contains(specVersion))
             {
                 continue;
             }
@@ -326,12 +345,13 @@ if (File.Exists(formatsIndexPath))
         }
     }
 
-    Console.Out.WriteLine($"{formatChecked} package version(s) at 25 or later name a catalogue format");
+    Console.Out.WriteLine(
+        $"{formatChecked} package version(s) at 25 to 30 name a catalogue format, {formatSpec31} at specVersion 31 (checked at their load)");
 }
 
 Console.Out.WriteLine(
     $"{checkedCount} package version(s) declare a schema ({stampedCount} stamped), {skipped} skipped (unsupported specVersion or no schema), "
-        + $"{stranded.Count} would be stranded");
+        + $"{spec31} at specVersion 31 (checked at their load), {stranded.Count} would be stranded");
 
 if (stranded.Count > 0)
 {

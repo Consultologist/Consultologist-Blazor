@@ -22,6 +22,8 @@ public class EmailIntakeProcessorTests
     private readonly IConsultGenerationJobStarter _starter = Substitute.For<IConsultGenerationJobStarter>();
     private readonly IWorkflowPackagePinResolver _pinResolver = Substitute.For<IWorkflowPackagePinResolver>();
     private readonly IWorkflowPackageStore _packageStore = Substitute.For<IWorkflowPackageStore>();
+    // #1571: unstubbed, every load is null (no 31 stamp), so a pin is the 5–30 store's, as before.
+    private readonly Consultologist.Api.V31.ICompiledPackageStore _compiled = Substitute.For<Consultologist.Api.V31.ICompiledPackageStore>();
     private readonly DurableTaskClient _client = Substitute.For<DurableTaskClient>("test");
     private readonly FakeTimeProvider _time = new(DateTimeOffset.Parse("2026-07-25T12:00:00Z"));
 
@@ -76,6 +78,7 @@ public class EmailIntakeProcessorTests
             _starter,
             _pinResolver,
             _packageStore,
+            _compiled,
             _time,
             logger ?? NullLogger<EmailIntakeProcessor>.Instance);
     }
@@ -150,6 +153,23 @@ public class EmailIntakeProcessorTests
         _packageStore.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
             .Returns(new WorkflowPackage(V9Fixtures.Structured()));
     }
+
+    /// <summary>
+    /// #1571: the account pinned to a 31 version, <paramref name="load"/> its 31 load; the 5–30 store meets its 31 manifest
+    /// as it does (the reader's refusal).
+    /// </summary>
+    private void With31Pin(Consultologist.Api.V31.CompiledLoad load)
+    {
+        var pin = new WorkflowPackageRef("example-two-documents", "v2026.12.1");
+        _pinResolver.ResolvePinAsync("user-1", Arg.Any<CancellationToken>()).Returns(pin);
+        _compiled.TryLoadAsync(pin, Arg.Any<CancellationToken>()).Returns(load);
+        _packageStore.ResolveAsync(pin, Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<WorkflowPackage>(new WorkflowPackageSpecVersionException(
+                pin.ToString(), 31, WorkflowPackageManifestJson.ReaderSpecVersions, WorkflowPackageStore.SupportedSpecVersions)));
+    }
+
+    private static Consultologist.Api.V31.CompiledLoad Loaded(string package) =>
+        new(V31Migration.EquivalenceFixture.Plan(package), null, null, null);
 
     private void SetupSingleUnread()
     {
@@ -1285,5 +1305,122 @@ public class EmailIntakeProcessorTests
         Assert.Equal(1, summary.Accepted);
         await _mail.DidNotReceiveWithAnyArgs().ListFolderMessagesAsync(default!, default!, default, default);
         await _mail.DidNotReceive().EnsureInboxChildFolderAsync(Mailbox, "Queued", Arg.Any<CancellationToken>());
+    }
+    // ---- #1571: a 31 pin's declared inputs are its compiled plan's ----------
+
+    [Fact]
+    public async Task A31Pin_WithADeclaredDocumentInput_TakesTheAttachmentIntoThatInput()
+    {
+        With31Pin(Loaded("example-two-documents"));
+        SetupAcceptedSender(Message(hasAttachments: true));
+        WithAttachments(Attachment("prior_notes.txt", "Old records."));
+
+        var summary = await CreateProcessor().RunOnceAsync(_client, CancellationToken.None);
+
+        Assert.Equal(1, summary.Accepted);
+        await _starter.Received(1).StartAsync(
+            _client,
+            Arg.Is<ConsultGenerationRequest>(r =>
+                r.Inputs!["consult_draft"] == "Referral body"
+                && r.InputFiles!.Count == 1
+                && System.Text.Encoding.UTF8.GetString(r.InputFiles["prior_notes"][0].Content) == "Old records."),
+            "user-1",
+            Arg.Any<ConsultGenerationJobOrigin>(),
+            Arg.Any<CancellationToken>());
+        await _packageStore.DidNotReceiveWithAnyArgs().ResolveAsync(default!, default);
+    }
+
+    [Fact]
+    public async Task A31Pin_WhoseInputTakesSeveralDocuments_TakesNumberedAttachmentsInOrder()
+    {
+        With31Pin(Loaded("example-structured-intake"));
+        SetupAcceptedSender(Message(hasAttachments: true));
+        WithAttachments(Attachment("prior_notes-2.txt", "Two."), Attachment("prior_notes-1.txt", "One."));
+
+        var summary = await CreateProcessor().RunOnceAsync(_client, CancellationToken.None);
+
+        Assert.Equal(1, summary.Accepted);
+        await _starter.Received(1).StartAsync(
+            _client,
+            Arg.Is<ConsultGenerationRequest>(r =>
+                r.InputFiles!["prior_notes"].Count == 2
+                && System.Text.Encoding.UTF8.GetString(r.InputFiles["prior_notes"][0].Content) == "One."
+                && System.Text.Encoding.UTF8.GetString(r.InputFiles["prior_notes"][1].Content) == "Two."),
+            "user-1",
+            Arg.Any<ConsultGenerationJobOrigin>(),
+            Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>#1571: the account pinned to a 5–30 version, <paramref name="package"/> as the 5–30 store loads it; no 31 stamp.</summary>
+    private WorkflowPackageRef With5To30Pin(WorkflowPackage package)
+    {
+        var pin = new WorkflowPackageRef(package.Manifest.Name, package.Manifest.Version);
+        _pinResolver.ResolvePinAsync("user-1", Arg.Any<CancellationToken>()).Returns(pin);
+        _packageStore.ResolveAsync(pin, Arg.Any<CancellationToken>()).Returns(package);
+        return pin;
+    }
+
+    [Fact]
+    public async Task A30Pin_IsReadFromThe5To30Store_AsBefore()
+    {
+        var pin = With5To30Pin(ByteEquivalence.ByteEquivalenceFixtures.Load("example-two-documents"));
+        SetupAcceptedSender(Message(hasAttachments: true));
+        WithAttachments(Attachment("prior_notes.txt", "Old records."));
+
+        var summary = await CreateProcessor().RunOnceAsync(_client, CancellationToken.None);
+
+        Assert.Equal(1, summary.Accepted);
+        await _compiled.Received(1).TryLoadAsync(pin, Arg.Any<CancellationToken>());
+        await _packageStore.Received(1).ResolveAsync(pin, Arg.Any<CancellationToken>());
+        await _starter.Received(1).StartAsync(
+            _client,
+            Arg.Is<ConsultGenerationRequest>(r => r.Inputs!["consult_draft"] == "Referral body" && r.InputFiles!.ContainsKey("prior_notes")),
+            "user-1",
+            Arg.Any<ConsultGenerationJobOrigin>(),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task A5Pin_DeclaresNoInputs_AndIsReadFromThe5To30Store_AsBefore()
+    {
+        var pin = With5To30Pin(ReaderPackages.At(5));
+        SetupAcceptedSender(Message(hasAttachments: true));
+        WithAttachments(Attachment("prior_notes.txt", "Old records."));
+
+        var summary = await CreateProcessor().RunOnceAsync(_client, CancellationToken.None);
+
+        Assert.Equal(1, summary.Rejected);
+        await _compiled.Received(1).TryLoadAsync(pin, Arg.Any<CancellationToken>());
+        await _packageStore.Received(1).ResolveAsync(pin, Arg.Any<CancellationToken>());
+        await _mail.Received(1).SendMailAsync(
+            Mailbox,
+            "doc@example.com",
+            Arg.Any<string>(),
+            Arg.Is<string>(body => body.Contains("accepts a single input")),
+            Arg.Any<CancellationToken>());
+    }
+
+    public static TheoryData<string> UnusableLoads() => new() { "refused", "unreadable" };
+
+    [Theory]
+    [MemberData(nameof(UnusableLoads))]
+    public async Task A31Pin_WhoseLoadIsRefusedOrUnreadable_IsAssignedAsWhenTheDeclarationsCouldNotBeRead(string kind)
+    {
+        With31Pin(kind == "refused"
+            ? new Consultologist.Api.V31.CompiledLoad(null, "Workflow example-two-documents@v2026.12.1 could not be verified.", "S09-009", "resolve.json hash differs")
+            : new Consultologist.Api.V31.CompiledLoad(null, null, null, "RequestFailedException 503", Unreadable: true));
+        SetupAcceptedSender(Message(hasAttachments: true));
+        WithAttachments(Attachment("prior_notes.txt", "Old records."));
+
+        var summary = await CreateProcessor().RunOnceAsync(_client, CancellationToken.None);
+
+        Assert.Equal(1, summary.Rejected);
+        await _starter.DidNotReceiveWithAnyArgs().StartAsync(default!, default!, default!, default!, default);
+        await _mail.Received(1).SendMailAsync(
+            Mailbox,
+            "doc@example.com",
+            Arg.Any<string>(),
+            Arg.Is<string>(body => body.Contains("accepts a single input")),
+            Arg.Any<CancellationToken>());
     }
 }

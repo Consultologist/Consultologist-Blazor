@@ -18,7 +18,7 @@ namespace Consultologist.Web.Tests;
 /// </summary>
 public class TemplatesV30ReadTests : ClientRenderTestContext
 {
-    internal static readonly IReadOnlyCollection<int> Accepting30 = PF.WorkflowPackageValidator.AcceptedSpecVersions.ToList();
+    internal static readonly IReadOnlyCollection<int> Accepting30 = PF.WorkflowPackageManifestJson.ReaderSpecVersions.ToList();
 
     private IRenderedComponent<Templates> RenderEditor(WorkflowPackageContentResponse fixture)
     {
