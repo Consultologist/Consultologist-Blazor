@@ -501,13 +501,40 @@ node read. So #1441 adds no producer on the model's side and no `x-evidence` val
 
 - **The agreement rule counts an `evidence` member at any depth.** A node is `grounded` when
   its format has an evidence list anywhere inside it, and every quote at every depth is
-  checked. (The owner's answer to this question repeated the next one's text after "Yes"; it is
-  recorded as accepted and was pointed out to the owner.)
+  checked.
 - **A `reproducible` `retrieve` node fails its promise only when the arguments and the edition
   are both the same and the reply differs.** The same arguments with a new edition is recorded
   as a change of edition.
-- **Failure kinds for a `retrieve` and a `detect` node are decided together,** from the ten
-  kinds 31 has for the model service (v31 part 09). Still open.
+### Failures of a `detect` and a `retrieve` node (2026-12-06)
+
+31 has ten failure kinds for the model service (v31 part 09), and keeps two things apart on a
+node's row: `failure`, `{ kind, status }`, for a call that gave no usable reply, and `invalid`,
+`{ reason, action, attempts }`, for a reply that arrived whole and did not pass validation.
+
+- **Eight kinds are reused with their retry rules:** `capacity`, `server-error`, `timeout`,
+  `connection`, `access`, `not-found`, `too-long` (a text over the detector's size limit) and
+  `rejected`. `filtered` and `cut-off` do not apply. The row's `failure` keeps its shape.
+- **One new kind, `redirected`:** a redirect off the allowed hosts. The engine never follows it,
+  it is not retried, and the record keeps the status but not the address it pointed to.
+- **A polled job** (the health service is called as a job) that fails is `server-error`, and one
+  that does not finish in time is `timeout`. The time allowed is in the detector's entry in
+  `detectors.json`.
+- **A reply the engine cannot read as the service's reply is `server-error`,** retried like any
+  other; 31 treats a 200 that is not a finished reply the same way.
+- **A well-formed reply whose mapped value fails the node's format is recorded in `invalid`,**
+  with `action: "fail"` and one attempt. It always fails the node: sending the same request
+  again gives the same reply. No `bad-reply` kind is added (proposed and withdrawn).
+- **The `reason` names the member that failed and the rule, never its text,** for example
+  `findings[3].certainty: not one of the format's values`, because the value could hold patient
+  text.
+- **The clinician's sentences name the detector or the service** in place of "the model
+  service": one new set per node kind, with the name shown taken from the catalogue entry.
+
+- **`detect` and `retrieve` nodes have no `onInvalid` member,** and it is not written as
+  `null`. This follows 31, where each node kind has its own member list (v31 part 01 § 5.2) and
+  `onInvalid` is a prompt member of the agent node only. Publish refuses one that is written,
+  with a sentence for the author such as *"Node '\<id\>' is a detect node; it has no onInvalid,
+  and an invalid reply always fails it."*
 
 **To find before the plan:** whether the SNOMED server offers a plain HTTP route beside its
 tool endpoint, which decides how the engine calls the first service.
