@@ -289,6 +289,9 @@ and reasoning effort were sent straight to the model in project `consultologist-
 with the owner's signed-in account and nothing created. It is the attested definition, not the
 agent. The prompt asked "Is letrozole recommended for the patient?" and gave the sentence.
 
+*Corrected 2026-12-08:* `judgement` version 1 is in Foundry since Milestone 39's area 19 (PR #1584).
+The result stands, since the attested definition was what was sent.
+
 - **16 of 16, on two runs.** It caught the brand name, the misspelling and the mother case.
 - **It corrected a spelling without saying so:** for "letrazole" its reason said the text
   "recommends starting letrozole". Under `grounded`, a quote written that way fails the exact

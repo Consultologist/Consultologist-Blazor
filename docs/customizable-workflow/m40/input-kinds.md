@@ -365,11 +365,12 @@ Decided here, so that the declaration changes once.
 | The record's header holds each document input's extraction steps, with `converter` always `null`. | PR #1531 decision 12 |
 | At 31 Markdown is Markdig 0.41.3 with thirteen extensions, raw HTML disabled and standard line handling, one pipeline for the PDF, the Web and `plain()`. 5 to 30 keep the older pipeline. | `ConsultMarkdown.cs` on `m39-build` at `9a237739`; PR #1541 (area 13, the third fix-first group) |
 | A `markdown_block` read stands alone on its line. | PR #1548 (area 14, ruling 2); S05-066, S05-067 |
-| Create draws a 31 input from its format; a boolean is a three-state select that starts unset; a blank optional input is left out. | PR #1539 D2, D3 |
+| Create draws a 31 input from its format; a boolean is a three-state select that starts unset; a blank optional input is sent as `null` and hashed as absent. | PR #1539 D2, D3; part 09 § 9 |
 | A form-filled input is recorded with origin `typed` (#1542 revisits it). | PR #1539, *Where the spec was silent* |
 | An input has the members `label`, `description`, `format`, `required` and `channel`, every one present, and no `default`. | part 02 § 8 |
 | An input's origin in the record is one of `typed`, `document`, `previous-run`, `transcript`. | part 08 |
-| A per-run macro choice is an optional boolean input, read as `=== true` or `!== false`. | PR #1532 R7; #1456 |
-| Every render and operation runs in the invariant culture. | PR #1529 D13 |
+| A per-run macro choice is an optional boolean input, read as `=== true` or `!== false`. | part 02 § 10; #1456 |
+| Every render and operation runs in the invariant culture. | part 03 § 9; part 08 (`versionsRan.culture`) |
 
-These are checked again in the reconciliation pass (`README.md` § Planning against a moving M39).
+These were checked against `main` on 2026-12-08 and hold; three rows were corrected
+(`reconciliation.md`).

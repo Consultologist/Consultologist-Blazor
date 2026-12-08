@@ -3,6 +3,30 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 5 (2026-12-08)
+
+**Milestone 39 is closed** (2026-12-07; 56 issues). Area 19 merged into `main` (#1581), 31 has been
+on since v2026.12.4 (2026-12-06), and #1590 added an *As landed* note to the v31 design.
+
+**The reconciliation with `main` is done.** `main` at `e3b9d0be` was merged into `m40-planning`
+(signed merge `8a5aa661`, no conflict). Every Milestone 39 fact in the three notes was checked
+against `main` and holds; four stale statements were corrected. What the build settled that the
+plans must absorb is in `reconciliation.md`, 34 points, each with the round or plan that takes it.
+
+**Opened:** #1591 (a live-model test suite), left without an issue when #1449 closed.
+
+**New in the milestone since session 4:** #1589 (a completed 31 job reports `Success: false`),
+#1591.
+
+**State at close:** the merge, `reconciliation.md` and the corrections
+to `input-kinds.md` and `producers.md` are committed and pushed. Nothing is held.
+
+**Next session:**
+
+1. The round on #1479 (the `via` value), agreed by the owner on 2026-12-08. Take points 1 to 5 of
+   `reconciliation.md` into it.
+2. Then #1471's leftovers (points 8 to 13 too), then #1415, #1416, #1445.
+
 ## Session 4 (2026-12-06): the milestone and M39's areas 17 to 20 re-read
 
 **The milestone on 2026-12-06:** 77 open, 4 closed. Since 2026-11-30: #1538 closed; two issues
