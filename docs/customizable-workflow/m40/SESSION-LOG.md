@@ -29,10 +29,18 @@ its entry's; one detector or service per format; one version per name in `requir
 **Posted and closed:** the round is committed and pushed, posted on #1479 and #1586, and #1479 is
 closed as not planned, on the owner's word. Nothing is held.
 
+**Round 6, the operation set (#1471), is settled** (`producers.md` § Round 6): a list operation is
+an inner scope with one meaning for `item.parent`; the typing; the `null` and empty-list answers;
+`merge` on lists only; `first` and `last` allowed; `substr` still refused; the custom check
+operations kept; the findings format's enums and strings; the printer's function form.
+
+**Posted:** the round is committed and pushed, and posted on #1471 (which stays open) and #1440.
+
 **Next session:**
 
-1. #1471's leftovers, with points 8 to 13 of `reconciliation.md`.
-2. Then #1415, #1416, #1445.
+1. #1415, then #1416, then #1445.
+2. Point 13 of `reconciliation.md` (the grammar of an evidence `source`) is still open; it was not
+   in round 6.
 
 ## Session 4 (2026-12-06): the milestone and M39's areas 17 to 20 re-read
 

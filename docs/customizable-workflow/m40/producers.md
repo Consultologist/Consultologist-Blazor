@@ -725,9 +725,61 @@ Left for the plan: the startup check covers the new files (a defect stops the ho
 `requires.features` and the closed `resolve.schema.json` (`reconciliation.md`, point 5); and the
 `grounded` rows the 32 catalogue needs, since publish refuses an agent node with no row.
 
+## Round 6 (2026-12-08): the operation set (#1471)
+
+**Facts found.** 31 refused the list operations only because the checker could not type what
+`var` names inside them (part 03 § 5.1). `substr` was refused on #1386 (2026-11-14) because it
+counts UTF-16 units and can split a character, cuts across Markdown, and has no single stored
+form for "to the end"; `trim`, `plain` and `size` cover its uses. List positions in a path are
+refused because pairing two lists by position "would put a heading over the wrong text" after an
+`if`, an `until` or a reordered `index.json` (part 04 § 2.5). Inside a `for` body `item` is the
+innermost loop's item and `item.parent` the enclosing loop's, refused in an outermost loop
+(part 04 § 2.6). `===` on text is refused except against `null`, and allowed on data and enums
+(#1549 ruling 16). In json-logic-js, read and not run: on an empty list `all` is false, `some`
+false and `none` true; `filter` and `map` of a value that is not a list give an empty list;
+`merge` wraps an operand that is not a list.
+
+Decided by the owner:
+
+- **A list operation is an inner scope, like a loop.** `item` is its element, and `item.parent`
+  is the item of the next enclosing loop or list operation, refused where nothing encloses. So
+  `item.parent` has one meaning everywhere. A list operation's `item` has `.value` only, and
+  `.accumulator` in `reduce`.
+- **Typing.** `filter` gives a list of the same element type; `map` a list of its rule's type;
+  `some`, `all` and `none` a boolean. The rule of `filter`, `some`, `all` and `none` must type
+  as boolean, which is stricter than native and the rule 31 has for conditions.
+- **A `null` list:** `filter`, `map`, `merge`, `first` and `last` give `null`; `some` and `all`
+  give false; `none` gives true. Unknown stays unknown, as with `size` and the text operations,
+  where native gives an empty list. A rule that gives `null` for an element counts as false.
+- **An empty list keeps the native answers:** `all` false, `some` false, `none` true. `all`
+  being false matches `all_pass` failing when nothing was judged.
+- **`merge` takes only lists of one element type.** Any other operand is refused at publish;
+  native wrapping of a single value would be a second spelling of a one-element list.
+- **`first` and `last` are allowed, and list positions in a path stay refused.** #1406's reason
+  is pairing two lists by position, and these read one. The author documentation says to pair
+  through a loop's `.items`.
+- **`substr` stays refused at 32.** #1386's three reasons hold, and the measured rule did not
+  need it.
+- **`all_pass`, `count_pass` and `terms_subset` stay as built.** They return a check result and
+  skip elements that did not complete. No custom operation is replaced by a standard one, or the
+  reverse.
+- **The findings format's types.** `category`, `certainty`, `conditionality`, `association` and
+  `temporality` are enums; a code's `system` and `code` are plain strings; a finding's `text` is
+  a text format. `===` then works on the members a rule filters by, 31's rule on text stays, and
+  a drug name is matched with `lower` and `in` against a written list.
+- **The printer writes a list operation as a function,** for example
+  `some(node.findings.value.findings, item.value.category = "MedicationName")`, the form 31 uses
+  for every named operation.
+
+Left for the plan (`reconciliation.md`, points 10 to 12): the checker, the printer's parser, the
+conformance vectors and `plainConverts` all learn the new operations; each new operation's `null`
+row becomes a conformance vector; the cost per element under the evaluator's lock is still
+unmeasured; a rule holding `matches` or `has_word` runs in an activity. #1453 (revisiting the
+null rules) is its own issue and was not touched.
+
 ## Still to do
 
-- **Still to grill:** the operation set's typing and `substr` (#1471), closed formats as verifiable
+- **Still to grill:** closed formats as verifiable
   (#1415), one classifier answering several questions (#1416), and recording an agent's tool
   calls (#1445).
 - **#1441 is closed** (2026-12-06, on the owner's word). **#1440 stays open** and closes when
