@@ -1,7 +1,11 @@
 # specVersion 31 — the package format, redesigned
 
-> **Status:** design, **revision 1** (2026-11-17). Milestone 39, #1388. Decided with the package
-> author from 2026-11-13 to 2026-11-17; nothing in it is built yet. This is a design, not a
+> **Status:** **shipped.** specVersion 31 is on in production since release v2026.12.4
+> (2026-12-06); Milestone 39 closed 2026-12-07. The design ends at **revision 10** (2026-11-18), and
+> what the build changed is in the area issues' rulings; see *As landed* below.
+>
+> *Design history:* revision 1 (2026-11-17), Milestone 39, #1388. Decided with the package
+> author from 2026-11-13 to 2026-11-17. This is a design, not a
 > step-by-step plan: the Milestone 39 issues are its sections and take their decisions from it.
 > Where an issue comment disagrees with this text, the later of the two is the decision, and this
 > document is corrected. Every point is now decided (revision 6); refusal sentences follow the
@@ -47,6 +51,22 @@
 > **Revision 9** (2026-11-18): the operational layer — a record blob for every job that ends, idempotent row writes, minimal monitoring and alerts, retried deliveries, and a gate on the orchestration history's size and replay time.
 >
 > **Revision 10** (2026-11-18): a final review — a `delivering` state inside the one sealed record, the drain defined, function bodies inline with sub-orchestrations deferred (#1493), the converter's library in #1447, and build owners for the operational work (#1490–#1492).
+>
+> ***As landed* (2026-12-07):** built in areas 00–20 (#1497–#1510, #1543, #1549, #1556, #1560,
+> #1570, #1571, #1575; parent #1496), each merged into `m39-build` for review and carried to
+> `main` by #1568, with area 19 (turning 31 on) merged into `main` directly as #1581.
+> - **Releases:** v2026.12.1 (2026-12-05) shipped the build with 31 off. v2026.12.2 moved the drain,
+>   the bulk publish and the pin restore to `Operator/` routes (#1587), and v2026.12.3 stamps a 31
+>   `concept_list` reply's `source` before checking it (#1588). **v2026.12.4 (2026-12-06) turned 31
+>   on**: accepted and supported specVersions 5–31, package-format v2026.12.2, provenance
+>   v2026.12.1, and no preview setting.
+> - **Content:** the ten public packages were published at 31 as v2026.12.1, and the default and
+>   operator pins moved to `test/general@v2026.12.1`. A pinned smoke run completed at record storage 12.
+> - **Satellites:** the Teams agent and the Zoom app read the 31 `Current` contract. The Teams agent
+>   reads a 31 job's released deliverables from `Rows`, verified live 2026-12-08.
+> - **Moved to Milestone 40:** #1473 (author documentation for "compute it in a node, then name
+>   it", not written), #1589 (a completed 31 job reports `Success: false`), #1553 (the build's
+>   deferred minors), #1422 (the Serverless Workflow export) and #1493 (function sub-orchestrations).
 >
 > It replaces the [working notes](../package-format-redesign-notes.md) (2026-11-14), which are kept
 > unchanged.
