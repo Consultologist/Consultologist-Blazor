@@ -19,13 +19,20 @@ plans must absorb is in `reconciliation.md`, 34 points, each with the round or p
 #1591.
 
 **State at close:** the merge, `reconciliation.md` and the corrections
-to `input-kinds.md` and `producers.md` are committed and pushed. Nothing is held.
+to `input-kinds.md` and `producers.md` are committed and pushed.
+
+**Round 5, the `via` value (#1479), is settled** (`producers.md` § Round 5): no `producer` route;
+`custom` takes `generated` and `grounded` only; the catalogue refuses a row whose format is not
+its entry's; one detector or service per format; one version per name in `requires`; the same
+`binding` object on every row; the rename only in the 32 folder.
+
+**Posted and closed:** the round is committed and pushed, posted on #1479 and #1586, and #1479 is
+closed as not planned, on the owner's word. Nothing is held.
 
 **Next session:**
 
-1. The round on #1479 (the `via` value), agreed by the owner on 2026-12-08. Take points 1 to 5 of
-   `reconciliation.md` into it.
-2. Then #1471's leftovers (points 8 to 13 too), then #1415, #1416, #1445.
+1. #1471's leftovers, with points 8 to 13 of `reconciliation.md`.
+2. Then #1415, #1416, #1445.
 
 ## Session 4 (2026-12-06): the milestone and M39's areas 17 to 20 re-read
 

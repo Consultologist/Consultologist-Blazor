@@ -675,10 +675,59 @@ same code as `if`, and a three-operand `<` is `a < b and b < c`; both are origin
 list is the pairing #1406 rules out; `first` and `last` read one list by position and need
 checking against that reason.
 
+## Round 5 (2026-12-08): the `via` value (#1479)
+
+**What 31 built** (read on `main`; `AgentBindings.cs`, part 02 § 7, part 07, part 08). A binding
+is found by who owns the format, with no order of attempts and no fallback: a registry or
+catalogue format through `formats.<format>.<producer>`, a package's or function's own format
+through `custom.<producer>`, "never the other way". `via` records the route, `"format"` or
+`"custom"`, in `resolve.json`'s `bindings` and in the record's `agent.binding`. `"producer"` is
+reserved and refused. The built catalogue (`v2026.12.2`) has six format rows, all `generated`,
+and `custom.generated` pointing at `custom-json` version 1.
+
+**Why the route #1479 asked for is not needed.** Its case was one extraction agent for every
+`extracted` format. Since round 1 extraction is a step the engine runs on an input, with no agent
+to bind. `grounded` is an agent node and fits the two routes. `detected` and `retrieved` are bound
+by format. No producer is left whose agent, detector or service is chosen by producer alone.
+
+Decided by the owner:
+
+- **There is no `producer` route.** Every binding is found by format, or by `custom` for a
+  package's own format. `"producer"` stays refused in `via` at 32, and there is no order of
+  attempts to define. #1479 is closed as not needed (2026-12-08).
+- **`custom` takes only the producers a model serves: `generated` and `grounded`.** A `detect`
+  or `retrieve` node on a package's own format is refused at publish, since a detector or a
+  service returns the one format its entry names. Proposed sentence, not yet reviewed: "Node
+  '<id>' is a detect node with the package's own format '<format>'; a detector returns a
+  catalogue format, so name one the catalogue binds." The same for a `retrieve` node and a
+  service.
+- **Publishing the catalogue refuses a `detected` or `retrieved` row whose format is not the one
+  the bound entry names.** The mismatch is caught in the catalogue, never in a package.
+- **One detector or service per format in Milestone 40.** Two lookups that return the same shape
+  need two formats. Choosing among several bindings is #1586 (Milestone 42).
+- **One version per name in `requires`, for agents, detectors and services,** as 31 has for
+  agents (A07-014, #1504 ruling 4). The row's `version` lets the catalogue bind two formats to
+  two versions of one name; a package using both is refused. The owner asked what lifting it
+  means: `requires` would map a name to a list of versions, the record needs no change, and one
+  job could hold results from two versions of one model. Kept, because the case arises only from
+  a catalogue we publish ourselves, and lifting it later is an addition. The list form is to be
+  noted on #1586 (done).
+- **A `detect` or `retrieve` row carries the same `binding` object as an agent row:** `detector`
+  and `service` are `{ name, version, binding }`, with `binding` `{ format, producer, via }` and
+  `via` always `"format"`. History shows the route the same way for all three.
+- **The rename to `{ name, version }` is made only in the 32 folder.** `agents/v32/` gets its own
+  `bindings.json`, `agents.json`, `detectors.json` and `services.json`; `spec-versions.json`
+  gains `"32": "v32"`; the engine reads each folder with that version's reader, and the 31 folder
+  and reader stay as built. Versions are integers in a row and written as a key in the
+  definition files, as in `agents.json`.
+
+Left for the plan: the startup check covers the new files (a defect stops the host);
+`requires.features` and the closed `resolve.schema.json` (`reconciliation.md`, point 5); and the
+`grounded` rows the 32 catalogue needs, since publish refuses an agent node with no row.
+
 ## Still to do
 
-- **Still to grill:** the `via` value now that bindings have `detected` and `retrieved` rows
-  (#1479), the operation set's typing and `substr` (#1471), closed formats as verifiable
+- **Still to grill:** the operation set's typing and `substr` (#1471), closed formats as verifiable
   (#1415), one classifier answering several questions (#1416), and recording an agent's tool
   calls (#1445).
 - **#1441 is closed** (2026-12-06, on the owner's word). **#1440 stays open** and closes when
