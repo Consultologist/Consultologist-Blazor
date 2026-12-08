@@ -51,13 +51,47 @@ step one triage round over the remaining issues, before more grilling? Recommend
 sorted into "needed for the first slices", "a quick ruling" or "move to Milestone 42", with a
 recommendation, for the owner to rule on.
 
-**State at close (2026-12-08):** `m40-planning` on GitHub is at `dff36e74`. This entry's last two
-paragraphs were committed and pushed after it. Nothing is held.
+**A critique of the direction** (the owner asked for one, 2026-12-08: "Be critical. Now it is
+cheap, later it is more expensive"). Given by the planning agent and not yet answered or ruled on;
+none of it changes a decision until the owner says so.
+
+1. **`detected` carries a lot for something that failed its own bar.** It scored 11 of 16 on eight
+   fictional notes, too small a sample to trust either way. It still drove a new node kind, a
+   catalogue file, new failure handling, a record change and the whole expansion of the rule
+   language. Its price, paid-tier limits and Canada Central availability are unchecked.
+2. **The rule language grew past its evidence.** The measured rule needed `filter`, `map`, `some`
+   and `last`. `all`, `none`, `reduce`, `merge`, `missing_some`, the formatter and
+   `item.accumulator` were added after; `reduce` has no use case on record. The cost is in the
+   checker, the printer and the conformance vectors, and grows with each operation.
+3. **`detect` and `retrieve` are one mechanism designed twice:** the engine calls an attested
+   outside service and checks the reply against a format. There are two kinds, two catalogue
+   files, two record members and two `requires` members. One kind with two producers may do.
+4. **Binding a service by format is a stretch.** For agents, several could write one shape. For a
+   SNOMED lookup the format is the service, so an author picks a service by picking a format name,
+   and two lookups with one shape need two formats.
+5. **One large spec version repeats Milestone 39's shape.** 31 took 21 build areas, six of them
+   fix rounds. 32 carries files, the converter, four producers, two node kinds, the rule language
+   and node gates. Smaller versions, one per slice, would show mistakes sooner.
+6. **Seventeen rounds, no plan, nothing built.** The reconciliation found its 34 points only
+   because something had been built; decisions made without building gather the same debt.
+7. **The owner accepts nearly all the agent's recommendations,** and the agent was wrong several
+   times (`bad-reply`, the tool-call style, the `kind` member), each caught only when the owner
+   pushed. A run of "yes" answers is where such an error passes.
+8. **`grounded` promises less than its name:** that a quote exists, not that it supports the
+   claim. A clinician may read more into it.
+
+**What the agent would do:** plan and build the converter slice now, since it is decided and is
+the piece a clinician would notice; cut the rule language to the four measured operations; ask
+whether `detect` and `retrieve` are one kind before either is planned.
+
+**State at close (2026-12-08):** everything in this entry is committed and pushed, the last
+paragraphs and the critique in later commits. Nothing is held.
 
 **Next session:**
 
 1. Re-read the milestone and its open issues.
 2. Put the saved question on the triage round.
+   Ask too what the owner makes of the critique above, before more rounds.
 3. #1415, then #1416, then #1445.
 4. Point 13 of `reconciliation.md` (the grammar of an evidence `source`) is still open; it was not
    in round 6. It belongs with `grounded` (#1439) and fits in one of the three rounds.
