@@ -248,7 +248,7 @@ SSE tradeoffs:
 
 SSE should be prototyped in the deployed Azure Functions hosting environment before making it the only progress path. A polling endpoint should remain available as a fallback.
 
-## Draining before a release (#1302)
+## Draining before a release (#1302, #1570)
 
 A release replaces the code that running orchestrations replay through. Most
 releases are safe across that line, because Durable payloads only ever gain
@@ -256,31 +256,180 @@ trailing optional fields that bind null on replay. A release that changes the
 scheduler's shape (v29 design § 7) is cut **after a drain**, and any release
 may be.
 
-1. **Hold new jobs.** `Jobs__HoldNewJobs=true` (`docs/CONFIGURATION.md`,
-   "Holding new jobs for a release"). Every door then refuses a new consult by
-   name; email is queued and starts by itself once the hold clears.
+There are two ways to stop new jobs while the engine empties:
+
+- **The hold**, `Jobs__HoldNewJobs=true` (`docs/CONFIGURATION.md`, "Holding
+  new jobs for a release"). Every door refuses a new consult by name; email is
+  queued and starts by itself once the hold clears. It is an app setting, so
+  **setting it restarts the app, and so does clearing it**; running jobs replay
+  and carry on.
+- **The drain**, `POST Operator/Drain` and `POST Operator/Resume`
+  (`docs/customizable-workflow/engine-v31.md`, "The drain"). Every door still
+  answers a new job with its id and parks it (`drain/parked/<jobId>.json` on
+  the text account; the job reads *"Waiting for an update to finish"*) until
+  Resume schedules it.
+
+Which one a release uses depends on the engine it replaces.
+
+### Why it matters
+
+A job that an engine with the drain starts takes a `check-drain` step that the
+earlier engine doesn't have: its orchestration input marks it drain-aware, and
+after its schedule wait it calls `check-drain` before anything else. So a job
+must not start running on one engine and continue on the other, in either
+direction. A job still asleep on its timer, or started before the release,
+isn't affected: the first has not yet recorded a `check-drain` step, and the
+second is not drain-aware, so its replay takes no new step.
+
+### The first engine release that includes the drain
+
+The engine it replaces has no Drain route, so this release uses
+`Jobs__HoldNewJobs`, and **keeps the hold until every instance has been
+replaced**: while old and new instances both run, a job started on a new one
+could continue on an old one.
+
+1. **Hold new jobs:** set `Jobs__HoldNewJobs=true` (the app restarts).
 2. **Wait for the engine to empty.** Run `scripts/show-active-jobs.sh` until it
-   ends `Safe to release`: no orchestration running, and no `Scheduled` job
-   due to wake within the window (`--window`, default 30 minutes). What counts
-   is the task hub's own instance table (`consultologistjobsInstances` on the
-   host account), not the job index: the index holds rows left at `Queued` by
-   starts whose orchestration was never scheduled (seven from August and
-   September 2026), which would hold a drain forever. The script lists those
-   separately and doesn't count them.
-3. **Cut the release** (`gh release create vYYYY.MM.N --target main …`), and
-   wait at least five minutes after the deploy finishes before verifying, since
-   a job can land on an instance that hasn't been replaced yet.
-4. **Verify** (`Public/Engine` reports the new release; `HttpProbe` 204).
-5. **Clear the hold.** Delete the setting; queued email starts on the next poll.
+   ends `Safe to release`.
+3. **Cut the release** (`gh release create vYYYY.MM.N --target main …`) and
+   wait for the deploy to finish.
+4. **Check that every instance has been replaced**, as "Checking that every
+   instance has been replaced" below says. Until those checks pass, a job can
+   land on an instance that has not been replaced yet.
+5. **Clear the hold,** once step 4 is done: the checks have passed and at least
+   10 minutes have passed since the deploy finished. Delete the setting (the
+   app restarts); queued email starts on the next poll.
+
+### Checking that every instance has been replaced
+
+The hold, or the drain, stays on until every instance runs the release being
+deployed. After the deploy finishes:
+
+1. **Make one check.** It is two requests together: `GET Public/Engine`
+   reports the `commit` of the release being deployed, and `GET HttpProbe`
+   answers 204.
+2. **Repeat it, at least a minute after the last one,** until **10 checks in a
+   row** have passed, over **at least 10 minutes**.
+3. **If a check fails, or `Public/Engine` shows the build being replaced,
+   start the count again from zero.**
+4. **Keep the hold at least 10 minutes after the deploy finishes,** and until
+   the 10 checks have passed. Both must hold before it is cleared.
+
+This is a strong check, not proof. A request can't choose which instance
+answers it, so ten answers from the release being deployed make an instance
+left on the build being replaced unlikely, not impossible. In a rollback, the
+release being deployed is the earlier one.
+
+### Rolling back to an engine without the drain
+
+A rollback to that engine uses the hold, **never Drain**: the engine rolled
+back to has no Resume, so a parked job would never start, and a job waiting
+behind the drain would replay on an engine without `check-drain`.
+
+1. **Resume first**, on the engine still running: `POST Operator/Resume` (safe to
+   call when no drain is on).
+2. **Hold new jobs:** set `Jobs__HoldNewJobs=true` (the app restarts).
+3. **Check that nothing is parked:** `GET Operator/Drain` says `parked: 0`, or the
+   script, with `TEXT_ACCOUNT`, says `Parked jobs: none.`
+4. **Read the script's job lines before the deploy, not only its last line.** A
+   job the script marks `31` in its engine column that is asleep on its timer
+   (its line says it sleeps through the release) means **the rollback must not
+   go ahead**: it would wake on an engine without 31. Wait for it to run and
+   finish, or fix forward. The last line alone does not show this: `Safe to
+   release` is printed with such a job listed.
+5. **Wait until no job is running:** the script ends `Safe to release`.
+6. **Deploy the earlier release**, check that every instance has been replaced
+   (the steps under "Checking that every instance has been replaced"), and
+   clear the hold, as in steps 3–5 above.
+
+**After the first production 31 job, don't go back to an engine without 31:**
+fix problems in a release that supports 31. Step 4 is the same rule for a job
+that is still asleep: a 31 job in the engine column stops the rollback.
+
+### Later releases
+
+Once the drain has been tested on dev (`engine-v31.md`, "To check on dev, and
+to keep"), a release from an engine with the drain to another can use Drain
+and Resume:
+
+1. `POST Operator/Drain`.
+2. Poll `GET Operator/Drain` until `producing` is 0. It counts both
+   orchestrators, `ConsultGenerationOrchestrator` (5–30) and
+   `ConsultGenerationOrchestratorV31` (31), but only the `Pending` and `Running`
+   ones that are not asleep on a schedule or waiting for an update. It does not
+   count a `Suspended` instance, which the script does, so run the script as
+   well before the deploy. Deploy on `producing: 0` only when every job line
+   the script counts reads *"Waiting for an update to finish"*: a line whose
+   note says `suspended` holds the release until that job is resumed or
+   terminated, whatever `producing` says. Nothing ends that wait by itself:
+   the release workflow's time limit covers only `producing`, so resume or
+   terminate a suspended job before the release starts.
+3. Deploy, and check that every instance has been replaced (the steps under
+   "Checking that every instance has been replaced").
+4. `POST Operator/Resume`: parked jobs start, and waiting ones go on. Resume only
+   after those checks pass, for the same reason as the hold: a parked job must
+   not start on an instance that has not been replaced. The drain stays on at
+   least 10 minutes after the deploy finishes, and until the checks pass.
+
+### What the script says
+
+`scripts/show-active-jobs.sh` is read-only, with your own `az login`:
+
+```bash
+HOST_ACCOUNT=<host> INDEX_ACCOUNT=<index> TEXT_ACCOUNT=<text> ./scripts/show-active-jobs.sh [--window 30]
+```
+
+What counts is the task hub's own instance table (`consultologistjobsInstances`
+on the host account): every instance of either orchestrator that is `Running`,
+`Pending` or `Suspended` (a suspended job holds like a running one). The script
+prints one line per job: its id, status, source, engine (`31` or `5-30`) and a
+note. A scheduled job beyond the window is noted as sleeping through the release
+and does not change the last line. A suspended job's note is `suspended: holds
+the release until it is resumed or terminated`, whatever its index row says (one
+scheduled beyond the window keeps its own note, with `, suspended` added): a
+suspended job does not go on by itself, so under the hold it keeps the last line
+at `Wait` for ever, and under a drain `producing` does not count it. Resume or
+terminate that orchestration instance itself (its instance id is the job's id),
+not `POST Operator/Resume`, which ends a drain and does not resume a suspended
+instance; then run the script again. The job index gives each one's status and
+wake time; where a job has several index rows, a row that is not `Queued` gives
+its status. The index alone is not enough: it holds rows left at `Queued` by
+starts whose orchestration was never scheduled (seven from August and September
+2026), which would hold a drain forever. The script lists those separately and
+doesn't count them, unless the row reads *"Waiting for an update to finish"*:
+that is a job parked by a drain, and it is listed as parked.
+
+The script reads every page of both tables. If a query fails, an answer is
+not the JSON it expects, or a row lacks a column it reads, it writes one line
+on stderr, exits 1, and gives no verdict: run it again. A full page (1000
+rows) with no continuation marker is such a failed read, since the answer may
+have been cut.
+
+`TEXT_ACCOUNT` is the text account (`TextStorage__BlobServiceUri`). With it,
+and a sign-in that can list that account's blobs, the script lists the parked
+jobs' blobs (their names hold only the job's id) and says `Parked jobs: none.`
+or how many. Without it, or if that listing fails, it says *"Parked jobs: not
+checked. Ask the engine: GET Operator/Drain."*
+
+Its last line is one of three:
+
+| Last line | With the hold (the first release, a rollback) | With the drain (a later release) |
+|---|---|---|
+| `Safe to release` | Nothing is running and no scheduled job wakes within the window. Nothing is parked, if the parked jobs were checked; in a rollback, if they weren't, `GET Operator/Drain` must say `parked: 0`. Deploy. | Nothing is running, and nothing is parked if that was checked. Deploy. |
+| `Wait: N job(s) running or due` | Keep the hold and run it again. A line whose note says `suspended` stays until that job is resumed or terminated. | It counts the jobs waiting behind the drain too (*"Waiting for an update to finish"*), which carry across a deploy. Deploy on `producing: 0` from `GET Operator/Drain` only when every job line it counts reads *"Waiting for an update to finish"*; a line whose note says `suspended` holds the release until that job is resumed or terminated (`producing` does not count it). |
+| `No job is running, but N job(s) are parked by a drain: Resume before a release that uses the hold` | A drain is on, or was left on. `POST Operator/Resume`, then run it again. | Expected during a drain: deploy, then Resume. |
 
 **A scheduled job further out is not waited for.** It is an orchestration that
 has already started, asleep on a durable timer for up to seven days
 (`ConsultGenerationEngine`, `context.CreateTimer`), so the hold cannot stop it
 and a drain cannot wait for it. It wakes on the new code, having recorded
-nothing but its timer. That is safe only while payload changes stay
+only the steps before its timer (a 5–30 job has
+recorded only the call that sets up its record). That is safe only while payload changes stay
 append-only, so a release that drains still keeps them that way, as the
-second line of defence. `show-active-jobs.sh` lists those jobs with their wake
-times, so the release notes can name any that will wake on the new code.
+second line of defence. The script lists those jobs with their wake times
+(`--window`, default 30 minutes), so the release notes can name any that
+will wake on the new code. A `Scheduled` job with no wake time, or one that
+doesn't parse, counts as due.
 
 ## Architecture Choices
 

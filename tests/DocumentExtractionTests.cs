@@ -1257,7 +1257,7 @@ public class DocumentExtractionTests
 
     // ---- fixtures ------------------------------------------------------
 
-    private static byte[] TextPdf(string text, string? ownerPassword = null)
+    internal static byte[] TextPdf(string text, string? ownerPassword = null)
     {
         var document = new PdfDocument();
         var page = document.AddPage();
@@ -1298,7 +1298,7 @@ public class DocumentExtractionTests
         return bytes;
     }
 
-    private static byte[] ImageOnlyPdf(int pages = 1)
+    internal static byte[] ImageOnlyPdf(int pages = 1)
     {
         const string OnePixelJpeg =
             "/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0a"

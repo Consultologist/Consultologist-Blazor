@@ -524,6 +524,7 @@ An id names a file or folder, or a member of a keyed object.
   read after `.value` (`item.value.title`), never beside a member, and `.title` as a label applies
   only to an enumerated string, which has no fields. So a field may be called `title`
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6981863868); [part 02 § 5.3](02-types-and-inputs.md#53-object-schemas-are-fully-typed-nested-text-references-a-text-format)).
+  Registry and catalogue formats are exempt from the pattern ([part 02 § 5.3](02-types-and-inputs.md#53-object-schemas-are-fully-typed-nested-text-references-a-text-format); [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1504)); making the names consistent is #1523 (Milestone 40).
 - **`parts` and `part.<id>` keep their names:** `parts` is an agent node's header member and
   `part.` a root, neither of them an id (part 05).
 - **The migration renames reserved ids,** reports every rename and rewrites every reference to it.
@@ -695,11 +696,11 @@ function's name
 | a deliverable in the `emr` folder | `deliverable.emr.note` |
 
 - **`.` separates scopes;** `:` separates the key from the instance's item path; `/` separates the
-  path's item ids, as at 30. No id or item id contains any of them.
+  path's item ids, as at 30; `#<n>` marks a pass of a `while` ([ruled by the owner](https://github.com/Consultologist/Consultologist-Blazor/issues/1506#issuecomment-7064144456), ruling 2). No id or item id contains any of them.
 - **Sub-rows** extend an instance's key with `/`: `…/render:<n>`, `…/macro:<id>`, `…/spot:<n>` and
   `…/if:<site>`, for example
   `node.standards.assessment:7/if:macro.letrozole_prescription_text`
-  ([part 08](08-record.md)). Item paths never contain `:`.
+  ([part 08](08-record.md)). Item paths never contain `:` or `#`.
 - **Mermaid ids replace `.` with `__`:** `node__sections__paragraphs__draft_paragraph`
   ([part 09](09-engine-and-pages.md)).
 - **Keys are used everywhere at 31,** never only where an id repeats: one key form, no

@@ -52,7 +52,7 @@ a `kind: agent` node's header holds the members that govern its prompt and reply
 
 | Member | Type | Null | Meaning |
 |---|---|---|---|
-| `onInvalid` | `"retry"` or `"fail"` | no | what an invalid reply does: a reply that fails its format, or a macro marker check (§ 8.6). `retry` asks once more; `fail` fails the job. As at version 30. |
+| `onInvalid` | `"retry"` or `"fail"` | no | what an invalid reply does: a reply that fails its format, or a macro marker check (§ 8.6). `retry` asks once more; `fail` fails the job. As at version 30, but for 30's `flag`, which kept a reply that did not fit: the migration writes it `retry` (part 10 § 1.2). Any other value, `flag` among them, is refused (A11-014). |
 | `failIfEmpty` | string | yes: an empty value doesn't fail | the sentence the job fails with when the reply's value is empty. Carried over from version 30 unchanged, and always written (`null` when unused). |
 | `parts` | object | yes: none | the node's conditional prompt text (§ 7) |
 | `ordered` | boolean | no | whether triggered macro markers must come back in order (§ 8.5) |
@@ -150,7 +150,11 @@ that fails to render is never sent. The failure follows the node's normal failur
 
 **Carried over from version 30:**
 - **strict variables:** reading a member that doesn't exist is refused at publish, and a render
-  that meets one fails;
+  that meets one fails. A member of nothing is not there either: a read that steps through an
+  object that can be null (an input not required, a field whose format admits `null`, a node that
+  may not run, read as `.value.<member>`) fails its render when it is null, so publish refuses it
+  unless it stands under a guard on that object (§ 2.5; A11-009, ruled by the owner on
+  [#1508](https://github.com/Consultologist/Consultologist-Blazor/issues/1508), Q5). A nullable value read as the last step renders nothing, as `null` always does;
 - **dates render as ISO** (`%Y-%m-%d`) unless formatted;
 - **an empty list counts as false** where a truth value is read.
 
@@ -174,9 +178,29 @@ engine has already decided and recorded
 | loop position | `for.first`, `for.last`, `for.index`, `for.even`, `for.odd` | as Scriban gives them |
 | an item's or node's state | `s.state == "completed"` | the closed set `completed`, `skipped`, `not_run` ([Part 06](06-checks-deliverables-profile.md#62-item-states)) |
 | whether a check passed | `check.coverage.value.pass` | `true` or `false` |
+| whether an object that can be null is there | `input.intake.value`, `input.intake.value != null` | there or not |
 
 - The tests combine with `!`, `&&`, `||` and parentheses.
 - A `state` is compared only with a literal from the closed set.
+- **The guard** (ruled by the owner on [#1508](https://github.com/Consultologist/Consultologist-Blazor/issues/1508), Q5): an object that can be null (an input not
+  required, a field whose format admits `null`, a node that may not run) is tested bare or with
+  `!= null`, never piped; an object that is always there is a data value, so testing it is refused.
+  A read that steps through such an object (`input.intake.value.reason`) stands inside a branch
+  that asserts it: the branch's own condition is the test, or the test joined to others by `&&`
+  and parentheses alone (`{{ if input.intake.value && input.intake.value.contact }}`, where the
+  second test reads under the first, since `&&` reads no right side of a false left). An `else`
+  guards nothing, an `else if` only by its own test, and a test under `!` or `||` or on another
+  path is no guard. Each object the read steps through needs its guard, outermost first. A read with no
+  guard is refused (A11-009). The header rule of the text the read is in guards it too: the `if`
+  of the node, the deliverable, the snippet or the macro, and a part's own `if`, when it asserts the
+  object: `{ "var": x }` alone, `x !== null`, or `x === v` with a literal `v` that is not `null`
+  (either side), each joined by `and`, where `x` is the object or a path under it; and
+  `pass.number > n` with `n` at least 1, or `>= n` with `n` at least 2 (the count on the left;
+  `pass.parent.number` for the `while` around), for an object that is null only on that `while`'s
+  first pass (`pass.previous.node.<id>.value` of a node that runs in every pass). No other form
+  guards. A `for` whose variable has the guard's root as its name (`for e`
+  under `{{ if e.contact }}`, `for input` under a header rule on `input.…`) names another value in
+  its body, so the guard holds nothing there.
 - **Testing anything else is refused:** a data value, an input, a node's text, a run fact. The
   one exception is a renderer's body, which may test its own `value` (§ 5.1). The
   sentence points to the header forms: a part (§ 7), a snippet's `if` (§ 6) or a macro's `if`
@@ -215,6 +239,8 @@ author's: no rule on how it starts or ends
 | `-` on a placement (`{{- x }}`, `{{ x -}}`) | refused: it removes blank lines between paragraphs |
 | `{{~ x }}` inside a line | refused: it removes the space the author wrote before it |
 | `{{~ x }}` with text after it on its line | refused: a block placement stands alone on its line |
+| `{{ x }}` inside an `if` or a `for` | refused (A07-009): a placement's decision is recorded once, so it is made by the unit's own `if`, not by a tag around it; the migration unrolls or hoists what 30 wrote ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7073314647); part 10 § 1.2) |
+| a `markdown_block` read (`{{ profile.closing }}`, `{{ node.x.content }}` of a `markdown_block` node) with text before or after it on its line | refused (S05-066, S05-067): a `markdown_block` read stands alone on its line; a `markdown_inline` read stands inside a line (*Block reads*, below) |
 
 Scriban's markers, as tested on 7.2.5: `~` removes spaces and tabs on its side, and on the right
 also the one newline ending the line; `-` removes all whitespace on its side, blank lines
@@ -227,6 +253,70 @@ explains ([decided](https://github.com/Consultologist/Consultologist-Blazor/issu
 
 **The Editor** previews each placement with and without its unit, side by side. That's
 information, not a warning.
+
+**Line endings.** At 31 a single line ending inside a paragraph is not a break: Markdown reads it as
+a space ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1509#issuecomment-7209167166), item 4). End such a line with `\` (an explicit hard
+break, which `~` does not strip) or leave a blank line. Publish warns (W-3) once for each
+such line ending in every Markdown body: a deliverable, a `rendered` node, a macro, a snippet
+(one or a folder's item) or a package renderer whose `format` is `markdown_block` or `markdown_inline`,
+**a body a prompt reads or places included**
+([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1543), ruling 1): the engine sends a
+prompt as the template's text and never renders its Markdown, so the model sees exactly what the reader sees. A prompt
+and a part are never warned: they are not Markdown values (a node's format describes its reply), and nothing shows
+them. A line ending is not counted in a fence, indented code, a table or a heading, at a paragraph's last line, before
+a list item or a heading, inside a tag, or where a tag's `~}}` removes it.
+
+Beside a block read the warning says only to leave a blank line: between a line of text and a line whose only reads are
+`markdown_block` reads, a `\` fails whenever the value starts or ends with a list, a quote, a table, a heading or a code fence
+([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), ruling 1). The author may keep the `\`: it is a warning.
+There, an author's own `\` or two spaces is counted too, though it is a hard line ending, for the same reason; the
+migration leaves it as written ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), ruling 6).
+A `\` inside a paragraph that is not next to such a line is the one line-ending rule, and is not counted.
+
+A line of only tags and white space is judged by its tags' **roles**, each from publish's own typing of the body
+([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1543), ruling 2): a *statement* (`if`, `for`,
+`else`, `end`, an assignment; a comment counts as one), a *placement* (above), a *renderer* (an output whose pipe ends
+in a renderer), a *block read* (an output of format `markdown_block`, no renderer at its end) or an *inline read* (any
+other output). A tag the checker did not type (a file it refused, or read nowhere) counts as a statement.
+
+- A line ending between a line of text (literal text, or an inline read among its tags) and a line whose only reads
+  are block reads, **on either side of it**, is counted, and wants a **blank line**, never `\`: `\` breaks only inside a
+  paragraph, and a block value may start or end with a list, a table, a heading or a code block
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1543#issuecomment-7228887738), item 3).
+- Any other line ending after a line of only tags is not counted when any of them is not an inline read (after a
+  statement, a placement or a renderer the `\` could end a paragraph); nor one before a line of only tags when any of
+  them is a statement, a placement or a renderer (its output may be nothing, which would leave `\` at a paragraph's end).
+  So `Sincerely,` above a line of only `{{ profile.name }}` is counted, and so is each line but the last of a letterhead
+  of single inline reads.
+
+The migration writes the `\` where 30 broke the line, and the blank line beside a block read ([part 10 § 1.2](10-migration-and-tools.md#12-what-the-rewrite-does-mechanically)).
+From 31 on, `\` is the author's choice. A `plaintext` body is what the author types: the engine never adds `\` there,
+and the escape keeps its lines when it is shown in Markdown ([part 06 § 6.4](06-checks-deliverables-profile.md#64-strict-formats)).
+
+**Block reads.** A `markdown_block` read stands at the start of its line and alone on it
+([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1543), ruling 2): in a Markdown body (the
+sites W-3 warns), a block read with text before it on its line is refused (S05-066), and one with text after it
+(S05-067), each naming the file, the read as written (without its pipes) and its line; a read with text on both sides
+gets both. **Text** is, on the read's own line, any character other than a space or a tab outside every tag and
+comment, or an inline read; a statement, a comment, a placement, a renderer-ended output or another block read beside
+it is not text and is stepped over, so `{{ value }}{{ end }}` and
+`{{ node.a.content | string.strip }}{{ profile.signature | renderer.signature_after_blank_line }}` are accepted, and
+`Referred for: {{ if x }}{{ read }}{{ end }} (…)` has text on both sides. An indent alone is not text; a Markdown
+marker is (`- {{ node.plan.content }}`, `> {{ … }}`, `**Plan:** {{ … }}` are refused). The line is judged **as the
+engine renders it** ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1549), ruling 6): `~}}`
+removes the line ending of its line, so the text that begins the next line is text after the read when the read, or a
+tag stepped over after it on its line, closes `~}}` with only spaces and tabs up to the line's end
+(`{{ profile.signature ~}}` above `Sample Oncology Clinic` is refused, S05-067); and the text of the line above is text
+before it when that line's last tag closes `~}}` with only spaces and tabs after it and the read is the first thing on its
+line but for stepped-over tags, spaces and tabs (`Dear {{# … ~}}` above the signature, S05-066). The line named is the
+read's own. `{{~` removes no line ending (the composer's test pins it), so `{{~ x }}` with only white space before it is
+accepted, and `Sincerely,` above `{{~ profile.signature }}` is W-3's blank-line warning, not a refusal; a `~}}` before a
+blank line, or at the body's end, trims nothing that is text, and is accepted; before a blank line it still removes
+one of the two line endings, so once rendered the value and the text below it are one line ending apart, not a blank
+line (leave the `~` off to keep the blank line). A prompt and a part are not judged. A renderer whose
+`format` is `markdown_block` piped inside a line is still only warned (W-2, § 5.4): its output begins with its own
+line endings. This is the mistake the two formats exist to catch: a letter puts `Sincerely,` and the signature each on
+its own line. The migration separates such a read from the text beside it by a blank line ([part 10 § 1.2](10-migration-and-tools.md#12-what-the-rewrite-does-mechanically)).
 
 ## 3. What each template reads
 
@@ -321,8 +411,15 @@ real values, so a template reading it is run-specific through that read.
 **A body with no run spot** has one hash. The record's `runNeutralHash` is written only when the
 body has a run spot, and is `null` otherwise ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1425#issuecomment-6978508523), [Part 08](08-record.md)).
 
+**A macro body's `run.*` is filled in directly,** with no spot in the placing body
+([ruled by the owner](https://github.com/Consultologist/Consultologist-Blazor/issues/1506#issuecomment-7073314482), ruling 2): the body is written into the reply after the model has
+answered, so it is never part of a sent text, and the macro's row carries its own `runNeutralHash` and `runSpots`
+(part 08 §§ 4.3, 8.2), so macro rows compare across runs.
+
 **The advance warning.** The Editor and publish say when a package reads `run.*` or a
-run-dependent value, naming each spot. The warning text is W-1 (§ Refusals). The record side
+run-dependent value, naming each spot. The warning text is W-1 (§ Refusals); for a macro body the
+subject is the macro, and "its main hash" is its row's `contentHash`, compared on the macro row's
+run-neutral hash. The record side
 (each spot's output and hash, the run facts kept once per run) is in [Part 08](08-record.md).
 
 ## 5. Renderers
@@ -414,6 +511,10 @@ Each text format carries `contentMediaType`, and Markdown carries `x-markdown: b
 ([Part 02](02-types-and-inputs.md)). Publish warns (W-2) when a `markdown_block` renderer is
 piped inside a line
 ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1397#issuecomment-6878274999)).
+It stays a warning: a renderer's output begins with its own line endings. A `markdown_block` read whose pipe does not
+end in a renderer is refused there instead (S05-066, S05-067, § 2.6). The two signature renderers the migration
+writes take `input` and `format` `markdown_block` ([part 10 § 1.2](10-migration-and-tools.md#12-what-the-rewrite-does-mechanically)),
+so each use of them that shares its line with the text before it is warned.
 
 ### 5.5 In the record and History
 
@@ -477,6 +578,19 @@ Chronological prose narrative. Open with a one-sentence orientation to the patie
 
 - A folder is read by a loop (`"in": "snippet.standards"`), where `item.value.title` is the
   header and `item.content` the body, rendered in the loop's scope.
+- **A folder item's `.content` is `markdown_block`**, whatever the folder's `format` ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1505)):
+  the folder's `format` types the header (`item.value`, `snippet.<folder>.<id>.value`) and
+  nothing else, and the body is `markdown_block`, as 30's standards bodies are. A
+  `markdown_block` deliverable writes it as it is, never escaped, and a `plaintext` one refuses
+  it ([Part 06 § 6.4](06-checks-deliverables-profile.md#64-strict-formats)).
+- **A body passed out of its loop is its raw text, and must be plain** ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1505)). Read as
+  `item.content` in its loop, a folder item's body is rendered there; a call's `with` or a
+  computed node's `expression` that reads the folder item carries the body on unrendered, so
+  each body it carries holds no tag and no raw block, or it is refused. This holds at every
+  depth: the item and its `.content`, `snippet.<folder>.<id>`, a folder loop's `.items`, and,
+  in a loop over such `.items` however many loops down, its `item` and every read along the
+  chain to the folder item (`item.item` one loop down, `item.item.value.item` two, and so on).
+  A condition only decides, so it may read a body that holds tags.
 - **Folder items carry no `if`** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1383#issuecomment-6961890910)): a folder item's header is data, so a
   folder's size is its number of files, and conditional inclusion of a folder item is an `if`
   branch in the loop body, as `example-conditional-sections` does with `applies`. Dynamic folder
@@ -612,9 +726,16 @@ record shows which was false. The folder is a namespace: `macro.<folder>.<id>`
 - **A per-run choice input takes the macro's id and label** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6962669466)), and is joined
   with `and` to any existing `if`. The Create page shows three states (unset, yes, no), and unset
   is sent as `null`. A migrated choice whose id is already an input's id gets the suffix
-  `_macro` (`letrozole` → `letrozole_macro`), reported by the migration ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1447#issuecomment-6980651765)).
+  `_macro` (`letrozole` → `letrozole_macro`), reported by the migration ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1447#issuecomment-6980651765)). A `MacroChoices` entry keyed by a macro's id sets the one boolean input that macro's `if` reads ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7073314647); part 10 § 1.3).
 - One classifier per macro, per node, per item. A classifier answering several questions is
   #1416 (Milestone 40).
+- **A classifier asks its question** ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1508#issuecomment-7171840295), item 1): a `judgement` node
+  whose prompt, with its parts' text, the text of the snippets it places and of the snippet folder items it reads as
+  `item.content` (§ 6.2), holds nothing outside its tags but white space asks nothing, and is refused
+  (A11-013). The migration writes a classifier so, for a macro 30's model chose, and the operator writes the question
+  (part 10 §§ 1.2, 1.4).
+  A question only an input or a node gives at run time is not one the package asks: the prompt is refused, since
+  publish cannot know that what it reads holds a question.
 
 ### 8.3 Where: placing the instruction
 
@@ -712,6 +833,11 @@ naming the macro):
 Trailing spaces after a block marker are removed, never a failure: in Markdown two spaces make a
 hard line break, and in plain text they'd still be in the hashed bytes.
 
+**A macro body drops exactly one final line ending** ([ruled by the owner](https://github.com/Consultologist/Consultologist-Blazor/issues/1506#issuecomment-7073314482), ruling 8): the one
+that ends the file, taken off the source before it renders, so a line ending a value writes at the
+end stays and the marker's line does not break mid-sentence. The macro row's `contentHash` is taken
+of the body after that (part 08 § 4.3).
+
 **4. The body** is rendered by the engine, in the placing scope, **before** substitution
 (§ 3.2). It's the package's own text, checked at publish. **A body that reads `profile.*`
 makes the node's value profile-carrying** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660); part 03 § 4.6): a prompt, a part or a
@@ -726,6 +852,8 @@ naming each macro and what was wrong, since the reply may hold patient text.
   marker; no `macro.*` or `part.*` placement; snippets only under the guard (§ 6.3); no
   `profile.*`.
 - **Each template:** a macro placed at most once, counting its parts' text.
+- **Each `judgement` node:** its prompt asks a question (§ 8.2, A11-013).
+- **Each agent:** its `onInvalid` is `retry` or `fail` (§ 1.2, A11-014).
 - **Each body:** it suits `format` (no Markdown in a `plaintext` macro); no markers; no
   placement of `macro.*` or `part.*`; its reads within § 3.1's macro-body column; no cycles.
 
@@ -766,11 +894,13 @@ text is recorded by hash under the node that placed it.
 | `concept_bullets`, `concept_context` are C#, piped the node: `node.x \| concept_bullets` | renderers are templates in `renderers/`, piped `.value`: `node.x.value \| renderer.concept_bullets` |
 | a snippet header holds `label`, which names folder items | a single snippet has `label`, `description`, `if` and `format`; a folder item's header is typed data, with no `if`; `itemLabel` names items |
 | `{{ snippet.x.content }}`, placed in prompts and deliverables | unchanged, now a placement (§ 2.6); also placed in parts' text and macro instructions, under the guard |
-| `prose`, and the `agent_*` formats | the plain format of the same shape (`plaintext`, `markdown_block`, `markdown_inline`); the node's `producer` says a model wrote it ([Part 02](02-types-and-inputs.md#13-producer)) |
+| `prose`, and the `agent_*` formats | the plain format of the same shape (`plaintext`, `markdown_block`, `markdown_inline`), `prose` a deliverable composes being `markdown_block` ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7082078968); [part 10 § 1.2](10-migration-and-tools.md#12-what-the-rewrite-does-mechanically)); the node's `producer` says a model wrote it ([Part 02](02-types-and-inputs.md#13-producer)) |
 | a macro's `instruction` is one string, often "if …, otherwise nothing"; the prompt places `{{ macro.x.prompt }}` | `instruction` is lines saying only where, with the marker; `if` decides whether; `{{ macro.x }}` |
 | `at: before`, `after`, `append`, item-level placements, deliverable macros | removed: fixed text is a snippet read in the deliverable template |
 | optional at most once, required exactly once | triggered exactly once, untriggered never |
 | prompt hashes vary with run facts and nothing says so | run spots, with a run-neutral hash beside the sent-text hash |
+| a single line ending in Markdown is a hard break (5–30's pipeline) | it is not a break: end the line with `\` or leave a blank line; publish warns where any Markdown body has one, a body a prompt reads or places included (§ 2.6, W-3), and the migration writes the `\`, or a blank line beside a `markdown_block` read ([part 10 § 1.2](10-migration-and-tools.md#12-what-the-rewrite-does-mechanically)) |
+| a value read anywhere on a line (`Sincerely, {{ signature }}`) | a `markdown_block` read stands alone on its line, a `markdown_inline` read inside one (§ 2.6, S05-066, S05-067); the migration separates a block read from the text beside it by a blank line ([part 10 § 1.2](10-migration-and-tools.md#12-what-the-rewrite-does-mechanically)) |
 
 ## Refusals
 
@@ -804,6 +934,8 @@ rest are this part's wording.
 - R-W3: *"<Subject> places {{~ <unit> }} inside a line at line <n>; it removes the space before it. Use {{ <unit> }}."*
 - R-W4: *"<Subject> has text after {{~ <unit> }} at line <n>; a block placement stands alone on its line."*
 - R-W5 (§ 2.6): *"<Subject> uses - at line <n>; it removes blank lines between paragraphs. Use ~."*
+- R-W6 (§ 2.6, S05-066): *"<Subject> has text before {{ <read> }}, a markdown_block, at line <n>; a markdown_block read stands alone on its line."*
+- R-W7 (§ 2.6, S05-067): *"<Subject> has text after {{ <read> }}, a markdown_block, at line <n>; a markdown_block read stands alone on its line."*
 
 **Reads**
 - R-R1: *"<Subject> reads <root> at line <n>; <site> reads <allowed roots>."*
@@ -853,14 +985,15 @@ rest are this part's wording.
 - V-1: *"The reply has no marker for macro '<id>'."*
 - V-2: *"The reply has the marker for macro '<id>' <n> times."*
 - V-3: *"The reply has a marker for macro '<id>', which wasn't offered."*
-- V-4: *"The reply has a marker for '<id>', which isn't a macro."*
+- V-4: *"The reply has a marker that names no macro."* (fixed text: it quotes nothing from the reply, since a recorded sentence is kept outside text retention and an id the model wrote, like `smith_john`, passes the id pattern; [ruled by the owner](https://github.com/Consultologist/Consultologist-Blazor/issues/1506#issuecomment-7073314482), ruling 7)
 - V-5: *"The reply writes the marker for macro '<id>' <inside a sentence | alone on a line>, but it was asked for <alone on a line | inside a sentence>."*
 - V-6: *"The reply has text after the marker for macro '<id>' on its line."*
 - V-7: *"The reply has the markers out of order: '<id>' before '<other>'."*
 
 **Warnings** (publish and the Editor; not refusals)
-- W-1: *"<Subject> reads <run.fact or run-dependent value> at line <n>. Its main hash differs between runs; runs are compared on the run-neutral hash."*
+- W-1: *"<Subject> reads <run.fact or run-dependent value> at line <n>. Its main hash differs between runs; runs are compared on the run-neutral hash."* (For a macro body the subject is the macro; its row's `runNeutralHash` is the one runs are compared on.)
 - W-2: *"<Subject> pipes renderer.<id>, a markdown_block, inside a line at line <n>."*
+- W-3: *"<Subject> has a single line ending inside a paragraph at line <n>: a single line ending is not a break; <end the line with \ or leave a blank line | leave a blank line>."*
 
 ## Proposed in this part
 

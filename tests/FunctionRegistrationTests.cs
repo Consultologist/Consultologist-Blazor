@@ -44,6 +44,29 @@ public class FunctionRegistrationTests
         Assert.Empty(duplicates);
     }
 
+    /// <summary>
+    /// v2026.12.1 went live with the drain, the bulk publish and the pin restore on <c>Admin/…</c> routes, and the
+    /// Functions host refused all six at startup (<i>"The specified route conflicts with one or more built in
+    /// routes"</i>), so each answered 404, on dev and in production. The host reserves a route that begins with
+    /// <c>admin</c>, in any case, even under the <c>api</c> prefix; nothing in the build saw it, because tests call the
+    /// methods, not the host's router. No route may begin with <c>admin</c> or <c>runtime</c>.
+    /// </summary>
+    [Fact]
+    public void NoHttpRoute_BeginsWithAReservedSegment()
+    {
+        var offenders = FunctionMethods()
+            .SelectMany(m => m.GetParameters()
+                .Select(p => p.GetCustomAttribute<HttpTriggerAttribute>())
+                .Where(a => a != null)
+                .Select(a => (Name: m.GetCustomAttribute<FunctionAttribute>()!.Name, Route: a!.Route ?? m.GetCustomAttribute<FunctionAttribute>()!.Name)))
+            .Where(f => f.Route.TrimStart('/').StartsWith("admin", StringComparison.OrdinalIgnoreCase)
+                || f.Route.TrimStart('/').StartsWith("runtime", StringComparison.OrdinalIgnoreCase))
+            .Select(f => $"{f.Name}: {f.Route}")
+            .ToList();
+
+        Assert.Empty(offenders);
+    }
+
     [Fact]
     public void WorkflowFormats_IsAnAuthenticatedGet_WithPreflight()
     {
@@ -88,5 +111,23 @@ public class FunctionRegistrationTests
 
         Assert.Equal("RunAsync", method.Name);
         Assert.Contains(method.GetParameters(), p => p.GetCustomAttribute<ActivityTriggerAttribute>() != null);
+    }
+
+    [Theory]
+    [InlineData("GetConsultGenerationJobRows", "ConsultGenerationJobs/{jobId}/Rows")]
+    [InlineData("GetConsultGenerationJobRecord", "ConsultGenerationJobs/{jobId}/Record")]
+    public void ARecordRoute_IsAGet_WithPreflight_AsTheJobRoutesAre(string name, string route)
+    {
+        // #1506 (specVersion 31, area 09; D16): a 31 job's rows and record, beside the Links route: the same trigger,
+        // GET and OPTIONS (FunctionCors answers the preflight), the account checked in the function.
+        var method = FunctionMethods().Single(m => m.GetCustomAttribute<FunctionAttribute>()!.Name == name);
+        var trigger = Assert.Single(method.GetParameters().Select(p => p.GetCustomAttribute<HttpTriggerAttribute>()), a => a != null)!;
+        var links = FunctionMethods().Single(m => m.GetCustomAttribute<FunctionAttribute>()!.Name == "GetConsultGenerationJobLinks")
+            .GetParameters().Select(p => p.GetCustomAttribute<HttpTriggerAttribute>()).Single(a => a != null)!;
+
+        Assert.Equal(route, trigger.Route);
+        Assert.Equal(new[] { "get", "options" }, trigger.Methods);
+        Assert.Equal(links.AuthLevel, trigger.AuthLevel);
+        Assert.Contains(method.GetParameters(), p => p.GetCustomAttributes().Any(a => a.GetType().Name == "DurableClientAttribute"));
     }
 }

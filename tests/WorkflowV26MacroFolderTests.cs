@@ -50,7 +50,7 @@ public class WorkflowV26MacroFolderTests
         var json = Write(V25Package.Minimal().Manifest);
         Assert.Contains("\"macros\":[{", Compact(json));
 
-        var back = WorkflowPackageManifestJson.Read(json, "minimal", WorkflowPackageValidator.AcceptedSpecVersions);
+        var back = WorkflowPackageManifestJson.Read(json, "minimal", WorkflowPackageManifestJson.ReaderSpecVersions);
         var table = Assert.IsType<WorkflowMacroTable>(back.Macros);
         Assert.False(table.IsMap);
         Assert.Equal(json, Write(back));
@@ -68,7 +68,7 @@ public class WorkflowV26MacroFolderTests
         var (m25, f25) = V25Package.Minimal();
         var mapped = Write(m25 with { Macros = new List<WorkflowMacroSpec> { new("closing", null, "macros/closing.md") } });
         Assert.Contains("\"macros\":{", Compact(mapped));
-        var atTwentyFive = WorkflowPackageManifestJson.Read(mapped, "mapped", WorkflowPackageValidator.AcceptedSpecVersions);
+        var atTwentyFive = WorkflowPackageManifestJson.Read(mapped, "mapped", WorkflowPackageManifestJson.ReaderSpecVersions);
         var result = WorkflowPackageValidator.Validate(atTwentyFive, f25, TestOutputContracts.CatalogSchemas, null, V25Package.Catalog());
         Assert.Contains("macros is a map, which requires specVersion 26.", result.Errors);
     }

@@ -3,6 +3,7 @@ using Consultologist.Api.Auth;
 using Consultologist.Api.Workflow;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
+using NSubstitute;
 
 using Consultologist.PackageFormat;
 namespace Consultologist.Api.Tests;
@@ -1121,6 +1122,115 @@ public class WorkflowPackagePublisherTests
         Assert.Empty(writer.Blobs);
         Assert.Null(await settings.GetAsync(OwnerId, WorkflowPackagePinResolver.PackagePinSettingKey, CancellationToken.None));
     }
+
+    [Fact]
+    public async Task A30Publish_GoesThroughThe5To30Validator_AndIsStoredAt30()
+    {
+        // #1571: the newest version the 5–30 validator checks publishes as before (the 5 case is every V5Fixtures publish above)
+        var (publisher, writer, _) = CreatePublisher();
+        var (manifest, files) = V30Package.Minimal();
+
+        var result = await publisher.PublishAsync(OwnerId, null, Request(manifest: manifest, files: files), CancellationToken.None);
+
+        Assert.True(result.Succeeded, string.Join(" | ", result.Errors));
+        Assert.Equal(30, writer.ReadManifest(AccountName, "v2026.07.1").SpecVersion);
+        Assert.Equal("v2026.07.1", writer.LatestPointers[AccountName]);
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(32)]
+    public async Task APublishAtAVersionTheEngineDoesNotAdmit_IsS09001_ListingTheVersionsTo31_AndWritesNothing(int specVersion)
+    {
+        // the version beside the refused one: a 5 package at 4, a 30 package at 32 (its files as 25 and later lay them out)
+        var (publisher, writer, _) = CreatePublisher();
+        var (manifest, files) = specVersion < 5 ? (V5Fixtures.Manifest(), V5Fixtures.Files(V5Fixtures.Manifest())) : V30Package.Minimal();
+
+        var result = await publisher.PublishAsync(OwnerId, null, Request(manifest: manifest with { SpecVersion = specVersion }, files: files), CancellationToken.None);
+
+        Assert.False(result.Succeeded);
+        var refusal = Assert.Single(result.Errors, error => error.StartsWith($"specVersion {specVersion} is not supported", StringComparison.Ordinal));
+        Assert.EndsWith(", 29, 30 or 31 (pre-v5 packages are archived; see registry-operations.md).", refusal, StringComparison.Ordinal);
+        Assert.Empty(writer.Blobs);
+    }
+
+    private static WorkflowPackagePublisher PublisherWhoseSourceIsRefused(WorkflowPackageSpecVersionException refusal, FakeRegistryWriter writer, FakeOwnership ownership)
+    {
+        var store = Substitute.For<IWorkflowPackageStore>();
+        store.ResolveAsync(Arg.Any<WorkflowPackageRef>(), Arg.Any<CancellationToken>())
+            .Returns<Task<WorkflowPackage>>(_ => throw refusal);
+        return new WorkflowPackagePublisher(
+            store,
+            writer,
+            new FakeSettingsStore(),
+            Catalog,
+            new FixedTimeProvider(new DateTimeOffset(2026, 12, 1, 12, 0, 0, TimeSpan.Zero)),
+            NullLogger<WorkflowPackagePublisher>.Instance,
+            ownership,
+            TestFormats.Catalog);
+    }
+
+    [Fact]
+    public async Task TheRoute_AnswersAPublishWhoseSourceTheReaderRefuses_400WithTheReadersSentence()
+    {
+        // the refusal is a 400 { errors } with no Forbidden and no report; no exception escapes to a 500
+        const string source = "general@v2026.12.1";
+        var refusal = Assert.Throws<WorkflowPackageSpecVersionException>(() =>
+            WorkflowPackageStore.ReadManifest("""{"specVersion":31}""", source));
+        var writer = new FakeRegistryWriter();
+        var authorizer = Substitute.For<IAccountAuthorizer>();
+        authorizer.AuthorizeAsync(Arg.Any<Microsoft.Azure.Functions.Worker.Http.HttpRequestData>(), Arg.Any<CancellationToken>())
+            .Returns(Consultologist.Api.Tests.V31Engine.AdminDrainTests.Admin.Account(OwnerId));
+        var functions = new WorkflowPackages(
+            Substitute.For<IWorkflowPackageStore>(), Substitute.For<IWorkflowPackagePinResolver>(),
+            PublisherWhoseSourceIsRefused(refusal, writer, new FakeOwnership()),
+            ingestor: null!, lineage: null!, containerFactory: null!, authorizer,
+            Substitute.For<IWorkflowPackageOwnership>(), NullLogger<WorkflowPackages>.Instance);
+        var (manifest, files) = V30Package.Minimal();
+        var body = System.Text.Json.JsonSerializer.Serialize(Request(source: source, manifest: manifest, files: files), WorkflowPackageManifestJson.WriteOptions);
+
+        var response = await functions.PublishAsync(Consultologist.Api.Tests.V31Engine.FakeHttp.Request("POST", body));
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+        var answered = System.Text.Json.Nodes.JsonNode.Parse(Consultologist.Api.Tests.V31Engine.FakeHttp.TextOf(response))!;
+        Assert.Equal(refusal.Message, (string)Assert.Single(answered["errors"]!.AsArray())!);
+        Assert.Empty(writer.Blobs);
+    }
+
+    [Theory]
+    [InlineData(31, "Workflow package general@v2026.12.1 is specVersion 31, which the specVersion 5 to 30 reader does not read.")]
+    [InlineData(32, null)]
+    [InlineData(4, null)]
+    public async Task APublishWhoseSourceTheReaderRefuses_IsRefusedInTheReadersWords_AndWritesNothing(int sourceSpecVersion, string? sentence)
+    {
+        // the source resolves by throwing what the 5-30 reader throws for it; the body is a valid 30 package
+        const string source = "general@v2026.12.1";
+        var refusal = Assert.Throws<WorkflowPackageSpecVersionException>(() =>
+            WorkflowPackageStore.ReadManifest($$"""{"specVersion":{{sourceSpecVersion}}}""", source));
+        var writer = new FakeRegistryWriter();
+        var ownership = new FakeOwnership();
+        var publisher = PublisherWhoseSourceIsRefused(refusal, writer, ownership);
+        var (manifest, files) = V30Package.Minimal();
+
+        var result = await publisher.PublishAsync(OwnerId, null, Request(source: source, manifest: manifest, files: files), CancellationToken.None);
+
+        Assert.False(result.Succeeded);
+        Assert.False(result.Forbidden);
+        var error = Assert.Single(result.Errors);
+        Assert.Equal(refusal.Message, error);
+        if (sentence != null)
+        {
+            Assert.Equal(sentence, error);
+        }
+        else
+        {
+            Assert.StartsWith($"Workflow package general@v2026.12.1 is specVersion {sourceSpecVersion}; this engine runs specVersion 5 or 6 or ", error, StringComparison.Ordinal);
+            Assert.EndsWith(" or 30 or 31. Pre-v5 packages are archived and not executable.", error, StringComparison.Ordinal);
+        }
+
+        Assert.Empty(writer.Blobs);
+        Assert.Empty(ownership.Records);
+    }
 }
 
 internal sealed class FixedTimeProvider : TimeProvider
@@ -1241,19 +1351,38 @@ internal sealed class FakeSettingsStore : IAccountSettingsStore
 {
     private readonly Dictionary<(string AppUserId, string Key), AccountSetting> _settings = new();
 
+    // #1570 (D14): a new ETag for each write, as the table gives one
+    private readonly Dictionary<(string AppUserId, string Key), string> _etags = new();
+    private int _writes;
+
     public Task<AccountSetting?> GetAsync(string appUserId, string key, CancellationToken cancellationToken) =>
         Task.FromResult(_settings.TryGetValue((appUserId, key), out var setting) ? setting : null);
 
     public Task SaveAsync(string appUserId, string key, string value, string contentType, CancellationToken cancellationToken)
     {
         _settings[(appUserId, key)] = new AccountSetting(key, value, contentType, DateTimeOffset.UtcNow);
+        _etags[(appUserId, key)] = $"W/\"{++_writes}\"";
         return Task.CompletedTask;
     }
 
     public Task DeleteAsync(string appUserId, string key, CancellationToken cancellationToken)
     {
         _settings.Remove((appUserId, key));
+        _etags.Remove((appUserId, key));
         return Task.CompletedTask;
+    }
+
+    public Task<VersionedAccountSetting?> GetVersionedAsync(string appUserId, string key, CancellationToken cancellationToken) =>
+        Task.FromResult(_settings.TryGetValue((appUserId, key), out var setting)
+            ? new VersionedAccountSetting(setting, _etags[(appUserId, key)])
+            : null);
+
+    public async Task<bool> SaveIfUnchangedAsync(string appUserId, string key, string value, string contentType, string etag, CancellationToken cancellationToken)
+    {
+        if (!_etags.TryGetValue((appUserId, key), out var current) || current != etag)
+            return false;
+        await SaveAsync(appUserId, key, value, contentType, cancellationToken);
+        return true;
     }
 
     public Task<int> DeleteAllAsync(string appUserId, CancellationToken cancellationToken)
@@ -1262,6 +1391,7 @@ internal sealed class FakeSettingsStore : IAccountSettingsStore
         foreach (var key in keys)
         {
             _settings.Remove(key);
+            _etags.Remove(key);
         }
 
         return Task.FromResult(keys.Count);
@@ -1558,6 +1688,94 @@ public class WorkflowPackageLineageTests
                 Reader(new Dictionary<string, string?> { ["a@v2026.07.1"] = "gone@v2026.07.1" })));
 
         Assert.Contains("gone@v2026.07.1", ex.Message, StringComparison.Ordinal);
+    }
+
+    private static readonly System.Text.Json.JsonSerializerOptions TypedRead = new() { PropertyNameCaseInsensitive = true };
+
+    /// <summary>
+    /// #1571: a stored <c>manifest.json</c> at <paramref name="specVersion"/>: 5 the v5 case naming
+    /// <c>general@v2026.07.6</c>, 30 and 31 the in-repo <c>example-two-documents</c> (vendored and migrated), each naming
+    /// <c>general@v2026.07.9</c>.
+    /// </summary>
+    private static string StoredManifest(int specVersion) => specVersion switch
+    {
+        5 => System.Text.Json.JsonSerializer.Serialize(
+            V5Fixtures.Manifest() with { DerivedFrom = "general@v2026.07.6" }, WorkflowPackageManifestJson.WriteOptions),
+        30 => File.ReadAllText(Path.Combine(ByteEquivalence.ByteEquivalenceFixtures.Root, "vendored", "example-two-documents", "manifest.json")),
+        31 => File.ReadAllText(Path.Combine(ByteEquivalence.ByteEquivalenceFixtures.Root, "migrated", "example-two-documents", "manifest.json")),
+        _ => throw new ArgumentOutOfRangeException(nameof(specVersion)),
+    };
+
+    [Theory]
+    [InlineData(5, "general@v2026.07.6")]
+    [InlineData(30, "general@v2026.07.9")]
+    [InlineData(31, "general@v2026.07.9")]
+    public void TheLineage_ReadsDerivedFrom_FromAStoredManifest_AtEachVersion(int specVersion, string expected)
+    {
+        Assert.Equal(expected, WorkflowPackageLineageResolver.DerivedFromOf(StoredManifest(specVersion), "example-two-documents@v2026.11.3"));
+    }
+
+    [Theory]
+    [InlineData(5)]
+    [InlineData(30)]
+    public void AtFiveAndThirty_TheLineageReadsWhatTheTypedManifestRead(int specVersion)
+    {
+        var stored = StoredManifest(specVersion);
+
+        Assert.Equal(
+            System.Text.Json.JsonSerializer.Deserialize<WorkflowPackageManifest>(stored, TypedRead)!.DerivedFrom,
+            WorkflowPackageLineageResolver.DerivedFromOf(stored, "example-two-documents@v2026.11.3"));
+    }
+
+    [Theory]
+    [InlineData("""{"name":"general","version":"v2026.11.3","specVersion":30}""")]
+    [InlineData("""{"name":"general","version":"v2026.11.3","specVersion":30,"derivedFrom":null}""")]
+    [InlineData("""{"name":"general","version":"v2026.11.3","specVersion":30,"DerivedFrom":"general@v2026.07.6"}""")]
+    [InlineData("""{"name":"general","version":"v2026.11.3","specVersion":30,"derivedFrom":"general@v2026.07.5","derivedFrom":"general@v2026.07.6"}""")]
+    public void TheMembersSpelling_IsReadAsTheTypedManifestReadIt(string stored)
+    {
+        Assert.Equal(
+            System.Text.Json.JsonSerializer.Deserialize<WorkflowPackageManifest>(stored, TypedRead)!.DerivedFrom,
+            WorkflowPackageLineageResolver.DerivedFromOf(stored, "general@v2026.11.3"));
+    }
+
+    [Fact]
+    public async Task TheChain_ThroughA31Version_ReachesIts30AncestorAndThatOnesRoot()
+    {
+        var at31 = System.Text.Json.Nodes.JsonNode.Parse(StoredManifest(31))!.AsObject();
+        at31["version"] = "v2026.12.1";
+        at31["derivedFrom"] = "example-two-documents@v2026.11.3";
+        var registry = new Dictionary<string, string>
+        {
+            ["example-two-documents@v2026.12.1"] = at31.ToJsonString(),
+            ["example-two-documents@v2026.11.3"] = StoredManifest(30),
+            ["general@v2026.07.9"] = System.Text.Json.JsonSerializer.Serialize(V5Fixtures.Manifest(), WorkflowPackageManifestJson.WriteOptions),
+        };
+
+        var chain = await WorkflowPackageLineageResolver.WalkAsync(
+            Ref("example-two-documents@v2026.12.1"),
+            reference => Task.FromResult(WorkflowPackageLineageResolver.DerivedFromOf(registry[reference.ToString()], reference.ToString())));
+
+        Assert.Equal(new[] { "example-two-documents@v2026.12.1", "example-two-documents@v2026.11.3", "general@v2026.07.9" }, chain);
+    }
+
+    [Theory]
+    [InlineData("{ not json")]
+    [InlineData("[]")]
+    [InlineData("\"general\"")]
+    [InlineData("""{"specVersion":30,"derivedFrom":7}""")]
+    public void AManifestTheLineageCannotRead_IsAJsonException_AsBefore(string stored)
+    {
+        Assert.ThrowsAny<System.Text.Json.JsonException>(() => System.Text.Json.JsonSerializer.Deserialize<WorkflowPackageManifest>(stored, TypedRead));
+        Assert.ThrowsAny<System.Text.Json.JsonException>(() => WorkflowPackageLineageResolver.DerivedFromOf(stored, "general@v2026.11.3"));
+    }
+
+    [Fact]
+    public void AManifestThatIsJsonNull_IsEmptyOrMalformed_AsBefore()
+    {
+        var ex = Assert.Throws<InvalidOperationException>(() => WorkflowPackageLineageResolver.DerivedFromOf("null", "general@v2026.11.3"));
+
+        Assert.Equal("Workflow package manifest for 'general@v2026.11.3' is empty or malformed.", ex.Message);
     }
 }
 

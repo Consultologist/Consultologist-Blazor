@@ -104,7 +104,7 @@ public class ConformanceSuiteTests
             .Select(entry => entry.GetProperty("specVersion").GetInt32())
             .ToHashSet();
 
-        Assert.Empty(WorkflowPackageStore.SupportedSpecVersions.Except(covered));
+        Assert.Empty(WorkflowPackageManifestJson.ReaderSpecVersions.Except(covered));
     }
 
     [Fact]

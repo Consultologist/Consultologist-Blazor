@@ -104,7 +104,7 @@ public class WorkflowFileMoveTests
 
         Assert.True(WorkflowFileMove.Apply(root, moved, from, to));
 
-        var read = WorkflowPackageManifestJson.Read(root.ToJsonString(), "moved", WorkflowPackageValidator.AcceptedSpecVersions);
+        var read = WorkflowPackageManifestJson.Read(root.ToJsonString(), "moved", WorkflowPackageManifestJson.ReaderSpecVersions);
         Assert.Empty(WorkflowPackageValidator.Validate(read, moved, TestOutputContracts.CatalogSchemas, null, V25Package.Catalog()).Errors);
     }
 }

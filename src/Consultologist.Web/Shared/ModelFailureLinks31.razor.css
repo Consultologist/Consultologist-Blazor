@@ -1,0 +1,11 @@
+/* #1556 ruling 3 (D12): the two links beside a job's sentence, after it on the same line. */
+.model-failure-links {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-left: 0.75rem;
+}
+
+.model-failure-links a {
+	white-space: nowrap;
+}

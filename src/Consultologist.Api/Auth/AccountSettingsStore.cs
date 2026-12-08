@@ -16,6 +16,19 @@ public interface IAccountSettingsStore
     /// key list, so keys from any era go too. Returns how many rows went.
     /// </summary>
     Task<int> DeleteAllAsync(string appUserId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// #1570 (ruling 5, D14): the setting with the table's ETag for it, for <see cref="SaveIfUnchangedAsync"/>; null when
+    /// the account has none.
+    /// </summary>
+    Task<VersionedAccountSetting?> GetVersionedAsync(string appUserId, string key, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// #1570 (ruling 5, D14): replaces the setting only while it is as <paramref name="etag"/> read it: the table's own
+    /// conditional write (<c>If-Match</c>). False, nothing written, when it changed since (412) or is gone (404); any other
+    /// fault is thrown.
+    /// </summary>
+    Task<bool> SaveIfUnchangedAsync(string appUserId, string key, string value, string contentType, string etag, CancellationToken cancellationToken);
 }
 
 public sealed class AccountSettingsStore : IAccountSettingsStore
@@ -24,8 +37,14 @@ public sealed class AccountSettingsStore : IAccountSettingsStore
     private readonly TableClient _settings;
 
     public AccountSettingsStore(IConfiguration configuration, TokenCredential credential)
+        : this(StorageTables.CreateClient(configuration, credential, AccountSettingsTableName, "AccountStorage"))
     {
-        _settings = StorageTables.CreateClient(configuration, credential, AccountSettingsTableName, "AccountStorage");
+    }
+
+    /// <summary>The store over <paramref name="settings"/>: the tests' seam.</summary>
+    internal AccountSettingsStore(TableClient settings)
+    {
+        _settings = settings;
     }
 
     public async Task<AccountSetting?> GetAsync(string appUserId, string key, CancellationToken cancellationToken)
@@ -45,6 +64,54 @@ public sealed class AccountSettingsStore : IAccountSettingsStore
         catch (RequestFailedException ex) when (ex.Status == 404)
         {
             return null;
+        }
+    }
+
+    public async Task<VersionedAccountSetting?> GetVersionedAsync(string appUserId, string key, CancellationToken cancellationToken)
+    {
+        await EnsureTableAsync(cancellationToken);
+
+        try
+        {
+            var entity = (await _settings.GetEntityAsync<AccountSettingEntity>(appUserId, key, cancellationToken: cancellationToken)).Value;
+            return new VersionedAccountSetting(
+                new AccountSetting(entity.RowKey, entity.Value, entity.ContentType, entity.UpdatedAtUtc),
+                entity.ETag.ToString());
+        }
+        catch (RequestFailedException ex) when (ex.Status == 404)
+        {
+            return null;
+        }
+    }
+
+    public async Task<bool> SaveIfUnchangedAsync(
+        string appUserId,
+        string key,
+        string value,
+        string contentType,
+        string etag,
+        CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(etag);
+        await EnsureTableAsync(cancellationToken);
+
+        var entity = new AccountSettingEntity
+        {
+            PartitionKey = appUserId,
+            RowKey = key,
+            Value = value,
+            ContentType = contentType,
+            UpdatedAtUtc = DateTimeOffset.UtcNow
+        };
+
+        try
+        {
+            await _settings.UpdateEntityAsync(entity, new ETag(etag), TableUpdateMode.Replace, cancellationToken);
+            return true;
+        }
+        catch (RequestFailedException ex) when (ex.Status is 412 or 404)
+        {
+            return false;
         }
     }
 

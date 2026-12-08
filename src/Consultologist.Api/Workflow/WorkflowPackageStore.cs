@@ -14,9 +14,50 @@ public interface IWorkflowPackageStore
     Task<WorkflowPackage> ResolveAsync(WorkflowPackageRef packageRef, CancellationToken cancellationToken);
 }
 
-public sealed class WorkflowPackageStore : IWorkflowPackageStore
+/// <summary>
+/// #1503 (specVersion 31, area 06; part 09 § 1.2 step 1): the version a ref names, as the 5–30 load resolves it: a
+/// <c>latest</c> ref through <c>{name}/latest.json</c> and its 60-second cache, any other as written. The 31 load
+/// shares the store's pointer and its cache rather than keeping its own.
+/// </summary>
+public interface IWorkflowPackageVersions
 {
-    /// <summary>A manifest declares the rule set it was validated under (package-format-v6-design.md § 9).</summary>
+    Task<string> ResolveVersionAsync(WorkflowPackageRef packageRef, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// #1507 (specVersion 31, area 10; R11, D22): a package as it is stored, for the migration to read (part 10 § 1.1): the
+/// stored <c>manifest.json</c> as its text, never the parsed model written again, and the files a load gathers as published.
+/// </summary>
+public interface IWorkflowPackageSources
+{
+    /// <summary>
+    /// The package <paramref name="packageRef"/> names (a <c>latest</c> ref at the version its pointer names). Below 31, at a
+    /// version this engine loads, its files are <see cref="WorkflowPackage.SourceFiles"/> and its formats catalogue the
+    /// load's; otherwise (31 or past it, below 5, a version that does not read) the manifest's text alone. A blob that
+    /// cannot be read, or a package the load refuses, throws as <see cref="IWorkflowPackageStore.ResolveAsync"/> does.
+    /// </summary>
+    Task<WorkflowPackageSource> ReadSourceAsync(WorkflowPackageRef packageRef, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// #1507 (D22): a stored package: <paramref name="Ref"/> at its resolved version, its <c>specVersion</c> (null when the
+/// manifest does not read), the stored <c>manifest.json</c> text, its other files (empty when it was not loaded) and the
+/// formats catalogue its load resolved (null when none).
+/// </summary>
+public sealed record WorkflowPackageSource(
+    string Ref,
+    int? SpecVersion,
+    string ManifestJson,
+    IReadOnlyDictionary<string, string> Files,
+    WorkflowFormatCatalog? Formats);
+
+public sealed class WorkflowPackageStore : IWorkflowPackageStore, IWorkflowPackageVersions, IWorkflowPackageSources
+{
+    /// <summary>
+    /// What the engine admits at load, which is what the attestation states (a manifest declares the rule set it was
+    /// validated under: package-format-v6-design.md § 9). The versions the 5–30 store reads and materialises are
+    /// <see cref="WorkflowPackageManifestJson.ReaderSpecVersions"/>.
+    /// </summary>
     // v12 (#623): the engine runs twelve — the last rung of the v12 ladder
     // (package-format-v12-design.md § 12), after the format registry
     // published the v12 document, schema and conformance suite as one
@@ -52,7 +93,8 @@ public sealed class WorkflowPackageStore : IWorkflowPackageStore
     // ResolveLoop, count-resolved), a folder item's if reading a scalar node
     // (kept, decided when it completes), a deliverable's row at composition and
     // "produced" meaning released; record storage 10. A version raise from 28.
-    public static readonly IReadOnlyList<int> SupportedSpecVersions = new[] { 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 };
+    // v31 (#1571): admitted beside the reader's list; a 31 package is loaded by the 31 store, never materialised here.
+    public static readonly IReadOnlyList<int> SupportedSpecVersions = [.. WorkflowPackageManifestJson.ReaderSpecVersions, 31];
     private static readonly TimeSpan LatestPointerCacheDuration = TimeSpan.FromSeconds(60);
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -102,10 +144,7 @@ public sealed class WorkflowPackageStore : IWorkflowPackageStore
 
         var manifestJson = await DownloadTextAsync(packageRef.Name, $"{packageRef.Name}/{version}/manifest.json", cancellationToken);
 
-        // Version first, then shape (#416). The rule lives in
-        // WorkflowPackageManifestJson because it is testable there and was not
-        // testable here.
-        var manifest = WorkflowPackageManifestJson.Read(manifestJson, cacheKey, SupportedSpecVersions);
+        var manifest = ReadManifest(manifestJson, cacheKey);
 
         var loaded = await LoadPromptsAsync(packageRef.Name, version, manifest, cancellationToken);
         var package = PackageOf(loaded);
@@ -113,6 +152,49 @@ public sealed class WorkflowPackageStore : IWorkflowPackageStore
         _packageCache.TryAdd(cacheKey, package);
         _logger.LogInformation("Workflow package resolved. Package={Package}, SpecVersion={SpecVersion}, Prompts={PromptCount}", cacheKey, manifest.SpecVersion, package.Prompts?.Count ?? 0);
         return package;
+    }
+
+    /// <summary>
+    /// The load's read of a stored manifest: version first, then shape (#416, the rule in
+    /// <see cref="WorkflowPackageManifestJson.Read"/>). The gate is what the 5–30 reader reads; a refused version is told
+    /// what this engine admits (<see cref="SupportedSpecVersions"/>): 31 that the 5–30 reader does not read it, any other
+    /// version the versions the engine runs (#1571).
+    /// </summary>
+    internal static WorkflowPackageManifest ReadManifest(string manifestJson, string cacheKey) =>
+        WorkflowPackageManifestJson.Read(manifestJson, cacheKey, WorkflowPackageManifestJson.ReaderSpecVersions, SupportedSpecVersions);
+
+    /// <inheritdoc />
+    public Task<string> ResolveVersionAsync(WorkflowPackageRef packageRef, CancellationToken cancellationToken) =>
+        packageRef.IsLatest ? ResolveLatestVersionAsync(packageRef.Name, cancellationToken) : Task.FromResult(packageRef.Version);
+
+    /// <inheritdoc />
+    public Task<WorkflowPackageSource> ReadSourceAsync(WorkflowPackageRef packageRef, CancellationToken cancellationToken) =>
+        ReadSource(packageRef, ResolveVersionAsync, DownloadTextAsync, ResolveAsync, cancellationToken);
+
+    /// <summary>
+    /// #1507 (D22): <see cref="ReadSourceAsync"/> over its three reads: the version, a blob's text, and the load (which
+    /// gives the files as published, cached as every load is). Only a version this engine loads is loaded.
+    /// </summary>
+    internal static async Task<WorkflowPackageSource> ReadSource(
+        WorkflowPackageRef packageRef,
+        Func<WorkflowPackageRef, CancellationToken, Task<string>> resolveVersion,
+        Func<string, string, CancellationToken, Task<string>> download,
+        Func<WorkflowPackageRef, CancellationToken, Task<WorkflowPackage>> resolve,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(packageRef);
+        var version = await resolveVersion(packageRef, cancellationToken);
+        var exact = new WorkflowPackageRef(packageRef.Name, version);
+        var manifestJson = await download(exact.Name, $"{exact.Name}/{version}/{WorkflowPackageRef.ManifestFileName}", cancellationToken);
+        int? specVersion = WorkflowPackageMigrationChain.TryReadVersion(manifestJson, out _, out var read) ? read : null;
+        if (specVersion is not { } at || !WorkflowPackageManifestJson.ReaderSpecVersions.Contains(at))
+        {
+            return new WorkflowPackageSource(exact.ToString(), specVersion, manifestJson, new Dictionary<string, string>(StringComparer.Ordinal), null);
+        }
+
+        var package = await resolve(exact, cancellationToken);
+        return new WorkflowPackageSource(
+            exact.ToString(), at, manifestJson, package.SourceFiles ?? new Dictionary<string, string>(StringComparer.Ordinal), package.Formats);
     }
 
     /// <summary>
@@ -353,7 +435,7 @@ public sealed class WorkflowPackageStore : IWorkflowPackageStore
             ? await _formatsResolver.GetAsync(formatsRef, cancellationToken)
             : _formats;
 
-        return Materialise(packageRef, manifest, files, stamp, catalog, formats, WorkflowPackageValidator.AcceptedSpecVersions, _logger);
+        return Materialise(packageRef, manifest, files, stamp, catalog, formats, WorkflowPackageManifestJson.ReaderSpecVersions, _logger);
     }
 
     /// <summary>

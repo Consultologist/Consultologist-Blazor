@@ -90,8 +90,8 @@ A list that has to be computed is a `computed` node, which `in` then names (#147
   with the same rules: for example to write one line per section, skipped sections included,
   each naming its state
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1392#issuecomment-6963556118)).
-- The source must be typed as a list (a JSON Schema array). Item ids keep v30's forms: array
-  inputs 0-based, node values 1-based, folder items their file stems (v30 § 1.1).
+- The source must be typed as a list (a JSON Schema array). Item ids are **1-based wherever
+  a person sees them** — array inputs included, which at 30 were 0-based ([ruled by the owner](https://github.com/Consultologist/Consultologist-Blazor/issues/1506#issuecomment-7064144456), ruling 2) — and folder items keep their file stems. No id or item id holds `.`, `/`, `:` or `#`.
 
 ### 2.3 `parallel` and `maxParallel`
 
@@ -235,26 +235,30 @@ loop's, outward (`item.parent.parent`), skipping any `while` between (v30 § 2.4
 ### 2.8 Examples (migrated)
 
 `example-nested-note`, `nodes/sections/index.json` and `nodes/sections/paragraphs/index.json`
-(the loop `parts` renamed `sections`, part 01):
+(the loop `parts` renamed `sections`, part 01). Each loop's leaves are 30 prose that a deliverable
+composes, so they are `markdown_block` ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7082078968); part 10 § 1.2).
+Each loop's `.content` is read, so each returns its items through the `rendered` node the migration writes to strip
+them (`<ret>_stripped`, [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1509#issuecomment-7207709261), item 1;
+part 10 § 1.2), and `sections`, which returns the stripped `.content` of `paragraphs`, holds Markdown text items:
 
 ```json
 { "kind": "for", "producer": "computed", "label": "Sections", "description": null,
-  "format": { "type": "array", "items": { "type": "array", "items": { "$ref": "plaintext" } } },
+  "format": { "type": "array", "items": { "$ref": "markdown_block" } },
   "reproducible": false, "modelDerived": true, "runDependent": false, "profileCarrying": false,
   "in": "node.plan.value.sections",
   "parallel": true, "maxParallel": null, "until": null, "max": null,
   "itemLabel": "title",
-  "nodes": ["outline", "paragraphs"], "ret": "node.sections.paragraphs" }
+  "nodes": ["outline", "paragraphs", "paragraphs_stripped"], "ret": "node.sections.paragraphs_stripped" }
 ```
 
 ```json
 { "kind": "for", "producer": "computed", "label": "Paragraphs", "description": null,
-  "format": { "type": "array", "items": { "$ref": "plaintext" } },
+  "format": { "type": "array", "items": { "$ref": "markdown_block" } },
   "reproducible": false, "modelDerived": true, "runDependent": false, "profileCarrying": false,
   "in": "node.outline.value.points",
   "parallel": true, "maxParallel": null, "until": null, "max": null,
   "itemLabel": null,
-  "nodes": ["draft_paragraph"], "ret": "node.sections.paragraphs.draft_paragraph" }
+  "nodes": ["draft_paragraph", "draft_paragraph_stripped"], "ret": "node.sections.paragraphs.draft_paragraph_stripped" }
 ```
 
 `example-conditional-sections`, `nodes/sections_draft/index.json` (the input's `labelField`
@@ -262,25 +266,25 @@ moved to the loop):
 
 ```json
 { "kind": "for", "producer": "computed", "label": "Sections — drafting each requested section by its kind", "description": null,
-  "format": { "type": "array", "items": { "$ref": "plaintext" } },
+  "format": { "type": "array", "items": { "$ref": "markdown_block" } },
   "reproducible": false, "modelDerived": true, "runDependent": false, "profileCarrying": false,
   "in": "input.sections.value",
   "parallel": true, "maxParallel": null, "until": null, "max": null,
   "itemLabel": "title",
-  "nodes": ["route"], "ret": "node.sections_draft.route" }
+  "nodes": ["route", "route_stripped"], "ret": "node.sections_draft.route_stripped" }
 ```
 
 `test/general`, `nodes/standards/index.json`:
 
 ```json
 { "kind": "for", "producer": "computed", "label": "Standards", "description": null,
-  "format": { "type": "array", "items": { "$ref": "plaintext" } },
+  "format": { "type": "array", "items": { "$ref": "markdown_block" } },
   "reproducible": false, "modelDerived": true, "runDependent": false, "profileCarrying": false,
   "in": "snippet.standards",
   "parallel": true, "maxParallel": null, "until": null, "max": null,
   "itemLabel": "title",
-  "nodes": ["section_instructions", "patient_section_draft", "standard_section_draft"],
-  "ret": "node.standards.section_instructions" }
+  "nodes": ["section_instructions", "patient_section_draft", "standard_section_draft", "section_instructions_stripped"],
+  "ret": "node.standards.section_instructions_stripped" }
 ```
 
 Every migrated loop gets `"parallel": true, "until": null` (or `"parallel": false` where it had
@@ -338,11 +342,12 @@ positional reads are refused, part 03 § 2.2).
 
 ### 3.5 Example (migrated)
 
-`example-nested-note`, `nodes/refine/index.json`, from `node.judge.value.verdict != "good"`:
+`example-nested-note`, `nodes/refine/index.json`, from `node.judge.value.verdict != "good"`
+(its `ret` is prose the deliverable composes, so `markdown_block`, [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7082078968)):
 
 ```json
 { "kind": "while", "producer": "computed", "label": "Refining the summary", "description": null,
-  "format": "plaintext",
+  "format": "markdown_block",
   "reproducible": false, "modelDerived": true, "runDependent": false, "profileCarrying": false,
   "while": { "!==": [ { "var": "node.judge.value.verdict" }, "good" ] },
   "max": 3, "until": null, "checkFirst": false,
@@ -448,12 +453,14 @@ With § 1's eight members, eleven members.
 sections were skipped. At 31 `route` keeps its shape and keys, and the migration writes the
 `omit` branch explicitly empty, so every value is listed and no `else` is needed
 ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6981863868); part 10).
+Every branch returns 30 prose that a deliverable composes, so the formats are `markdown_block`
+([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7082078968); part 10 § 1.2).
 
 `nodes/sections_draft/route/index.json`:
 
 ```json
 { "kind": "case", "producer": "computed", "label": "Routing a section by its kind", "description": null,
-  "format": "plaintext",
+  "format": "markdown_block",
   "reproducible": false, "modelDerived": true, "runDependent": false, "profileCarrying": false,
   "case": "item.value.kind",
   "branches": [
@@ -470,7 +477,7 @@ nothing"*.
 
 ```json
 { "kind": "if", "producer": "computed", "label": "Narrative sections only", "description": null,
-  "format": "plaintext",
+  "format": "markdown_block",
   "reproducible": false, "modelDerived": true, "runDependent": false, "profileCarrying": false,
   "if": { "===": [ { "var": "item.value.kind" }, "narrative" ] },
   "then": { "nodes": ["patient_summary"], "ret": "node.patient_summaries.narrative_only.patient_summary" },
@@ -481,7 +488,7 @@ nothing"*.
 
 ```json
 { "kind": "if", "producer": "computed", "label": "Holding the billing section back unless asked", "description": null,
-  "format": "plaintext",
+  "format": "markdown_block",
   "reproducible": false, "modelDerived": true, "runDependent": false, "profileCarrying": false,
   "if": { "or": [ { "!==": [ { "var": "item.id" }, "billing" ] },
                   { "===": [ { "var": "input.include_billing.value" }, true ] } ] },
@@ -1035,6 +1042,9 @@ is v30's built sentence, kept; the rest is new. Every rule below is decided
 | *"Loop '\<id\>' iterates \<reference\>, which could hold more than \<limit\> items; this engine runs at most \<limit\> per loop, and fails the loop beyond that."* | note | rule decided ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)) |
 | *"Up to \<n\> agent calls could run in one job; this engine runs at most \<limit\> per job, and fails the job beyond that."* | note | rule decided ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)) |
 | *"Function '\<f\>' lists \<snippet \| macro \| format \| renderer\> '\<id\>' in uses but never uses it."* | warning | rule decided ([#1419](https://github.com/Consultologist/Consultologist-Blazor/issues/1419#issuecomment-6888253558)) |
+| *"Up to \<n\> steps could run in one job, through \<loop key\>; this engine runs at most \<limit\> for one job. Lower a loop's max or split the workflow."* | refusal | ruled by the owner on [#1508](https://github.com/Consultologist/Consultologist-Blazor/issues/1508): the publish half of the instances limit ([part 09 § 3.5](09-engine-and-pages.md#35-the-publish-note)) |
+| *"Format '\<id\>' names format '\<name\>' and also defines '\<name\>' in its own $defs. Rename the definition or remove it."* | refusal | ruled by the owner on [#1508](https://github.com/Consultologist/Consultologist-Blazor/issues/1508) ([part 07 § 10](07-compiled-documents.md#10-refusals)) |
+| *"Format '\<id\>' expands to more than \<limit\> parts, more than this engine can run. Make it smaller."* | refusal | ruled by the owner on [#1508](https://github.com/Consultologist/Consultologist-Blazor/issues/1508): the run's format-expansion budget, applied at publish ([part 07 § 10](07-compiled-documents.md#10-refusals)) |
 
 ## Proposed in this part
 

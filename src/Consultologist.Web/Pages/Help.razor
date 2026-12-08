@@ -1,4 +1,14 @@
 @page "/help"
+@using Consultologist.Web.Services
+@using Consultologist.Web.Services.Provenance.V31
+@using Consultologist.Web.Services.Workflow
+@using System.Text.RegularExpressions
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject IWorkflowEndpointService WorkflowService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 @* #685: the public Help/verifiability page. No [Authorize] — the verifiability
    story is for signed-out visitors too. Plain language, no CDS content. *@
@@ -68,6 +78,33 @@
     </div>
 </section>
 
+@if (admits31)
+{
+<section class="content-card" id="model-errors">
+    <div class="form-stack">
+        @* #1556 ruling 3 (D12): "What this means" beside a job's sentence on Create and History opens one of these sections
+           (/help#model-error-<kind>). Each quotes the sentence the clinician reads, then says in plain words what happened,
+           whether running the workflow again can help, and who to tell. No links inside the quoted sentence. *@
+        <h2 class="panel-title">Errors from the model service</h2>
+        <p class="applies-31-note">This section applies only to consults run with a specVersion 31 workflow.</p>
+        <p class="panel-description">
+            When a step that asks the model fails, Create and History show a sentence that says why, with a
+            <strong>What this means</strong> link to its section below. Where the sentence says to tell the operator,
+            <strong>Email the operator</strong> opens a new email to @Contact.SupportAddress with only the job's id and
+            the error's name filled in. Don't add anything about the patient. Nothing is sent until you send it.
+        </p>
+        @foreach (var error in ModelErrors)
+        {
+            <div class="help-model-error" id="model-error-@error.Kind">
+                <h3>@error.Title</h3>
+                <p class="help-model-error__sentence">@ModelFailure31.Sentence(error.Kind, "…")</p>
+                <p class="panel-description">@error.Meaning</p>
+            </div>
+        }
+    </div>
+</section>
+}
+
 <section class="content-card" id="glossary">
     <div class="form-stack">
         <h2 class="panel-title">Glossary</h2>
@@ -121,3 +158,104 @@
 </section>
 
 <PublicChainStrip />
+
+@code {
+    /// <summary>Only a fragment of letters, digits, hyphens and underscores is handed to the page's scroll.</summary>
+    private static readonly Regex FragmentPattern = new("^[A-Za-z0-9_-]+$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    /// <summary>The engine admits 31 (it answers null when it can't be read, which hides what applies only to 31).</summary>
+    private bool admits31;
+
+    /// <summary>The engine has answered, so a fragment can name what the page now holds.</summary>
+    private bool loaded;
+
+    /// <summary>The fragment to scroll to once the page is drawn; null when none is waiting.</summary>
+    private string? pendingFragment;
+
+    protected override async Task OnInitializedAsync()
+    {
+        pendingFragment = FragmentOf(Navigation.Uri);
+        Navigation.LocationChanged += OnLocationChanged;
+        var engine = await WorkflowService.GetEngineAsync();
+        admits31 = engine?.Admits(31) == true;
+        loaded = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!loaded || pendingFragment is not { } id)
+        {
+            return;
+        }
+
+        pendingFragment = null;
+        try
+        {
+            await JS.InvokeAsync<bool>("consultologistScrollToId", id);
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException)
+        {
+        }
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        // only a move within this page; a move to another page is on its way out of this one
+        var path = Navigation.ToBaseRelativePath(args.Location);
+        if (!path.Equals("help", StringComparison.OrdinalIgnoreCase) && !path.StartsWith("help#", StringComparison.OrdinalIgnoreCase)
+            && !path.StartsWith("help?", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        pendingFragment = FragmentOf(args.Location);
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private static string? FragmentOf(string uri)
+    {
+        var hash = uri.IndexOf('#');
+        var fragment = hash < 0 ? null : uri[(hash + 1)..];
+        return fragment != null && FragmentPattern.IsMatch(fragment) ? fragment : null;
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+
+    /// <summary>One section of <c>#model-errors</c>: the kind (D6), its heading, and what it means for the clinician.</summary>
+    private sealed record ModelError(string Kind, string Title, string Meaning);
+
+    /// <summary>The ten kinds, in the rulings' order (<see cref="ModelFailure31.Kinds"/>).</summary>
+    private static readonly ModelError[] ModelErrors =
+    [
+        new("capacity", "The service was busy",
+            "The model service had more requests than it could take, and stayed that way for as long as the workflow waits. "
+            + "Nothing was wrong with your inputs. Run the workflow again later. If it keeps happening, tell the operator."),
+        new("server-error", "The service returned an error",
+            "The model service failed on its side each time the step was tried. Nothing was wrong with your inputs. "
+            + "Run the workflow again later. If it keeps happening, tell the operator."),
+        new("timeout", "The service timed out",
+            "The model service didn't answer in time each time the step was tried. Run the workflow again later. "
+            + "If it keeps happening, tell the operator."),
+        new("connection", "The service couldn't be reached",
+            "The engine couldn't connect to the model service each time the step was tried. Run the workflow again later. "
+            + "If it keeps happening, tell the operator."),
+        new("access", "The service refused access",
+            "The model service didn't accept this engine's access, so the step didn't run. Only the operator can fix this: "
+            + "running the workflow again won't help until then. Tell the operator."),
+        new("not-found", "Something the workflow needs wasn't found",
+            "The model service couldn't find the model or agent this workflow uses. Only the operator can fix this: "
+            + "running the workflow again won't help until then. Tell the operator."),
+        new("filtered", "The content filter blocked a step",
+            "The model service's content filter stopped this step. A filter can stop clinical text that is appropriate. "
+            + "Running the workflow again with the same inputs will likely be stopped again. Tell the operator."),
+        new("too-long", "The text is too long for the model",
+            "The text this step sends, your inputs and the workflow's instructions together, is more than the model can read at once. "
+            + "Running it again with the same inputs fails the same way. Shorten the inputs, for example by leaving out pages "
+            + "the consult doesn't need, and run the workflow again. If they can't be shortened, tell the operator."),
+        new("rejected", "The service rejected the request",
+            "The model service refused this step's request. Running the workflow again is unlikely to help. Tell the operator."),
+        new("cut-off", "The model's reply was cut off",
+            "The model's reply for this step reached its length limit before it was finished. An unfinished reply is never used, "
+            + "so the step failed. Running the workflow again with the same inputs will likely end the same way. Tell the operator."),
+    ];
+}

@@ -20,6 +20,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 using Consultologist.PackageFormat;
+using Consultologist.PackageFormat.V31.Run;
 namespace Consultologist.Api.Jobs;
 
 public sealed class ConsultGenerationJobs
@@ -106,6 +107,14 @@ public sealed class ConsultGenerationJobs
     private readonly IJobOutputsBlobStore _outputsStore;
     private readonly IJobInputsBlobStore _inputsStore;
     private readonly IConsultGenerationLinkStore _linkStore;
+    // #1506 (D13): a cancelled 31 job's record is sealed here; optional, so a host or a test without one cancels as before.
+    private readonly V31.RecordSealers? _recordSealers;
+    // #1506 (D16): a 31 job's stored rows, listed to announce each as row-finished; optional, so a host or a test without
+    // one materialises as before. Read for record storage 12 only.
+    private readonly V31.IRecordRowStore? _recordRows;
+    // #1509 (D8): a 31 job's held inputs are the run-inputs document, not a 5–30 job's JobInputsPayload; optional, so a host or
+    // a test without one reads a 5–30 job's as before.
+    private readonly V31.IRunInputsStore? _runInputs;
 
     public ConsultGenerationJobs(
         ILogger<ConsultGenerationJobs> logger,
@@ -117,8 +126,14 @@ public sealed class ConsultGenerationJobs
         IAccountSettingsStore settingsStore,
         IJobOutputsBlobStore outputsStore,
         IJobInputsBlobStore inputsStore,
-        IConsultGenerationLinkStore linkStore)
+        IConsultGenerationLinkStore linkStore,
+        V31.RecordSealers? recordSealers = null,
+        V31.IRecordRowStore? recordRows = null,
+        V31.IRunInputsStore? runInputs = null)
     {
+        _runInputs = runInputs;
+        _recordSealers = recordSealers;
+        _recordRows = recordRows;
         _logger = logger;
         _authorizer = authorizer;
         _eventStore = eventStore;
@@ -366,6 +381,10 @@ public sealed class ConsultGenerationJobs
             jobId,
             account.AppUserId);
 
+        // #1506 (D13), #1549 (D12): a 31 job's record, sealed before the route answers once the entity takes the Cancel
+        // (at most CancelSealWait); a failure never fails the cancel; never a 5–30 job's
+        await SealCancelledAsync(_recordSealers?.For(client), response.SchemaVersion, jobId, _logger, cancellationToken);
+
         await TrySendCancellationReplyAsync(jobId, account.Email, cancellationToken);
 
         return await CreateJsonResponseAsync(
@@ -596,29 +615,19 @@ public sealed class ConsultGenerationJobs
             return await CreateJsonResponseAsync(req, HttpStatusCode.Conflict, new { error = refusal }, cancellationToken);
         }
 
-        // A live pointer whose blob is gone is a broken invariant — loud, as
-        // the read choke point throws, never a quiet unheld fallback.
-        var payload = await _inputsStore.ReadAsync(response.InputsBlob!, cancellationToken);
-        if (payload?.Supplied == null)
-        {
-            throw new InvalidOperationException($"Inputs blob missing for job {jobId}.");
-        }
+        var request = await RerunRequestAsync(response, cancellationToken);
 
-        var origin = new ConsultGenerationJobOrigin(
-            // The issue's word: a rerun is an app action wherever the source
-            // came from, delivered to the account's verified address (#486),
-            // with the email choice read afresh (#518).
-            ConsultGenerationJobSources.App,
+        // The issue's word: a rerun is an app action wherever the source
+        // came from, delivered to the account's verified address (#486),
+        // with the email choice read afresh (#518).
+        var origin = RerunOriginFor(
+            jobId, response,
             ReplyAddressFor(await GetDeliveryAddressAsync(account.AppUserId, cancellationToken)),
-            EmailRequested: await EmailRequestedAsync(account.AppUserId, cancellationToken),
-            RerunOfJobId: jobId,
-            // #582: the verdict's evidence, taken here while the source is in
-            // hand — its hashes are immutable once Completed.
-            RerunBaseline: BaselineFrom(jobId, response));
+            await EmailRequestedAsync(account.AppUserId, cancellationToken));
 
         var outcome = await _jobStarter.StartAsync(
             client,
-            RerunRequestFrom(response, payload),
+            request,
             account.AppUserId,
             origin,
             cancellationToken);
@@ -643,6 +652,62 @@ public sealed class ConsultGenerationJobs
             new { jobId = outcome.JobId, sourceJobId = jobId },
             cancellationToken);
     }
+
+    /// <summary>
+    /// The request a rerun of <paramref name="response"/> starts: the held inputs under the record's exact package ref. A
+    /// live pointer whose blob is gone is a broken invariant — loud, as the read choke point throws, never a quiet unheld
+    /// fallback. #1509 (D8): a 31 job's held inputs are its run-inputs document; its values are read from there, its profile
+    /// half never, and the signature pick it recorded (<c>signatureChosen: job</c>) is the block the rerun asks for.
+    /// </summary>
+    internal async Task<ConsultGenerationRequest> RerunRequestAsync(ConsultGenerationJobResponse response, CancellationToken cancellationToken)
+    {
+        if (IsRecordStorage12(response))
+        {
+            var document = _runInputs == null ? null : await _runInputs.ReadAsync(response.InputsBlob!, cancellationToken);
+            return document == null
+                ? throw new InvalidOperationException($"Inputs blob missing for job {response.JobId}.")
+                : RerunRequestFrom(response, document);
+        }
+
+        var payload = await _inputsStore.ReadAsync(response.InputsBlob!, cancellationToken);
+        return payload?.Supplied == null
+            ? throw new InvalidOperationException($"Inputs blob missing for job {response.JobId}.")
+            : RerunRequestFrom(response, payload);
+    }
+
+    /// <summary>
+    /// The origin a rerun of <paramref name="source"/> starts with: an app action, the source id and its baseline (#549, #582).
+    /// #1509 (D8; part 08 § 5.1): for a 31 source, also the source's origins of the inputs that held an earlier run's text, by
+    /// input id and whole (an array's elements stay aligned), so the rerun's record repeats them with their original job and
+    /// deliverable and the text stays model-derived. Server-side only: no request member carries them.
+    /// </summary>
+    internal static ConsultGenerationJobOrigin RerunOriginFor(
+        string sourceJobId, ConsultGenerationJobResponse source, string? replyToAddress, bool emailRequested) =>
+        new(
+            ConsultGenerationJobSources.App,
+            replyToAddress,
+            EmailRequested: emailRequested,
+            RerunOfJobId: sourceJobId,
+            RerunBaseline: RerunBaselineFor(sourceJobId, source),
+            InheritedInputOrigins: IsRecordStorage12(source) ? PreviousRunOriginsOf(source) : null);
+
+    private static IReadOnlyDictionary<string, IReadOnlyList<ConsultInputOrigin>>? PreviousRunOriginsOf(ConsultGenerationJobResponse source) =>
+        source.InputOrigins?
+            .Where(pair => pair.Value.Any(o => o.Kind == ConsultInputOriginKinds.PreviousRun && o.SourceJobId != null))
+            .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
+
+    /// <summary>#1509 (D8): whether the job's record is a 31 job's (record storage 12), whose held inputs are a run-inputs document.</summary>
+    internal static bool IsRecordStorage12(ConsultGenerationJobResponse response) =>
+        response.SchemaVersion >= V31.RecordSealer.SealedFrom;
+
+    /// <summary>
+    /// The baseline a rerun of <paramref name="source"/> records: <see cref="BaselineFrom"/> for a 5–30 job. A 31 job's
+    /// rerun is compared by no verdict and no divergence (D8): its baseline names the source and holds no hashes.
+    /// </summary>
+    internal static ConsultRerunBaseline RerunBaselineFor(string sourceJobId, ConsultGenerationJobResponse source) =>
+        IsRecordStorage12(source)
+            ? new ConsultRerunBaseline(sourceJobId, null, null, new Dictionary<string, ConsultRerunBaselineNode>(StringComparer.Ordinal))
+            : BaselineFrom(sourceJobId, source);
 
     /// <summary>
     /// Why this job may not be rerun, or null when it may. Completed runs
@@ -755,6 +820,18 @@ public sealed class ConsultGenerationJobs
                 StringComparer.Ordinal));
 
     /// <summary>
+    /// #1509 (D8): the rebuild of a 31 job: the document's values as typed values, under the record's own package ref, and
+    /// the signature block the source recorded as picked for the job (<c>signatureChosen: job</c>; a default pick is made
+    /// afresh by the account, as it was). The profile half of the document is never read into a request.
+    /// </summary>
+    internal static ConsultGenerationRequest RerunRequestFrom(ConsultGenerationJobResponse source, System.Text.Json.Nodes.JsonObject document) =>
+        new(
+            ConsultDraft: null,
+            WorkflowPackage: source.WorkflowPackage,
+            Inputs: V31.RunInputsDocument.ValuesOf(document).ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal),
+            SignatureBlockId: string.Equals(source.SignatureChosen, "job", StringComparison.Ordinal) ? source.SignatureBlockId : null);
+
+    /// <summary>
     /// The same horizon the start endpoint enforces, so a reschedule cannot put
     /// a job somewhere a fresh submit could not. Past times stay valid — they
     /// run immediately, which is a legitimate way to say "actually, now".
@@ -773,10 +850,63 @@ public sealed class ConsultGenerationJobs
     /// <summary>#1302: the release hold's sentence when new jobs are on hold, else null.</summary>
     internal static string? RefusalForHold(IJobIntakeHold hold) => hold.IsHeld ? JobIntakeHold.Sentence : null;
 
+    /// <summary>
+    /// #1549 (ruling 13; D12): the longest the cancel route waits for the entity to take its <c>Cancel</c> signal before it
+    /// answers: 10 seconds, as long as the stream waits for a job's first response (<see cref="SseInitialJobResponseTimeout"/>).
+    /// </summary>
+    internal static readonly TimeSpan CancelSealWait = TimeSpan.FromSeconds(10);
+
+    /// <summary>#1549 (D12): how often the cancel route reads the entity while it waits: every 250 ms, as the stream's first read does.</summary>
+    internal static readonly TimeSpan CancelSealPollInterval = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>
+    /// #1506 (specVersion 31, area 09; D13), #1549 (ruling 13; D12): a cancelled 31 job (record storage 12) has no
+    /// orchestration step left to seal its record, so the cancel route seals it before it answers. <c>Cancel</c> is a signal,
+    /// so the entity is usually not terminal yet, and the sealer answers null until it is: it is asked again every
+    /// <see cref="CancelSealPollInterval"/> for at most <paramref name="wait"/> (<see cref="CancelSealWait"/>), and seals the
+    /// job's own cancelled state, the record its first read would have sealed. A job still not terminal then, and a failure,
+    /// are logged, never thrown: the cancel already happened, and the read of the job or the retention sweep seals it after.
+    /// A 5–30 job is never asked about.
+    /// </summary>
+    internal static async Task SealCancelledAsync(
+        V31.IRecordSealer? sealer, int? schemaVersion, string jobId, ILogger logger, CancellationToken cancellationToken, TimeSpan? wait = null)
+    {
+        if (sealer == null || schemaVersion is not >= 12)
+            return;
+
+        var bound = wait ?? CancelSealWait;
+        var waited = Stopwatch.StartNew();
+        try
+        {
+            while (await sealer.EnsureSealedAsync(jobId, cancellationToken) == null)
+            {
+                if (waited.Elapsed >= bound)
+                {
+                    logger.LogWarning(
+                        "V31 record not sealed at cancel: the job was not terminal within {WaitMs} ms. JobId={JobId}",
+                        (long)bound.TotalMilliseconds, jobId);
+                    return;
+                }
+
+                await Task.Delay(CancelSealPollInterval, cancellationToken);
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The caller went away while the route waited: no sealing fault; the read or the sweep seals it after.
+            logger.LogInformation("V31 record not sealed at cancel: the request ended while the route waited. JobId={JobId}", jobId);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(
+                "V31 record not sealed at cancel. JobId={JobId}, ExceptionType={ExceptionType}", jobId, ex.GetType().FullName);
+        }
+    }
+
     internal static string? RefusalForCancel(string status) => status switch
     {
         ConsultGenerationJobStatuses.Scheduled => null,
-        ConsultGenerationJobStatuses.Queued or ConsultGenerationJobStatuses.Running =>
+        ConsultGenerationJobStatuses.Queued or ConsultGenerationJobStatuses.Running or ConsultGenerationJobStatuses.Delivering =>
             "This consult has already started, so it can no longer be cancelled.",
         _ => $"This consult is already {status.ToLowerInvariant()}."
     };
@@ -1693,7 +1823,19 @@ public sealed class ConsultGenerationJobs
         // #547: the held inputs, while held — what History shows. The same
         // broken-invariant posture as outputs: a live pointer with no blob
         // is loud, never silently absent inputs.
-        if (response.InputsBlob != null && response.InputsDroppedAtUtc == null)
+        if (response.InputsBlob != null && response.InputsDroppedAtUtc == null && IsRecordStorage12(response))
+        {
+            // #1509 (D8): a 31 job's held inputs, as the 5–30 response shows its own: each input's text, a structured value as its JSON.
+            var document = _runInputs == null ? null : await _runInputs.ReadAsync(response.InputsBlob, cancellationToken);
+            response = document == null
+                ? throw new InvalidOperationException($"Inputs blob missing for job {response.JobId}.")
+                : response with
+                {
+                    HeldInputs = V31.RunInputsDocument.ValuesOf(document)
+                        .ToDictionary(pair => pair.Key, pair => ConsultGenerationJobStarter.ResolverForm(pair.Value), StringComparer.Ordinal),
+                };
+        }
+        else if (response.InputsBlob != null && response.InputsDroppedAtUtc == null)
         {
             var held = await _inputsStore.ReadAsync(response.InputsBlob, cancellationToken);
             response = held == null
@@ -1980,6 +2122,17 @@ public sealed class ConsultGenerationJobs
         public HashSet<string> EmittedUnpersistedKeys { get; } = new(StringComparer.Ordinal);
 
         public bool PersistenceFailureLogged { get; set; }
+
+        /// <summary>
+        /// #1506 (final review F6): whether a materialisation on this connection has listed the job's record rows, and the
+        /// response's row count (<see cref="ConsultGenerationJobResponse.Rows"/>) and terminal flag when it last did. An
+        /// unchanged count lists nothing again; a terminal response always lists.
+        /// </summary>
+        public bool RowsListed { get; set; }
+
+        public int? ListedRowCount { get; set; }
+
+        public bool ListedTerminal { get; set; }
     }
 
     /// <summary>
@@ -1996,7 +2149,7 @@ public sealed class ConsultGenerationJobs
         SseConnectionState connection,
         CancellationToken cancellationToken)
     {
-        var candidates = CreateSemanticEventCandidates(response);
+        var candidates = CreateSemanticEventCandidates(response, await ListRecordRowsForStreamAsync(response, connection, cancellationToken));
         IReadOnlyList<ConsultGenerationJobStoredEvent> storedEvents;
 
         try
@@ -2095,7 +2248,7 @@ public sealed class ConsultGenerationJobs
             latestEventType);
     }
 
-    private async Task TryMaterializeEventsForPollingAsync(
+    internal async Task TryMaterializeEventsForPollingAsync(
         ConsultGenerationJobResponse response,
         CancellationToken cancellationToken)
     {
@@ -2104,7 +2257,8 @@ public sealed class ConsultGenerationJobs
             await _eventStore.AppendAsync(
                 response.JobId,
                 response.AppUserId,
-                CreateSemanticEventCandidates(response),
+                // #1506 (final review F6): a job with no stored row yet lists nothing; a poll otherwise lists, as it holds no state
+                CreateSemanticEventCandidates(response, response.Rows is > 0 ? await ListRecordRowsAsync(response, cancellationToken) : null),
                 cancellationToken);
         }
         catch (OperationCanceledException)
@@ -2118,6 +2272,62 @@ public sealed class ConsultGenerationJobs
                 "Consult generation polling event materialization failed. Returning job response without persisted SSE catch-up events. JobId={JobId}, Status={Status}",
                 response.JobId,
                 response.Status);
+        }
+    }
+
+    /// <summary>
+    /// #1506 (final review F6): <see cref="ListRecordRowsAsync"/> for one SSE connection, which lists only when the job's row
+    /// count has moved since its last listing, or the response is terminal (the last materialisation always lists); else
+    /// null, with no storage read: every row it would announce was announced by that listing. A listing that failed is
+    /// not remembered, so the next materialisation lists again.
+    /// </summary>
+    private async Task<IReadOnlyList<RecordRow>?> ListRecordRowsForStreamAsync(
+        ConsultGenerationJobResponse response, SseConnectionState connection, CancellationToken cancellationToken)
+    {
+        var terminal = IsTerminalJobStatus(response.Status);
+        if (connection.RowsListed && !terminal && connection.ListedRowCount == response.Rows && !connection.ListedTerminal)
+        {
+            return null;
+        }
+
+        var rows = await ListRecordRowsAsync(response, cancellationToken);
+        if (rows != null)
+        {
+            connection.RowsListed = true;
+            connection.ListedRowCount = response.Rows;
+            connection.ListedTerminal = terminal;
+        }
+
+        return rows;
+    }
+
+    /// <summary>
+    /// #1506 (specVersion 31, area 09; D16): a storage-12 job's stored rows, for its <c>row-finished</c> events; null, with
+    /// no storage read, below 12 or without a row store. A failed list is logged (the job id and the type) and answers null:
+    /// this materialisation announces no row, and the next one, listing again, does.
+    /// </summary>
+    private async Task<IReadOnlyList<RecordRow>?> ListRecordRowsAsync(ConsultGenerationJobResponse response, CancellationToken cancellationToken)
+    {
+        if (_recordRows == null || response.SchemaVersion is not >= V31.RecordSealer.SealedFrom)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await _recordRows.ListAsync(response.JobId, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                "V31 record rows not listed for row events. JobId={JobId}, ExceptionType={ExceptionType}",
+                response.JobId,
+                ex.GetType().FullName);
+            return null;
         }
     }
 
@@ -2138,7 +2348,8 @@ public sealed class ConsultGenerationJobs
     }
 
     internal static IReadOnlyList<ConsultGenerationJobEventCandidate> CreateSemanticEventCandidates(
-        ConsultGenerationJobResponse response)
+        ConsultGenerationJobResponse response,
+        IReadOnlyList<RecordRow>? rows = null)
     {
         var candidates = new List<ConsultGenerationJobEventCandidate>();
 
@@ -2206,6 +2417,8 @@ public sealed class ConsultGenerationJobs
                 $"{ConsultGenerationCountResolvedEvent.EventName}:{instance.LoopId}:{instance.Path}",
                 new ConsultGenerationCountResolvedEvent(response.JobId, instance.LoopId, instance.Count!.Value, response.TotalBlockCount, response.UnresolvedLoops?.Count ?? 0, instance.Path));
         }
+
+        AddRowFinishedEventCandidates(candidates, rows);
 
         if (IsTerminalJobStatus(response.Status))
         {
@@ -2363,6 +2576,31 @@ public sealed class ConsultGenerationJobs
                     $"{labels[nodeId]} completed.",
                     progress.CompletedStepCount,
                     progress.TotalStepCount));
+        }
+    }
+
+    /// <summary>
+    /// #1506 (specVersion 31, area 09; part 08 § 1.1; part 09 § 3.7; D16): one <c>row-finished</c> per stored row, decisions
+    /// apart, in key order, keyed <c>row:&lt;key&gt;</c> (the store keeps the first candidate for a key, so each row is
+    /// announced once). The payload is <c>{ key, section, status }</c>, <c>status</c> the row's state word (a node's or
+    /// check's <c>status</c>, a deliverable's <c>state</c>, a delivery's <c>result</c>): keys, never row contents; the browser
+    /// fetches the row by its key.
+    /// </summary>
+    private static void AddRowFinishedEventCandidates(
+        List<ConsultGenerationJobEventCandidate> candidates,
+        IReadOnlyList<RecordRow>? rows)
+    {
+        foreach (var row in (rows ?? Array.Empty<RecordRow>())
+            .Where(row => !string.Equals(row.Section, "decision", StringComparison.Ordinal))
+            .OrderBy(row => row.Key, StringComparer.Ordinal))
+        {
+            var payload = new System.Text.Json.Nodes.JsonObject
+            {
+                ["key"] = row.Key,
+                ["section"] = row.Section,
+                ["status"] = ConsultGenerationRowEvents.StatusOf(row),
+            };
+            candidates.Add(new ConsultGenerationJobEventCandidate(ConsultGenerationRowEvents.EventName, $"row:{row.Key}", payload.ToJsonString()));
         }
     }
 
@@ -2537,6 +2775,10 @@ public sealed class ConsultGenerationJobs
             // #1302: nothing is wrong with the request or the account — the
             // engine is draining for a release. 503 with Retry-After.
             ConsultGenerationJobStartError.Held => HttpStatusCode.ServiceUnavailable,
+            // #1508 (Review Focus 4): S09-001, as a 31 publish, import, Current or Content answers it.
+            ConsultGenerationJobStartError.SpecVersionNotAdmitted => HttpStatusCode.BadRequest,
+            // #1571 (D3): A06-004, as WorkflowPackages/Current answers a 31 version with no stamp.
+            ConsultGenerationJobStartError.VersionNotPublished => HttpStatusCode.BadRequest,
             _ => HttpStatusCode.InternalServerError
         };
 
@@ -2585,6 +2827,36 @@ public sealed record ConsultGenerationJobStreamError(
     string JobId,
     string Error,
     string? Stage = null);
+
+/// <summary>#1506 (specVersion 31, area 09; D16): a 31 job's stored row, announced by its key.</summary>
+public static class ConsultGenerationRowEvents
+{
+    public const string EventName = "row-finished";
+
+    /// <summary>The row's state word: a node's or check's <c>status</c>, a deliverable's <c>state</c>, a delivery's <c>result</c>; null when it has none.</summary>
+    internal static string? StatusOf(RecordRow row)
+    {
+        var member = row.Section switch
+        {
+            "deliverable" => "state",
+            "delivery" => "result",
+            _ => "status",
+        };
+
+        try
+        {
+            return System.Text.Json.Nodes.JsonNode.Parse(row.Json) is System.Text.Json.Nodes.JsonObject stored
+                && stored[member] is System.Text.Json.Nodes.JsonValue value
+                && value.TryGetValue<string>(out var word)
+                ? word
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+}
 
 public static class ConsultGenerationNodeEvents
 {

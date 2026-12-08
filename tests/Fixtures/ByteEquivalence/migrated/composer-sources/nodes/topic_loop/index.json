@@ -1,0 +1,27 @@
+{
+  "kind": "for",
+  "label": "Topics",
+  "description": null,
+  "format": {
+    "type": "array",
+    "items": {
+      "$ref": "markdown_block"
+    }
+  },
+  "reproducible": false,
+  "producer": "computed",
+  "modelDerived": true,
+  "runDependent": false,
+  "profileCarrying": false,
+  "in": "input.topics.value",
+  "parallel": true,
+  "maxParallel": null,
+  "until": null,
+  "max": null,
+  "itemLabel": "title",
+  "nodes": [
+    "topic_gate",
+    "topic_gate_stripped"
+  ],
+  "ret": "node.topic_loop.topic_gate_stripped"
+}

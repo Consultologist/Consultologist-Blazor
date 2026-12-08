@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Consultologist.Api.Agents;
@@ -70,6 +71,30 @@ public class EngineAttestationTests
 
         Assert.True(with.Features!.SpeechToText);
         Assert.Null(without.Features);
+    }
+
+    [Fact]
+    public void Describe_Attests31_AndNoPreviewVersions()
+    {
+        // #1571: the two lists end in 31, and PreviewSpecVersions stays on the wire, empty: this build has none.
+        var response = EngineAttestation.Describe("1.0.0", "output-contracts@v2026.07.2", null, null, DateTimeOffset.UnixEpoch,
+            previewSpecVersions: V31Engine.SpecVersionAdmissionTests.With(null).Preview);
+        var unsaid = EngineAttestation.Describe("1.0.0", "output-contracts@v2026.07.2", null, null, DateTimeOffset.UnixEpoch);
+
+        foreach (var attested in new[] { response, unsaid })
+        {
+            Assert.Same(WorkflowPackageValidator.AcceptedSpecVersions, attested.AcceptedSpecVersions);
+            Assert.Same(WorkflowPackageStore.SupportedSpecVersions, attested.SupportedSpecVersions);
+            Assert.Equal(31, attested.AcceptedSpecVersions[^1]);
+            Assert.Equal(31, attested.SupportedSpecVersions[^1]);
+            Assert.NotNull(attested.PreviewSpecVersions);
+            Assert.Empty(attested.PreviewSpecVersions);
+            Assert.Equal("[]", JsonSerializer.SerializeToNode(attested)!["PreviewSpecVersions"]!.ToJsonString());
+        }
+
+        var json = JsonSerializer.SerializeToNode(response)!;
+        Assert.Equal(31, (int)json["AcceptedSpecVersions"]!.AsArray()[^1]!);
+        Assert.Equal(31, (int)json["SupportedSpecVersions"]!.AsArray()[^1]!);
     }
 
     [Fact]
@@ -193,7 +218,8 @@ public class EngineAttestationTests
         var properties = typeof(EngineAttestationResponse).GetProperties().Select(p => p.Name).Order(StringComparer.Ordinal);
         Assert.Equal(
             // #1063: Features — the deployment's capabilities (speechToText), no PHI.
-            new[] { "AcceptedSpecVersions", "ApiHost", "Commit", "Features", "GeneratedAtUtc", "OutputContracts", "PackageFormat", "Provenance", "Release", "Scriban", "SupportedSpecVersions", "Version" },
+            // #1503: PreviewSpecVersions — the preview versions the setting admits (part 09 § 2.1); empty in this build (#1571).
+            new[] { "AcceptedSpecVersions", "ApiHost", "Commit", "Features", "GeneratedAtUtc", "OutputContracts", "PackageFormat", "PreviewSpecVersions", "Provenance", "Release", "Scriban", "SupportedSpecVersions", "Version" },
             properties);
     }
 

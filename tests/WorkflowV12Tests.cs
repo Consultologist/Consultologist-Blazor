@@ -68,11 +68,11 @@ public class WorkflowV12GateTests
     }
 
     [Fact]
-    public void ThirtyOneIsRefused_NamingTheSet()
+    public void ThirtyTwoIsRefused_NamingTheSet()
     {
-        // 28 is accepted since #1286; the version after it is what the set refuses.
-        Assert.Contains(V12Fixtures.Validate(V12Fixtures.Minimal() with { SpecVersion = 31 }).Errors,
-            e => e.Contains("accepts specVersion 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29 or 30"));
+        // 31 is accepted since #1571; the version after it is what the set refuses.
+        Assert.Contains(V12Fixtures.Validate(V12Fixtures.Minimal() with { SpecVersion = 32 }).Errors,
+            e => e.Contains("accepts specVersion 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30 or 31"));
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public class WorkflowV12GateTests
         Assert.DoesNotContain("\"check\"", json);
         Assert.DoesNotContain("\"op\"", json);
         Assert.Equal(json, WorkflowV10StructureTests.Write(
-            WorkflowPackageManifestJson.Read(json, "v11", WorkflowPackageValidator.AcceptedSpecVersions)));
+            WorkflowPackageManifestJson.Read(json, "v11", WorkflowPackageManifestJson.ReaderSpecVersions)));
     }
 }
 
@@ -1107,7 +1107,7 @@ public class WorkflowV12ConditionalMacroTests
 
         Assert.Contains("{\"id\":\"disclaimer\",\"when\":\"node:scope == in_scope\"}", json);
         Assert.Equal(json, WorkflowV10StructureTests.Write(
-            WorkflowPackageManifestJson.Read(json, "v12", WorkflowPackageValidator.AcceptedSpecVersions)));
+            WorkflowPackageManifestJson.Read(json, "v12", WorkflowPackageManifestJson.ReaderSpecVersions)));
 
         // A placed-and-gated entry carries all three keys in declared order.
         manifest = manifest with
@@ -1119,7 +1119,7 @@ public class WorkflowV12ConditionalMacroTests
         var placed = WorkflowV10StructureTests.Write(manifest);
         Assert.Contains("{\"id\":\"disclaimer\",\"before\":\"node:section-instructions\",\"when\":\"node:scope == in_scope\"}", placed);
         Assert.Equal(placed, WorkflowV10StructureTests.Write(
-            WorkflowPackageManifestJson.Read(placed, "v12", WorkflowPackageValidator.AcceptedSpecVersions)));
+            WorkflowPackageManifestJson.Read(placed, "v12", WorkflowPackageManifestJson.ReaderSpecVersions)));
     }
 }
 

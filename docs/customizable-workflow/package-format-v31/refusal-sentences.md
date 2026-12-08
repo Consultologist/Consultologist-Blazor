@@ -2,7 +2,7 @@
 
 Every sentence the v31 design gives to a refusal, a warning, a job-start check or a History reason, in one place. **Milestone 39 uses them as written,** with no manual review, so the build is never held up by wording; the conformance suite pins each one. **They are reviewed in #1483 (Milestone 40),** concurrently with the build ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6985257872)).
 
-Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-sentences). `<…>` marks a placeholder. **Audience** is *author* (the Editor, publish, import, CI) or *clinician* (the Create page, job start, History), where rule 7 applies. The sentences in the parts are the source: if this table and a part disagree, the part wins and this table is corrected.
+Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-sentences). `<…>` marks a placeholder. **Audience** is *author* (the Editor, publish, import, CI) or *clinician* (the Create page, job start, History), where rule 7 applies; an *operator* sentence is for the engine's log alone (a fault in the engine itself, which neither an author nor a clinician can act on; ruled on [#1508](https://github.com/Consultologist/Consultologist-Blazor/issues/1508)). The sentences in the parts are the source: if this table and a part disagree, the part wins and this table is corrected.
 
 | Part | Sentences |
 |---|---|
@@ -10,13 +10,13 @@ Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-
 | [02 Types and inputs](#02-types-and-inputs) | 56 |
 | [03 Expressions](#03-expressions) | 44 |
 | [04 Loops and functions](#04-loops-and-functions) | 80 |
-| [05 Templates and macros](#05-templates-and-macros) | 64 |
+| [05 Templates and macros](#05-templates-and-macros) | 67 |
 | [06 Checks, deliverables and the profile](#06-checks-deliverables-and-the-profile) | 38 |
 | [07 The compiled documents](#07-the-compiled-documents) | 17 |
 | [08 The record](#08-the-record) | 9 |
-| [09 The engine and the pages](#09-the-engine-and-the-pages) | 18 |
+| [09 The engine and the pages](#09-the-engine-and-the-pages) | 23 |
 | [10 Migration and tools](#10-migration-and-tools) | 6 |
-| **Total** | **374** |
+| **Total** | **382** |
 
 ## 01 Files and scopes
 
@@ -153,9 +153,9 @@ Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-
 | S03-023 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"\<site\> compares \<path\> with "\<value\>", which is not one of its values (\<values\>)."* | author | |
 | S03-024 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"\<site\> reads \<path\>.value.\<field\>, which not every member of \<format\> declares."* | author | |
 | S03-025 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"\<site\> \<member\> yields \<format\>; a condition yields a boolean."* | author | |
-| S03-026 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"Computed node '\<id\>' yields \<format\>; it declares \<format\>."* | author | |
-| S03-027 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"Computed node '\<id\>' builds \<format\> without \<field\>; object must give every property of the format."* | author | |
-| S03-028 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"Computed node '\<id\>' builds \<format\> with \<field\>, which the format doesn't declare."* | author | |
+| S03-026 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"\<site\> yields \<format\>; it declares \<format\>."* | author | |
+| S03-027 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"\<site\> builds \<format\> without \<field\>; object must give every property of the format."* | author | |
+| S03-028 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"\<site\> builds \<format\> with \<field\>, which the format doesn't declare."* | author | |
 | S03-029 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"\<site\> gives \<operation\> a computed \<operand\>; \<operand\> must be written as a literal."* | author | |
 | S03-030 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"\<site\> gives count_pass a min of \<n\>; min is a whole number, 0 or more."* | author | |
 | S03-031 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"\<site\> pattern "\<pattern\>" is not I-Regexp (RFC 9485): \<reason\>."* | author | |
@@ -165,7 +165,7 @@ Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-
 | S03-035 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"\<site\> cats \<path\> (\<format\>); convert Markdown with plain first."* | author | |
 | S03-036 | [11.1 Refusals at publish](03-expressions.md#111-refusals-at-publish) | *"Node '\<id\>' declares \<modelDerived \| runDependent \| profileCarrying\> \<value\>, but its reads make it \<derived\>: \<the read that does, or none\>."* | author | |
 | S03-037 | [11.2 Warnings at publish and in the Editor](03-expressions.md#112-warnings-at-publish-and-in-the-editor) | *"\<site\> \<member\> reads run.\<fact\>; its decision can differ between runs with the same inputs."* | author | |
-| S03-038 | [11.2 Warnings at publish and in the Editor](03-expressions.md#112-warnings-at-publish-and-in-the-editor) | *"Computed node '\<id\>' reads \<run.fact or path\>, which is run-dependent; its value can differ between runs with the same inputs."* | author | |
+| S03-038 | [11.2 Warnings at publish and in the Editor](03-expressions.md#112-warnings-at-publish-and-in-the-editor) | *"\<site\> reads \<run.fact or path\>, which is run-dependent; its value can differ between runs with the same inputs."* | author | |
 | S03-039 | [11.2 Warnings at publish and in the Editor](03-expressions.md#112-warnings-at-publish-and-in-the-editor) | *"computed from model text: node.\<id\>"* | author | |
 | S03-040 | [11.3 Failures at run time](03-expressions.md#113-failures-at-run-time) | *"\<site\> \<member\> could not be decided: matches was given \<n\> MiB of text; the most is 1 MiB."* | author | |
 | S03-041 | [11.3 Failures at run time](03-expressions.md#113-failures-at-run-time) | *"\<site\> \<member\> yields \<a value kind\>; a condition yields a boolean."* | author | |
@@ -315,7 +315,7 @@ Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-
 | S05-053 | [Refusals](05-templates-and-macros.md#refusals) | *"The reply has no marker for macro '\<id\>'."* | author | |
 | S05-054 | [Refusals](05-templates-and-macros.md#refusals) | *"The reply has the marker for macro '\<id\>' \<n\> times."* | author | |
 | S05-055 | [Refusals](05-templates-and-macros.md#refusals) | *"The reply has a marker for macro '\<id\>', which wasn't offered."* | author | |
-| S05-056 | [Refusals](05-templates-and-macros.md#refusals) | *"The reply has a marker for '\<id\>', which isn't a macro."* | author | |
+| S05-056 | [Refusals](05-templates-and-macros.md#refusals) | *"The reply has a marker that names no macro."* | author | |
 | S05-057 | [Refusals](05-templates-and-macros.md#refusals) | *"The reply writes the marker for macro '\<id\>' \<inside a sentence \| alone on a line\>, but it was asked for \<alone on a line \| inside a sentence\>."* | author | |
 | S05-058 | [Refusals](05-templates-and-macros.md#refusals) | *"The reply has text after the marker for macro '\<id\>' on its line."* | author | |
 | S05-059 | [Refusals](05-templates-and-macros.md#refusals) | *"The reply has the markers out of order: '\<id\>' before '\<other\>'."* | author | |
@@ -324,6 +324,18 @@ Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-
 | S05-062 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> stopped rendering: it took more than \<limit\> steps."* | author | |
 | S05-063 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> reads \<path\>[\<n\>] at line \<n\>, a position in a list; lists are read whole, with a for, or by identity through .items."* | author | |
 | S05-064 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> reads \<path\> at line \<n\>, which carries profile text through macro '\<id\>'; a prompt or a part doesn't read profile text. Read it in a deliverable."* | author | |
+| S05-065 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> has a single line ending inside a paragraph at line \<n\>: a single line ending is not a break; \<end the line with \ or leave a blank line \| leave a blank line\>."* | author | |
+| S05-066 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> has text before {{ \<read\> }}, a markdown_block, at line \<n\>; a markdown_block read stands alone on its line."* | author | |
+| S05-067 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> has text after {{ \<read\> }}, a markdown_block, at line \<n\>; a markdown_block read stands alone on its line."* | author | |
+
+### An engine fault in reading a template
+
+Said in a refusal's place when the engine fails reading a template in a way no text explains, so that an engine bug never reads as the author's fault (A07-005, *"… can't be read as a template …"*); ruled by the owner on [#1505](https://github.com/Consultologist/Consultologist-Blazor/issues/1505). It is the build's area sentence, not a row of `sentences.json`, and is not counted above.
+
+| Id | Section | Sentence | Audience | Review |
+|---|---|---|---|---|
+| A08-006 | [Refusals](05-templates-and-macros.md#refusals) | *"\<Subject\> couldn't be checked: the engine failed reading its template. This is a fault in the engine, not in the package; report it."* | operator | |
+
 ## 06 Checks, deliverables and the profile
 
 | Id | Section | Sentence | Audience | Review |
@@ -405,8 +417,6 @@ Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-
 | Id | Section | Sentence | Audience | Review |
 |---|---|---|---|---|
 | S09-001 | [1.3 Which spec versions an engine admits](09-engine-and-pages.md#13-which-spec-versions-an-engine-admits) | *"specVersion 31 is not supported: this engine accepts specVersion \<list\> (pre-v5 packages are archived; see registry-operations.md)."* | author | |
-| S09-002 | [3.5 The publish note](09-engine-and-pages.md#35-the-publish-note) | *"Up to \<n\> agent calls could run at once; this engine runs at most \<ceiling\> per job, so the \> rest wait their turn."* | author | |
-| S09-003 | [3.5 The publish note](09-engine-and-pages.md#35-the-publish-note) | *"An unbounded number of agent calls could run at once, since \<loop key\> has no maxParallel and \> reads a list of unknown length; this engine runs at most \<ceiling\> per job, so the rest wait \> their turn."* | author | |
 | S09-004 | [6.2 The job header](09-engine-and-pages.md#62-the-job-header) | *"migrated by the operator from \<old version\>"* | author | |
 | S09-005 | [6.3 Banners](09-engine-and-pages.md#63-banners) | *"\<deliverable label\> was blocked: check '\<check id\>' failed (\<check detail\>)."* | author | |
 | S09-006 | [6.4 The sections, in the order the job runs](09-engine-and-pages.md#64-the-sections-in-the-order-the-job-runs) | *"16 November 2026"* | author | |
@@ -423,6 +433,29 @@ Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-
 | S09-017 | [3.8 Delivery at the end](09-engine-and-pages.md#38-delivery-at-the-end) | *"Couldn't send to \<destination\>. Copy the note instead."* | clinician | |
 | S09-018 | [3.6 Every deploy is preceded by a drain](09-engine-and-pages.md#36-every-deploy-is-preceded-by-a-drain) | *"Waiting for an update to finish"* | clinician | |
 | S09-019 | [3.8 Delivery at the end](09-engine-and-pages.md#38-delivery-at-the-end) | *"Delivering…"* | clinician | |
+| S09-020 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"The model service refused this engine's access. Tell the operator."* | clinician | |
+| S09-021 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"The model service couldn't find something this workflow needs. Tell the operator."* | clinician | |
+| S09-022 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"The model service's content filter blocked this step. Running it again with the same text may be blocked again. Tell the operator."* | clinician | |
+| S09-023 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"This step's text is too long for the model. Shorten the inputs and run the workflow again."* | clinician | |
+| S09-024 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"The model service rejected this step's request. Tell the operator."* | clinician | |
+| S09-025 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"The model's reply for this step was cut off at its length limit. Tell the operator."* | clinician | |
+
+### The instances limit
+
+Said at run time when the job would open more instances than `jobInstances` allows ([part 09 § 3.4](09-engine-and-pages.md#34-retries-and-limits)); the tenth limit, ruled by the owner on [#1506](https://github.com/Consultologist/Consultologist-Blazor/issues/1506#issuecomment-7064144456). It is the build's area sentence, not a row of `sentences.json`, and is not counted above.
+
+| Id | Section | Sentence | Audience | Review |
+|---|---|---|---|---|
+| A09-001 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"The job reached \<n\> steps, the most this engine runs for one job."* | clinician | |
+
+### A record row too large to store
+
+Said at run time when one of a job's record rows is larger than the record's row store holds (1 MiB, [part 08 § 1.1](08-record.md#11-where-the-record-is-stored)): the row is not written, the other rows of its round are, and the job fails naming the row by its key (package ids and item ids, never a value). Decided in the build ([#1506](https://github.com/Consultologist/Consultologist-Blazor/issues/1506)); the build's area sentence, not a row of `sentences.json`, and not counted above.
+
+| Id | Section | Sentence | Audience | Review |
+|---|---|---|---|---|
+| A09-002 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"The job's record of '\<row key\>' is larger than this engine stores. Tell the operator."* | clinician | |
+
 ## 10 Migration and tools
 
 | Id | Section | Sentence | Audience | Review |
@@ -433,3 +466,48 @@ Every sentence follows the seven style rules in [index § 7](index.md#7-refusal-
 | S10-004 | [Refusals](10-migration-and-tools.md#refusals) | *"the prompt reads profile.\<field\>, which a 31 prompt doesn't read; move it to a deliverable or a macro body."* | author | |
 | S10-005 | [Refusals](10-migration-and-tools.md#refusals) | *"\<package\> stays at version 30 for now: \<reason\>. Its pin is unchanged; you can migrate it in the Editor when Milestone 41 arrives."* | clinician | |
 | S10-006 | [Refusals](10-migration-and-tools.md#refusals) | *"Renamed '\<id\>' to '\<new id\>'; '\<id\>_\<kind\>' was already taken."* | author | |
+
+## 11 Registry and publish
+
+The build's area sentences for area 11, which are not rows of `sentences.json` and are not counted above. Each is added by the task that first says it.
+
+| Id | Section | Sentence | Audience | Review |
+|---|---|---|---|---|
+| A11-001 | [3.5 The publish note](09-engine-and-pages.md#35-the-publish-note) | *"Up to \<n\> steps could run in one job, through \<loop key\>; this engine runs at most \<limit\> for one job. Lower a loop's max or split the workflow."* | author | |
+| A11-002 | [10. Refusals](07-compiled-documents.md#10-refusals) | *"Format '\<id\>' names format '\<name\>' and also defines '\<name\>' in its own $defs. Rename the definition or remove it."* | author | |
+| A11-003 | [10. Refusals](07-compiled-documents.md#10-refusals) | *"Format '\<id\>' expands to more than \<limit\> parts, more than this engine can run. Make it smaller."* | author | |
+| A11-004 | [5. The publish pipeline](07-compiled-documents.md#5-the-publish-pipeline) | *"manifest.json must give name and version as text."* | author | |
+| A11-005 | [8. In-package tests](07-compiled-documents.md#8-in-package-tests-tests) | *"Test '\<test id\>' \<member\> is not written as the test grammar says: \<what is wrong\>."* | author | |
+| A11-006 | [5. The publish pipeline](07-compiled-documents.md#5-the-publish-pipeline) | *"Version \<version\> of \<package\> is already published. Publish a new version."* | author | |
+| A11-007 | [5. The publish pipeline](07-compiled-documents.md#5-the-publish-pipeline) | *"The workflow couldn't be published because the engine failed. Tell the operator."* | author | |
+| A11-008 | [9. Refusals and notes](09-engine-and-pages.md#9-refusals-and-notes) | *"\<Subject\> couldn't be rendered because the engine failed. Tell the operator."* | clinician | |
+| A11-009 | [2.5 A body `if` tests recorded facts only](05-templates-and-macros.md#25-a-body-if-tests-recorded-facts-only) | *"\<Subject\> reads \<path\> at line \<n\> through \<object path\>, which can be null. Put the read inside {{ if \<object path\> }}."* | author | |
+| A11-010 | [6.6 When a deliverable comes out empty](06-checks-deliverables-profile.md#66-when-a-deliverable-comes-out-empty) | *"Deliverable '\<id\>' could be released with nothing in it: everything it reads may not run. Give it an if, or whenEmpty: hold."* | author | |
+| A11-011 | [6.2 Item states](06-checks-deliverables-profile.md#62-item-states) | *"Deliverable '\<id\>' writes fixed text for every item of \<loop key\> at line \<n\>, also for items that did not run. Loop over .value, or guard on state."* | author | |
+| A11-012 | [2.6 Placement forms and whitespace](05-templates-and-macros.md#26-placement-forms-and-whitespace) | *"\<Subject\> uses \<part or macro\> at line \<n\> in an expression; a part or a macro is placed on its own, as {{ \<part or macro\> }}, never piped or used in an expression."* | author | |
+| A11-013 | [8.2 Whether: the header `if`](05-templates-and-macros.md#82-whether-the-header-if) | *"Node '\<id\>' asks nothing: its prompt has no question."* | author | |
+| A11-014 | [1.2 An agent node's prompt members](05-templates-and-macros.md#12-an-agent-nodes-prompt-members) | *"Node '\<id\>' has onInvalid \<value\>; write retry or fail."* | author | |
+| A11-015 | [1.5 Account packages, by the operator](10-migration-and-tools.md#15-account-packages-by-the-operator) | *"This package stops working when specVersion 30 is retired."* | clinician | |
+| A11-016 | [1.5 Account packages, by the operator](10-migration-and-tools.md#15-account-packages-by-the-operator) | *"\<package\> is not the account's active account package; the bulk publish migrates only the account package an account's pin names."* | operator | |
+| A11-017 | [1.5 Account packages, by the operator](10-migration-and-tools.md#15-account-packages-by-the-operator) | *"The engine did not answer for this package; check whether it was published before sending this list."* | operator | |
+| A11-018 | [1.5 Account packages, by the operator](10-migration-and-tools.md#15-account-packages-by-the-operator) | *"Your signature has \<n\> lines. From specVersion 31, end each line with \\, or leave a blank line between them."* | clinician | |
+| A11-019 | [1.5 Account packages, by the operator](10-migration-and-tools.md#15-account-packages-by-the-operator) | *"Your closing has \<n\> lines. From specVersion 31, end each line with \\, or leave a blank line between them."* | clinician | |
+| A11-020 | [1.5 Account packages, by the operator](10-migration-and-tools.md#15-account-packages-by-the-operator) | *"In '\<package\>', a value now starts its own paragraph in \<files\>: at specVersion 31 a markdown_block value stands alone on its line. To keep a value inside a line, read it from a markdown_inline input, which refuses a line ending."* | clinician | |
+
+A11-013 is said of a `judgement` node whose prompt, with its parts' text, the text of the snippets it places and of the
+snippet folder items it reads as `item.content`, holds nothing outside its tags but white space: a question only an
+input or a node gives at run time is not one the package asks, so such a prompt is refused (part 05 § 8.2).
+
+## 12 Create and History
+
+The build's area sentences for area 12, which are not rows of `sentences.json` and are not counted above. Each is added by the task that first says it.
+
+| Id | Section | Sentence | Audience | Review |
+|---|---|---|---|---|
+| A12-001 | [6.2 The job header](09-engine-and-pages.md#62-the-job-header) | *"This job stopped before it finished, so it has no record. Run the workflow again."* | clinician | |
+| A12-002 | [11. Retention](08-record.md#11-retention) | *"The text was deleted 7 days after the job finished. Its hash is kept."* | clinician | |
+| A12-003 | [6.4 The sections, in the order the job runs](09-engine-and-pages.md#64-the-sections-in-the-order-the-job-runs) | *"Part of this text comes from run facts, such as the date, so it differs from run to run."* | clinician | |
+| A12-004 | [5.3 Checks before submission](09-engine-and-pages.md#53-checks-before-submission) | *"The workflow's checks couldn't be run. Reload the page to try again."* | clinician | |
+| A12-005 | [6. History](09-engine-and-pages.md#6-history) | *"The record couldn't be checked: \<what could not be read\>."* | clinician | |
+| A12-006 | [5.1 Inputs](09-engine-and-pages.md#51-inputs) | *"This workflow can't be filled in here: this page has no field for '\<input label\>'. Tell the operator."* | clinician | |
+| A12-007 | [6.4 The sections, in the order the job runs](09-engine-and-pages.md#64-the-sections-in-the-order-the-job-runs) | *"The template this job ran couldn't be read, so it isn't shown."* | clinician | |

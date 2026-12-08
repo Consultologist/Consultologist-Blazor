@@ -1232,7 +1232,7 @@ public partial class ConformanceFixtureExport
     /// </summary>
     private static IReadOnlyList<Case> HeldBack(IEnumerable<Case> cases)
     {
-        var ceiling = WorkflowPackageValidator.AcceptedSpecVersions.Max();
+        var ceiling = WorkflowPackageManifestJson.ReaderSpecVersions.Max();
         return cases.Where(c => c.SpecVersion > ceiling).ToList();
     }
 
@@ -1249,7 +1249,7 @@ public partial class ConformanceFixtureExport
         var atVersion = cases.Where(c => c.SpecVersion == version).ToList();
 
         Assert.NotEmpty(atVersion);
-        Assert.Equal(WorkflowPackageValidator.AcceptedSpecVersions.Contains(version) ? 0 : atVersion.Count, held.Count(c => c.SpecVersion == version));
+        Assert.Equal(WorkflowPackageManifestJson.ReaderSpecVersions.Contains(version) ? 0 : atVersion.Count, held.Count(c => c.SpecVersion == version));
         // The one case about the accepted set itself (specVersion 3) is below the ceiling and exports as ever.
         Assert.DoesNotContain(held, c => c.Id == "invalid-spec-version-unsupported");
     }
@@ -1435,7 +1435,7 @@ public partial class ConformanceFixtureExport
             // ACCEPTED SET itself belongs to no version — filing it under v3
             // would read as "the rules for specVersion 3", which do not exist
             // here at all.
-            var group = WorkflowPackageStore.SupportedSpecVersions.Contains(testCase.SpecVersion)
+            var group = WorkflowPackageManifestJson.ReaderSpecVersions.Contains(testCase.SpecVersion)
                 ? $"v{testCase.SpecVersion}"
                 : "any";
             var dir = Path.Combine(outDir!, group);
@@ -1470,7 +1470,7 @@ public partial class ConformanceFixtureExport
 
         if (held.Count > 0)
         {
-            Console.WriteLine($"held back {held.Count} case(s) above specVersion {WorkflowPackageValidator.AcceptedSpecVersions.Max()}: {string.Join(", ", held.Select(c => c.Id))}");
+            Console.WriteLine($"held back {held.Count} case(s) above specVersion {WorkflowPackageManifestJson.ReaderSpecVersions.Max()}: {string.Join(", ", held.Select(c => c.Id))}");
         }
     }
 }

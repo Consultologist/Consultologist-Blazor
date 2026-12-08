@@ -353,6 +353,39 @@ public class TemplatesImportTests : ClientRenderTestContext
         Assert.Contains("LOCAL-FALLBACK-MARKER", page.Markup);
     }
 
+    // #1571: the local fallback's read of a 31 package (the server's ingest unavailable) says the 5 to 30 reader does not
+    // read it (D2); of a 4 or 32 package, lists the versions the engine admits and runs, 5 to 31. The editor is unchanged.
+    [Theory]
+    [InlineData(31)]
+    [InlineData(4)]
+    [InlineData(32)]
+    public void TheLocalFallback_RefusesAVersionTheReaderDoesNotRead_InTheEnginesWords(int specVersion)
+    {
+        var page = RenderEditor(EditorFixtures.V11Macro());
+        WorkflowService.IngestPackageAsync(Arg.Any<byte[]>()).Returns((WorkflowIngestOutcome?)null);
+        var manifest = System.Text.Json.Nodes.JsonNode.Parse(EditorFixtures.V11Macro().Manifest.GetRawText())!;
+        manifest["specVersion"] = specVersion;
+
+        Upload(page, PackageZip(EditorFixtures.V11Macro(), ("manifest.json", manifest.ToJsonString())), "imported.zip");
+
+        // the message bar's text, from the sentence's start to the end of its text node
+        var markup = page.Markup;
+        var at = markup.IndexOf("Could not import the package: ", StringComparison.Ordinal);
+        Assert.True(at >= 0, markup);
+        var said = markup[at..markup.IndexOf('<', at)].Trim();
+        if (specVersion == 31)
+        {
+            Assert.Equal("Could not import the package: Workflow package the imported package is specVersion 31, which the specVersion 5 to 30 reader does not read.", said);
+        }
+        else
+        {
+            Assert.StartsWith($"Could not import the package: Workflow package the imported package is specVersion {specVersion}; this engine runs specVersion 5 or 6 or ", said, StringComparison.Ordinal);
+            Assert.EndsWith(" or 29 or 30 or 31. Pre-v5 packages are archived and not executable.", said, StringComparison.Ordinal);
+        }
+
+        Assert.DoesNotContain("Imported ", page.Markup);
+    }
+
     // #858: a "not a package" verdict (400) from the server is shown, and the editor
     // is left unchanged — no local re-parse that would only fail the same way.
     [Fact]

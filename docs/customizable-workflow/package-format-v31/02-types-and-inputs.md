@@ -199,7 +199,7 @@ There are two comparisons, each with its own hash
 
 | Comparison | How | Used for | Hash |
 |---|---|---|---|
-| **type equality** | references compared by name (never dereferenced), `anyOf` members and `properties` sorted by name, annotations (`title`, `description`) dropped | type checks: a written `format` against the derived one (a flow node's, a `computed` node's), `with` against a function's parameters, branch results against each other, a piped value against a renderer's `input` | `typeHash` |
+| **type equality** | references compared by name (the format's id, never the `$id` a reference in `resolve.json`'s bundle is written as; never dereferenced), `anyOf` members and `properties` sorted by name, annotations (`title`, `description`) dropped | type checks: a written `format` against the derived one (a flow node's, a `computed` node's), `with` against a function's parameters, branch results against each other, a piped value against a renderer's `input` | `typeHash` |
 | **full equality** | everything dereferenced, every keyword kept | hashes, and what a model receives | `formatHash` |
 
 - **`formatHash` leaves out `$id`** ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)), so the same shape published under two ids hashes
@@ -232,6 +232,7 @@ nullables, objects and enums
 | `{ "type": ["string", "null"] }`, `{ "anyOf": [ { "$ref": "x" }, { "type": "null" } ] }` | `string \| null`, `x \| null` |
 | an inline object | `{ title: string, notes: plaintext \| null }` |
 | an `enum`, or a labelled `oneOf` | `string {narrative, table, omit}` |
+| a numeric `enum` (§ 9) | `number` or `integer`, printed without its values |
 
 The Editor's picker also says what a format is, for example "plain text"
 ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6878601823));
@@ -255,7 +256,7 @@ formats. **The dialect's id is `urn:consultologist:spec:31:dialect`.**
 | `properties`, `required` | on an object | `required` lists **every** declared property, and nothing else (§ 3.3) |
 | `additionalProperties` | on every object | must be `false` |
 | `items` | on an array | one schema |
-| `enum` | on a string | the plain enum (§ 9) |
+| `enum` | on a string, an integer or a number | the plain enum (§ 9); its values are all of that one kind (a nullable type may list `null`) |
 | `oneOf`, `const` | on a string, only in the labelled-enum form (§ 9) | every branch is exactly `{ "const": …, "title": … }` |
 | `anyOf` | unions and nullable references | not at the root of a format sent to a model (§ 3.3) |
 | `$ref` | anywhere | a bare format id, or `#/$defs/<name>` within the file (§ 6.3); beside it, only `title` and `description` |
@@ -344,12 +345,15 @@ prepares a copy;
 5. `title`, `$id` and **the keywords strict mode rejects** (such as `format: "date"`) are removed.
    **The list of rejected keywords comes from the attested agent definition,** not from the
    format, so a provider that accepts more is a new agent version, not a format change;
-6. the result is sent inside the engine's envelope, which supplies the top-level object strict
-   mode requires, so a text or list format can be sent too
-   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6959885810)).
+6. a format whose root is an object is sent **as it is**; any other root (a text, a list, a
+   number) is sent inside the engine's envelope, `{ "value": … }`, which supplies the top-level
+   object strict mode requires, so a text or list format can be sent too
+   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6959885810);
+   [an object root is sent unwrapped](https://github.com/Consultologist/Consultologist-Blazor/issues/1506#issuecomment-7073314482), ruling 3). The envelope is identified by the engine
+   version, not by a hash of its own.
 
 **The sent format is recorded:** the row holds `formatHash` (the full format), `sentFormatHash`
-(what the model received) and the removed keywords as JSON pointers
+(the hash of the stripped format of steps 1 to 5, **taken before the envelope wraps it**) and the removed keywords as JSON pointers
 ([part 08](08-record.md)). History shows them as *"Not sent to the model: …"*. The reply is still
 validated against the full format (§ 3.4).
 
@@ -397,7 +401,7 @@ validated against the full format (§ 3.4).
   "type": "string",
   "contentMediaType": "text/markdown",
   "x-markdown": "block",
-  "description": "Markdown text that stands on its own lines (a paragraph, a list or a table)."
+  "description": "Markdown text that stands on its own lines (a paragraph, a list or a table). A single line ending is not a break: write separate lines as list items, or leave a blank line between them."
 }
 ```
 
@@ -434,8 +438,8 @@ are content** meant to be read or composed, and always carry a media type
 | object formats | structured data | omitted | omitted |
 
 Each is the same format whether a model or a template wrote the value (§ 1.3); 30's `prose` becomes
-`plaintext` (§ 11). A `block` Markdown text stands on its own lines; an `inline` one sits inside a
-line.
+`plaintext`, or `markdown_block` where a deliverable composes it (§ 11, [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7082078968)). A `block` Markdown text stands on its own lines; an `inline` one sits inside a
+line. A `markdown_inline` value holds no line ending, whoever wrote it: a model's reply, an input's value and a `rendered` node's text that holds one do not fit the format, and the reply is asked again, the input refuses the start and the node fails (A10-052). A `rendered` node's text is the body of its file, which ends with the file's one line ending: that one is taken off a `markdown_inline` text, as it is off a reply, before it is checked.
 
 ### 5.1 The annotations
 
@@ -464,15 +468,63 @@ The checker refuses one missing where it applies, and one present where it doesn
   `description` changes what the model is told
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6982429387)).
 
-### 5.2 Markdown means Markdig's advanced extensions
+### 5.2 Markdown means one explicit Markdig bundle
 
-`markdown_block` and `markdown_inline` mean **Markdig with `UseAdvancedExtensions`** (pipe and grid
-tables, footnotes, task lists, emphasis extras, auto-links and the rest of that set). The spec lists
-the extensions by name as of the pinned Markdig version; Markdig is pinned **exactly** and listed in
-`lock.json`
-([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6924903111)).
-Escaping plain text into Markdown, `plain()` and composing to HTML or PDF are defined against that
-list. Flavours (CommonMark, GFM) are #1451.
+`markdown_block` and `markdown_inline` mean **Markdig 0.41.3 with the 31 bundle**, built extension by
+extension in the order of Markdig's `UseAdvancedExtensions`, with the ones below left out. Markdig is
+pinned **exactly** and listed in `lock.json`
+([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6924903111));
+`constants.json` `markdig` lists the bundle:
+`{"version":"0.41.3","extensions":["Alert","Abbreviation","AutoIdentifier","Citation","DefinitionList","EmphasisExtra","Figure","Footer","Footnote","PipeTable","ListExtra","TaskList","AutoLink"],"emphasisExtras":["Superscript","Inserted"],"html":false,"linkSchemes":["http","https","mailto"]}`.
+31 renders by this one standard
+([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1509#issuecomment-7209167166),
+the owner's third fix-first group): the Web's 31 surfaces, the PDF, `plain()` and the migration's
+line-ending finder all parse with it (the library's `ConsultMarkdown.For(31)`, which is
+`ConsultMarkdown.Pipeline31`).
+
+- **HTML is off** (`DisableHtml`): raw HTML in the text is shown as text, never injected.
+- **Links by scheme, in both pipelines**
+  ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1543), ruling 8): a link, an image
+  or an autolink is written only when its URL's scheme is `http`, `https` or `mailto`, in any case
+  (`constants.json` `markdig.linkSchemes`); a URL with no scheme (`/plan`, `plan.md`, `#plan`, `//host`)
+  stays a link. Any other (`javascript:`, `data:`, `vbscript:`, `file:`, `tel:`, …) is written as its
+  text: a link's text, an image's alt text, an autolink's URL as text. The scheme is read after ASCII
+  white space and control characters are removed and entities decoded, so `JAVASCRIPT:`, a tab or a
+  line ending inside the scheme and `javascript&colon;` are refused, inline or by reference. This holds
+  for the 31 bundle and for the 5–30 pipeline alike (the library's `ConsultLinkSchemes`, which
+  rewrites the parsed document, so the Web, the PDF and `plain()` read the same text; it is not
+  Markdig's and `markdig.extensions` does not name it). The PDF draws a link's text either way, whatever
+  its scheme (an autolink's text is its URL).
+- **Standard line handling:** a single line ending inside a paragraph is **not a break**; Markdown
+  reads it as a space. A line ends with `\` (or two spaces) to break, or a blank line starts a new
+  paragraph. Escaped plain text keeps its lines (chapter 6 § 6.4), the migration ends with `\` the
+  lines 30 broke (chapter 10 § 1.2), and publish warns where a body a reader sees has such a line
+  ending (chapter 5 § 2.6, W-3).
+- **Left out, and why:**
+  - **GenericAttributes:** `{…}` writes any attribute name the text names, an event handler
+    included (Markdig 0.41.3 has no `on*` filter: `Seen by Dr A. Sample {onclick=x}` gives
+    `<p onclick="x">`). In the 31 bundle the braces are text.
+  - **CustomContainers:** `:::name` and `::text::` write a `class` taken from the text, the same
+    path by another syntax.
+  - **MediaLinks:** turns image-link syntax (`![…](url)`) into an embed: an `iframe` when the URL
+    is a known video host's, a `video` or `audio` element when it names a media file; with HTML off
+    it is the one embed path left, and the PDF has no counterpart.
+  - **Mathematics:** neither surface typesets it, and `$` amounts appear in clinical text.
+  - **Diagrams:** no note surface draws Mermaid or nomnoml; a fence shows as code.
+  - **GridTables:** row and column spans and multi-block cells the PDF does not lay out; pipe tables
+    remain.
+  - **EmphasisExtras' strikethrough, subscript and marked:** the PDF's fonts have no strikethrough or
+    highlight, and subscript shares `~` with strikethrough. `~~x~~` and `==x==` stay as written;
+    superscript (`^x^`) and inserted (`++x++`, underlined) remain.
+- **The PDF draws every block and inline the bundle writes** (a heading, a paragraph, a list with
+  `a.`, `A.`, `i.` or `I.` labels, a quote, an alert with its bold title, code, a rule, a pipe table,
+  a definition list, a figure and its caption, a footer, footnotes, a task list's `[x]` and `[ ]`, a
+  citation, an abbreviation, a link's text, an autolink's URL). A type it does not know is an error,
+  never a fallback.
+- **AutoIdentifiers stays:** headings get ids, which two deliverables shown on one page can share.
+
+5–30 keep their own pipeline (HTML off, pipe tables, a single line ending a hard break) until 30 is
+retired. Flavours (CommonMark, GFM) are #1451.
 
 ### 5.3 Object schemas are fully typed; nested text references a text format
 
@@ -488,6 +540,7 @@ it its media type, so the typed operations, escaping and plain-text conversion t
 ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6981863868)). A field never sits at the same level as a member: it is always read after
 `.value` (`item.value.title`), and `.title` as a label applies only to an enumerated string, which
 has no fields. So a field may be called `title`, `label` or `value`; ids keep their reserved list.
+**Registry and catalogue formats are exempt** from the pattern ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1504)): `concept_list` has `isSnomedConcept` and `isActive`. The pattern holds for a package's own formats. Making the names consistent is #1523 (Milestone 40).
 
 `example-nested-note`'s `formats/verdict.json` at 31:
 
@@ -554,8 +607,12 @@ Every published format has a `$id`, a URN that doesn't depend on where anything 
 
 - **In source, a format is named by its bare id:** `"format": "plaintext"`,
   `{ "$ref": "plaintext" }`. The resolver looks it up **package-local first, then catalogue,
-  then built-in**, and rewrites it to `#/$defs/<id>` in `resolve.json`'s single inline bundle
-  ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6879096084)).
+  then built-in**, and rewrites it in `resolve.json`: to `#/$defs/<id>`, the key of its entry in the
+  single inline bundle, where a `format` names it
+  ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6879096084)),
+  and to the entry's `$id` where a format in the bundle refers to it
+  ([part 07 § 2.4](07-compiled-documents.md#24-formats-and-bindings);
+  [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1508#issuecomment-7064144841)).
 - **No shadowing:** a package format may not reuse a catalogue or built-in name, as #1384 rules for
   nodes. So the lookup order never changes which format a name means.
 - **Inside a format file,** `#/$defs/<name>` refers to that file's own `$defs`.
@@ -679,6 +736,7 @@ order. Every member is present
 | `string` with a labelled `oneOf` (§ 9) | a select, showing each value's `title` |
 | `string` with a plain `enum` (§ 9) | a select, showing each bare value |
 | `number`, `boolean` | a number field; a checkbox (an optional boolean: three choices, § 10) |
+| `number` or `integer` with a numeric `enum` | a number field, not a select; the start check refuses a number the `enum` does not list (`A06-012`) |
 | `date` | a date picker |
 | `plaintext` | a multi-line text area |
 | `markdown_block` | a rich-text editor (toolbar, preview), **stored as Markdown, not HTML** |
@@ -697,6 +755,7 @@ order. Every member is present
   after `.value` (`item.value.title`), so a field called `title` never collides with the `.title`
   read of an enumerated string
   ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6981863868)).
+  Registry and catalogue formats are exempt from the pattern (§ 5.3; [ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1504)); making the names consistent is #1523 (Milestone 40).
 - **Any format may be an input's,** since formats are pure shape (§ 1.3), **except**
   `markdown_inline` (no widget, and an inline fragment is not something a clinician submits); a
   top-level `anyOf` (no widget can offer "one of these shapes")
@@ -712,9 +771,11 @@ earlier run's deliverable, in the order sent (#872, #874, #1144). A data-format 
 except an object filled from a `form`. An element from an earlier run's deliverable starts out
 model-derived (§ 1.2), and its record links to the job it came from.
 
-- **A document uploaded to a Markdown input is converted to Markdown:** headings, lists and tables
-  preserved from docx; best effort from PDF and OCR
-  ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6878562886)).
+- **A document uploaded to a Markdown input gives its extracted text, as at 30.** The
+  document-to-Markdown converter (headings, lists and tables kept from docx; best effort from PDF
+  and OCR, [decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6878562886))
+  is Milestone 40 ([#1442](https://github.com/Consultologist/Consultologist-Blazor/issues/1442)):
+  when it arrives it is a new definition of `effectiveInputHash`, not a change to 7.
 - A document uploaded to a `plaintext` input gives its extracted text, as today.
 
 ### 8.3 `channel`
@@ -862,7 +923,7 @@ Mechanical, in `WorkflowPackageMigration30To31` ([part 10](10-migration-and-tool
 | At 30 | At 31 |
 |---|---|
 | every node | gains `kind`; `format` becomes its return type; `reproducible` written with the derived value (§ 1.1); `producer` written from its kind (§ 1.3); `modelDerived`, `runDependent` and `profileCarrying` written with the derived values (§ 1.2, [decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1478#issuecomment-6982835861), [decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660)) |
-| `"format": "prose"`, `agent_*` | the plain format of the same shape: `prose` and `agent_plaintext` → `plaintext`, `agent_markdown_block` → `markdown_block`, `agent_markdown_inline` → `markdown_inline` ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6981863868)) |
+| `"format": "prose"`, `agent_*` | the plain format of the same shape: `prose` and `agent_plaintext` → `plaintext`, `agent_markdown_block` → `markdown_block`, `agent_markdown_inline` → `markdown_inline` ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1385#issuecomment-6981863868)); `prose` that a deliverable composes, followed through flows to every leaf, is `markdown_block`, and prose that only prompts read stays `plaintext` ([ruled](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7082078968), [decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1507#issuecomment-7086202369); part 10 § 1.2) |
 | a package or catalogue object format | keeps its name |
 | a `rendered` format | `kind: rendered`, a text format |
 | a `let` with `type` | `kind: computed`, `format` from `type`, `expression` in JSON Logic (#1447) |
@@ -912,7 +973,7 @@ The satellites are updated before the cutover, so they work with 30 and 31 alike
 | `Label` | `label` |
 | `Required` | `required` |
 | `Type` | derived from `format` (below) |
-| `Values` | the `enum` values, or the labelled `oneOf`'s `const`s, in order; `null` otherwise |
+| `Values` | the `enum` values, or the labelled `oneOf`'s `const`s, in order; `null` otherwise (a numeric `enum` has none) |
 | `Items` | for an array, its `items` mapped by the same rules |
 | `Fields` | for an object, one `WorkflowPackageFieldResponse` per property: `Id` the property name, `Label` its `title`, `Required` whether its type is not nullable (every field is listed in `required`, § 8), and `Type`, `Values`, `Items`, `Fields` by the same rules |
 | `ExpectedContent` | `channel` |
@@ -928,7 +989,7 @@ The satellites are updated before the cutover, so they work with 30 and 31 alike
 | `string` with `enum` or a labelled `oneOf` | `enum` |
 | `string` with no values | `text` (30 has no single-line string type; the satellite's text field takes it) |
 | `date` | `date` |
-| `number`, `integer` | `number` |
+| `number`, `integer` | `number`, a numeric `enum` included (with no `Values`) |
 | `boolean` | `boolean` |
 | an object | `object` |
 | an array | `array` |

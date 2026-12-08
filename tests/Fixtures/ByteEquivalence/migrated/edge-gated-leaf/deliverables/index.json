@@ -1,0 +1,11 @@
+{
+  "description": null,
+  "items": [
+    "summary_note",
+    "urgent_letter"
+  ],
+  "delivery": [
+    "pdf"
+  ],
+  "bundle": null
+}

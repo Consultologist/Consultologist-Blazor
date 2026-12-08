@@ -15,7 +15,7 @@ namespace Consultologist.Api.Tests;
 /// </summary>
 public static class V30Package
 {
-    public static readonly IReadOnlyCollection<int> Accepting30 = WorkflowPackageValidator.AcceptedSpecVersions.Append(29).Append(30).Distinct().ToList();
+    public static readonly IReadOnlyCollection<int> Accepting30 = WorkflowPackageManifestJson.ReaderSpecVersions.Append(29).Append(30).Distinct().ToList();
 
     public const string SectionPlan = """
         { "type": "object", "producer": "custom", "outputMacros": false,
@@ -120,7 +120,7 @@ public class WorkflowV30Tests
     }
 
     [Fact]
-    public void ThePublicEntry_Accepts30_SinceTheBump_AndRefuses31()
+    public void ThePublicEntry_Accepts30_SinceTheBump_AndRefuses32()
     {
         // #1347: both sets carry 30; the seam is a harmless duplicate since.
         Assert.Contains(30, WorkflowPackageValidator.AcceptedSpecVersions);
@@ -129,8 +129,8 @@ public class WorkflowV30Tests
 
         var result = WorkflowPackageValidator.Validate(manifest, files, TestOutputContracts.CatalogSchemas, null, V25Package.Catalog());
         Assert.True(result.Errors.Count == 0, string.Join("\n", result.Errors));
-        var next = WorkflowPackageValidator.Validate(manifest with { SpecVersion = 31 }, files, TestOutputContracts.CatalogSchemas, null, V25Package.Catalog());
-        Assert.Contains(next.Errors, e => e.StartsWith("specVersion 31 is not supported", StringComparison.Ordinal));
+        var next = WorkflowPackageValidator.Validate(manifest with { SpecVersion = 32 }, files, TestOutputContracts.CatalogSchemas, null, V25Package.Catalog());
+        Assert.Contains(next.Errors, e => e.StartsWith("specVersion 32 is not supported", StringComparison.Ordinal));
     }
 
     [Fact]

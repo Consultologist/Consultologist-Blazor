@@ -1,0 +1,44 @@
+{
+  "description": [
+    "edge-gated-leaf, scenario no-branch (#1549, ruling 3): the 30 capture's replies under their 31 keys. triage answers",
+    "routine, so urgent_plan takes no branch; urgent_letter's if, which the migration wrote on urgent_plan's state, does not",
+    "hold, so it is skipped as 30 skipped it, and cover_note, whose if is the case's decision (triage answered urgent;",
+    "#1556, ruling 4), is skipped too: no reply is pinned for it, as 30 sent it no prompt. summary_note is 30's text."
+  ],
+  "inputs": {
+    "consult_draft": "Margaret Okafor, 58, referred for review of type 2 diabetes with an HbA1c of 71 mmol/mol. (Fictional.)",
+    "problems": [
+      "Type 2 diabetes with an HbA1c of 71 mmol/mol (fictional)",
+      "Metformin 1 g twice daily, continued (fictional)"
+    ]
+  },
+  "profile": {},
+  "run": {},
+  "outputs": {
+    "node.problem_loop.problem_draft:1": "Diabetes paragraph: HbA1c 71 mmol/mol.",
+    "node.problem_loop.problem_draft:2": "Medication paragraph: metformin continued.",
+    "node.summary": "Summary: diabetes above target on metformin.",
+    "node.triage": {
+      "value": "routine"
+    }
+  },
+  "expect": {
+    "skipped": [
+      "node.urgent_plan",
+      "node.cover_note"
+    ],
+    "decisions": {
+      "node.cover_note/if:self": false,
+      "deliverable.urgent_letter/if:self": false
+    },
+    "deliverables": {
+      "deliverable.summary_note": {
+        "state": "released",
+        "text": "## Problem list 1\n\nDiabetes paragraph: HbA1c 71 mmol/mol.\n\n## Problem list 2\n\nMedication paragraph: metformin continued.\n\nSummary: diabetes above target on metformin."
+      },
+      "deliverable.urgent_letter": {
+        "state": "skipped"
+      }
+    }
+  }
+}

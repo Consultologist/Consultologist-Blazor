@@ -1,7 +1,11 @@
 # specVersion 31 — the package format, redesigned
 
-> **Status:** design, **revision 1** (2026-11-17). Milestone 39, #1388. Decided with the package
-> author from 2026-11-13 to 2026-11-17; nothing in it is built yet. This is a design, not a
+> **Status:** **shipped.** specVersion 31 is on in production since release v2026.12.4
+> (2026-12-06); Milestone 39 closed 2026-12-07. The design ends at **revision 10** (2026-11-18), and
+> what the build changed is in the area issues' rulings; see *As landed* below.
+>
+> *Design history:* revision 1 (2026-11-17), Milestone 39, #1388. Decided with the package
+> author from 2026-11-13 to 2026-11-17. This is a design, not a
 > step-by-step plan: the Milestone 39 issues are its sections and take their decisions from it.
 > Where an issue comment disagrees with this text, the later of the two is the decision, and this
 > document is corrected. Every point is now decided (revision 6); refusal sentences follow the
@@ -47,6 +51,22 @@
 > **Revision 9** (2026-11-18): the operational layer — a record blob for every job that ends, idempotent row writes, minimal monitoring and alerts, retried deliveries, and a gate on the orchestration history's size and replay time.
 >
 > **Revision 10** (2026-11-18): a final review — a `delivering` state inside the one sealed record, the drain defined, function bodies inline with sub-orchestrations deferred (#1493), the converter's library in #1447, and build owners for the operational work (#1490–#1492).
+>
+> ***As landed* (2026-12-07):** built in areas 00–20 (#1497–#1510, #1543, #1549, #1556, #1560,
+> #1570, #1571, #1575; parent #1496), each merged into `m39-build` for review and carried to
+> `main` by #1568, with area 19 (turning 31 on) merged into `main` directly as #1581.
+> - **Releases:** v2026.12.1 (2026-12-05) shipped the build with 31 off. v2026.12.2 moved the drain,
+>   the bulk publish and the pin restore to `Operator/` routes (#1587), and v2026.12.3 stamps a 31
+>   `concept_list` reply's `source` before checking it (#1588). **v2026.12.4 (2026-12-06) turned 31
+>   on**: accepted and supported specVersions 5–31, package-format v2026.12.2, provenance
+>   v2026.12.1, and no preview setting.
+> - **Content:** the ten public packages were published at 31 as v2026.12.1, and the default and
+>   operator pins moved to `test/general@v2026.12.1`. A pinned smoke run completed at record storage 12.
+> - **Satellites:** the Teams agent and the Zoom app read the 31 `Current` contract. The Teams agent
+>   reads a 31 job's released deliverables from `Rows`, verified live 2026-12-08.
+> - **Moved to Milestone 40:** #1473 (author documentation for "compute it in a node, then name
+>   it", not written), #1589 (a completed 31 job reports `Success: false`), #1553 (the build's
+>   deferred minors), #1422 (the Serverless Workflow export) and #1493 (function sub-orchestrations).
 >
 > It replaces the [working notes](../package-format-redesign-notes.md) (2026-11-14), which are kept
 > unchanged.
@@ -147,7 +167,7 @@ What moved to Milestones 40 and 41, and the issues filed for later, are listed i
 | Library | Use | Pin |
 |---|---|---|
 | Scriban | every template | locked, caret range from the registry (#1390) |
-| Markdig, with its advanced extensions | the Markdown formats | **exact** (it floats at `0.41.*` today) |
+| Markdig, with the 31 bundle: its advanced extensions less those part 02 § 5.2 leaves out, HTML off | the Markdown formats | **exact** (0.41.3) |
 | `Corvus.Text.Json.JsonLogic` (Apache-2.0) | evaluating JSON Logic, with our custom operations and **our null rules overriding its defaults** | **exact**, behind our own interface |
 | `Corvus.JsonSchema` (Apache-2.0) | validating values against formats; **our own checker** enforces the dialect | **exact**, behind our own interface |
 
@@ -158,14 +178,18 @@ Moving either Corvus library to json-everything later (paying its maintenance fe
 ## 5. Phasing
 
 The whole version ships at once ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6904411546)),
-in this order:
+in these steps. Their numbers are cited elsewhere and stay; the order of the releases is given after the list
+(step 1's releases are made after step 2's build):
 
-1. **Release the contracts first:** the package-format spec (`package-format-v31.md`, its schemas,
-   the conformance suite and `SourceBounds`), the agents catalogue (new attested agent versions,
-   `bindings.json` keyed by format and producer and now holding each `x-instruction`, and its
-   formats rewritten as pure shape with every property in `required`) and the provenance contract
-   (record storage 12).
-2. **Build, in thirteen areas,** each a sub-issue of one build parent issue filed from this design:
+1. **Release the contracts:** the package-format spec (`package-format-v31.md`, its schemas,
+   the conformance suite and `SourceBounds`), the agents catalogue at 31 and the provenance contract
+   (record storage 12). Each is written during the build on its repository's `m39-build` branch, which
+   the engine's submodules pin, and released before `m39-build` is merged into `main` (below).
+   The agents catalogue at 31 is added **beside** the 5–30 one, not in place of it: `agents/v31/`
+   holds its formats (pure shape, every property in `required`), `bindings.json` keyed by format and
+   producer, with no instructions, and `agents.json`; its one new agent is `judgement` version 1. No
+   5–30 format, agent, binding, catalogue version or pin is retired or changed ([part 10](10-migration-and-tools.md) § 1.6).
+2. **Build, in thirteen areas,** each a sub-issue of one build parent issue (#1496) filed from this design:
    1. byte-equivalence fixtures (today's prompts and notes, captured first);
    2. parser and file model;
    3. types;
@@ -180,28 +204,53 @@ in this order:
    12. Create and History;
    13. diagram.
 
+   Then five rounds of end-of-build fixes, areas 14 to 18 (#1543, #1549, #1556, #1560, #1570),
+   each scoped by the rulings in its issue. The unattended build ends at area 18.
+
    Every area lands with 31 **off in production**. 31 is admitted only on the dev deployment
    (`canada-east-ai-function-dev`), through `WorkflowPackages__PreviewSpecVersions=31`, against
    **dev's own package registry**, so production's registry never sees a 31 package before the
    bump. The smoke runs and a dry run of the migration happen there, with fictional inputs.
+   `m39-build` is merged into `main` only after the contracts are released (step 1) and these dev
+   tests are done. **The first production engine release has 31 off.**
 3. **Update the satellites** (the Copilot agent and the Zoom app) against the additive
    `WorkflowPackages/Current` contract, so they work on 30 and 31 alike, before the cutover.
-4. **Bump the engine**, with a drain: 31 joins the compiled-in accepted versions and the preview
-   setting is removed.
+4. **The bump: turn 31 on.** This is #1571 (area 19), a separate PR that is not part of the
+   unattended build and is merged only when the owner approves its release. Once that release is
+   live, 31 is on for every eligible account, with no separate switch. The preview setting
+   (`WorkflowPackages__PreviewSpecVersions`) is removed as part of that deployment: the engine does
+   not start while the setting lists a version the build already admits ([part 09](09-engine-and-pages.md) § 2.1).
+   **Record storage is set up before 31 is on:** the records account's blob service for `record.json`
+   (`ConsultGenerationRecordStorage__BlobServiceUri`, container `job-records`), without which the
+   record is written to the text account, whose 30-day rule deletes it ([part 09](09-engine-and-pages.md) § 3.7;
+   [the engine at specVersion 31](../engine-v31.md), "Settings"). **The operator checks that
+   `judgement` version 1 exists in Foundry before any 31 run,** because the engine's startup check
+   does not: it attests the 31 agents against git only ([part 10](10-migration-and-tools.md) § 1.6).
 5. **Publish the example packages** at 31.
 6. **The operator bulk-migrates every account package,** notifying owners before and after.
-7. **Move the pins.**
+   **Publishing a migrated package moves its latest version and the account's pin together:** both
+   name the 31 version from that publish ([part 10](10-migration-and-tools.md) § 1.5).
+7. **Move the production and operator pins.**
+
+The order of the releases ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1570) on
+2026-12-01, ruling 6): the contract releases and the dev tests come **before** `m39-build` is merged
+into `main`; the first production engine release has 31 off; area 19 (#1571) turns it on later. The
+contract releases and their publishing changes are separate PRs, each approved by the owner.
 
 Every deploy in these steps, not only the bump, is preceded by a drain, so no job spans two
 builds ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6992455660); part 09 § 3.6).
+The first engine release that includes the drain stops new jobs with the hold (`Jobs__HoldNewJobs`),
+not with Drain, as does a rollback to an engine without it; later releases use Drain and Resume once
+the drain has been tested on dev ([DURABLE_JOBS.md](../../DURABLE_JOBS.md), "Draining before a release").
 
 **Before the bump (step 4), a go/no-go gate.** The bump goes ahead only when all of these hold
 on dev ([decided](https://github.com/Consultologist/Consultologist-Blazor/issues/1388#issuecomment-6993324671)):
 - **every smoke run is green,** one per construct (§ 6), with fictional inputs;
-- **the byte-equivalence report has been reviewed,** every difference either expected and
-  explained, or fixed ([part 10](10-migration-and-tools.md) § 3);
-- **the rollback has been rehearsed and timed:** migrate, move the pins back, run a 30 job, and
-  move them forward again ([part 10](10-migration-and-tools.md) § 1.7);
+- **the report has been reviewed,** every difference judged close enough or accepted by the owner
+  ([part 10](10-migration-and-tools.md) § 3);
+- **the rollback has been rehearsed and timed:** migrate, move the pins back with
+  `scripts/restore-pins-v31.cs`, run a 30 job, and move them forward again with the bulk publish's
+  rerun ([part 10](10-migration-and-tools.md) § 1.7);
 - **the record's size and storage cost per job are estimated** from the dry run's jobs (rows per
   job, bytes per row, the canonical record blob), and found acceptable;
 - **the orchestration history's size and replay time are measured** on the largest example

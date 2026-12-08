@@ -128,7 +128,7 @@ public class WorkflowNodeRenameTests
             f => WorkflowNodeRename.RenameInFile(f.Value, oldId, newId, loops).Text,
             StringComparer.Ordinal);
 
-        var renamed = WorkflowPackageManifestJson.Read(root.ToJsonString(), "renamed", WorkflowPackageValidator.AcceptedSpecVersions);
+        var renamed = WorkflowPackageManifestJson.Read(root.ToJsonString(), "renamed", WorkflowPackageManifestJson.ReaderSpecVersions);
         Assert.Empty(WorkflowPackageValidator.Validate(renamed, renamedFiles, TestOutputContracts.CatalogSchemas, null, V25Package.Catalog()).Errors);
         Assert.DoesNotContain(renamed.Nodes, n => n.Id == oldId);
     }

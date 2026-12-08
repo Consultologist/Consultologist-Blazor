@@ -23,7 +23,10 @@ public sealed record CatalogStrandCounts(
     int Stamped,
     int SkippedUnsupportedSpec,
     int SkippedNoSchema,
-    bool PublicRegistryRead);
+    bool PublicRegistryRead,
+    // #1571 (D5): stamped 31 versions, counted apart. Each runs against the agents catalogue the engine bundles, checked
+    // at its load, so no catalogue pin strands one; none is in SkippedUnsupportedSpec. Appended last.
+    int Spec31);
 
 public sealed record CatalogStrandVersion(
     string Ref,

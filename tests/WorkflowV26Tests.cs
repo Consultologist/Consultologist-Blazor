@@ -14,7 +14,7 @@ namespace Consultologist.Api.Tests;
 /// </summary>
 public static class V26Package
 {
-    public static readonly IReadOnlyCollection<int> Accepting26 = WorkflowPackageValidator.AcceptedSpecVersions.Append(26).ToList();
+    public static readonly IReadOnlyCollection<int> Accepting26 = WorkflowPackageManifestJson.ReaderSpecVersions.Append(26).ToList();
 
     /// <summary>
     /// The minimal 26 package: extract (concept_list), scope (classification),
@@ -120,7 +120,7 @@ public class WorkflowV26Tests
     }
 
     [Fact]
-    public void ThePublicEntry_Accepts26_SinceTheBump_AndRefuses31()
+    public void ThePublicEntry_Accepts26_SinceTheBump_AndRefuses32()
     {
         // #1149: the accepted set carries 26 (with the store's set; the editor's
         // authoring mirror lags by name until #1164). The seam and the public
@@ -132,8 +132,8 @@ public class WorkflowV26Tests
         var result = WorkflowPackageValidator.Validate(manifest, files, TestOutputContracts.CatalogSchemas, null, V25Package.Catalog());
         Assert.Empty(result.Errors);
 
-        var next = WorkflowPackageValidator.Validate(manifest with { SpecVersion = 31 }, files, TestOutputContracts.CatalogSchemas, null, V25Package.Catalog());
-        Assert.Contains(next.Errors, e => e.StartsWith("specVersion 31 is not supported", StringComparison.Ordinal));
+        var next = WorkflowPackageValidator.Validate(manifest with { SpecVersion = 32 }, files, TestOutputContracts.CatalogSchemas, null, V25Package.Catalog());
+        Assert.Contains(next.Errors, e => e.StartsWith("specVersion 32 is not supported", StringComparison.Ordinal));
     }
 
     [Fact]

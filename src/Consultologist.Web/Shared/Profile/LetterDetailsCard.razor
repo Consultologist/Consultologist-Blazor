@@ -1,0 +1,265 @@
+@using Consultologist.Web.Shared.WorkflowEditor
+@using Consultologist.Web.Services.Accounts
+@using Microsoft.AspNetCore.Components.WebAssembly.Authentication
+@inject IAccountEndpointService AccountService
+@* #1509 (Task 21; part 09 § 7.1; D13): the profile fields a 31 package reads that have no home elsewhere. A blank value
+   is not set: saving one deletes the setting. Only a field that changed is written. The Api's refusal of a value (a 400
+   naming the key and the limit, never the value) is shown as it comes. *@
+
+<section class="content-card letter-details-card">
+    <div class="form-stack">
+        <h3 class="panel-title">
+            Letter details
+        </h3>
+
+        <p class="applies-31-note">Only specVersion 31 workflows use these details.</p>
+
+        @if (!forbidden)
+        {
+            <p class="panel-description">
+                Details a workflow can print in your letters. A field left blank is not set, and a workflow that needs
+                it will ask you to set it before it runs.
+            </p>
+
+            @if (message != null)
+            {
+                <FluentMessageBar Intent="@messageIntent" AllowDismiss="false" Class="letter-details-message">
+                    @message
+                </FluentMessageBar>
+            }
+
+            @if (signInEnded != null)
+            {
+                <div class="action-row">
+                    <FluentButton Appearance="Appearance.Accent"
+                                  Class="letter-details-sign-in"
+                                  @onclick="signInEnded.Redirect">
+                        Sign in again
+                    </FluentButton>
+                </div>
+            }
+
+            @if (loaded)
+            {
+                <div class="state-panel">
+                    <span class="muted-text">Credentials</span>
+                    <strong class="letter-credentials-state">@LetterDetails.Describe(savedCredentials)</strong>
+                </div>
+            }
+            <input class="node-field__input letter-credentials-input"
+                   value="@credentialsInput"
+                   @onchange="args => credentialsInput = args.Value?.ToString() ?? string.Empty"
+                   maxlength="@LetterDetails.MaxCredentialsLength"
+                   disabled="@(loading || requestInProgress)"
+                   placeholder="For example, MD, FRCPC"
+                   aria-label="Credentials" />
+
+            @if (loaded)
+            {
+                <div class="state-panel">
+                    <span class="muted-text">Organisation</span>
+                    <strong class="letter-organisation-state">@LetterDetails.Describe(savedOrganisation)</strong>
+                </div>
+            }
+            <input class="node-field__input letter-organisation-input"
+                   value="@organisationInput"
+                   @onchange="args => organisationInput = args.Value?.ToString() ?? string.Empty"
+                   maxlength="@LetterDetails.MaxOrganisationLength"
+                   disabled="@(loading || requestInProgress)"
+                   placeholder="Your clinic or hospital"
+                   aria-label="Organisation" />
+
+            @if (loaded)
+            {
+                <div class="state-panel">
+                    <span class="muted-text">Closing line</span>
+                    <strong class="letter-closing-state">@LetterDetails.Describe(savedClosing)</strong>
+                </div>
+            }
+            <textarea class="node-field__input letter-closing-input"
+                      rows="3"
+                      value="@closingInput"
+                      @onchange="args => closingInput = args.Value?.ToString() ?? string.Empty"
+                      maxlength="@LetterDetails.MaxClosingLength"
+                      disabled="@(loading || requestInProgress)"
+                      placeholder="The closing line, exactly as it should appear"
+                      aria-label="Closing line"></textarea>
+            @if (Previews && !string.IsNullOrWhiteSpace(closingInput))
+            {
+                <div class="letter-closing-preview" aria-label="Closing preview">
+                    @((MarkupString)MarkdownPreview.Render(closingInput, PreviewSpecVersion))
+                </div>
+            }
+            @if (Previews)
+            {
+                @if (!string.IsNullOrWhiteSpace(Signature))
+                {
+                    <span class="muted-text">Signature</span>
+                    <div class="letter-signature-preview" aria-label="Signature preview">
+                        @((MarkupString)MarkdownPreview.Render(Signature, PreviewSpecVersion))
+                    </div>
+                }
+                <p class="muted-text letter-details-hint">End a line with \ or leave a blank line.</p>
+            }
+
+            <div class="action-row">
+                <FluentButton Appearance="Appearance.Accent"
+                              Class="letter-details-save"
+                              Disabled="@(loading || requestInProgress)"
+                              @onclick="SaveAsync">
+                    Save
+                </FluentButton>
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+    // #1543 (ruling 2, D10): the previews go through the specVersion 31 pipeline.
+    private const int PreviewSpecVersion = 31;
+
+    /// <summary>The chosen signature block's text, as the signature blocks card holds it; none when no block is chosen.</summary>
+    [Parameter] public string? Signature { get; set; }
+
+    /// <summary>#1549 (ruling 5, D15): whether the previews and the hint show: only when the engine admits 31, since every
+    /// production letter is 5–30 and still breaks the signature's lines.</summary>
+    [Parameter] public bool Previews { get; set; }
+
+    private string? savedCredentials;
+    private string? savedOrganisation;
+    private string? savedClosing;
+    // Whether the card knows what is saved: every read succeeded. Until then it draws no state and says nothing about it.
+    private bool loaded;
+    private bool wrote;
+    // A 403 on a read (a Pending or Disabled account): the card says nothing and offers no editing.
+    private bool forbidden;
+    // The exception of a sign-in that ended while saving; the Sign in again button redirects with it.
+    private AccessTokenNotAvailableException? signInEnded;
+    private string credentialsInput = string.Empty;
+    private string organisationInput = string.Empty;
+    private string closingInput = string.Empty;
+    private bool requestInProgress;
+    // #1575 (ruling 1, D1): true until the reads end, however they end; the controls are drawn disabled meanwhile.
+    private bool loading = true;
+    private string? message;
+    private MessageIntent messageIntent = MessageIntent.Info;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            savedCredentials = (await AccountService.GetSettingAsync(LetterDetails.CredentialsKey))?.Value;
+            savedOrganisation = (await AccountService.GetSettingAsync(LetterDetails.OrganisationKey))?.Value;
+            savedClosing = (await AccountService.GetSettingAsync(LetterDetails.ClosingKey))?.Value;
+            loaded = true;
+        }
+        catch (AccessTokenNotAvailableException exception)
+        {
+            exception.Redirect();
+        }
+        catch (OperationCanceledException exception) when (exception.InnerException is not TimeoutException)
+        {
+            // Not a failure to report. The card passes no token, so a timeout (its inner TimeoutException) is one.
+        }
+        catch (HttpRequestException exception) when (exception.StatusCode == System.Net.HttpStatusCode.Forbidden)
+        {
+            forbidden = true;
+        }
+        catch (Exception)
+        {
+            // No state is drawn; a save writes only what is typed, and will say if the service is down.
+            message = "We couldn't load your letter details.";
+            messageIntent = MessageIntent.Warning;
+        }
+        finally
+        {
+            credentialsInput = savedCredentials ?? string.Empty;
+            organisationInput = savedOrganisation ?? string.Empty;
+            closingInput = savedClosing ?? string.Empty;
+            loading = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (loading)
+        {
+            return;
+        }
+
+        requestInProgress = true;
+        message = null;
+        signInEnded = null;
+        wrote = false;
+        try
+        {
+            savedCredentials = await WriteAsync(LetterDetails.CredentialsKey, savedCredentials, credentialsInput);
+            savedOrganisation = await WriteAsync(LetterDetails.OrganisationKey, savedOrganisation, organisationInput);
+            savedClosing = await WriteAsync(LetterDetails.ClosingKey, savedClosing, closingInput);
+            credentialsInput = savedCredentials ?? string.Empty;
+            organisationInput = savedOrganisation ?? string.Empty;
+            closingInput = savedClosing ?? string.Empty;
+            if (loaded || wrote)
+            {
+                message = "Your letter details are saved.";
+                messageIntent = MessageIntent.Success;
+            }
+        }
+        catch (AccessTokenNotAvailableException exception)
+        {
+            // Fields before this one may be saved; what was typed stays, and the button sends the user to sign in.
+            signInEnded = exception;
+            message = ProfileCardCopy.SignInEndedMessage;
+            messageIntent = MessageIntent.Error;
+        }
+        catch (OperationCanceledException exception) when (exception.InnerException is not TimeoutException)
+        {
+            // Not a failure to report. The card passes no token, so a timeout (its inner TimeoutException) is one.
+        }
+        catch (HttpRequestException exception) when (exception.StatusCode == System.Net.HttpStatusCode.BadRequest)
+        {
+            // The Api's refusal names the key and the limit, never the value.
+            message = exception.Message;
+            messageIntent = MessageIntent.Error;
+        }
+        catch (Exception exception) when (exception is TimeoutException
+            || exception is OperationCanceledException { InnerException: TimeoutException })
+        {
+            // Up to three settings are written in turn, so an earlier one may be saved.
+            message = ProfileCardCopy.LetterDetailsSaveTimedOutMessage;
+            messageIntent = MessageIntent.Error;
+        }
+        catch (Exception)
+        {
+            message = "We couldn't save your letter details. Please try again.";
+            messageIntent = MessageIntent.Error;
+        }
+        finally
+        {
+            requestInProgress = false;
+        }
+    }
+
+    /// <summary>Writes the field when what is typed, trimmed, differs from what is saved; returns what is saved after.</summary>
+    private async Task<string?> WriteAsync(string key, string? saved, string typed)
+    {
+        var stored = LetterDetails.Store(typed);
+        var current = LetterDetails.Store(saved);
+        if (string.Equals(stored, current, StringComparison.Ordinal))
+        {
+            return saved;
+        }
+
+        if (stored == null)
+        {
+            await AccountService.DeleteSettingAsync(key);
+        }
+        else
+        {
+            await AccountService.SaveSettingAsync(key, stored, LetterDetails.ContentType);
+        }
+
+        wrote = true;
+        return stored;
+    }
+}

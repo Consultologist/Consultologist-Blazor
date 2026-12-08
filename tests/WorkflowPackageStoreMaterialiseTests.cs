@@ -134,6 +134,43 @@ public class WorkflowPackageStoreMaterialiseTests
     }
 
     [Fact]
+    public void TheStoresRead_OfA31Manifest_SaysTheReaderDoesNotReadIt()
+    {
+        // #1571 (D2): the store's own read, the one ResolveAsync makes
+        var refused = Assert.Throws<WorkflowPackageSpecVersionException>(() =>
+            WorkflowPackageStore.ReadManifest("""{"specVersion":31}""", "general@v2026.12.1"));
+
+        Assert.Equal("Workflow package general@v2026.12.1 is specVersion 31, which the specVersion 5 to 30 reader does not read.", refused.Message);
+    }
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(32)]
+    public void TheStoresRead_OfAVersionTheEngineDoesNotAdmit_ListsWhatTheEngineRuns(int specVersion)
+    {
+        // #1571: the store's refusal lists what the engine admits and runs, 5 to 31
+        var refused = Assert.Throws<WorkflowPackageSpecVersionException>(() =>
+            WorkflowPackageStore.ReadManifest($$"""{"specVersion":{{specVersion}}}""", "general@v2026.12.1"));
+
+        Assert.Equal(specVersion, refused.SpecVersion);
+        Assert.StartsWith($"Workflow package general@v2026.12.1 is specVersion {specVersion}; this engine runs specVersion 5 or 6 or ", refused.Message, StringComparison.Ordinal);
+        Assert.EndsWith(" or 29 or 30 or 31. Pre-v5 packages are archived and not executable.", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A5Package_LoadsTheStoresWay_AtItsVersion()
+    {
+        // #1571: the oldest version the 5–30 reader reads still loads: read with ReaderSpecVersions, then materialised
+        var package = ReaderPackages.At(5);
+
+        Assert.Equal(5, package.Manifest.SpecVersion);
+        Assert.Equal(V5Fixtures.Manifest().Prompts!.Select(prompt => prompt.Id).Order(StringComparer.Ordinal), package.Prompts!.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal("section-instructions", package.ResultNodeId);
+        Assert.Null(package.Results);
+        Assert.Equal(["hpi", "pmh"], package.Data!.Collections["standards"].Items.Select(item => item.Id));
+    }
+
+    [Fact]
     public void Below26_TextsIsNull_AndPromptsAreKeyedById()
     {
         var (manifest, files) = V25Package.Minimal();
