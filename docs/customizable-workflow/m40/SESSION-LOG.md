@@ -36,11 +36,31 @@ operations kept; the findings format's enums and strings; the printer's function
 
 **Posted:** the round is committed and pushed, and posted on #1471 (which stays open) and #1440.
 
+**How many rounds are left** (the owner asked, 2026-12-08). Three finish the extraction and
+production group: #1415, #1416, #1445. For the whole milestone, 77 issues are open and about 55
+have not been grilled; the estimate given was 15 to 18 more rounds if every issue is grilled, by
+group: formats (#1402 to #1405, #1545, #1546, #1426) 2; review and release (#1446, #1524) 1;
+delivery hashes (#1443) 1; confidence (#1444) 1; patient data (#1448) 1; node gates (#1547) 1;
+standard components (#1477, #1458, #1459, #1540) 1; about 30 revisits of Milestone 39 decisions,
+4 to 5 batched; engine fixes and follow-ups (#1537, #1578, #1582, #1589, #1591, #1536, #1493,
+#1553) 1 to 2; retiring old spec versions (#1450) 1; later items (#1391, #1399, #1417, #1420,
+#1422, #1454) 1. The estimate is soft: the two groups so far took eight and nine rounds.
+
+**Saved for the owner, not answered:** after the three rounds that finish this group, is the next
+step one triage round over the remaining issues, before more grilling? Recommended yes: each issue
+sorted into "needed for the first slices", "a quick ruling" or "move to Milestone 42", with a
+recommendation, for the owner to rule on.
+
+**State at close (2026-12-08):** `m40-planning` on GitHub is at `dff36e74`. This entry's last two
+paragraphs were committed and pushed after it. Nothing is held.
+
 **Next session:**
 
-1. #1415, then #1416, then #1445.
-2. Point 13 of `reconciliation.md` (the grammar of an evidence `source`) is still open; it was not
-   in round 6.
+1. Re-read the milestone and its open issues.
+2. Put the saved question on the triage round.
+3. #1415, then #1416, then #1445.
+4. Point 13 of `reconciliation.md` (the grammar of an evidence `source`) is still open; it was not
+   in round 6. It belongs with `grounded` (#1439) and fits in one of the three rounds.
 
 ## Session 4 (2026-12-06): the milestone and M39's areas 17 to 20 re-read
 
