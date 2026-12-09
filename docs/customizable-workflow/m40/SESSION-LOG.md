@@ -20,7 +20,17 @@ definition must pin, on #1466.
 **Posted:** the round is committed and pushed, and posted on #1415 (which stays open), #1444 (the
 agreement note) and #1448 (the `kept` flag and the keyed hash). Nothing is held.
 
-**State at close (2026-12-09):** `m40-planning` on GitHub is at `f6e1f7d4`. Two rounds are left in
+**New in the milestone, from the owner's other session (read 2026-12-09):** the branch has no new
+commits. Milestone 40 holds 83 open and 6 closed. Four new issues:
+- **#1592:** every node gets its own `if`, flow nodes included, as one gate model with #1547.
+- **#1593:** empty and invalid values beyond agent nodes; A06-003 is not in the design.
+- **#1594:** a node's history across renames (`renamedFrom`, an immutable key, or leave it). It
+  bears on #1596, since a rerun comparison matches rows by key.
+- **#1595:** format member names to reconsider together in one spec version.
+New comments: on #1445, that nothing on an agent node declares which tools it may use (to take
+into #1445's round); on #1547 and #1523, links to #1592 and #1595.
+
+**State at close (2026-12-09):** `m40-planning` on GitHub was at `f6e1f7d4` when this was written. Two rounds are left in
 this group, #1416 and #1445. Waiting on the owner: an answer to the critique of 2026-12-08, and the
 saved triage question.
 
