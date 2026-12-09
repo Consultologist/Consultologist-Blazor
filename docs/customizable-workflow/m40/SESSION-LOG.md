@@ -38,9 +38,52 @@ call per item, or one per loop) and two measurements that are not decisions: whe
 together changes the answers, on fictional cases, and call counts and time per job as built.
 The issue's body still says `agent_boolean`; the comment of 2026-11-30 gives today's names.
 
-**State at close (2026-12-09):** `m40-planning` on GitHub is at `b069089d`; this last note on #1416
-is saved and not committed. Two rounds are left in this group, #1416 and #1445. Waiting on the
-owner: an answer to the critique of 2026-12-08, and the saved triage question.
+**`main` merged again (2026-12-09):** `467a3e8a`, the stack docs of #1597 (`docs/stack/`), merged
+into `m40-planning` as `75adab14`. The four new files are not read yet; they bear on #1458, #1459
+and #1477.
+
+**Round 8, on #1416, is open: seven questions put, none answered.** The facts found first:
+
+- **A combined classifier already publishes at 31.** Tried on a scratch copy of
+  `example-classifier-scope` (outside the repository): a package format `decisions` whose two
+  members are each `{ "$ref": "judgement" }`, on a `generated` node, and a second node whose `if`
+  reads `node.decisions.value.minor.answer` and `.letrozole.answer`.
+  `scripts/check-workflow-package-v31.cs` answered "would publish" once the test stubs were added
+  and `dag.mmd` redrawn.
+- **It is served by another agent.** `judgement` nodes bind to the `judgement` agent, a package's
+  own format to `custom-json` (`external/consultologist-agents/agents/`). `judgement` is told "if
+  the text does not settle the question, answer false and say so in the reason", and sends its
+  schema in strict mode. `custom-json` has neither: its output is plain text with the schema in
+  the prompt, and its empty-value rule names no empty value for a boolean.
+- **No cost problem today.** Eleven packages are at 31 (`consultologist-workflows` `main`,
+  `1f41948`); one `judgement` node exists, in `test/general`, gated by its `if` to one loop item.
+  The production `general` has none. `example-macros`, `example-macros-warnings` and
+  `example-nested-note` are still at 30.
+- **Failure is per node:** `onInvalid` is `retry` (once more, in the same slot) or `fail` (part 05
+  § 1.2, part 09 § 3.2).
+- **A macro row's `classifier` is a row key** (part 08, `null` unless the `if` reads exactly one
+  node), so History cannot tell which member of a combined node to show.
+- **One call for a whole loop is not expressible:** no list position or run-time key in a read.
+- **All five attested agents name the model `gpt-5.6-sol`.** Whether that is an open-weight model
+  is not confirmed; flagged on #1466, not decided.
+
+The questions, each with the recommendation "yes":
+
+1. No new construct: a combined classifier is a `generated` node with an object of `judgement`s.
+2. One row for the node; the macro row gains the member its `if` read (provisionally
+   `classifierPath`), in place of the issue's one row per question.
+3. An invalid reply fails or retries the whole call; no retry of one question.
+4. Per item only; one call for every item of a loop is left out of M40.
+5. The unsettled-question rule moves into the `judgement` format's `answer` description at 32.
+6. A11-013 extends to any `generated` node whose format holds a `judgement`.
+7. No accuracy or cost gate; an author compares with the live-model test suite (#1591).
+
+**Done to this clone for the checker:** the three submodules under `external/` are checked out. No
+tracked file changed.
+
+**State at close (2026-12-09):** `m40-planning` on GitHub is at `75adab14`; the round 8 note above
+is saved and not committed. Round 8 waits for the owner's answers; #1445 follows. Also waiting on
+the owner: an answer to the critique of 2026-12-08, and the saved triage question.
 
 **Corrections the owner made to the agent in this round:** the agent said nothing uses
 `reproducible` and proposed the live test suite as its first user; the owner said reruns are its
@@ -51,8 +94,8 @@ engine retirement and model retirement as limits; the owner ruled both out.
 
 1. Re-read the milestone and its open issues.
 2. Ask what the owner makes of the critique, and put the saved triage question.
-3. #1416, then #1445, with point 13 of `reconciliation.md` (an evidence `source`'s grammar). For
-   #1416, find the facts first: call counts per job as built, and how a failed reply is retried.
+3. Take the owner's answers to round 8 (#1416), record it in `producers.md`, then #1445, with
+   point 13 of `reconciliation.md` (an evidence `source`'s grammar).
 4. Unchecked: whether today's attested agents use open-weight models.
 
 ## Session 5 (2026-12-08)
