@@ -777,10 +777,76 @@ row becomes a conformance vector; the cost per element under the evaluator's loc
 unmeasured; a rule holding `matches` or `has_word` runs in an activity. #1453 (revisiting the
 null rules) is its own issue and was not touched.
 
+## Round 7 (2026-12-09): exact values, what is kept, and `reproducible` per leaf (#1415)
+
+**Facts found.** 31's checker separates data (`string`, `number`, `boolean`, `date`) from text
+(part 03 § 7); a plain `string` is data there. In-package tests already compare by value
+(part 07 § 8.3) and a `computed` check already compares without a model. A model's reply is
+deleted after seven days whatever its type, and only the hash of the whole output is kept
+(part 08 § 11), so `judgement`'s `answer` could not be compared after a week. Decision results
+and check verdicts are kept for the life of the record. A hash of a small value (a boolean, a
+date) can be reversed by trying every value. Up to 30 a rerun compared node hashes with its
+source job and recorded `RerunVerdict` and `RerunDivergence`; at 31 both are `null` (PR #1539,
+D8), so nothing uses `reproducible`. A rerun needs the held inputs, deleted after seven days.
+
+**The goal `reproducible` serves (the owner).** Two runs with the same input, years apart, give
+the same results for the nodes marked `reproducible`, showing physicians and regulators what ran
+on that day. Engines are retired now only because they are alpha; released engines will be
+versioned and kept. **Only open-weight models are to be used, and the whole setup is to be
+reproducible offline.** The live test suite (#1591) is useful at publish and is not what
+`reproducible` is for.
+
+Decided by the owner:
+
+- **Two labels, derived per leaf of a format: `exact` and `open`.** A number, a boolean, a date,
+  and a string with an enum or a constant are exact. A plain `string` and every text format are
+  open. A nullable member follows its other arm and a list its element. Nothing is declared.
+- **A derived `kept` flag beside the label,** in place of a third label (`closed` and
+  `enumerated` were considered and dropped). It is `true` for booleans, enums and constants now,
+  where every possible value is the author's; #1448 can widen it to a number or date the author
+  marks as not patient data.
+- **Written only in `resolve.json`,** as a derived member on each node's entry (named `leaves`
+  here; the name is the plan's), for example
+  `"leaves": { "answer": { "class": "exact", "kept": true }, "reason": { "class": "open", "kept": false } }`.
+  A leaf inside a list is one path, `findings[].certainty`. It is shown read-only: in History in
+  Milestone 40, in the Editor in Milestone 41. The record does not store the labels.
+- **The words are "exact", "kept" and "reproducible"; "verifiable" is not used** in the spec or
+  History. An exact answer from a model can be compared, not shown to be right.
+- **A row keeps the values of its `kept` leaves for the life of the record,** for every
+  producer. The whole-output hash is unchanged. This is what fixes `judgement`: `answer` is
+  kept, `reason` goes after seven days.
+- **Permanence for numbers and dates is settled in #1448's round,** with a keyed hash weighed
+  there. Until then a claim on one is checkable for seven days.
+- **`reproducible` follows the format's shape.** On a node whose format is an object it is an
+  object naming every leaf with `true` or `false`, for example
+  `{ "answer": true, "reason": false }`; otherwise it is a bare `true` or `false`. Publish
+  refuses a missing or unknown leaf. Any leaf may be claimed, text included. `computed` and
+  `rendered` nodes write every leaf `true`, and the migration to 32 rewrites their bare `true`.
+  This replaces the list form and the "mixed claim only" form proposed during the round.
+- **On an object format every leaf claimed `true` has its own entry on the row:** the value
+  where `kept` is true, its own hash otherwise, with the whole-output hash beside them. One rule
+  for all-`true` and mixed claims, so a rerun says which leaf diverged. A list leaf has one hash
+  over its values in order. A number or date leaf has no hash of its own until #1448.
+- **32 restores the rerun comparison, built on `reproducible`** (#1596). A new job can be
+  compared with an earlier one when the package version and the input hash are the same, without
+  the engine having held the inputs. Three outcomes: matches, differs, or cannot be compared (a
+  different engine version, or an agent whose definition does not pin enough to repeat).
+- **No agreement feature in Milestone 40.** An author can write one with a loop and `all`; it
+  multiplies model calls, and agreement between runs of one model reduces chance, not error.
+  Noted on #1444.
+- **What is built from #1415:** the labelling function in the format library, the `leaves`
+  member, the kept values and per-leaf hashes on the row, and History's line. The Editor's mark
+  is Milestone 41.
+
+Added to #1466: what an agent's attested definition must pin for its claim to be testable (the
+weights by hash, the decoding settings and a seed, the inference software, and how hardware
+differences are treated). **Flagged, not decided:** the `judgement` definition names
+`gpt-5.6-sol` in Foundry, and whether today's attested agents use open-weight models has not
+been checked.
+
 ## Still to do
 
-- **Still to grill:** closed formats as verifiable
-  (#1415), one classifier answering several questions (#1416), and recording an agent's tool
+- **Still to grill:** one classifier answering several questions (#1416), and recording an agent's tool
   calls (#1445).
 - **#1441 is closed** (2026-12-06, on the owner's word). **#1440 stays open** and closes when
   `detected` is built. Unchecked for #1440: the

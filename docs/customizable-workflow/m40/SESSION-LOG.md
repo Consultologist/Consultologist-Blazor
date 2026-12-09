@@ -3,6 +3,35 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 6 (2026-12-09)
+
+**The critique of 2026-12-08 has not been answered** by the owner; the round below was started
+first.
+
+**Round 7, on #1415, is settled** (`producers.md` § Round 7): the labels `exact` and `open` with a
+derived `kept` flag; kept values on the row for life; `reproducible` as an object per leaf on
+object formats; per-leaf hashes; the rerun comparison restored at 32. The owner stated the goal:
+the same input years apart gives the same results on `reproducible` nodes, with only open-weight
+models and the whole setup reproducible offline.
+
+**Opened:** #1596 (restore the rerun comparison at 32). **Posted:** the goal and what an agent's
+definition must pin, on #1466.
+
+**Posted:** the round is committed and pushed, and posted on #1415 (which stays open), #1444 (the
+agreement note) and #1448 (the `kept` flag and the keyed hash). Nothing is held.
+
+**Corrections the owner made to the agent in this round:** the agent said nothing uses
+`reproducible` and proposed the live test suite as its first user; the owner said reruns are its
+purpose, and the engine turned out to have had that comparison up to 30. The agent also treated
+engine retirement and model retirement as limits; the owner ruled both out.
+
+**Next session:**
+
+1. Re-read the milestone and its open issues.
+2. Ask what the owner makes of the critique, and put the saved triage question.
+3. #1416, then #1445, with point 13 of `reconciliation.md` (an evidence `source`'s grammar).
+4. Unchecked: whether today's attested agents use open-weight models.
+
 ## Session 5 (2026-12-08)
 
 **Milestone 39 is closed** (2026-12-07; 56 issues). Area 19 merged into `main` (#1581), 31 has been
