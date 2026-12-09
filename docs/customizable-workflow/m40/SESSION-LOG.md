@@ -30,9 +30,17 @@ commits. Milestone 40 holds 83 open and 6 closed. Four new issues:
 New comments: on #1445, that nothing on an agent node declares which tools it may use (to take
 into #1445's round); on #1547 and #1523, links to #1592 and #1595.
 
-**State at close (2026-12-09):** `m40-planning` on GitHub was at `f6e1f7d4` when this was written. Two rounds are left in
-this group, #1416 and #1445. Waiting on the owner: an answer to the critique of 2026-12-08, and the
-saved triage question.
+**#1416 re-read with the owner (2026-12-09), before its round.** Its six questions are accuracy,
+format, record, failure, loops and cost. Round 7 already answers much of format and record:
+`reproducible` per leaf and a kept value or hash per leaf give each answer its own record inside
+one object. The round is left with failure (retry the whole call, or one question), loops (one
+call per item, or one per loop) and two measurements that are not decisions: whether asking
+together changes the answers, on fictional cases, and call counts and time per job as built.
+The issue's body still says `agent_boolean`; the comment of 2026-11-30 gives today's names.
+
+**State at close (2026-12-09):** `m40-planning` on GitHub is at `b069089d`; this last note on #1416
+is saved and not committed. Two rounds are left in this group, #1416 and #1445. Waiting on the
+owner: an answer to the critique of 2026-12-08, and the saved triage question.
 
 **Corrections the owner made to the agent in this round:** the agent said nothing uses
 `reproducible` and proposed the live test suite as its first user; the owner said reruns are its
@@ -43,7 +51,8 @@ engine retirement and model retirement as limits; the owner ruled both out.
 
 1. Re-read the milestone and its open issues.
 2. Ask what the owner makes of the critique, and put the saved triage question.
-3. #1416, then #1445, with point 13 of `reconciliation.md` (an evidence `source`'s grammar).
+3. #1416, then #1445, with point 13 of `reconciliation.md` (an evidence `source`'s grammar). For
+   #1416, find the facts first: call counts per job as built, and how a failed reply is retried.
 4. Unchecked: whether today's attested agents use open-weight models.
 
 ## Session 5 (2026-12-08)
