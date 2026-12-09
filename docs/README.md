@@ -38,6 +38,10 @@ secret.
 - [SATELLITE_CALLERS.md](SATELLITE_CALLERS.md) — how a separate app calls this API as the signed-in clinician, and how external identities bind to accounts (design record, #611)
 - [EPIC_SMART_INTAKE.md](EPIC_SMART_INTAKE.md) — the Epic SMART on FHIR read-only intake spike: what the sandbox and the engine establish, the id_token and DocumentReference legs, and the sequencing to production (spike record, #190)
 
+## The stack
+
+- [stack/](stack/README.md) — what Consultologist is built on (point-in-time, 2026-12-09): the libraries at each layer of the engine and what is custom ([libraries-by-layer.md](stack/libraries-by-layer.md)), the frameworks every Consultologist repo uses ([frameworks-by-repo.md](stack/frameworks-by-repo.md)), and the frameworks at each layer with the custom code inside them ([frameworks-by-layer.md](stack/frameworks-by-layer.md))
+
 ## Frontend / UI
 
 - [FLUENT_UI_CONVENTIONS.md](FLUENT_UI_CONVENTIONS.md) — how the web client uses Fluent UI: the `FluentButton` appearance taxonomy, the icon pattern, and conversion gotchas (epic #885, #887)
