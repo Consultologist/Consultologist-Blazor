@@ -20,6 +20,10 @@ definition must pin, on #1466.
 **Posted:** the round is committed and pushed, and posted on #1415 (which stays open), #1444 (the
 agreement note) and #1448 (the `kept` flag and the keyed hash). Nothing is held.
 
+**State at close (2026-12-09):** `m40-planning` on GitHub is at `f6e1f7d4`. Two rounds are left in
+this group, #1416 and #1445. Waiting on the owner: an answer to the critique of 2026-12-08, and the
+saved triage question.
+
 **Corrections the owner made to the agent in this round:** the agent said nothing uses
 `reproducible` and proposed the live test suite as its first user; the owner said reruns are its
 purpose, and the engine turned out to have had that comparison up to 30. The agent also treated
