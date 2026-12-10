@@ -32,6 +32,11 @@ beginning; minutes of lifetime; on managed compute the cache is local to one ins
 input cost and time, not the number of calls, and could replace the switch if #1598 finds that
 combining changes answers.
 
+**State at close (2026-12-10):** `m40-planning` on GitHub is at `2ce02046`, with everything of round
+8 committed and posted; this line is saved and not committed. Nothing is held. The three submodules
+under `external/` are checked out in this clone. Waiting on the owner: an answer to the critique of
+2026-12-08, and the saved triage question. The owner continues with #1445.
+
 **Next session:**
 
 1. #1445 (tool calls, and that nothing on an agent node declares its tools), with point 13 of
