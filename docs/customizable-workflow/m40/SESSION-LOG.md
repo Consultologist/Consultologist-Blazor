@@ -20,8 +20,17 @@ decision's `reads` already makes unnecessary; it said publish must check every c
 closed input's values, which is not needed; it first refused all tags in a question, then all
 closed inputs, and the owner's drug-folder example overturned both.
 
-**Saved, not committed, not posted.** To post on the owner's word: the round on #1416; the two
-additions on #1598; the two-version comparison on #1591; the stand-in models on #1466.
+**Committed, pushed and posted (2026-12-10):** the round as `8097186d`; comments on #1416 (the
+round; it stays open), #1598 (question before against after, and how the comparison runs), #1591
+(the two-version comparison, later) and #1466 (the stand-in models).
+
+**Opened on the owner's word: #1599** in Milestone 42. Classifiers that differ only in their `if`
+are not combined by #1416's design. The owner's idea: keep the calls separate and let the model
+service cache the shared text, since the question comes after the body. Facts read on Microsoft
+Learn: at least 1,024 identical tokens; no change to the output; the schema is part of the
+beginning; minutes of lifetime; on managed compute the cache is local to one instance. It saves
+input cost and time, not the number of calls, and could replace the switch if #1598 finds that
+combining changes answers.
 
 **Next session:**
 
