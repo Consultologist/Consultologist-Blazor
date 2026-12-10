@@ -3,6 +3,33 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 7 (2026-12-10)
+
+**Round 8, on #1416, is settled** (`producers.md` § Round 8). A classifier is defined by shape and
+has a `question` header member; `judgement`'s `answer` may be `null`; a manifest switch has publish
+combine classifiers into one call written only in `resolve.json`; the per-leaf record nests as the
+format nests. The owner's own additions: the switch itself, questions that place closed values,
+sub-rows as a standard shape, and the measurement moved out.
+
+**Opened:** #1598 in Milestone 42 (measure the combined classifier; decides whether it is kept).
+
+**The owner said (2026-12-10):** GPT models are stand-ins for testing until clients are onboarded.
+
+**Corrections to the agent in this round:** it proposed a `classifierPath` member that the
+decision's `reads` already makes unnecessary; it said publish must check every combination of a
+closed input's values, which is not needed; it first refused all tags in a question, then all
+closed inputs, and the owner's drug-folder example overturned both.
+
+**Saved, not committed, not posted.** To post on the owner's word: the round on #1416; the two
+additions on #1598; the two-version comparison on #1591; the stand-in models on #1466.
+
+**Next session:**
+
+1. #1445 (tool calls, and that nothing on an agent node declares its tools), with point 13 of
+   `reconciliation.md`. It is the last round of this group.
+2. Ask what the owner makes of the critique of 2026-12-08, and put the saved triage question.
+3. Not read yet: `docs/stack/` from #1597.
+
 ## Session 6 (2026-12-09)
 
 **The critique of 2026-12-08 has not been answered** by the owner; the round below was started
@@ -81,8 +108,8 @@ The questions, each with the recommendation "yes":
 **Done to this clone for the checker:** the three submodules under `external/` are checked out. No
 tracked file changed.
 
-**State at close (2026-12-09):** `m40-planning` on GitHub is at `75adab14`; the round 8 note above
-is saved and not committed. Round 8 waits for the owner's answers; #1445 follows. Also waiting on
+**State at close (2026-12-09):** `m40-planning` on GitHub was at `122c8ee5` with the round 8 note
+committed. Round 8 waits for the owner's answers; #1445 follows. Also waiting on
 the owner: an answer to the critique of 2026-12-08, and the saved triage question.
 
 **Corrections the owner made to the agent in this round:** the agent said nothing uses

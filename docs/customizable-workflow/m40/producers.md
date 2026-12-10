@@ -844,10 +844,141 @@ differences are treated). **Flagged, not decided:** the `judgement` definition n
 `gpt-5.6-sol` in Foundry, and whether today's attested agents use open-weight models has not
 been checked.
 
+## Round 8 (2026-12-09 and 2026-12-10): classifiers, their questions, and combining (#1416)
+
+Settled with the owner. #1416 stays open as the design's issue; its two measurements moved to
+#1598 (Milestone 42).
+
+### Facts found first
+
+- **A hand-written combined classifier already publishes at 31.** Tried on a scratch copy of
+  `example-classifier-scope`, outside the repository: a package format whose two members are each
+  `{ "$ref": "judgement" }`, on a `generated` node, and another node whose `if` reads
+  `node.decisions.value.minor.answer`. `scripts/check-workflow-package-v31.cs` answered "would
+  publish" once the test stubs were added and `dag.mmd` redrawn.
+- **Two agents.** A `judgement` node binds to the `judgement` agent, whose definition carries the
+  schema in strict mode and the rule "if the text does not settle the question, answer false and
+  say so in the reason". A package's own format binds to `custom-json` (`custom.generated`),
+  whose definition answers in plain text; the engine sends the prepared format in the user
+  message and validates the reply itself (`RunAgentNodeV31Activity`, as far as read).
+- **No cost today.** Eleven packages are at 31; one `judgement` node exists (`test/general`),
+  gated to one loop item. `general` has none.
+- **A decision's `reads` already holds the full path** of what its condition read (part 08
+  § 5.1), so a macro row needs no new member to find the member its `if` read.
+- **The models named today are stand-ins.** All five attested agents name a GPT model, used for
+  testing until clients are onboarded (the owner, 2026-12-10). Only open-weight models are used
+  with clients.
+- **A `null` in a body renders as nothing** and publish allows it (part 05 § 2.3).
+
+### What a classifier is
+
+- **A classifier is a `generated` node whose format is a flat object** (its members are leaves,
+  none an object or a list) **with at least one closed leaf** (boolean, enum, constant), any
+  other leaf being text. `judgement`, a package's `{ value: enum }` and "enum with a reason" are
+  classifiers. A drafting node and a hand-written combined node are not.
+- **`judgement`'s `answer` becomes `boolean | null` at 32.** `null` means the text does not
+  settle the question, and the format's description says so. This replaces the `judgement`
+  agent's "answer false" rule: with it, "no" and "could not tell" differed only in the `reason`,
+  which is open text, hashed and dropped after seven days.
+- **Publish refuses `!== false` and a bare `!` on a `judgement`'s `answer`,** pointing to
+  `=== true` or `=== false`: otherwise a "could not tell" offers a macro.
+- **A hand-written combined node stays allowed** and needs nothing new.
+
+### The `question` member
+
+- **Every classifier has a `question`: a header member, an array of lines** as a part's text is.
+  It is required on a classifier and refused on any other node. Empty or white space is refused:
+  A11-013 becomes "the question is not blank".
+- **A question may place package text and any `kept` leaf** (round 7): a snippet, the `item` of a
+  loop over a snippet folder, a closed input, a closed node output. Simple placements only: no
+  `if`, loop or renderer pipe. A free input and an open node output are refused. A question that
+  reads a node's closed output is the same across reruns only as far as that node is, which the
+  owner expects.
+- **A value that can be `null` needs a guard in the node's own `if`.** Publish refuses it
+  otherwise, with a sentence naming the two fixes: make the input required, or add
+  `{ "!==": [ { "var": "input.note_type.value" }, null ] }`. The guard is the author's, in the
+  source; the engine adds none. Only the author knows which fix is true, and a derived gate would
+  be a second source of skips beside #1592's one gate model. The Editor (Milestone 41) offers
+  each fix as one action. Bodies keep today's rule; a change there is #1593's.
+- **The engine places the question after the body,** in a single call and a combined one, with no
+  toggle. A combined call lists each question after its node id.
+- **`resolve.json` holds the question's template and its reads;** the record holds it as rendered.
+  A question that places only snippet values is rendered in full at publish.
+
+```
+nodes/suits_note_type.md
+  "format": "judgement", "if": null,
+  "question": ["Does the plan suit a {{ input.note_type.title }}", "note?"]
+        | publish
+        v
+  refused: Node 'suits_note_type' places input.note_type in its question, and that input can be
+  unset. Either make the input required, or add to the node's if: { "!==": [ ... , null ] }
+```
+
+### The switch: publish combines classifiers
+
+- **One boolean in `manifest.json`, off by default** (provisionally `combineClassifiers`). Off, a
+  package publishes as today; off against on is the comparison #1598 needs.
+- **Publish combines classifiers** that sit in the same scope, have equal `if`s and settings,
+  have identical body text, and do not read one another. Different text, a different scope, a
+  different `if`, a different `onInvalid`, or the same meaning in other words: each stays single.
+- **It also combines one classifier across a loop over a snippet folder** when its body and its
+  `if` read nothing from `item`. The question is the one place `item` may appear, so
+  `Does the plan prescribe {{ item.value.title }}?` over a folder of drugs is one call with one
+  group per drug.
+- **The combined call exists only in `resolve.json`,** written by publish, and is shown read-only
+  in the diagram, the record and the Editor. Nothing generated is written to the source
+  (as S07-015 drops a compiled copy found there).
+- **Each answer sits under its own node id.** Every `if` and every printed decision keeps reading
+  `node.prescribes_letrozole.value.answer`; the switch changes how many calls are made and
+  nothing else.
+- **It uses the `custom` binding as it stands;** no new agent in M40.
+- **A combined call too large for the format size limits is split** into several calls in order.
+  No new number is set; #1598 can add one with evidence.
+- **The publish report lists** each combined call with its questions, and each classifier left
+  single with the reason.
+
+### The record
+
+- **One row per call.** The per-leaf record of round 7 **nests as the format nests**: a group for
+  each object member, each leaf in its group with its kept value or its hash, each leaf
+  addressable under its row's key. It is the one shape for every object format on every row, in
+  `resolve.json`'s `leaves` as well. A group carries no status, tokens or retries: those are the
+  call's. A combined call has one group per original node.
+
+```
+node.standards.decisions:7        the call: status, tokens, retries, whole-output hash
+  letrozole
+    answer   exact, kept: true
+    reason   open, hash
+  minor
+    answer   exact, kept: null    "could not tell"
+    reason   open, hash
+```
+
+- **History shows each group as its own line,** with its answer and reason.
+
+### Failure, loops, measuring, building
+
+- **An invalid reply fails or retries the whole call** under `onInvalid`; no retry of one question.
+- **One call over items whose text differs is left out,** and no issue is filed for it.
+- **The measurements are #1598** (Milestone 42), after specVersion 32 and Milestone 41's Editor,
+  on the model clients will use. The result decides whether the component is kept. No comparison
+  is run in planning.
+- **To add to #1598 and #1591 when posting:** question before against after the body, as a third
+  measurement; and the suite running one fictional case against two versions of a package and
+  listing the kept leaves that differ (#1596's comparison), later.
+- **Designed now; whether it is built in M40 is decided at triage.**
+- **Migration to 32:** the building agent proposes each classifier's `question`, split out of its
+  body, as a change in the packages repository for the owner to approve and merge. The migration
+  tool moves nothing by guesswork. Two classifiers exist today.
+
+**Not checked:** how History keeps a closed input's value for life (it waits for #1448's round).
+
 ## Still to do
 
-- **Still to grill:** one classifier answering several questions (#1416), and recording an agent's tool
-  calls (#1445).
+- **Still to grill:** recording an agent's tool calls (#1445), with the grammar of an evidence
+  `source` (point 13 of `reconciliation.md`).
 - **#1441 is closed** (2026-12-06, on the owner's word). **#1440 stays open** and closes when
   `detected` is built. Unchecked for #1440: the
   health service's price and limits on a paid tier, and Canada Central.
