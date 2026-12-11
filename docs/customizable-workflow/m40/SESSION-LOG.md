@@ -3,6 +3,27 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 8 (2026-12-11)
+
+**Opened on the owner's word: #1600** in Milestone 42: whether "same scope" is needed in the
+combining rule, or only the same context and the questions. Scope stands in for three things (the
+same context, the same gate, the same count); the gate part is #1599's. Caching (#1599) may make
+it moot, since the service matches on the text actually sent.
+
+**Two amendments to round 8, settled** (`producers.md` § Round 8, the switch): a loop with `until`
+is never combined across its items, and one with `max` combines only the items that run; the loop
+rule reads "the body and the `if` read only values from outside the loop". The question may still
+place `item`. Found by the agent while writing #1600; it first also named in-order loops, which
+are fine.
+
+**Noted for #1599:** the cached form works with `until`. Each item's call is made only when the
+loop reaches it, and a loop in order sends one call first, so the later ones can read the cache.
+
+**Saved, not committed, not posted.** To post on the owner's word: the amendments on #1416, and
+the `until` note on #1599.
+
+**Next session:** #1445, as listed under Session 7. `m40-planning` on GitHub is at `dfd011aa`.
+
 ## Session 7 (2026-12-10)
 
 **Round 8, on #1416, is settled** (`producers.md` § Round 8). A classifier is defined by shape and

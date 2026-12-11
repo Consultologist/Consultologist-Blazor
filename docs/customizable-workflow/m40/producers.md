@@ -923,9 +923,15 @@ nodes/suits_note_type.md
   have identical body text, and do not read one another. Different text, a different scope, a
   different `if`, a different `onInvalid`, or the same meaning in other words: each stays single.
 - **It also combines one classifier across a loop over a snippet folder** when its body and its
-  `if` read nothing from `item`. The question is the one place `item` may appear, so
+  `if` read only values from outside the loop (amended 2026-12-11; first written as "read nothing
+  from `item`", which missed a read of a sibling node in the loop body, a different value per
+  item). The question is the one place `item` may appear, so
   `Does the plan prescribe {{ item.value.title }}?` over a folder of drugs is one call with one
   group per drug.
+- **A loop with an `until` is never combined across its items** (amended 2026-12-11): which items
+  run is not known until the run, and a call made ahead would ask about items that never ran. **A
+  loop with `max` combines only its first `max` items,** which publish knows. A loop that only
+  runs its items in order (`"parallel": false`, no `until`) combines as any other. Part 04 § 2.4.
 - **The combined call exists only in `resolve.json`,** written by publish, and is shown read-only
   in the diagram, the record and the Editor. Nothing generated is written to the source
   (as S07-015 drops a compiled copy found there).
