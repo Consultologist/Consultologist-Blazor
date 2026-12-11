@@ -19,10 +19,16 @@ are fine.
 **Noted for #1599:** the cached form works with `until`. Each item's call is made only when the
 loop reaches it, and a loop in order sends one call first, so the later ones can read the cache.
 
-**Saved, not committed, not posted.** To post on the owner's word: the amendments on #1416, and
-the `until` note on #1599.
+**Committed, pushed and posted (2026-12-11):** the amendments as `572876ad`; comments on #1416
+(the two amendments) and #1599 (the `until` note).
 
-**Next session:** #1445, as listed under Session 7. `m40-planning` on GitHub is at `dfd011aa`.
+**State at close (2026-12-11):** `m40-planning` on GitHub is at `572876ad`; this closing note is
+saved and not committed. Nothing is held. Waiting on the owner: an answer to the critique of
+2026-12-08, and the saved triage question.
+
+**Next session:** #1445 (tool calls, and that nothing on an agent node declares its tools), with
+point 13 of `reconciliation.md`; it is the last round of this group. Not read yet: `docs/stack/`
+from #1597.
 
 ## Session 7 (2026-12-10)
 
@@ -54,7 +60,7 @@ input cost and time, not the number of calls, and could replace the switch if #1
 combining changes answers.
 
 **State at close (2026-12-10):** `m40-planning` on GitHub is at `2ce02046`, with everything of round
-8 committed and posted; this line is saved and not committed. Nothing is held. The three submodules
+8 committed and posted; committed since as `dfd011aa`. Nothing is held. The three submodules
 under `external/` are checked out in this clone. Waiting on the owner: an answer to the critique of
 2026-12-08, and the saved triage question. The owner continues with #1445.
 
