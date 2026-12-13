@@ -3,6 +3,30 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 11 (2026-12-13)
+
+**The triage is settled and applied** (`triage.md`). All 85 open issues were sorted in one round:
+35 into six slices of one specVersion 32, 20 for quick rulings, 6 engine fixes built without
+grilling, 22 moved to Milestone 42, 2 to Milestone 41.
+
+**Done on the owner's word:** the 22 moves to Milestone 42; #1450 and #1473 moved to Milestone
+41; **#1604** opened in Milestone 41 (remove the screens for versions before 32, before any
+other UI work); the six slice parents opened in Milestone 40, **#1605 to #1610**.
+
+**Decided beside the sorting:** the combining switch of round 8 is not built in Milestone 40;
+retiring old versions comes first in Milestone 41, so its UI is built for 32 only.
+
+**State at close (2026-12-13):** this entry is committed with the triage. Nothing is held.
+
+**Next session:**
+
+1. Write the plan for slice 1, the converter (#1605): plan mode, `superpowers:writing-plans`.
+   Building starts on the owner's word.
+2. The two batches of quick rulings, then the six grilling rounds in slice order
+   (`triage.md`).
+3. Carried from round 10: look again at removing `bindings.json` before slice 2 is planned;
+   grill #1602 with #1466.
+
 ## Session 10 (2026-12-13)
 
 **Round 10, the critique of 2026-12-08 reviewed, is settled** (`producers.md` § Round 10). The
