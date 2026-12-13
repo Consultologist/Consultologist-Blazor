@@ -3,6 +3,38 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 9 (2026-12-13)
+
+**Round 9, on #1445, is settled** (`producers.md` § Round 9), and it is the last round of the
+extraction and production group. The owner decided that tools the model calls are removed in
+favour of `retrieve` nodes, so no record of tool calls is built. The four `concept_list` nodes
+get replacements built from `detect`, `retrieve`, `computed` and an exact match; the grammar of
+an evidence `source` is stated (point 13 of `reconciliation.md`, amending round 4).
+
+**Measured:** propose-and-match on fictional text (11% with a loose prompt, 54% with a tight
+one, every match correct); fuzzy matching accepted wrong terms and is left out; the detector's
+112 distinct codes are all active on the server.
+
+**Closed on the owner's word:** #1445, not planned. **Opened:** #1601 in Milestone 40 (the
+removal). **Posted:** the round's result on #1445.
+
+**Corrections to the agent in this round:** it built its first seven questions on tools staying,
+and the owner reversed the first; it said the server's search finds loosely worded terms, and the
+measurement showed every word must match; it proposed an agent `choose` step and the owner asked
+for a computed one, which the evidence supports. A background run stalled for an hour on an IPv6
+route before the agent looked.
+
+**State at close (2026-12-13):** this entry is committed with the round. Nothing is held. The
+three submodules under `external/` are checked out in this clone.
+
+**Next session:**
+
+1. Ask what the owner makes of the critique of 2026-12-08, and put the saved triage question:
+   the grilling groups are done, about 55 issues are not yet grilled, and triage also decides
+   what of rounds 8 and 9 is built in M40.
+2. Not read yet: `docs/stack/` from #1597.
+3. Unchecked: whether the detector can run offline.
+
 ## Session 8 (2026-12-11)
 
 **Opened on the owner's word: #1600** in Milestone 42: whether "same scope" is needed in the

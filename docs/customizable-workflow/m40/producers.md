@@ -981,10 +981,118 @@ node.standards.decisions:7        the call: status, tokens, retries, whole-outpu
 
 **Not checked:** how History keeps a closed input's value for life (it waits for #1448's round).
 
+## Round 9 (2026-12-13): tools the model calls are removed (#1445, #1601)
+
+Settled with the owner. #1445 is closed as not planned; the work is #1601.
+
+### Facts found first
+
+- **Two of the five attested agents carry the SNOMED tool server**
+  (`mcp.snomed.consultologist.ai`, `require_approval: never`, `tool_choice: auto`, no
+  `allowed_tools`): `concept-extraction`, serving `concept_list`, and `test-json`, serving
+  `plaintext`, `markdown_block` and `markdown_inline`. `judgement`, `classification` and
+  `custom-json` have none.
+- **The engine sees no tool call.** It sends one request through the Responses interface and
+  keeps the reply's text and token counts (`AgentSectionGenerator.cs`). The reply does carry the
+  calls in order: an `mcp_list_tools` item and one `mcp_call` per call (server label, tool name,
+  arguments, status, output or error). No version and no duration.
+- **Four nodes use the tool on purpose,** the same four in `general`, `test/general`,
+  `example-two-documents` and `example-v12-constructs`: `extract_patient_concepts`,
+  `identify_problem`, `create_typical_trajectory`, `create_patient_trajectory`, all
+  `concept_list`. No drafting node places the tool guidance.
+- **A path refuses a list position** by decision (v31 part 03 § 2.2): position is not identity,
+  publish cannot know a list's length, and a produced list's order is not stable.
+
+### Decided
+
+- **Tools the model calls are removed in favour of `retrieve` nodes** (the owner). It may not all
+  land in specVersion 32; the timing is decided at triage.
+- **RAG is a `retrieve` node feeding an agent node.** No exception for a retrieval tool on an
+  agent. The owner first meant RAG to help the model propose SNOMED-like terms, and withdrew
+  that: it is a matter of which model is used or how it was trained.
+- **No record of tool calls is built in the meantime,** and no condition is written down: all
+  text today is test data (the owner).
+- **`test-json` loses its tool at 32,** as a new agent version.
+- **A node whose agent has a tool is refused `reproducible: true`** on any leaf.
+- **Once the four nodes are replaced, the agents catalogue refuses any agent definition with
+  tools.**
+
+### The grammar of an evidence `source` (point 13 of `reconciliation.md`)
+
+**A `source` names one of the node's reads as `resolve.json` lists them, with no list position,**
+and is sent to the model as a closed list to choose from. The engine searches every text leaf of
+that read for the quote and records where it found it. This amends round 4, which had allowed
+`"node.guideline.value.passages[2].text"`: the position is now found by the engine, not claimed
+by the model.
+
+### Replacing the four `concept_list` nodes
+
+| Node | Replacement |
+|---|---|
+| `extract_patient_concepts` | a `detect` node, a `retrieve` per code to confirm it on the server, a `computed` assembly |
+| `identify_problem` | the agent chooses among concepts already in its inputs; a `computed` step rejects a choice not in the list and copies the concept's facts |
+| `create_typical_trajectory` | propose, look up, exact match, assemble |
+| `create_patient_trajectory` | as `identify_problem` |
+
+```
+propose     agent       a list of short single-concept terms
+for each term
+   lookup   retrieve    the top five candidates from the SNOMED service, with their synonyms
+   match    computed    the candidate with a term equal to the proposed term, or none
+assemble    computed    the concept list
+```
+
+- **The match is exact:** lower-cased, trimmed text against preferred names, fully specified
+  names and synonyms (`lower`, `trim`, `filter`, `first`). Several equal candidates: the first in
+  the server's order, which is fixed for an edition.
+- **No fuzzy matching and no agent in the choosing step.** A `score` step with a registered
+  similarity operation was weighed (packages exist: `Raffinert.FuzzySharp` 7.0.1,
+  `F23.StringSimilarity` 7.0.1, `Fastenshtein` 1.1.1, all MIT) and left out on the evidence below.
+- **A concept's id, type and active state are copied from the lookup's reply,** never written by
+  a model. A model can cause a missing code, not a wrong one.
+- **An unmatched term, and a code the server does not hold or marks inactive, is kept and
+  marked,** never dropped. No second attempt in the first version.
+
+### Measured on 2026-12-13
+
+Throwaway scripts in `/home/factory/Projects/M40/scratch-concepts/`, on the eight fictional notes
+of `docs/research/Detected-Producer-Test-Notes.md` and eight fictional problems, with the GPT
+stand-in and read-only requests to the SNOMED server (edition 2025-11-30).
+
+| | Loose prompt, eight notes | Tight prompt, eight problems |
+|---|---|---|
+| Terms proposed | 185 | 90 |
+| Matched exactly | 21 (11%) | 49 (54%) |
+| of those, through a synonym | 4 | 10 |
+| Candidates returned, none equal | 36 | 23 |
+| No candidates returned | 128 | 18 |
+
+- **Every match was correct** on the agent's reading, and all but one were the server's first
+  candidate. Asking for fifty candidates instead of five found no further equal name among the
+  59 failures.
+- **The server's search requires every word to match.** "Invasive ductal carcinoma of left
+  breast" returns nothing, since SNOMED says "infiltrating". The prompt's wording decides the
+  match rate: a loose prompt gave statements ("No history of stroke", "Letrozole 2.5 mg daily").
+- **Fuzzy matching at 0.85** (plain sequence ratio) passed three terms in the first run, one
+  wrong ("No history of stroke" as "No family history of stroke"), and seven in the second, two
+  wrong in meaning ("Insulin therapy" as "H/O: insulin therapy"; "Ambulatory blood pressure
+  monitoring" as its report). A word-order-insensitive score gave 1.00 to "Clear surgical
+  margins" against "Surgical margins of excised lesion not clear". Confusable pairs score high:
+  hypertension/hypotension 0.87, hyperthyroidism/hypothyroidism 0.90.
+- **"Take the first hit"** was right about 7 times in 36 where the exact match failed.
+- **The detector** (Text Analytics for health, round 3's data on the same notes) returned 544
+  entities, 228 with a SNOMED CT code (US edition), against 21 from propose-and-match. All 112
+  distinct codes are active on the server, which also returns its own preferred term for each.
+- **This host's IPv6 route to the SNOMED server does not connect;** requests go over IPv4.
+
+**Not checked:** whether the detector can run offline; how the SNOMED service returns a
+candidate's synonyms over plain HTTP in one request (the measurement used one extra request per
+candidate, on the browser route); the match rate on the model clients will use.
+
 ## Still to do
 
-- **Still to grill:** recording an agent's tool calls (#1445), with the grammar of an evidence
-  `source` (point 13 of `reconciliation.md`).
+- **Nothing is left to grill in this group.** #1445 is closed as not planned (2026-12-13); the
+  removal of model-called tools is #1601.
 - **#1441 is closed** (2026-12-06, on the owner's word). **#1440 stays open** and closes when
   `detected` is built. Unchecked for #1440: the
   health service's price and limits on a paid tier, and Canada Central.
