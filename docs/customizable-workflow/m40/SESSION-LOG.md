@@ -24,8 +24,10 @@ measurement showed every word must match; it proposed an agent `choose` step and
 for a computed one, which the evidence supports. A background run stalled for an hour on an IPv6
 route before the agent looked.
 
-**State at close (2026-12-13):** this entry is committed with the round. Nothing is held. The
-three submodules under `external/` are checked out in this clone.
+**State at close (2026-12-13):** `m40-planning` on GitHub is at `f4cde92f`, which holds the round
+and this entry; this line and item 3 below were added at the save and are not committed. Nothing
+is held. The three submodules under `external/` are checked out in this clone. Waiting on the
+owner: an answer to the critique of 2026-12-08, and the saved triage question.
 
 **Next session:**
 
@@ -33,7 +35,8 @@ three submodules under `external/` are checked out in this clone.
    the grilling groups are done, about 55 issues are not yet grilled, and triage also decides
    what of rounds 8 and 9 is built in M40.
 2. Not read yet: `docs/stack/` from #1597.
-3. Unchecked: whether the detector can run offline.
+3. Unchecked: whether the detector can run offline, and how the SNOMED service returns a
+   candidate's synonyms over plain HTTP in one request (#1601 needs both).
 
 ## Session 8 (2026-12-11)
 
