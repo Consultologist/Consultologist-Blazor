@@ -1089,6 +1089,134 @@ stand-in and read-only requests to the SNOMED server (edition 2025-11-30).
 candidate's synonyms over plain HTTP in one request (the measurement used one extra request per
 candidate, on the browser route); the match rate on the model clients will use.
 
+## Round 10 (2026-12-13): the critique of 2026-12-08 reviewed
+
+Settled with the owner, point by point over the critique saved in `SESSION-LOG.md` (Session 5).
+It amends rounds 4 to 7 where it says so. Each recommendation in this round carried its basis
+(measured, read in the code or documentation, or the agent's judgement), and that is now the
+practice for every round (the owner, critique point 7).
+
+### Facts found first
+
+- **The detector cannot run offline.** Text Analytics for health ships as a Docker container
+  (`mcr.microsoft.com/azure-cognitive-services/textanalytics/healthcare`), which will not start
+  without `ApiKey` and a `Billing` endpoint on Azure. Microsoft's list of containers that may
+  run disconnected does not include it. Its weights are closed. (Read in Microsoft's
+  documentation, 2026-12-13.)
+- **The SNOMED service answers a term with its synonyms in one request.**
+  `browser/{branch}/descriptions?term=…` searches every description; each hit carries the
+  matched term, the concept id and the concept's preferred name ("heart attack" returned
+  `Heart attack` for 22298006, Myocardial infarction). The other route is two requests: the
+  concept search, then `browser/{branch}/concepts?conceptIds=…`, which returns every
+  description of a concept (tried with one id, not five). The server also returns French
+  descriptions, so a lookup must filter by language. Three read-only requests were sent.
+- **`docs/stack/` (#1597) changes no decision.** It confirms the two Corvus libraries (5.8.12)
+  each sit behind an interface of ours (#1458, #1459), and that the package format is the
+  largest custom layer, about 190 files under `V31/`.
+- **`grounded` is only a reserved word at 31** (`SourceParser.Nodes.cs`, `ReservedProducers`);
+  nothing is built on it.
+- **An agent definition holds the model's name beside the agent's settings** (`model:
+  gpt-5.6-sol`); the address is engine configuration.
+
+### The detector (critique point 1)
+
+- **The health text service is kept,** as the one closed-weight exception (the owner: a hard
+  choice, a very good service with Microsoft's support, "hopefully this is a one-off"). Agent
+  nodes are to use open-weight models.
+- **Not checked:** which of Microsoft's own models are open-weight. From the agent's memory
+  only: the Phi family and MAI-DS-R1 are, and DeepSeek's models are.
+
+### The rule language (point 2)
+
+- **Every designed operation goes into 32,** the unused ones included (the owner), on one test:
+  each must type-check under the existing rules with no special case. `reduce` and
+  `item.accumulator` go in only if they pass it, and otherwise move to an issue.
+
+### `detect` and `retrieve` (point 3)
+
+- **They stay two kinds** (the owner). `detect` is answered by a model reading the input;
+  `retrieve` by stored data, looked up through an interface or a database.
+- **If a model has any hand in the result, the node is not a `retrieve`** (the owner). A search
+  that uses a model to rank stored records is a `detect`, and its catalogue entry pins the model
+  version and the data edition. No such service exists today: the SNOMED search matches words.
+- The engine code under the two kinds may be shared. That is a build matter, outside the format.
+
+### `using`: every node names what answers it (point 4)
+
+This replaces round 6's "a service is bound as a detector is" and the ruling of 2026-12-08 "one
+detector or service per format", and it reverses #1385 (a node cannot name an agent).
+
+- **`agent`, `detect` and `retrieve` nodes share one member, provisionally `using`,** which
+  names the catalogue entry that answers the node. The node's `kind` says which catalogue file
+  the name is looked up in.
+- **It is required on all three kinds.** There is no default binding (the owner: strict, no
+  silent default). It is refused on every other kind (`computed`, `rendered`, `call`, `for`,
+  `while`, `if`, `case`).
+- **Publish refuses a node whose `format` its named entry does not declare.**
+- **The name is settled in #1595** with the other member names. `service` reads oddly on an
+  agent node, `provider` is too close to `producer`, and `uses` belongs to imports (#1420).
+- **`using` is not `producer`.** `producer` says how the value was made; `using` says who made
+  it. On an agent node `generated` or `quoted` is the author's choice and cannot be read from
+  the agent's name.
+
+```json
+{ "kind": "retrieve", "producer": "retrieved", "using": "snomed-search",    "format": "concept_list", "with": { "term": … } }
+{ "kind": "detect",   "producer": "detected",  "using": "health-text",      "format": "health_findings" }
+{ "kind": "agent",    "producer": "quoted",    "using": "judgement-strict", "format": "judgement" }
+```
+
+- **`bindings.json` is removed at 32.** Each agent's catalogue entry declares the formats it
+  writes, as a service's entry declares its format; `custom-json` declares any package format,
+  for the `generated` and `quoted` producers (the rule of 2026-12-08 that `custom` takes only
+  the producers a model serves, in its new form). A node on a package's own format writes
+  `"using": "custom-json"`, and so does the combined classifier call of round 8. The agent
+  marked this the largest catalogue change of the round, to be looked at again before it is
+  planned.
+- **`via` is dropped from `resolve.json` and `lock.json`.** It recorded which route found a
+  binding, and there is one route now. The reserved value `"producer"` (#1479) goes with it.
+- **The migration from 31 writes `using` on every agent node** from the 31 bindings, with no
+  approval step: each format has exactly one agent there.
+- **#1586 comes into Milestone 40** (the owner). `using` answers it for agents and detectors.
+  Narrowing the candidates for one deployment stays in Milestone 42, as #1603.
+- **What is given up:** the catalogue can no longer move a format to a differently named agent
+  without editing packages. New versions of one agent still come through the catalogue, and a
+  model swap goes through #1602.
+
+### A models catalogue (#1602)
+
+- **Opened in Milestone 40 on the owner's word,** to be grilled with #1466: a `models.json`
+  entry holds what describes a model (open-weight or not, the weights by hash, the inference
+  details), and an agent definition names an entry. Swapping a model is then a new version of
+  one entry, with no agent re-versioned. The issue holds the before and after.
+- **Agent nodes get no `model` member,** so a model swap never edits a package.
+- **Open in the issue:** whether a definition names a model id or pins an exact entry version,
+  which settings belong to the model and which to the agent, and what the attestation hash
+  covers.
+
+### One specVersion 32, built in slices (points 5 and 6)
+
+- **There is one specVersion 32** (the owner), not one version per slice.
+- **It is built as ordered slices,** each a parent issue with sub-issues in Milestone 40. 32 is
+  publishable on the dev app from the first slice and refused in production until the last.
+- **The converter slice is planned first,** after triage; building starts on the owner's word.
+
+### `grounded` becomes `quoted` (point 8)
+
+- **The producer is `quoted` at 32, and `grounded` stays reserved** (the owner, after choosing
+  between dropping and reserving the word). The engine checks that the quote is in the source,
+  not that it supports the answer: "answer: true" with the quote "letrozole was discussed but
+  the patient declined" passes. `quoted` claims only what is checked. `grounded` is kept for a
+  later check of support, which is not designed or measured.
+- Earlier sections of this file say `grounded` for this producer; read `quoted`.
+
+### What this changes for #1601
+
+- `extract_patient_concepts`' replacement uses `detect`, so it depends on the closed-weight
+  exception.
+- The `lookup` step can be one request on the descriptions route, with a language filter. Not
+  measured: whether matching on the hit's term gives the same matches as the measured run,
+  which read every description of the top five concepts.
+
 ## Still to do
 
 - **Nothing is left to grill in this group.** #1445 is closed as not planned (2026-12-13); the
@@ -1096,3 +1224,7 @@ candidate, on the browser route); the match rate on the model clients will use.
 - **#1441 is closed** (2026-12-06, on the owner's word). **#1440 stays open** and closes when
   `detected` is built. Unchecked for #1440: the
   health service's price and limits on a paid tier, and Canada Central.
+- **From round 10:** #1586 is in Milestone 40 and narrowing by deployment is #1603 (Milestone
+  42); the round is posted on #1586, #1595, #1601, #1466, #1439 and #1440 (2026-12-13). Still
+  to do: look again at removing `bindings.json` before it is planned, and grill #1602 with
+  #1466.

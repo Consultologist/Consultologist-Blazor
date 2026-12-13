@@ -3,6 +3,48 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 10 (2026-12-13)
+
+**Round 10, the critique of 2026-12-08 reviewed, is settled** (`producers.md` § Round 10). The
+owner ruled on each point:
+
+- The health text service is kept as the one closed-weight exception. It cannot run offline.
+- Every designed operation goes into 32 if it type-checks with no special case.
+- `detect` and `retrieve` stay two kinds; a service where a model has a hand is never a
+  `retrieve`.
+- `agent`, `detect` and `retrieve` nodes name what answers them in one required member,
+  provisionally `using`. `bindings.json` and `via` are removed at 32, and the migration writes
+  `using` from the 31 bindings.
+- One specVersion 32, built in slices; the converter slice is planned first, after triage.
+- The producer `grounded` becomes `quoted`; `grounded` stays reserved.
+- Every recommendation carries its basis from now on.
+
+**Found first:** the detector needs a billing connection to Azure and is not on Microsoft's
+disconnected list; the SNOMED service returns a term's synonyms in one request; `docs/stack/`
+changes no decision.
+
+**Opened on the owner's word: #1602** in Milestone 40 (a models catalogue, to be grilled with
+#1466).
+
+**Corrections to the agent in this round:** it proposed merging `detect` and `retrieve`, and the
+owner's distinction (a model, or stored data) holds; it said renaming `grounded` costs more than
+rewording, and the code showed the word is only reserved; it proposed `using` as optional on
+agents, and the owner made it required. Twice the owner's reply held two answers to one question
+(`quoted`); the agent took the explicit instruction and said so.
+
+**Done on the owner's word (2026-12-13):** #1586 moved to Milestone 40; **#1603** opened in
+Milestone 42 (narrowing by deployment); the round posted on #1586, #1595 (`using`, `quoted`,
+`via` removed), #1601, #1466, #1439 and #1440.
+
+**State at close (2026-12-13):** this entry is committed with the round. Nothing is held.
+
+**Next session:**
+
+1. The triage round over the issues not yet grilled, which also places the combining switch
+   (round 8) and each part of #1601. Then the plan for the converter slice.
+2. Look again at removing `bindings.json` before it is planned. Check which models are
+   open-weight when models are chosen.
+
 ## Session 9 (2026-12-13)
 
 **Round 9, on #1445, is settled** (`producers.md` § Round 9), and it is the last round of the
