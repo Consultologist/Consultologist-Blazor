@@ -3,6 +3,51 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 12 (2026-12-13)
+
+**The first plan is written and approved by the owner: the specVersion 32 scaffold**
+(`plan-01-scaffold.md` in this folder, a copy of the approved plan). Nothing is built. After it,
+32 is a preview version on the dev app and a 31 package raised to 32 behaves as it did at 31.
+
+**Ruled by the owner while planning:**
+
+- Slice 1 is planned as several plans. The first is the scaffold only; the converter is the
+  second, with the four Content Understanding checks (price, output over days, heading levels on
+  scans, where it processes) as its first task and a gate.
+- **31's code is copied to V32 and strictly frozen.** After the freeze commit nothing under
+  `src/Consultologist.PackageFormat/V31/` or `src/Consultologist.Api/V31/` is edited, fixes
+  included. The agent first recommended one versioned code path; the owner's variant (copy, and
+  fixes go to V32 only) is better, and the agent changed its recommendation.
+- 32 gets its own copy of 31's tests, and 31's keep running.
+- The build is organised as Milestone 39's: `m40-build`, a branch and pull request per plan, the
+  32 design and plans in a new `docs/customizable-workflow/package-format-v32/`.
+- One last V31 edit before the freeze: three endpoints' attributes move to shared files.
+- The copy leaves out the 30 to 31 migration and the weekly summary.
+- A 32 job keeps record storage 12, and a 32 package keeps the `spec:31` dialect and format ids,
+  until a plan changes the record or the dialect.
+
+**Found while planning (two explorations and one design pass, read-only):** a preview mechanism
+exists (`SpecVersionAdmission`, `WorkflowPackages__PreviewSpecVersions`); the one place a
+converter branches is `ConsultGenerationJobStarter.ExtractInputFilesAsync`; no code writes
+Markdown tables today; AGENTS.md names `Jobs/ConsultGenerationJobs.cs`, which no longer exists.
+
+**The triage misplaced two issues:** #1545 (`x-layout`) and #1456 (`default`) were already
+decided in `input-kinds.md` and need no round. Not corrected yet.
+
+**State at close (2026-12-13):** this entry and `plan-01-scaffold.md` are committed together
+(2026-12-14). **Held, named "approved plan, follow-ups
+not done":** the triage correction (`triage.md`, #1605, #1606); a note on #1589 that a fault in
+31's own code waits for 32 under the freeze.
+
+**Next session:**
+
+1. On the owner's word: do the two held follow-ups.
+2. Building starts only on the owner's word, after the owner creates `m40-build` here and in the
+   three contract repositories and adds it to `.github/workflows/tests.yml`. The agent
+   recommended running the plan subagent-driven; the owner has not chosen.
+3. Then: the converter plan; the two batches of quick rulings; the grilling rounds
+   (`triage.md`).
+
 ## Session 11 (2026-12-13)
 
 **The triage is settled and applied** (`triage.md`). All 85 open issues were sorted in one round:
