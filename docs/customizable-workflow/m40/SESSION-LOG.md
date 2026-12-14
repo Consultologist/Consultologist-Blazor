@@ -32,16 +32,28 @@ converter branches is `ConsultGenerationJobStarter.ExtractInputFilesAsync`; no c
 Markdown tables today; AGENTS.md names `Jobs/ConsultGenerationJobs.cs`, which no longer exists.
 
 **The triage misplaced two issues:** #1545 (`x-layout`) and #1456 (`default`) were already
-decided in `input-kinds.md` and need no round. Not corrected yet.
+decided in `input-kinds.md` and need no round. Corrected on 2026-12-14 (see below).
 
 **State at close (2026-12-13):** this entry and `plan-01-scaffold.md` are committed together
-(2026-12-14). **Held, named "approved plan, follow-ups
-not done":** the triage correction (`triage.md`, #1605, #1606); a note on #1589 that a fault in
-31's own code waits for 32 under the freeze.
+(2026-12-14). **The two follow-ups were done on 2026-12-14, on the owner's word, and are not committed yet:**
+
+- **The triage correction.** `triage.md`: #1456 is designed in slice 1, #1545 is designed in
+  slice 2, the formats round is #1404, #1426, #1546, #1552, and the quick rulings are 19. The
+  bodies of #1605 and #1606 were edited to match. #1426 was checked first (body and comment read)
+  and stays in the formats round: its own question is not answered.
+- **The note on #1589 was replaced before it was posted.** The planned wording (a fault in 31's
+  own code waits for 32) was wrong for this issue: the fault is at
+  `Jobs/ConsultGenerationState.cs:2840`, shared code outside the frozen folders, and one fix
+  covers 31 and 32 jobs. Posted as comment 7714274219.
+
+**Found while doing them, held, named "decisions recorded in the notes, not on the issue":**
+#1456 has no comment recording its decision (`input-kinds.md` § The input declaration); #1545
+has one. Also open: which slice builds #1545's narrowing mechanism, since slice 1 uses it for
+media-type lists and `extract.format` (settled when the converter plan is written).
 
 **Next session:**
 
-1. On the owner's word: do the two held follow-ups.
+1. On the owner's word: post the #1456 decision on its issue.
 2. Building starts only on the owner's word, after the owner creates `m40-build` here and in the
    three contract repositories and adds it to `.github/workflows/tests.yml`. The agent
    recommended running the plan subagent-driven; the owner has not chosen.

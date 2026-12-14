@@ -265,7 +265,7 @@ The owner ruled the shape on 2026-12-13:
 
 ## Outside this plan, on the owner's word after approval
 
-- Correct `docs/customizable-workflow/m40/triage.md` and the parents #1605 and #1606: #1545 (`x-layout`) and #1456 (`default`) were already decided in `input-kinds.md` and need no round.
+- Correct `docs/customizable-workflow/m40/triage.md` and the parents #1605 and #1606: #1545 (`x-layout`) and #1456 (`default`) were already decided in `input-kinds.md` and need no round. (Done 2026-12-14.)
 - Record this session in `SESSION-LOG.md` (the strict freeze, the plan order: scaffold, then the converter with its four service checks as a first-task gate).
-- Note on #1589 that a fault in 31's own code now waits for 32, under the strict freeze.
+- Note on #1589 that a fault in 31's own code now waits for 32, under the strict freeze. (Wrong for #1589, whose fault is in shared code outside the frozen folders. A note saying the freeze does not block it was posted instead, 2026-12-14.)
 - The plan itself reaches the repository through Task 1, on the `m40-build` branch, when building starts.

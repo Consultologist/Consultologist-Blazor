@@ -5,6 +5,13 @@ production; the critique). Settled with the owner in one round. The placements w
 agent's judgement from the issue titles, the notes and `reconciliation.md`; the issue bodies were
 not re-read for it.
 
+**Corrected on 2026-12-14.** That shortcut misplaced two issues the owner had already decided
+(`input-kinds.md`): #1545 was listed in the formats round and #1456 among the quick rulings. Both
+are now listed as designed. #1426 was checked at the same time, with its issue body and comment
+read, and stays in the formats round: the decision of 2026-12-01 added a third way to write a
+`format` (a named format narrowed where it is used) but did not answer the issue's own question,
+which is whether inline schemas stay as they are, are narrowed, or go.
+
 ## The buckets
 
 - **32:** part of specVersion 32, in a named slice. An issue not yet designed gets a grilling
@@ -22,8 +29,8 @@ not re-read for it.
 
 | # | Slice | Parent | Designed | Still to grill |
 |---|---|---|---|---|
-| 1 | Files and the converter | #1605 | #1442, #1430, #1431, #1432, #1434, #1435, #1436, #1437, #1438, #1452 | nothing |
-| 2 | Producers, and the nodes that name what answers them | #1606 | #1439, #1440, #1586, #1415, #1601 (`test-json` without its tool; the four concept nodes, after `retrieve` and `detect`) | #1602, #1466, #1478; #1404, #1426, #1545, #1546, #1552 |
+| 1 | Files and the converter | #1605 | #1442, #1430, #1431, #1432, #1434, #1435, #1436, #1437, #1438, #1452, #1456 (an input's `default` member, a prefill only) | nothing |
+| 2 | Producers, and the nodes that name what answers them | #1606 | #1439, #1440, #1586, #1415, #1601 (`test-json` without its tool; the four concept nodes, after `retrieve` and `detect`), #1545 (one `markdown` format with a required `x-layout`) | #1602, #1466, #1478; #1404, #1426, #1546, #1552 |
 | 3 | The rule language and classifiers | #1607 | the operations (rounds 5 and 10); #1416's `question`, `answer` as `boolean \| null`, the nested per-leaf record | nothing as a round |
 | 4 | Gates | #1608 | nothing yet | #1547, #1592, #1428 |
 | 5 | Record, review and delivery | #1609 | #1596 | #1448; #1446, #1524, #1443 |
@@ -31,6 +38,13 @@ not re-read for it.
 
 Slice 1 is planned first, and building starts on the owner's word. Renames go last so they
 happen once.
+
+**#1545 sits in slice 2, and slice 1 uses part of it.** Its mechanism (keywords beside a reference
+to a named format) also carries the media-type lists on `document` and `image` and an input's
+`extract.format`, which are slice 1 work (#1442). Which slice builds the mechanism is settled when
+the converter plan is written. Its decision also says the agent binding stays keyed by the base
+format's name; round 10 removed `bindings.json`, so that sentence is read as "the layout does not
+choose the agent".
 
 **The switch that combines classifiers (round 8) is not built in Milestone 40.** Its design is
 kept. The measurements that decide whether it survives are in Milestone 42 (#1598, #1599,
@@ -42,7 +56,7 @@ measuring.
 | Round | Issues | Slice |
 |---|---|---|
 | Models and reproducibility | #1602, #1466, #1478 | 2 |
-| Formats | #1404, #1426, #1545, #1546, #1552 | 2 |
+| Formats | #1404, #1426, #1546, #1552 | 2 |
 | Gates | #1547, #1592, #1428 | 4 |
 | Patient data | #1448 | 5 |
 | Review, release and delivery | #1446, #1524, #1443 | 5 |
@@ -51,17 +65,17 @@ measuring.
 #1448 comes before the delivery round: rounds 7 and 8 left the permanence of numbers, dates and
 inputs' kept values to it.
 
-## Quick rulings (20, in two batches)
+## Quick rulings (19, in two batches)
 
-#1453 `null` in JSON Logic; #1455 a semantics block in `resolve.json`; #1456 a default member for
-inputs; #1457 the same macro placed twice; #1461 `all_pass` on an empty list; #1465 Windows line
+#1453 `null` in JSON Logic; #1455 a semantics block in `resolve.json`; #1457 the same macro placed twice; #1461 `all_pass` on an empty list; #1465 Windows line
 endings; #1471 the operation set; #1474 a non-null `maxParallel`; #1476 the snippet guard; #1477
 `requires.evaluator`; #1484 empty snippet-folder items; #1485 positional pairing; #1522 joining
 descriptions; #1527 function-internal edges; #1533 the size of an absent optional list; #1534 a
 macro's condition as a question; #1542 a form-filled input's origin; #1550 the outer source of a
 nested `for`; #1593 empty values beyond agent nodes; #1594 a node's history across renames.
 
-Each is placed in a slice when it is ruled. (The round's question said 19; its table held 20.)
+Each is placed in a slice when it is ruled. (The round's table held 20; #1456 left it on
+2026-12-14, being decided already.)
 
 ## Engine fixes, built without grilling
 
@@ -99,7 +113,7 @@ version that grows the rule language would hide which change broke a result).
 
 ## The count
 
-85 issues were open in the milestone before the triage: 35 in slices, 20 quick rulings, 6
+85 issues were open in the milestone before the triage: 36 in slices, 19 quick rulings, 6
 fixes, 22 moved to Milestone 42 and 2 to Milestone 41. With the six parents, 67 are open in it
 now.
 
