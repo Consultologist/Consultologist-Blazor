@@ -3,6 +3,48 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 13 (2026-12-14)
+
+**The two follow-ups of session 12 are done, on the owner's word, and nothing is held for
+posting.** No decision was taken and nothing is built.
+
+- **The triage correction.** `triage.md`: #1456 is designed in slice 1, #1545 is designed in
+  slice 2, the formats round is #1404, #1426, #1546, #1552, the quick rulings are 19, and the
+  count reads 36 in slices (the total is still 85). The bodies of #1605 and #1606 were edited to
+  match. #1426 was checked first (body and comment read) and stays in the formats round: the
+  decision of 2026-12-01 added a third way to write a `format` and did not answer the issue's own
+  question.
+- **The note on #1589 was replaced before it was posted.** The planned wording (a fault in 31's
+  own code waits for 32) was wrong for this issue: the fault is at
+  `Jobs/ConsultGenerationState.cs:2840`, shared code outside the frozen folders, and one fix
+  covers 31 and 32 jobs. Posted as comment 7714274219. Not checked: whether the entity's counts
+  of row states tell a failed deliverable row from any other failed row.
+- **#1456's decision is now on its issue** (comment 7714358632). It had been only in
+  `input-kinds.md` § The input declaration. The date given is the day it was written into the
+  notes (2026-11-27), since the notes do not give the day of the ruling.
+
+**Open, found while doing them:**
+
+- **Which slice builds #1545's narrowing mechanism.** #1545 is listed in slice 2, and slice 1
+  uses the mechanism for the media-type lists on `document` and `image` and for an input's
+  `extract.format`. Settled when the converter plan is written; noted on #1605 and #1606.
+- **Whether a file input may carry a `default`** is not recorded. The notes set no limit by
+  format, only that the default fits the input's format.
+- **One sentence of #1545's decision is out of date:** the agent binding keyed by the base
+  format's name, since round 10 removed `bindings.json`. `triage.md` says how to read it; the
+  comment on #1545 is unchanged.
+
+**State at close:** committed and pushed through `3a9c0281` (the triage correction is
+`3f3a1005`). This entry is committed after them, on its own.
+
+**Next session:**
+
+1. Building starts only on the owner's word, after the owner creates `m40-build` here and in the
+   three contract repositories and adds it to `.github/workflows/tests.yml`. The agent
+   recommended running the plan subagent-driven; the owner has not chosen.
+2. Then: the converter plan; the two batches of quick rulings; the grilling rounds
+   (`triage.md`).
+
 ## Session 12 (2026-12-13)
 
 **The first plan is written and approved by the owner: the specVersion 32 scaffold**
@@ -35,31 +77,7 @@ Markdown tables today; AGENTS.md names `Jobs/ConsultGenerationJobs.cs`, which no
 decided in `input-kinds.md` and need no round. Corrected on 2026-12-14 (see below).
 
 **State at close (2026-12-13):** this entry and `plan-01-scaffold.md` are committed together
-(2026-12-14). **The two follow-ups were done on 2026-12-14, on the owner's word, and are not committed yet:**
-
-- **The triage correction.** `triage.md`: #1456 is designed in slice 1, #1545 is designed in
-  slice 2, the formats round is #1404, #1426, #1546, #1552, and the quick rulings are 19. The
-  bodies of #1605 and #1606 were edited to match. #1426 was checked first (body and comment read)
-  and stays in the formats round: its own question is not answered.
-- **The note on #1589 was replaced before it was posted.** The planned wording (a fault in 31's
-  own code waits for 32) was wrong for this issue: the fault is at
-  `Jobs/ConsultGenerationState.cs:2840`, shared code outside the frozen folders, and one fix
-  covers 31 and 32 jobs. Posted as comment 7714274219.
-
-**Found while doing them, held, named "decisions recorded in the notes, not on the issue":**
-#1456 had no comment recording its decision (`input-kinds.md` § The input declaration); #1545
-has one. Posted on the owner's word, 2026-12-14 (comment 7714358632); it notes that whether a
-file input may carry a default is not recorded. Also open: which slice builds #1545's narrowing mechanism, since slice 1 uses it for
-media-type lists and `extract.format` (settled when the converter plan is written).
-
-**Next session:**
-
-1. Nothing is held for posting.
-2. Building starts only on the owner's word, after the owner creates `m40-build` here and in the
-   three contract repositories and adds it to `.github/workflows/tests.yml`. The agent
-   recommended running the plan subagent-driven; the owner has not chosen.
-3. Then: the converter plan; the two batches of quick rulings; the grilling rounds
-   (`triage.md`).
+(2026-12-14). The two follow-ups it held were done in session 13.
 
 ## Session 11 (2026-12-13)
 
