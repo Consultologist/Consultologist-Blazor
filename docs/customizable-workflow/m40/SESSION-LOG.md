@@ -47,13 +47,14 @@ decided in `input-kinds.md` and need no round. Corrected on 2026-12-14 (see belo
   covers 31 and 32 jobs. Posted as comment 7714274219.
 
 **Found while doing them, held, named "decisions recorded in the notes, not on the issue":**
-#1456 has no comment recording its decision (`input-kinds.md` § The input declaration); #1545
-has one. Also open: which slice builds #1545's narrowing mechanism, since slice 1 uses it for
+#1456 had no comment recording its decision (`input-kinds.md` § The input declaration); #1545
+has one. Posted on the owner's word, 2026-12-14 (comment 7714358632); it notes that whether a
+file input may carry a default is not recorded. Also open: which slice builds #1545's narrowing mechanism, since slice 1 uses it for
 media-type lists and `extract.format` (settled when the converter plan is written).
 
 **Next session:**
 
-1. On the owner's word: post the #1456 decision on its issue.
+1. Nothing is held for posting.
 2. Building starts only on the owner's word, after the owner creates `m40-build` here and in the
    three contract repositories and adds it to `.github/workflows/tests.yml`. The agent
    recommended running the plan subagent-driven; the owner has not chosen.
