@@ -3,6 +3,88 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 14 (2026-12-15)
+
+**The planning is on `main`, and Milestone 40 is to be built with `factoryctl`.** No design
+decision was taken and nothing is built.
+
+**Done on the owner's word:**
+
+- **#1611 merged** `m40-planning` into `main` (merge commit `0ab1524c`), with its checks green.
+- **`m40-planning` stays alive** (the owner): planning goes on in it and is merged into `main`
+  by pull request each time, with a merge commit and never a squash. The repository deletes a
+  head branch on merge, so GitHub removed it; it was fast-forwarded to `main` and pushed back.
+  The owner keeps the setting: it is there to delete build branches. So the agent pushes
+  `m40-planning` back after every merge.
+- **factoryctl #54 filed** (`Consultologist/factoryctl`): `factoryctl info` runs `gh` with a
+  cleared environment and leaves `.local/state/gh/` in the current directory. The folder it left
+  in this clone was deleted.
+
+**Read about `factoryctl` (0.2.1; its documents, its code for the points below, the test build's
+config on this machine, the M39 runbook). `doctor` was not run.**
+
+- **It creates the integration branch itself,** from the config's `base_branch`. The owner no
+  longer creates `m40-build` in this repository. Any branch may be the base (read in the code);
+  the owner chose `main`.
+- **The runbook and the protected paths must be on the base branch.** `run` refuses without the
+  runbook, and the tamper check compares protected files with the base branch on GitHub. A change
+  to the runbook or `.github/` on `main` during a build stops it at the next session; a merge
+  that touches only `docs/customizable-workflow/m40/` does not.
+- **Planning merged into `main` does not reach `m40-build`** until the owner merges `main` into
+  it by pull request, as in Milestone 39 (#1517, #1528).
+- **One build's config per server.** `fctest.toml` is installed here and must be moved out
+  before `m40.toml` goes in.
+- **The submodules are not a blocker.** They hold only `.github/` files, and that pattern is
+  anchored at the repository root (`src/protected.rs`).
+- **No change to `factoryctl` was found to be needed** for Milestone 40.
+
+**Needed before the build, none of it done:**
+
+- **In this repository, by the owner, on `main`:** a runbook (suggested
+  `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; `factoryctl runbook m40`
+  prints a skeleton); `m40-build` added to both branch lists of `tests.yml`; a ruleset on
+  `m40-build` and one that blocks tag creation (only "protect main branch" exists).
+- **The config:** the area ids are listed up front. The agent suggested starting with `00`
+  (scaffold) and `01` (converter) and adding ids between runs; that the driver accepts an area
+  added mid-build was not confirmed in the code. `[protected] extra` takes `scripts/m39-build/`
+  and the `package-format-v31/` folder.
+- **`plan-01-scaffold.md` was written for Milestone 39's bash method and needs edits:** sessions
+  cannot sign with the owner's key and post as the session account; the contract repositories
+  take direct pushes to their `m40-build`, not three pull requests; "stop and report" becomes a
+  block (`needs-decision` on the area issue); the owner no longer creates `m40-build`; Task 1
+  shrinks because the v32 folder and runbook are already on `main`.
+- **The server:** `factoryctl setup m40` prints the steps; they include checkouts of the three
+  contract repositories with a deploy key each, and the .NET 10 SDK with the WASM workload for
+  the build user. The 0.2.1 server check in `factoryctl`'s carried list is still open.
+
+**Needs the owner's ruling:** under `factoryctl` a session signs with its own key and posts as
+the session account, which must differ from the owner's. This bends the rule that everything
+goes out under the owner's account and key.
+
+**Not checked:**
+
+- whether the `dev`, `production` and `sweep` environments hold secrets (the token is refused).
+  `doctor` fails an environment with secrets unless its deployments are limited to the base
+  branch alone, and production deploys from a release tag, which a branch-only rule might block;
+- `factoryctl` expects an area branch to be gone once its pull request merges (its
+  `docs/04-commands.md`, on `status`), so the repository's delete-on-merge setting fits. Its test
+  repository has the setting off, so a build with it on has not been run;
+- whether `doctor` or `run` leave the same folder as #54.
+
+**Offered, not asked for:** drafts of the runbook, the `m40.toml` source and the revised
+scaffold plan, as new files in this folder.
+
+**State at close:** `main` is at the merge commit `0ab1524c`, and `m40-planning` is one commit
+ahead of it: this entry.
+
+**Next session:**
+
+1. On the owner's word: the three drafts above, and the ruling on the session account.
+2. The owner's preparation (runbook, `tests.yml`, rulesets, the server), then the scaffold as
+   area 00.
+3. In parallel, on this branch: the converter plan; the two batches of quick rulings; the
+   grilling rounds (`triage.md`).
+
 ## Session 13 (2026-12-14)
 
 **The two follow-ups of session 12 are done, on the owner's word, and nothing is held for
