@@ -71,15 +71,49 @@ goes out under the owner's account and key.
   repository has the setting off, so a build with it on has not been run;
 - whether `doctor` or `run` leave the same folder as #54.
 
+**Asked on 2026-12-15, not answered yet: nine rulings before the runbook is written.** Each is
+worded so that "yes" accepts the agent's recommendation. The owner will answer on return.
+
+1. **Session account and signing.** Build sessions sign with their own key and post as the
+   session account; the owner's rule (own account, own key, no AI attribution) still holds for
+   planning and for everything on `main`, and "no AI attribution" stays a runbook rule.
+2. **Who writes an area's plan.** A session builds only from a plan the owner approved in
+   planning, copied into the v32 folder as its first commit; an area with no approved plan is a
+   block. (Milestone 39's sessions wrote their own plans from a final spec.)
+3. **What an area is.** One area is one approved plan: 00 the scaffold, 01 the converter, more
+   added to the config between runs. Not confirmed in the code: that the driver accepts an area
+   added mid-build.
+4. **Names.** Build `m40`; `m40-build`, `m40-area-NN`; labels `m40-area`, `m40-build-parent`,
+   `m40-built`; area issues titled `M40 build, area NN: <subject>`, in Milestone 40 under one
+   build parent, each linking its slice parent (#1605 to #1610).
+5. **Where the runbook and the 32 design live.**
+   `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md` beside a short `index.md`
+   (the freeze rule, the areas), both on `main` through planning before the build. This shrinks
+   the scaffold plan's Task 1.
+6. **May the agent write those two files at their final path,** in `package-format-v32/` on
+   `m40-planning`, although the standing rule limits it to new files in this folder?
+7. **Extra protected paths.** `scripts/m39-build/` and the whole `package-format-v31/` folder;
+   this folder stays unprotected, so a planning merge during a build does not trip the tamper
+   check (read in the documents, not tested).
+8. **Contract repositories.** Sessions push straight to `m40-build` there and the owner merges
+   at release, replacing the plan's three pull requests.
+9. **How a session works.** Subagent-driven, with Milestone 39's three verification commands
+   (build, tests without the browser suite, `.github/scripts/run-e2e.sh`).
+
+Needed for the config and not for the runbook: the build and driver account names, the session
+account's GitHub login, and the session limits (Milestone 39: 8 sessions per area, a 60-minute
+wait).
+
 **Offered, not asked for:** drafts of the runbook, the `m40.toml` source and the revised
 scaffold plan, as new files in this folder.
 
-**State at close:** `main` is at the merge commit `0ab1524c`, and `m40-planning` is one commit
-ahead of it: this entry.
+**State at close:** `main` is at the merge commit `0ab1524c`, and `m40-planning` is ahead of it
+by this entry alone (first committed as `f0a3280e`; the nine rulings were added after).
 
 **Next session:**
 
-1. On the owner's word: the three drafts above, and the ruling on the session account.
+1. The owner's answers to the nine rulings above; then, on the owner's word, the drafts of the
+   runbook, the `m40.toml` source and the revised scaffold plan.
 2. The owner's preparation (runbook, `tests.yml`, rulesets, the server), then the scaffold as
    area 00.
 3. In parallel, on this branch: the converter plan; the two batches of quick rulings; the
