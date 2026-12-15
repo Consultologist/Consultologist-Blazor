@@ -1,0 +1,858 @@
+# Milestone 40 planning: session log
+
+Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
+file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
+
+## Session 13 (2026-12-14)
+
+**The two follow-ups of session 12 are done, on the owner's word, and nothing is held for
+posting.** No decision was taken and nothing is built.
+
+- **The triage correction.** `triage.md`: #1456 is designed in slice 1, #1545 is designed in
+  slice 2, the formats round is #1404, #1426, #1546, #1552, the quick rulings are 19, and the
+  count reads 36 in slices (the total is still 85). The bodies of #1605 and #1606 were edited to
+  match. #1426 was checked first (body and comment read) and stays in the formats round: the
+  decision of 2026-12-01 added a third way to write a `format` and did not answer the issue's own
+  question.
+- **The note on #1589 was replaced before it was posted.** The planned wording (a fault in 31's
+  own code waits for 32) was wrong for this issue: the fault is at
+  `Jobs/ConsultGenerationState.cs:2840`, shared code outside the frozen folders, and one fix
+  covers 31 and 32 jobs. Posted as comment 7714274219. Not checked: whether the entity's counts
+  of row states tell a failed deliverable row from any other failed row.
+- **#1456's decision is now on its issue** (comment 7714358632). It had been only in
+  `input-kinds.md` § The input declaration. The date given is the day it was written into the
+  notes (2026-11-27), since the notes do not give the day of the ruling.
+
+**Open, found while doing them:**
+
+- **Which slice builds #1545's narrowing mechanism.** #1545 is listed in slice 2, and slice 1
+  uses the mechanism for the media-type lists on `document` and `image` and for an input's
+  `extract.format`. Settled when the converter plan is written; noted on #1605 and #1606.
+- **Whether a file input may carry a `default`** is not recorded. The notes set no limit by
+  format, only that the default fits the input's format.
+- **One sentence of #1545's decision is out of date:** the agent binding keyed by the base
+  format's name, since round 10 removed `bindings.json`. `triage.md` says how to read it; the
+  comment on #1545 is unchanged.
+
+**State at close:** committed and pushed through `3a9c0281` (the triage correction is
+`3f3a1005`). This entry is committed after them, on its own.
+
+**Next session:**
+
+1. Building starts only on the owner's word, after the owner creates `m40-build` here and in the
+   three contract repositories and adds it to `.github/workflows/tests.yml`. The agent
+   recommended running the plan subagent-driven; the owner has not chosen.
+2. Then: the converter plan; the two batches of quick rulings; the grilling rounds
+   (`triage.md`).
+
+## Session 12 (2026-12-13)
+
+**The first plan is written and approved by the owner: the specVersion 32 scaffold**
+(`plan-01-scaffold.md` in this folder, a copy of the approved plan). Nothing is built. After it,
+32 is a preview version on the dev app and a 31 package raised to 32 behaves as it did at 31.
+
+**Ruled by the owner while planning:**
+
+- Slice 1 is planned as several plans. The first is the scaffold only; the converter is the
+  second, with the four Content Understanding checks (price, output over days, heading levels on
+  scans, where it processes) as its first task and a gate.
+- **31's code is copied to V32 and strictly frozen.** After the freeze commit nothing under
+  `src/Consultologist.PackageFormat/V31/` or `src/Consultologist.Api/V31/` is edited, fixes
+  included. The agent first recommended one versioned code path; the owner's variant (copy, and
+  fixes go to V32 only) is better, and the agent changed its recommendation.
+- 32 gets its own copy of 31's tests, and 31's keep running.
+- The build is organised as Milestone 39's: `m40-build`, a branch and pull request per plan, the
+  32 design and plans in a new `docs/customizable-workflow/package-format-v32/`.
+- One last V31 edit before the freeze: three endpoints' attributes move to shared files.
+- The copy leaves out the 30 to 31 migration and the weekly summary.
+- A 32 job keeps record storage 12, and a 32 package keeps the `spec:31` dialect and format ids,
+  until a plan changes the record or the dialect.
+
+**Found while planning (two explorations and one design pass, read-only):** a preview mechanism
+exists (`SpecVersionAdmission`, `WorkflowPackages__PreviewSpecVersions`); the one place a
+converter branches is `ConsultGenerationJobStarter.ExtractInputFilesAsync`; no code writes
+Markdown tables today; AGENTS.md names `Jobs/ConsultGenerationJobs.cs`, which no longer exists.
+
+**The triage misplaced two issues:** #1545 (`x-layout`) and #1456 (`default`) were already
+decided in `input-kinds.md` and need no round. Corrected on 2026-12-14 (see below).
+
+**State at close (2026-12-13):** this entry and `plan-01-scaffold.md` are committed together
+(2026-12-14). The two follow-ups it held were done in session 13.
+
+## Session 11 (2026-12-13)
+
+**The triage is settled and applied** (`triage.md`). All 85 open issues were sorted in one round:
+35 into six slices of one specVersion 32, 20 for quick rulings, 6 engine fixes built without
+grilling, 22 moved to Milestone 42, 2 to Milestone 41.
+
+**Done on the owner's word:** the 22 moves to Milestone 42; #1450 and #1473 moved to Milestone
+41; **#1604** opened in Milestone 41 (remove the screens for versions before 32, before any
+other UI work); the six slice parents opened in Milestone 40, **#1605 to #1610**.
+
+**Decided beside the sorting:** the combining switch of round 8 is not built in Milestone 40;
+retiring old versions comes first in Milestone 41, so its UI is built for 32 only.
+
+**State at close (2026-12-13):** this entry is committed with the triage. Nothing is held.
+
+**Next session:**
+
+1. Write the plan for slice 1, the converter (#1605): plan mode, `superpowers:writing-plans`.
+   Building starts on the owner's word.
+2. The two batches of quick rulings, then the six grilling rounds in slice order
+   (`triage.md`).
+3. Carried from round 10: look again at removing `bindings.json` before slice 2 is planned;
+   grill #1602 with #1466.
+
+## Session 10 (2026-12-13)
+
+**Round 10, the critique of 2026-12-08 reviewed, is settled** (`producers.md` § Round 10). The
+owner ruled on each point:
+
+- The health text service is kept as the one closed-weight exception. It cannot run offline.
+- Every designed operation goes into 32 if it type-checks with no special case.
+- `detect` and `retrieve` stay two kinds; a service where a model has a hand is never a
+  `retrieve`.
+- `agent`, `detect` and `retrieve` nodes name what answers them in one required member,
+  provisionally `using`. `bindings.json` and `via` are removed at 32, and the migration writes
+  `using` from the 31 bindings.
+- One specVersion 32, built in slices; the converter slice is planned first, after triage.
+- The producer `grounded` becomes `quoted`; `grounded` stays reserved.
+- Every recommendation carries its basis from now on.
+
+**Found first:** the detector needs a billing connection to Azure and is not on Microsoft's
+disconnected list; the SNOMED service returns a term's synonyms in one request; `docs/stack/`
+changes no decision.
+
+**Opened on the owner's word: #1602** in Milestone 40 (a models catalogue, to be grilled with
+#1466).
+
+**Corrections to the agent in this round:** it proposed merging `detect` and `retrieve`, and the
+owner's distinction (a model, or stored data) holds; it said renaming `grounded` costs more than
+rewording, and the code showed the word is only reserved; it proposed `using` as optional on
+agents, and the owner made it required. Twice the owner's reply held two answers to one question
+(`quoted`); the agent took the explicit instruction and said so.
+
+**Done on the owner's word (2026-12-13):** #1586 moved to Milestone 40; **#1603** opened in
+Milestone 42 (narrowing by deployment); the round posted on #1586, #1595 (`using`, `quoted`,
+`via` removed), #1601, #1466, #1439 and #1440.
+
+**State at close (2026-12-13):** this entry is committed with the round. Nothing is held.
+
+**Next session:**
+
+1. The triage round over the issues not yet grilled, which also places the combining switch
+   (round 8) and each part of #1601. Then the plan for the converter slice.
+2. Look again at removing `bindings.json` before it is planned. Check which models are
+   open-weight when models are chosen.
+
+## Session 9 (2026-12-13)
+
+**Round 9, on #1445, is settled** (`producers.md` § Round 9), and it is the last round of the
+extraction and production group. The owner decided that tools the model calls are removed in
+favour of `retrieve` nodes, so no record of tool calls is built. The four `concept_list` nodes
+get replacements built from `detect`, `retrieve`, `computed` and an exact match; the grammar of
+an evidence `source` is stated (point 13 of `reconciliation.md`, amending round 4).
+
+**Measured:** propose-and-match on fictional text (11% with a loose prompt, 54% with a tight
+one, every match correct); fuzzy matching accepted wrong terms and is left out; the detector's
+112 distinct codes are all active on the server.
+
+**Closed on the owner's word:** #1445, not planned. **Opened:** #1601 in Milestone 40 (the
+removal). **Posted:** the round's result on #1445.
+
+**Corrections to the agent in this round:** it built its first seven questions on tools staying,
+and the owner reversed the first; it said the server's search finds loosely worded terms, and the
+measurement showed every word must match; it proposed an agent `choose` step and the owner asked
+for a computed one, which the evidence supports. A background run stalled for an hour on an IPv6
+route before the agent looked.
+
+**State at close (2026-12-13):** `m40-planning` on GitHub is at `f4cde92f`, which holds the round
+and this entry; this line and item 3 below were added at the save and are not committed. Nothing
+is held. The three submodules under `external/` are checked out in this clone. Waiting on the
+owner: an answer to the critique of 2026-12-08, and the saved triage question.
+
+**Next session:**
+
+1. Ask what the owner makes of the critique of 2026-12-08, and put the saved triage question:
+   the grilling groups are done, about 55 issues are not yet grilled, and triage also decides
+   what of rounds 8 and 9 is built in M40.
+2. Not read yet: `docs/stack/` from #1597.
+3. Unchecked: whether the detector can run offline, and how the SNOMED service returns a
+   candidate's synonyms over plain HTTP in one request (#1601 needs both).
+
+## Session 8 (2026-12-11)
+
+**Opened on the owner's word: #1600** in Milestone 42: whether "same scope" is needed in the
+combining rule, or only the same context and the questions. Scope stands in for three things (the
+same context, the same gate, the same count); the gate part is #1599's. Caching (#1599) may make
+it moot, since the service matches on the text actually sent.
+
+**Two amendments to round 8, settled** (`producers.md` § Round 8, the switch): a loop with `until`
+is never combined across its items, and one with `max` combines only the items that run; the loop
+rule reads "the body and the `if` read only values from outside the loop". The question may still
+place `item`. Found by the agent while writing #1600; it first also named in-order loops, which
+are fine.
+
+**Noted for #1599:** the cached form works with `until`. Each item's call is made only when the
+loop reaches it, and a loop in order sends one call first, so the later ones can read the cache.
+
+**Committed, pushed and posted (2026-12-11):** the amendments as `572876ad`; comments on #1416
+(the two amendments) and #1599 (the `until` note).
+
+**State at close (2026-12-11):** `m40-planning` on GitHub is at `572876ad`; this closing note is
+saved and not committed. Nothing is held. Waiting on the owner: an answer to the critique of
+2026-12-08, and the saved triage question.
+
+**Next session:** #1445 (tool calls, and that nothing on an agent node declares its tools), with
+point 13 of `reconciliation.md`; it is the last round of this group. Not read yet: `docs/stack/`
+from #1597.
+
+## Session 7 (2026-12-10)
+
+**Round 8, on #1416, is settled** (`producers.md` § Round 8). A classifier is defined by shape and
+has a `question` header member; `judgement`'s `answer` may be `null`; a manifest switch has publish
+combine classifiers into one call written only in `resolve.json`; the per-leaf record nests as the
+format nests. The owner's own additions: the switch itself, questions that place closed values,
+sub-rows as a standard shape, and the measurement moved out.
+
+**Opened:** #1598 in Milestone 42 (measure the combined classifier; decides whether it is kept).
+
+**The owner said (2026-12-10):** GPT models are stand-ins for testing until clients are onboarded.
+
+**Corrections to the agent in this round:** it proposed a `classifierPath` member that the
+decision's `reads` already makes unnecessary; it said publish must check every combination of a
+closed input's values, which is not needed; it first refused all tags in a question, then all
+closed inputs, and the owner's drug-folder example overturned both.
+
+**Committed, pushed and posted (2026-12-10):** the round as `8097186d`; comments on #1416 (the
+round; it stays open), #1598 (question before against after, and how the comparison runs), #1591
+(the two-version comparison, later) and #1466 (the stand-in models).
+
+**Opened on the owner's word: #1599** in Milestone 42. Classifiers that differ only in their `if`
+are not combined by #1416's design. The owner's idea: keep the calls separate and let the model
+service cache the shared text, since the question comes after the body. Facts read on Microsoft
+Learn: at least 1,024 identical tokens; no change to the output; the schema is part of the
+beginning; minutes of lifetime; on managed compute the cache is local to one instance. It saves
+input cost and time, not the number of calls, and could replace the switch if #1598 finds that
+combining changes answers.
+
+**State at close (2026-12-10):** `m40-planning` on GitHub is at `2ce02046`, with everything of round
+8 committed and posted; committed since as `dfd011aa`. Nothing is held. The three submodules
+under `external/` are checked out in this clone. Waiting on the owner: an answer to the critique of
+2026-12-08, and the saved triage question. The owner continues with #1445.
+
+**Next session:**
+
+1. #1445 (tool calls, and that nothing on an agent node declares its tools), with point 13 of
+   `reconciliation.md`. It is the last round of this group.
+2. Ask what the owner makes of the critique of 2026-12-08, and put the saved triage question.
+3. Not read yet: `docs/stack/` from #1597.
+
+## Session 6 (2026-12-09)
+
+**The critique of 2026-12-08 has not been answered** by the owner; the round below was started
+first.
+
+**Round 7, on #1415, is settled** (`producers.md` § Round 7): the labels `exact` and `open` with a
+derived `kept` flag; kept values on the row for life; `reproducible` as an object per leaf on
+object formats; per-leaf hashes; the rerun comparison restored at 32. The owner stated the goal:
+the same input years apart gives the same results on `reproducible` nodes, with only open-weight
+models and the whole setup reproducible offline.
+
+**Opened:** #1596 (restore the rerun comparison at 32). **Posted:** the goal and what an agent's
+definition must pin, on #1466.
+
+**Posted:** the round is committed and pushed, and posted on #1415 (which stays open), #1444 (the
+agreement note) and #1448 (the `kept` flag and the keyed hash). Nothing is held.
+
+**New in the milestone, from the owner's other session (read 2026-12-09):** the branch has no new
+commits. Milestone 40 holds 83 open and 6 closed. Four new issues:
+- **#1592:** every node gets its own `if`, flow nodes included, as one gate model with #1547.
+- **#1593:** empty and invalid values beyond agent nodes; A06-003 is not in the design.
+- **#1594:** a node's history across renames (`renamedFrom`, an immutable key, or leave it). It
+  bears on #1596, since a rerun comparison matches rows by key.
+- **#1595:** format member names to reconsider together in one spec version.
+New comments: on #1445, that nothing on an agent node declares which tools it may use (to take
+into #1445's round); on #1547 and #1523, links to #1592 and #1595.
+
+**#1416 re-read with the owner (2026-12-09), before its round.** Its six questions are accuracy,
+format, record, failure, loops and cost. Round 7 already answers much of format and record:
+`reproducible` per leaf and a kept value or hash per leaf give each answer its own record inside
+one object. The round is left with failure (retry the whole call, or one question), loops (one
+call per item, or one per loop) and two measurements that are not decisions: whether asking
+together changes the answers, on fictional cases, and call counts and time per job as built.
+The issue's body still says `agent_boolean`; the comment of 2026-11-30 gives today's names.
+
+**`main` merged again (2026-12-09):** `467a3e8a`, the stack docs of #1597 (`docs/stack/`), merged
+into `m40-planning` as `75adab14`. The four new files are not read yet; they bear on #1458, #1459
+and #1477.
+
+**Round 8, on #1416, is open: seven questions put, none answered.** The facts found first:
+
+- **A combined classifier already publishes at 31.** Tried on a scratch copy of
+  `example-classifier-scope` (outside the repository): a package format `decisions` whose two
+  members are each `{ "$ref": "judgement" }`, on a `generated` node, and a second node whose `if`
+  reads `node.decisions.value.minor.answer` and `.letrozole.answer`.
+  `scripts/check-workflow-package-v31.cs` answered "would publish" once the test stubs were added
+  and `dag.mmd` redrawn.
+- **It is served by another agent.** `judgement` nodes bind to the `judgement` agent, a package's
+  own format to `custom-json` (`external/consultologist-agents/agents/`). `judgement` is told "if
+  the text does not settle the question, answer false and say so in the reason", and sends its
+  schema in strict mode. `custom-json` has neither: its output is plain text with the schema in
+  the prompt, and its empty-value rule names no empty value for a boolean.
+- **No cost problem today.** Eleven packages are at 31 (`consultologist-workflows` `main`,
+  `1f41948`); one `judgement` node exists, in `test/general`, gated by its `if` to one loop item.
+  The production `general` has none. `example-macros`, `example-macros-warnings` and
+  `example-nested-note` are still at 30.
+- **Failure is per node:** `onInvalid` is `retry` (once more, in the same slot) or `fail` (part 05
+  § 1.2, part 09 § 3.2).
+- **A macro row's `classifier` is a row key** (part 08, `null` unless the `if` reads exactly one
+  node), so History cannot tell which member of a combined node to show.
+- **One call for a whole loop is not expressible:** no list position or run-time key in a read.
+- **All five attested agents name the model `gpt-5.6-sol`.** Whether that is an open-weight model
+  is not confirmed; flagged on #1466, not decided.
+
+The questions, each with the recommendation "yes":
+
+1. No new construct: a combined classifier is a `generated` node with an object of `judgement`s.
+2. One row for the node; the macro row gains the member its `if` read (provisionally
+   `classifierPath`), in place of the issue's one row per question.
+3. An invalid reply fails or retries the whole call; no retry of one question.
+4. Per item only; one call for every item of a loop is left out of M40.
+5. The unsettled-question rule moves into the `judgement` format's `answer` description at 32.
+6. A11-013 extends to any `generated` node whose format holds a `judgement`.
+7. No accuracy or cost gate; an author compares with the live-model test suite (#1591).
+
+**Done to this clone for the checker:** the three submodules under `external/` are checked out. No
+tracked file changed.
+
+**State at close (2026-12-09):** `m40-planning` on GitHub was at `122c8ee5` with the round 8 note
+committed. Round 8 waits for the owner's answers; #1445 follows. Also waiting on
+the owner: an answer to the critique of 2026-12-08, and the saved triage question.
+
+**Corrections the owner made to the agent in this round:** the agent said nothing uses
+`reproducible` and proposed the live test suite as its first user; the owner said reruns are its
+purpose, and the engine turned out to have had that comparison up to 30. The agent also treated
+engine retirement and model retirement as limits; the owner ruled both out.
+
+**Next session:**
+
+1. Re-read the milestone and its open issues.
+2. Ask what the owner makes of the critique, and put the saved triage question.
+3. Take the owner's answers to round 8 (#1416), record it in `producers.md`, then #1445, with
+   point 13 of `reconciliation.md` (an evidence `source`'s grammar).
+4. Unchecked: whether today's attested agents use open-weight models.
+
+## Session 5 (2026-12-08)
+
+**Milestone 39 is closed** (2026-12-07; 56 issues). Area 19 merged into `main` (#1581), 31 has been
+on since v2026.12.4 (2026-12-06), and #1590 added an *As landed* note to the v31 design.
+
+**The reconciliation with `main` is done.** `main` at `e3b9d0be` was merged into `m40-planning`
+(signed merge `8a5aa661`, no conflict). Every Milestone 39 fact in the three notes was checked
+against `main` and holds; four stale statements were corrected. What the build settled that the
+plans must absorb is in `reconciliation.md`, 34 points, each with the round or plan that takes it.
+
+**Opened:** #1591 (a live-model test suite), left without an issue when #1449 closed.
+
+**New in the milestone since session 4:** #1589 (a completed 31 job reports `Success: false`),
+#1591.
+
+**State at close:** the merge, `reconciliation.md` and the corrections
+to `input-kinds.md` and `producers.md` are committed and pushed.
+
+**Round 5, the `via` value (#1479), is settled** (`producers.md` § Round 5): no `producer` route;
+`custom` takes `generated` and `grounded` only; the catalogue refuses a row whose format is not
+its entry's; one detector or service per format; one version per name in `requires`; the same
+`binding` object on every row; the rename only in the 32 folder.
+
+**Posted and closed:** the round is committed and pushed, posted on #1479 and #1586, and #1479 is
+closed as not planned, on the owner's word. Nothing is held.
+
+**Round 6, the operation set (#1471), is settled** (`producers.md` § Round 6): a list operation is
+an inner scope with one meaning for `item.parent`; the typing; the `null` and empty-list answers;
+`merge` on lists only; `first` and `last` allowed; `substr` still refused; the custom check
+operations kept; the findings format's enums and strings; the printer's function form.
+
+**Posted:** the round is committed and pushed, and posted on #1471 (which stays open) and #1440.
+
+**How many rounds are left** (the owner asked, 2026-12-08). Three finish the extraction and
+production group: #1415, #1416, #1445. For the whole milestone, 77 issues are open and about 55
+have not been grilled; the estimate given was 15 to 18 more rounds if every issue is grilled, by
+group: formats (#1402 to #1405, #1545, #1546, #1426) 2; review and release (#1446, #1524) 1;
+delivery hashes (#1443) 1; confidence (#1444) 1; patient data (#1448) 1; node gates (#1547) 1;
+standard components (#1477, #1458, #1459, #1540) 1; about 30 revisits of Milestone 39 decisions,
+4 to 5 batched; engine fixes and follow-ups (#1537, #1578, #1582, #1589, #1591, #1536, #1493,
+#1553) 1 to 2; retiring old spec versions (#1450) 1; later items (#1391, #1399, #1417, #1420,
+#1422, #1454) 1. The estimate is soft: the two groups so far took eight and nine rounds.
+
+**Saved for the owner, not answered:** after the three rounds that finish this group, is the next
+step one triage round over the remaining issues, before more grilling? Recommended yes: each issue
+sorted into "needed for the first slices", "a quick ruling" or "move to Milestone 42", with a
+recommendation, for the owner to rule on.
+
+**A critique of the direction** (the owner asked for one, 2026-12-08: "Be critical. Now it is
+cheap, later it is more expensive"). Given by the planning agent and not yet answered or ruled on;
+none of it changes a decision until the owner says so.
+
+1. **`detected` carries a lot for something that failed its own bar.** It scored 11 of 16 on eight
+   fictional notes, too small a sample to trust either way. It still drove a new node kind, a
+   catalogue file, new failure handling, a record change and the whole expansion of the rule
+   language. Its price, paid-tier limits and Canada Central availability are unchecked.
+2. **The rule language grew past its evidence.** The measured rule needed `filter`, `map`, `some`
+   and `last`. `all`, `none`, `reduce`, `merge`, `missing_some`, the formatter and
+   `item.accumulator` were added after; `reduce` has no use case on record. The cost is in the
+   checker, the printer and the conformance vectors, and grows with each operation.
+3. **`detect` and `retrieve` are one mechanism designed twice:** the engine calls an attested
+   outside service and checks the reply against a format. There are two kinds, two catalogue
+   files, two record members and two `requires` members. One kind with two producers may do.
+4. **Binding a service by format is a stretch.** For agents, several could write one shape. For a
+   SNOMED lookup the format is the service, so an author picks a service by picking a format name,
+   and two lookups with one shape need two formats.
+5. **One large spec version repeats Milestone 39's shape.** 31 took 21 build areas, six of them
+   fix rounds. 32 carries files, the converter, four producers, two node kinds, the rule language
+   and node gates. Smaller versions, one per slice, would show mistakes sooner.
+6. **Seventeen rounds, no plan, nothing built.** The reconciliation found its 34 points only
+   because something had been built; decisions made without building gather the same debt.
+7. **The owner accepts nearly all the agent's recommendations,** and the agent was wrong several
+   times (`bad-reply`, the tool-call style, the `kind` member), each caught only when the owner
+   pushed. A run of "yes" answers is where such an error passes.
+8. **`grounded` promises less than its name:** that a quote exists, not that it supports the
+   claim. A clinician may read more into it.
+
+**What the agent would do:** plan and build the converter slice now, since it is decided and is
+the piece a clinician would notice; cut the rule language to the four measured operations; ask
+whether `detect` and `retrieve` are one kind before either is planned.
+
+**State at close (2026-12-08):** everything in this entry is committed and pushed, the last
+paragraphs and the critique in later commits. Nothing is held.
+
+**Next session:**
+
+1. Re-read the milestone and its open issues.
+2. Put the saved question on the triage round.
+   Ask too what the owner makes of the critique above, before more rounds.
+3. #1415, then #1416, then #1445.
+4. Point 13 of `reconciliation.md` (the grammar of an evidence `source`) is still open; it was not
+   in round 6. It belongs with `grounded` (#1439) and fits in one of the three rounds.
+
+## Session 4 (2026-12-06): the milestone and M39's areas 17 to 20 re-read
+
+**The milestone on 2026-12-06:** 77 open, 4 closed. Since 2026-11-30: #1538 closed; two issues
+added, both from the M39 build and neither in the extraction and production group:
+
+- **#1578:** a workflow pin that is not `name@version` or `name@latest` is saved and silently
+  runs the default package. Applies to every spec version.
+- **#1582:** a form response does not run at once at a 31 pin; it is held for the picker. The
+  owner accepted this for M39.
+
+**M39 on 2026-12-06:**
+
+- **`m39-build` is merged into `main`** (#1568, 2026-12-05), and release `v2026.12.1` was made
+  the same day. The v31 design and the build are now on `main`. The `m39-build` branch still
+  exists at `bef2176e`.
+- **31 is not turned on.** `package-format@v2026.12.1` publishes 31 under `preview`, with
+  `supported` still 5 to 30. Area 19 (#1571, PR #1581) turns it on; it is built and held
+  unmerged for the owner. Milestone 39 is still open.
+- **The contract pins are at their releases** (#1584): `package-format@v2026.12.1`,
+  `provenance@v2026.12.1`, and the agents catalogue at `v2026.12.2` with `judgement` version 1
+  in Foundry.
+- **Area 17 (#1564):** a 31 step uses a reply only when the response is `completed`; a reply cut
+  off at its length limit is the tenth failure kind, `cut-off` (S09-025); a blocked reply is
+  `filtered` whatever its status; a 408 is retried as `timeout`.
+- **Areas 18 (#1574) and 20 (#1577):** Help and Profile cards that apply only to 31, the job
+  check script, restoring pins after the bulk publish (`Admin/RestorePin`), and the release
+  steps. Nothing in them changes the package format.
+- **Area 19's finding, now a trap in `AGENTS.md`** (#1583): a 31 `manifest.json` read into the
+  5 to 30 model throws, because `inputs` is an object at 31.
+
+**What bears on Milestone 40:**
+
+- **The reconciliation pass named in `README.md` is not due yet:** M39 is on `main` but not
+  done. `m40-planning` is behind `main`. Held under the name "reconciliation with main" until
+  the owner says M39 is done.
+- **A `detect` or service node needs its own failure kinds decided.** Area 17's ten kinds are
+  for the model service; a detector's or a service's errors are not among them.
+- **The `judgement` agent is published as version 1,** so the classifier can now be called as
+  the agent, not as its definition sent directly (the 2026-12-02 runs did the latter).
+
+**Decided with the owner on 2026-12-06** (all in `producers.md`):
+
+- **Round 4, retrieved sources (#1441):** retrieval is a `retrieve` node the engine runs, with a
+  new producer `retrieved` placed second; a service is bound like a detector, with
+  `services.json`; an agent node quoting a retrieved value is `grounded`, so no producer and no
+  `x-evidence` value is added on the model's side.
+- **Failures of `detect` and `retrieve` nodes:** eight of 31's ten kinds reused, one new kind
+  `redirected`, an invalid reply always fails the node, and neither node has `onInvalid`.
+- **The rule language (#1440, #1471):** 31's JSON Logic cannot walk a list. 32 adds `filter`,
+  `map`, `some`, `all`, `none`, `reduce`, `merge`, `missing_some`, `first` and `last`, with the
+  element read as `item.value`. The engine adds a sentence number and `temporality` to each
+  finding. `adata` is dropped.
+
+**Posted:** round 4 on #1441; the failures on #1440 and #1441; the rule language on #1440 and
+#1471.
+
+**Decided after the first save, the same day** (`producers.md` § Facts found on 2026-12-06):
+`requires` at 32 gains `detect`, `retrieve`, `detectors` and `services`; a service is called by
+a plain HTTP request, and Milestone 40 builds only that, with the SNOMED service reading the
+terminology server at `snomed.consultologist.ai` directly; an edition is an argument the request
+pins; an argument that can hold patient text goes in the request body. For JSON Logic: a
+formatter of the `cargo fmt` kind rewrites a package's files to the one stored form (`if`; two
+comparisons joined by `and`; `item.value` and `item.accumulator` inside list operations), and
+publish refuses any other spelling.
+
+**State at the close on 2026-12-06:** everything is committed and pushed, and nothing is held.
+Posted after the first save: how a service is called, on #1441; `requires` and the confirmed
+defaults, on #1440; the formatter and the stored forms, on #1471. #1440 stays open
+(#1440 until `detected` is built). **#1441 is closed,** on the owner's word, after the save.
+
+**Saved for the owner, not answered:** whether the next round is #1479, the `via` value, now
+that `bindings.json` has `detected` and `retrieved` rows (recommended: yes), then #1471's round,
+then #1415, #1416 and #1445.
+
+**Next session:**
+
+1. Re-read the milestone, and check `main` for area 19 (#1571, PR #1581) and whether Milestone
+   39 is closed; the reconciliation with `main` waits for that.
+2. Put the saved question on the next round to the owner.
+3. #1471's round has three things left: the typing of the list operations, whether `first` and
+   `last` conflict with 31's reason for refusing list positions in a path (#1406), and
+   `substr`, after #1386's reason for refusing it is read.
+4. Unchecked facts: the health service's price and limits on a paid tier, and Canada Central;
+   the cost of building the data object per element in a list operation.
+
+## Session 3 (2026-11-30): the milestone and M39's areas 12 to 16 re-read
+
+Re-read the milestone and what M39 built since 2026-11-27, and corrected the inputs decisions
+against it. The new issues were read in full; of the five area PRs, the summaries and decision
+sections. No plan is written yet.
+
+**The milestone on 2026-11-30:** 76 open issues, 3 closed. Ten added:
+
+- **#1547:** publish works out one gate per node, kept only in `resolve.json`. Decided by the owner
+  on 2026-11-30; it needs a new spec version, and #1534 is designed with it.
+- **#1545 and #1546:** one `markdown` format with a required `block` or `inline` member, and a
+  prompt format (`plaintext` or `markdown`). Both go to the formats group.
+- **#1542:** a `form` origin in the record.
+- **#1540:** whether to replace the MigraDoc PDF walker. Its comment ties the extensions 31 leaves
+  out to that choice.
+- **#1552** (a function's own formats typing its parameters and result), **#1550** (marking the
+  outer source of a nested loop behind a refused deliverable), **#1554** (`matches` and Unicode
+  categories beyond the Basic Multilingual Plane), **#1553** (the minor items the build deferred).
+- **#1533,** moved in from Milestone 39 on 2026-11-28: at 31 an absent optional list stays distinct
+  from an empty one.
+
+Direction added on existing issues: #1466 (`reproducible` stays, declared on agent nodes and
+checked by comparing output hashes) and #1483 (more sentences to review).
+
+**M39 since 2026-11-27:** areas 12 to 16 are merged into `m39-build` (PRs #1539, #1541, #1548,
+#1555, #1559), read here at `9a237739`. Area 17 (#1560, replies the model did not finish) is open
+with no branch.
+
+What bears on Milestone 40:
+
+- **The two-pipeline defect is fixed** (area 13). `ConsultMarkdown.For(specVersion)` picks
+  `Pipeline31` for the PDF, the Web's 31 surfaces and `plain()`, with raw HTML off and standard
+  line handling.
+- **31's Markdown is thirteen extensions, not nineteen.** Generic attributes write an event handler
+  even with raw HTML disabled; the rest are left out as an embed or a `class` from the text, or
+  because a surface cannot draw them. Grid tables are among those left out.
+- **A `markdown_block` read stands alone on its line** (area 14; S05-066, S05-067), and signatures
+  and closings are `markdown_block`.
+- **Byte-equivalence with 30 is no longer the migration's goal** (area 16, ruling 1).
+- **Every node row gains `failure`,** `null` or `{ kind, status }`, with nine kinds of
+  model-service error and a tenth, `cut-off`, coming in area 17.
+- **Create draws a 31 input from its format** (area 12): a boolean is a three-state select that
+  starts unset, and a blank optional input is left out.
+- **A migrated gate reads each source flow's decision, not its state** (area 16, ruling 4). #1547
+  must decide what happens to these gates, which look like the author's own `if`.
+
+**Decided with the owner:**
+
+- **"One Markdown" is M39's thirteen extensions,** correcting #1451's "all nineteen". A comment on
+  #1451 says so.
+- **A table with spans is still written as a grid table,** and the next spec version, which
+  Milestone 40 builds, adds grid tables to the pipeline, with the PDF walker drawing merged cells.
+  Settled. The other left-out extensions wait for #1540.
+- **`extract.format` follows #1545,** decided with the formats group. Whatever the names, `extract`
+  writes its own layout (`block`) and does not take it from the input.
+
+- **The producer value for a model's reading of the input without generation is `detected`,**
+  replacing the reserved `attention`. It names the guarantee, not the mechanism. `adata` gets no
+  value of its own: a transformation after the reading is a `computed` node. 31 stays as built
+  (it reserves and refuses `attention`); the next spec version uses `detected`. Decision on #1440.
+
+- **A named format may be narrowed where it is used** (2026-12-01), decided as a general
+  mechanism for the next spec version: `{ "$ref": "markdown", "x-layout": "inline" }`, standard
+  JSON Schema that can only add or narrow. The details are in `input-kinds.md` § Text formats and
+  on #1545 and #1426:
+  - one `markdown` format, with `x-layout` required on every reference and no default;
+  - `markdown_block` and `markdown_inline` retired with no aliases, rewritten by the migration;
+  - the agent binding keyed by the base name and producer; an agent node may use a narrowed format;
+  - identity is the base name plus the added keywords, so block and inline stay different types;
+  - a closed list of what may sit beside a `$ref`: `x-layout` on `markdown`, and a shorter list of
+    media types on `document` and `image`, which replaces a package declaring its own file format;
+  - `extract.format` written the same way.
+
+  It lifts three 31 rules, read in part 02 on `m39-build`: an inline schema carries no layout
+  annotation, annotations sit only at a format file's root, and an agent's format is never inline.
+  It is shown with braces (`markdown {block}`, `document {application/pdf}`); the Editor's picker
+  chooses the format and then its narrowing, with the layout starting unset (Milestone 41, with
+  #1558); and the record's row stores the format as written, name and keywords together, at the
+  cost of a new record storage version. Each entry on the closed list is distinguishing (different
+  types, as `x-layout`) or restricting (a narrower type that fits the wider one, as the
+  `mediaType` list).
+  The model learns the layout from the registry's text: `x-` keywords are stripped from the
+  format sent, so the registry holds, for each `x-layout` value, the whole description of the
+  narrowed format, which is 31's description of `markdown_block` or `markdown_inline`, unchanged.
+  Standard keywords that strict mode accepts go in the schema as they are. One registry file
+  holds the closed list (base format, keyword, kind, allowed values, and the text for each value
+  of a keyword of ours), versioned with the spec, pinned in `lock.json` and covered by the
+  format's hash. The row's member is named `format` and holds what the source wrote: a name, the
+  reference with its keywords, or an inline schema in full; `null` for the flow kinds. The agent
+  row's `binding.format` stays the base name. Improving the inline wording waits for a measured
+  change with #1522.
+
+**The old producer names, cleaned up on GitHub.** The ruling of 2026-11-18 on #1439 (formats
+describe shape only; every node writes `producer`) is what M39 built: `generated` and `computed`
+in use, `grounded`, `extracted` and `attention` reserved. #1438, #1439, #1440 and #1441 were
+retitled to the `producer` values, and #1415, #1416, #1430, #1444, #1445, #1448, #1478 and #1479
+each got a note mapping the old names. Their bodies are left as written.
+
+**Milestone 40's description** on GitHub now lists the ten new issues and #1538.
+
+**#1538's reading half is done,** in [`layout-model.md`](layout-model.md). Nothing was run, and
+the library facts come from project pages read by a lookup agent. What it found:
+
+- **No option of the layout model writes Markdown tables,** and it also writes figures as HTML
+  tags and formulas in `$` syntax. Lists are not among its documented elements.
+- **Content Understanding, the newer service, has a `tableFormat` setting** (`html` or
+  `markdown`), is offered in Canada Central and counts a DOCX by its own pages. What it does with
+  merged cells is not confirmed.
+- **No .NET library was found that writes grid tables,** and no in-process library clearly keeps
+  a DOCX's tables and lists.
+- **Not confirmed:** the prices (the pricing pages loaded without figures), the layout model's
+  Markdown output in the Canadian region, and whether output is stable over time.
+
+Decided from it: Content Understanding in Canada Central is a candidate to measure; a figure is
+written as a Markdig figure block, without its picture; a formula is kept as the characters
+written; the extraction row counts both.
+
+**#1538's measuring half was run on 2026-12-01,** ahead of building, by the owner's exception:
+throwaway scripts outside the repository, on a fictional DOCX, PDF and scan-like image, and calls
+to the two Canada Central resources with the owner's account. One Content Understanding analyzer
+was created and deleted. The results are in [`layout-model.md`](layout-model.md) and on #1538.
+
+- **DOCX libraries:** DocSharp and Mammoth with ReverseMarkdown give the same bytes on each run,
+  but neither keeps merged cells or blocks in a cell, and both drop the equation.
+- **Services:** none writes a list; the layout model's Markdown puts headings on the wrong tables
+  as captions; Content Understanding's Markdown tables repeat a merged cell's text.
+- **Decided:** DOCX by the engine's own code on the Open XML SDK; PDF and scans through Content
+  Understanding in Canada Central, the Markdown built from its structured result; lists from a
+  PDF or scan are kept as read, with no engine rule; prices, stability over days, heading levels
+  on scans and the service's processing location are checks for the converter slice.
+- **Lists:** the other routes were read (Docling, liteparse, Textract, Google, Mistral, tagged
+  PDFs with iText or PdfPig, PDFBox). Each reads the PDF itself, so each would replace the PDF
+  converter. The owner prefers a packaged tool to a custom rule; choosing one is #1565, in
+  Milestone 42. A rule of the engine's own would have been `computed` after `extracted`.
+- **#1538 is closed** with these decisions (2026-12-01).
+- **Milestone 42 is retitled "deferred from Milestone 40"** (2026-12-01). It holds what moves
+  out of Milestone 40 as decisions are made, and is organised later, possibly into more than one
+  milestone.
+
+
+**The extraction and production group was started on 2026-12-01,** in
+[`producers.md`](producers.md). Round 1 settled the `extracted` producer (#1438): recorded by the
+engine on the extraction row, one value for every way of reading a file, not readable by a package
+in this version, with page-level confidence when a service read the file. `reproducible` keeps
+its name with a sharper definition (a re-run is expected to match, and a difference is a fault);
+extraction is `true` for both kinds, and an agent may be declared `true` by its author (#1466).
+
+**Transcripts become their own format** (#1432, retitled): a list of turns with speaker, text and
+times in milliseconds. The engine no longer flattens a transcript file; a `computed` node does,
+with a new operation. Audio and video stay outside the engine, and whether a recording becomes an
+upload is #1566, in Milestone 42. The details are in `input-kinds.md` § Transcripts. Two libraries
+were measured for reading `.vtt` and `.srt` files, and the owner chose libse, with a check beside
+it that refuses a malformed file.
+
+**Round 2 settled the `grounded` producer** (#1439): the author declares it and the engine checks
+every quote by an exact match after a fixed normalisation, against what the node read; a quote not
+found fails the node. A new registry format `evidence` (a list of `{ source, quote }`) carries the
+quotes, and `judgement` gains it as a member narrowed by `x-evidence`, whose values are the
+strings `"none"` and `"quoted"`. The keyword narrows any format with a nullable evidence member,
+an author's own included. The record keeps each quote's place in the original text.
+
+**The session went on, on 2026-12-02.** `x-evidence` was widened to any format with a nullable
+evidence member. On `m39-build`, area 17 (#1560) is still open and area 18 has merged (#1574,
+with commits under #1570 after it); **area 18 is not read yet,** and must be before a plan is
+written. No issue has joined Milestone 40 since #1554.
+
+**Round 3 settled the shape of `detected`** (#1440): a new node kind `detect` that names a
+detector from the catalogue and returns findings with offsets, with the answer made by a
+`computed` node; `reproducible: true`; built only if a measurement passes a bar set beforehand.
+The first measurement ran Text Analytics for health on sixteen fictional sentences: 13 correct by
+one fixed rule, every negation and hedge among them. Today's classifier, sent as its attested
+definition because the `judgement` agent is not published yet, got 16 of 16. A small entailment
+model run with ONNX Runtime got 11, missing two negations. Neither detector meets the bar on this
+set; the bar is judged on a larger one. The details are in `producers.md`.
+
+**On eight whole fictional notes and two questions,** the classifier got 16 of 16 and the health
+service 11 (13 with line wraps removed). A classifier carrying `evidence` kept every answer and
+all 70 of its quotes passed the exact match. The write-up is in
+`docs/research/Findings-Detected-Producer.md` and the notes beside it; both files sit outside the
+M40 folder at the owner's request.
+
+**The owner stopped on 2026-12-02 to think and settled the round on 2026-12-04**
+(`producers.md` § What is built, and how a detector is bound). `detected` is built in Milestone
+40 with Text Analytics for health as its first detector, by the owner's ruling, though it did not
+pass the bar. A `detect` node names a format and the detector is picked by a `detected` row in
+`bindings.json`, with the attested detectors in a new `detectors.json`. The owner also ruled that
+a package can call services under `.consultologist.ai`; its shape is decided with #1441.
+
+**State at the close on 2026-12-04:** everything is committed and pushed. Posted: the eight-note
+results and the round's decisions on #1440, and the `grounded` classifier's results on #1439.
+Opened in Milestone 42: #1585 (attention readings as a second detector) and #1586 (an author's
+choice among several bindings). #1479 was read for #1586; it is not grilled yet. #1440 is left
+open. The scripts and raw replies are in `/home/factory/Projects/M40/scratch-detect/` (outside
+the repository; the 173 MB model was not kept).
+
+**After the close, the same day:** binding rows become `{ name, version }` for agents and
+detectors alike at 32, a `detect` row in the record gets a `detector` member shaped like `agent`,
+and the next spec version is written as 32. `m39-build` moved on 2026-12-04: the contract pins
+are at their releases (`v2026.12.1`) and area 19 is merged. Posted on #1440 as a second comment; committed and pushed.
+
+**Next session:**
+
+1. Re-read the milestone, and check `m39-build` for area 17 and anything after it.
+2. Read areas 18 and 19 on `m39-build`.
+3. Grill grounding in retrieved sources (#1441): it is expected to add a value to `x-evidence`,
+   and it now carries the API node (the node kind, the producer of its value, and how a query
+   holding patient text is recorded).
+4. Then #1479 (the `via` value, now with `detected` rows in `bindings.json`), #1415, #1416 and
+   #1445. Ask the owner whether #1440 closes.
+
+## Session 2 (2026-11-26 and 2026-11-27): the inputs group, eight rounds
+
+Re-read the milestone, read what M39 built since 2026-11-21, and grilled the owner on the inputs
+group. The decisions are in [`input-kinds.md`](input-kinds.md). The owner ruled the group settled
+enough; what is left waits on #1538 or on M39's areas 12 and 13. No plan is written yet.
+
+**The milestone on 2026-11-27:** 66 open issues, 3 closed.
+
+- **Added:** #1534 (a macro's `condition`, a plain-language question compiled to a `judgement` node
+  at publish), filed from the M39 build on 2026-11-25. #1458 and #1459, moved in as a measuring
+  spike under #1477. #1536 (the 1 MiB row ceiling, and replies travelling the Durable history
+  twice) and #1537 (a reaper for dead orchestrations), filed this session from M39's rulings on
+  #1508 and #1509. #1538 (the layout model as the document-to-Markdown converter), with its
+  findings in [`layout-model.md`](layout-model.md).
+- **Closed as decided:** #1429 (no HTML text format), #1451 (one Markdown, Markdig with
+  `UseAdvancedExtensions`) and #1427 (`channel` keeps its name).
+- **Moved out:** #1433 (FHIR, HL7 v2, CDA), to the new Milestone 42 (structured clinical data).
+
+**M39 since 2026-11-21:** areas 07 to 11 are merged into `m39-build` (PRs #1529, #1530, #1531,
+#1532, #1535), read here at `94b66aec`. Area 12 is in progress on `m39-area-12` with no pull request;
+area 13 has no branch. The area PRs and rulings were read through digests; of the built files, only
+part 02 § 8 was read directly.
+
+What bears on Milestone 40:
+
+- **The document-to-Markdown converter is M40's,** under #1442. The record's `converter` is always
+  `null`, and `effectiveInputHash` definition 7 is "extracted text, as at 30" (PR #1531 decision 12;
+  PR #1535).
+- **Extraction is recorded for each document input** in the job header: the parsers `text`, `vtt`
+  and `srt`, and the OCR model with its dated API version. Image and ambient-note origins are
+  written as `document`.
+- **Blank inputs:** a blank optional input reads `null`; a blank required text input is refused at
+  the start; trailing white space is kept where 30 trimmed it.
+- **An absent optional list is `null`,** not empty. #1533 (Milestone 39) moves to M40 if M39's
+  end-of-build review does not settle it.
+- **`resolve.json` carries `propertyOrder`** beside every `properties`, compiled only. An input's
+  `Format` is served as one compound JSON Schema document.
+- **Per-run macro choices are boolean inputs,** sent by Create as `Inputs`.
+- **The migration writes `date.to_string "%d %b %Y"`** for 30's date inputs, so English month names
+  are in migrated packages' bytes (#1452).
+- **Deliverables end `skipped`, `failed`, `held`, `blocked` or `released`.** The "refused" of
+  #1524's title is `blocked` in the record, kept with its composed hash.
+- **`emr` and `zip` have no delivery channel yet,** and the kind-to-endpoint mapping was named as
+  M40 work under #1443.
+- **A package that cannot migrate keeps running at 30** until 30 is retired (#1450), with no
+  backfill.
+- **`onInvalid` is `retry` or `fail`;** `flag` is gone.
+- **#1483 gained four named sentences:** S05-025, S05-032, S05-046 and S05-052.
+- **The emailed PDF and the Web's previews do not render with the spec's Markdown.**
+  `ConsultMarkdown.Pipeline` is `DisableHtml`, `UsePipeTables` and
+  `UseSoftlineBreakAsHardlineBreak`; part 02 § 5.2 and `PlainConversion` say
+  `UseAdvancedExtensions`. The owner ruled it an M39 defect and carries it to the M39 build, for
+  area 12 or 13; it is not posted on M39's issues from here.
+
+**The note for the M39 build,** as given to the owner to carry:
+
+> On `m39-build` at `94b66aec`, `ConsultMarkdown.Pipeline` (the emailed PDF and the Web's
+> `MarkdownPreview`) is `DisableHtml` + `UsePipeTables` + `UseSoftlineBreakAsHardlineBreak`. Part 02
+> § 5.2 and `V31/PlainConversion.cs` say `UseAdvancedExtensions`. Ruled 2026-11-27: one pipeline
+> everywhere, `UseAdvancedExtensions` with `DisableHtml`; fix in area 12 or 13.
+>
+> Also ruled: line handling is standard Markdown's, so a single line ending is no longer a break.
+> `ConsultMarkdown.Pipeline`'s own comment says prompt and standards sources are written line per
+> line and rely on the hard-break extension. How those sources keep looking the same (for example
+> by writing explicit breaks) is M39's to decide.
+
+**Found while planning:** a comparison of Corvus and json-everything (licence, JSON Schema, JSON
+Logic, maintenance), summarised in the comments on #1458 and #1459. JSON Logic has no published
+specification; the closest effort is the volunteer json-logic organisation.
+
+**Next session:**
+
+1. Re-read the milestone and its open issues, and check `m39-build` for areas 12 and 13.
+2. Check whether M39 fixed its two Markdown pipelines.
+3. Do #1538's reading half: documentation, pricing, regions, and which libraries exist for DOCX and
+   for HTML tables. Nothing is run; the measuring half waits for building to start.
+4. Grill the owner on the next group, extraction and production (#1438, #1439 and its sub-issues,
+   #1415, #1416, #1445), unless they choose another.
+
+## Session 1 (2026-11-21): the milestone re-read
+
+Read `README.md` and `AGENTS.md`, then re-read Milestone 40's description and open issues. Nothing was
+planned or decided.
+
+**The milestone on 2026-11-21:** 64 open issues, none closed. The description and the issue list
+matched `README.md` § Scope, and no issue had been added since the README was written. The newest
+issues, #1522, #1523, #1524 and #1527, were filed from the M39 build. (#1525 and #1526 are pull
+requests.)
+
+**Comments that change an issue's scope:**
+
+- **#1439, the package author's ruling of 2026-11-18 (v31 design revision 4).** It replaces the
+  `x-producer`/`genr8_*` ruling of the same day. Formats describe shape only, with no producer
+  families and no prefixes, and every node header writes `producer`. So the names in the titles of
+  #1438 (`ocrxt_*`) and #1439 (`atten`, `adata`, `agent`, `genr8`) are out of date. Plan with the
+  newer ruling, and check it against what M39 built.
+- **#1478.** The `modelDerived` and `runDependent` flags moved into M39 (every node header writes
+  them). M40 keeps only letting a read require a flag's value, for example
+  `"requires": { "modelDerived": false }`.
+- **#1479.** `"producer"` is reserved in `via` at specVersion 31, and refused until this issue lands.
+
+**Rulings already written into the issue bodies:**
+
+- **#1522.** For M39, descriptions in the format sent to the model are joined with a newline (ruled on
+  #1504). M40 decides between a space and a newline, based on what models actually do with each.
+- **#1523.** For M39, the checker exempts registry and catalogue formats from the id pattern (ruled on
+  #1504). M40 removes the exemption by renaming the fields (`isSnomedConcept`, `isActive`). That
+  cascades into new hashes, new versions of the attested agents, and changes to the renderers.
+- **#1524.** For M39, a refused deliverable is withheld, not erased (ruled on #1507). M40 lets a
+  clinician release it after review, as a recorded override.
+- **#1527.** For M39, a function's inner edges are missing from `resolve.json`'s `graph`, and `.items`
+  loops get both a `for` and an `aligned` edge (area 05, PR #1525, decisions D7 and D40). Changing
+  either is a contract change.
+
+**Related issues in no milestone:** #1458 (moving the JSON Logic evaluator from Corvus to
+json-everything) and #1459 (moving value validation from Corvus.JsonSchema to JsonSchema.Net). Both fit
+the move towards standard components in #1477. Ask the owner whether to add them to M40.
+
+**Next session:**
+
+1. Re-read the milestone and its open issues. Note any new ones here.
+2. `git fetch origin m39-build` and check which areas have been built since 2026-11-21 (area 07 was in
+   progress then). Read each new area PR's "Decisions made during build" section.
+3. Grill the owner on the first group: the inputs chain (#1442 and its sub-issues #1430–#1437, then
+   #1429, #1451, #1452), unless they choose another.

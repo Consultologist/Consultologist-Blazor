@@ -1,0 +1,124 @@
+# Milestone 40 planning: the triage of 2026-12-13
+
+Every open issue of the milestone sorted, after the three grilling groups (inputs; extraction and
+production; the critique). Settled with the owner in one round. The placements were the planning
+agent's judgement from the issue titles, the notes and `reconciliation.md`; the issue bodies were
+not re-read for it.
+
+**Corrected on 2026-12-14.** That shortcut misplaced two issues the owner had already decided
+(`input-kinds.md`): #1545 was listed in the formats round and #1456 among the quick rulings. Both
+are now listed as designed. #1426 was checked at the same time, with its issue body and comment
+read, and stays in the formats round: the decision of 2026-12-01 added a third way to write a
+`format` (a named format narrowed where it is used) but did not answer the issue's own question,
+which is whether inline schemas stay as they are, are narrowed, or go.
+
+## The buckets
+
+- **32:** part of specVersion 32, in a named slice. An issue not yet designed gets a grilling
+  round.
+- **Rule:** settled by a one-line ruling, brought in batches of about ten, each with a recommended
+  ruling. The outcome is a small change in 32 or a closed issue.
+- **Fix:** an engine fault or tool that does not depend on 32. Built in Milestone 40 on its own
+  track, without grilling.
+- **Moved:** to Milestone 41 or 42.
+
+## One specVersion 32, in six slices
+
+32 is publishable on the dev app from the first slice and refused in production until the last
+(round 10). Each slice has a parent issue; sub-issues are linked when the slice is planned.
+
+| # | Slice | Parent | Designed | Still to grill |
+|---|---|---|---|---|
+| 1 | Files and the converter | #1605 | #1442, #1430, #1431, #1432, #1434, #1435, #1436, #1437, #1438, #1452, #1456 (an input's `default` member, a prefill only) | nothing |
+| 2 | Producers, and the nodes that name what answers them | #1606 | #1439, #1440, #1586, #1415, #1601 (`test-json` without its tool; the four concept nodes, after `retrieve` and `detect`), #1545 (one `markdown` format with a required `x-layout`) | #1602, #1466, #1478; #1404, #1426, #1546, #1552 |
+| 3 | The rule language and classifiers | #1607 | the operations (rounds 5 and 10); #1416's `question`, `answer` as `boolean \| null`, the nested per-leaf record | nothing as a round |
+| 4 | Gates | #1608 | nothing yet | #1547, #1592, #1428 |
+| 5 | Record, review and delivery | #1609 | #1596 | #1448; #1446, #1524, #1443 |
+| 6 | Names, migration and the production switch | #1610 | the migration's `using` and `question` steps; #1601's catalogue refusing agents with tools | #1595, #1523, #1483 |
+
+Slice 1 is planned first, and building starts on the owner's word. Renames go last so they
+happen once.
+
+**#1545 sits in slice 2, and slice 1 uses part of it.** Its mechanism (keywords beside a reference
+to a named format) also carries the media-type lists on `document` and `image` and an input's
+`extract.format`, which are slice 1 work (#1442). Which slice builds the mechanism is settled when
+the converter plan is written. Its decision also says the agent binding stays keyed by the base
+format's name; round 10 removed `bindings.json`, so that sentence is read as "the layout does not
+choose the agent".
+
+**The switch that combines classifiers (round 8) is not built in Milestone 40.** Its design is
+kept. The measurements that decide whether it survives are in Milestone 42 (#1598, #1599,
+#1600), #1599's caching may replace it, and a hand-written combined classifier already works for
+measuring.
+
+## The grilling rounds left, in order
+
+| Round | Issues | Slice |
+|---|---|---|
+| Models and reproducibility | #1602, #1466, #1478 | 2 |
+| Formats | #1404, #1426, #1546, #1552 | 2 |
+| Gates | #1547, #1592, #1428 | 4 |
+| Patient data | #1448 | 5 |
+| Review, release and delivery | #1446, #1524, #1443 | 5 |
+| Names | #1595, #1523, #1483 | 6 |
+
+#1448 comes before the delivery round: rounds 7 and 8 left the permanence of numbers, dates and
+inputs' kept values to it.
+
+## Quick rulings (19, in two batches)
+
+#1453 `null` in JSON Logic; #1455 a semantics block in `resolve.json`; #1457 the same macro placed twice; #1461 `all_pass` on an empty list; #1465 Windows line
+endings; #1471 the operation set; #1474 a non-null `maxParallel`; #1476 the snippet guard; #1477
+`requires.evaluator`; #1484 empty snippet-folder items; #1485 positional pairing; #1522 joining
+descriptions; #1527 function-internal edges; #1533 the size of an absent optional list; #1534 a
+macro's condition as a question; #1542 a form-filled input's origin; #1550 the outer source of a
+nested `for`; #1593 empty values beyond agent nodes; #1594 a node's history across renames.
+
+Each is placed in a slice when it is ruled. (The round's table held 20; #1456 left it on
+2026-12-14, being decided already.)
+
+## Engine fixes, built without grilling
+
+#1578 a malformed pin silently runs the default package; #1589 a completed 31 job reports
+`Success: false`; #1582 forms run-at-once at a 31 pin; #1537 a reaper for dead orchestrations;
+#1591 a live-model test suite on fictional inputs; #1553 Milestone 39's deferred minors (the list
+itself still needs sorting).
+
+## Moved to Milestone 42 (22, done 2026-12-13)
+
+| Group | Issues |
+|---|---|
+| Format features with no user in 32 | #1402, #1403, #1405, #1467, #1468 |
+| Rule and template extensions | #1472, #1475, #1554 |
+| Confidence | #1444 |
+| Library swaps and standards | #1458, #1459, #1540, #1391, #1422, #1487 |
+| Imports and namespaces | #1420, #1469, #1417 |
+| Engine questions that need data | #1536, #1493 |
+| Diagrams | #1399, #1454 |
+
+The agent was least sure of two, and the owner moved both: **#1444** (the milestone's title says
+"verifiable"; the producer classes already give each value a class, and the typed measures are a
+large design with nothing measured) and **#1458 with #1459** (swapping the evaluator in the
+version that grows the rule language would hide which change broke a result).
+
+## Moved to Milestone 41 (done 2026-12-13)
+
+- **#1473,** author documentation for "compute it in a node, then name it".
+- **#1450,** retiring the old spec versions (the owner). It starts once slice 6 has 32 in
+  production with every package and pin migrated, and it is done before any UI work. Part of it
+  is engine work.
+- **#1604, new:** remove the screens for spec versions before 32, after #1450 and before every
+  other UI issue, so the Editor and the pages are built once. History keeps opening records of
+  every version.
+
+## The count
+
+85 issues were open in the milestone before the triage: 36 in slices, 19 quick rulings, 6
+fixes, 22 moved to Milestone 42 and 2 to Milestone 41. With the six parents, 67 are open in it
+now.
+
+## The order of work from here
+
+1. The plan for slice 1.
+2. The two batches of quick rulings.
+3. The six grilling rounds, in slice order.
