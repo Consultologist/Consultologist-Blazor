@@ -76,6 +76,30 @@ is built.
 Rulings 16 to 19 came from the owner's conversation with the `factoryctl` agent, which also
 confirmed how rulings work since 0.2.0 (seen on its test build's areas 02 and 07).
 
+20. **A session never files an area issue.** Where its area has no issue, it blocks with
+    `needs-decision`: a runbook rule, until `factoryctl` #64 is built. Today the driver starts a
+    session for an area with no issue and expects that session to file it
+    (`src/driver/area.rs`), which ruling 14 does not want.
+
+**Six `factoryctl` issues posted on the owner's word** (improvements this build would use; the
+proposed shapes in them are the agent's, each with a "To decide" list):
+
+- **#64:** a setting that the owner creates the area issues, so an area without one stops before
+  a session starts.
+- **#65:** the gate checks that a submodule pin the pull request moved is on the content
+  repository's integration branch. Nothing reads a moved pin today: the tamper check compares a
+  submodule "by presence only" (`src/tamper/mod.rs`).
+- **#66:** the `area_built` event names the pins an area moved. It would give ruling 15's view
+  from the driver's own log.
+- **#67:** documentation of how to bring the base branch into the integration branch during a
+  build. Written as questions; no such section was found.
+- **#68:** `doctor` and environments that deploy from a release tag or from the integration
+  branch. Written as questions; `doctor` was not run against this repository.
+- **#69:** a review session that compares an area's pull request with its approved plan before
+  the merge (already in `factoryctl`'s `TODO/v2/review-session.md`).
+
+Already filed and used by this build: #53, #55, #61, #62.
+
 **Read in `factoryctl` (commit `d44631dd`; nothing tested by running):**
 
 - **An area added between runs is accepted; one added during a run is not seen.** The driver
