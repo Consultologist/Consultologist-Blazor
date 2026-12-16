@@ -51,6 +51,12 @@ is built.
     when its plan is ready. The agent prepares the text and posts it on the owner's word; the
     owner adds the approval comment.
 
+15. **The area's pull request links the contract commits it pinned** (the owner, after asking
+    what the alternative to direct pushes is; ruling 8 stands). A runbook rule: for each contract
+    repository whose pin the area moved, the pull request's "Other repos" section gives the old
+    and the new pin and a compare link between them on GitHub. The wording of the rule is the
+    agent's and is not yet in a runbook.
+
 **Read in `factoryctl` (commit `d44631dd`; nothing tested by running):**
 
 - **An area added between runs is accepted; one added during a run is not seen.** The driver
