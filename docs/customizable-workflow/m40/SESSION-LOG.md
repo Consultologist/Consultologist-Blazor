@@ -3,6 +3,79 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 15 (2026-12-16)
+
+**The fourteen rulings for building with `factoryctl` are taken.** Nothing is drafted and nothing
+is built.
+
+**The owner's rulings (Q1 to Q9 were asked in session 14):**
+
+1. **Session account and signing.** `factoryctl` uses a bot GitHub account, and its sessions may
+   show AI attribution. The sessions sign with the bot's own key (`factoryctl` requires a
+   `signing-key` credential). The scaffold plan's "No AI attribution" and "signed with the owner's
+   key" lines come out. The agent's assumption, not ruled: planning work stays under the owner's
+   account and key with no attribution.
+2. **Who writes an area's plan.** Only an owner-approved plan. The session copies it into the v32
+   folder as its first commit. More areas are added later and the build is run again.
+3. **What an area is.** One approved plan: 00 the scaffold, 01 the converter, more added between
+   runs.
+4. **Names.** Build `m40`; branches `m40-build` and `m40-area-NN`; labels `m40-area`,
+   `m40-build-parent`, `m40-built`; issue titles `M40 build, area NN: <subject>`, in Milestone 40,
+   one build parent, each area linking its slice parent (#1605 to #1610).
+5. **The runbook** is at `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md` beside a
+   short `index.md`, both on `main` through planning before the build. The scaffold plan's Task 1
+   shrinks.
+6. **The agent may write those two files** at their final path on `m40-planning`. Once the runbook
+   is on `main` it is protected and changes only by the owner's hand; the agent tells the owner
+   when a change is needed.
+7. **Extra protected paths:** `scripts/m39-build/` and the whole
+   `docs/customizable-workflow/package-format-v31/` folder. The `m40` folder stays unprotected, so
+   a planning merge into `main` during a build does not trip the tamper check.
+8. **Contract repositories:** sessions push straight to `m40-build` there; the owner merges at
+   release. This replaces the plan's three pull requests.
+9. **Execution:** subagent-driven, with Milestone 39's three verification commands. Plans also
+   add tests to the browser suite, which has now been tested with `factoryctl` (the owner).
+10. **What marks a plan as approved:** the area issue names the plan's path and the commit it was
+    approved at. The session copies exactly that commit's file and blocks with `needs-decision`
+    if none is named. Tightened by 13.
+11. **Browser tests in the scaffold:** version-32 copies of all five version-31 browser test
+    files (Create, History, Profile, Help, RunDiagram) with a `Fixtures32.cs`. The version-31
+    files stay as they are.
+12. **Browser tests in later plans:** a runbook rule. Every plan that changes what the Web draws
+    adds a browser test, and a session blocks if its plan has none.
+13. **The approval is the owner's comment on the area issue,** in a fixed form such as
+    `Approved plan: docs/customizable-workflow/m40/plan-01-scaffold.md at <commit>`. The session
+    blocks with `needs-decision` when there is none or more than one. Not the issue's body (the
+    bot can edit it) and not a label (a session can set labels, and `factoryctl` trusts none).
+14. **Who creates the area issues:** each is created during planning under the owner's account
+    when its plan is ready. The agent prepares the text and posts it on the owner's word; the
+    owner adds the approval comment.
+
+**Read in `factoryctl` (commit `d44631dd`; nothing tested by running):**
+
+- **An area added between runs is accepted; one added during a run is not seen.** The driver
+  reads `[areas] ids` when `run` starts (`src/driver/mod.rs`). An area built in an earlier run is
+  skipped without a session. The documents say a config changes only when no build runs.
+- **A plan merged into `main` after `m40-build` is cut is still readable by a session:** the
+  checkout is fast-forwarded to the base branch before each session (`docs/04-commands.md`,
+  housekeeping). No merge of `main` into `m40-build` is needed for plans.
+- **Only the runbook is protected in `package-format-v32/`;** `index.md` stays editable, which the
+  scaffold plan's last task needs.
+- **The config cannot name an approved plan.** `[areas]` accepts only `ids`, `branch` and
+  `issue_title_prefix` and refuses any other key (`src/config/raw.rs`).
+- **The owner's comments are protected as rulings** (`docs/06-safety.md`): the exact text is sent
+  with the session's prompt, a receipt is needed, and a change by anyone else stops the run.
+- **An area's issue is found by its title; who created it is not checked** (`src/github/area.rs`).
+
+**Posted on the owner's word:** `factoryctl` #62, a request for the config to name each area's
+approved plan (path and commit). Its `[areas.plans]` shape is the agent's proposal. Milestone 40
+does not wait for it.
+
+**Next, on the owner's word:** draft the runbook and the short `index.md` in
+`package-format-v32/`, the `m40.toml` source, and the revised scaffold plan; then the area 00
+issue text. Still needed for the config only: the build and driver account names, the bot's
+GitHub login, and the session limits (Milestone 39 used 8 sessions an area and a 60-minute wait).
+
 ## Session 14 (2026-12-15)
 
 **The planning is on `main`, and Milestone 40 is to be built with `factoryctl`.** No design
