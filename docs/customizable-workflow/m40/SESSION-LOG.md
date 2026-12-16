@@ -57,6 +57,25 @@ is built.
     and the new pin and a compare link between them on GitHub. The wording of the rule is the
     agent's and is not yet in a runbook.
 
+16. **The session reads the approved plan by its commit,** not from a folder: the runbook tells
+    it to run `git show <commit>:<path>` and copy that output into the v32 folder. This replaces
+    the earlier note that it reads the plan from the checkout. It rests on `factoryctl` fetching
+    from GitHub before each session, so a commit on `main` is present although `m40-build` does
+    not contain it (read in its documents; not tested).
+17. **The approval comment's form** (it completes ruling 13):
+    `Approved plan: <path> at <full commit id>. Build exactly this; do not change the file.`
+    The commit id is the full one.
+18. **The `m40` folder stays unprotected** (ruling 7 confirmed, against the `factoryctl` agent's
+    suggestion to protect the plans folder). The commit already fixes the plan's content, and
+    protecting the folder would probably stop a build at the tamper check on a planning merge.
+19. **Until `factoryctl` #62 is built, the session shows that its copy equals the approved
+    file,** in the pull request's Verification section: a runbook rule. The gate does not
+    enforce it. `factoryctl` #62 is planned for 0.3.0 with a design round first (its agent's
+    comment on the issue).
+
+Rulings 16 to 19 came from the owner's conversation with the `factoryctl` agent, which also
+confirmed how rulings work since 0.2.0 (seen on its test build's areas 02 and 07).
+
 **Read in `factoryctl` (commit `d44631dd`; nothing tested by running):**
 
 - **An area added between runs is accepted; one added during a run is not seen.** The driver
