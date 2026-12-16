@@ -120,7 +120,13 @@ Already filed and used by this build: #53, #55, #61, #62.
 approved plan (path and commit). Its `[areas.plans]` shape is the agent's proposal. Milestone 40
 does not wait for it.
 
-**Next, on the owner's word:** draft the runbook and the short `index.md` in
+**The order of work (the owner, end of session):** the owner first builds these `factoryctl`
+features, then updates and tests `factoryctl` on this server. The runbook and the rest of the
+Milestone 40 planning wait for that. When it is done, read the new `factoryctl` version before
+drafting: rulings 13, 14, 17, 19 and 20 are runbook rules that stand in for #62 and #64, and
+ruling 15 for #66, so each may move from the runbook to the config or to the driver.
+
+**Next, after that and on the owner's word:** draft the runbook and the short `index.md` in
 `package-format-v32/`, the `m40.toml` source, and the revised scaffold plan; then the area 00
 issue text. Still needed for the config only: the build and driver account names, the bot's
 GitHub login, and the session limits (Milestone 39 used 8 sessions an area and a 60-minute wait).
