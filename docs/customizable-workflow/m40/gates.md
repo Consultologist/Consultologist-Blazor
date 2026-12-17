@@ -107,6 +107,12 @@ read. Reads are found by text search, so the reader counts are approximate.
     the placing node's gate; inside a loop it runs once for each item. A macro placed twice in
     one node still has one classifier. Its id and row key are settled in slice 4's plan.
 16. **A classifier for each placement of the same macro is #1614, in Milestone 42.**
+    The owner's option, posted on #1614 the same day: several questions on one macro, keyed by
+    id, with each placement naming its question. Keys and not positions, since a reordered list
+    would silently change which question a placement asks. 32 can already give one text under
+    two questions: two macros whose bodies place one shared snippet. The owner confirmed this
+    as the way to do it at 32, with the example of one side-effects text offered for several
+    drugs, each under its own question.
 17. **A generated classifier is treated as any other classifier by round 8's rule (#1416),** so
     several macro questions of one placing node go out in one combined call where round 8
     allows it. Not re-checked: round 8's conditions against macros with different `if`s; slice
