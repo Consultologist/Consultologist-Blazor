@@ -130,8 +130,17 @@ issue on the owner's word.
   length; the prompt's length and hash stay.
 - **Recalled, not re-read:** the law on dates and ages (HIPAA's list; PHIPA has none).
 
+**After the gates round, on #1614:** the owner proposed several questions on one macro, with a
+placement naming its question. Posted on the owner's word as an option, with keyed questions and
+not positions. The owner confirmed that at 32 the same thing is written as several macros
+placing one shared snippet (one side-effects text for several drugs).
+
+**Where the session stopped:** five of the seven grilling rounds are done, each committed,
+pushed and posted. Nothing is held and nothing is unposted.
+
 **Next:** two grilling rounds: review, release and delivery;
-names. The build runbook still
+names. The names round now also carries seven names from the gates and patient data rounds
+(listed at the end of `gates.md` and `patient-data.md`). The build runbook still
 waits for `factoryctl` 0.3.0 (session 15).
 
 ## Session 15 (2026-12-16)
