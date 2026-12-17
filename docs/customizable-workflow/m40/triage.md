@@ -12,6 +12,12 @@ read, and stays in the formats round: the decision of 2026-12-01 added a third w
 `format` (a named format narrowed where it is used) but did not answer the issue's own question,
 which is whether inline schemas stay as they are, are narrowed, or go.
 
+**Corrected again on 2026-12-17,** when the first batch of quick rulings was read in full
+(`quick-rulings.md`). #1471 was listed among the quick rulings and was already decided (round 6,
+2026-12-08); it is designed, in slice 3. The batch's rulings are also entered below: three issues
+are designed in a slice, two go to a new grilling round, two move to Milestone 42 and three
+close. None of that is done on GitHub yet.
+
 ## The buckets
 
 - **32:** part of specVersion 32, in a named slice. An issue not yet designed gets a grilling
@@ -29,12 +35,12 @@ which is whether inline schemas stay as they are, are narrowed, or go.
 
 | # | Slice | Parent | Designed | Still to grill |
 |---|---|---|---|---|
-| 1 | Files and the converter | #1605 | #1442, #1430, #1431, #1432, #1434, #1435, #1436, #1437, #1438, #1452, #1456 (an input's `default` member, a prefill only) | nothing |
+| 1 | Files and the converter | #1605 | #1442, #1430, #1431, #1432, #1434, #1435, #1436, #1437, #1438, #1452, #1456 (an input's `default` member, a prefill only), #1465 (`\r\n` as the one form; its own plan after the scaffold) | nothing |
 | 2 | Producers, and the nodes that name what answers them | #1606 | #1439, #1440, #1586, #1415, #1601 (`test-json` without its tool; the four concept nodes, after `retrieve` and `detect`), #1545 (one `markdown` format with a required `x-layout`) | #1602, #1466, #1478; #1404, #1426, #1546, #1552 |
-| 3 | The rule language and classifiers | #1607 | the operations (rounds 5 and 10); #1416's `question`, `answer` as `boolean \| null`, the nested per-leaf record | nothing as a round |
+| 3 | The rule language and classifiers | #1607 | the operations (rounds 5 and 10); #1416's `question`, `answer` as `boolean \| null`, the nested per-leaf record; #1471 (the operation set, round 6); #1485 (pairing lists, proved at publish) | nothing as a round |
 | 4 | Gates | #1608 | nothing yet | #1547, #1592, #1428 |
 | 5 | Record, review and delivery | #1609 | #1596 | #1448; #1446, #1524, #1443 |
-| 6 | Names, migration and the production switch | #1610 | the migration's `using` and `question` steps; #1601's catalogue refusing agents with tools | #1595, #1523, #1483 |
+| 6 | Names, migration and the production switch | #1610 | the migration's `using` and `question` steps; #1601's catalogue refusing agents with tools; #1474 (a required `maxParallel`) | #1595, #1523, #1483 |
 
 Slice 1 is planned first, and building starts on the owner's word. Renames go last so they
 happen once.
@@ -58,6 +64,7 @@ measuring.
 | Models and reproducibility | #1602, #1466, #1478 | 2 |
 | Formats | #1404, #1426, #1546, #1552 | 2 |
 | Gates | #1547, #1592, #1428 | 4 |
+| Placements | #1457, #1476 | before 5: they change the record |
 | Patient data | #1448 | 5 |
 | Review, release and delivery | #1446, #1524, #1443 | 5 |
 | Names | #1595, #1523, #1483 | 6 |
@@ -65,17 +72,19 @@ measuring.
 #1448 comes before the delivery round: rounds 7 and 8 left the permanence of numbers, dates and
 inputs' kept values to it.
 
-## Quick rulings (19, in two batches)
+## Quick rulings (18; ten ruled, eight left)
 
-#1453 `null` in JSON Logic; #1455 a semantics block in `resolve.json`; #1457 the same macro placed twice; #1461 `all_pass` on an empty list; #1465 Windows line
-endings; #1471 the operation set; #1474 a non-null `maxParallel`; #1476 the snippet guard; #1477
-`requires.evaluator`; #1484 empty snippet-folder items; #1485 positional pairing; #1522 joining
-descriptions; #1527 function-internal edges; #1533 the size of an absent optional list; #1534 a
-macro's condition as a question; #1542 a form-filled input's origin; #1550 the outer source of a
-nested `for`; #1593 empty values beyond agent nodes; #1594 a node's history across renames.
+**Batch 1, ruled on 2026-12-17** (`quick-rulings.md`): #1453 and #1477 move to Milestone 42;
+#1455, #1461 and #1484 close; #1465, #1474 and #1485 are designed and listed in their slices
+above; #1457 and #1476 get a grilling round of their own.
 
-Each is placed in a slice when it is ruled. (The round's table held 20; #1456 left it on
-2026-12-14, being decided already.)
+**Batch 2, not started:** #1522 joining descriptions; #1527 function-internal edges; #1533 the
+size of an absent optional list; #1534 a macro's condition as a question; #1542 a form-filled
+input's origin; #1550 the outer source of a nested `for`; #1593 empty values beyond agent nodes;
+#1594 a node's history across renames.
+
+Each is placed in a slice when it is ruled. (The round's table held 20: #1456 left it on
+2026-12-14 and #1471 on 2026-12-17, both being decided already.)
 
 ## Engine fixes, built without grilling
 
@@ -114,8 +123,13 @@ version that grows the rule language would hide which change broke a result).
 ## The count
 
 85 issues were open in the milestone before the triage: 36 in slices, 19 quick rulings, 6
-fixes, 22 moved to Milestone 42 and 2 to Milestone 41. With the six parents, 67 are open in it
-now.
+fixes, 22 moved to Milestone 42 and 2 to Milestone 41. With the six parents, 67 were open in it
+after the triage.
+
+After batch 1 (2026-12-17), of the same 85: 42 in slices (37 with #1471, then #1465, #1474,
+#1485, #1457 and #1476), 8 quick rulings left, 6 fixes, 24 for Milestone 42 (with #1453 and
+#1477), 2 in Milestone 41, and 3 to close (#1455, #1461, #1484). #1612 is new, in Milestone 42.
+Issues added to the milestone since the triage are not counted here.
 
 ## The order of work from here
 

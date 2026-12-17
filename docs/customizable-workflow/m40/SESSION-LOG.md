@@ -3,6 +3,36 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 16 (2026-12-17)
+
+**The first batch of quick rulings is taken: ten issues.** Nothing is built. The rulings are in
+`quick-rulings.md`, with what was read and measured for each, and `triage.md` is corrected.
+
+- **#1471 was already decided** (round 6) and was listed among the quick rulings by its title. It
+  is designed, in slice 3. Eighteen quick rulings, not nineteen.
+- **Kept as 31 has it:** #1453 (`null`), #1455 (no `semantics` block), #1461 (`all_pass` on an
+  empty list), #1477, #1484 (empty snippet-folder items).
+- **Changed in 32:** #1474 (every parallel loop states its `maxParallel`; the migration writes
+  15), #1465 (`\r\n` is the one form everywhere; the engine sends `\n` to a model and converts
+  replies back; its own plan after the scaffold and before the converter), #1485 (pairing two
+  lists where publish proves every item matched; no run-time check).
+- **A new grilling round, "Placements",** for #1457 (the same macro placed twice) and #1476
+  (parts and macros may nest), before slice 5 because both change the record's macro rows.
+- **Measured:** `\r\n` in a prompt costs 2 or 3 input tokens and changed no classifier answer;
+  replies always arrive with `\n`. One model, `gpt-5.6-sol`; 64 billed calls on fictional notes.
+- **Posted on the owner's word:** #1612 in Milestone 42, joining a model's reply list by key.
+
+**Held, waiting for the owner's word:**
+
+- **GitHub is not updated for the batch.** No ruling is posted on its issue; #1455, #1461 and
+  #1484 are not closed; #1453 and #1477 are not moved to Milestone 42.
+- **The scaffold plan needs one more edit when it is revised:** its decision D5 (hash definitions
+  unchanged at 32) holds for the scaffold only, since #1465's plan changes them.
+- **The order of plans in slice 1 is now:** the scaffold, the line-ending switch, the converter.
+
+**Next:** the second batch (#1522, #1527, #1533, #1534, #1542, #1550, #1593, #1594), then the
+grilling rounds. The build runbook still waits for `factoryctl` 0.3.0 (session 15).
+
 ## Session 15 (2026-12-16)
 
 **The fourteen rulings for building with `factoryctl` are taken.** Nothing is drafted and nothing
