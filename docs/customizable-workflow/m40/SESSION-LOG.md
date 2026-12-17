@@ -77,8 +77,22 @@ On the owner's word each ruling was posted on its issue, and #1404 and #1552 wer
   24, a rewording 1 of 24, so the description is replaced.
 - **Moved:** #1404 to Milestone 41 with #1450; #1552 to Milestone 42.
 
-**Next:** five grilling rounds: placements; gates (with #1534); patient data; review, release
-and delivery; names. The build runbook still
+**The placements round was held the same day** (#1457, #1476; `placements.md`), and posted on
+both issues on the owner's word.
+
+- **Parts and macros may nest,** with a cycle refused and depth capped at 15; a macro's body
+  still places neither, and a macro's instruction places no part.
+- **A macro and a part may each be placed any number of times.** Its `if` is decided once.
+- **Every placement is numbered by the engine,** a macro placed once included; the files hold no
+  numbers; `resolve.json` and the Editor show them. The macro row's id is
+  `<row key>/macro:<id>:<n>`.
+- **Existing records are development records and will be deleted** (the owner), so no record id
+  needs to stay valid.
+- **A condition for one placement** is a part around it, with no new syntax.
+- **Built as its own plan, first in slice 5.**
+
+**Next:** four grilling rounds: gates (with #1534); patient data; review, release and delivery;
+names. The build runbook still
 waits for `factoryctl` 0.3.0 (session 15).
 
 ## Session 15 (2026-12-16)
