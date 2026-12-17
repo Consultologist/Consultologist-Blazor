@@ -114,7 +114,23 @@ owner's word it was posted on the four issues, and #1428 was moved to Milestone 
 - **Counted, not measured against a model:** 27 of 107 top-level nodes in the fixtures have only
   gated readers. The cost of waiting for a list is reasoned and is measured in slice 4.
 
-**Next:** three grilling rounds: patient data; review, release and delivery;
+**The patient data round was held the same day** (#1448; `patient-data.md`), and posted on the
+issue on the owner's word.
+
+- **Loop labels keep 31's rule,** which already keeps only package text for life.
+- **`kept` means "cannot hold free text",** not "says nothing about the patient".
+- **The mark is allowed only on a number or date leaf,** as the author's claim; free text is
+  refused it, and the migration never writes it.
+- **The whole-output hash stays for life** (the owner, over the agent's recommendation to drop
+  it after seven days for a small value), and every `reproducible` leaf gets its own plain hash.
+  No keyed hash. The record as a whole is patient data for its life, hashes included.
+- **Inputs follow the same rule as outputs.**
+- **Found in the code:** the shared model caller logs the SHA-256 of every reply to telemetry,
+  which is reversible when a reply is one small value. It stops logging that hash and keeps the
+  length; the prompt's length and hash stay.
+- **Recalled, not re-read:** the law on dates and ages (HIPAA's list; PHIPA has none).
+
+**Next:** two grilling rounds: review, release and delivery;
 names. The build runbook still
 waits for `factoryctl` 0.3.0 (session 15).
 

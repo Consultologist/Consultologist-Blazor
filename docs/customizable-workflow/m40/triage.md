@@ -65,12 +65,11 @@ measuring.
 
 | Round | Issues | Slice |
 |---|---|---|
-| Patient data | #1448 | 5 |
 | Review, release and delivery | #1446, #1524, #1443 | 5 |
 | Names | #1595, #1523, #1483 | 6 |
 
-#1448 comes before the delivery round: rounds 7 and 8 left the permanence of numbers, dates and
-inputs' kept values to it.
+#1448's round was held on 2026-12-17 (`patient-data.md`), before the delivery round: it settled
+the permanence of numbers, dates and inputs' kept values, which rounds 7 and 8 had left to it.
 
 ## Quick rulings (18, all ruled)
 
@@ -145,4 +144,4 @@ Issues added to the milestone since the triage are not counted here.
 2. The two batches of quick rulings (done 2026-12-17).
 3. The seven grilling rounds, in the order of the table above. Models and reproducibility was
    held on 2026-12-17 (`producers.md`, round 11), and formats and placements the same day (`formats.md`, `placements.md`),
-   and gates the same day (`gates.md`); three are left.
+   and gates and patient data the same day (`gates.md`, `patient-data.md`); two are left.
