@@ -100,6 +100,28 @@ proposed shapes in them are the agent's, each with a "To decide" list):
 
 Already filed and used by this build: #53, #55, #61, #62.
 
+**Five more posted on the owner's word (2026-12-17), in `factoryctl`'s 0.3.0 milestone** (the
+shapes are again the agent's):
+
+- **#79:** a root-only command that appends a protected path to a build's config. For this
+  build: the two frozen V31 source folders become protected after area 00 merges, not before,
+  because area 00 makes the last allowed edit to them. Adding them is the agent's suggestion and
+  is not ruled.
+- **#80:** several builds' configs on one server, one running at a time, so a new `factoryctl`
+  version can be tested on the test build while Milestone 40 is paused.
+- **#81:** network limits for a session, an allow list of hosts. Limiting a host to read-only
+  requests is probably not in its first version, so the SNOMED rule stays a runbook rule.
+- **#82:** each session's tokens and cost, totalled per area. Nothing records them today.
+- **#83:** the gate checks a pull request of more than 3,000 files by comparing trees. Today it
+  stops the build. Area 00 copies about 1,100 files in this repository (measured: 229 source
+  files and 867 test files, less the migration ones), so it fits. The contract repository's
+  `v31` folder holds 11,709 files, copied to `v32` by a direct push the gate does not see.
+
+The milestone also holds issues the `factoryctl` agent added that this build will use: #63 (the
+driver checks and delivers the approved plan), #72 (the checkout is fast-forwarded before the
+tamper check), #78 (a command that adds an area), #74 and #77 (plugins and skills). #67 was
+closed as completed in 0.2.2.
+
 **Read in `factoryctl` (commit `d44631dd`; nothing tested by running):**
 
 - **An area added between runs is accepted; one added during a run is not seen.** The driver
