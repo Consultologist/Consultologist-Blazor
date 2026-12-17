@@ -21,11 +21,11 @@ file, then re-read the milestone on GitHub: issues are added to it while M39 is 
 - **Measured:** `\r\n` in a prompt costs 2 or 3 input tokens and changed no classifier answer;
   replies always arrive with `\n`. One model, `gpt-5.6-sol`; 64 billed calls on fictional notes.
 - **Posted on the owner's word:** #1612 in Milestone 42, joining a model's reply list by key.
+- **GitHub updated for the batch on the owner's word:** each ruling posted on its issue; #1455,
+  #1461 and #1484 closed; #1453 and #1477 moved to Milestone 42.
 
 **Held, waiting for the owner's word:**
 
-- **GitHub is not updated for the batch.** No ruling is posted on its issue; #1455, #1461 and
-  #1484 are not closed; #1453 and #1477 are not moved to Milestone 42.
 - **The scaffold plan needs one more edit when it is revised:** its decision D5 (hash definitions
   unchanged at 32) holds for the scaffold only, since #1465's plan changes them.
 - **The order of plans in slice 1 is now:** the scaffold, the line-ending switch, the converter.

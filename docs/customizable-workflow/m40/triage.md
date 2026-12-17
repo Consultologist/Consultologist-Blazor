@@ -16,7 +16,7 @@ which is whether inline schemas stay as they are, are narrowed, or go.
 (`quick-rulings.md`). #1471 was listed among the quick rulings and was already decided (round 6,
 2026-12-08); it is designed, in slice 3. The batch's rulings are also entered below: three issues
 are designed in a slice, two go to a new grilling round, two move to Milestone 42 and three
-close. None of that is done on GitHub yet.
+close. GitHub was updated the same day.
 
 ## The buckets
 

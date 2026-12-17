@@ -4,8 +4,9 @@ The issues the triage (`triage.md`) set aside for one-line rulings, as the owner
 entry gives the ruling, what the planning agent read or measured for it, and what happens to the
 issue. Nothing here is built.
 
-**On GitHub, as of 2026-12-17:** none of these rulings is posted on its issue, no issue has been
-closed, and none has been moved to another milestone. That waits for the owner's word.
+**On GitHub, done on the owner's word on 2026-12-17 for batch 1:** each ruling is posted on its
+issue; #1455, #1461 and #1484 are closed; #1453 and #1477 are in Milestone 42. The issues designed
+in a slice (#1465, #1474, #1485) and the two for the Placements round (#1457, #1476) stay open.
 
 ## Batch 1 (2026-12-17)
 
