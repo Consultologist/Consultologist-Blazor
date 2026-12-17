@@ -40,7 +40,7 @@ same day.
 | # | Slice | Parent | Designed | Still to grill |
 |---|---|---|---|---|
 | 1 | Files and the converter | #1605 | #1442, #1430, #1431, #1432, #1434, #1435, #1436, #1437, #1438, #1452, #1456 (an input's `default` member, a prefill only), #1465 (`\r\n` as the one form; its own plan after the scaffold) | nothing |
-| 2 | Producers, and the nodes that name what answers them | #1606 | #1439, #1440, #1586, #1415, #1601 (`test-json` without its tool; the four concept nodes, after `retrieve` and `detect`), #1545 (one `markdown` format with a required `x-layout`); #1602, #1466, #1478 (round 11, 2026-12-17: the models catalogue, `reproducible` as an expectation, requiring what a read may carry) | #1404, #1426, #1546, #1552, #1522 |
+| 2 | Producers, and the nodes that name what answers them | #1606 | #1439, #1440, #1586, #1415, #1601 (`test-json` without its tool; the four concept nodes, after `retrieve` and `detect`), #1545 (one `markdown` format with a required `x-layout`); #1602, #1466, #1478 (round 11, 2026-12-17: the models catalogue, `reproducible` as an expectation, requiring what a read may carry); #1426 (a format is always named), #1546 (a prompt's format), #1522 (the join stays a newline; the inline description reworded), all from the formats round of 2026-12-17 (`formats.md`) | nothing |
 | 3 | The rule language and classifiers | #1607 | the operations (rounds 5 and 10); #1416's `question`, `answer` as `boolean \| null`, the nested per-leaf record; #1471 (the operation set, round 6); #1485 (pairing lists, proved at publish); #1533 (an absent list stays distinct; `blank` accepts a list); #1593 (`failIfEmpty` on `computed` and `call` nodes) | nothing as a round |
 | 4 | Gates | #1608 | nothing yet | #1547, #1592, #1428, #1534 |
 | 5 | Record, review and delivery | #1609 | #1596; #1542 (a `form` origin); #1550 (the full chain of `for`s in the record) | #1448; #1446, #1524, #1443 |
@@ -65,7 +65,6 @@ measuring.
 
 | Round | Issues | Slice |
 |---|---|---|
-| Formats | #1404, #1426, #1546, #1552, #1522 (with a measurement first) | 2 |
 | Gates | #1547, #1592, #1428, #1534 | 4 |
 | Placements | #1457, #1476 | before 5: they change the record |
 | Patient data | #1448 | 5 |
@@ -134,6 +133,9 @@ After batch 1 (2026-12-17), of the same 85: 42 in slices (37 with #1471, then #1
 
 After batch 2: 48 in slices (with #1522, #1533, #1534, #1542, #1550 and #1593), no quick rulings
 left, 6 fixes, 26 for Milestone 42 (with #1527 and #1594), 2 in Milestone 41, and 3 closed.
+
+After the formats round: 46 in slices (#1404 and #1552 left), 6 fixes, 27 for Milestone 42 (with
+#1552), 3 for Milestone 41 (with #1404), and 3 closed. #1613 is new, in Milestone 42.
 Issues added to the milestone since the triage are not counted here.
 
 ## The order of work from here
@@ -141,4 +143,5 @@ Issues added to the milestone since the triage are not counted here.
 1. The plan for slice 1.
 2. The two batches of quick rulings (done 2026-12-17).
 3. The seven grilling rounds, in the order of the table above. Models and reproducibility was
-   held on 2026-12-17 (`producers.md`, round 11); six are left.
+   held on 2026-12-17 (`producers.md`, round 11), and formats the same day (`formats.md`); five
+   are left.

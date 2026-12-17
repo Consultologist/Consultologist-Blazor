@@ -64,8 +64,21 @@ word each ruling was posted on its issue, and #1527 and #1594 were moved to Mile
   agent and detector.
 - **Posted on the owner's word:** #1613 in Milestone 42, known-answer probes.
 
-**Next:** six grilling rounds: formats (with #1522, and a measurement first); placements; gates
-(with #1534); patient data; review, release and delivery; names. The build runbook still
+**The formats round was held the same day** (#1404, #1426, #1546, #1552, #1522; `formats.md`).
+On the owner's word each ruling was posted on its issue, and #1404 and #1552 were moved.
+
+- **A format is always named** (the owner, over the agent's two recommendations): a name or a
+  named format narrowed at its use; an inline schema is refused, enums and lists included. The
+  agent doing the migration names the new format files by judgement.
+- **A prompt's format:** a required member on every agent node, plain text or block Markdown;
+  the migration writes `plaintext`.
+- **Measured for #1522** (118 billed calls on fictional notes): the join makes no difference and
+  stays a newline; 31's inline Markdown description gave a reply with a line ending 24 times of
+  24, a rewording 1 of 24, so the description is replaced.
+- **Moved:** #1404 to Milestone 41 with #1450; #1552 to Milestone 42.
+
+**Next:** five grilling rounds: placements; gates (with #1534); patient data; review, release
+and delivery; names. The build runbook still
 waits for `factoryctl` 0.3.0 (session 15).
 
 ## Session 15 (2026-12-16)
