@@ -45,8 +45,27 @@ word each ruling was posted on its issue, and #1527 and #1594 were moved to Mile
 **The scaffold plan is revised once,** after the grilling rounds that do not depend on
 `factoryctl` and when 0.3.0 is tested here (the agent's recommendation; the owner did not object).
 
-**Next:** the seven grilling rounds: models and reproducibility; formats (with #1522); placements;
-gates (with #1534); patient data; review, release and delivery; names. The build runbook still
+**The models and reproducibility round was held the same day** (#1602, #1466, #1478;
+`producers.md`, round 11). On the owner's word it was posted on #1602, #1466, #1478 and #1596.
+
+- **A models catalogue:** `models.json`, named by every agent and detector entry; the model's id
+  only, its version fixed at publish; identity declared, not verified.
+- **`reproducible` is an expectation, for now** (the owner): allowed on open and closed weight
+  alike, the kind tracked, a publish note where little is pinned. Later it may be refused for
+  closed weight.
+- **All five header members stay written on every node,** in the files and in `resolve.json`
+  (the owner, replacing a first answer). The formatter writes the derived ones and publish
+  refuses a wrong or missing one; the author writes only `producer` on an agent node and
+  `reproducible` on an `agent` or `detect` node.
+- **#1478:** one member that constrains what a deliverable, a check or a node reads.
+- **The comparison amends #1596:** it runs whenever the reads and the engine version are the
+  same; the outcome is an enum with a reason, and `null` means "not a rerun".
+- **`bindings.json` stays removed:** each catalogue release marks one current version of each
+  agent and detector.
+- **Posted on the owner's word:** #1613 in Milestone 42, known-answer probes.
+
+**Next:** six grilling rounds: formats (with #1522, and a measurement first); placements; gates
+(with #1534); patient data; review, release and delivery; names. The build runbook still
 waits for `factoryctl` 0.3.0 (session 15).
 
 ## Session 15 (2026-12-16)
