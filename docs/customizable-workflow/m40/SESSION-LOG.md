@@ -30,8 +30,24 @@ file, then re-read the milestone on GitHub: issues are added to it while M39 is 
   unchanged at 32) holds for the scaffold only, since #1465's plan changes them.
 - **The order of plans in slice 1 is now:** the scaffold, the line-ending switch, the converter.
 
-**Next:** the second batch (#1522, #1527, #1533, #1534, #1542, #1550, #1593, #1594), then the
-grilling rounds. The build runbook still waits for `factoryctl` 0.3.0 (session 15).
+**The second batch was ruled the same day, which finishes the quick rulings.** On the owner's
+word each ruling was posted on its issue, and #1527 and #1594 were moved to Milestone 42.
+
+- **Sent to a grilling round:** #1522 (joining descriptions) to the formats round, with a
+  measurement on fictional text first; #1534 (a macro's `condition`) to the gates round.
+- **Designed, in a slice:** #1533 (an absent list stays distinct from an empty one; `blank`
+  accepts a list) and #1593 (`failIfEmpty` on `computed` and `call` nodes) in slice 3; #1542 (a
+  `form` origin) and #1550 (the full chain of `for`s in the record) in slice 5.
+- **Moved to Milestone 42:** #1527 and #1594. For #1594 the agent first recommended building a
+  `renamedFrom` map and withdrew it when the owner asked whether it was necessary: nothing in 32
+  reads one, and the migration report already records renames.
+
+**The scaffold plan is revised once,** after the grilling rounds that do not depend on
+`factoryctl` and when 0.3.0 is tested here (the agent's recommendation; the owner did not object).
+
+**Next:** the seven grilling rounds: models and reproducibility; formats (with #1522); placements;
+gates (with #1534); patient data; review, release and delivery; names. The build runbook still
+waits for `factoryctl` 0.3.0 (session 15).
 
 ## Session 15 (2026-12-16)
 

@@ -136,6 +136,65 @@ before slice 5 because they change the record.
   naming the path; a nested part or macro offered only when every `if` above it holds, its row
   linking each; and the counting through nesting that #1457 also changes.
 
-## Batch 2
+## Batch 2 (2026-12-17)
 
-Not started: #1522, #1527, #1533, #1534, #1542, #1550, #1593, #1594.
+Eight issues, each read in full with its comments. With it the quick rulings are finished.
+
+**On GitHub, done on the owner's word on 2026-12-17 for batch 2:** each ruling is posted on its
+issue, and #1527 and #1594 are in Milestone 42. No issue closes in this batch.
+
+### Not quick rulings: sent to a grilling round
+
+| Issue | Round | Why |
+|---|---|---|
+| #1522 joining descriptions with a space or a newline | formats (slice 2), with a measurement on fictional text first | The owner's comment of 2026-12-01 on the issue says it is "to be measured on real replies … not decided by reading", together with rewording the inline Markdown description. 32 already changes the sent copy of the Markdown formats (#1545), so this is the cheap moment; after 32 it is a version change. The newline stays unless the measurement shows a difference. |
+| #1534 a macro's `condition` compiled to a classifier | gates (slice 4), with #1547 | The owner's comment of 2026-11-30 says "design the two together": the generated classifier needs a gate, and both compile at publish and change `resolve.json`. Round 8 has since given every classifier a `question` member (`producers.md`), which the design reuses. |
+
+### Moved to Milestone 42
+
+| Issue | Ruling |
+|---|---|
+| #1527 a function's inner edges in `resolve.json`'s graph | No reader in 32 needs them: the issue names the lineage view, outside tools and the export. It goes beside the diagram issues (#1399, #1454) and the export (#1422). |
+| #1594 a node's history across renames | Not necessary for 32. Nothing in 32 reads a `renamedFrom` map; it matters to a view that compares a node across package versions, and none exists. It is designed with the first feature that does. **One condition for 32:** the 31-to-32 migration report records its renames as the 30-to-31 report does. |
+
+**Read for #1594:** the migration report's schema has a required `renames` member (the contract
+repository, `v31/schemas/migration-report.schema.json`), so the chain can be rebuilt later from
+the reports. The names round renames members and fields; the migration renames a node id only
+when it clashes with a reserved word. **What waiting costs:** a rename an author makes by hand in
+the Editor is recorded nowhere, which matters only once a cross-version view exists. The agent
+first recommended building it and withdrew that when the owner asked whether it was necessary.
+
+### Designed, in a slice
+
+**#1533: an absent optional list stays distinct from an empty one (slice 3).**
+
+- `size` of an absent list stays `null`, following the ruling on #1453 and round 6.
+- **`blank` is extended to accept a list:** true for an absent list and for an empty one. Today
+  it accepts only text (`ExpressionChecker.Operations.cs`), so "absent or empty" takes two
+  tests. Widening an operation is compatible; changing what `size` returns is not. The extension
+  is the agent's proposal, accepted.
+
+**#1542: a `form` origin in the record (slice 5).**
+
+- A form-filled input is recorded with origin `form`, holding the form's id and the response's
+  id. Those are what the forms intake holds for a response (`FormsIntake.cs`).
+- No `field` member: a form fills an input by the input's own id.
+- Whether it needs a new storage version is settled in slice 5's plan.
+
+**#1550: the record keeps each read site's full chain of `for`s (slice 5).**
+
+- Today it holds only the nearest `for`, so a refused deliverable does not mark the source of an
+  outer loop that writes no output of its own.
+- The mark covers the chain and nothing further upstream; marking everything upstream is the
+  lineage view's job.
+- Not chosen: deriving the chain from the package's graph when History draws the page, which
+  makes the mark depend on the package still being readable.
+
+**#1593: empty and invalid values beyond agent nodes (slice 3).**
+
+1. The existing rule is written into the design: a computed value that does not fit its format
+   fails the node (A06-003), and `null` is not validated.
+2. `failIfEmpty` is extended to `computed` and `call` nodes, with the agent node's test (blank
+   text or an empty list), so an author gets their own sentence.
+
+Renaming `failIfEmpty` stays with the names round.
