@@ -91,7 +91,30 @@ both issues on the owner's word.
 - **A condition for one placement** is a part around it, with no new syntax.
 - **Built as its own plan, first in slice 5.**
 
-**Next:** four grilling rounds: gates (with #1534); patient data; review, release and delivery;
+**The gates round was held the same day** (#1547, #1592, #1534, #1428; `gates.md`). On the
+owner's word it was posted on the four issues, and #1428 was moved to Milestone 42.
+
+- **Every node has its own `if`,** flow nodes included; the `if` flow kind's decision member is
+  renamed. The migration unwraps an `if` flow node with one child and no `else` (the owner, over
+  the agent's recommendation to leave them).
+- **Publish derives one gate per node.** A read by a condition is a use; only a node's own `if`
+  makes it a node that may not run; the limit is 1,000 expression nodes.
+- **A reader inside a loop needs a node only when the list has an item that will read it,**
+  written with `some`. The owner first ruled that a gate never tests an empty list and replaced
+  that. "Always run" is left for a per-item condition that reads a node inside the loop.
+- **The agent's mistake, corrected in the round:** it said `some` belonged to Milestone 42. Round
+  6 had already put it in slice 3, so no issue was created for it.
+- **The record says which half of the gate skipped a node.**
+- **A macro's question compiles to a generated classifier** in each node that places it,
+  combined with others by round 8's rule. The migration replaces a hand-wired classifier when
+  the macro is its only reader (the owner, over the agent's recommendation to leave them).
+- **32 keeps 31's body `if` rule;** #1428 moved to Milestone 42.
+- **Posted on the owner's word:** #1614 in Milestone 42, a classifier for each placement of the
+  same macro.
+- **Counted, not measured against a model:** 27 of 107 top-level nodes in the fixtures have only
+  gated readers. The cost of waiting for a list is reasoned and is measured in slice 4.
+
+**Next:** three grilling rounds: patient data; review, release and delivery;
 names. The build runbook still
 waits for `factoryctl` 0.3.0 (session 15).
 
