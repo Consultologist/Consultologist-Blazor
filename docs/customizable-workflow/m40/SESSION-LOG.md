@@ -83,6 +83,24 @@ force. Every entry starts with `null` (`names.md`, G25 to G28).
 carries `serviceAttempts` and `capacityWaitMinutes`, or only the entries `using` names (agent,
 detector, service), which is what the owner ruled.
 
+**After the rounds, the owner asked for the agent's thoughts on all of them. Nothing here is
+ruled.**
+
+- **The agent's concerns:** the 31-to-32 migration now has many steps, each ruled alone and
+  never checked together on one package; every count came from the 25 fixtures, with the live
+  packages unread; the rulings sit in about ten notes files where later rounds amend earlier
+  ones, with no single 32 design; some costs were reasoned and not measured.
+- **The agent's proposed order before the slice plans:** write the 32 design as one set of
+  documents from the notes; walk the migration steps through two or three fixtures on paper;
+  read the live packages once for the counts that decided rulings.
+- **The owner's point on authoring:** stricter rules and an engine checker should make a
+  package easier for an AI agent to write with a clinician's input. The agent agrees: 32 is
+  heavier to write by hand and lighter to write by agent. What a checker cannot judge stays
+  with the clinician: intent (is an empty list acceptable), the claims nobody verifies
+  (`x-patientData`, `alwaysRun`, `reproducible` on an agent node), and wording for clinicians.
+  It makes the sentence review (#1483) matter more, since those sentences are an agent's
+  feedback, and it points Milestone 41's Editor at asking the clinician those questions.
+
 **Issues created in the session:** #1615 (Milestone 44, the chained log after the move to XML)
 and #1616 (Milestone 41, in-app editing).
 
