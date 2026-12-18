@@ -79,6 +79,10 @@ and `capacityWaitMinutes`, each an integer or `null` (the owner's proposal). `nu
 engine's setting applies; `0` keeps its plain meaning. A node's row states the numbers in
 force. Every entry starts with `null` (`names.md`, G25 to G28).
 
+**One question open, written on #1602 as not settled:** whether a `models.json` entry also
+carries `serviceAttempts` and `capacityWaitMinutes`, or only the entries `using` names (agent,
+detector, service), which is what the owner ruled.
+
 **Issues created in the session:** #1615 (Milestone 44, the chained log after the move to XML)
 and #1616 (Milestone 41, in-app editing).
 
