@@ -147,6 +147,12 @@ committed, pushed and posted.
 
 The last three were added on the owner's word to the seven the triage planned.
 
+**Saved for a later round, at the owner's request:** five points on macros (`macros-round.md`):
+telling an ordered macro from one the model places, setting the sentence placed in the prompt
+for each, a conditional `macro.x.content`, and whether a rendered node reading
+`macro.x.content` makes `ordered` obsolete. The round is in Milestone 40 or 43, not decided.
+Nothing is ruled or posted.
+
 **After the rounds, the owner asked for the agent's thoughts on all of them. Nothing here is
 ruled.**
 
