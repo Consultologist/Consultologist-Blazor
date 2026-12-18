@@ -81,7 +81,34 @@ force. Every entry starts with `null` (`names.md`, G25 to G28).
 
 **One question open, written on #1602 as not settled:** whether a `models.json` entry also
 carries `serviceAttempts` and `capacityWaitMinutes`, or only the entries `using` names (agent,
-detector, service), which is what the owner ruled.
+detector, service), which is what the owner ruled. **Settled later the same day:** it carries
+none (H35, below).
+
+**A further round, "Grouping outside nodes", is held** (`names.md`, H1 to H35), on the owner's
+wish to group members everywhere as on nodes. Posted on #1595 and #1602 on the owner's word.
+
+- **Structs outside nodes:** a check takes `expect` and `dependsOn`; a function has
+  `body: { nodes, returns }`; a deliverables folder has `delivery: { kinds, bundle }`; an input
+  has `entry: { required, default }` and `source: { channel, extract }`; a renderer's `input`
+  is `accepts`. A deliverable's `if` and `check` stay flat, and a test's `expect` keeps its
+  name beside a node's.
+- **Retry numbers are keyed by what failed** (the owner, over the agent's recommendation):
+  `"retry": { "error": { "attempts" }, "capacity": { "waitMinutes" } }`, each an integer or
+  `null`. A `models.json` entry carries none.
+- **Every `label` becomes `title`,** JSON Schema's word. It is required in every authored file
+  and on every field of a format, as a string that may be `""`; an empty one shows the id.
+- **A loop's `itemLabel` goes.** An item is named by its own file's `title`, otherwise by the
+  loop's `title` and its position. A folder item's header becomes `{ title, value }`. No name
+  is drawn from an input or a model's output, so an item's name is never patient data. Lost:
+  drawn names on the rail and in History during the first week, in 7 fixture loops.
+- **Reads:** `item.title` is readable; a labelled choice's title is read after `.value`
+  (`input.<id>.value.title`); an input's, a node's and a named folder item's own `title` are
+  refused for now.
+- **Withdrawn on the way:** refusing `title` as an author's field name (the agent had said it
+  removed an ambiguity; part 02 § 5.3 shows there is none, and the agent corrected that), and
+  naming a data loop's items from a field called `title` (chosen on a misunderstanding).
+- **Not checked:** the live packages; whether a loop can run over a function's parameter;
+  which screens show a format's own `title`; the retry names of other libraries were recalled.
 
 **After the rounds, the owner asked for the agent's thoughts on all of them. Nothing here is
 ruled.**

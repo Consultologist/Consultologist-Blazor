@@ -7,6 +7,13 @@ slice 6 (#1610). Each issue was read in full with its comments. Nothing here is 
 that followed it (ruling 28, below). Both are posted on #1595, #1523 and #1483 on the owner's
 word, with notes on #1478, #1546, #1474, #1466, #1593 and #1609.
 
+**A further round, "Grouping outside nodes", was held the same day** (H1 to H35, below) and is
+posted on #1595 and #1602 on the owner's word. **It amends the rulings above in three places:**
+every `label` is now `title`; a loop's `itemLabel` is gone; and a catalogue entry's
+`serviceAttempts` and `capacityWaitMinutes` are now
+`"retry": { "error": { "attempts" }, "capacity": { "waitMinutes" } }`. Where the text above
+uses the old names, the later ruling holds.
+
 ## Read and counted (2026-12-18)
 
 - **The 25 migrated fixture packages,** authored files only. The live packages were not read.
@@ -291,6 +298,194 @@ engine settings, recorded in each job's `limits`.
 - **G28. "The engine's setting applies" is `null`, not `0`** (the owner asked). `0` keeps its
   plain meaning: `capacityWaitMinutes: 0` is "do not wait", a real choice. `serviceAttempts`
   starts at 1, one attempt with no second try.
+
+## Grouping outside nodes (2026-12-18, finished, posted on #1595 and #1602)
+
+The owner asked for the same grouping everywhere else. Every member of the other authored
+documents was listed from the 31 schemas, with what earlier rounds ruled for 32. Not re-read:
+the full member list of a 32 catalogue entry.
+
+**Counted in the 25 fixtures for the `title` question:** 131 `label` members; 25 manifests, 7
+with `title: null`; 16 JSON Schema `title` annotations in package formats; 19 fields that
+authors named `title`, in 14 packages (1 named `heading`); 43 reads of `.title`, which is both
+the read of such a field and the read of a labelled enum's chosen title (part 02). No catalogue
+or built-in format has a `title`.
+
+**Ruled by the owner:**
+
+- **H1. The round covers the authored package files and the catalogue entries.** `resolve.json`
+  mirrors the same groups. The record is left to slice 5's plan.
+- **H2. A check takes the same structs as every node:** `expect` and `dependsOn`.
+- **H3. A function's `nodes` and `ret` become `body: { nodes, returns }`.**
+- **H4. A deliverables folder's `delivery` and `bundle` become one struct:**
+  `"delivery": { "kinds": [...], "bundle": null }`.
+- **H5. A renderer's `input` is renamed `accepts`.**
+- **H6. A catalogue entry's two numbers sit in one struct,** `retry`; its wording is open.
+- **H7. Macros, snippets and index files stay as they are.**
+
+- **H8. Every `label` becomes `title`.** `title` is JSON Schema's own word and the manifest's,
+  so it is the one word that can be the same everywhere. The name of a loop's `itemLabel` is
+  open.
+- **H9. `title` is refused as a field name in a package's own format** (the owner: a section's
+  title is a `heading`). The migration renames each such field to `heading`, rewrites its
+  reads and gives a notice; where `heading` is taken, the agent doing the migration picks
+  another name. `.title` then has one meaning, the name people see. This is the format's first
+  reserved field name.
+- **H10. A deliverable's `if` and `check` stay flat.**
+- **H11. An input's members sit in two structs** (the owner, over the agent's recommendation
+  of one): `"entry": { "required", "default" }` and
+  `"source": { "channel", "extract": { "format", "ocr" } }`, beside `title`, `description` and
+  `format`.
+- **H12. A node's `expect` and a test's `expect` both keep the name.**
+
+**Read after H8 and H9:**
+
+- **`itemLabel` holds a field name, not a name** (part 04 § 2.7): the field of each element
+  whose value names the item, or `null` for position names. In the fixtures 23 loops write
+  `"itemLabel": "title"`, 17 `null` and 1 `"heading"`. So in 23 loops the author's `title`
+  field is the item's display name, and under H9 each becomes `heading`.
+- **A loop over `.items` writes `"itemLabel": "label"`,** the engine's own member of each
+  element. Under H8 that member is `title`; it is the engine's, so H9 does not refuse it.
+- **The member was `labelField` before 31** and was first `label` on a loop; it became
+  `itemLabel` on 2026-11-16 (#1392) because `label` then had two meanings on one object.
+- **An input's `channel` at 32:** 31's values are `transcript`, `image`, `ambient-note`,
+  `form` and `null`. The input-kinds round moves `transcript` and `image` away, which leaves
+  `ambient_note`, `form` and `null`. All 77 inputs in the fixtures write `null`.
+
+- **H13. H9 holds with no exception** for the 23 loops whose items are named by an author's
+  `title` field: the field becomes `heading`. The owner tied this to the open question below.
+
+**Corrected by the agent (2026-12-18), after H9 was ruled.** The agent told the owner that
+`.title` has two meanings that H9 would separate. Part 02 § 5.3 already rules that they never
+collide: a field is read after `.value` on an object (`item.value.title`), and `.title` as a
+label applies only to an enumerated string, which has no fields. 31 decided "no reserved field
+names" on that ground (#1385). So H9 removes no ambiguity for the engine; what it gives is one
+meaning of the word for a reader. The owner is asked whether H9 stands.
+
+**Counted for the owner's proposal to require JSON Schema's `title`:** the 25 fixtures have 25
+format files and 39 fields in them, none with a `title`; the 16 titles counted earlier are all
+on fields of inputs' inline formats in manifests; no labelled enum exists in the fixtures.
+Today a field with no `title` is shown by its bare id (part 02). JSON Schema's `title` must be
+a string, so it cannot be `null`, and it describes a schema, so every element of a list shares
+one.
+
+- **H14. A catalogue entry's retry numbers are keyed by what failed** (the owner, over the
+  agent's recommendation to keep 31's two names):
+  `"retry": { "error": { "attempts": 5 }, "capacity": { "waitMinutes": 10 } }`. `error` stands
+  for `server-error`, `timeout` and `connection`. Each number is an integer or `null`, as ruled
+  before.
+- **H15. `title` is required in every file. It is a string and may be the empty string `""`**
+  (the owner). 31 refuses an empty `label` (pattern `\S`), so this changes.
+- **H16. A loop has no member for naming its items** (the owner); `itemLabel` goes. An item
+  whose own file has a non-empty `title` is named by it; otherwise it is named by the loop's
+  `title` and its position. A list may therefore mix the two ("Pathology", "Section 2",
+  "Plan"). These names are for the rail, progress, History and the record. A heading in a
+  document is assembled by a node.
+
+**Read after H15 and H16:**
+
+- **A snippet folder's item has no display name of its own today.** Its file starts with a
+  JSON header of fields typed by the folder's format (`{"title":"Plan"}`), and `itemLabel`
+  points at one of them. Part 02 § 5.3 says a field never sits at the same level as a member.
+- **Files with a `label` today:** nodes of every kind, checks, deliverables, macros, single
+  snippets, renderers, a function's index, the profile, and each input in the manifest.
+  **Without one:** format files, test files, and the index files of folders.
+- **Of the 23 loops named by a field,** 17 run over a snippet folder, 4 over an input list and
+  2 over a node's output. The last two kinds have elements that are data, with no file.
+- **31 keeps an item's name in the record for life only when it comes from package text**
+  (part 04 § 2.7); a name from an input or a model is dropped after seven days.
+
+- **H17. H9 and H13 are withdrawn** (the owner, on the agent's reversed recommendation).
+  `title` stays allowed as an author's field name, as at 31, and the migration renames no
+  field. The grounds: H16 ended the loop's pointing at a data field for its display name;
+  the engine tells `item.title` (the item's name), `item.value.title` (a field of an object)
+  and `item.value.kind.title` (a labelled enum's chosen title) apart by what comes before
+  `.title`; refusing one word would be a partial rule, since `value`, `description` and
+  `content` stay legal field names; and 19 fields in 14 fixture packages would be rewritten
+  for no change in behaviour. An author may still name a field `heading`.
+
+- **H18. H15 covers every authored file that describes a thing:** the manifest, each input,
+  nodes, checks, deliverables, macros, snippets and each folder item, renderers, functions,
+  the profile, format files, test files and folder index files. This changes H7 for index
+  files.
+- **H19. Every field inside a format needs the `title` keyword,** a string that may be `""`.
+  The owner: this is the name a screen shows for the field.
+- **H20. A loop with an empty `title` names its unnamed items by its id and position.**
+- **H21. A folder item's header is `{ "title": …, "value": { … } }`:** the file's name beside
+  its fields, and the fields under `value`, as they are read (`item.value.<field>`).
+- **H22. The migration copies the field that a loop's `itemLabel` named into each folder
+  item's new `title`, leaves the field in place, and writes `""` wherever else no title
+  existed.** It makes up no title.
+- **H23. `item.title` is a read inside a loop,** and each element of `.items` carries `title`
+  in place of `label`.
+
+- **H24. An empty `title` shows the thing's id; the manifest's shows the package's ref.** A
+  `title` of only spaces is refused.
+- **H25. In a loop over data, an element's field named `title` names the item when there is
+  one** (the owner, over the agent's recommendation of position names only). The owner: the
+  silent rule is warranted over an extra member, since an empty value falls back to the
+  position anyway.
+
+**Counted after H25** (41 loops in the 25 fixtures): 17 over a snippet folder, all named by
+`title`; 6 over data named by `title` (4 an input list, 2 a node's output); 1 over a node's
+output named by `heading` (`composer-sources`, `point_loop`); 17 over data with
+`"itemLabel": null` (15 an input list, 2 a node's output). Of the 15, 13 run over plain text
+and 2 over rows that have a `title` field (`example-macros`, `example-macros-warnings`); the 2
+over a node's output were not resolved. So under H25 one loop loses its drawn names and at
+least two gain names their author had left off.
+
+- **H26. The `title` field names the item only when it is text and not empty after
+  trimming;** otherwise the item gets its position name.
+- **H27. The migration leaves a loop that gains names as it is,** and reports each loop whose
+  items are now named from data.
+
+- **H28. The migration renames the naming field of a loop over data to `title`** (the owner,
+  over the agent's recommendation to leave it and report): in the fixtures, `heading` in
+  `composer-sources`' `outline` format, with every read of it rewritten and a notice. The
+  agent's stated risk, not measured: a field's name is sent to the model, so its replies may
+  differ. The ruling was given under H25 and is restated if H25 changes.
+
+- **H29. The items of a loop over an input list are named by position** (the owner, changing
+  H25 for inputs): the engine copies no field into an item's name, since a snippet folder
+  item has no copying step either. Whether the same holds for a node's output is asked; if it
+  does, H25 to H28 are withdrawn and the question on keeping a drawn name falls away.
+
+- **H30. The items of a loop over a node's output are numbered too. H25 to H28 are
+  withdrawn** (the owner: option C was chosen on a misunderstanding). The rule is one
+  sentence: an item is named by its own `title` when it is a file that has one, and by the
+  loop's `title` and its position otherwise. No field is copied into a name, no field is
+  renamed, and `item.title` never holds patient data, so it is kept for life. The questions
+  on how long a drawn name is kept and on a struct per element fall away. Lost: in 7 fixture
+  loops the rail and History show numbers where they showed drawn names for the first week.
+- **H31. The migration's report lists each loop over data whose `itemLabel` named a field,**
+  saying its items are now numbered.
+
+- **H32. A labelled enum's chosen title is read after `.value`:** `input.<id>.value.title` and
+  `node.<id>.value.title`, as `item.value.kind.title` already is. 31's `input.<id>.title` and
+  `node.<id>.title` go; the migration rewrites any such read. One rule holds: `.title` before
+  `.value` is the thing's own name, and after `.value` it belongs to the data. No fixture has
+  the old read; the live packages were not read.
+- **H33. `input.<id>.title` and `node.<id>.title` are refused at publish for now.** A thing's
+  own name is shown by screens and not read by a path, except `item.title` (H23).
+
+- **H34. `snippet.<folder>.<item>.title` is refused at publish for now,** as an input's and a
+  node's are. Allowing these reads in a later version breaks no package, since a read that is
+  refused today is in none.
+- **H35. A `models.json` entry carries no `retry`.** The numbers are written only on the
+  entries that `using` names (an agent, a detector, a service). This settles the question left
+  open on #1602.
+
+**The round's frontier is empty (2026-12-18).** It is posted on #1595 and #1602 on the owner's
+word.
+
+**In force after the round:** H1 to H8, H10 to H12, H14 to H24, H29 to H35. Withdrawn: H9 and
+H13 (by H17), H25 to H28 (by H30).
+
+**Superseded (as it stood before H29):** whether an element of a data list becomes a struct `{ title, value }` like a folder
+item (the owner: "I thought the inputs would become structs. Then node outputs need thought
+as well"), which would replace H25; how long a name drawn from data is kept. Superseded: whether `itemLabel` stays at all (the owner asked whether a required `title` on each
+element, with pairing for lists that lack one, replaces it) and its name if it stays; the
+wording inside `retry` (the owner asked what is common elsewhere).
 
 ## Left to slice 6's plan
 
