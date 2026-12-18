@@ -110,6 +110,24 @@ wish to group members everywhere as on nodes. Posted on #1595 and #1602 on the o
 - **Not checked:** the live packages; whether a loop can run over a function's parameter;
   which screens show a format's own `title`; the retry names of other libraries were recalled.
 
+**After that round the owner asked for the agent's thoughts again. Nothing here is ruled.**
+
+- **What got simpler:** one word for a display name; one sentence for a loop's item names; one
+  rule for reads (`.title` before `.value` is the thing's own name, after it belongs to the
+  data). Dropping names drawn from data removes the record's handling of them.
+- **The agent's concerns:** two rulings were made and withdrawn, one on the agent's overstated
+  claim and one because the row and the item were shown side by side too late; `names.md`
+  holds three sets of rulings with later ones amending earlier ones, and other notes and
+  posted comments still say `label`; the migration gained many steps and no package has been
+  walked through all of them; the migration writes many empty titles, so "required"
+  guarantees little until they are filled; the cost of numbered items on the rail is not
+  measured; the record's rows and `limits` still use the old words, for slice 5 to decide;
+  the sentences naming `label` or `itemLabel` are not counted.
+- **The agent's proposed order is unchanged and not ruled:** one 32 design from the notes, a
+  paper walk of the migration through two or three fixtures, one read of the live packages.
+- **Not done:** notes on #1478, #1546, #1474, #1466, #1593 and #1609, whose earlier comments
+  may use the old names. The owner named only #1595 and #1602.
+
 **After the rounds, the owner asked for the agent's thoughts on all of them. Nothing here is
 ruled.**
 
