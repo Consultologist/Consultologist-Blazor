@@ -28,9 +28,19 @@ posted on the three issues on the owner's word. Nothing is built.
 - **Not measured:** whether two renders of one PDF match. **Not read:** what account closure
   does to records today.
 
-**Next:** the names round (#1595, #1523, #1483), the last one. It also carries the names listed
-at the end of `gates.md`, `patient-data.md` and `review-delivery.md`. The build runbook still
-waits for `factoryctl` 0.3.0 (session 15).
+**Where the session stopped:** six of the seven grilling rounds are done, each committed, pushed
+and posted. Nothing is held and nothing is unposted.
+
+**Next:** the names round (#1595, #1523, #1483), the last one, on the owner's word. It also
+carries the names listed at the end of `gates.md`, `patient-data.md` and `review-delivery.md`,
+and two from earlier rounds: the member constraining what a read may carry (#1478) and the
+prompt-format member (#1546). The build runbook still waits for `factoryctl` 0.3.0 (session 15).
+
+**The agent's estimate for the names round, from the three issue bodies:** about 30 questions,
+mostly one-word choices, in one long frontier and a short second one. About 9 for #1595's
+table, 12 carried names, 2 or 3 for #1523, 3 or 4 for #1483, and 3 rules across all of them
+(one naming rule, what an old name's refusal says, what the migration reports). Not yet read
+for it: the issues' five comments, and the count of sentences in `refusal-sentences.md`.
 
 ## Session 16 (2026-12-17)
 
