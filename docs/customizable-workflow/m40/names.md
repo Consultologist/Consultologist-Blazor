@@ -250,6 +250,29 @@ and concept kinds 32 adds.
   snake_case (`server_error`, `previous_run`); older records stay as they are. This changes
   the record's stored form, so slice 5 has a new storage version.
 
+**Ruled after the first posts (2026-12-18), and posted on #1595 in a second comment:** the owner asked that the retry of a
+failed call be explicit. 31's rules were re-read (part 09 § 3.4): `capacity` (429) is retried
+for up to 10 minutes of waiting in all; `server-error`, `timeout` and `connection` for 5
+attempts in all, with back-off from 5 seconds doubling to 60, with jitter; `access`,
+`not-found`, `filtered`, `too-long`, `cut-off` and `rejected` fail at once. The numbers are
+engine settings, recorded in each job's `limits`.
+
+- **G22. `agent`, `detect` and `retrieve` nodes carry `onFailure`,** a third struct beside the
+  other two: `{ "action": "retry" | "fail", "sentence": true }`, always written. `retry`
+  follows the engine's rules for the kinds that can pass on a second try; the kinds that
+  cannot still fail at once. `fail` fails the node on the first failed call. The migration
+  writes `retry`. Chosen over stating it in the catalogue entry (every entry would say the
+  same) or in the design and record only (nothing in the package).
+- **G23. `sentence` allows only `true` in `onFailure`.** The engine has a sentence for each
+  failure kind, and one author's sentence would replace them all.
+- **G24. The counts and waits stay engine settings,** recorded in each job's `limits` (asked
+  twice; the node and the catalogue entry were weighed and not chosen). The operator can then
+  change them the day a service slows, with no package or catalogue change. The 32 design
+  states the rule table and the default numbers, and the publish report says that `retry`
+  means the engine's limits, recorded in each job. A catalogue entry overriding them for one
+  service is not built; none has needed it. Not checked: whether a changed catalogue entry
+  forces new hashes in every package, which is the agent's reading of round 11.
+
 ## Left to slice 6's plan
 
 - What each of the five hyphenated values in the package files is, and the full list of the

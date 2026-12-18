@@ -44,6 +44,9 @@ members into structs that the owner added. Both are posted on the owner's word.
   reads }`, `dependsOn: { model, run, profile }`, `prompt: { format, parts, ordered }`,
   `stop: { until, max }`, and a body is always `{ nodes, returns }`. `parallel` is one integer
   from 1 to 15. `if`, `alwaysRun`, `label`, `description` and `question` stay flat.
+- **`onFailure` is a third struct** on `agent`, `detect` and `retrieve` nodes (the owner asked
+  that the retry of a failed call be explicit): `retry` or `fail`, with the engine's sentence
+  only. Attempts and waits stay engine settings, recorded in each job's `limits`.
 - **The sentence review (#1483)** runs once, in slice 6 after the renames.
 - **The agent's corrections in the round:** `limit` and `maxPasses` withdrawn for one `max`;
   `x-patient-data` changed to `x-patientData`; "five hyphenated values" holds for the package
