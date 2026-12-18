@@ -44,7 +44,7 @@ same day.
 | 3 | The rule language and classifiers | #1607 | the operations (rounds 5 and 10); #1416's `question`, `answer` as `boolean \| null`, the nested per-leaf record; #1471 (the operation set, round 6); #1485 (pairing lists, proved at publish); #1533 (an absent list stays distinct; `blank` accepts a list); #1593 (`failIfEmpty` on `computed` and `call` nodes) | nothing as a round |
 | 4 | Gates | #1608 | #1547, #1592, #1534 (the gates round, `gates.md`) | none |
 | 5 | Record, review and delivery | #1609 | #1596; #1542 (a `form` origin); #1550 (the full chain of `for`s in the record); #1457 and #1476 (placements, 2026-12-17, `placements.md`: its own plan, first in the slice); #1448 (patient data, 2026-12-17, `patient-data.md`); #1446, #1524, #1443 (the review, release and delivery round, 2026-12-18, `review-delivery.md`) | none |
-| 6 | Names, migration and the production switch | #1610 | the migration's `using` and `question` steps; #1601's catalogue refusing agents with tools; #1474 (a required `maxParallel`) | #1595, #1523, #1483 |
+| 6 | Names, migration and the production switch | #1610 | the migration's `using` and `question` steps; #1601's catalogue refusing agents with tools; #1474 (a required `maxParallel`, now one integer `parallel`); #1595, #1523, #1483 (the names and grouping rounds, 2026-12-18, `names.md`) | none |
 
 Slice 1 is planned first, and building starts on the owner's word. Renames go last so they
 happen once.
@@ -61,11 +61,10 @@ kept. The measurements that decide whether it survives are in Milestone 42 (#159
 #1600), #1599's caching may replace it, and a hand-written combined classifier already works for
 measuring.
 
-## The grilling rounds left, in order
+## The grilling rounds left: none
 
-| Round | Issues | Slice |
-|---|---|---|
-| Names | #1595, #1523, #1483 | 6 |
+All seven were held by 2026-12-18. The names round (`names.md`) was the last, with a round on
+grouping members into structs added to it.
 
 #1448's round was held on 2026-12-17 (`patient-data.md`), before the delivery round: it settled
 the permanence of numbers, dates and inputs' kept values, which rounds 7 and 8 had left to it.
@@ -138,6 +137,7 @@ for Milestone 41, and 3 closed. #1614 is new, in Milestone 42.
 
 After the review, release and delivery round (2026-12-18) the counts are unchanged: #1446 stays
 in slice 5 with its recorded copy. #1615 (Milestone 44) and #1616 (Milestone 41) are new.
+After the names round (2026-12-18) the counts are unchanged.
 Issues added to the milestone since the triage are not counted here.
 
 ## The order of work from here
@@ -147,4 +147,5 @@ Issues added to the milestone since the triage are not counted here.
 3. The seven grilling rounds, in the order of the table above. Models and reproducibility was
    held on 2026-12-17 (`producers.md`, round 11), and formats and placements the same day (`formats.md`, `placements.md`),
    and gates and patient data the same day (`gates.md`, `patient-data.md`). Review, release
-   and delivery was held on 2026-12-18 (`review-delivery.md`); the names round is left.
+   and delivery was held on 2026-12-18 (`review-delivery.md`); names (`names.md`), with
+   grouping, was held the same day. None is left.

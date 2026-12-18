@@ -28,19 +28,33 @@ posted on the three issues on the owner's word. Nothing is built.
 - **Not measured:** whether two renders of one PDF match. **Not read:** what account closure
   does to records today.
 
-**Where the session stopped:** six of the seven grilling rounds are done, each committed, pushed
-and posted. Nothing is held and nothing is unposted.
+**The names round is held too** (#1595, #1523, #1483; `names.md`), with a round on grouping
+members into structs that the owner added. Both are posted on the owner's word.
 
-**Next:** the names round (#1595, #1523, #1483), the last one, on the owner's word. It also
-carries the names listed at the end of `gates.md`, `patient-data.md` and `review-delivery.md`,
-and two from earlier rounds: the member constraining what a read may carry (#1478) and the
-prompt-format member (#1546). The build runbook still waits for `factoryctl` 0.3.0 (session 15).
+- **The case rule:** a key the format defines is camelCase; a value, and every name an author
+  chooses, is snake_case. It covers the record of a 32 job, so slice 5 has a new storage
+  version. The two catalogue fields become `is_snomed_concept` and `is_active`.
+- **Renames:** `ret` to `returns`, a branch's `when` to `values`, the `if` kind's decision to
+  `condition`. `max` and `until` keep their names. No aliases; publish refuses an old name.
+- **`onInvalid` and `onEmpty` are structs,** `{ action, sentence }`, where `sentence` is
+  `false`, `true` (the engine's words) or the author's string, never `null`. `onEmpty` replaces
+  `failIfEmpty` and a deliverable's `whenEmpty`, gains `retry` on `agent` nodes, and is new on
+  `detect` and `retrieve`.
+- **Grouped by topic** (the owner, over the agent's narrower rule): `expect: { reproducible,
+  reads }`, `dependsOn: { model, run, profile }`, `prompt: { format, parts, ordered }`,
+  `stop: { until, max }`, and a body is always `{ nodes, returns }`. `parallel` is one integer
+  from 1 to 15. `if`, `alwaysRun`, `label`, `description` and `question` stay flat.
+- **The sentence review (#1483)** runs once, in slice 6 after the renames.
+- **The agent's corrections in the round:** `limit` and `maxPasses` withdrawn for one `max`;
+  `x-patient-data` changed to `x-patientData`; "five hyphenated values" holds for the package
+  files only, since the record was not in the schemas counted.
 
-**The agent's estimate for the names round, from the three issue bodies:** about 30 questions,
-mostly one-word choices, in one long frontier and a short second one. About 9 for #1595's
-table, 12 carried names, 2 or 3 for #1523, 3 or 4 for #1483, and 3 rules across all of them
-(one naming rule, what an old name's refusal says, what the migration reports). Not yet read
-for it: the issues' five comments, and the count of sentences in `refusal-sentences.md`.
+**Where the session stopped:** all seven grilling rounds are done, each committed, pushed and
+posted. Nothing is held and nothing is unposted.
+
+**Next, on the owner's word:** the slice plans, the line-ending plan and the converter plan.
+The build runbook still waits for `factoryctl` 0.3.0 (session 15). `m40-planning` is ahead of
+`main`.
 
 ## Session 16 (2026-12-17)
 
