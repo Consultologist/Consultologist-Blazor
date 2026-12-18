@@ -128,6 +128,25 @@ wish to group members everywhere as on nodes. Posted on #1595 and #1602 on the o
 - **Not done:** notes on #1478, #1546, #1474, #1466, #1593 and #1609, whose earlier comments
   may use the old names. The owner named only #1595 and #1602.
 
+**The rounds held after the triage, listed for the owner at the close of the session.** All are
+committed, pushed and posted.
+
+| Round | Issues | Held | Notes |
+|---|---|---|---|
+| Quick rulings, batches 1 and 2 | 18 issues | 2026-12-17 | `quick-rulings.md` |
+| 11. Models and reproducibility | #1602, #1466, #1478 | 2026-12-17 | `producers.md` |
+| Formats | #1426, #1546, #1522 | 2026-12-17 | `formats.md` |
+| Placements | #1457, #1476 | 2026-12-17 | `placements.md` |
+| Gates | #1547, #1592, #1534 | 2026-12-17 | `gates.md` |
+| Patient data | #1448 | 2026-12-17 | `patient-data.md` |
+| Review, release and delivery | #1446, #1524, #1443 | 2026-12-18 | `review-delivery.md` |
+| Names | #1595, #1523, #1483 | 2026-12-18 | `names.md`, 1 to 29 |
+| Grouping on nodes | #1595 | 2026-12-18 | `names.md`, G1 to G23 |
+| Retry numbers | #1595, #1602 | 2026-12-18 | `names.md`, G24 to G28 |
+| Grouping outside nodes | #1595, #1602 | 2026-12-18 | `names.md`, H1 to H35 |
+
+The last three were added on the owner's word to the seven the triage planned.
+
 **After the rounds, the owner asked for the agent's thoughts on all of them. Nothing here is
 ruled.**
 
