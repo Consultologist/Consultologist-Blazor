@@ -43,7 +43,7 @@ same day.
 | 2 | Producers, and the nodes that name what answers them | #1606 | #1439, #1440, #1586, #1415, #1601 (`test-json` without its tool; the four concept nodes, after `retrieve` and `detect`), #1545 (one `markdown` format with a required `x-layout`); #1602, #1466, #1478 (round 11, 2026-12-17: the models catalogue, `reproducible` as an expectation, requiring what a read may carry); #1426 (a format is always named), #1546 (a prompt's format), #1522 (the join stays a newline; the inline description reworded), all from the formats round of 2026-12-17 (`formats.md`) | nothing |
 | 3 | The rule language and classifiers | #1607 | the operations (rounds 5 and 10); #1416's `question`, `answer` as `boolean \| null`, the nested per-leaf record; #1471 (the operation set, round 6); #1485 (pairing lists, proved at publish); #1533 (an absent list stays distinct; `blank` accepts a list); #1593 (`failIfEmpty` on `computed` and `call` nodes) | nothing as a round |
 | 4 | Gates | #1608 | #1547, #1592, #1534 (the gates round, `gates.md`) | none |
-| 5 | Record, review and delivery | #1609 | #1596; #1542 (a `form` origin); #1550 (the full chain of `for`s in the record); #1457 and #1476 (placements, 2026-12-17, `placements.md`: its own plan, first in the slice); #1448 (patient data, 2026-12-17, `patient-data.md`) | #1446, #1524, #1443 |
+| 5 | Record, review and delivery | #1609 | #1596; #1542 (a `form` origin); #1550 (the full chain of `for`s in the record); #1457 and #1476 (placements, 2026-12-17, `placements.md`: its own plan, first in the slice); #1448 (patient data, 2026-12-17, `patient-data.md`); #1446, #1524, #1443 (the review, release and delivery round, 2026-12-18, `review-delivery.md`) | none |
 | 6 | Names, migration and the production switch | #1610 | the migration's `using` and `question` steps; #1601's catalogue refusing agents with tools; #1474 (a required `maxParallel`) | #1595, #1523, #1483 |
 
 Slice 1 is planned first, and building starts on the owner's word. Renames go last so they
@@ -65,7 +65,6 @@ measuring.
 
 | Round | Issues | Slice |
 |---|---|---|
-| Review, release and delivery | #1446, #1524, #1443 | 5 |
 | Names | #1595, #1523, #1483 | 6 |
 
 #1448's round was held on 2026-12-17 (`patient-data.md`), before the delivery round: it settled
@@ -136,6 +135,9 @@ After the formats round: 46 in slices (#1404 and #1552 left), 6 fixes, 27 for Mi
 
 After the gates round: 45 in slices (#1428 left), 6 fixes, 28 for Milestone 42 (with #1428), 3
 for Milestone 41, and 3 closed. #1614 is new, in Milestone 42.
+
+After the review, release and delivery round (2026-12-18) the counts are unchanged: #1446 stays
+in slice 5 with its recorded copy. #1615 (Milestone 44) and #1616 (Milestone 41) are new.
 Issues added to the milestone since the triage are not counted here.
 
 ## The order of work from here
@@ -144,4 +146,5 @@ Issues added to the milestone since the triage are not counted here.
 2. The two batches of quick rulings (done 2026-12-17).
 3. The seven grilling rounds, in the order of the table above. Models and reproducibility was
    held on 2026-12-17 (`producers.md`, round 11), and formats and placements the same day (`formats.md`, `placements.md`),
-   and gates and patient data the same day (`gates.md`, `patient-data.md`); two are left.
+   and gates and patient data the same day (`gates.md`, `patient-data.md`). Review, release
+   and delivery was held on 2026-12-18 (`review-delivery.md`); the names round is left.

@@ -3,6 +3,35 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 17 (2026-12-18)
+
+**The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
+posted on the three issues on the owner's word. Nothing is built.
+
+- **No approval step for a deliverable that passes** (the owner, over the agent's recommendation
+  of a package member). The only review the engine asks for is the release of a blocked one.
+- **The clinician has the final say on every block:** one release path with a required reason,
+  no "never overridable" member, no levels. Only the job's owning account releases. A release
+  sends to the declared destinations at once, within the seven days the text exists.
+- **Events after the seal go into a chained log beside the sealed record.** #1615 (Milestone 44)
+  revisits this after the move to XML.
+- **In-app editing is #1616, in Milestone 41,** with the owner's leaning that each changed span
+  gets a "clinician" producer. Milestone 40 builds only the smallest Web changes: a Release
+  button, the Copy button calling the Api, the log in History.
+- **A copy is recorded,** a partial copy with the hash of its selection; a copy goes ahead when
+  the recording fails. Log entries hold the account's id and email, kept when an account closes.
+- **Hashed:** the composed text, the plain-text projection, each attachment and the message
+  body. Nothing for the unencrypted PDF, which is never sent; the agent first recommended it
+  and corrected that.
+- **Found in the code:** sent emails are saved to the service mailbox's Sent Items with their
+  attachments, outside the 7-day rule. The engine stops saving them.
+- **Not measured:** whether two renders of one PDF match. **Not read:** what account closure
+  does to records today.
+
+**Next:** the names round (#1595, #1523, #1483), the last one. It also carries the names listed
+at the end of `gates.md`, `patient-data.md` and `review-delivery.md`. The build runbook still
+waits for `factoryctl` 0.3.0 (session 15).
+
 ## Session 16 (2026-12-17)
 
 **The first batch of quick rulings is taken: ten issues.** Nothing is built. The rulings are in
