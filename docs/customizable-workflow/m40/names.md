@@ -270,12 +270,32 @@ engine settings, recorded in each job's `limits`.
   change them the day a service slows, with no package or catalogue change. The 32 design
   states the rule table and the default numbers, and the publish report says that `retry`
   means the engine's limits, recorded in each job. A catalogue entry overriding them for one
-  service is not built; none has needed it. Not checked: whether a changed catalogue entry
-  forces new hashes in every package, which is the agent's reading of round 11.
+  service is not built; none has needed it.
+  - **Checked afterwards, on the owner's request** (`producers.md` rounds 10 and 11; 31 part 07
+    § 2.4 and § 3): the agent's reason "a changed entry means new hashes for every package"
+    was wrong. An entry is versioned, `using` names only its name, and `lock.json` pins the
+    version at publish, so a published package version keeps the entry version it was
+    published with and its hashes do not move. The true cost is the other side of the same
+    rule: a number changed in an entry reaches a package only when that package is published
+    again, so an operator could not change a wait the day a service slows.
+
+- **G25. A catalogue entry may pin its own numbers** (the owner's proposal, after the check
+  above; G25 to G28 are posted on #1595 and #1602). Each entry that `using` can name (agent, detector, service) always writes
+  `serviceAttempts` and `capacityWaitMinutes`, each an integer or `null`. `null`: the entry
+  sets none of its own and the engine's setting applies, which the operator can change at
+  once. A number is pinned with the entry's version and reaches a package when it is
+  published again. This replaces G24's "an override is not built".
+- **G26. A node's row states the two numbers that were in force for it,** whichever source
+  they came from. The job header's `limits` keeps the engine's.
+- **G27. Every entry starts with `null` for both,** which is 31's behaviour.
+- **G28. "The engine's setting applies" is `null`, not `0`** (the owner asked). `0` keeps its
+  plain meaning: `capacityWaitMinutes: 0` is "do not wait", a real choice. `serviceAttempts`
+  starts at 1, one attempt with no second try.
 
 ## Left to slice 6's plan
 
-- What each of the five hyphenated values in the package files is, and the full list of the
+- What each of the five hyphenated values in the package files is (three are `features`
+  values in `resolve.json`: `macro-markers`, `run-spots`, `check-loops`; read in part 07), and the full list of the
   record's hyphenated values, each with its new spelling.
 - How many sentences name a renamed member.
 - What a `while` does when it reaches its `max`, written into the one definition.

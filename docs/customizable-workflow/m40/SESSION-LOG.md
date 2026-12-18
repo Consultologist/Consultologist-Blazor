@@ -59,6 +59,29 @@ posted. Nothing is held and nothing is unposted.
 The build runbook still waits for `factoryctl` 0.3.0 (session 15). `m40-planning` is ahead of
 `main`.
 
+**Left unchecked by the last two rounds, for whoever plans slices 5 and 6:**
+
+- what account closure does to records today (the owner ruled that a closed account's email
+  stays in its log entries);
+- what the service mailbox's Sent Items holds now; copies are still made there until slice 5
+  is built;
+- the full list of hyphenated values in the package files and in the record;
+- how many of the 382 sentences name a renamed or moved member;
+- what a `while` does when it reaches `stop.max`;
+
+**Checked after the rounds, on the owner's request:** a changed catalogue entry does not force
+new hashes in published packages; they keep the entry version pinned at publish. The agent's
+reason was wrong and is corrected in `names.md` (G24). The cost of putting retry numbers in an
+entry is that they reach a package only when it is published again.
+
+**Ruled after that check, and posted on #1595 and #1602:** a catalogue entry always writes `serviceAttempts`
+and `capacityWaitMinutes`, each an integer or `null` (the owner's proposal). `null` means the
+engine's setting applies; `0` keeps its plain meaning. A node's row states the numbers in
+force. Every entry starts with `null` (`names.md`, G25 to G28).
+
+**Issues created in the session:** #1615 (Milestone 44, the chained log after the move to XML)
+and #1616 (Milestone 41, in-app editing).
+
 ## Session 16 (2026-12-17)
 
 **The first batch of quick rulings is taken: ten issues.** Nothing is built. The rulings are in
