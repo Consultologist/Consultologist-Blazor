@@ -3,6 +3,25 @@
 Where the planning stands at the end of each session, newest first. Read `README.md` first, then this
 file, then re-read the milestone on GitHub: issues are added to it while M39 is built.
 
+## Session 18 (2026-12-20)
+
+**The macro round's points were narrowed, and nothing is ruled** (`macros-round.md`, committed
+at `fadf341a`). The round is still to be held, in Milestone 40 or 43, not decided. No issue is
+opened and nothing is posted.
+
+- **Three points remain:** how to tell an ordered macro from one the model places; a way to
+  set the sentence used in the prompt; a conditional `macro.x.content`.
+- **The owner's later thought on the first:** the node decides order, not the macro file; the
+  macro's text tells the model its condition was met and to place the marker; an ordered node
+  appends a sentence saying to place the markers in order.
+- **Two points withdrawn by the owner:** one sentence for ordered and another for placed
+  macros (order is the node's job), and whether a rendered node reading `macro.x.content`
+  makes `ordered` obsolete (not necessary).
+- **Read in part 05 § 8 for it:** `ordered` is already a member of the agent node, and a macro
+  file has none; `ordered: true` only checks the reply, and the engine tells the model nothing
+  about order; the macro's prompt text is its `instruction`, which today "says only where".
+- **Session 17's entry below says five points.** It is left as the record of that day.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
