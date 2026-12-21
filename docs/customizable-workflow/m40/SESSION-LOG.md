@@ -38,6 +38,29 @@ asked whether the example's read had been updated; it had not. `producers.md` no
 line under the example (`{{ input.note_type.value.title }}` at 32), and the note at the top of
 `names.md` lists the read as a fourth thing the last round changes. Committed at `2c959422`.
 
+**The macros round was held on 2026-12-21** (`macros-round.md`, M1 to M20), posted on #1457,
+#1476, #1534, #1595 and #1609 on the owner's word. Nothing is built.
+
+- **On the node:** `"markers": { "ordered", "sentence" }` inside `prompt`, on every agent node.
+  `sentence` is `true` for the engine's words or the author's string, never `false`. The
+  engine puts it at the end of the prompt and leaves it out when no marker is offered. An
+  ordered node now tells the model, where 31 only checked.
+- **The owner chose the node's `sentence` over the agent's recommendation of fixed engine
+  text,** and plain-text snippets in it over plain text alone. The agent came to agree on the
+  first. The publish report prints every author's sentence in full.
+- **On the macro:** `instruction` stays the name, required, with no default; it says what the
+  text is and where it goes. The repeated wording on how to write a marker leaves it. Nothing
+  states that a condition was met.
+- **Placements name their member:** `{{ macro.x.instruction }}`, `{{ part.x.text }}`.
+- **Not added:** `macro.x.content` in a rendered node or a deliverable. Text the engine places
+  stays a snippet with its own `if`.
+- **A macro's question may place `item`,** refused where the macro is placed outside a loop
+  over a snippet folder.
+- **Built in Milestone 40,** in slice 5's placements plan, with a measurement on fictional
+  text.
+- **Not checked:** the live packages; why 15 of 42 fixture macro files have no marker in their
+  instruction; any sentence on a model.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

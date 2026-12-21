@@ -1,8 +1,120 @@
-# Milestone 40 planning: a round on macros, not yet held
+# Milestone 40 planning: the macros round
 
-**State: saved on 2026-12-18 at the owner's request. Nothing here is ruled, read or counted.**
-The owner will go through these points in a grilling round, in Milestone 40 or in Milestone 43;
-which one is not decided. No issue is opened for it and nothing is posted.
+**State: the round was held on 2026-12-21 on the owner's word and its frontier is empty**
+(M1 to M20). It is built in Milestone 40, in slice 5's placements plan (M18). No issue is
+opened for it. It is posted on #1457, #1476, #1534, #1595 and #1609 on the owner's word.
+
+## Read and counted for the round (2026-12-21)
+
+Part 05 of the 31 design (§§ 2.5, 3.1, 6, 7.2, 8), `placements.md`, `gates.md` and the 25
+fixture packages. The live packages were not read.
+
+- **A macro file has `label`, `description`, `if`, `format` and `instruction`,** and its body
+  is the content. `instruction` is required, written by the author, and holds the macro's own
+  marker exactly once. At 32 it also has a `question` (#1534), from which publish generates a
+  classifier in each node that places it.
+- **Three things are placed three ways:** a snippet as `{{ snippet.<id>.content }}` (a bare
+  `snippet.<id>` is refused); a part as `{{ part.<id> }}`; a macro's instruction as
+  `{{ macro.<id> }}`. `macro.<id>.content` is only the marker. Nothing is called
+  `macro.<id>.prompt`.
+- **Who may read `macro.*`** (§ 3.1): a prompt and a part's text, and at 32 a macro's
+  instruction. A `rendered` node and a deliverable may not.
+- **Fixed text the engine places under a condition is a snippet with its own header `if`**
+  (§ 6.1), decided at each placement and recorded. A body `if` cannot test a data value
+  (§ 2.5; kept at 32, `gates.md` ruling 18).
+- **`ordered: true` only checks the reply** (§ 8.5, § 8.6); a reply out of order gets V-7 and
+  goes to `onInvalid`. Left to slice 5's plan by the placements round: `ordered` over numbered
+  placements.
+- **Counted:** 42 macro files in 6 packages, 24 with an `if`; 27 instructions hold a marker
+  and 15 do not (not looked into); 25 repeat the same wording on how to write the marker
+  ("write … verbatim … do not write that content yourself — it is filled in afterward"); 20
+  distinct instructions. 112 agent nodes, none with `ordered: true`; 14 place a macro in their
+  own text, 5 of them more than one. 27 single snippets, none with an `if`.
+- **Measured earlier:** a plain marker was placed correctly 12 times of 12
+  (`quick-rulings.md`). A numbered marker, an order sentence and a stated condition have not
+  been measured.
+
+## Ruled by the owner (2026-12-21)
+
+- **M1. An ordered node tells the model.** When a node is ordered, the engine adds a sentence
+  to the prompt saying the markers must come in the order shown. At 31 the model is only
+  checked, never told.
+- **M2. A macro's instruction is placed as `{{ macro.<id>.instruction }}`,** and a bare
+  `{{ macro.<id> }}` is refused, as a bare `snippet.<id>` is. The owner had called it
+  `macro.x.prompt`; the member's name is used, since `prompt` is the node's struct.
+- **M3. Text the engine places stays a snippet with its own `if`.** `macro.<id>.content`
+  remains a marker only, and a `rendered` node and a deliverable still read no `macro.*`. One
+  text for both uses is a snippet the macro's body places; one judgement for both is a
+  classifier node read by both `if`s. This answers the owner's point on a conditional
+  `macro.x.content`.
+
+- **M4. The sentence on how to write a marker is added once per prompt,** not written in each
+  macro's `instruction`. 25 of 42 fixture macro files repeat the same wording today.
+- **M5. The owner's point on setting the sentence is answered in two layers:** where a macro
+  goes is the author's, in the macro's required `instruction`, with no default; how markers
+  are written and their order is said once in the node's prompt.
+- **M6. The `instruction` is where the author says what the text is and where it goes.** The
+  model never sees a macro's body. Nothing states that a condition was met: only macros that
+  apply reach the prompt.
+- **M7. The sentences on how to write markers and on their order belong to the node** (the
+  owner, over the agent's recommendation that they be fixed engine text). Their shape on the
+  node is asked.
+
+- **M8. The member stays `instruction`,** placed as `{{ macro.<id>.instruction }}`. The owner
+  had thought it was `prompt`; `prompt` is what a node sends, and an instruction is a piece a
+  macro adds to it.
+- **M9. A part is placed by naming its member,** `{{ part.<id>.text }}`, and a bare
+  `{{ part.<id> }}` is refused. Snippets, macros and parts then follow one rule.
+- **M10. On the node: `"markers": { "ordered": true | false, "sentence": true | "…" }` inside
+  `prompt`,** required on every agent node. `ordered` moves into it from beside `format` and
+  `parts`. `sentence` is `true` for the engine's words (how to write a marker, and the order
+  sentence when `ordered` is `true`) or a string for the author's, which replaces both. It is
+  never `false`. The owner confirmed the reading of M7: the sentences are set on the node,
+  where the author sees and can reword them. Stated risk: publish cannot check that an
+  author's words match what the engine checks.
+- **M11. The engine places the sentence at the end of the node's prompt,** whoever wrote it.
+  The author does not place it.
+
+- **M12. The publish report lists every node whose `markers.sentence` is the author's own,**
+  so a reviewer can read each one against what the engine checks (the agent's proposal; the
+  owner: "Add that to the plan").
+- **M13. The sentence is left out of the prompt in a run where no marker is offered.**
+- **M14. "In order" means the order in which the offered placements appear in the prompt,** a
+  macro placed twice counting as two. It is 31's rule applied to each numbered placement, and
+  settles what `placements.md` left to the plan.
+- **M15. A macro's question may place `item`,** and publish refuses any placement of that
+  macro outside a loop over a snippet folder. It is round 8's rule for a classifier, checked
+  at each place the macro is used.
+- **M16. The agent doing the migration removes the 30-to-31 migration's wording on how to
+  write a marker from each instruction where it finds it,** keeps the rest, and reports each
+  file. Wording an author changed is left and reported. 25 fixture files carry it.
+- **M17. The migration writes `"markers": { "ordered": <the node's value today>,
+  "sentence": true }` on every agent node.** No fixture node is ordered.
+- **M18. It is built in Milestone 40, in slice 5's placements plan,** which already changes
+  every prompt that places a macro. Not estimated: the size of the added work.
+
+**Left to that plan:** the engine's two sentences, word for word; a measurement on fictional
+text of the numbered marker with the new sentences; how `resolve.json` and the record show the
+sentence; the refusal sentences for a bare `macro.<id>` and a bare `part.<id>`.
+
+- **M19. An author's `sentence` may hold plain text and placements of snippets that are
+  themselves plain text only** (the owner, over the agent's recommendation of plain text
+  alone), so that one shared wording for markers can be written once and used by many nodes.
+  Nothing else may be placed in it.
+
+- **M20. A snippet placed in the sentence needs all three:** no `{{ … }}` in its body, an
+  `if` of `null`, and the format `plaintext`. The whole sentence is then known at publish, and
+  the publish report prints it in full, exactly as every run sends it.
+
+**The round's frontier is empty (2026-12-21).** It is posted on #1457, #1476, #1534, #1595 and
+#1609 on the owner's word.
+
+**Following from M2 and M9, stated to the owner and not asked as a question:** the migration
+rewrites each bare `{{ macro.<id> }}` and `{{ part.<id> }}` to the named form. The fixtures
+have 12 part placements.
+
+**Not checked or measured:** the live packages; why 15 of 42 fixture macro files have an
+instruction with no marker; any sentence on a model.
 
 ## The owner's points, as written
 

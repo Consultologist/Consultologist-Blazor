@@ -66,7 +66,8 @@ measuring.
 All seven were held by 2026-12-18. The names round (`names.md`) was the last, with a round on
 grouping members into structs added to it. A further round on grouping outside nodes was held
 the same day (`names.md`, H1 to H35); it renames `label` to `title` and removes a loop's
-`itemLabel`.
+`itemLabel`. A round on macros was held on 2026-12-21 on the owner's word (`macros-round.md`,
+M1 to M20); it is built in slice 5's placements plan.
 
 #1448's round was held on 2026-12-17 (`patient-data.md`), before the delivery round: it settled
 the permanence of numbers, dates and inputs' kept values, which rounds 7 and 8 had left to it.
