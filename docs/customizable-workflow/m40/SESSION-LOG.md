@@ -290,8 +290,15 @@ on patient data. Each was ruled as the agent recommended.
   in both places, on a leaf in a format file and in a narrowing. Part 08 § 7.2 was corrected,
   so parts 01, 02 and 08 agree again. The owner answered by quoting the question with its
   recommendation, which the agent read as "yes".
-- **Still running when this was written:** the rewrite of part 10. Its entry on the mark's
-  place is to be taken out before it is committed.
+- **Part 10 was then rewritten from the revised parts:** 215 entries, down from 243. 95 are
+  decisions for the owner (one a contradiction, none on patient data), 58 are left to a
+  slice's plan, 50 are to measure or check, 7 are owed by an earlier ruling, and 5 are
+  disagreements between the parts or with part 01, the one on the mark's place listed as
+  closed by R38. Its last section maps each of the 37 old entries to its ruling. The writer's
+  script confirmed that every numbered item of the nine closing lists is cited.
+- **Not complete:** the comparison between parts covers about sixteen points, not every
+  statement; six places still say "History shows" with no milestone, against R25; the agent
+  has not read the design end to end; no independent review has been made.
 
 ## Session 17 (2026-12-18)
 

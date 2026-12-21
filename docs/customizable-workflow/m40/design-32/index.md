@@ -95,13 +95,13 @@ the milestone GitHub holds each in.
   audited that way on 2026-12-21 (`audit.md`), and that audit found two clashes and about
   forty-five gaps.
 - **Not measured:** nearly everything a model will see at 32. Part 10 lists each item.
-- **Since the first draft the owner ruled 37 of part 10's entries** (`design-rulings.md`, R1 to
-  R37), and parts 01 to 09 were revised to state them. Part 10 is being rewritten from the
-  revised parts; until it is, its pointers and its counts below are those of the first draft.
-- **Part 10 holds 243 open entries:** 130 decisions for the owner (28 of them places where two
-  texts in force disagree, 9 on patient data that leaves the engine or is kept), 58 left to a
-  slice's plan, 45 to measure or check, 6 owed by an earlier ruling, and 4 disagreements
-  between the parts themselves. Writing the design in one place is what brought them out;
-  the audit of the notes had found about forty-five.
+- **Since the first draft the owner ruled 38 points** (`design-rulings.md`, R1 to R38): the 28
+  places where two texts in force disagreed, the 9 on patient data, and one that the rulings
+  themselves raised. Parts 01 to 09 were revised to state them, and part 10 was rewritten
+  from the revised parts.
+- **Part 10 now holds 215 open entries:** 95 decisions for the owner (one of them a
+  contradiction, none on patient data), 58 left to a slice's plan, 50 to measure or check, 7
+  owed by an earlier ruling, and 5 disagreements between the parts or with part 01, one of
+  them closed. Its § 6 maps each entry of the first version to the ruling that settled it.
 - **The counts** are those of `audit.md`'s corrected table. The fixture packages are the
   thirteen public packages and twelve test packages; packages owned by accounts were not read.
