@@ -305,6 +305,43 @@ on patient data. Each was ruled as the agent recommended.
   Left as written and not checked in the code: the two sentences on item names, since 31's
   History may already show a 32 job's names with no new screen.
 
+**The two checks the agent owed were then done, on the owner's word** (`design-rulings.md`,
+"The two checks the agent owed"). The owner saved the session before answering; nothing below
+is ruled, and the design's parts are not yet changed for either.
+
+- **R21, the SNOMED route: there is one.** `POST /{branch}/concepts/search` takes `termFilter`
+  in its JSON body; one search for the fictional term "asthma" answered 200 with 251 concepts.
+  The one-request route of round 9 takes the term only in the address, so the lookup becomes
+  two requests. Not tried: the second request with five ids, the language filter, the
+  latency.
+- **Seen and not tested:** the server's route list includes routes that write (create or copy
+  a concept, admin actions) and declares no sign-in scheme. The agent called none of them and
+  told the owner it should be checked.
+- **R13, `reduce`: it does not pass round 10's test.** Read in 31's checker: the accumulator's
+  type is defined through the rule's own result, which is circular; typed from the starting
+  value alone, a sum and a count are refused, since a whole literal is `integer` and
+  arithmetic returns `number`. The reading of "no special case" is the agent's.
+- **Asked and waiting:** whether the owner accepts that `reduce` and `item.accumulator` move
+  to an issue (the agent suggests Milestone 44), and whether the design states the
+  two-request lookup.
+
+**Where the session stopped (2026-12-21):** everything is committed and pushed up to
+`2b6eca8f`, except the two results above, which are in `design-rulings.md` and this entry,
+uncommitted. Nothing is posted about them.
+
+**Next, when the owner returns:** the two answers; then bring part 03 (`reduce`), part 04 (the
+lookup) and part 10 (entries N17, N22 and W7) into line. After that, in the agent's proposed
+order and none of it ruled: a short brief of 32 for the owner; one complete fictional package
+written at 32; the sorting of the 95 open decisions; an independent review of the design; the
+milestone's size.
+
+**The owner returned (2026-12-21) and answered one of the two.** The two-request lookup is
+ruled (R39) and written into part 01, part 04 (§§ 5.3, 6, 13.3) and part 10 (N17 keeps only
+what was not tried, W7 is closed); uncommitted. On `reduce` the owner asked whether it can be
+limited in what it takes instead of being left out; the agent put a limited form to the owner
+(a number only) and the owner ruled it in (R40). Part 03 and part 10 (N22) are changed to
+match; uncommitted, nothing posted. Both checks are closed.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

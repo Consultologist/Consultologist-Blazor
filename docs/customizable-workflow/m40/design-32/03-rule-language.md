@@ -71,7 +71,7 @@ spelling exists for each thing:
   (`producers.md`, the decisions of 2026-12-06).
 - **Inside `reduce` the element is `item.value` and the result so far is `item.accumulator`.**
   Native JSON Logic's `current` and `accumulator` are not stored forms (`producers.md`, the
-  decisions of 2026-12-06). Both hold only if `reduce` is in 32 (§ 4.4; `design-rulings.md`, R13).
+  decisions of 2026-12-06). `reduce` is in 32 in a limited form (§ 4.4; `design-rulings.md`, R40).
 - **A path has no list position.** `list[n]` and a numeric segment are refused anywhere
   (31 part 03 § 2.2; `producers.md`, round 6; `quick-rulings.md`, #1485).
 
@@ -332,13 +332,23 @@ operations alone:
 ### 4.4 `reduce`, `merge` and `missing_some`
 
 - **32 accepts `merge` and `missing_some`** (`producers.md`, "The rule language", 2026-12-06).
-- **`reduce` and `item.accumulator` are in 32 only if round 10's type-check test passes**
-  (`design-rulings.md`, R13). Otherwise they move to an issue (`producers.md`, round 10). The
-  test was never run; the agent runs it before slice 3's plan (`design-rulings.md`, R13). `reduce`
-  has no use case on record (`SESSION-LOG.md`, the critique of 2026-12-08, point 2). The other
-  bullets on `reduce` here, and every mention of it in this part, hold only if it is in.
-- **In `reduce` the starting value, the rule's result and `item.accumulator` must have one
-  type,** checked at publish (`producers.md`, the decisions of 2026-12-06).
+- **`reduce` is in 32 limited to a number** (`design-rulings.md`, R40). As first designed it
+  failed round 10's type-check test (R13): the accumulator's type was defined from the rule's
+  own result. The limit removes that.
+- **`item.accumulator` is always a `number`.** The starting value must be a number and never
+  `null`: a literal, or a read whose format is `number` or `integer` and not nullable. The
+  rule's result must be a number and never `null`. All three are checked at publish with the
+  existing rule that an `integer` fits a `number`; the rule is typed once. This replaces
+  "must have one type" (`producers.md`, the decisions of 2026-12-06).
+- **Every other `reduce` is refused at publish, with a sentence that says so:** one whose
+  start is text, a boolean, a list, an object or `null`, and one whose rule can give `null`.
+  A list that can hold `null` is filtered first, or the rule guards it with an `if`.
+- **The result of `reduce` is a `number`, never an `integer`,** as every arithmetic result at
+  31. It cannot fill a leaf that requires a whole number.
+- **The other uses have an operation already:** `some`, `all` and `none` for a yes or no,
+  `filter` then `last` for the last element that passes, `merge` for one list from several.
+  A wider `reduce` is not in 32. `reduce` has no use case on record (`SESSION-LOG.md`, the
+  critique of 2026-12-08, point 2).
 - **A `reduce` inside another list operation reaches the outer one as `item.parent`**
   (`producers.md`, the decisions of 2026-12-06).
 - **`merge` takes only lists of one element type.** Any other operand is refused at publish:
@@ -347,7 +357,7 @@ operations alone:
 - **`missing_some`: not ruled** beyond that it is accepted. Its operands, its typing and its
   answer on `null` are not in the notes.
 
-An example of `reduce`, if it is in: the sum of a list input of numbers.
+An example of `reduce`: the sum of a list input of numbers.
 
 ```json
 { "reduce": [
@@ -356,7 +366,8 @@ An example of `reduce`, if it is in: the sum of a list input of numbers.
     0 ] }
 ```
 
-The starting value `0`, the `+` and `item.accumulator` are all numbers. The operand order (list,
+The starting value `0` fits `number`, `item.accumulator` is a `number`, and `+` gives a
+`number`. The operand order (list,
 rule, starting value) is native JSON Logic's; the notes do not restate it.
 
 ### 4.5 `transcript_text`
@@ -860,10 +871,10 @@ list operations nest, beyond the two bounds above.
 | Topic | 31 | 32 | Ruling |
 |---|---|---|---|
 | List operations | `map`, `filter`, `some`, `all`, `none` refused | allowed and typed; the element is `item.value` | `producers.md`, "The rule language" and round 6 |
-| `reduce`, `merge`, `missing_some` | refused | `merge` and `missing_some` accepted; `reduce` only if round 10's type-check test passes (not yet run) | `producers.md`, "The rule language" and round 10; `design-rulings.md`, R13 |
+| `reduce`, `merge`, `missing_some` | refused | `merge` and `missing_some` accepted; `reduce` accepted limited to a number | `producers.md`, "The rule language" and round 10; `design-rulings.md`, R13 and R40 |
 | `first`, `last` | none | new operations of ours; `null` on an empty list | `producers.md`, "The rule language" and round 6 |
 | `item` | the innermost loop's item | also a list operation's element; `item.parent` is the next enclosing loop or list operation | `producers.md`, round 6 |
-| `item.accumulator` | none | the result so far, inside `reduce`; in 32 only if `reduce` is | `producers.md`, the decisions of 2026-12-06; `design-rulings.md`, R13 |
+| `item.accumulator` | none | the result so far, inside `reduce`; always a `number` | `producers.md`, the decisions of 2026-12-06; `design-rulings.md`, R40 |
 | `item.title` | none | the item's own name, inside a loop; in a loop over another loop's `.items`, that element's `title` | `names.md`, H23; `design-rulings.md`, R22 |
 | A labelled choice's title | `input.<id>.title`, `node.<id>.title` | `input.<id>.value.title`, `node.<id>.value.title`; the old reads are refused | `names.md`, H32 and H33 |
 | An element of `.items` | `label` | `title` | `names.md`, H23 |
@@ -919,7 +930,7 @@ list operations nest, beyond the two bounds above.
 12. **Bounds on list operations:** none is ruled beyond the 1,000 nodes and the 32 levels (§ 12).
 13. **The refusal sentences** for each new refusal here: a list operation's rule that is not a
     boolean, `item.parent` with nothing enclosing, a `merge` operand that is not a list, a
-    `reduce` whose three types differ, `!== false` on a judgement's answer, an unformatted file.
+    `reduce` that is not on numbers (R40), `!== false` on a judgement's answer, an unformatted file.
     The sentences are reviewed once, in slice 6 (`names.md`, ruling 19).
 14. **An extracted input and the model flag:** whether a rule that reads an extracted input, a
     transcript among them, is model-derived (§ 4.5). It belongs to part 04.
@@ -942,9 +953,9 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
 
 ### 15.3 Rulings that rest on something not measured or not checked
 
-- **`reduce` and `item.accumulator`:** they are in 32 only if round 10's type-check test passes.
-  The test was never run; the agent runs it before slice 3's plan (`producers.md`, round 10;
-  `design-rulings.md`, R13).
+- **`reduce` and `item.accumulator`:** the limited form (R40) was judged to pass round 10's test
+  by reading 31's checker. Nothing was run, and no fixture uses `reduce`, so the limit was
+  tried on no real rule (`design-rulings.md`, "The two checks the agent owed" and R40).
 - **The other roots inside a list operation:** read in the evaluator library's documentation for
   5.8.12, not run (`producers.md`, "Facts found on 2026-12-06").
 - **The cost for each element of a list operation,** under the evaluator's lock: unmeasured

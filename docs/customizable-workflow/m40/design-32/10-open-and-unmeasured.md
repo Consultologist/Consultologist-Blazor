@@ -64,8 +64,9 @@ formats are written (N30), and `onInvalid` on a deliverable (Y2).
 No decision is left in this group. The nine that stood here are ruled as R20, R21 and R31 to R37
 (§ 6). What is still open on patient data is in other groups:
 
-- **A check owed by R21:** whether the SNOMED service has a search route that takes the term in
-  the request's body (N17), and the return to the owner if it has none (W7).
+- **The check owed by R21 is done (2026-12-21):** the SNOMED service has a search route that
+  takes the term in the request's body, and the lookup is two requests (R39). N17 keeps only
+  what was not tried; W7 is closed.
 - **Where the patient-data mark may be written:** parts 01 and 02 differed from part 08; ruled
   as R38 while this part was written (Y1).
 - **Unmeasured or unchecked:** the converter's processing location (N11), the law behind the
@@ -101,8 +102,8 @@ No decision is left in this group. The nine that stood here are ruled as R20, R2
 
 ### 1.4 The rule language
 
-The forms refused on a `judgement` answer are E1. Whether `reduce` is in 32 is ruled as
-conditional (R13); its test is N22.
+The forms refused on a `judgement` answer are E1. `reduce` is in 32 limited to a number (R40); what
+is left of its test is N22.
 
 | Id | The decision | Why it matters | Where |
 |---|---|---|---|
@@ -243,7 +244,7 @@ milestone (§ 2.10).
 | K11 | The seed's value and who sets it, and the shape of the publish note for a node with no fixed seed (`producers.md`, round 11, "Left to the plan"). | 04 § 13.1 (9), 04 § 13.4, 08 § 15.1 (21), 08 § 15.4 |
 | K12 | The migration that writes `using` (`producers.md`, round 11, "Left to the plan"). R29 rules that the step is built in the slice that changes the format. | 09 § 14.4 |
 
-The check of the SNOMED search route is owed before this plan is written; it is N17.
+The check of the SNOMED search route was done on 2026-12-21 (N17; `design-rulings.md`, R39).
 
 ### 2.3 Slice 3: the rule language and classifiers (#1607)
 
@@ -252,7 +253,7 @@ The check of the SNOMED search route is owed before this plan is written; it is 
 | K13 | The checker, the printer's parser, the conformance vectors and `plainConverts` for the new operations; a conformance vector for each new `null` row (`producers.md`, round 6, "Left for the plan"). | 03 § 15.4 |
 
 The pairing operation is also slice 3's, after the owner is asked; it is W1. The type-check test
-for `reduce` is run before this plan is written; it is N22.
+for `reduce` was done on 2026-12-21 and `reduce` is ruled in, limited to a number (N22; R40).
 
 ### 2.4 Slice 4: gates (#1608)
 
@@ -371,7 +372,7 @@ new rulings, and each names its ruling: N17 (R21), N22 (R13), N25 (R1), N26 (R8)
 | N14 | The four extra file kinds and `source.extract.ocr` (P18): whether anyone uses them, and whether the Markdown service takes TIFF, were not checked. | A count of use, and one TIFF sent to the service. | 01 § 20.3, 02 § 8.3 |
 | N15 | The health text detector did not pass its bar, and is built on the owner's ruling. Not checked: its price and limits on a paid tier, and Canada Central (`producers.md`, "Still to do"). | The three checks on the paid service. | 04 § 13.3 |
 | N16 | Sending a detector `\n` and converting the offsets back (P20) was not tried on the service. | One call with `\r\n` text, and its offsets compared. | 04 § 13.3 |
-| N17 | R21: a `retrieve` node sends a search term in the request's body, and a service entry may only use a route that takes it there. Whether the SNOMED service has such a search route is not checked. | The agent's check of the service's routes, owed before slice 2's plan. If there is none, W7 follows. | 01 § 20.3, 04 § 13.3; body 04 § 5.3 |
+| N17 | **Checked 2026-12-21, route found** (`design-rulings.md`, R39): a search by term is two requests, the term in the first one's body. Still not tried: the second request with five ids, the language filter on the body route, the time two requests take, and whether the two-request route gives the same matches as round 9's measured run. | A trial on fictional terms, in slice 2's plan. | 04 §§ 5.3, 6, 13.3 |
 | N18 | The line endings of extracted documents were not measured (`quick-rulings.md`, #1465). | A read of what the converter and OCR return. | 02 § 8.3, 03 § 15.3 |
 | N19 | Hashing each attachment rests on PDFs made at send time and never stored. Whether two renders of one PDF give the same bytes was not measured, so a holder can check the file that was sent and nobody can yet re-make it; the unencrypted PDF has no hash for this reason. | Two renders of one PDF, compared byte for byte. | 07 § 13.3, 08 § 15.3 |
 | N20 | Stopping the save to Sent Items was ruled without checking what the service mailbox holds now, or whether anyone relies on it to trace a sent message. Copies are still made there until slice 5 is built. | A look at the mailbox, and a question to whoever traces messages. | 07 § 13.3, 08 § 15.3 |
@@ -381,7 +382,7 @@ new rulings, and each names its ruling: N17 (R21), N22 (R13), N25 (R1), N26 (R8)
 
 | Id | What rests on it | What would settle it | Where |
 |---|---|---|---|
-| N22 | R13: `reduce` and `item.accumulator` are in 32 only if round 10's type-check test passes. The test was never run. | The test, which the agent runs before slice 3's plan. If it fails, both move to an issue. | 03 § 15.3; body 03 § 4.4 |
+| N22 | **Done 2026-12-21:** as first designed `reduce` failed round 10's test; the owner ruled it in limited to a number (`design-rulings.md`, R40). Still not done: the limit was judged by reading 31's checker, nothing was run, and no fixture uses `reduce`. | A conformance vector for each refusal, in slice 3's plan. | 03 §§ 4.4, 15.3 |
 | N23 | The live packages were never read. Every count behind the rulings is of the fixtures (`audit.md`, "How it was done"; `names.md`, `gates.md` and `macros-round.md`, "Read and counted"). | A read of the packages in production. | 03 § 15.3, 05 § 11.3, 06 § 21.3, 09 § 14.3 (6) |
 | N24 | "No-one is depending on these specific packages" is the ground for A7 to A10. The packages in production and who owns them were not checked; P25's cost, publishing every package in use again at a model swap, was accepted and not sized. | A list of the packages in production, with their owners and pins. | 04 § 13.3, 09 § 14.3 (2) |
 | N25 | R1: a loop's `.content` writes no heading, and step 29a's node keeps each heading. The ruling rests on a count of the fixtures. Not checked: whether documents outside the fixtures rely on a loop's automatic heading. | N23, with a search for a deliverable that reads a loop's `.content`. | 05 § 11.3, 09 § 14.3 (10) |
@@ -428,7 +429,7 @@ A ruling says the owner is asked, or decides, at a later point. Nothing here is 
 | W4 | Whether an extraction stays `reproducible: true` by rule, if the converter slice's check over days shows that the document service varies under one version: "the owner is asked again" (`package-questions.md`, P27). | After N12, and only if it fails. | body 02 § 2.6, 04 § 8.1, 08 § 4 |
 | W5 | The choice of the open-weight models. 32 goes to production on the closed-weight stand-in and the models "are chosen later" (`package-questions.md`, P29); part 09 lists which milestone owns the choice as "not decided". | Not decided. | 09 § 14.4; body 09 §§ 10.1 and 11.2 |
 | W6 | The owner's approval of each content release, which is a separate pull request, at the switch (31 part 10 § 1.6, kept where no ruling changes it). | At the switch. | body 09 § 11.2 |
-| W7 | What a search by term does if the SNOMED service has no route that takes the term in the request's body: the agent "comes back to the owner if it has none" (`design-rulings.md`, R21). | After N17, before slice 2's plan, and only if there is no such route. | 01 § 20.3, 04 § 13.3; body 04 § 5.3 |
+| W7 | **Closed 2026-12-21:** the SNOMED service has a route that takes the term in the request's body, so nothing returns to the owner (`design-rulings.md`, R39). | Done. | 04 § 5.3 |
 
 ## 5. Disagreements with the reference part, and between parts
 
@@ -558,7 +559,7 @@ carried into this version under new ids where they are still open.
 | D9 | R10 | The detector's entry is `health_text` and its format `health_findings`. |
 | D10 | R11 | A `detect` node's output is model-derived; a `retrieve` node's is not. |
 | D11 | R12 | A classifier's format is still flat, plus the one `evidence` member. |
-| D12 | R13 | `reduce` and `item.accumulator` are in 32 only if round 10's type-check test passes. Remainder: N22. |
+| D12 | R13 | `reduce` and `item.accumulator` are in 32 only if round 10's type-check test passes. The test failed; R40 rules `reduce` in, limited to a number. Remainder: N22. |
 | D13 | R14 | `transcript_text` writes `\r\n` between turns. |
 | D14 | R15 | A `some` gate is derived only when the per-item condition reads `item.value` and values outside the loop. |
 | D15 | R16 | The agent making a hand edit may write `alwaysRun` with its reason; the rewriter never does. |
@@ -566,7 +567,7 @@ carried into this version under new ids where they are still open.
 | D18 | R18 | The guard for a nullable value in a macro's question sits in the macro's own `if`. |
 | D19 | R19 | A placement inside a template `if` or `for` stays refused. |
 | D29 | R20 | A retry after a failed quote is fixed engine text, and never carries the quote or the passage. |
-| D30 | R21 | An argument that can hold patient text goes in the request's body; a service entry may only use such a route. Remainders: N17, W7. |
+| D30 | R21 | An argument that can hold patient text goes in the request's body; a service entry may only use such a route. The route was checked and R39 states it; remainder: N17's trials. |
 | D22 | R22 | A loop over another loop's `.items` names each item by that element's `title`. It also closes D87. |
 | D20 | R23 | A copy is an event kind of its own, `copy` and `copy_partial`. |
 | D21 | R24 | An object-format deliverable can be empty, by P32, and its `onEmpty` then acts. Remainder: N27. |
@@ -610,8 +611,8 @@ converter, then slices 2 to 6.
 | 3 | E2, the manifest's locale member | Slice 1 adds the locale to every manifest and the rewriter writes it; the member has no name. |
 | 4 | E5, the dialect's id at 32 | Every format file states it, slices 1 and 2 add keywords to the dialect, and the rewriter either rewrites each `$schema` or does not. |
 | 5 | E29, the catalogue entries' members | Slice 2 writes `agents/v32/`, the detector and the service entries and the startup check over them; almost no member name is ruled, and every `using` resolves against them. |
-| 6 | N17, the SNOMED search route | R21 makes the check a condition of slice 2's plan; if the service has no such route, the `retrieve` design goes back to the owner (W7). |
-| 7 | N22, the type-check test for `reduce` | R13 makes the test a condition of slice 3's plan; its result decides whether two operations are in the language. |
+| 6 | N17, the SNOMED search route | **Done 2026-12-21:** the route exists and the lookup is two requests (R39). It no longer blocks slice 2's plan. |
+| 7 | N22, the type-check test for `reduce` | **Done 2026-12-21:** `reduce` is in 32 limited to a number (R40). It no longer blocks slice 3's plan. |
 | 8 | W1, the pairing operation | A ruling says slice 3's plan is not written until the owner is asked. |
 | 9 | E40, the generated classifier's settings | Slice 4 generates a real agent node from each macro's `classifier`, and three required members of that node have no source. |
 | 10 | N1, the numbered marker on a model | The placements plan, first in slice 5, and five rulings of the macros round rest on a marker form that no model has been shown. |

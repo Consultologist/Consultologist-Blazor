@@ -575,10 +575,15 @@ Part 01 § 7.7 gives the members. In behaviour:
   (`package-questions.md`, P24; `producers.md`, round 4).
 - **A service entry may only use a route that takes such an argument in the body**
   (`design-rulings.md`, R21).
-- **Not checked:** whether the SNOMED service has a search route that takes the term in the
-  body. The one-request route found for it carries the term in the address. The agent checks
-  before slice 2's plan, and comes back to the owner if there is none
-  (`design-rulings.md`, R21; § 13.3).
+- **A search by term on the SNOMED service is two requests** (`design-rulings.md`, R39). The first is
+  `POST /{branch}/concepts/search`, with the term in the JSON body as `termFilter`; it answers
+  with the concepts found. The second is `GET /browser/{branch}/concepts?conceptIds=…`, which
+  gives every description of those concepts. A concept id is not patient text, so it may sit in
+  the address. The one-request route of round 9 (`GET /browser/{branch}/descriptions`) takes
+  the term only in the address and is not used.
+- **Checked on 2026-12-21** on Snowstorm 10.9.1: the first request, once, with a fictional
+  term. **Not tried:** the second request with five ids, the language filter on the body
+  route, and the time two requests take (§ 13.3).
 
 ### 5.4 The record and failures
 
@@ -667,8 +672,8 @@ assemble    computed    the concept list
 terms matched exactly, and every match was correct; the server's search requires every word to
 match, so the prompt's wording decides the rate; fuzzy matching at 0.85 passed wrong terms
 (`producers.md`, round 9, "Measured on 2026-12-13"). **Not measured:** the match rate on the
-model clients will use, and whether matching on one request's hits gives the same matches as the
-measured run (`producers.md`, rounds 9 and 10).
+model clients will use, and whether matching on the two-request route's hits (§ 5.3) gives the same matches as the
+measured run (`producers.md`, rounds 9 and 10; `design-rulings.md`, R39).
 
 **Not ruled:** what becomes of the `concept-extraction` agent, which serves `concept_list` with
 the tool at 31. The notes say only that an agent with tools is refused once the four nodes are
@@ -1253,8 +1258,7 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 ### 13.2 Places where two notes disagree and no later ruling settles it
 
 None is left. The six this part listed are ruled (`design-rulings.md`): the retry message after
-a failed quote (R20; §§ 2.3 and 10.2), a search term in the address (R21; § 5.3, with its check
-in § 13.3), `expect.reproducible` on a classifier (R2; § 8.1), `dependsOn.model` on `detect` and
+a failed quote (R20; §§ 2.3 and 10.2), a search term in the address (R21 and R39; § 5.3), `expect.reproducible` on a classifier (R2; § 8.1), `dependsOn.model` on `detect` and
 `retrieve` nodes (R11; § 9), the names `health_text` and `health_findings` (R10; §§ 4.1 and 4.3),
 and a `detect` node's text (R4; § 4.2).
 
@@ -1266,9 +1270,9 @@ and a `detect` node's text (R4; § 4.2).
   checked: its price and limits on a paid tier, and Canada Central (`producers.md`, "Still to
   do").
 - **Sending a detector `\n` and converting offsets back** (P20) was not tried on the service.
-- **A search by term in the request's body** (R21) rests on a route not checked: whether the
-  SNOMED service has a search route that takes the term in the body. The agent checks before
-  slice 2's plan and comes back to the owner if it has none (§ 5.3).
+- **A search by term in the request's body** (R21) was checked on 2026-12-21: the SNOMED
+  service has such a route, and the lookup is two requests (R39; § 5.3). Not tried: the second
+  request with five ids, the language filter on the body route, the time two requests take.
 - **The replacement of the four concept nodes** was measured on the stand-in with loose and
   tight prompts; the rate on the model clients will use is not measured, and no rate is set
   (§ 6).

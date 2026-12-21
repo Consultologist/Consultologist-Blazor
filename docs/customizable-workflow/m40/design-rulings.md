@@ -4,8 +4,9 @@ The rulings that answer the entries of `design-32/10-open-and-unmeasured.md`. Th
 takes the 37 that could not wait: 28 places where two texts in force disagree (D1 to D28) and
 9 on patient data (D29 to D37). Each ruling names its entry. Nothing here is built.
 
-**State: all 37 are ruled (2026-12-21), R1 to R37.** The design's parts are being changed to
-match. Nothing is committed or posted.
+**State: all 37 are ruled (2026-12-21), R1 to R37, and three more followed: R38 to R40.** The
+design's parts state them. R39, R40 and the parts changed for them are not committed; nothing
+of this file is posted.
 
 ## Found while preparing the round
 
@@ -118,3 +119,80 @@ deliverable, two of them in public packages (`example-conditional-sections`,
 **Not checked:** whether documents outside the fixtures rely on a loop's automatic heading;
 whether anything reads the three renamed field names today; the SNOMED search route (R21);
 whether any package has an object-format deliverable that R24 would now hold or fail.
+
+## The two checks the agent owed (done 2026-12-21)
+
+### R21: a SNOMED search route that takes the term in the request's body
+
+**Found: there is one, and it works.** Read from the server's own list of routes
+(`GET /snowstorm/snomed-ct/v3/api-docs`, Snowstorm 10.9.1, 142 paths), then tried once with the
+fictional term "asthma".
+
+- **`POST /{branch}/concepts/search`** takes a JSON body, `ConceptSearchRequest`, whose members
+  include `termFilter`, `activeFilter`, `termActive`, `language`, `limit` and `offset`. Sent to
+  `MAIN/2025-11-30` with `{"termFilter":"asthma","activeFilter":true,"termActive":true,
+  "limit":3}`, it answered 200 with JSON: 251 concepts in all, the first three being 195967001
+  (Asthma), 160377001 and 370218001, each with its id, its fully specified name and its
+  preferred term.
+- **The one-request route of round 9 cannot be used:** `GET /browser/{branch}/descriptions`
+  takes `term` only as a query parameter, and so does `POST /multisearch/descriptions`.
+- **So the `lookup` step is two requests,** the route round 9 called "the other route": the
+  concept search with the term in the body, then
+  `GET /browser/{branch}/concepts?conceptIds=…` for every description of the concepts found.
+  Concept ids are not patient text. Round 9's "can be one request on the descriptions route"
+  falls away under R21.
+- **Not tried:** the second request with five ids (round 9 tried it with one); the language
+  filter on the body route; the latency of two requests against one.
+- **Requests sent:** one GET for the route list, one POST search. Three other GETs for route
+  lists that do not exist answered 404.
+
+**Seen in the route list, and not tried: the server lists routes that write,** among them
+`POST /browser/{branch}/concepts` (create a concept), `POST /{branch}/concepts/copy` and several
+under `/admin/`, and the list declares no security scheme. Round 4's probe recorded the host as
+"answering without a sign-in". Whether those routes are open to anyone was not tested, and the
+agent sends only read-only requests to this host. Put to the owner as a thing to check.
+
+### R13: the type-check test for `reduce`
+
+**Found: `reduce` does not pass.** The test is round 10's: an operation goes into 32 only if
+it "type-checks under the existing rules with no special case". Done by reading 31's checker
+(`src/Consultologist.PackageFormat/V31/ExpressionChecker.cs` and
+`ExpressionChecker.Operations.cs`) and part 03 § 7; nothing was run, since 31 refuses the
+operation before it is typed.
+
+- **The existing rules type an operand from what is below it.** `map`, `filter` and `some`
+  would bind `item.value` from the list operand alone, which is one direction.
+- **`reduce` needs `item.accumulator`'s type before its rule is typed, and round 6 defines that
+  type as the one type of the starting value and the rule's own result.** The rule's result
+  depends on the accumulator, so the definition is circular. No existing operation is typed
+  that way.
+- **Typing the accumulator from the starting value alone fails the commonest uses.** A whole
+  number literal is typed `integer` (`IsWhole`), and every arithmetic operation returns
+  `number` (`Named("number")`), also when its operands are integers. `integer` fits `number`
+  and "never the reverse" (`FormatTypes.Fits`). So a sum and a count, both starting at `0`,
+  have an `integer` accumulator and a `number` result, and are refused. `0.0` is typed
+  `integer` too.
+- **The checker's "one type" rule would accept them** (`OneType`: "whole and other numbers
+  give `number`"), but only once both types are known, which needs the rule typed first: a
+  second pass, or a widening of the starting literal. Either is a special case for `reduce`.
+- **Three more starts cannot be typed at all:** an empty list `[]` ("not known when empty"),
+  `null` (only nullable, no format), and a start that is not nullable under a rule that can
+  give `null`, as arithmetic does on a `null` element.
+
+## Ruled after the two checks (2026-12-21)
+
+- **R39. A search by term on the SNOMED service is two requests,** and the design states it:
+  `POST /{branch}/concepts/search` with the term in the body, then
+  `GET /browser/{branch}/concepts?conceptIds=…` for the descriptions. Round 9's one-request
+  route is not used. Part 04 §§ 5.3, 6 and 13.3, part 01 and part 10 (N17, W7) are changed to
+  match. Still not tried: the second request with five ids, the language filter, the time
+  two requests take.
+- **R40. `reduce` is in 32, limited to a number.** The owner asked whether `reduce` could be
+  limited in what it takes instead of being left out. Ruled as the agent recommended:
+  `item.accumulator` is always a `number`; the starting value is a number and never `null`;
+  the rule's result is a number and never `null`; every other `reduce` is refused at publish
+  with a sentence that says so. This passes round 10's test, as read in 31's checker: the
+  start and the result are checked with "an `integer` fits a `number`", and the rule is typed
+  once with a known type. The result is a `number`, never an `integer`. A wider `reduce`
+  (text, a list, an object) is not in 32; no issue is opened for it. Part 03 (§§ 2, 4.4, 14,
+  15) and part 10 (N22) are changed to match. Not run: anything; no fixture uses `reduce`.

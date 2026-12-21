@@ -98,7 +98,8 @@ the milestone GitHub holds each in.
 - **Since the first draft the owner ruled 38 points** (`design-rulings.md`, R1 to R38): the 28
   places where two texts in force disagreed, the 9 on patient data, and one that the rulings
   themselves raised. Parts 01 to 09 were revised to state them, and part 10 was rewritten
-  from the revised parts.
+  from the revised parts. Two more followed the agent's two checks: R39 (a SNOMED search by
+  term is two requests) and R40 (`reduce` is in, limited to a number).
 - **Part 10 now holds 215 open entries:** 95 decisions for the owner (one of them a
   contradiction, none on patient data), 58 left to a slice's plan, 50 to measure or check, 7
   owed by an earlier ruling, and 5 disagreements between the parts or with part 01, one of

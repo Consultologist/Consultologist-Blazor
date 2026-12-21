@@ -1625,8 +1625,8 @@ and `retry` are named by a ruling.
 - **A service names no model entry:** it has no model (`producers.md`, round 11).
 - **An argument that can hold patient text is sent in the request body, never in the address.**
   A service entry may only use a route that takes it there (`producers.md`, round 4;
-  `design-rulings.md`, R21). Whether the SNOMED service has such a search route is not checked
-  yet (§ 20.3).
+  `design-rulings.md`, R21). The SNOMED service has such a search route, and a search by term
+  there is two requests (`design-rulings.md`, R39; part 04 § 5.3).
 
 ```json
 {
@@ -1844,9 +1844,9 @@ None. The five that stood here are ruled (`design-rulings.md`, R2, R3, R4, R6 an
   engine checks; the publish report lists each one (`macros-round.md`, M10 and M12).
 - **The classifier rulings of round B** (`classifier`, a `quoted` judgement as a classifier):
   "Not tried on a model: any of it" (`package-questions.md`, round B).
-- **A service's route** (`design-rulings.md`, R21): whether the SNOMED service has a search
-  route that takes the term in the request's body is not checked. The agent checks it before
-  slice 2's plan and comes back to the owner if there is none.
+- **A service's route** (`design-rulings.md`, R21): checked on 2026-12-21. The SNOMED service has a
+  search route that takes the term in the request's body, and the lookup is two requests
+  (R39; part 04 § 5.3). Not tried: the second request with five ids.
 - **`source.extract.ocr` and the file kinds beyond the kinds table:** whether anyone uses them,
   and whether the Markdown service takes TIFF, were not checked (`package-questions.md`, P18).
 - **The catalogue change that removes `bindings.json`** was looked at a second time and stands
