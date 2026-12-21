@@ -113,6 +113,10 @@ read. Reads are found by text search, so the reader counts are approximate.
     two questions: two macros whose bodies place one shared snippet. The owner confirmed this
     as the way to do it at 32, with the example of one side-effects text offered for several
     drugs, each under its own question.
+    **Withdrawn by the owner on 2026-12-21:** the option of several questions on one macro. A
+    macro keeps one question. One text under several questions is written one way only:
+    separate macros whose bodies place one shared snippet. Posted on #1614 on the owner's
+    word, below the comment of 2026-12-17 that gives the option.
 17. **A generated classifier is treated as any other classifier by round 8's rule (#1416),** so
     several macro questions of one placing node go out in one combined call where round 8
     allows it. Not re-checked: round 8's conditions against macros with different `if`s; slice

@@ -22,6 +22,12 @@ opened and nothing is posted.
   about order; the macro's prompt text is its `instruction`, which today "says only where".
 - **Session 17's entry below says five points.** It is left as the record of that day.
 
+**On 2026-12-21 the owner withdrew the option of several questions on one macro** (#1614's
+comment of 2026-12-17; `gates.md`, ruling 16). A macro keeps one question, and one text under
+several questions is written one way only: separate macros placing one shared snippet. Posted
+on #1614 on the owner's word. Read on GitHub the same day: #1614 is in Milestone 43, where `gates.md`
+says Milestone 42.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
