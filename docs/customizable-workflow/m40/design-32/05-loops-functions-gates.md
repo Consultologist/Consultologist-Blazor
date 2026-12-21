@@ -607,7 +607,8 @@ Part 06 has the macro and its `classifier` struct (part 01 § 12.1). What bears 
 - **A macro placed inside another macro's instruction has its question asked only when the outer
   macro applies.** Its call waits for the outer answer (`package-questions.md`, P4).
 - **It is a node like any other:** it appears in `resolve.json`, the record, the diagram and
-  History, it fails and retries as any agent node does, and it carries
+  History (what History draws for it beyond a node's row waits for Milestone 41,
+  `design-rulings.md`, R25), it fails and retries as any agent node does, and it carries
   `generatedFrom: { "macro": "<name>" }`, which is `null` on every other node
   (`gates.md`, ruling 15; `names.md`, ruling 14; `package-questions.md`, "Following from these").
 - **What it reads is a use.** Its body is the author's, in the macro's `classifier` struct
@@ -705,7 +706,7 @@ own `if` is:
 ```
 
   `background` then runs whenever its own `if` holds. The reason is shown in `resolve.json`, the
-  publish report and History. Whether `reason` is one string or an array of lines is not ruled
+  publish report and, from Milestone 41, History (`design-rulings.md`, R25). Whether `reason` is one string or an array of lines is not ruled
   (part 01 § 6.3).
 
 ## 8. The unwrapping of a one-child `if` flow node

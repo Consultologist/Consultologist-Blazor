@@ -315,7 +315,8 @@ days. The format decides which.
   (`patient-data.md`, ruling 8).
 - **A classifier's question may place a marked leaf** (`package-questions.md`, P9).
 - **`resolve.json` says why each leaf is kept:** closed by its type, or claimed by the author.
-  History shows a claimed leaf as claimed (`patient-data.md`, ruling 10; `names.md`, ruling 15).
+  History shows a claimed leaf as claimed (`patient-data.md`, ruling 10; `names.md`, ruling 15),
+  from Milestone 41; until then the reason is in `resolve.json` (`design-rulings.md`, R25).
 - **The 31-to-32 migration writes no mark** (`patient-data.md`, ruling 12).
 
 The ruling rests on a reading of the law that the agent recalled and did not re-read
@@ -338,8 +339,10 @@ In a narrowing, on a fictional input that holds a clinic setting and no fact abo
 }
 ```
 
-The publish report lists the claim. After seven days History still shows `6` for this input, and
-shows it as claimed. Without the mark the value is dropped after seven days and only hashes stay.
+The publish report lists the claim. After seven days the record still holds `6` for this input.
+History shows it, and shows it as claimed, from Milestone 41; until then it is in the downloaded
+record (`design-rulings.md`, R25). Without the mark the value is dropped after seven days and only
+hashes stay.
 The notes give no written example of the narrowing form; this one follows ruling 9's words.
 
 ### 1.8 `title` on formats and fields

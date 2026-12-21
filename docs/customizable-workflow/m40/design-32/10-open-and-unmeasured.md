@@ -497,6 +497,12 @@ parts 02, 05, 06, 08 and 09 still say "History shows" with no milestone.**
   without the package"; part 08 § 7.6, of `standard_year`: "History shows it as claimed".
 - None of these sentences names a milestone. Read with part 08 § 11 they describe Milestone 41;
   read alone they describe 32.
+- **Brought into line on 2026-12-21, after this part was written:** the sentences in parts 02
+  § 1.7, 05 §§ 7.10 and 7.12, 06 § 13.1 and 08 §§ 5.1 and 7.6 now say "from Milestone 41" and
+  cite R25. **Left as written, and not checked:** the two on item names (part 05 § 3, part 09
+  § 4.3). 31's History already shows an item's name from the record, so a 32 name may need no
+  new screen; whether that holds for a 32 job was not checked in the code, and part 08 § 11
+  lists item names as waiting.
 
 **Y5. What the migration writes in `extract` on a text input: part 09 step 33a against what
 part 02 states.**

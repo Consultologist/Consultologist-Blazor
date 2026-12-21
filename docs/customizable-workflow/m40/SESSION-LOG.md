@@ -299,6 +299,11 @@ on patient data. Each was ruled as the agent recommended.
 - **Not complete:** the comparison between parts covers about sixteen points, not every
   statement; six places still say "History shows" with no milestone, against R25; the agent
   has not read the design end to end; no independent review has been made.
+- **The "History shows" places were then brought into line with R25,** on the owner's word:
+  seven sentences in parts 02, 05, 06 and 08 now say "from Milestone 41". One fact is not in
+  the downloaded record meanwhile, as R25 has it, but in `resolve.json`: why a leaf is kept.
+  Left as written and not checked in the code: the two sentences on item names, since 31's
+  History may already show a 32 job's names with no new screen.
 
 ## Session 17 (2026-12-18)
 

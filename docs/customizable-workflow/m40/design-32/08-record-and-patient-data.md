@@ -208,7 +208,8 @@ A node row keeps 31's members (31 part 08 § 4) with the changes below.
 
 - **The row stores the format as the source wrote it,** in a member named `format`, on every row
   that has a format, so that History shows it without the package
-  (`input-kinds.md`, § Text formats).
+  (`input-kinds.md`, § Text formats). History shows it from Milestone 41 (§ 11;
+  `design-rulings.md`, R25).
 - **Its value is a name or a named format narrowed:** `"plaintext"`, or
   `{ "$ref": "markdown", "x-layout": "block" }`. It is never a whole schema, since an inline
   schema is refused at 32 (`formats.md`, #1426).
@@ -553,7 +554,7 @@ A fictional package format, `urgency_check`, on an `agent` node:
 | `urgent` | boolean | `true` | the value, `true` |
 | `kind` | enum | `false` | the value, `follow_up` |
 | `weeks_until_review` | number, unmarked | `true` | its own hash; the value is gone |
-| `standard_year` | number, `"x-patientData": false` | `false` | the value, `2026`; History shows it as claimed |
+| `standard_year` | number, `"x-patientData": false` | `false` | the value, `2026`; History shows it as claimed, from Milestone 41 (§ 11) |
 | `reason` | `plaintext` | `false` | nothing of its own |
 
 The whole-output hash is kept beside them. The hash of `weeks_until_review` can be reversed by

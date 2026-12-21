@@ -848,7 +848,8 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   (`gates.md`, ruling 15).
 - **It appears in `resolve.json`, the record, the diagram and History like any node,** with the
   member `generatedFrom` holding `{ "macro": "<name>" }` (`gates.md`, ruling 15; `names.md`,
-  ruling 14).
+  ruling 14). What History draws for it beyond a node's row waits for Milestone 41
+  (`design-rulings.md`, R25).
 - **Its gate is the macro's `if` and the placing node's gate.** Inside a loop it runs once for
   each item (`gates.md`, ruling 15).
 - **Where the macro is placed in a part, or sits in a folder with an `if`, the classifier is
