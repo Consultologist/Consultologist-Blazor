@@ -314,7 +314,9 @@ The owner asked for the same grouping everywhere else. Every member of the other
 documents was listed from the 31 schemas, with what earlier rounds ruled for 32. Not re-read:
 the full member list of a 32 catalogue entry.
 
-**Counted in the 25 fixtures for the `title` question:** 131 `label` members; 25 manifests, 7
+**Counted in the 25 fixtures for the `title` question** (the `label` count was wrong: it read
+only `.json` files; with the headers of `.md` files it is 448, `audit.md`, facts of
+2026-12-21)**:** 131 `label` members; 25 manifests, 7
 with `title: null`; 16 JSON Schema `title` annotations in package formats; 19 fields that
 authors named `title`, in 14 packages (1 named `heading`); 43 reads of `.title`, which is both
 the read of such a field and the read of a labelled enum's chosen title (part 02). No catalogue

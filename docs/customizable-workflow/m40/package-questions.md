@@ -260,5 +260,11 @@ scripts).
 is written; `transcript_text`'s name and the sentence for a `detect` or `retrieve` format, when
 the spec text is written.
 
+- **P46. A loop over a function's parameter names its items by the files' own `title` when
+  the parameter is passed a snippet folder,** as it would outside the function; publish knows
+  at each call what is passed. A parameter passed data gives numbered items. Found when
+  checking that a loop can run over `param.<id>.value` (part 04 § 2.2). Not checked: whether
+  any fixture passes a folder this way.
+
 **Every question `audit.md` lists about the package itself is now answered (2026-12-21).** The
 migration (its round A), the notes to bring up to date and the facts to find remain.

@@ -18,6 +18,10 @@
 >   2026-12-16 on how the build is run (`SESSION-LOG.md`, session 15).
 > - **The raise from 31 to 32 becomes a rewriter that grows with each slice**
 >   (`migration-round.md`, A1 and A15); Task 10's function is its first form.
+> - **Tasks 7 and 11 raise the packages under `migrated/`, which is the 30-to-31 migration's
+>   raw output.** Twelve packages need `hand-edits/` laid over them to publish, and three
+>   (`example-macros`, `example-macros-warnings`, `example-nested-note`) do not publish at 31
+>   at all (`audit.md`, facts of 2026-12-21).
 
 ## Context
 

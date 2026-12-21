@@ -25,7 +25,9 @@ fixture packages. The live packages were not read.
 - **`ordered: true` only checks the reply** (§ 8.5, § 8.6); a reply out of order gets V-7 and
   goes to `onInvalid`. Left to slice 5's plan by the placements round: `ordered` over numbered
   placements.
-- **Counted:** 42 macro files in 6 packages, 24 with an `if`; 27 instructions hold a marker
+- **Counted** (on the migration's raw output; with hand edits applied the numbers are 39
+  macro files, 12 without a marker, 22 with the repeated wording and 120 agent nodes:
+  `audit.md`, facts of 2026-12-21)**:** 42 macro files in 6 packages, 24 with an `if`; 27 instructions hold a marker
   and 15 do not (not looked into); 25 repeat the same wording on how to write the marker
   ("write … verbatim … do not write that content yourself — it is filled in afterward"); 20
   distinct instructions. 112 agent nodes, none with `ordered: true`; 14 place a macro in their
@@ -113,8 +115,10 @@ sentence; the refusal sentences for a bare `macro.<id>` and a bare `part.<id>`.
 rewrites each bare `{{ macro.<id> }}` and `{{ part.<id> }}` to the named form. The fixtures
 have 12 part placements.
 
-**Not checked or measured:** the live packages; why 15 of 42 fixture macro files have an
-instruction with no marker; any sentence on a model.
+**Not checked or measured:** any sentence on a model. **Found since** (`audit.md`, facts of
+2026-12-21): the fixtures include the thirteen public packages; the macros with no marker
+were placed by the engine at 30, and their instruction is a hand edit never made in two
+packages.
 
 ## The owner's points, as written
 

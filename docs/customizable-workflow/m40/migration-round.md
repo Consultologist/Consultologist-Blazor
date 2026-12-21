@@ -140,3 +140,22 @@ behaves as at 31, which later rulings broke (`formats.md:53`, `input-kinds.md:74
 `:278`, `producers.md:1309`, `quick-rulings.md:132`).
 
 **Not checked:** the packages in production and who owns them; the size of the renames plan.
+
+**Found after the round** (`audit.md`, facts of 2026-12-21), and put to the owner: A7's "its
+own in-package tests pass" means one snapshot of hashes a package, which must be regenerated
+at 32 since every prompt changes; the rewriter's input is the package with its hand edits, not
+`migrated/`; three public packages do not publish at 31.
+
+**Ruled on those facts (2026-12-21):**
+
+- **A20. A7 stands as: the package publishes at 32, and an agent reads one run on dev.** The
+  one stored test of each package is a snapshot of hashes; it is made again at 32 and then
+  guards later slices. No tests are written for the packages. A13 means regenerating that
+  snapshot.
+- **A21. The three packages that do not publish at 31** (`example-macros`,
+  `example-macros-warnings`, `example-nested-note`) **are rewritten for 32 by hand, as content
+  work,** without first being made to publish at 31. Their open hand edits are what 32
+  changes: a macro's instruction and a classifier's question. The owner is asked for the one
+  `max` that `example-nested-note` needs, which was ruled as not guessed.
+- **The rewriter starts from each package with its hand edits laid over it,** not from
+  `migrated/`. This is a fact about the fixtures, written into the scaffold plan's stale list.

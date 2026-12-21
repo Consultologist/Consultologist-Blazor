@@ -195,9 +195,79 @@ beside each pointer. Not changed: the record's `binding` object, which needs a r
 
 ## Facts for the agent to find
 
-- Why 15 of 42 fixture macro files have an instruction with no marker.
-- How many classifiers the live packages hold, and the other live counts.
-- What #1547's body says on `while` and on its numbered points.
-- Whether a loop can run over a function's parameter.
-- How many of the 382 sentences name a renamed member.
-- Whether the six issues with notes from the names round were all posted.
+**Found on 2026-12-21,** with throwaway scripts in `/home/factory/Projects/M40/scratch-facts/`
+(outside the repository) and by reading `tests/Fixtures/ByteEquivalence/README.md`, part 10 of
+the 31 design, the contract repository's `sentences.json` and GitHub.
+
+### What the 25 fixture packages are (this corrects how earlier counts were made)
+
+- **Thirteen are the public packages,** vendored from their tags in `consultologist-workflows`
+  (`general`, `test/general` and eleven examples, at `v2026.11.3`). Three are hand-written
+  composer packages and nine are edge-case packages. So every count "in the fixtures" already
+  covers the public packages as of those tags. Not checked: whether the tags are still the
+  latest; packages owned by accounts.
+- **`migrated/` is the 30-to-31 migration's raw output, before hand edits.** A package's valid
+  31 form is `migrated/<package>` with `hand-edits/<package>` laid over it. Twelve packages
+  have hand edits (61 notices). Nine are edited and publish at 31.
+- **Three public packages do not publish at 31 at all:** `example-macros`,
+  `example-macros-warnings` and `example-nested-note`. Their hand edits were not made (the
+  first two need a choice the notices do not settle; the third needs a `max` the owner ruled
+  is not guessed), and a test holds that they stay refused.
+- **Every count in these notes before today was made on `migrated/` alone.** Recounted with
+  the hand edits applied:
+
+  | What | As noted earlier | With hand edits applied |
+  |---|---|---|
+  | Macro files | 42 | 39 |
+  | With an instruction holding no marker | 15 | 12, all in `example-macros` and `example-macros-warnings` |
+  | Repeating the wording on how to write a marker | 25 | 22 |
+  | Agent nodes | 112 | 120, none with `ordered: true` |
+  | Nodes placing more than one macro | 5 | 5 |
+  | `judgement` nodes | 8 macros gated by one | 9 nodes: 6 in the two unedited packages, 1 each in `test/general`, `edge-missing-marker` and `edge-unruled-whitespace` |
+  | `label` members | 131 | **448.** The earlier count read only `.json` files and missed every header in a `.md` file (316) |
+  | Reads of `item.value.title` | 43 | 40 |
+  | Inputs with inline Markdown | not counted | 0 (48 with block Markdown) |
+
+### The six facts the audit listed, and the one added
+
+1. **Why 15 macro files had no marker.** At 30 the engine placed those macros before or after
+   the node's reply. The 30-to-31 migration wrote each with an empty `instruction` and a hand
+   edit: "say in its instruction where the model writes its marker" (part 10 § 3.2). Three
+   were answered by hand edits; the twelve left are in the two packages that were never
+   edited.
+2. **Classifiers in the public packages:** 7 `judgement` nodes, 6 of them in the two packages
+   that do not publish. Round 8's "two classifiers exist today" and the gates round's "8" were
+   both counts of other things.
+3. **#1547 says nothing of a `while`** (read on 2026-12-21; ruled since as P5).
+4. **A loop can run over a function's parameter:** `"in": "param.sections.value"` (part 04
+   § 2.2). It can also run over a list field of the outer item (`item.value.paragraphs`). Both
+   are data, so their items are numbered under H30. Not ruled: a parameter that is passed a
+   snippet folder.
+5. **34 of the 382 sentences name a renamed or regrouped member** (`label` 9, `ret` 7,
+   `maxParallel` 6, `itemLabel` 4, the three flags 4 each, `reproducible` 2, `whenEmpty` 1,
+   `ambient-note` 1), found by word match, so approximate.
+6. **The six issues with notes from the names round all have them** (#1478, #1546, #1474,
+   #1466, #1593, #1609, each posted 2026-12-18).
+7. **What the in-package tests cover.** No package has a test an author wrote. Thirteen hold
+   one stored test, `tests/migration_snapshot.json`, written by the migration: stubbed replies,
+   and each prompt and deliverable pinned **by hash**. The nine edited packages get theirs
+   generated when the tests run; the three unedited ones have none.
+
+### What these facts change
+
+- **The lighter proof (A7) is thinner than it was stated.** "Its own in-package tests pass"
+  means one snapshot of hashes for each package, and every prompt's hash changes at 32 by
+  rulings already made. So the snapshot must be regenerated at 32, and it then proves only
+  that later slices do not change the result unnoticed. What is left of the proof is: the
+  package publishes at 32, and an agent reads one run on dev.
+- **The rewriter's input is the edited package,** not `migrated/`. `plan-01-scaffold.md` raises
+  the packages under `migrated/` and publishes all 25; twelve need their hand edits laid over
+  first, and three cannot publish.
+- **The three unpublishable public packages** need their 31 hand edits made, or a ruling that
+  they are rewritten for 32 directly, before any proof can run on them.
+- **`label` to `title` touches 448 members,** not 131.
+
+**Ruled on these the same day:** A20 and A21 in `migration-round.md` (the proof is "publishes,
+and an agent reads one run"; the three packages are rewritten for 32 by hand), and P46 in
+`package-questions.md` (a snippet folder passed into a function keeps its files' titles).
+None of the facts changed a rule of the 32 format.

@@ -218,6 +218,28 @@ the current status and a table of the notes; `plan-01-scaffold.md` lists where i
 and 44). Not fixed: the record's `binding` object after `bindings.json` was removed, which
 needs a ruling in slice 5's plan. Not done: a full re-read of every file afterwards.
 
+**The open facts were then found, on the owner's word** (`audit.md`, "Facts for the agent to
+find"), and three rulings followed, posted on #1610 and #1595.
+
+- **What the fixtures are:** thirteen of the 25 are the public packages, copied from their
+  release tags, so the counts already covered them. `migrated/` is the 30-to-31 migration's raw
+  output; a package's valid 31 form has `hand-edits/` laid over it. **Every count in the notes
+  before this was made on `migrated/` alone,** and one was wrong by more: `label` members are
+  448, not 131 (the count had read only `.json` files). The corrected table is in `audit.md`.
+- **Three public packages do not publish at 31** (`example-macros`, `example-macros-warnings`,
+  `example-nested-note`).
+- **No package has a test an author wrote;** each has at most one snapshot of hashes written
+  by the migration.
+- **The other facts:** the macros with no marker were placed by the engine at 30; 7 classifiers
+  in the public packages; a loop can run over a function's parameter; 34 of 382 sentences name
+  a renamed member; the six issues from the names round all have their note.
+- **None of it changed a rule of the 32 format** (the owner asked). Ruled: A20, the proof is
+  "publishes at 32, and an agent reads one run on dev"; A21, the three packages are rewritten
+  for 32 by hand, with the owner asked for `example-nested-note`'s `max`; P46, a snippet folder
+  passed into a function keeps its files' titles as item names.
+- **Not checked:** whether the vendored tags are the latest; packages owned by accounts;
+  whether any fixture passes a snippet folder into a function.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
