@@ -327,7 +327,7 @@ is ruled, and the design's parts are not yet changed for either.
 
 **Where the session stopped (2026-12-21):** everything is committed and pushed up to
 `2b6eca8f`, except the two results above, which are in `design-rulings.md` and this entry,
-uncommitted. Nothing is posted about them.
+uncommitted then, and committed since in `43dd9992`. Nothing is posted about them.
 
 **Next, when the owner returns:** the two answers; then bring part 03 (`reduce`), part 04 (the
 lookup) and part 10 (entries N17, N22 and W7) into line. After that, in the agent's proposed
@@ -337,10 +337,10 @@ milestone's size.
 
 **The owner returned (2026-12-21) and answered one of the two.** The two-request lookup is
 ruled (R39) and written into part 01, part 04 (§§ 5.3, 6, 13.3) and part 10 (N17 keeps only
-what was not tried, W7 is closed); uncommitted. On `reduce` the owner asked whether it can be
+what was not tried, W7 is closed). On `reduce` the owner asked whether it can be
 limited in what it takes instead of being left out; the agent put a limited form to the owner
 (a number only) and the owner ruled it in (R40). Part 03 and part 10 (N22) are changed to
-match; uncommitted, nothing posted. Both checks are closed.
+match. Both checks are closed. Committed and pushed as `43dd9992`; nothing is posted.
 
 ## Session 17 (2026-12-18)
 

@@ -5,7 +5,7 @@ takes the 37 that could not wait: 28 places where two texts in force disagree (D
 9 on patient data (D29 to D37). Each ruling names its entry. Nothing here is built.
 
 **State: all 37 are ruled (2026-12-21), R1 to R37, and three more followed: R38 to R40.** The
-design's parts state them. R39, R40 and the parts changed for them are not committed; nothing
+design's parts state them. R39, R40 and the parts changed for them are committed (`43dd9992`); nothing
 of this file is posted.
 
 ## Found while preparing the round
