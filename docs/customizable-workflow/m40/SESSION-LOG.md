@@ -33,6 +33,11 @@ round 8 and the gates round's ruling 13. Found unsettled and saved in `macros-ro
 whether a macro's question may place `item`, since one macro can be placed inside a loop and
 outside one.
 
+**Round 8's example was amended for H32, and posted on #1416 on the owner's word.** The owner
+asked whether the example's read had been updated; it had not. `producers.md` now carries a
+line under the example (`{{ input.note_type.value.title }}` at 32), and the note at the top of
+`names.md` lists the read as a fourth thing the last round changes. Committed at `2c959422`.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
