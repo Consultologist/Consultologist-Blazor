@@ -148,6 +148,28 @@ changed.
 - The six rulings that change an earlier one (P7, P10, P12 to P14, P17, P24, P31) carry no
   pointer yet in the earlier notes; that joins the list of notes to bring up to date.
 
+**The migration round was then held** (`migration-round.md`, A1 to A19), each ruling posted on
+its issue on the owner's word.
+
+- **The owner first accepted 31's full method, then said nobody depends on these packages.**
+  The agent recommended undoing four of the six rulings just made, and the owner agreed. A3 to
+  A6 are kept in the notes as replaced or narrowed.
+- **In force:** one rewriter with notices and hand edits, the agent choosing freely; a
+  classifier moved into its macro with the question a hand edit; the proof is "publishes at
+  32, its own tests pass, an agent reads one run on dev", with no comparison with 31; only the
+  public packages and the fixtures are migrated; no rollback script; only a bulk publish door.
+- **The rewriter's steps:** each new required member gets the value that keeps what 31 did; a
+  broken rule is rewritten where an exact equivalent exists and is otherwise a hand edit;
+  tests are migrated too; the four concept nodes are rewritten by hand in slice 2.
+- **The order changed:** each slice adds its steps to the rewriter; **the renames are built
+  straight after the scaffold** and proved by an identity check with the names mapped; the
+  order of plans is the scaffold, the renames, the line-ending switch, then the converter and
+  the rest. `triage.md` is changed to say so.
+- **Every decision `audit.md` listed now has an answer.** Left: the stale notes, the six facts
+  to find, #1485's pairing operation, and a plan for the renames.
+- **Not checked:** the packages in production and who owns them (the owner's statement is the
+  only source); the size of the renames plan.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

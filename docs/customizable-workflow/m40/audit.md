@@ -20,7 +20,9 @@ bring up to date, and facts for the agent to find.
 the migration (round A) is set aside for now. Rounds B, C and D and the quick rulings are
 taken in that order, starting with B. **All four were held the same day**
 (`package-questions.md`, P1 to P45): every question below in rounds B, C and D and in the quick
-rulings is answered there, and round A remains. Read for it: #1547's body and comments say nothing of a
+rulings is answered there. **Round A was held the same day too** (`migration-round.md`, A1 to A19),
+so every decision listed here has an answer; the notes to bring up to date and the facts to
+find remain. Read for it: #1547's body and comments say nothing of a
 `while`, so B5 is a real gap; the fixtures hold 2 `while` loops.
 
 ## Round A: the migration and the production switch

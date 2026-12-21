@@ -46,8 +46,11 @@ same day.
 | 5 | Record, review and delivery | #1609 | #1596; #1542 (a `form` origin); #1550 (the full chain of `for`s in the record); #1457 and #1476 (placements, 2026-12-17, `placements.md`: its own plan, first in the slice); #1448 (patient data, 2026-12-17, `patient-data.md`); #1446, #1524, #1443 (the review, release and delivery round, 2026-12-18, `review-delivery.md`) | none |
 | 6 | Names, migration and the production switch | #1610 | the migration's `using` and `question` steps; #1601's catalogue refusing agents with tools; #1474 (a required `maxParallel`, now one integer `parallel`); #1595, #1523, #1483 (the names and grouping rounds, 2026-12-18, `names.md`, with the round on grouping outside nodes) | none |
 
-Slice 1 is planned first, and building starts on the owner's word. Renames go last so they
-happen once.
+Slice 1 is planned first, and building starts on the owner's word. ~~Renames go last so they
+happen once.~~ **Changed on 2026-12-21** (`migration-round.md`, A16 and A17): the renames and
+regroupings are a plan of their own, built straight after the scaffold and before the
+line-ending switch, so every later slice is written once with the final names. Slice 6 keeps
+the migration's last steps and the production switch.
 
 **#1545 sits in slice 2, and slice 1 uses part of it.** Its mechanism (keywords beside a reference
 to a named format) also carries the media-type lists on `document` and `image` and an input's
@@ -71,9 +74,9 @@ M1 to M20); it is built in slice 5's placements plan.
 
 **An audit of the notes on 2026-12-21 (`audit.md`) found about forty-five open decisions.**
 Those about the package itself were ruled the same day (`package-questions.md`, P1 to P45).
-**One round is left: the migration and the production switch** (the audit's round A, eleven
-questions), which no earlier round covered as a whole. Slice 6's "none" in the table above
-no longer holds for it.
+**The migration and the production switch** (the audit's round A) **were ruled the same day**
+(`migration-round.md`, A1 to A19). No round is left. What remains of the audit is the
+agent's work: the stale notes and six facts to find.
 
 #1448's round was held on 2026-12-17 (`patient-data.md`), before the delivery round: it settled
 the permanence of numbers, dates and inputs' kept values, which rounds 7 and 8 had left to it.
