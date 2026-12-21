@@ -183,6 +183,34 @@ its issue on the owner's word.
 
 All are committed, pushed and posted on their issues.
 
+**After the migration round the owner asked again for the agent's thoughts on all the rounds.
+Nothing here is ruled.**
+
+- **Better than a week before:** the decisions are complete as far as the agent can find; the
+  audit by three independent readers found two real clashes and about forty-five gaps, and the
+  agent would use the method again; the migration is small; renames come first.
+- **The agent's concerns:**
+  - the design exists only as history: about 270 rulings in nineteen notes files, with the
+    stale notes still unfixed. The agent now calls this the main risk;
+  - 64 rulings were made in one day, many accepted in batches on the agent's recommendation,
+    and only about twenty of the reviewers' findings were checked by the agent;
+  - the lighter proof rests on in-package tests whose number and coverage are not counted;
+  - **"renames" is not all renames:** item naming, the marker sentence and a required `title`
+    change behaviour, and the identity check covers only the pure renames. The plan must split
+    the two;
+  - many things a model will see are untried, or tried on the closed-weight stand-in only;
+  - the milestone is large, and nothing was moved out during the week;
+  - "nobody depends on these packages" came late and is not verified; earlier rounds were not
+    gone over again in its light.
+- **The agent on its own work:** four migration rulings were made and undone within minutes
+  because a heavy process was recommended before asking what was at stake. That question
+  comes first from now on.
+- **The agent's proposed order, not ruled:** fix the stale notes; find the open facts, adding
+  what the in-package tests cover; write the 32 design as one set of documents and have it
+  read by independent reviewers; split the renames plan into pure renames and changes of
+  behaviour; write one measurement plan for everything a model will see; then look at the
+  milestone's size.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
