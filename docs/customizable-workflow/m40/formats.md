@@ -52,6 +52,8 @@ named); the owner chose "always named".
 - **32 adds a required member on every agent node** saying whether its prompt is plain text or
   Markdown, with no default. The migration writes `plaintext` on every node; the prompt's bytes
   stay as 31 sent them.
+  **Amended:** the bytes do change at 32, through numbered markers (`placements.md`), the
+  marker sentence (`macros-round.md`) and line endings (#1465).
 - **A Markdown prompt is always block Markdown,** written as everywhere else:
   `{ "$ref": "markdown", "x-layout": "block" }`. `inline` is refused for a prompt.
 - **A prompt accepts snippets and parts of any text format,** with nothing escaped or converted:
@@ -85,6 +87,7 @@ and what was decided about each"):
 
 - **The join stays a newline.** Nothing measured favours the space, and the newline changes no
   hash and no attested schema.
+  (Every source hash changes anyway at 32, under the line-ending switch, #1465.)
 - **The inline layout's description is replaced** with: "Markdown text that sits inside a line
   (emphasis, a link or code), with no block structure. Write it as one line: it holds no line
   ending, no list and no heading." The block description stays as 31 has it. 31's inline wording

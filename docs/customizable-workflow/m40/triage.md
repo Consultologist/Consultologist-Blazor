@@ -152,6 +152,18 @@ in slice 5 with its recorded copy. #1615 (Milestone 44) and #1616 (Milestone 41)
 After the names round (2026-12-18) the counts are unchanged.
 Issues added to the milestone since the triage are not counted here.
 
+**The owner later split Milestone 42 on GitHub into three.** Wherever these notes say
+"Milestone 42", GitHub holds the current milestone. Read on 2026-12-21 (open issues):
+
+| Milestone | Issues |
+|---|---|
+| 42: deferred from Milestone 40 | #1422, #1428, #1453, #1458, #1459, #1467, #1475, #1477, #1487, #1493, #1527, #1540, #1554 |
+| 43: measured in the beta, before XML | #1405, #1417, #1444, #1536, #1565, #1566, #1585, #1598, #1599, #1600, #1612, #1614 |
+| 44: built after the move to XML | #1391, #1399, #1402, #1403, #1420, #1433, #1454, #1468, #1469, #1472, #1552, #1594, #1603, #1613, #1615 |
+
+**Slice 2 tracks `retrieve` through no open issue:** #1441, which designed it, is closed. Its
+rulings are in `producers.md` (rounds 4 and 10) and `package-questions.md` (P24, P27).
+
 ## The order of work from here
 
 1. The plan for slice 1.

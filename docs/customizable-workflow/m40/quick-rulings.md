@@ -129,7 +129,8 @@ before slice 5 because they change the record.
   placement numbered in template order, counting parts' text and placed snippets; a numbered
   marker (`macro.<id>.2.content`; a number cannot be an id); each offered placement's marker
   exactly once in the reply; one record row for each placement, which changes the record's row
-  keys, the provenance contract and History. No migration step.
+  keys, the provenance contract and History. No migration step. **Amended:** the macros round adds
+  migration steps for placements (`macros-round.md`, M16, M17 and the named placement forms).
 - **#1476, narrowing the snippet guard.** The guard is not the real rule: 31 also refuses a part
   placed in a part's text and a macro placed in a macro's instruction, written directly. So the
   feature is "parts and macros may nest". It needs a cycle check at publish with a sentence
@@ -177,9 +178,12 @@ first recommended building it and withdrew that when the owner asked whether it 
 **#1542: a `form` origin in the record (slice 5).**
 
 - A form-filled input is recorded with origin `form`, holding the form's id and the response's
-  id. Those are what the forms intake holds for a response (`FormsIntake.cs`).
+  id. **Amended:** the origin's name is `form_response`, which the code already has
+  (`package-questions.md`, P36). Those are what the forms intake holds for a response (`FormsIntake.cs`).
 - No `field` member: a form fills an input by the input's own id.
 - Whether it needs a new storage version is settled in slice 5's plan.
+  **Settled:** the 32 record has one storage version, changed in place while 32 is on dev
+  (`package-questions.md`, P37).
 
 **#1550: the record keeps each read site's full chain of `for`s (slice 5).**
 

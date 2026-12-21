@@ -105,7 +105,9 @@ Not checked: how many sentences name a renamed member; what a `while` does when 
     snake_case is the one form safe both as a file name (camelCase collides on Windows and
     macOS) and inside a rule or template (a hyphen reads as subtraction).
 25. **`onInvalid` and `onEmpty` each hold a struct, `{ "action": …, "sentence": … }`,** on nodes
-    and on deliverables. A node's actions are `accept`, `retry` and `fail`; a deliverable's are
+    and on deliverables. A node's actions are `accept`, `retry` and `fail`; (**amended:**
+    `accept` is for `onEmpty` only, and `onInvalid` takes `retry` or `fail`,
+    `package-questions.md`, P31) a deliverable's are
     `release`, `hold` and `fail`. `sentence` and not `reason`: `alwaysRun.reason` is the
     author's justification, a different thing.
 26. **`retry` on an empty value** is allowed only on nodes a model answers. It asks once more
@@ -328,7 +330,9 @@ or built-in format has a `title`.
   `"delivery": { "kinds": [...], "bundle": null }`.
 - **H5. A renderer's `input` is renamed `accepts`.**
 - **H6. A catalogue entry's two numbers sit in one struct,** `retry`; its wording is open.
-- **H7. Macros, snippets and index files stay as they are.**
+- **H7. Macros, snippets and index files stay as they are.** **Changed later in the round and
+  after it:** index files and folder items gain `title` (H18, H21), a macro's `label` becomes
+  `title` (H8), and a macro gains a `classifier` struct (`package-questions.md`, P2).
 
 - **H8. Every `label` becomes `title`.** `title` is JSON Schema's own word and the manifest's,
   so it is the one word that can be the same everywhere. The name of a loop's `itemLabel` is
@@ -485,7 +489,8 @@ least two gain names their author had left off.
 **The round's frontier is empty (2026-12-18).** It is posted on #1595 and #1602 on the owner's
 word.
 
-**In force after the round:** H1 to H8, H10 to H12, H14 to H24, H29 to H35. Withdrawn: H9 and
+**In force after the round:** H1 to H6, H8, H10 to H12, H14 to H24, H29 to H35; H7 only in
+part (see its note). Withdrawn: H9 and
 H13 (by H17), H25 to H28 (by H30).
 
 **Superseded (as it stood before H29):** whether an element of a data list becomes a struct `{ title, value }` like a folder

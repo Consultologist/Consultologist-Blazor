@@ -211,6 +211,13 @@ Nothing here is ruled.**
   behaviour; write one measurement plan for everything a model will see; then look at the
   milestone's size.
 
+**The stale notes were then fixed, on the owner's word:** about fifty dated pointers across
+fourteen files, each beside the earlier passage, which was left as written. `README.md` has
+the current status and a table of the notes; `plan-01-scaffold.md` lists where it is stale;
+`triage.md` has the milestones as GitHub holds them (the owner split Milestone 42 into 42, 43
+and 44). Not fixed: the record's `binding` object after `bindings.json` was removed, which
+needs a ruling in slice 5's plan. Not done: a full re-read of every file afterwards.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

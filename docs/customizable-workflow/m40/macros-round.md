@@ -178,7 +178,7 @@ can have different content. **It does,** by two rulings read the same day:
   refused.
 - The gates round (#1534, `gates.md`, ruling 13): a macro's `question` follows the same rules.
 
-**Found unsettled, for this round or slice 4's plan:** whether a macro's question may place
+**Found unsettled then, and settled by M15 above:** whether a macro's question may place
 `item`. A macro belongs to no node and can be placed both inside a loop and outside one;
 ruling 13 does not say what happens then. Not re-read: how a snippet placement is spelled
 inside a question (part 05).
@@ -191,3 +191,4 @@ Earlier rulings that touch these points, to be re-read when the round is held:
 - `formats.md` (#1546): a prompt's format.
 - `names.md`: a macro's `question` member; `prompt: { format, parts, ordered }` on an agent
   node (G-rulings); macros were left as they are in the round on grouping outside nodes (H7).
+  (H7 no longer holds for macros: see its note in `names.md`.)

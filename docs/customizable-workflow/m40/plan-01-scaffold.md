@@ -2,6 +2,23 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **This plan is stale in the places listed here, and is revised once before it is used**
+> (noted 2026-12-21; the rulings are in `SESSION-LOG.md` sessions 13 to 15, `quick-rulings.md`
+> and `migration-round.md`):
+>
+> - **The next plan is the renames and regroupings,** then the line-ending switch, then the
+>   converter (`migration-round.md`, A16 and A17). "The converter is the next plan" below no
+>   longer holds.
+> - **D5's hash definitions hold for the scaffold only;** the line-ending switch changes them
+>   (`quick-rulings.md`, #1465).
+> - **D11's "no new HTTP door" stands, except a bulk publish door** built in slice 6
+>   (`migration-round.md`, A9).
+> - **The lines on AI attribution and signing, the owner creating `m40-build`, the three content
+>   pull requests, D10's "tests only" for the Web and Task 1** were changed by the rulings of
+>   2026-12-16 on how the build is run (`SESSION-LOG.md`, session 15).
+> - **The raise from 31 to 32 becomes a rewriter that grows with each slice**
+>   (`migration-round.md`, A1 and A15); Task 10's function is its first form.
+
 ## Context
 
 Milestone 40 builds specVersion 32 in six slices (`docs/customizable-workflow/m40/triage.md`, parent issues #1605 to #1610). Before any slice can add behaviour, 32 has to exist. This plan is that first step and adds no feature: after it, 32 is a preview version on the dev app, and a 31 package raised to 32 behaves exactly as it did at 31. The converter is the next plan.

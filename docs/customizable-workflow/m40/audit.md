@@ -172,6 +172,13 @@ reviewer listed about 55 ruled steps.
 
 ## Notes to bring up to date (no ruling needed)
 
+**Done on 2026-12-21:** each item below, and each earlier ruling that a later one changed, now
+carries a dated pointer where it stands; `README.md` has the current status and a list of the
+notes; `triage.md` has the milestones as GitHub holds them. The earlier text was left in place
+beside each pointer. Not changed: the record's `binding` object, which needs a ruling in slice
+5's plan and is marked as such.
+
+
 - `README.md` still gives the status of 2026-12-01 and lists moved issues as in scope.
 - `plan-01-scaffold.md` is stale against the `factoryctl` rulings, the line-ending plan and D5.
 - `input-kinds.md`: inline schemas still allowed (`:299`); the standard-components spike

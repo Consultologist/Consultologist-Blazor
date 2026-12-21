@@ -42,6 +42,10 @@ read.
 ## Ruled by the owner (2026-12-17)
 
 1. **Loop labels: 32 keeps 31's rule unchanged.** No label check is tied to the new mark.
+   **Amended on 2026-12-18** (`names.md`, H16 and H30): a loop's `itemLabel` is gone and no
+   name is drawn from an input or a model's output, so an item's name is package text or a
+   position name and is kept for life. 31's seven-day rule for drawn names has nothing left to
+   govern.
 2. **`kept` means "the value cannot hold free text".** It does not mean "the value says nothing
    about the patient": a kept `true` on "is this urgent?" is a fact about a patient, held for
    the life of the record. The design says so plainly.

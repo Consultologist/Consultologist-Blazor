@@ -6,7 +6,8 @@ Each issue was read in full with its comments. Nothing here is built.
 
 **State: the round is finished (2026-12-17).** Every question is ruled. On the owner's word
 the round is posted on #1547, #1592, #1534 and #1428, #1428 is in Milestone 42, and #1614 is
-created in Milestone 42.
+created in Milestone 42. (#1614 is in Milestone 43 since the owner split Milestone 42;
+`triage.md` has the list.)
 
 ## Read and counted (2026-12-17)
 
@@ -101,6 +102,10 @@ read. Reads are found by text search, so the reader counts are approximate.
     - a classifier that something else also reads is left, with a notice;
     - the notice says the generated classifier reads what the placing node reads, which can
       differ from what the hand-wired one read, so answers may change.
+    **Amended** (`package-questions.md`, P7; `migration-round.md`, A2): the author writes a
+    generated classifier's body in the macro's `classifier` struct, and the migration moves the
+    hand-wired classifier's body there unchanged, with the `question` as a hand edit. So the
+    text it reads does not change.
 15. **Publish generates one `judgement` node for each macro with a question, in each node that
     places it.** It appears in `resolve.json`, the record, the diagram and History like any
     node, with a member saying it was generated from the macro. Its gate is the macro's `if` and
@@ -119,7 +124,9 @@ read. Reads are found by text search, so the reader counts are approximate.
     word, below the comment of 2026-12-17 that gives the option.
 17. **A generated classifier is treated as any other classifier by round 8's rule (#1416),** so
     several macro questions of one placing node go out in one combined call where round 8
-    allows it. Not re-checked: round 8's conditions against macros with different `if`s; slice
+    allows it. **Amended** (`package-questions.md`, P3): the combining switch stays out of
+    Milestone 40, so this reads "once the switch exists"; until then each question is its own
+    call. Not re-checked: round 8's conditions against macros with different `if`s; slice
     4's plan must.
 
 ### #1428: body `if`s

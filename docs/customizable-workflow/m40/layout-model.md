@@ -37,6 +37,7 @@ Everything here was read from documentation and project pages. Nothing was run.
 - **The service, or an off-the-shelf component, is preferred over custom code.** Whether the
   Markdown is built from the service's Markdown or from its structured result is not decided; #1538
   finds the smallest step between the service's output and the engine's Markdown.
+  **Decided since** (§ The converter, below): from the structured result.
 - **A table with no spans is written as a pipe table, and one with spans as a grid table,** for DOCX
   and PDF alike. Grid tables are not in 31's pipeline (Milestone 39, area 13), and the next
   spec version adds them (settled 2026-11-30).
@@ -56,6 +57,8 @@ Everything here was read from documentation and project pages. Nothing was run.
 - **Figures and formulas are counted on the extraction row,** like dropped headers.
 - **A PDF with a text layer** goes to the layout model for `markdown_block`, since its text layer
   has no headings or tables to read; for `plaintext` it is parsed locally, as today.
+  **Amended:** it goes to Content Understanding, not the layout model (§ The converter), and
+  its characters are taken from its own text layer (`package-questions.md`, P22 and P23).
 
 ## The reading half (2026-11-30)
 
@@ -354,7 +357,7 @@ rule adds structure the page did not state, so its result would be `computed`, a
 
 The reading half is above. The measuring half (calls to the service and throwaway scripts, on
 fictional documents) waits for Milestone 40's building to start, as the first task of the converter
-slice. To the list below the reading half adds: one call to confirm `prebuilt-layout` with Markdown
+slice. **Since then:** both steps of the measuring half were run on 2026-12-01 (above). To the list below the reading half adds: one call to confirm `prebuilt-layout` with Markdown
 output in the Canadian region; Content Understanding's `tableFormat: markdown` on merged cells; how
 each service writes lists; and the prices, read from the portal.
 

@@ -5,13 +5,42 @@ done **while Milestone 39 is being built**, and reconciled with what M39 actuall
 `main`. This file is the handover for the agent doing the planning: read it, then `AGENTS.md`, before
 anything else.
 
-**Status (2026-12-01): the inputs group is decided, #1538 included; no plan is written yet.** The
-decisions so far are in [`input-kinds.md`](input-kinds.md) and, for extraction and production,
-[`producers.md`](producers.md). Branch `m40-planning`, from `main` at
+**Status (2026-12-21): every grilling round is held and every decision an audit of these notes
+found open is ruled. Nothing is built.** One plan is written, the scaffold
+([`plan-01-scaffold.md`](plan-01-scaffold.md)), and it is stale (see its first lines). There is
+no single 32 design yet: the rulings sit in the files listed under "The notes" below, in the
+order they were made, and a later ruling overrides an earlier one. The status of 2026-12-01
+that stood here ("the inputs group is decided; no plan is written yet") is replaced by this. Branch `m40-planning`, from `main` at
 `3b0e707a`, in its own clone (`~/Projects/Consultologist/app/M40`). Where the planning stands at the
 end of each session, and what the next one does first: [`SESSION-LOG.md`](SESSION-LOG.md).
 
+## The notes
+
+Read [`SESSION-LOG.md`](SESSION-LOG.md) (newest session first) for where things stand, and
+[`triage.md`](triage.md) for the slices and the order of plans. The rulings, oldest first:
+
+| File | Holds |
+|---|---|
+| [`input-kinds.md`](input-kinds.md), [`layout-model.md`](layout-model.md) | The inputs group: file values, extraction, the converter, transcripts |
+| [`producers.md`](producers.md) | Rounds 1 to 11: producers, `detect` and `retrieve`, the rule language, classifiers, `using`, models |
+| [`reconciliation.md`](reconciliation.md) | What Milestone 39 built, against these notes |
+| [`triage.md`](triage.md), [`quick-rulings.md`](quick-rulings.md) | The six slices; eighteen one-line rulings |
+| [`formats.md`](formats.md), [`placements.md`](placements.md), [`gates.md`](gates.md), [`patient-data.md`](patient-data.md), [`review-delivery.md`](review-delivery.md) | One round each |
+| [`names.md`](names.md) | Names (1 to 29), grouping on nodes (G1 to G28), grouping outside nodes (H1 to H35) |
+| [`macros-round.md`](macros-round.md) | M1 to M20 |
+| [`audit.md`](audit.md) | The audit of 2026-12-21: what was found open |
+| [`package-questions.md`](package-questions.md) | P1 to P45, answering the audit's questions on the package |
+| [`migration-round.md`](migration-round.md) | A1 to A19: the migration and the production switch |
+
+**Milestone numbers:** where these notes say "Milestone 42", read GitHub for the current
+milestone. The owner later split it into 42, 43 and 44 (`triage.md` has the list of
+2026-12-21).
+
 ## Scope
+
+**The lists below are those of 2026-11-30 and are kept as history.** `triage.md` is the current
+sorting: many issues named here were moved to Milestones 41 to 44 or closed (#1444, #1445,
+#1402 to #1405, #1391, #1399, #1417, #1420, #1422, #1454, #1450, #1477 with #1458 and #1459).
 
 The milestone's description on GitHub is the source of truth; re-read it and its open issues at the
 start of **every** session, since issues are added to it while M39 is built. On 2026-11-30 it held 76
@@ -36,7 +65,10 @@ now is fine; building is not.
 
 ## Rules for this branch
 
-1. **New files only, in this folder** (`docs/customizable-workflow/m40/`). Leave the v31 design
+1. **New files only, in this folder** (`docs/customizable-workflow/m40/`). Later exceptions by
+   the owner: this folder's own files may be edited; the agent may write `BUILD-RUNBOOK.md` and
+   a short `index.md` in `docs/customizable-workflow/package-format-v32/` on this branch
+   (`SESSION-LOG.md`, session 15). Leave the v31 design
    (`docs/customizable-workflow/package-format-v31/`) and every other existing file as it is: the M39
    build sessions read the v31 design, and a change on `main` reaches them.
 2. **Never touch M39's protected paths:** `scripts/m39-build/`, the runbook
@@ -76,7 +108,8 @@ git log --oneline main..origin/m39-build            # the merges, one per area
 | the owner's rulings | comments on the area issues (#1502–#1510 so far) |
 
 Areas 00–06 were built by 2026-11-21 (PRs #1511, #1512, #1513, #1520, #1521, #1525, #1526); area 07 was
-in progress.
+in progress. **Since then:** Milestone 39 closed on 2026-12-07 and is in `main`
+(`reconciliation.md`); the two sections below describe planning while it was being built.
 
 ## Planning against a moving M39
 
@@ -108,7 +141,8 @@ rulings change some of what the design says. So:
   If the key is locked, ask the owner to run `! echo unlock | gpg --clearsign -u <the key> >/dev/null`
   and wait. Never commit unsigned.
 - **No AI attribution** anywhere: commits, PRs, issues, comments, files. Everything goes out under the
-  owner's account and key.
+  owner's account and key. This holds for planning. For Milestone 40's build sessions the owner
+  ruled otherwise on 2026-12-16 (`SESSION-LOG.md`, session 15).
 - **Commit and push only when asked. Merge, close, tag, release only on the owner's word.**
 - **Pull request and issue edits through REST** (`gh api -X PATCH repos/…/pulls/N -F body=@body.md`,
   `… /issues/N -f state=closed`); `gh pr edit` and `gh issue close` fail on this repository.

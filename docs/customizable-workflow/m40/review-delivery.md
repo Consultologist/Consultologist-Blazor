@@ -60,7 +60,8 @@ service mailbox holds now, and whether anyone relies on it to trace a sent messa
    text. The Web calls the Api for it.
 7. **Events after the seal go into a log beside the sealed record.** Each entry holds the
    hash of the entry before it, and the first holds the record's hash. The record is never
-   reopened. Entries hold ids, times and hashes, and are kept for life. To be revisited after
+   reopened. Entries hold ids, times and hashes, and are kept for life. (Ruling 13 adds the
+   account's email to each entry.) To be revisited after
    the move to XML: #1615, in Milestone 44.
 8. **In-app editing is #1616, in Milestone 41.** #1446 keeps only the recorded copy in
    Milestone 40. An edit is recorded as the hash of the text before and after, with who and
