@@ -240,6 +240,27 @@ find"), and three rulings followed, posted on #1610 and #1595.
 - **Not checked:** whether the vendored tags are the latest; packages owned by accounts;
   whether any fixture passes a snippet folder into a function.
 
+**The 32 design was then written as one set of documents, on the owner's word**
+(`design-32/`, an index, ten parts and `CONVENTIONS.md`; about 11,600 lines). It is a first
+draft and is not reviewed.
+
+- **How:** part 01 (every file kind and member) was written first as the reference; parts 02
+  to 09 were written in parallel by separate writers, each from the notes, the 31 design and
+  part 01; part 10 merges every part's closing list; the agent wrote the index and the
+  conventions. Every writer ran on the session's model. Each statement cites its ruling, and
+  a gap is written "Not ruled" and never filled.
+- **Checked by script:** every JSON example parses or is a marked fragment; the main structs
+  have the same members in every example; old names appear only in examples labelled "At 31".
+- **Not done:** the agent has not read the parts end to end; no writer read every notes file
+  in full (each part says what it read); no independent review has been made.
+- **What it brought out:** part 10 holds 243 open entries, 130 of them decisions for the
+  owner. Among them 28 places where two texts in force disagree and 9 on patient data. The
+  agent's earlier statement that every decision had an answer was wrong: the audit found what
+  the notes left open between rounds, and writing each topic out in full found what no round
+  had reached.
+- **It sits in `m40/design-32/`,** since the agent may write only a runbook and a short index
+  in `package-format-v32/`.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

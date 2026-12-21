@@ -1,0 +1,977 @@
+# 03. The rule language
+
+This part gives the behaviour, at specVersion 32, of the one language a package uses to decide and
+to compute: JSON Logic, written in a header as a condition or as a `computed` node's `expression`.
+It covers the operation set, the stored form and the formatter, `null` and empty lists, pairing
+two lists, what a rule may read, the rules on a `judgement` answer, `transcript_text`, `matches`
+under the locale, a `\n` literal under the line-ending switch, and the limits. It leans on part 01
+(`01-files-and-members.md`) for every member's name and shape, and on part 03 of the 31 design
+(`package-format-v31/03-expressions.md`) for every rule that 32 keeps. Gates that publish derives
+are part 05's; templates are part 06's; the record is part 08's.
+
+How to read it: where no ruling changes a 31 rule, the rule is stated in one line as kept, with
+the 31 part and section. The 31 text is then the full statement.
+
+## 1. What a rule is, and where one is written
+
+- **JSON Logic decides and computes; Scriban presents.** A rule is written directly in a header.
+  There is no expression-string syntax (31 part 03 § 1).
+- **A rule is a literal, an array of rules, or an operation:** a JSON object with exactly one
+  member, whose name is the operation and whose value is its operands (31 part 03 § 2.1).
+- **A condition must type as a boolean,** or as a boolean or `null`, or as the list `missing`
+  returns. It is tested by truthiness: `false`, `null` and the empty list are false
+  (31 part 03 §§ 3 and 6.4).
+- **A `computed` node's `expression` must type as the node's `format`** (31 part 03 § 3).
+
+The sites at 32. The member shapes are in part 01, in the section named.
+
+| Site | Member | Must type as | Part 01 | Ruling |
+|---|---|---|---|---|
+| a node of any kind, flow kinds included | `if` (or `null`) | condition | § 6 | `gates.md`, ruling 1; `names.md`, G9 |
+| an `if` flow node | `condition` | condition | § 8.3 | `names.md`, ruling 5 |
+| a `while` | `while` | condition | § 8.2 | `names.md`, ruling 5 and G8 |
+| a `for` or a `while` | `stop.until` (or `null`) | condition | §§ 8.1 and 8.2 | `names.md`, ruling 4 and G12 |
+| a check | `if` (or `null`) | condition | § 10 | unchanged from 31 (part 03 § 3) |
+| a deliverable | `if` (or `null`) | condition | § 11.1 | unchanged from 31 (part 03 § 3); `names.md`, H10 |
+| a part of an agent node | `prompt.parts.<id>.if` (or `null`) | condition | § 7.2 | 31 part 03 § 3; moved by `names.md`, G4 |
+| a macro, and a macro folder | `if` (or `null`) | condition | § 12 | unchanged from 31 (part 03 § 3) |
+| a single snippet | `if` (or `null`) | condition | § 13.1 | unchanged from 31 (part 05 § 6.3); `macros-round.md`, M3 |
+| a `computed` node | `expression` | the node's `format` | § 7.3 | unchanged from 31 (part 03 § 3) |
+| a check | `expression` | `check_result` | § 10 | unchanged from 31 (part 03 § 5.4) |
+
+- **Not rules:** a `for`'s `in`, a `case`'s subject and the values in a `call`'s `with` are
+  reference strings. A list, subject or argument that has to be computed is a `computed` node,
+  which the reference then names (31 part 03 § 3).
+- **A folder item of a snippet folder has no `if`** (31 part 03 § 3; part 01 § 13.3).
+- **Publish also writes rules.** A derived gate is a rule that publish works out for a node. It
+  uses `some` over a loop's list where a reader sits inside a loop, and it is held to the same
+  size bound as an author's rule (`gates.md`, rulings 8, 9 and 12). The gate model is part 05's.
+- **A body `if` in a template is not a rule of this language.** It tests recorded facts and
+  whether a nullable object is there, as at 31 (`gates.md`, ruling 18).
+
+## 2. The stored form
+
+32 keeps 31's rule: what is written in the header is what `resolve.json` stores and what the
+engine runs (31 part 03 § 2.2; `producers.md`, the decisions of 2026-12-06 after round 4). One
+spelling exists for each thing:
+
+- **`var` takes one string,** the path. The array form, a default and an empty path are refused
+  (31 part 03 § 2.2).
+- **`object` takes one object,** a map from field names to rules (31 part 03 § 2.2).
+- **Every other operation takes an array,** even with one operand (31 part 03 § 2.2).
+- **A choice is written with `if`,** with an else. `?:` is not a stored form
+  (`producers.md`, the decisions of 2026-12-06).
+- **A "between" test is written as two comparisons joined by `and`.** A comparison with three
+  operands is not a stored form (`producers.md`, the decisions of 2026-12-06).
+- **Inside a list operation the element is read as `item.value`,** and its members as
+  `item.value.<member>`. The native form, a path that starts at the element, is not a stored form
+  (`producers.md`, the decisions of 2026-12-06).
+- **Inside `reduce` the element is `item.value` and the result so far is `item.accumulator`.**
+  Native JSON Logic's `current` and `accumulator` are not stored forms (`producers.md`, the
+  decisions of 2026-12-06).
+- **A path has no list position.** `list[n]` and a numeric segment are refused anywhere
+  (31 part 03 § 2.2; `producers.md`, round 6; `quick-rulings.md`, #1485).
+
+Publish and import refuse any other spelling and name the formatter's script. The formatter (§ 11)
+rewrites the spellings that have an exact stored form, and nothing else
+(`producers.md`, the decisions of 2026-12-06; `package-questions.md`, P42).
+
+## 3. Reads and their paths
+
+### 3.1 The roots a rule reads
+
+The roots are 31's (31 part 03 § 4.1). What changed is marked.
+
+| Root | Reads | Ruling |
+|---|---|---|
+| `input.<id>` | `.value`, the raw value; `.content`, the text of a text format; `.value.title`, a labelled choice's chosen title | 31 part 03 § 4.1; `names.md`, H32 |
+| `node.<id>` | `.value`, `.content`, `.state`, and by kind `.items`, `.passes`, `.stopped`, `.history`; `.value.title` for a labelled choice | 31 part 03 § 4.1; 31 part 04 §§ 2.5 and 3.4; `names.md`, H32 |
+| `check.<id>` | `.value` (a `check_result`), `.state`; a check loop's `.items` | unchanged from 31 (part 03 § 4.1) |
+| `item` | inside a loop: `.id`, `.value`, `.content` (a snippet folder's item only), `.parent`, and `.title`. Inside a list operation: § 3.3 | 31 part 04 § 2.6; `names.md`, H23; `producers.md`, round 6 |
+| `pass` | inside a `while`: `.number`, `.node.<id>`, `.previous`, `.parent`, `.history` | unchanged from 31 (part 04 § 3.3) |
+| `param.<id>` | inside a function only: `.value`, `.content` | unchanged from 31 (part 04 § 7.4) |
+| `run.<fact>` | `run.date`, `run.id`, `run.package`, `run.engine` | unchanged from 31 (part 03 § 4.3) |
+
+- **A bare `input.<id>` or `node.<id>` is refused** (31 part 03 § 4.1; part 01 § 18.1).
+- **A rule never reads `profile.*`, `snippet.*`, `part.*`, `macro.*` or `renderer.*`.** It reads
+  `deliverable.*` only in a rule under `checks/` (31 part 03 § 4.1). A snippet folder's item data
+  is read through the loop over the folder, as `item.value.<field>` (31 part 03 § 4.1; part 01
+  § 13.3).
+- **What each site may read is 31's table** (31 part 03 § 4.2): a deliverable's `if` reads data
+  (`.value`) and `.state`, never text or a check; a macro's `if` is evaluated where the macro is
+  placed and never reads `param.*`; inside a function every site reads only `param.*` and the
+  function's own nodes.
+- **A flow node's own `if` has the meaning a leaf's `if` has** (`gates.md`, ruling 1), so it
+  reads what a leaf's `if` reads at its place (31 part 03 § 4.2).
+- **`pass.history` is readable in a condition only through `size`** (31 part 04 § 3.3).
+- **Every `var` is a dependency edge,** except reads of earlier passes (31 part 03 § 4.1).
+- **The three flags are worked out from a rule's reads as at 31** (31 part 03 §§ 4.4 to 4.6). The
+  formatter writes them in `dependsOn` (part 01 § 6.5). A condition does not pass a flag on to
+  what it chooses, and a condition that reads a profile-carrying value is refused at publish
+  (31 part 03 §§ 4.4 and 4.6).
+
+**Not ruled:** whether a rule may read `run.locale`, and its type there. The locale is added "as
+the run fact `run.locale`" (`input-kinds.md`, § The locale), and 31 lets a rule read the same run
+facts as a body (31 part 03 § 4.3). No ruling names it among the facts a rule reads.
+
+### 3.2 `.value`, `.content` and `.title`
+
+- **`.value` is the raw value and `.content` is a text format's text,** as at 31
+  (31 part 02 § 2.1).
+- **`.title` after `.value` belongs to the data.** `input.<id>.value.title` and
+  `node.<id>.value.title` give a labelled choice's chosen title. 31's `input.<id>.title` and
+  `node.<id>.title` are refused at publish (`names.md`, H32 and H33).
+- **A labelled choice inside an object is read the same way:** `item.value.kind.title`
+  (`names.md`, H17 and H32).
+- **`item.value.title` on an object is the author's own field named `title`** (`names.md`, H17).
+  The engine tells the three apart by what comes before `.title` (`names.md`, H17).
+- **A title may be compared, as a string.** Publish checks that the literal is one of the
+  format's titles, and `.title` on a plain `enum` is refused. The stored and recorded value is
+  always the raw value (31 part 03 § 4.1; 31 part 03 § 7). Only the path changes at 32.
+- **`item.title` is the item's own name, inside a loop** (`names.md`, H23). It never holds
+  patient data (`names.md`, H30).
+  **Not ruled:** its type in a rule. 31 allows `===` on data and refuses it on text
+  (31 part 03 § 7); no ruling says which `item.title` is.
+- **Each element of a loop's `.items` carries `title` in place of `label`** (`names.md`, H23). A
+  loop over `.items` then reads `item.state`, `item.value`, `item.nodes.<id>` and the element's
+  `title` (31 part 04 § 2.6, with H23's rename).
+- **`.content` of a file input exists only where `source.extract` is set.** Publish refuses a
+  `.content` read of a file input whose `extract` is `null` (`input-kinds.md`, § Extraction;
+  part 01 § 18.1).
+- **A flow node skipped by its own `if` reads as one in an untaken branch:** its state is
+  `skipped`, and `.value`, `.items` and `.content` read `null` (`gates.md`, ruling 3).
+- **An offset a rule reads counts in the stored text.** A detector is sent `\n`, and the engine
+  converts each offset back to the stored `\r\n` form (`package-questions.md`, P20).
+
+An example. `formats/visit_kind.json` is the labelled enum of part 01 § 14.1. A part's condition
+compares the chosen title:
+
+```json
+{ "===": [ { "var": "input.visit_kind.value.title" }, "Follow-up" ] }
+```
+
+Publish accepts it because `"Follow-up"` is one of the format's titles. With
+`"input.visit_kind.title"` publish refuses the rule (`names.md`, H33). The decision is recorded
+with the raw value, `follow_up` (31 part 03 § 4.1).
+
+### 3.3 `item` inside a list operation
+
+- **A list operation is an inner scope, like a loop.** Inside its rule, `item` is its element
+  (`producers.md`, round 6).
+- **`item.parent` is the item of the next enclosing loop or list operation.** It is refused where
+  nothing encloses. So `item.parent` has one meaning everywhere (`producers.md`, round 6).
+- **A list operation's `item` has `.value`, and `.accumulator` in `reduce`,** beside `.parent`.
+  It has no `.id`, `.content` or `.title` (`producers.md`, round 6: "has `.value` only, and
+  `.accumulator` in `reduce`").
+- **The other roots stay readable inside a list operation:** `input`, `node`, `run` and the rest
+  read as they do outside it (`producers.md`, "The rule language", the trial of 2026-12-06, and
+  the Corvus facts of 2026-12-06). This rests on the library's documentation, read and not run.
+- **A member named like a root is not banned.** `item.value.node.x` is the element's member and
+  `node.x` is the root, so the stored form is never ambiguous (`producers.md`, the decisions of
+  2026-12-06).
+
+An example. A loop runs over a snippet folder of drug classes. Inside its body, a node's `if`
+asks whether the medication list holds a drug of this loop item's class:
+
+```json
+{ "some": [
+    { "var": "node.med_list.value.items" },
+    { "===": [ { "var": "item.value.drug_class" }, { "var": "item.parent.value.drug_class" } ] } ] }
+```
+
+Inside `some`, `item.value` is one medication and `item.parent.value` is the loop's folder item.
+The same rule at the top level, outside any loop, is refused: nothing encloses the list
+operation, so `item.parent` names nothing.
+
+## 4. The operation set
+
+Every designed operation goes into 32, the unused ones included, on one test: each must
+type-check under the existing rules with no special case (`producers.md`, round 10). An operation
+that is not in this section is refused at publish, and again at run time by the evaluator
+(31 part 03 §§ 5.1 and 9).
+
+### 4.1 Kept from 31
+
+| Group | Operations | Ruling |
+|---|---|---|
+| reads | `var`, `missing` | unchanged from 31 (part 03 § 5.1) |
+| choice and logic | `if` (with an else), `and`, `or`, `!` | unchanged from 31 (part 03 § 5.1) |
+| equality | `===`, `!==` | unchanged from 31 (part 03 § 5.1) |
+| ordering | `<`, `<=`, `>`, `>=`, with two operands | unchanged from 31 (part 03 § 5.1) |
+| membership and search | `in` | unchanged from 31 (part 03 § 5.1) |
+| arithmetic | `+`, `-`, `*`, `/`, `%`, `min`, `max` | unchanged from 31 (part 03 § 5.1) |
+| joining text | `cat` | unchanged from 31 (part 03 § 5.1) |
+| text | `size`, `blank`, `words`, `lines`, `lower`, `trim`, `starts_with`, `ends_with`, `plain`, `matches`, `has_word` | 31 part 03 §§ 5.2 and 5.3; `blank` is widened (§ 5.3 here) |
+| building | `object` | unchanged from 31 (part 03 § 5.4) |
+| checks | `terms_subset`, `all_pass`, `count_pass` | kept as built (`producers.md`, round 6) |
+| dates | `days_between`, `years_between`, `add_days` | unchanged from 31 (part 03 § 5.5) |
+
+- **No custom operation is replaced by a standard one, or the reverse** (`producers.md`,
+  round 6).
+- **The check operations return a check result and skip elements that did not complete**
+  (`producers.md`, round 6; 31 part 03 § 5.4).
+- **`all_pass` on an empty or `null` list keeps failing.** `count_pass(list, 0, …)` is the way to
+  accept "nothing to judge" (`quick-rulings.md`, #1461). A "not judged" outcome for a check stays
+  out of 32 (`package-questions.md`, P6).
+- **`===` on text stays refused, except against `null`.** It is allowed on data and on enums. A
+  text is matched with `lower` and `in` against a written list (`producers.md`, round 6;
+  31 part 03 § 5.1).
+
+### 4.2 The list operations
+
+New at 32. 31 refused them only because its checker could not type what `var` names inside them
+(`producers.md`, round 6; 31 part 03 § 5.1).
+
+| Operation | Written | Gives | The inner rule | Ruling |
+|---|---|---|---|---|
+| `filter` | `{ "filter": [ list, rule ] }` | a list of the same element type: the elements for which the rule holds | must type as boolean | `producers.md`, round 6 |
+| `map` | `{ "map": [ list, rule ] }` | a list of the rule's type, one element for each element | any type | `producers.md`, round 6 |
+| `some` | `{ "some": [ list, rule ] }` | a boolean: the rule holds for at least one element | must type as boolean | `producers.md`, round 6 |
+| `all` | `{ "all": [ list, rule ] }` | a boolean: the rule holds for every element | must type as boolean | `producers.md`, round 6 |
+| `none` | `{ "none": [ list, rule ] }` | a boolean: the rule holds for no element | must type as boolean | `producers.md`, round 6 |
+
+- **The boolean rule is stricter than native JSON Logic.** It is the rule 31 has for conditions
+  (`producers.md`, round 6).
+- **A rule that gives `null` for an element counts as false for that element**
+  (`producers.md`, round 6).
+- **An empty list keeps the native answers:** `all` is false, `some` is false and `none` is true.
+  `all` being false matches `all_pass` failing when nothing was judged (`producers.md`, round 6).
+- **A `null` list is in § 5.2.**
+- **The operand order is native JSON Logic's:** the list, then the rule. The notes write the
+  printed form `some(list, rule)` (`producers.md`, round 6) and give no other order.
+- **Counting is `size` on a list:** its element count, as at 31 (31 part 03 § 5.2). The number of
+  elements that pass a test is the `size` of a `filter`.
+
+An example. A fictional agent node, `med_list`, returns an object whose `items` member is a list
+of medications. Each has `name` (a plain string), `status` (an enum of `active` and `stopped`)
+and `dose_mg` (a number or `null`). A `computed` node gives the names of the active ones,
+`nodes/active_names.md`:
+
+```json
+{
+  "kind": "computed",
+  "producer": "computed",
+  "title": "Names of the active medications",
+  "description": null,
+  "format": "name_list",
+  "if": null,
+  "alwaysRun": null,
+  "expect": { "reproducible": true, "reads": {} },
+  "dependsOn": { "model": true, "run": false, "profile": false },
+  "expression": {
+    "map": [
+      { "filter": [
+          { "var": "node.med_list.value.items" },
+          { "===": [ { "var": "item.value.status" }, "active" ] } ] },
+      { "var": "item.value.name" } ] },
+  "onEmpty": { "action": "accept", "sentence": false }
+}
+```
+
+- `filter` types as a list of medications and `map` as a list of strings, which is the format
+  `name_list`. A "list of X" needs a format file at 32 (part 01 § 1.1).
+- `===` is allowed because `status` is an enum, and `"active"` must be one of its values
+  (31 part 03 § 7).
+- The printer writes it as
+  `map(filter(node.med_list.value.items, item.value.status = "active"), item.value.name)`
+  (`producers.md`, round 6).
+- When `med_list` did not run, its `.value` reads `null`, `filter` gives `null`, `map` gives
+  `null`, and the node's value is `null` (§ 5.2).
+
+A condition on the same list, for a macro's `if`: is any active medication above 100 mg?
+
+```json
+{ "some": [
+    { "var": "node.med_list.value.items" },
+    { "and": [
+        { "===": [ { "var": "item.value.status" }, "active" ] },
+        { ">": [ { "var": "item.value.dose_mg" }, 100 ] } ] } ] }
+```
+
+A medication with no dose gives `false` for the comparison (§ 5.1), so it does not count.
+
+### 4.3 `first` and `last`
+
+- **`first` and `last` each take one list and give one element,** or `null` on an empty list
+  (`producers.md`, "The rule language", 2026-12-06).
+- **They are allowed although a list position in a path stays refused.** 31's reason for refusing
+  positions is pairing two lists by position, and these read one list
+  (`producers.md`, round 6).
+- **They are operations of ours, not standard JSON Logic.** A package that uses one lists it in
+  `requires.operations` (`producers.md`, "Facts found on 2026-12-06", `requires` at 32).
+- **The author documentation says to pair through a loop's `.items`** (`producers.md`, round 6).
+
+An example, on the list above: the last medication the reply names, as one element.
+
+```json
+{ "last": [ { "var": "node.med_list.value.items" } ] }
+```
+
+It gives `null` when the list is empty and when the list is `null` (§ 5.2).
+
+**Not ruled:** how a member of the element that `first` or `last` gives is read. A path starts at
+a root (31 part 03 § 2.2), so `var` cannot read into an operation's result. The measured rule
+"needed … `last`" (`producers.md`, "The rule language", 2026-12-06), and the notes do not show
+how it was written. A `map` before `last` gives one member, the status here, with the ruled
+operations alone:
+
+```json
+{ "last": [ { "map": [ { "var": "node.med_list.value.items" },
+                       { "var": "item.value.status" } ] } ] }
+```
+
+### 4.4 `reduce`, `merge` and `missing_some`
+
+- **32 accepts `reduce`, `merge` and `missing_some`** (`producers.md`, "The rule language",
+  2026-12-06).
+- **`reduce` goes in only if it passes round 10's test,** and otherwise moves to an issue
+  (`producers.md`, round 10). The notes do not record that the test was run. `reduce` has no use
+  case on record (`SESSION-LOG.md`, the critique of 2026-12-08, point 2).
+- **In `reduce` the starting value, the rule's result and `item.accumulator` must have one
+  type,** checked at publish (`producers.md`, the decisions of 2026-12-06).
+- **A `reduce` inside another list operation reaches the outer one as `item.parent`**
+  (`producers.md`, the decisions of 2026-12-06).
+- **`merge` takes only lists of one element type.** Any other operand is refused at publish:
+  native JSON Logic wraps a single value, which would be a second spelling of a one-element list
+  (`producers.md`, round 6).
+- **`missing_some`: not ruled** beyond that it is accepted. Its operands, its typing and its
+  answer on `null` are not in the notes.
+
+An example of `reduce`, if it is in: the sum of a list input of numbers.
+
+```json
+{ "reduce": [
+    { "var": "input.readings.value" },
+    { "+": [ { "var": "item.accumulator" }, { "var": "item.value" } ] },
+    0 ] }
+```
+
+The starting value `0`, the `+` and `item.accumulator` are all numbers. The operand order (list,
+rule, starting value) is native JSON Logic's; the notes do not restate it.
+
+### 4.5 `transcript_text`
+
+- **`transcript_text(x)` takes a `transcript` value and returns `plaintext`:** one
+  `Speaker: text` line for each turn (`input-kinds.md`, § Transcripts).
+- **It exists because the engine no longer flattens a transcript when it reads the file.** A
+  `.vtt` or `.srt` file fills a `transcript` input directly, as a list of turns. An author who
+  wants the flattened text asks for it in a `computed` node (`input-kinds.md`, § Transcripts).
+- **The migration uses it.** Each 31 input with `channel: transcript` becomes a `transcript`
+  input, the rewriter adds a `computed` node that flattens it, and the package's reads point at
+  that node (`input-kinds.md`, § Transcripts).
+- **The text may differ from 31's.** The files are read by a library, and the flattened text is
+  pinned by new goldens (`input-kinds.md`, § Transcripts, "Reading the files", and the dated
+  pointer there to `migration-round.md`, A7).
+- **The name is not confirmed.** It is "confirmed when the spec text is written"
+  (`input-kinds.md`, § Transcripts), and that was left in place on 2026-12-21
+  (`package-questions.md`, "Left where earlier rulings put them").
+
+`nodes/visit_text.md`, over the `visit_recording` input of part 01 § 5.3:
+
+```json
+{
+  "kind": "computed",
+  "producer": "computed",
+  "title": "The visit as plain text",
+  "description": null,
+  "format": "plaintext",
+  "if": null,
+  "alwaysRun": null,
+  "expect": { "reproducible": true, "reads": {} },
+  "dependsOn": { "model": false, "run": false, "profile": false },
+  "expression": { "transcript_text": [ { "var": "input.visit_recording.value" } ] },
+  "onEmpty": { "action": "accept", "sentence": false }
+}
+```
+
+A prompt then places `{{ node.visit_text.content }}`. The example writes `dependsOn.model` as
+`false`. No ruling says whether an extracted input starts the model flag: 31 starts it only at a
+node whose producer is not `computed` and at a previous run's deliverable (31 part 03 § 4.5), and
+the engine records `extracted` on the extraction step's row (`producers.md`, round 1).
+
+**Not ruled:** what it gives for a `null` transcript; the line for a turn whose `speaker` is
+`null`; the line ending between turns (§ 10); whether it may be used in a condition or only in a
+`computed` node; and whether it is listed in `requires.operations` and versioned as 31's custom
+operations are (31 part 03 § 5.2).
+
+### 4.6 What stays refused
+
+| Refused | Why | Ruling |
+|---|---|---|
+| `==`, `!=` | they convert types before comparing | `producers.md`, "The rule language" and the decisions of 2026-12-06 |
+| `!!` | a second spelling: with `!` limited to booleans it only repeats its operand | 31 part 03 § 5.1; `producers.md`, the decisions of 2026-12-06 |
+| `log` | its operand can be patient text | `producers.md`, "The rule language", 2026-12-06 |
+| `?:` | a second spelling of `if`; the formatter rewrites it | `producers.md`, the decisions of 2026-12-06 |
+| a comparison with three operands | a second spelling; the formatter rewrites it | `producers.md`, the decisions of 2026-12-06 |
+| `substr` | it counts UTF-16 units and can split a character, it cuts across Markdown, and "to the end" has no single stored form; `trim`, `plain` and `size` cover its uses | `producers.md`, round 6 |
+| `list[n]` in a path | a positional read of a list is how two lists get paired by position | 31 part 03 § 2.2; `producers.md`, round 6; `quick-rulings.md`, #1485 |
+| the evaluator library's own extras (`asDouble`, `asLong`, …) | not JSON Logic | 31 part 03 § 5.1; `producers.md`, "The rule language", 2026-12-06 |
+
+What the author sees: publish refuses the rule with a sentence that names the operation
+(31 part 03 § 11.1). For `?:` and a three-operand comparison the fix is to run the formatter. For
+`!!`, `==`, `!=` and `log` the formatter changes nothing, because a rewrite would change what the
+rule means, so the author rewrites the rule (`producers.md`, the decisions of 2026-12-06).
+
+### 4.7 `requires`
+
+- **`requires.operations` lists `first` and `last` when a package uses them.** The standard list
+  operations are covered by the evaluator's version (`producers.md`, "Facts found on 2026-12-06",
+  `requires` at 32).
+- **The engine checks `requires` before a job starts,** as at 31 (31 part 07 § 3.1).
+
+## 5. `null`, an absent list and an empty one
+
+### 5.1 `null` in comparisons, arithmetic and dates
+
+32 keeps 31's rules. There are no required guards, and no alignment to a library's default
+(`quick-rulings.md`, #1453).
+
+| Where | With a `null` operand | Ruling |
+|---|---|---|
+| `<`, `<=`, `>`, `>=` | false; `null` is never read as 0 | 31 part 03 § 6.2 |
+| `===`, `!==` | `null` is compared as a value: `null === null` is true | 31 part 03 § 6.2 |
+| `+`, `-`, `*`, `/`, `%`, `min`, `max` | `null`; division by zero gives `null` too | 31 part 03 § 6.2 |
+| `days_between`, `years_between`, `add_days` | `null` | 31 part 03 § 5.5 |
+| `size`, `words`, `lines`, `lower`, `trim`, `plain` | `null` | 31 part 03 § 6.2 |
+| `blank` | true | 31 part 03 § 6.2 |
+| `starts_with`, `ends_with`, `matches`, `has_word` | false | 31 part 03 § 6.2 |
+| `cat` | reads `null` as `""` | 31 part 03 § 6.2 |
+| `missing` | counts `null` and `""` as missing | 31 part 03 § 6.2 |
+| `and`, `or`, a condition's result | `null` is false | 31 part 03 §§ 5.1 and 6.4 |
+| `!` | `!null` is true | 31 part 03 § 5.1 |
+
+- **Evaluation never throws** (31 part 03 § 6.2).
+- **What a read gives is 31's table:** an unsupplied optional input, a node that did not complete
+  and `pass.previous` on the first pass all read `null` (31 part 03 § 6.1).
+- **The pitfall stays, and the author documentation states it.** "Not over 65" is true when the
+  age is missing. An author who means "known and not over 65" writes the `null` test
+  (31 part 03 § 6.2):
+
+```json
+{ "and": [
+    { "!==": [ { "var": "input.age.value" }, null ] },
+    { "<=": [ { "var": "input.age.value" }, 65 ] } ] }
+```
+
+- **Revisiting the `null` rules is #1453,** moved out of Milestone 40 with the evaluator swap
+  (`quick-rulings.md`, #1453). Not counted for that ruling: how many conditions compare an
+  optional value.
+
+### 5.2 A `null` list
+
+A list is `null` when the node that makes it did not run, when a loop was skipped, or when an
+optional list input was not supplied (31 part 03 § 6.1; `gates.md`, ruling 3). Unknown stays
+unknown, where native JSON Logic would give an empty list (`producers.md`, round 6).
+
+| Operation | On a `null` list | On an empty list | Ruling |
+|---|---|---|---|
+| `filter`, `map` | `null` | not restated; native JSON Logic gives an empty list | `producers.md`, round 6 |
+| `merge` | `null` | not restated; native JSON Logic gives an empty list | `producers.md`, round 6 |
+| `first`, `last` | `null` | `null` | `producers.md`, round 6 and "The rule language" |
+| `some` | false | false | `producers.md`, round 6 |
+| `all` | false | false | `producers.md`, round 6 |
+| `none` | true | true | `producers.md`, round 6 |
+| `size` | `null` | 0 | `quick-rulings.md`, #1533; 31 part 03 § 5.2 |
+| `blank` | true | true | `quick-rulings.md`, #1533 |
+| `in` (membership), as the list | false | false | 31 part 03 § 5.1 |
+| `all_pass` | fails, with its sentence | fails, with its sentence | `quick-rulings.md`, #1461 |
+| `terms_subset` | reads as empty | empty | 31 part 03 § 5.4 |
+| pairing (§ 9) | `null` | not said | `quick-rulings.md`, #1485 |
+
+Round 6 restates the empty-list answer for `all`, `some` and `none` only.
+
+- **A derived gate with `some` is false on an empty or `null` list,** so the gated node is
+  skipped then (`gates.md`, rulings 9 and 12).
+- **Each new operation's `null` row becomes a conformance vector** (`producers.md`, round 6,
+  "Left for the plan"; 31 part 03 § 6.3).
+- **Not ruled:** `reduce` on a `null` list, and `merge` where one operand of several is `null`.
+  Round 6 lists neither case.
+
+### 5.3 An absent list against an empty one, and `blank`
+
+- **An absent optional list stays distinct from an empty one.** `size` of an absent list is
+  `null`; `size` of an empty list is 0 (`quick-rulings.md`, #1533).
+- **`blank` accepts a list at 32.** It is true for an absent list and for an empty one. At 31 it
+  accepts only text, so "absent or empty" took two tests (`quick-rulings.md`, #1533).
+- **Why `blank` and not `size`:** widening an operation is compatible; changing what `size`
+  returns is not (`quick-rulings.md`, #1533).
+- **`blank` on text is unchanged:** true for empty text, text of only white space, and `null`
+  (31 part 03 § 5.2).
+
+An example. `input.prior_notes` is an optional list of texts. Three conditions, and what each
+gives:
+
+| Condition | Not supplied | Supplied, no elements | Two elements |
+|---|---|---|---|
+| `{ "blank": [ { "var": "input.prior_notes.value" } ] }` | true | true | false |
+| `{ "===": [ { "var": "input.prior_notes.value" }, null ] }` | true | false | false |
+| `{ ">": [ { "size": [ { "var": "input.prior_notes.value" } ] }, 0 ] }` | false (`size` is `null`) | false | true |
+
+The second row is 31's test that tells absent from empty: `===` against `null` is accepted on a
+list (31 part 03 § 5.1).
+
+### 5.4 An empty or invalid computed value
+
+- **A computed value that does not fit its format fails the node.** `null` is not validated
+  (`quick-rulings.md`, #1593, point 1).
+- **A `computed` node's `onEmpty` says what an empty value does:** `accept` or `fail`
+  (part 01 § 7.1). Empty is blank text or an empty list (`quick-rulings.md`, #1593), or an object
+  whose every member is `null`, blank text or an empty list; a boolean, number or choice is never
+  empty (`package-questions.md`, P32).
+
+## 6. Typing
+
+32 keeps 31's typing (31 part 03 § 7). The points a builder needs:
+
+- **Data and text are separate types.** Data is `string`, `number`, `boolean` and `date`. Text is
+  any text format (31 part 03 § 7). At 32 the text formats are `plaintext` and `markdown`
+  narrowed with `x-layout` (part 01 § 1.3).
+- **`lower` and `trim` return their operand's format unchanged** (31 part 03 § 5.2).
+- **`cat` refuses a Markdown operand;** convert with `plain` first (31 part 03 § 5.1).
+- **An enum literal must be one of the enum's values** (31 part 03 § 7).
+- **`"x-patientData": false` is only a mark.** A marked number fits wherever a number is
+  expected, and the reverse (`package-questions.md`, P44).
+- **A member a rule filters by must be data.** In the detector's findings format the members a
+  rule tests with `===` are enums or plain strings, and a finding's `text` is a text format
+  (`producers.md`, round 6). The format itself is part 02's.
+- **The checker, the printer's parser, the conformance vectors and `plainConverts` all learn the
+  new operations** (`producers.md`, round 6, "Left for the plan").
+
+## 7. A `judgement` answer
+
+- **`judgement`'s `answer` is a boolean or `null` at 32.** `null` means the text does not settle
+  the question (`producers.md`, round 8). At 31 it is always a boolean.
+- **Publish refuses `!== false` on a `judgement`'s `answer`, and a bare `!` on it.** The sentence
+  points to `=== true` or `=== false` (`producers.md`, round 8).
+- **Why:** under § 5.1, `null !== false` is true and `!null` is true. Either would treat "could
+  not tell" as "yes" and offer a macro (`producers.md`, round 8).
+- **With `=== true`, an answer of `null` leaves the macro unoffered**
+  (`package-questions.md`, "Following from these").
+- **The migration rewrites `!== false` on a judgement's answer to `=== true`.** The two are
+  exactly equal on a 31 package, where the answer is never `null` (`migration-round.md`, A12).
+
+The condition of a macro that follows a hand-written classifier:
+
+```json
+{ "===": [ { "var": "node.mentions_review.value.answer" }, true ] }
+```
+
+| The answer | `=== true` | `=== false` | `!== false` (refused) |
+|---|---|---|---|
+| `true` | true | false | true |
+| `false` | false | true | false |
+| `null` | false | false | true |
+
+**Not ruled:** whether any other form is refused. The notes name `!== false` and a bare `!`. They
+do not say what publish does with `!== true`, with `=== null` or `!== null`, with a bare read of
+the answer as a condition or as an operand of `and` or `or`, or with a read of the answer inside
+a list operation. They also do not say whether the refusal covers a nullable boolean of any other
+classifier format, or the `judgement` format only.
+
+A related rule sits beside this one and is part 04's: a classifier's `question` that places a
+value which can be `null` needs a guard in the node's own `if`, such as
+`{ "!==": [ { "var": "input.note_type.value" }, null ] }`. The guard is the author's, and the
+engine adds none (`producers.md`, round 8).
+
+## 8. `matches`, `has_word` and the locale
+
+- **`matches` and `has_word` are unchanged from 31** (31 part 03 § 5.3): I-Regexp with search
+  semantics; the pattern a literal string of at most 200 code points; no flags; always
+  case-sensitive.
+- **The locale covers formatting only:** month and day names, and date and number formats.
+  **Comparisons, `matches` and hashing stay invariant** (`input-kinds.md`, § The locale).
+- **So the same rule gives the same answer on an `en-CA` and an `fr-CA` account.** A pattern runs
+  with the invariant culture's options (31 part 03 § 5.3), `lower` uses the invariant culture's
+  simple case mapping (31 part 03 § 5.2), and `in`, `starts_with`, `ends_with` and `has_word` are
+  ordinal (31 part 03 §§ 5.1 to 5.3).
+- **A rule that holds `matches` or `has_word` is evaluated in an activity,** and its decision is
+  stored, because each evaluation has a time limit (31 part 03 § 5.3; `producers.md`, round 6,
+  "Left for the plan").
+- **The record keeps the pattern and the result, never the matched text** (31 part 03 § 5.3).
+- **Two changes to these operations are outside Milestone 40:** code points outside the Basic
+  Multilingual Plane in `\p{…}` (#1554) and a broader `has_word` (#1472) (`triage.md`, "Moved to
+  Milestone 42").
+
+An example: does the draft name the drug, in any case? The pattern is written in lower case and
+the text is lowered first.
+
+```json
+{ "matches": [ { "lower": [ { "var": "input.consult_draft.content" } ] }, "letrozole|femara" ] }
+```
+
+**Not ruled:** whether `cat` writes a number by the locale. 31 writes it "in the invariant
+culture" (31 part 03 § 5.1), and the locale ruling says "date and number formats" follow the
+locale without naming the sites. This part keeps 31's rule for `cat`.
+
+## 9. Pairing two lists
+
+31 refuses every pairing by position. A loop's `.value` drops skipped items, so two loops over
+one list that each skip a different item give two lists of the same size, misaligned by one
+(`quick-rulings.md`, #1485; 31 part 04 § 2.5).
+
+### 9.1 What 32 allows
+
+**32 allows pairing where publish can prove every item has its match** (`quick-rulings.md`,
+#1485), in two situations:
+
+| Situation | The lists | Ruling |
+|---|---|---|
+| both lists come from one source list, with every item kept | the list itself, a `map` of it, the `.items` of loops over it | `quick-rulings.md`, #1485 |
+| both lists' keys are known at publish | snippet folders, joined on a named member | `quick-rulings.md`, #1485 |
+
+- **An unmatched item refuses publish.** Every item must be matched (`quick-rulings.md`, #1485).
+- **There is no run-time check.** Only the publish check exists (`quick-rulings.md`, #1485).
+- **A loop's `.items` is allowed whatever `if`, `stop.until` or `stop.max` the loop has,** because
+  `.items` keeps every item with its state. The rule that reads a pair handles an item that did
+  not complete (`quick-rulings.md`, #1485).
+- **A `null` list gives `null`.** Its loop did not run. It is not an unmatched item
+  (`quick-rulings.md`, #1485).
+
+### 9.2 What stays refused
+
+| Refused | Why | Ruling |
+|---|---|---|
+| a model's reply list | nothing can be proved about it at publish | `quick-rulings.md`, #1485 |
+| an input list | the same | `quick-rulings.md`, #1485 |
+| a loop's `.value` | it drops the items that did not complete | `quick-rulings.md`, #1485 |
+| a `filter` result | it drops elements | `quick-rulings.md`, #1485 |
+| two list members of one model reply | nothing ties one to the other | `quick-rulings.md`, #1485 |
+| `list[n]` anywhere | a position | `quick-rulings.md`, #1485 |
+
+- **Joining a model's reply by key is not in 32.** It is #1612: a format keyword that guarantees
+  one element for each key, checked when the reply arrives (`quick-rulings.md`, #1485).
+- **What pairing adds:** joining the outputs of two separate loops item by item, and joining two
+  snippet folders by a member. Pairing a list with its own `map`s adds nothing a single `map`
+  cannot write (`quick-rulings.md`, #1485).
+
+### 9.3 An example
+
+A package has a snippet folder `standards` with the items `history` and `plan`. Two loops run
+over it: `drafts` writes a section for each item, and `reviews` judges each item. `reviews` has
+an `if` that skips `history`.
+
+| A rule pairs | Publish | Why |
+|---|---|---|
+| `node.drafts.items` with `node.reviews.items` | accepts | both are the `.items` of loops over one source list; each holds two elements, and the `history` element of `reviews` has the state `skipped` |
+| `node.drafts.value` with `node.reviews.value` | refuses | `.value` holds completed items only: two drafts against one review |
+| `snippet.standards` with a second folder, joined on a member, where the second folder has no item for `plan` | refuses | an unmatched item |
+
+The rule itself cannot be written here: the operation has no name yet (§ 9.4).
+
+### 9.4 What is owed to the owner before the plan
+
+**Not ruled:** the operation's name and typing, and whether pairing by position and joining by
+key are one operation or two. Slice 3's plan settles them, and "the owner is asked before that
+plan is written" (`quick-rulings.md`, #1485; `package-questions.md`, "Left where earlier rulings
+put them"). Also not said: what the paired element looks like to the rule that reads it, how a
+"named member" is written for the join, whether the operation is listed in `requires.operations`,
+and what the publish sentence for an unmatched item is.
+
+## 10. Line endings and a `\n` literal
+
+What is ruled (`quick-rulings.md`, #1465):
+
+- **`\r\n` is the one form:** in stored package files, in text inside a run, and in delivered
+  text (point 1).
+- **The model boundary is the one exception.** The engine converts `\r\n` to `\n` in what it
+  sends to a model, and converts replies back before anything is checked, stored or hashed
+  (points 2 and 4).
+- **Typed inputs and extracted documents are converted on arrival** (point 5).
+- **So every text a rule reads holds `\r\n` and no lone `\n` or `\r`** (point 3: "no lone `\n` or
+  lone `\r` exists inside the engine").
+- **`lines` counts `\r\n`, `\n` and `\r` each as one break,** as at 31 (31 part 03 § 5.2).
+- **`matches` translates `.` so that it matches neither `\n` nor `\r`,** as at 31
+  (31 part 03 § 5.3).
+
+**Not ruled:** a `\n` written in a rule's literal. The ruling says: "a rule can write `\n` in a
+literal. Both need a rule in the switch's plan" (`quick-rulings.md`, #1465, "Consequences read in
+the code"). The audit lists it among the rules of 32 that a migrated package can break with no
+step ruled (`audit.md`, round A, item 7), and A12 of `migration-round.md` does not name it. Open,
+for the line-ending plan:
+
+- whether publish refuses a `\n` in a literal, the formatter rewrites it to `\r\n`, or it is left
+  as written;
+- what it then means as an operand of `cat`, as the needle of `in`, as the operand of
+  `starts_with` and `ends_with`, and inside a `matches` pattern or a `has_word` word;
+- what the migration does with a 31 rule that holds one.
+
+Not stated in the notes, and following from two kept rules: `size` counts code points
+(31 part 03 § 5.2), so the `size` of a text with line breaks is larger at 32 than at 31 by one for
+each break. No ruling speaks of it.
+
+## 11. The formatter
+
+A formatter of the `cargo fmt` kind rewrites a package's files to the one stored form. Publish
+refuses any other spelling and names the formatter (`producers.md`, the decisions of 2026-12-06).
+
+### 11.1 What it rewrites in a rule
+
+| Found in a rule | Rewritten to | Ruling |
+|---|---|---|
+| `?:` | `if` | `producers.md`, the decisions of 2026-12-06 |
+| a comparison with three operands, `a < b < c` | `a < b` and `b < c`, joined by `and` | `producers.md`, the decisions of 2026-12-06 |
+| a native path inside a list operation (a path that starts at the element) | `item.value.…` | `producers.md`, the decisions of 2026-12-06 |
+| `current` and `accumulator` inside `reduce` | `item.value` and `item.accumulator` | `producers.md`, the decisions of 2026-12-06 |
+
+- **A rule pasted from another JSON Logic tool then works,** and the element is read one way in
+  every stored rule (`producers.md`, the decisions of 2026-12-06).
+- **It leaves `!!`, `==`, `!=` and `log` alone.** Rewriting them would change what the rule
+  means, so publish still refuses them (`producers.md`, the decisions of 2026-12-06).
+- **One case it will not decide.** When a pasted native path starts with a root's name and the
+  element's format has a member of that name, the formatter changes nothing and reports both
+  spellings for the author to pick (`producers.md`, the decisions of 2026-12-06).
+
+An example. An author pastes this into a `computed` node whose format is an enum of `adult` and
+`other`:
+
+```json
+{ "?:": [ { "<": [ 17, { "var": "input.age.value" }, 65 ] }, "adult", "other" ] }
+```
+
+Publish refuses the file as it stands and names the script. After the formatter runs, the file
+holds:
+
+```json
+{ "if": [
+    { "and": [
+        { "<": [ 17, { "var": "input.age.value" } ] },
+        { "<": [ { "var": "input.age.value" }, 65 ] } ] },
+    "adult",
+    "other" ] }
+```
+
+A pasted list rule, `{ "filter": [ { "var": "node.med_list.value.items" },
+{ "===": [ { "var": "status" }, "active" ] } ] }`, is stored with `"item.value.status"` in place
+of `"status"`.
+
+### 11.2 The derived members it writes
+
+- **The formatter works out and writes the members that are not the author's choice**
+  (`producers.md`, round 11, "Written everywhere, owned by the formatter"):
+
+| Member | Written by the formatter on | Ruling |
+|---|---|---|
+| `dependsOn.model`, `dependsOn.run`, `dependsOn.profile` | every node and check | `producers.md`, round 11; `names.md`, G2 and G6 |
+| `expect.reproducible` | every kind but `agent` and `detect`; `true` by rule on a `retrieve` node; every leaf `true` on `computed` and `rendered` nodes | `producers.md`, rounds 7 and 11; `names.md`, G15; `package-questions.md`, P27 |
+
+- **The author writes only the two that are choices:** `producer` on an agent node, and
+  `expect.reproducible` on an `agent` or `detect` node (`producers.md`, round 11).
+- **Publish refuses a header whose derived member is wrong or missing,** and names the formatter
+  as the fix (`producers.md`, round 11).
+- **A member the formatter rewrites cannot stop a publish.** The guard that refuses is
+  `expect.reads` (`producers.md`, round 11, "Requiring what a read may carry").
+- **Why the members are written at all:** the files explain themselves, and an edit that makes a
+  node model-derived shows as a changed member in the package's history
+  (`producers.md`, round 11).
+
+For a rule this means: an author who changes a `computed` node's `expression` so that it reads an
+agent node's output runs the formatter, and the header's `dependsOn.model` changes from `false`
+to `true`. Published without that step, the file is refused.
+
+### 11.3 Where it is built and who runs it
+
+- **It is built in slice 2, in the package format library,** with a script beside the other
+  package scripts (`package-questions.md`, P42).
+- **In Milestone 40 an author runs that script.** Publish and import refuse an unformatted file
+  and name the script (`package-questions.md`, P42).
+- **The Editor runs it in Milestone 41,** on paste and on save, and shows the derived members
+  read-only (`package-questions.md`, P42; `producers.md`, the decisions of 2026-12-06, and
+  round 11).
+- **In the migration's rewriter the formatter's derived members come after the steps that change
+  which nodes exist,** and before the comparison of each `if` with its derived gate
+  (`migration-round.md`, A18).
+
+**Not ruled:**
+
+- The script's name, its arguments and what it prints.
+- The full list of what "the one stored form" covers beyond § 11.1 and § 11.2: JSON white space
+  and member order, `var`'s array form and default, an `if` with no else, a `\n` literal (§ 10).
+  The notes name only the four rewrites and the derived members.
+- Which slice gives the formatter its rule rewrites. The formatter is slice 2's
+  (`package-questions.md`, P42) and the operations it rewrites are slice 3's (`triage.md`, the
+  slices table).
+
+## 12. Limits
+
+| Limit | Value | What happens over it | Ruling |
+|---|---|---|---|
+| expression nodes in one rule (operations, `var`s and literals) | 1,000 | publish and import refuse, with the site and the count | 31 part 01 § 7 (`expressionNodes`) |
+| the same, for a gate publish derives | 1,000 | publish refuses the gate and never shortens it | `gates.md`, ruling 8 |
+| nesting of any JSON value in a file, a rule included | 32 levels | publish and import refuse | 31 part 01 § 7 (`jsonDepth`) |
+| a `matches` pattern | 200 code points | publish refuses | 31 part 03 § 5.3 |
+| a counted repetition in a pattern | 100 | publish refuses | 31 part 03 § 5.3 |
+| the text `matches` or `has_word` searches | 1 MiB | the node that owns the rule fails at run time | 31 part 03 §§ 5.3 and 11.3 |
+| the time of one `matches` or `has_word` evaluation | an engine setting, 2 seconds by default | the node or condition that owns it fails | 31 part 03 § 5.3 |
+
+- **The bounds are spec constants,** published as `bounds.json` and never set by a package or a
+  deployment. `jsonDepth` and `expressionNodes` are checked before any other parsing
+  (31 part 01 § 7). No ruling changes a value at 32.
+- **A migrated gate over the size bound is a hand edit** (`migration-round.md`, A12).
+- **Built at 31, and no part of the format:** the evaluator declines a rule deeper than 64, and
+  every call into it runs under one lock for each evaluator (`reconciliation.md`, point 11).
+- **`FormatBounds.depth`, 15, is not a bound on a rule.** It caps calls and the nesting of
+  placements (31 part 04 § 7.8; `placements.md`, "What may nest").
+
+**Not measured:** the cost for each element of a list operation. A `filter` over a long list runs
+inside the evaluator's lock, and the engine builds a data object for each element
+(`producers.md`, "Facts found on 2026-12-06" and round 6, "Left for the plan"; `reconciliation.md`,
+point 11). **Not ruled:** a bound on the length of a list a list operation walks, or on how deep
+list operations nest, beyond the two bounds above.
+
+## 13. The printer, the evaluator and the record
+
+- **The printer writes a list operation as a function,** the form 31 uses for every named
+  operation: `some(node.findings.value.findings, item.value.category = "…")`
+  (`producers.md`, round 6). Its other rules are 31's (31 part 03 § 8).
+- **A `.value.title` read prints as written,** and the record shows the raw value beside the
+  title (31 part 03 § 8, with H32's path).
+- **The evaluator stays the Corvus library behind our interface,** with our compiler registered
+  for the operations. A registered `filter` runs its rule once for each element on a data object
+  that holds the usual roots and `item`, so no rewriting step is needed (`producers.md`, "Facts
+  found on 2026-12-06"; 31 part 03 § 9). This was read in the library's documentation for 5.8.12
+  and not run.
+- **Swapping the evaluator is not in Milestone 40** (#1458, #1459), so that the version that
+  grows the rule language does not also change the evaluator (`triage.md`, "Moved to
+  Milestone 42").
+- **A refused operation is refused twice,** at publish and at run time (31 part 03 § 9;
+  `reconciliation.md`, point 10).
+- **What the record holds for a rule is 31's** (31 part 03 § 10): a decision for every condition,
+  with the printed condition, and a `computed` node's row. The 32 record is part 08's.
+
+## 14. Changes from 31
+
+| Topic | 31 | 32 | Ruling |
+|---|---|---|---|
+| List operations | `map`, `filter`, `some`, `all`, `none` refused | allowed and typed; the element is `item.value` | `producers.md`, "The rule language" and round 6 |
+| `reduce`, `merge`, `missing_some` | refused | accepted; `reduce` only if it passes round 10's test | `producers.md`, "The rule language" and round 10 |
+| `first`, `last` | none | new operations of ours; `null` on an empty list | `producers.md`, "The rule language" and round 6 |
+| `item` | the innermost loop's item | also a list operation's element; `item.parent` is the next enclosing loop or list operation | `producers.md`, round 6 |
+| `item.accumulator` | none | the result so far, inside `reduce` | `producers.md`, the decisions of 2026-12-06 |
+| `item.title` | none | the item's own name, inside a loop | `names.md`, H23 |
+| A labelled choice's title | `input.<id>.title`, `node.<id>.title` | `input.<id>.value.title`, `node.<id>.value.title`; the old reads are refused | `names.md`, H32 and H33 |
+| An element of `.items` | `label` | `title` | `names.md`, H23 |
+| `blank` | text only | text or a list; true for an absent list and an empty one | `quick-rulings.md`, #1533 |
+| `transcript_text` | none; the engine flattened a transcript itself | a new operation, in a `computed` node; name not confirmed | `input-kinds.md`, § Transcripts |
+| Pairing two lists | every pairing refused | allowed where publish proves every item has its match | `quick-rulings.md`, #1485 |
+| `judgement`'s `answer` | boolean | boolean or `null`; `!== false` and a bare `!` on it are refused | `producers.md`, round 8 |
+| `?:`, a three-operand comparison | refused, and the author rewrites | still not stored forms; the formatter rewrites them | `producers.md`, the decisions of 2026-12-06 |
+| A native path inside a list operation | not applicable | the formatter rewrites it to `item.value.…` | `producers.md`, the decisions of 2026-12-06 |
+| The derived flags | written by the author, checked at publish | written by the formatter in `dependsOn`, checked at publish | `producers.md`, round 11; `names.md`, G6 |
+| `reproducible` on a `computed` node | `true`, written by the author | `expect.reproducible`, every leaf `true`, written by the formatter | `producers.md`, rounds 7 and 11 |
+| An unformatted file | not a notion | refused at publish and import, which name the script | `package-questions.md`, P42 |
+| Sites | a leaf's `if`; an `if` flow node's `if`; `until`; a part's `if` in `parts` | every node kind's `if`; `condition`; `stop.until`; `prompt.parts.<id>.if` | `gates.md`, ruling 1; `names.md`, rulings 4 and 5, G4 and G12 |
+| A flow node skipped by its own `if` | not possible | `.value`, `.items` and `.content` read `null` | `gates.md`, ruling 3 |
+| An empty `computed` value | no member | `onEmpty` with `accept` or `fail` | `quick-rulings.md`, #1593; `names.md`, ruling 27 |
+| Text a rule reads | line endings are `\n` | line endings are `\r\n` | `quick-rulings.md`, #1465 |
+| A detector's offsets | none | counted in the stored `\r\n` text | `package-questions.md`, P20 |
+| `requires` | `operations` lists the custom operations used | also `first` and `last` when used | `producers.md`, "Facts found on 2026-12-06" |
+| The text formats a rule types | `plaintext`, `markdown_block`, `markdown_inline` | `plaintext`, and `markdown` narrowed with `x-layout` | `input-kinds.md`, § Text formats |
+| `null` in comparisons, arithmetic and dates | 31's rules | the same | `quick-rulings.md`, #1453 |
+| `==`, `!=`, `!!`, `log`, `substr`, `list[n]` | refused | still refused | `producers.md`, round 6 and the decisions of 2026-12-06 |
+| `all_pass`, `count_pass`, `terms_subset` | as built | the same | `producers.md`, round 6 |
+| The bound of 1,000 expression nodes | on an author's rule | also on a gate publish derives | `gates.md`, ruling 8 |
+| The locale | none; invariant culture always | a locale for formatting only; comparisons and `matches` stay invariant | `input-kinds.md`, § The locale |
+
+## 15. Not ruled, and left to the plans
+
+### 15.1 Gaps
+
+1. **The pairing operation:** its name, its typing, and whether pairing by position and joining
+   by key are one operation or two. The owner is asked before slice 3's plan is written. With it:
+   what the paired element looks like to a rule, how the join's member is named, its sentence for
+   an unmatched item, and whether it is listed in `requires.operations` (§ 9.4).
+2. **A `\n` literal in a rule** under the line-ending switch: refused, rewritten or left; its
+   meaning in each operation; and the migration's step. Left to the line-ending plan (§ 10).
+3. **`transcript_text`:** its confirmed name; its answer on `null`; the line for a turn with no
+   speaker; the line ending between turns; whether it is allowed outside a `computed` node; and
+   whether it is versioned and listed in `requires.operations` (§ 4.5).
+4. **The refusal on a `judgement` answer:** whether `!== true`, `=== null`, `!== null`, a bare
+   read of the answer, and a read inside `and`, `or` or a list operation are refused or allowed;
+   and whether the refusal covers nullable booleans of other classifier formats (§ 7).
+5. **`missing_some`:** its operands, typing and `null` answer (§ 4.4).
+6. **`reduce` on a `null` list, and `merge` with one `null` operand among several** (§ 5.2).
+7. **Reading a member of what `first` or `last` gives** (§ 4.3).
+8. **`item.title` in a rule:** whether it types as data or as text (§ 3.2).
+9. **`run.locale` in a rule:** whether a rule may read it, and its type (§ 3.1).
+10. **`cat` and the locale:** whether a number is still written in the invariant culture (§ 8).
+11. **The formatter:** the script's name and arguments; the full list of what the stored form
+    covers beyond the four rewrites and the derived members; and which slice adds the rule
+    rewrites, since the formatter is slice 2's and the operations are slice 3's (§ 11.3).
+12. **Bounds on list operations:** none is ruled beyond the 1,000 nodes and the 32 levels (§ 12).
+13. **The refusal sentences** for each new refusal here: a list operation's rule that is not a
+    boolean, `item.parent` with nothing enclosing, a `merge` operand that is not a list, a
+    `reduce` whose three types differ, `!== false` on a judgement's answer, an unformatted file.
+    The sentences are reviewed once, in slice 6 (`names.md`, ruling 19).
+14. **An extracted input and the model flag:** whether a rule that reads an extracted input, a
+    transcript among them, is model-derived (§ 4.5). It belongs to part 04.
+15. **The printed form of the new operations beyond the function form:** `first`, `last`,
+    `reduce`, `merge`, `missing_some`, `transcript_text` and pairing follow "every other
+    operation" by 31's rule (31 part 03 § 8); no ruling restates it for them.
+
+### 15.2 Places where two notes disagree and no later ruling settles it
+
+1. **Whether `reduce` is in 32.**
+   `producers.md`, line 501: "**32 also accepts `reduce`, `merge` and `missing_some`.**"
+   `producers.md`, lines 1151 and 1152: "`reduce` and `item.accumulator` go in only if they pass
+   it, and otherwise move to an issue."
+   Round 10 is the later ruling and it is conditional. No note records the test's result. This
+   part describes `reduce` in § 4.4 and marks it as conditional.
+2. **The bytes `transcript_text` returns.**
+   `input-kinds.md`, lines 169 to 171: "returning `plaintext`: one `Speaker: text` line per turn,
+   the same bytes the engine writes today. The exact name is confirmed when the spec text is
+   written."
+   `quick-rulings.md`, line 49: "**One form and one hash throughout:** stored package files, text
+   inside a run, and delivered text."
+   The engine writes `\n` between lines today. The dated pointer in `input-kinds.md` says the text
+   "may differ" because of the library that reads the files; it does not speak of the line
+   ending. This part states the first sentence without "the same bytes" and lists the line ending
+   as not ruled.
+3. **Which forms are refused on a `judgement` answer.**
+   `producers.md`, lines 894 and 895: "**Publish refuses `!== false` and a bare `!` on a
+   `judgement`'s `answer`,** pointing to `=== true` or `=== false`".
+   `migration-round.md`, lines 104 and 105: "`!== false` on a judgement's answer becomes
+   `=== true` (at 31 the answer is never `null`)."
+   The two agree on `!== false`. Neither says that `=== true` and `=== false` are the only forms
+   allowed, which is how the rule is sometimes summarised. This part states the two refusals and
+   lists the rest as not ruled (§ 7).
+
+No disagreement was found between the notes and `01-files-and-members.md` on this part's topic.
+
+### 15.3 Rulings that rest on something not measured or not checked
+
+- **`reduce` and `item.accumulator`:** round 10's type-check test is not recorded as run
+  (`producers.md`, round 10).
+- **The other roots inside a list operation:** read in the evaluator library's documentation for
+  5.8.12, not run (`producers.md`, "Facts found on 2026-12-06").
+- **The cost for each element of a list operation,** under the evaluator's lock: unmeasured
+  (`producers.md`, round 6, "Left for the plan"; `reconciliation.md`, point 11).
+- **The list operations were tried once,** on the saved replies for eight fictional notes, with a
+  small evaluator written for the trial and not the engine's. The trial used `filter`, `map`,
+  `some` and `last` only (`producers.md`, "The rule language", 2026-12-06).
+- **The `null` rules:** how many conditions compare an optional value was not counted
+  (`quick-rulings.md`, #1453).
+- **The line-ending switch:** measured on one model, the closed-weight stand-in; the line endings
+  of extracted documents were not measured (`quick-rulings.md`, #1465).
+- **The classifier rulings, the `null` answer among them:** not tried on a model
+  (`package-questions.md`, round B).
+- **The live packages were not read** for any count behind these rulings (`names.md`, "Read and
+  counted"; `gates.md`, "Read and counted").
+
+### 15.4 Left to a slice's plan by the notes
+
+- **Slice 3's plan:** the checker, the printer's parser, the conformance vectors and
+  `plainConverts` for the new operations; a conformance vector for each new `null` row
+  (`producers.md`, round 6, "Left for the plan"); the pairing operation, after the owner is asked
+  (`quick-rulings.md`, #1485).
+- **The line-ending plan:** the rule for a `\n` literal, and for the join of a part's lines
+  (`quick-rulings.md`, #1465).
+- **Slice 2's plan:** the formatter and its writing of the derived members
+  (`package-questions.md`, P42; `producers.md`, round 11, "Left to the plan").
+- **Slice 4's plan:** how derived gates use `some`, and the measurement of waiting
+  (`gates.md`, "Left to slice 4's plan").
+- **Slice 6's plan:** the refusal sentence for each old name, such as `input.<id>.title`
+  (`names.md`, "Left to slice 6's plan").
+- **The migration's rewriter:** the step that rewrites `!== false` on a judgement's answer, and
+  the hand edit for a gate over the size bound (`migration-round.md`, A12); the rewrite of a
+  31 `.title` read (`names.md`, H32); the `computed` node that flattens a transcript
+  (`input-kinds.md`, § Transcripts). Each slice adds its own steps (`migration-round.md`, A15).

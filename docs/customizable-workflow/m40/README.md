@@ -7,9 +7,10 @@ anything else.
 
 **Status (2026-12-21): every grilling round is held and every decision an audit of these notes
 found open is ruled. Nothing is built.** One plan is written, the scaffold
-([`plan-01-scaffold.md`](plan-01-scaffold.md)), and it is stale (see its first lines). There is
-no single 32 design yet: the rulings sit in the files listed under "The notes" below, in the
-order they were made, and a later ruling overrides an earlier one. The status of 2026-12-01
+([`plan-01-scaffold.md`](plan-01-scaffold.md)), and it is stale (see its first lines). A first draft of the
+32 design as one set of documents is in [`design-32/`](design-32/index.md); it is not reviewed,
+and its part 10 lists what is still open. The rulings behind it sit in the files listed under
+"The notes" below, in the order they were made, and a later ruling overrides an earlier one. The status of 2026-12-01
 that stood here ("the inputs group is decided; no plan is written yet") is replaced by this. Branch `m40-planning`, from `main` at
 `3b0e707a`, in its own clone (`~/Projects/Consultologist/app/M40`). Where the planning stands at the
 end of each session, and what the next one does first: [`SESSION-LOG.md`](SESSION-LOG.md).
@@ -30,7 +31,8 @@ Read [`SESSION-LOG.md`](SESSION-LOG.md) (newest session first) for where things 
 | [`macros-round.md`](macros-round.md) | M1 to M20 |
 | [`audit.md`](audit.md) | The audit of 2026-12-21: what was found open |
 | [`package-questions.md`](package-questions.md) | P1 to P45, answering the audit's questions on the package |
-| [`migration-round.md`](migration-round.md) | A1 to A19: the migration and the production switch |
+| [`migration-round.md`](migration-round.md) | A1 to A21: the migration and the production switch |
+| [`design-32/`](design-32/index.md) | **The 32 design as one set of documents,** written from all of the above on 2026-12-21: a first draft, not reviewed. Its part 10 lists 243 open entries |
 
 **Milestone numbers:** where these notes say "Milestone 42", read GitHub for the current
 milestone. The owner later split it into 42, 43 and 44 (`triage.md` has the list of

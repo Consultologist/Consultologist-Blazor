@@ -1,0 +1,1092 @@
+# 08. The record and patient data
+
+This part says what a specVersion 32 job records and for how long: the parts of the record 32
+keeps from 31, each change ruled for 32, what is kept for the life of the record and what is
+dropped after seven days, what goes to telemetry, the seal and the log of events after it, the
+rerun comparison, what History shows in Milestone 40, and how the rulings change `resolve.json`
+and `lock.json`. It leans on part 01 for every authored member (`01-files-and-members.md`), on
+part 04 for producers and catalogue entries, on part 05 for gates, on part 06 for placements and
+on part 07 for release, copy and delivery. The 31 record is 31 part 08, and the 31 compiled
+documents are 31 part 07; where no ruling changes a rule of theirs, it is stated here as kept.
+
+**One limit on this whole part.** The names round left the record's member names to slice 5's
+plan (`names.md`, H1). So this part gives a member's name only where a ruling gives one. Where
+an example needs a name no ruling gives, it uses the note's own illustrative name and says so.
+
+## 1. The record 32 starts from
+
+### 1.1 What is kept from 31
+
+32 keeps the structure of 31's record. No ruling changes the points below.
+
+| Kept from 31 | Where 31 defines it |
+|---|---|
+| One table row for each record row, written once and never rewritten; insert-if-absent | 31 part 08 § 1.1 |
+| Retained text is never in a row: it is in the job's text blobs, and the row holds a hash | 31 part 08 § 1.1 |
+| The canonical record document: the header, then `decisions`, `nodeOutputs`, `checks` and `deliverables`, as RFC 8785 JSON | 31 part 08 § 1.2 |
+| `recordHash`: one SHA-256 over the document's bytes, written once on the header | 31 part 08 § 1.2 |
+| Rooted keys, row keys with item ids and `#<n>` for a pass, and sub-row ids | 31 part 08 § 2 |
+| The header written once at job start: `resolveHash`, `lockHash`, `versionsRan`, `runFacts`, `limits`, the signature block's id | 31 part 08 § 3 |
+| One decision for every condition the engine evaluates, with its printed condition, result and the hashes of what it read | 31 part 08 § 5 |
+| Check rows in their own section; `pass`, `passed` and `total` kept for life | 31 part 08 § 6 |
+| Call rows, renderer sub-rows, run facts, run spots and the two hashes of a run-dependent body | 31 part 08 §§ 4.2, 7 and 8 |
+| Profile reads recorded by hash; the signature named by its block's id | 31 part 08 § 9 |
+| Deliverable rows with `sites`, `substitutions` and replay by position; delivery rows | 31 part 08 § 10 |
+| The record never holds test results, `resolve.json`, `lock.json` or peak concurrency | 31 part 08 § 12 |
+
+The rest of this part is what 32 changes.
+
+### 1.2 One storage version
+
+- **The 32 record has one storage version.** Every record change of 32 lands in it
+  (`package-questions.md`, P37). This settles what three rounds had each left to slice 5's plan
+  (`quick-rulings.md`, #1542; `patient-data.md`, "Left to slice 5's plan"; `placements.md`,
+  "Where it is built").
+- **It changes in place while 32 is on dev only,** and is fixed at the production switch
+  (`package-questions.md`, P37).
+- **Development records need not stay valid.** They are development records and will be deleted
+  (`package-questions.md`, P37; `placements.md`, "The record").
+- **Records of 31 and older stay as they are.** History keeps reading them unchanged
+  (`names.md`, G21; 31 part 08 § 1).
+- **The scaffold is the one exception in time.** Until a plan changes the record, a 32 job is
+  written as 31's storage 12, so that 32 can be proved identical to 31
+  (`plan-01-scaffold.md`, D5).
+- **Not ruled:** the storage version's number. `reconciliation.md` (point 17) expects 13; no
+  ruling fixes it.
+- **Not ruled:** what the new provenance contract version holds for 32. Two notes say the
+  contract changes (`reconciliation.md`, point 17; `quick-rulings.md`, #1457) and none lists the
+  changes. 31's rule is that a contract version is released first and stamped on every job
+  (31 part 08 § 13).
+
+### 1.3 Line endings and the hash definitions
+
+- **The record hashes the `\r\n` form of every text** (`quick-rulings.md`, #1465, point 1). The
+  hash of a delivered text is then the hash of the bytes the clinician receives.
+- **A prompt is hashed in its `\r\n` form, and sent with `\n`.** The design states this so that
+  the sent bytes can be made again from the recorded ones. It is lossless because no lone `\n`
+  or lone `\r` exists inside the engine (`quick-rulings.md`, #1465, points 2 and 3).
+- **A reply is converted to `\r\n` before it is checked, stored or hashed**
+  (`quick-rulings.md`, #1465, point 4).
+- **The three hash definitions change** with the line-ending switch, in that switch's own plan
+  (`quick-rulings.md`, #1465, "Consequences read in the code").
+- **The converter is a new `effectiveInputHash` definition.** Its number is the plan's to fix,
+  since the line-ending switch comes first and changes the definitions too
+  (`input-kinds.md`, § The converter).
+
+## 2. The case rule covers the record's values
+
+- **The record of a 32 job follows the case rule:** a value is snake_case
+  (`names.md`, G21 and ruling 24).
+- **Ruled spellings:** `server_error` and `previous_run` (`names.md`, G21), and `form_response`
+  (`package-questions.md`, P36).
+- **Older records stay as they are** (`names.md`, G21).
+- **Not ruled:** the full list. 31's record writes hyphenated failure kinds (`not-found`,
+  `too-long`, `cut-off`) and other values that are not snake_case (`macro-folder.<id>` as a
+  decision site, `not sent` and `sent link-only` on a delivery row, `Completed` as a status).
+  The full list of the record's hyphenated values, each with its new spelling, is left to
+  slice 6's plan (`names.md`, "Left to slice 6's plan"). Whether the values that are not
+  hyphenated change is not said.
+
+## 3. The header and the inputs
+
+### 3.1 The header
+
+- **The header keeps 31's members** (31 part 08 § 3).
+- **`limits` keeps the engine's retry numbers.** A catalogue entry may now pin its own, and the
+  node's row states the numbers that were in force for it (§ 5.3) (`names.md`, G24 and G26).
+- **File limits are recorded in the header** beside 31's ten: size, count, pages and image
+  dimensions, each an engine limit set for the deployment. The numbers are set when the slice is
+  planned (`input-kinds.md`, § Arrays and limits).
+- **The list of extraction steps leaves the header.** Each extraction has its own row (§ 4)
+  (`input-kinds.md`, § Extraction).
+- **A run fact the package reads is recorded once,** as at 31 (31 part 08 § 8.1). 32 adds the
+  account locale as the run fact `run.locale` (`input-kinds.md`, § The locale). No ruling says
+  how `runFacts` writes it.
+
+### 3.2 An input's origin
+
+An input element records its `origin`, never a `producer` (31 part 08 § 3.1;
+`producers.md`, round 1).
+
+| Origin at 32 | When | Ruling |
+|---|---|---|
+| `typed` | text typed or pasted, also into a `transcript` input | 31 part 08 § 3.1; `input-kinds.md`, § Transcripts |
+| `document` | an uploaded document | 31 part 08 § 3.1 |
+| `previous_run` | an earlier job's released deliverable; it holds that job's id and the deliverable's id, and starts model-derived | 31 part 08 § 3.1; `names.md`, G21 |
+| `form_response` | a form filled the input; it holds the form's id and the response's id | `quick-rulings.md`, #1542; `package-questions.md`, P36 |
+| `transcript` | 31's value for a transcript | 31 part 08 § 3.1 |
+
+- **`form_response` has no `field` member.** A form fills an input by the input's own id
+  (`quick-rulings.md`, #1542). At 31 a form-filled input is recorded `typed`.
+- **A deliverable released after a block is offered as a `previous_run` input from its release
+  on,** and not while it is blocked (`package-questions.md`, P41). 31 offers a deliverable only
+  when its row's state is `released` (31 part 08 § 3.1); at 32 the release is in the log of
+  events (§ 9), since the record is never reopened.
+- **Not ruled:** the origin of a file read as `.value` with no extraction, of an email's body,
+  and of a transcript file now that `transcript` is a format and no longer a channel. Round 1
+  says only that "the input element keeps its `origin`" (`producers.md`, round 1).
+- **Not ruled:** what becomes of the header entry's `kind` (`image`, `ambient-note`, `document`,
+  `transcript`) and `extractor`. The plan says it (`reconciliation.md`, point 25).
+
+### 3.3 Defaults on the record
+
+Two facts about a default are recorded, and they are different facts.
+
+- **The value equals the default.** The input's header entry gains a flag saying the submitted
+  value equals the package's `entry.default`. The engine computes it. Create does not report
+  whether a field was touched, so the flag does not say the clinician left the prefill alone
+  (`input-kinds.md`, § The input declaration).
+- **The email door applied the default.** At the email door, a required input that is left out
+  and has a default takes it, and the record says the door applied it
+  (`package-questions.md`, P10). At every other door what is submitted is what is recorded.
+- **Not ruled:** the name of either member, and whether "the door applied it" is an origin or a
+  flag.
+
+### 3.4 An input's value
+
+- **Inputs follow the same keeping rule as outputs** (§ 7.4): an input's kept leaves stay on the
+  input's record for life, and everything else is dropped after seven days
+  (`patient-data.md`, ruling 8).
+- **A file's bytes are stored with the job's retained text** and deleted after seven days. They
+  are never in telemetry, and the file's hash is kept for life (`input-kinds.md`, § The file
+  model).
+- **An image loses its EXIF at intake, and the record keeps both hashes:** as uploaded and as
+  stored. The value's `sha256` is the stored one (`input-kinds.md`, § The file model).
+
+## 4. The extraction row
+
+An input with `source.extract` set has its file read once, at the start of the job, before any
+node. The step has its own record row, tied to the input (`input-kinds.md`, § Extraction).
+
+| What the row holds | Ruling |
+|---|---|
+| `producer: "extracted"`, recorded by the engine; one value for every way of reading a file | `producers.md`, round 1 |
+| the method: read from the file by the engine's own code, or by a service | `producers.md`, round 1 |
+| the converter and its version; the parser and its version for a transcript file | `producers.md`, round 1 |
+| the service's model version, when a service read the file; for a PDF or scan converted to Markdown, the service's dated version and a mark that the result is best effort | `producers.md`, round 1; `input-kinds.md`, § The converter |
+| how the engine read a page, which is the engine's choice and not `ocr`'s | `package-questions.md`, P17 |
+| the mean and the lowest word confidence for each page when a service read the file; `null` when the engine's own code did. Per-word confidences are not stored | `producers.md`, round 1 |
+| how many page headers, footers, page numbers and page breaks were dropped | `input-kinds.md`, § The converter; `layout-model.md` |
+| how many figures and how many formulas the document held | `input-kinds.md`, § The converter |
+| for a PDF with a text layer: how many characters of the service's text differ from the text layer | `package-questions.md`, P22 |
+| `reproducible`: `true` by rule | `producers.md`, round 11; `package-questions.md`, P27 |
+
+- **A package cannot read the producer.** It is in the record, and History shows it, so the
+  record says whether an input was scanned (`producers.md`, round 1).
+- **A transcript file has an extraction row like a DOCX.** Text pasted into a `transcript` input
+  has none (`producers.md`, round 1; `input-kinds.md`, § Transcripts).
+- **The speech-to-text path, when it runs, is recorded `extracted`** like any other service read
+  (`producers.md`, round 1).
+- **31's per-account gate on mean OCR confidence carries over unchanged**
+  (`producers.md`, round 1). At 31 the confidence is logged and not recorded
+  (`reconciliation.md`, point 26).
+- **Extracted text is retained text:** it is converted to `\r\n` on arrival and dropped after
+  seven days, with its hash kept (`quick-rulings.md`, #1465, point 5; 31 part 08 § 11).
+- **The count of differing characters stays whichever way the converter goes.** If the converter
+  takes its characters from the PDF's own text layer (`package-questions.md`, P23), P22 still
+  holds; if that matching proves unreliable, P22 is what remains. **Not measured:** how often
+  the two texts differ, and whether the measured PDF's text layer held the right character
+  (`package-questions.md`, "Read for the owner's question on P17").
+- **`true` by rule rests on a check not yet made.** If the converter slice's check over days
+  shows the document service varies under one version, the owner is asked again about
+  extraction (`package-questions.md`, P27).
+- **Not ruled:** the row's key, its section in the record document, and every member name.
+
+**Example.** A fictional two-page PDF with a text layer fills `consult_draft`, whose `extract`
+gives block Markdown. The row says: `extracted`; read by a service; the converter and its
+version; the service's dated version, best effort; confidence for page 1 and page 2; 2 page
+headers and 2 page numbers dropped; 0 figures, 1 formula; 3 characters differ from the text
+layer; `reproducible` true. The text itself is in the retained text, with its hash on the
+record.
+
+## 5. Node rows
+
+A node row keeps 31's members (31 part 08 § 4) with the changes below.
+
+### 5.1 `format`, as written
+
+- **The row stores the format as the source wrote it,** in a member named `format`, on every row
+  that has a format, so that History shows it without the package
+  (`input-kinds.md`, § Text formats).
+- **Its value is a name or a named format narrowed:** `"plaintext"`, or
+  `{ "$ref": "markdown", "x-layout": "block" }`. It is never a whole schema, since an inline
+  schema is refused at 32 (`formats.md`, #1426).
+- **A deliverable row keeps its `format` member, widened** to the same two forms
+  (`input-kinds.md`, § Text formats).
+- **The hashes stay.** `formatHash`, `typeHash` and `sentFormatHash` are 31's
+  (31 part 08 § 4). A format's identity is its base name plus the keywords beside it, hashed
+  with them applied (`input-kinds.md`, § Text formats).
+- **`x-` keywords are stripped from what a model is sent, and what is stripped is recorded as
+  not sent** (`input-kinds.md`, § Text formats; 31's `notSent`, 31 part 08 § 4).
+- **Not ruled:** the value on a flow node's row. The ruling says `format` is `null` "where 31
+  writes `null` for the hashes (the flow kinds)" (`input-kinds.md`, lines 323 and 324); a flow
+  node's header does write a `format` (part 01 § 8).
+
+### 5.2 The producer and what answered the node
+
+- **Every row records the node's `producer`** (31 part 08 § 4). At 32 the values on a row are
+  `computed`, `retrieved`, `extracted` (the extraction row only), `detected`, `quoted` and
+  `generated` (`producers.md`, rounds 1, 3, 4 and 10).
+- **The row's `kind` gains `detect` and `retrieve`** (`producers.md`, rounds 3 and 4).
+
+What the row records about what answered the node:
+
+| Node | Recorded | Ruling |
+|---|---|---|
+| `agent` | the agent's name and version | 31 part 08 § 4.1 |
+| `agent` | the model entry's name and version, beside the agent's | `producers.md`, round 11 |
+| `agent` | what the service reported about the model, on every row | `producers.md`, round 11 |
+| `agent` | that the model's identity was declared, not verified | `producers.md`, round 11 |
+| `detect` | the detector and its version, in a `detector` member shaped as the `agent` member is; its model version | `producers.md`, round 3 |
+| `detect` | the model entry's name and version, as for an agent | `producers.md`, round 11 |
+| `retrieve` | the service and its version | `producers.md`, round 5 |
+| `retrieve` | the edition of the source, beside the reply's hash | `producers.md`, round 4; `package-questions.md`, P24 |
+
+- **The edition is the catalogue entry's.** A node never writes it; `lock.json` pins it at
+  publish, and the row records the edition the call used (`package-questions.md`, P24;
+  `producers.md`, round 4).
+- **A `retrieve` node's query is recorded as the node's reads,** under the existing rules:
+  hashes kept for life, text for seven days, nothing in telemetry (`producers.md`, round 4).
+  **Not ruled:** the member. A 31 node row has no `reads` member (`reconciliation.md`,
+  point 16).
+- **Not ruled:** what the row's `binding` object holds. 31 writes
+  `binding: { format, producer, via }` on an agent row (31 part 08 § 4.1). Round 10 removed
+  `bindings.json` and dropped `via`; "what the row's `binding` holds after that is not ruled; it
+  is slice 5's, with the record" (`producers.md`, round 5, amended; `input-kinds.md`, § Text
+  formats, amended).
+- **Not ruled:** the names of the members for the model entry, the service's report, the
+  declared mark, the service and the edition.
+
+### 5.3 Retries, failures and invalid replies
+
+- **A node's row states the two retry numbers that were in force for it,** whichever source they
+  came from: the catalogue entry's own `retry` numbers, or the engine's settings where the entry
+  writes `null` (`names.md`, G25 and G26). The header's `limits` keeps the engine's.
+- **The defaults are 31's:** 10 minutes of waiting in all after a `capacity` failure, and 5
+  attempts in all after a `server_error`, `timeout` or `connection` failure
+  (31 part 09 § 3.4; `names.md`, G24).
+- **`retries` and `failure` keep their shape** on `agent`, `detect` and `retrieve` rows
+  (`producers.md`, round 4, "Failures"; 31 part 08 § 4).
+- **`detect` and `retrieve` reuse eight failure kinds** and add one, `redirected`: a redirect
+  off the allowed hosts. The record keeps the status and never the address it pointed to
+  (`producers.md`, round 4, "Failures").
+- **An invalid reply of a `detect` or `retrieve` node is recorded in `invalid`,** with the
+  action `fail` and one attempt. The `reason` names the member that failed and the rule, never
+  its text, because the value could hold patient text (`producers.md`, round 4, "Failures").
+- **A retry message never quotes the reply** (31 part 08 § 4).
+- **Only the value the node finally accepted is the row's output.** Retries are recorded on the
+  row as at 31 (`producers.md`, round 11, "The comparison").
+- **Not ruled:** the names of the two retry numbers on the row; how the row shows an `onEmpty`
+  retry or an `onFailure` of `fail` (part 01 § 7.1); and whether a `detect` or `retrieve` call
+  counts against `jobAgentCalls` (`reconciliation.md`, point 19).
+
+### 5.4 Why a node was skipped: `skipReason` and `notNeededBy`
+
+At 32 a node can be skipped for two reasons: its own `if` was false, or publish's derived gate
+found that nothing that reads it needed it (part 05). The record says which.
+
+- **`skipReason` is a required enum with two values,** `own_if` and `not_needed`
+  (`gates.md`, ruling 11; `names.md`, ruling 13).
+- **`notNeededBy` names the readers whose need was false,** for `not_needed`
+  (`gates.md`, ruling 11; `names.md`, ruling 13).
+- **When both halves are false the row says `own_if`,** which is checked first
+  (`gates.md`, ruling 11).
+- **A flow node skipped by its own `if` has the state `skipped`** (`gates.md`, ruling 3).
+- **`alwaysRun` is shown** in `resolve.json`, the publish report and History
+  (`gates.md`, ruling 10).
+
+**Example.** `node.term_lookup` is read only by `node.draft_plan`, and `draft_plan`'s `if` is
+false in this run. Only the two ruled members are shown:
+
+```json
+{
+  "skipReason": "not_needed",
+  "notNeededBy": ["node.draft_plan"]
+}
+```
+
+- **Not ruled:** the shape of `notNeededBy` (the example writes an array of rooted keys as one
+  reading); what `skipReason` holds on a row that was not skipped; and what it holds on a node
+  skipped because its enclosing `if` or `case` took another branch, which is neither of the two
+  values.
+- **Not ruled:** whether a derived gate's evaluation is a decision row, and the decision site of
+  an `if` flow node's `condition` now that the same node can also have a gate under `self`
+  (31 part 08 § 5.2).
+
+### 5.5 A generated classifier's row
+
+- **A classifier that publish generates from a macro is recorded as any agent node is:** it
+  fails, retries and has a row like any other (`package-questions.md`, "Following from these";
+  `gates.md`, ruling 15).
+- **It carries a member saying it was generated from the macro** (`gates.md`, ruling 15). In
+  `resolve.json` that member is `generatedFrom` (§ 12.2).
+- **Inside a loop it has one row for each item** (`gates.md`, ruling 15).
+- **Not ruled:** its id and row key, left to slice 4's plan (`gates.md`, ruling 15), and so what
+  a macro row's `classifier` member (31 part 08 § 4.3) holds for it.
+
+### 5.6 A classifier's question
+
+- **`resolve.json` holds the question's template and its reads; the record holds it as
+  rendered** (`producers.md`, round 8). A question that places only snippet values is rendered
+  in full at publish.
+- **Not ruled:** how long the rendered question is kept. A question may place only package text
+  and kept leaves (`producers.md`, round 8; `package-questions.md`, P9), and no ruling says
+  whether that makes the rendered text a kept value.
+
+### 5.7 Item names
+
+- **An item is named by its own `title` when it is a file that has a non-empty one, and by the
+  loop's `title` and its position otherwise** (`names.md`, H16 and H30; part 01 § 3.1).
+- **No name is drawn from an input or a model's output.** So an item's name never holds patient
+  data, and it is kept for the life of the record (`names.md`, H30).
+- **31's seven-day rule for drawn names has nothing left to govern** (`patient-data.md`,
+  ruling 1, amended). At 31 a drawn name was held as `itemName: null` with `itemNameHash`
+  (31 part 08 § 4).
+- **Reasons still name items by position** (31 part 08 § 4).
+- **Lost:** in 7 fixture loops the rail and History show numbers where they showed drawn names
+  for the first week (`names.md`, H30).
+- **Not ruled:** whether the row keeps `itemNameHash` and `positionName`, and whether 31's cap
+  of 120 characters on a name stays.
+
+### 5.8 Evidence on a `quoted` node's row
+
+A `quoted` node's reply holds quotes. The engine finds each quote in what the node read and
+records the match on the row, not in the value (`producers.md`, round 2, "What the record
+keeps").
+
+- **One entry for each quote, in the value's order,** with the normalisation rule's version once
+  for the row.
+- **An entry holds:** the source, the quote's hash, whether it was found, the offset and length
+  of the match, the number of matches, and for a quote not found the nearest text with the
+  places where it differs.
+- **A `source` names one of the node's reads as `resolve.json` lists them,** with no list
+  position; the engine searches every text leaf of that read and records where it found the
+  quote (`producers.md`, round 9). A source must be a read that has text, never a file read as
+  `.value` (`package-questions.md`, P43).
+- **Offsets count Unicode code points in the value as stored,** before normalisation. `length`
+  is the match's length in the original. Row and column are not stored
+  (`producers.md`, round 2).
+- **When a quote occurs more than once** the entry keeps the first match and the number of
+  matches (`producers.md`, round 2).
+- **After the text is dropped, the offsets and hashes remain** (`producers.md`, round 2,
+  "Lineage").
+- **Not ruled:** the member names. Round 2's example (`evidence`, `normalisation`, `quotes`,
+  `quoteHash`, `found`, `offset`, `length`, `matches`, `nearest`) is marked "illustrative and …
+  settled when the slice is planned".
+
+A `detect` node's offsets are different: they sit in the value, because the detector reports
+them (`producers.md`, round 3). The engine sends a detector `\n` and converts each offset back
+to the stored `\r\n` form, so every offset a rule or History reads counts in the stored text
+(`package-questions.md`, P20).
+
+## 6. Placements and loops on the record
+
+### 6.1 One row for each placement of a macro
+
+At 32 a macro may be placed any number of times in one node (part 06). Each placement has a
+fixed number in template order, counted across everything the node's text could place, whether
+or not it is placed in a given run (`placements.md`, "Numbers").
+
+- **There is one macro row for each placement,** with the id
+  `<row key>/macro:<macro id>:<n>` on every macro row, a macro placed once included
+  (`placements.md`, "The record"). 31's id is `<row key>/macro:<macro id>`
+  (31 part 08 § 2.3).
+- **A placement that is not placed still has a row saying so.** The rows have no gaps; only the
+  prompt does (`placements.md`, "Numbers").
+- **The macro's `if` is decided once for the node instance** and shared by all its placements.
+  Each placement is rendered on its own and has its own entry (`placements.md`, "Placed more
+  than once").
+- **A nested part or macro is offered only when every `if` above it holds, and its row's
+  `decisions` lists the whole chain** (`placements.md`, "What may nest").
+- **A condition for one placement is a part around it.** The macro's `if` and the part's `if`
+  are both recorded as named decisions (`placements.md`, "A condition for one placement").
+- **Renderer uses keep 31's numbering,** which already counts across everything the node's text
+  could place (31 part 08 § 2.3).
+
+**Example.** `node.draft_plan` places `follow_up_advice` twice: once in its body, and once
+inside the part `short_visit`. In this run the macro's `if` holds and the part's `if` is false.
+
+```
+node.draft_plan/macro:follow_up_advice:1    offered; macro.follow_up_advice.1.content found once
+node.draft_plan/macro:follow_up_advice:2    not offered: part short_visit was not placed
+                                            decisions: the macro's if, the part's if
+```
+
+- **Not ruled:** how a part's placements appear in the record (`units` entries with their
+  numbers), left to the placements plan (`placements.md`, "Left to the plan"); and how the
+  record shows the node's marker sentence (`macros-round.md`, "Left to that plan").
+- **Not measured:** a numbered marker on a model. The plain marker was placed correctly 12 times
+  of 12 (`placements.md`, "The record").
+
+### 6.2 The full chain of `for`s
+
+- **The record keeps each read site's full chain of `for`s** (`quick-rulings.md`, #1550). 31
+  holds only the nearest one (a deliverable site's `loop`, 31 part 08 § 10), so a blocked
+  deliverable does not mark the source of an outer loop that writes no output of its own.
+- **The mark covers the chain and nothing further upstream.** Marking everything upstream is the
+  lineage view's job (`quick-rulings.md`, #1550).
+- **Not chosen:** deriving the chain from the package's graph when History draws the page, which
+  would make the mark depend on the package still being readable.
+- **Not ruled:** the member that holds the chain and its shape.
+
+## 7. What is kept for life, and what is dropped after seven days
+
+### 7.1 What "kept" means
+
+- **`kept` means "the value cannot hold free text".** It does not mean "the value says nothing
+  about the patient". A kept `true` on "is this urgent?" is a fact about a patient, held for the
+  life of the record. The design says so plainly (`patient-data.md`, ruling 2).
+- **The record as a whole is handled as patient data for its life** (`patient-data.md`,
+  ruling 13).
+- **Retention goes by where text came from and what type it has, not by what it says,** and it
+  holds for every package, medical or not (31 part 08 § 11).
+
+### 7.2 Which leaves are kept
+
+Every leaf of a format gets two derived labels. Nothing is declared but the author's mark
+(`producers.md`, round 7).
+
+| Leaf | Class | Kept | Ruling |
+|---|---|---|---|
+| a boolean | exact | yes: every possible value is the author's | `producers.md`, round 7 |
+| a string with an enum; a constant | exact | yes | `producers.md`, round 7 |
+| a number or a date | exact | no: it is patient data by default | `patient-data.md`, ruling 4 |
+| a number or a date marked `"x-patientData": false` | exact | yes: the author's recorded claim | `patient-data.md`, ruling 4; `names.md`, ruling 22 |
+| a plain `string`; every text format | open | never; the mark is refused on them | `patient-data.md`, ruling 3 |
+
+- **A nullable member follows its other arm, and a list its element** (`producers.md`, round 7).
+- **A row keeps the values of its kept leaves for the life of the record,** for every producer,
+  whatever the value was derived from (`producers.md`, round 7; `patient-data.md`, "Read and
+  counted").
+- **The mark is the author's claim.** Publish does not check it through the node's reads. It
+  lists every claim in the publish report (`patient-data.md`, ruling 4).
+- **Where the mark is written** is part 01 § 14.1: on a leaf in a format file, or in the
+  narrowing where a named format is used. It is only a mark, not a new type
+  (`patient-data.md`, ruling 9; `package-questions.md`, P44).
+- **The migration writes no mark.** Nothing is claimed that an author did not claim
+  (`patient-data.md`, ruling 12).
+- **What the mark buys is one thing:** History shows the value itself after the week
+  (`patient-data.md`, ruling 7).
+- **31 already keeps some numbers derived from patient data:** a check's `passed` and `total`
+  stay for life (31 part 08 § 6). No ruling changes that.
+- **The words are "exact", "kept" and "reproducible".** "Verifiable" is not used: an exact
+  answer from a model can be compared, not shown to be right (`producers.md`, round 7).
+- **The law was recalled by the agent and not re-read.** The ground for "a number or date cannot
+  be derived as safe" is the agent's memory of HIPAA's Safe Harbor list and Ontario's PHIPA
+  (`patient-data.md`, "Read and counted").
+
+### 7.3 Hashes
+
+- **No keyed hash** (`patient-data.md`, ruling 5).
+- **The whole-output hash stays for life, as 31 has it,** also when the output is one date or
+  one number. Dropping it would make a rerun of such a node report `cannot_compare` after a
+  week (`patient-data.md`, ruling 6).
+- **Every leaf claimed `reproducible: true` on an object format has its own entry on the row:**
+  the value where the leaf is kept, and its own plain hash otherwise, with the whole-output hash
+  beside them. A rerun can then say which leaf differed (`producers.md`, round 7).
+- **An unmarked number or date leaf that is claimed gets its own plain hash, kept for life**
+  (`patient-data.md`, ruling 7). This closes round 7's gap.
+- **A list leaf has one hash over its values in order** (`producers.md`, round 7).
+- **The per-leaf record nests as the format nests:** a group for each object member, each leaf
+  in its group with its kept value or its hash, each leaf addressable under its row's key. A
+  group carries no status, tokens or retries; those are the call's (`producers.md`, round 8,
+  "The record").
+- **A hash of a small value is patient data.** A hash of a boolean, a date, a number or an enum
+  can be reversed by trying every value. The design states this handling rule
+  (`patient-data.md`, ruling 13). 31 says the same of short values (31 part 08 § 11). The hash
+  of a partly copied selection (§ 9.3) and of a release reason fall under it too
+  (`review-delivery.md`, ruling 17).
+- **Not ruled:** the member names of the per-leaf entries; and what a row holds for a kept leaf
+  that sits inside a list (round 7 gives a list leaf "one hash over its values in order" and
+  also keeps "the values of its `kept` leaves").
+
+### 7.4 Inputs
+
+- **An input's kept leaves stay on the input's record for life:** booleans, enums, and a number
+  or date the author marked. Everything else is dropped after seven days, as at 31
+  (`patient-data.md`, ruling 8).
+- **Not ruled:** how the kept values and per-leaf hashes of an input sit on its record
+  (`patient-data.md`, "Left to slice 5's plan").
+
+### 7.5 The retention table at 32
+
+| Kept for the life of the record | Dropped seven days after completion |
+|---|---|
+| every hash, key, id, status, count, clock and token figure (31) | replies, prompts as sent, composed deliverables (31) |
+| the value of every kept leaf of a node's output and of an input (§ 7.2) | the value of every other leaf: text, and an unmarked number or date |
+| titles, and every item name (§ 5.7) | input text, held inputs and file bytes |
+| printed conditions, `failWith` sentences, template sites (31) | extracted text |
+| decision results, check verdicts, `passed` and `total`, states and reasons (31) | a blocked deliverable's text, with its hash kept (31) |
+| `skipReason` and `notNeededBy` | the reason a clinician writes for a release; its hash is kept (§ 9.3) |
+| run facts, and the outputs of run spots that read raw `run.*` facts only (31) | renderer inputs and outputs; a `check_result`'s `uncovered` and `untested` lists (31) |
+| `resolveHash`, `lockHash`, `versionsRan`, `recordHash`; what answered each node (§ 5.2) | the text behind profile reads, and profile-carrying text (31) |
+| the extraction row's versions and counts (§ 4); evidence offsets and hashes (§ 5.8) | the text of a `retrieve` node's query |
+| the log of events: ids, times, hashes, the account's id and email (§ 9) | |
+
+Rows marked (31) are 31 part 08 § 11, unchanged. The sweep deletes text blobs and never rewrites
+a row (31 part 08 § 1.1).
+
+### 7.6 Example
+
+A fictional package format, `urgency_check`, on an `agent` node:
+
+| Leaf | Type | `expect.reproducible` | After seven days the row holds |
+|---|---|---|---|
+| `urgent` | boolean | `true` | the value, `true` |
+| `kind` | enum | `false` | the value, `follow_up` |
+| `weeks_until_review` | number, unmarked | `true` | its own hash; the value is gone |
+| `standard_year` | number, `"x-patientData": false` | `false` | the value, `2026`; History shows it as claimed |
+| `reason` | `plaintext` | `false` | nothing of its own |
+
+The whole-output hash is kept beside them. The hash of `weeks_until_review` can be reversed by
+trying small numbers, so the record is handled as patient data. The publish report lists the
+claim on `standard_year`.
+
+## 8. Telemetry
+
+- **No kept value and no per-leaf hash is sent to telemetry** (`patient-data.md`, ruling 11).
+- **The shared model caller logs the length and SHA-256 of every prompt, and the length of
+  every reply.** It stops logging the SHA-256 of a reply (`patient-data.md`, ruling 14).
+- **Why the two differ:** a reply can be one small value, so its hash is the value in disguise;
+  a prompt always holds free text (`patient-data.md`, ruling 14).
+- **A reply is still matched by job, node and attempt** (`patient-data.md`, ruling 14).
+- **The change is in shared code, so it also applies to 31 jobs,** in telemetry only
+  (`patient-data.md`, ruling 14).
+- **Not chosen:** dropping both hashes, or leaving the line and handling telemetry as patient
+  data, which #245 was written to avoid.
+- **A `retrieve` node's query is never in telemetry** (`producers.md`, round 4).
+- **File bytes are never in telemetry** (`input-kinds.md`, § The file model).
+- **Kept from 31:** no clinical text in telemetry; the engine's own activities log the package's
+  `resolveHash` and no output hash; peak concurrency goes to telemetry only
+  (`patient-data.md`, "Telemetry"; 31 part 08 § 12).
+- **Not checked:** queries saved outside the repository that read the reply's hash line. No
+  script or query in the repository does. One test pins the line's form, and
+  `docs/CONFIGURATION.md` describes it; both change with the code (`patient-data.md`, "Left to
+  slice 5's plan").
+
+## 9. The seal, and the log of events after it
+
+### 9.1 The seal
+
+- **The record is sealed when delivery ends,** and `recordHash` is set then, as at 31
+  (31 part 08 § 1.1; `review-delivery.md`, "Read in the code").
+- **The record is never reopened** (`review-delivery.md`, ruling 7).
+- **Delivery at the end of the job is automatic, as at 31.** A released deliverable goes out at
+  once; there is no approval step for a deliverable that passes (`review-delivery.md`,
+  ruling 1). Those deliveries are delivery rows inside the sealed record (31 part 08 § 10).
+- **"Sent" means Microsoft Graph accepted the request.** No delivery status is read back
+  (`review-delivery.md`, "To state in the design").
+
+### 9.2 The stages that are hashed
+
+| Stage | Hashed | Ruling |
+|---|---|---|
+| the composed text | yes, as at 31 (`composedHash`) | 31 part 08 § 10 |
+| the plain-text projection | yes | `review-delivery.md`, ruling 4 |
+| the bytes sent: each attachment and the message body | yes | `review-delivery.md`, ruling 4 |
+| the unencrypted PDF | no: the engine never sends one, so the hash would match no file anyone holds | `review-delivery.md`, ruling 4 |
+
+- **Milestone 40 shows the hashes in History.** A holder compares with any SHA-256 tool
+  (`review-delivery.md`, ruling 15).
+- **Not measured:** whether two renders of one PDF give the same bytes. The promise that a PDF
+  renders again byte for byte goes to Milestone 42 with #1540 (`review-delivery.md`, ruling 4
+  and "Not measured").
+- **Not ruled:** where each stage's hash sits (the delivery row, or a member of its own) and
+  the members' names. Email is built by Graph, so the full message's bytes are not available to
+  hash (`review-delivery.md`, "Read in the code"); the ruling hashes each attachment and the
+  body.
+- **Not ruled:** what the plain-text projection is at 31, left to slice 5's plan
+  (`review-delivery.md`, "Left to slice 5's plan").
+
+### 9.3 The log: `events`
+
+Things that happen after the seal go into a log beside the sealed record
+(`review-delivery.md`, ruling 7). The log is the record's `events` (`names.md`, ruling 17).
+
+| Kind | When | What the entry records | Ruling |
+|---|---|---|---|
+| `release` | the clinician releases a blocked deliverable | who, when, the hash of the required reason, and which of the two blocks it was: the check failed, or the check could not run | `review-delivery.md`, rulings 3 and 10 |
+| `delivery` | a delivery after the seal: a released deliverable sent to its declared destinations | ids, times and hashes | `review-delivery.md`, rulings 7 and 11; `names.md`, ruling 17 |
+| `copy` | the Copy button | who, when, and the hash of the copied text | `review-delivery.md`, ruling 6 |
+| `copy_partial` | a manual select-and-copy of part of the text | who, when, and the hash of the selection | `review-delivery.md`, ruling 17 |
+
+`edit` joins the kinds with in-app editing, #1616, in Milestone 41 (`names.md`, ruling 17;
+`review-delivery.md`, ruling 8).
+
+- **Each entry is chained by hash.** Each entry holds the hash of the entry before it, and the
+  first holds the record's hash (`review-delivery.md`, ruling 7).
+- **An entry holds ids, times and hashes, and the account's internal id and its email**
+  (`review-delivery.md`, rulings 7 and 13). The email is the readable one of the two. It is the
+  clinician's own data.
+- **Entries are kept for the life of the record** (`review-delivery.md`, ruling 7).
+- **A closed account's email stays in its log entries.** The clinician still stands by those
+  records. Either the whole set is deleted with every account detail, or, where records must be
+  kept, the contact information stays so that a document can be matched to the person
+  responsible for it (`review-delivery.md`, ruling 19).
+- **The release reason is free text,** so it is dropped after seven days and its hash is kept
+  (`review-delivery.md`, ruling 3).
+- **The hash of a partial copy can be reversed,** since a selection can be one word. It is
+  handled as patient data, like every small-value hash (`review-delivery.md`, ruling 17).
+- **A copy goes ahead when its recording fails,** with a visible warning, and the page keeps
+  trying to record it (`review-delivery.md`, ruling 16).
+- **The log shows uses of copy on the page only:** the button, and a manual select-and-copy. A
+  screenshot, a printout or retyping cannot be seen (`review-delivery.md`, ruling 16).
+- **A released document carries no mark.** The release is shown in the log and History
+  (`review-delivery.md`, ruling 12).
+- **"Download record" gives the sealed record and its log together**
+  (`review-delivery.md`, ruling 18; `package-questions.md`, P45).
+- **To be revisited after the move to XML:** #1615, in Milestone 44
+  (`review-delivery.md`, ruling 7).
+
+What a release does to the record:
+
+- **Only the signed-in user of the job's owning account may release** (`review-delivery.md`,
+  ruling 2).
+- **A release is possible only while the blocked text exists,** which is seven days. `held` and
+  `failed` deliverables have nothing to release (`review-delivery.md`, ruling 11).
+- **A release sends the deliverable to its declared destinations at once and enables Copy**
+  (`review-delivery.md`, ruling 11). An `emr` or `zip` destination stays recorded as not sent
+  (`package-questions.md`, P39). A blocked deliverable in a bundle is sent alone
+  (`package-questions.md`, P40).
+- **The sealed row does not change.** The deliverable's row stays as it was sealed, and the
+  release and its deliveries are entries in `events` (`review-delivery.md`, ruling 7).
+
+**Example.** A fictional job seals with `deliverable.note` blocked by `check.coverage`. Two days
+later the clinician releases it and then copies it.
+
+```
+the sealed record                     recordHash R
+events
+  1  release       previous: R        deliverable.note; the check failed; the reason's hash;
+                                      the account's id and email; the time
+  2  delivery      previous: hash(1)  deliverable.note to email; the hashes of the bytes sent;
+                                      the time
+  3  copy          previous: hash(2)  deliverable.note; the hash of the copied text;
+                                      the account's id and email; the time
+```
+
+After seven days the reason's text is gone. Entries 1 to 3 stay.
+
+**Not ruled, for the log:**
+
+- **Where `events` sits.** `review-delivery.md`, ruling 7, puts the log "beside the sealed
+  record"; `names.md`, ruling 17, calls it "the record's `events`". The sealed document is
+  hashed once and leaves out what changes after the end of the job (31 part 08 § 1.2), so
+  `events` cannot be inside the hashed bytes; no ruling says where it is stored or served.
+- **The log's storage, its order when two events arrive at once, and its storage version**
+  (`review-delivery.md`, "Left to slice 5's plan").
+- **An entry's member names, and the bytes an entry's hash is taken over.**
+- **What an entry holds when the account has no email.** An account's email can be absent
+  (`review-delivery.md`, ruling 13).
+- **What `AccountClosure` does to records today,** to be checked against ruling 19
+  (`review-delivery.md`, "Left to slice 5's plan").
+- **Whether a release changes how long the released text is kept.**
+
+## 10. The rerun comparison
+
+Up to version 30 a rerun was compared with its source job. At 31 nothing is compared. 32
+restores the comparison, built on `expect.reproducible` (`producers.md`, round 7; #1596).
+
+### 10.1 What makes a job a rerun
+
+- **A job is a rerun only when the clinician starts it as a rerun of one named earlier job of
+  their own account** (`package-questions.md`, P26).
+- **The engine never searches for a match** (`package-questions.md`, P26).
+- **No job is compared across accounts** (`package-questions.md`, P26).
+- **When the earlier inputs are gone, the clinician gives them again and names the job.** The
+  engine checks the package version and the input hash, and reports `cannot_compare` if they
+  differ (`package-questions.md`, P26). So a comparison does not need the engine to have held
+  the inputs (`producers.md`, round 7).
+
+### 10.2 The outcome
+
+- **The outcome is an enum:** `matches`, `differs` or `cannot_compare`, for each compared node
+  or leaf (`producers.md`, round 11; `names.md`, ruling 16).
+- **`cannot_compare` has a `reason` enum beside it** (`producers.md`, round 11).
+- **`null` is reserved for "not a rerun"** (`producers.md`, round 11).
+- **The job's overall verdict is derived from its nodes' outcomes** (`producers.md`, round 11).
+- **Why not a boolean:** `null` already means "not computed", and "cannot be compared" needs a
+  reason (`producers.md`, round 11).
+
+The reasons for `cannot_compare` that the rulings give:
+
+| Reason | Ruling |
+|---|---|
+| a different package version, or a different input hash | `package-questions.md`, P26; `producers.md`, round 7 |
+| a different engine version | `producers.md`, rounds 7 and 11 |
+| different reads: what the node read is not the same | `producers.md`, round 11 |
+| a profile that changed between the two jobs, for the nodes that read it | `producers.md`, round 11 |
+
+Two reasons round 11 listed have fallen away: "the earlier value gone after seven days" and "a
+number or date leaf with no hash of its own". The whole-output hash stays for life, and a
+claimed number or date leaf has its own hash (`patient-data.md`, rulings 6 and 7). A third,
+"an agent whose definition does not pin enough to repeat", was removed by round 11 itself: under
+it the mark would never be checked while the agents run on the stand-in
+(`producers.md`, round 11).
+
+### 10.3 What is compared
+
+- **One rule for every kind: a node is compared only when what it read is the same** and the
+  engine version is the same. For an agent that means the same sent text
+  (`producers.md`, round 11).
+- **Only the value the node finally accepted is compared.** Retries are recorded and not
+  compared, and the same seed is used on every attempt (`producers.md`, round 11).
+- **A value that depends on run facts is compared on its run-neutral hash**
+  (`producers.md`, round 11; 31 part 08 § 8.2).
+- **On an object format the comparison is leaf by leaf,** using each claimed leaf's kept value
+  or its own hash (§ 7.3), so a rerun says which leaf differed, after seven days too
+  (`producers.md`, round 7; `patient-data.md`, ruling 7).
+- **`expect.reproducible` is an expectation, and the comparison is the evidence.** `true` means
+  a difference is a fault. `false` means a difference is expected and proves nothing
+  (`producers.md`, "`reproducible`" and round 11).
+- **Beside the outcome the engine shows whether the model is open or closed weight and what was
+  pinned** (`producers.md`, round 11).
+- **A `retrieve` node fails its expectation only when the arguments and the edition are both the
+  same and the reply differs.** The same arguments with a new edition is recorded as a change of
+  edition (`producers.md`, round 4).
+- **An extraction is compared like with like:** a difference under the same converter and
+  service version is a fault, and under a new service version it is an expected change
+  (`producers.md`, "`reproducible`").
+- **Rows are matched by key,** so a renamed node breaks the match; a node's history across
+  renames is #1594, outside 32 (`quick-rulings.md`, #1594; `SESSION-LOG.md`, line 1087).
+
+**Example.** A fictional rerun of a job of the same account, same package version, same input
+hash, same engine version. The account's signature block changed between the two jobs.
+
+| Node or leaf | `expect.reproducible` | Outcome |
+|---|---|---|
+| `node.visit_kind_check`, leaf `kind` | `true` | `matches`: the kept value is `follow_up` in both |
+| `node.urgency`, leaf `weeks_until_review` | `true` | `differs`: the leaf's own hash is not the same |
+| `node.note`, a `rendered` node that reads `node.urgency` | `true` | `cannot_compare`: different reads |
+| `node.closing_block`, a `rendered` node whose value carries profile text | `true` | `cannot_compare`: the profile changed |
+
+**Not ruled, for the comparison:**
+
+- **The values of the `reason` enum.** Round 11 gives the reasons in words and says "the exact
+  names can change in the names round"; the names round kept the three outcomes
+  (`names.md`, ruling 16) and named no reason.
+- **Where the outcomes are stored,** and when they are computed: on the new job's rows before
+  its seal, or beside the record.
+- **How the job's verdict is derived** from its nodes' outcomes.
+- **Whether a node or leaf whose `expect.reproducible` is `false` gets an outcome.**
+- **The member that names the earlier job,** and the door the clinician uses to start a rerun.
+- **The seed's value and who sets it** (`producers.md`, round 11, "Left to the plan").
+- **History's line for the comparison's context** (`producers.md`, round 11, "Left to the
+  plan").
+
+**Not measured or checked:** which open-weight models will be used and how repeatable each is.
+Every measurement used the closed-weight stand-in, on which 32 goes to production
+(`package-questions.md`, P29). A hosted model cannot promise the same output, read in
+Microsoft's documentation (`producers.md`, round 11, "Facts found first"). Hardware is not
+pinned; a difference caused by it cannot be told from a fault (`producers.md`, round 11).
+
+## 11. What History shows in Milestone 40
+
+The rulings name these things as shown in History:
+
+| Shown | Ruling |
+|---|---|
+| a Release button with its required reason, on a blocked deliverable | `review-delivery.md`, ruling 9 |
+| that the check did not run, when that was the block | `review-delivery.md`, ruling 10 |
+| the Copy button calling the Api, with a warning when a copy could not be recorded | `review-delivery.md`, rulings 9 and 16 |
+| the log of events, with each release | `review-delivery.md`, rulings 9 and 12 |
+| the hashes of the stages | `review-delivery.md`, ruling 15 |
+| each leaf's class and `kept` flag, read-only, and a claimed leaf as claimed | `producers.md`, round 7; `patient-data.md`, ruling 10 |
+| each group of a per-leaf record as its own line, with its answer and reason | `producers.md`, round 8 |
+| the `extracted` producer on an input | `producers.md`, round 1 |
+| each row's format, without the package | `input-kinds.md`, § Text formats |
+| `alwaysRun`, and a generated classifier like any node | `gates.md`, rulings 10 and 15 |
+| item names by `title` or by position | `names.md`, H16 |
+| the value of a marked number or date after the week | `patient-data.md`, ruling 7 |
+
+- **Waiting for Milestone 41:** a "check this file" page, in-app editing, the Editor's marks and
+  every other screen (`review-delivery.md`, rulings 8, 9 and 15; `producers.md`, round 7).
+- **History keeps opening records of every version** (`triage.md`, "Moved to Milestone 41").
+- **Not ruled:** how History orders and draws rows of the new kinds. 31's History orders
+  sections by kind, and both it and the diagram need rows for `detect` and `retrieve`
+  (`reconciliation.md`, point 24).
+- **Two notes disagree on how much of this is built in Milestone 40;** see § 15.2, item 1.
+
+## 12. `resolve.json` and `lock.json`
+
+Both stay evidence written at publish, never authored, and the record pins their hashes
+(31 part 07 § 1; 31 part 08 § 3). This section gives only what the rulings change.
+
+### 12.1 Names and groups
+
+- **`resolve.json` mirrors the groups of the authored files** (`names.md`, H1): `expect`,
+  `dependsOn`, `prompt`, `stop`, `body`, `entry`, `source`, `delivery` and the rest of part 01.
+- **The compiled `ret` and `nodes` become `returnsKey` and `children`** (`names.md`, ruling 6).
+  At 31 these are the derived members that hold the returned node's rooted key and the
+  children's rooted keys (31 part 07 § 2.5). The authored `body: { nodes, returns }` is carried
+  as written.
+- **`requires.features` values are renamed.** Three of 31's five hyphenated values are
+  `features` values: `macro-markers`, `run-spots` and `check-loops` (31 part 07 § 3.1). They
+  follow the case rule; their new spellings are left to slice 6's plan
+  (`names.md`, ruling 24 and "Left to slice 6's plan").
+- **`requires.spec` is 32** (`plan-01-scaffold.md`, Task 1).
+
+### 12.2 New members
+
+| In `resolve.json` | What it holds | Ruling |
+|---|---|---|
+| `generatedFrom`, on a node entry | `null`, or `{ "macro": "<name>" }` on a classifier that publish generated from a macro | `names.md`, ruling 14; `gates.md`, ruling 15 |
+| each leaf's labels, on each node's entry | its class (`exact` or `open`), its `kept` flag, and `keptBecause` | `producers.md`, round 7; `patient-data.md`, ruling 10 |
+| `keptBecause` | `closed_type` (kept by its type) or `author_claim` (the author's mark) | `names.md`, ruling 15 |
+| the placement list | every placement of every node with its number and its source chain | `placements.md`, "Numbers" |
+| a classifier's question | its template and its reads | `producers.md`, round 8 |
+| `alwaysRun` | shown as written | `gates.md`, ruling 10 |
+| `requires.kinds` | gains `detect` and `retrieve` | `producers.md`, decided 2026-12-06 |
+| `requires.detectors`, `requires.services` | shaped like `requires.agents`: name to exact version, `{}` for none | `producers.md`, decided 2026-12-06 |
+| `requires.operations` | lists `first` and `last` when used | `producers.md`, decided 2026-12-06 |
+
+- **The leaf labels are written only in `resolve.json`.** The record does not store them
+  (`producers.md`, round 7). The member is named `leaves` in round 7, and "the name is the
+  plan's". A leaf inside a list is one path, `findings[].certainty`. Round 8 says the per-leaf
+  shape "nests as the format nests … in `resolve.json`'s `leaves` as well".
+- **One version of each name in `requires`,** for agents, detectors and services
+  (`producers.md`, round 5).
+- **The placement numbers are visible here because here they are always true.** The source
+  files hold none (`placements.md`, "Numbers").
+- **A generated node is written only in `resolve.json`,** never in the source
+  (`gates.md`, ruling 15).
+
+**Example.** A fragment of the entry of a classifier that publish generated for the macro
+`follow_up_advice` in `node.draft_plan`. Only members named by a ruling are shown, with round
+7's `leaves` under its working name; the entry's key is not ruled.
+
+```json
+{
+  "generatedFrom": { "macro": "follow_up_advice" },
+  "leaves": {
+    "answer": { "class": "exact", "kept": true, "keptBecause": "closed_type" },
+    "reason": { "class": "open", "kept": false }
+  }
+}
+```
+
+A `for` node's entry, the same way:
+
+```json
+{
+  "body": { "nodes": ["draft"], "returns": "node.sections.draft" },
+  "children": ["node.sections.draft"],
+  "returnsKey": "node.sections.draft"
+}
+```
+
+### 12.3 Removed members
+
+- **`via` is dropped from `resolve.json` and `lock.json`.** It recorded which route found a
+  binding, and there is one route now: the node's `using`. The reserved value `"producer"` goes
+  with it (`producers.md`, round 10).
+- **No `semantics` block is added** (`quick-rulings.md`, #1455).
+- **A function's inner edges are not added to `graph`** (`quick-rulings.md`, #1527).
+
+### 12.4 What `lock.json` pins
+
+- **The version of each agent and detector a node names with `using`.** `using` holds only the
+  name (`producers.md`, round 11).
+- **The model entry's version** for each agent and detector. A published package version keeps
+  the model it was published with (`producers.md`, round 11).
+- **A service's edition,** through its catalogue entry's version. A published package keeps the
+  edition it was published with (`package-questions.md`, P24).
+- **The registry file of keywords that may sit beside a `$ref`** (`input-kinds.md`, § Text
+  formats).
+- **ICU data for the supported locales** (`input-kinds.md`, § The locale).
+- **A job is refused at its start when the deployment serves another model version than the
+  package pinned,** with a sentence saying the package must be published again
+  (`package-questions.md`, P25).
+- **A catalogue entry's own retry numbers are pinned with the entry's version,** so they reach
+  a package when it is published again (`names.md`, G25).
+
+**Not ruled, for the two documents:**
+
+- **What `lock.json` and `resolve.json` show for a model:** "a `models` list beside `agents`" is
+  left to the plan (`producers.md`, round 11, "Left to the plan").
+- **What becomes of `resolve.json`'s `bindings` member** now that `bindings.json` is removed.
+  Round 3 renamed its `agentName` and `agentVersion` to `{ name, version }`; round 10 then
+  dropped `via` and removed the file it mirrors, and says nothing of the member.
+- **The shape of the placement list** (`placements.md`, "Left to the plan"), and how
+  `resolve.json` shows the marker sentence (`macros-round.md`, "Left to that plan").
+- **The name and exact shape of `leaves`,** and where `keptBecause` sits on a leaf that is not
+  kept.
+- **The id and key of a generated classifier's entry** (`gates.md`, ruling 15).
+- **`documentVersion` of each document at 32,** and the new entries of the closed
+  `resolve.schema.json` (`reconciliation.md`, point 5; `producers.md`, round 5, "Left for the
+  plan").
+
+## 13. What applies to 32 jobs only
+
+| Thing | 32 jobs | 31 jobs and older | Ruling |
+|---|---|---|---|
+| the recorded copy, the `events` log and release | yes | no: a 31 job's Copy stays unrecorded | `package-questions.md`, P38 |
+| snake_case values in the record | yes | records stay as they are | `names.md`, G21 |
+| kept leaves, per-leaf hashes, the rerun comparison | yes | no; a 31 job's rerun verdict is `null` | `producers.md`, rounds 7 and 11 |
+| macro rows for each placement, `skipReason`, the extraction row | yes | no | §§ 4 to 6 |
+| the reply's hash no longer logged | yes | yes: the change is in shared code | `patient-data.md`, ruling 14 |
+| sent messages no longer saved to Sent Items | yes | yes: the change is in shared code | `review-delivery.md`, ruling 5 |
+
+Until ruling 5 is built, the service mailbox keeps every sent message with its attachments,
+outside the seven-day rule. **Not checked:** what the mailbox holds now, and whether anyone
+relies on it to trace a sent message (`review-delivery.md`, "Not checked").
+
+## 14. Changes from 31
+
+| Where | 31 | 32 | Ruling |
+|---|---|---|---|
+| Storage | storage 12 | one new storage version, changed in place on dev | `package-questions.md`, P37; `names.md`, G21 |
+| Values | some hyphenated (`server-error`, `previous-run`) | snake_case (`server_error`, `previous_run`) | `names.md`, G21 |
+| Line endings in hashed text | `\n` | `\r\n`; a prompt is sent with `\n` | `quick-rulings.md`, #1465 |
+| A form-filled input's origin | `typed` | `form_response`, with the form's and the response's ids | `package-questions.md`, P36 |
+| An input's header entry | no default flag | a flag for a value equal to the default; a note that the email door applied the default | `input-kinds.md`; `package-questions.md`, P10 |
+| Extraction | steps listed in the header (`converter`, `parser`, `ocr`) | a row of its own, `producer: "extracted"`, with confidence, counts and the count of differing characters | `input-kinds.md`; `producers.md`, round 1; `package-questions.md`, P22 |
+| A row's format | hashes only; a name on a deliverable row | `format` as written, on every row that has one | `input-kinds.md`, § Text formats |
+| `producer` on a row | `generated`, `computed` | also `quoted`, `detected`, `retrieved`, `extracted` | `producers.md`, rounds 1 to 4 and 10 |
+| A row's `kind` | eight kinds | also `detect`, `retrieve` | `producers.md`, rounds 3 and 4 |
+| What answered an agent node | the agent's name, version and binding | also the model entry's name and version, the service's report, the declared mark; `binding` not ruled | `producers.md`, rounds 10 and 11 |
+| Retry numbers | in the header's `limits` only | also on each node's row, as in force | `names.md`, G26 |
+| Failure kinds | ten | `redirected` added for `detect` and `retrieve` | `producers.md`, round 4 |
+| A skipped node | `stateReason` and its decision | also `skipReason` (`own_if`, `not_needed`) and `notNeededBy` | `gates.md`, ruling 11; `names.md`, ruling 13 |
+| A macro row's id | `<row key>/macro:<macro id>`, one row for each macro | `<row key>/macro:<macro id>:<n>`, one row for each placement, unplaced ones included | `placements.md`, "The record" |
+| An item's name | kept only when drawn from package text; else dropped after seven days | always package text or a position; always kept | `names.md`, H30 |
+| A read site's loops | the nearest `for` | the full chain of `for`s | `quick-rulings.md`, #1550 |
+| A quoted node | none | an evidence entry for each quote | `producers.md`, round 2 |
+| A model's reply | whole-output hash kept; every value dropped after seven days | kept leaves kept for life; a per-leaf entry for each claimed leaf | `producers.md`, round 7; `patient-data.md` |
+| A number or date leaf | dropped after seven days | dropped unless marked `"x-patientData": false`; its own hash when claimed | `patient-data.md`, rulings 4 and 7 |
+| An input's values | dropped after seven days | kept leaves stay for life | `patient-data.md`, ruling 8 |
+| Telemetry | the length and SHA-256 of every prompt and every reply | the reply's hash is no longer logged | `patient-data.md`, ruling 14 |
+| A blocked deliverable | never delivered; "a later release" left to Milestone 40 | releasable by the clinician; the release is an `events` entry | `review-delivery.md`, ruling 3 |
+| Delivered bytes | not hashed | the plain-text projection and the bytes sent are hashed | `review-delivery.md`, ruling 4 |
+| After the seal | nothing is recorded | `events`: `release`, `delivery`, `copy`, `copy_partial`, chained by hash | `review-delivery.md`, ruling 7; `names.md`, ruling 17 |
+| Copy | in the browser only, unrecorded | recorded through the Api | `review-delivery.md`, ruling 6 |
+| Download record | the sealed record | the sealed record and its log | `package-questions.md`, P45 |
+| A rerun | not compared; the verdict is `null` | `matches`, `differs` or `cannot_compare` for each node or leaf | `producers.md`, rounds 7 and 11; `package-questions.md`, P26 |
+| `resolve.json` | derived `ret`, `nodes` | `returnsKey`, `children` | `names.md`, ruling 6 |
+| `resolve.json` | none | `generatedFrom`, the leaf labels with `keptBecause`, the placement list | `names.md`, rulings 14 and 15; `placements.md` |
+| `resolve.json`, `lock.json` | `via` on a binding | dropped | `producers.md`, round 10 |
+| `requires` | `kinds`, `agents`, hyphenated `features` | also `detect`, `retrieve`, `detectors`, `services`; `features` renamed | `producers.md`, decided 2026-12-06; `names.md`, ruling 24 |
+| `lock.json` | the agents catalogue's version | also each agent's, detector's and model entry's version, and a service's edition | `producers.md`, round 11; `package-questions.md`, P24 |
+
+## 15. Not ruled, and left to the plans
+
+### 15.1 Gaps
+
+1. **The record's member names at 32.** The names round covers authored files and catalogue
+   entries; "the record is left to slice 5's plan" (`names.md`, H1). Open with it: whether a
+   row's `label` becomes `title`; whether the flags regroup as `dependsOn`; what a `for` row
+   writes for `parallel` now that it is one integer and `itemLabel` is gone.
+2. **The storage version's number, and the provenance contract's changes** (§ 1.2).
+3. **The full list of the record's values that change spelling** (§ 2), left to slice 6's plan.
+4. **Origins** of a file read as `.value`, an email's body and a transcript file; the header
+   entry's `kind` and `extractor` (§ 3.2).
+5. **The two default members:** their names, and whether "the door applied it" is an origin or
+   a flag (§ 3.3).
+6. **The extraction row:** its key, its section and its member names (§ 4).
+7. **`format` on a flow node's row** (§ 5.1).
+8. **The row's `binding` object,** and the member names for the model entry, the service's
+   report, the declared mark, the service and the edition (§ 5.2).
+9. **The member that holds a `retrieve` node's query** (§ 5.2).
+10. **The retry numbers on a row:** their names; how an `onEmpty` retry and an `onFailure` of
+    `fail` are shown; whether `detect` and `retrieve` calls count against `jobAgentCalls`
+    (§ 5.3).
+11. **`skipReason` and `notNeededBy`:** the shape of `notNeededBy`; the value on a row that
+    was not skipped; the value for a node in an untaken branch; whether a derived gate is a
+    decision; the decision site of an `if` flow node's `condition` (§ 5.4).
+12. **A generated classifier's id and row key,** and a macro row's `classifier` member for it
+    (§ 5.5), left to slice 4's plan.
+13. **How long a rendered question is kept** (§ 5.6).
+14. **`itemNameHash`, `positionName` and the cap of 120 characters** (§ 5.7).
+15. **The evidence entry's member names** (§ 5.8).
+16. **A part's placements in `units`,** and how the record shows the marker sentence (§ 6.1).
+17. **The member that holds the full chain of `for`s** (§ 6.2).
+18. **Per-leaf entries:** their member names, and a kept leaf inside a list (§ 7.3).
+19. **How an input's kept values and per-leaf hashes sit on its record** (§ 7.4).
+20. **Where the stage hashes sit,** and what the plain-text projection is (§ 9.2).
+21. **The log:** where `events` is stored and served, its order under two events at once, its
+    storage version, an entry's members and the bytes its hash covers, an absent email, what
+    `AccountClosure` does today, and the retention of a released text (§ 9.3).
+22. **The comparison:** the `reason` values, where and when outcomes are stored, how the
+    verdict is derived, a leaf expected `false`, the member naming the earlier job and the
+    door, the seed, History's line (§ 10).
+23. **History's rows and order for the new kinds** (§ 11).
+24. **`resolve.json` and `lock.json`:** the `models` list, the `bindings` member, the placement
+    list's shape, the name and shape of `leaves`, a generated entry's key, `documentVersion`
+    and the schema's new entries, the new `features` spellings (§ 12).
+
+### 15.2 Places where two notes disagree and no later ruling settles it
+
+1. **How much History work is in Milestone 40.**
+   `producers.md`, lines 821 and 822: "It is shown read-only: in History in Milestone 40, in
+   the Editor in Milestone 41." With line 848: "the kept values and per-leaf hashes on the row,
+   and History's line."
+   `review-delivery.md`, lines 70 to 72: "Web work in Milestone 40 is the smallest that lets a
+   release be tried on dev: a Release button with its reason, the Copy button calling the Api,
+   and the log shown in History. Every other screen waits for Milestone 41."
+   `package-questions.md`, lines 255 to 257, treats the question as closed: "the Web screens
+   Milestone 40 builds (ruled as the smallest, and the slices are tried on dev through the Api
+   and scripts)". The later ruling was made in the review round and may speak only of that
+   round's screens. § 11 lists everything a ruling names as shown.
+2. **Where the log sits.**
+   `review-delivery.md`, line 61: "Events after the seal go into a log beside the sealed
+   record."
+   `names.md`, line 80: "The log after the seal is the record's `events`".
+   This part writes "beside the sealed record" and uses the name `events` (§ 9.3).
+3. **The storage version's number.**
+   `names.md`, lines 266 and 267: "This changes the record's stored form, so slice 5 has a new
+   storage version."
+   `plan-01-scaffold.md`, line 64: "A 32 job is stored as record storage 12".
+   `reconciliation.md`, lines 126 and 127: "A `detector` member and new kind words make it
+   storage 13".
+   P37 settles that there is one version; D5 holds for the scaffold only. The number is not
+   ruled (§ 1.2).
+4. **The `detector` and `service` members of a row.**
+   `producers.md`, lines 429 to 431: "The record needs no rename. A node row already has
+   `"agent": { "name", "version", "binding" }` … A `detect` node's row has a `detector` member
+   of the same shape."
+   `producers.md`, lines 724 to 726: "round 10 removed `bindings.json` and dropped `via` … What
+   the row's `binding` holds after that is not ruled".
+   The names round then left the record to slice 5's plan (`names.md`, H1). This part states
+   what each row records and gives no shape for `binding` (§ 5.2).
+
+### 15.3 Rulings that rest on something not measured or not checked
+
+- **`true` by rule on an extraction** rests on a check over days that the converter slice has
+  not yet made (`package-questions.md`, P27).
+- **The count of characters that differ from a PDF's text layer:** how often the texts differ
+  is not measured, and the one measured file is not on the planning machine
+  (`package-questions.md`, P22 and P23).
+- **The numbered marker,** on which the macro rows' "found once" depends, has not been tried on
+  a model (`placements.md`; `macros-round.md`, "Not checked or measured").
+- **"A number or date cannot be derived as safe"** rests on law recalled and not re-read
+  (`patient-data.md`, "Read and counted").
+- **The reply's hash line:** readers outside the repository were not checked
+  (`patient-data.md`, "Left to slice 5's plan").
+- **Byte-for-byte PDFs** are not measured; the unencrypted PDF has no hash for that reason and
+  because it is never sent (`review-delivery.md`, ruling 4).
+- **The service mailbox's Sent Items** were not checked (`review-delivery.md`, "Not checked").
+- **The rerun comparison on the models clients will use** is not measured. The stand-in gave
+  the same 16 classifier answers on two runs of eight fictional notes, on one model
+  (`producers.md`, round 11; `quick-rulings.md`, #1465).
+- **A hosted model's identity is declared, not verified.** Checking it by behaviour and by the
+  server's own report is #1613, in a later milestone (`producers.md`, round 11).
+- **The 1 MiB ceiling on a row** bears on findings lists, retrieved replies and extracted text,
+  and is unmeasured for them (`reconciliation.md`, point 34).
+
+### 15.4 Left to a slice's plan by the notes
+
+| Item | Plan | Source |
+|---|---|---|
+| the record's member names and groups | slice 5 | `names.md`, H1 |
+| the row's `binding` object | slice 5 | `producers.md`, round 5, amended |
+| how an input's kept values and per-leaf hashes are stored | slice 5 | `patient-data.md` |
+| what reads the reply's hash line | slice 5 | `patient-data.md` |
+| the log's storage, order and storage version; `AccountClosure`; the plain-text projection | slice 5 | `review-delivery.md` |
+| a part's placements in the record; the placement list's shape; the marker sentence in the record and in `resolve.json`; a measurement of the numbered marker | slice 5, the placements plan | `placements.md`; `macros-round.md` |
+| a generated classifier's id and row key | slice 4 | `gates.md`, ruling 15 |
+| `models` beside `agents` in `lock.json` and `resolve.json`; the seed; History's line for the comparison | the plan of round 11's work | `producers.md`, round 11 |
+| `requires.features` and the closed `resolve.schema.json` | the plan of round 5's work | `producers.md`, round 5 |
+| the record's hyphenated values and the `features` values, each with its new spelling | slice 6 | `names.md` |
+| the header entry's `kind` and `extractor`; stub keys and History rows for the new kinds | the slices' plans | `reconciliation.md`, points 23 to 25 |
+| the file limits' numbers in the header | when the slice is planned | `input-kinds.md` |
+| the new `effectiveInputHash` definition's number; the three hash definitions | the line-ending and converter plans | `quick-rulings.md`, #1465; `input-kinds.md` |
