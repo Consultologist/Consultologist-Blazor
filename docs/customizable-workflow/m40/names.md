@@ -16,6 +16,11 @@ uses the old names, the later ruling holds. **It also changes one read used in o
 (H32): a labelled choice's title is `input.<id>.value.title` and `node.<id>.value.title`, where
 `producers.md` (round 8's example) still writes `input.note_type.title`.
 
+**The macros round of 2026-12-21 amends it again** (`macros-round.md`, M2, M9, M10): an agent
+node's `prompt` is `{ format, parts, markers: { ordered, sentence } }`, where the node shapes
+below show `prompt: { format, parts, ordered }`; and a macro's instruction and a part are
+placed as `{{ macro.x.instruction }}` and `{{ part.x.text }}`.
+
 ## Read and counted (2026-12-18)
 
 - **The 25 migrated fixture packages,** authored files only. The live packages were not read.
