@@ -112,6 +112,31 @@ changed.
   are not yet fixed.
 - **The agent recommends round A first.** Not ruled.
 
+**The owner chose the package's questions first, and all were ruled the same day**
+(`package-questions.md`, P1 to P45), each posted on its issue on the owner's word (31 issues).
+
+- **Classifiers (P1 to P9):** a quoted judgement is a classifier; a macro with a question
+  writes a `classifier` struct with its body, question, `producer`, `format`, `using` and
+  settings; the combining switch stays out of Milestone 40; a node read only by a `while` is
+  needed whenever the `while` is.
+- **Inputs (P10 to P23):** `extract.format` always names the input's own format; `ocr` says
+  what is accepted; email applies a default to a required input it cannot ask for; an email's
+  body goes to the input marked `email_body`, the `consult_draft` rule is removed and an
+  unnamed attachment is refused; a detector is sent `\n` and its offsets are converted back;
+  a PDF's characters come from its text layer and its structure from the service, subject to
+  a measurement.
+- **Models and reruns (P24 to P30):** the catalogue pins a service's edition; a job is refused
+  when the deployment's model differs from the pinned one; a rerun names its earlier job;
+  round 11 stands on who writes `reproducible`; 32 goes to production on the stand-in.
+- **Quick rulings (P31 to P45):** `onInvalid` is `retry` or `fail`; catalogue names are
+  snake_case; one storage version for the 32 record; the formatter is built in slice 2.
+- **Read in the code for it:** how email and forms fill a 31 package's inputs, what
+  `ambient-note` does, and which file kinds the extractor accepts.
+- **What remains:** the migration round (eleven questions, plus an operator's bulk publish
+  door after P25); the stale notes; the facts to find; #1485's pairing operation.
+- **Not tried on a model:** anything in the classifier rulings. Not measured: the matching in
+  P23. The live packages are still unread.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

@@ -16,6 +16,13 @@ The live packages were not read.
 They sort into four rounds and one batch of quick rulings, below. Beside them are notes to
 bring up to date, and facts for the agent to find.
 
+**The owner's choice (2026-12-21): the questions about the package itself come first,** and
+the migration (round A) is set aside for now. Rounds B, C and D and the quick rulings are
+taken in that order, starting with B. **All four were held the same day**
+(`package-questions.md`, P1 to P45): every question below in rounds B, C and D and in the quick
+rulings is answered there, and round A remains. Read for it: #1547's body and comments say nothing of a
+`while`, so B5 is a real gap; the fixtures hold 2 `while` loops.
+
 ## Round A: the migration and the production switch
 
 No round was ever held on the migration as a whole; each round added steps to it. The second

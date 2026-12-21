@@ -69,6 +69,12 @@ the same day (`names.md`, H1 to H35); it renames `label` to `title` and removes 
 `itemLabel`. A round on macros was held on 2026-12-21 on the owner's word (`macros-round.md`,
 M1 to M20); it is built in slice 5's placements plan.
 
+**An audit of the notes on 2026-12-21 (`audit.md`) found about forty-five open decisions.**
+Those about the package itself were ruled the same day (`package-questions.md`, P1 to P45).
+**One round is left: the migration and the production switch** (the audit's round A, eleven
+questions), which no earlier round covered as a whole. Slice 6's "none" in the table above
+no longer holds for it.
+
 #1448's round was held on 2026-12-17 (`patient-data.md`), before the delivery round: it settled
 the permanence of numbers, dates and inputs' kept values, which rounds 7 and 8 had left to it.
 
