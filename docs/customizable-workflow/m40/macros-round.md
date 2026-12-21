@@ -55,6 +55,22 @@ author's, or either (the `sentence` member's `true` or a string, as on `onInvali
 the prompt it goes; whether a macro gets a default instruction when the author writes none;
 whether and how a condition is put into words for the model.
 
+## Asked by the owner on 2026-12-21: a snippet in a macro's `question`
+
+The owner asked whether the plan lets a `question` place a snippet, so that the same question
+can have different content. **It does,** by two rulings read the same day:
+
+- Round 8 (#1416, `producers.md`): a question may place package text and any `kept` leaf: a
+  snippet, the `item` of a loop over a snippet folder, a closed input, a closed node output.
+  Simple placements only. A free input, an open node output, and an unguarded `null` are
+  refused.
+- The gates round (#1534, `gates.md`, ruling 13): a macro's `question` follows the same rules.
+
+**Found unsettled, for this round or slice 4's plan:** whether a macro's question may place
+`item`. A macro belongs to no node and can be placed both inside a loop and outside one;
+ruling 13 does not say what happens then. Not re-read: how a snippet placement is spelled
+inside a question (part 05).
+
 ## Where the round starts from
 
 Earlier rulings that touch these points, to be re-read when the round is held:

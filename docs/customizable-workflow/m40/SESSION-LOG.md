@@ -28,6 +28,11 @@ several questions is written one way only: separate macros placing one shared sn
 on #1614 on the owner's word. Read on GitHub the same day: #1614 is in Milestone 43, where `gates.md`
 says Milestone 42.
 
+**The same day the owner asked whether a macro's `question` may place a snippet.** It may, by
+round 8 and the gates round's ruling 13. Found unsettled and saved in `macros-round.md`:
+whether a macro's question may place `item`, since one macro can be placed inside a loop and
+outside one.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

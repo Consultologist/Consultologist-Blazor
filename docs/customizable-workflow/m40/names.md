@@ -12,7 +12,9 @@ posted on #1595 and #1602 on the owner's word. **It amends the rulings above in 
 every `label` is now `title`; a loop's `itemLabel` is gone; and a catalogue entry's
 `serviceAttempts` and `capacityWaitMinutes` are now
 `"retry": { "error": { "attempts" }, "capacity": { "waitMinutes" } }`. Where the text above
-uses the old names, the later ruling holds.
+uses the old names, the later ruling holds. **It also changes one read used in other notes**
+(H32): a labelled choice's title is `input.<id>.value.title` and `node.<id>.value.title`, where
+`producers.md` (round 8's example) still writes `input.note_type.title`.
 
 ## Read and counted (2026-12-18)
 

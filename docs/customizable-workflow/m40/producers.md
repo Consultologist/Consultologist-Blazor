@@ -915,6 +915,10 @@ nodes/suits_note_type.md
   unset. Either make the input required, or add to the node's if: { "!==": [ ... , null ] }
 ```
 
+**Amended on 2026-12-18** (`names.md`, H32): the chosen choice's title is read after `.value`,
+so the example's placement is `{{ input.note_type.value.title }}` at 32. The example above is
+left as it was written.
+
 ### The switch: publish combines classifiers
 
 - **One boolean in `manifest.json`, off by default** (provisionally `combineClassifiers`). Off, a
