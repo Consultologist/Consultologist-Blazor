@@ -40,7 +40,7 @@ agent's format is never inline" (`formats.md`, #1426).
 | Owner | Formats at 32 | Ruling |
 |---|---|---|
 | The package-format registry | data: `string`, `number`, `boolean`, `date`; text: `plaintext`, `markdown`; objects: `check_result`, `judgement`; new: `evidence`, `span` | 31 part 02 § 4; `input-kinds.md`, § Text formats; `producers.md`, rounds 2 and 3 |
-| The formats catalogue | `concept_list`, `classification`; new: `document`, `image`, `transcript`, and the findings format a detector returns | 31 part 02 § 4; `input-kinds.md`, § The file model and § Transcripts; `producers.md`, round 3 |
+| The formats catalogue | `concept_list`, `classification`; new: `document`, `image`, `transcript`, and `health_findings`, the format the `health_text` detector returns | 31 part 02 § 4; `input-kinds.md`, § The file model and § Transcripts; `producers.md`, round 3; `design-rulings.md`, R10 |
 | A package | its own formats, one file each in `formats/` | 31 part 02 § 6.1; `formats.md`, #1426 |
 
 - **`markdown_block` and `markdown_inline` are retired with no aliases.** One `markdown` format
@@ -53,7 +53,8 @@ agent's format is never inline" (`formats.md`, #1426).
   **Not ruled:** whether a package may define any other scalar format, such as a nullable number.
 - **Catalogue and built-in formats carry `title` on the format and on each field, never `""`**
   (`package-questions.md`, P34).
-- **The name of the findings format is not ruled.** Two examples differ (part 01 § 20.2, item 3).
+- **The findings format is `health_findings`,** and the health detector's entry is `health_text`
+  (`design-rulings.md`, R10).
 
 ### 1.3 The dialect
 
@@ -110,7 +111,7 @@ values, is in part 01 § 14.1. The behaviour:
   | Kind | Meaning | Entries |
   |---|---|---|
   | distinguishing | the values make different types, so they must match exactly | `x-layout` |
-  | restricting | the value makes a narrower type, which fits wherever the wider one is expected and not the reverse | the `mediaType` list; `x-evidence` (`producers.md`, round 2) |
+  | restricting | the value makes a narrower type, which fits wherever the wider one is expected and not the reverse | the `media_type` list; `x-evidence` (`producers.md`, round 2) |
 
 - **`"x-patientData": false` is neither.** It is only a mark: a marked number fits wherever a
   number is expected, and the reverse (`package-questions.md`, P44).
@@ -120,7 +121,7 @@ values, is in part 01 § 14.1. The behaviour:
   (31 part 02 § 2.3).
 - **One registry file holds the closed list:** for each entry its base format, its keyword, its
   kind and its allowed values, and for a keyword of ours the text for each value. A standard
-  keyword such as the `mediaType` list has no text. The file is versioned with the spec, pinned
+  keyword such as the `media_type` list has no text. The file is versioned with the spec, pinned
   in `lock.json` and covered by the format's hash (`input-kinds.md`, § Text formats).
 - **People see the narrowing in braces:** `markdown {block}`, `list<markdown {inline}>`,
   `document {application/pdf}` (`input-kinds.md`, § Text formats). 31's other type strings are
@@ -144,7 +145,7 @@ A worked example. The renderer accepts inline Markdown; a node returns block Mar
 Publish refuses a template that pipes `node.draft_plan.value`, of format `markdown {block}`, into
 this renderer: `x-layout` is distinguishing, so `block` never fits where `inline` is expected. An
 input narrowed to `document {application/pdf}` does fit a function parameter declared as a bare
-`document`: the `mediaType` list is restricting.
+`document`: the `media_type` list is restricting.
 
 ### 1.5 Text formats: `plaintext` and one `markdown`
 
@@ -165,7 +166,7 @@ input narrowed to `document {application/pdf}` does fit a function parameter dec
   | a deliverable's `format` | inline is refused | 31 part 02 § 2.2 |
   | an agent node's `prompt.format` | inline is refused (§ 1.10) | `formats.md`, #1546 |
   | `source.extract.format` | it states `block` itself, never taken from the input | `input-kinds.md`, § Extraction |
-  | an input's `format` | see the disagreement in § 8.2, item 2 | |
+  | an input's `format` | inline is refused, as at 31 | 31 part 02 § 8.1; `design-rulings.md`, R6 |
 
 - **The words the model is sent for each layout** (`input-kinds.md`, § Text formats;
   `formats.md`, #1522):
@@ -296,6 +297,15 @@ days. The format decides which.
   reads, and lists every claim in the publish report (`patient-data.md`, ruling 4).
 - **It is written on a leaf in a format file, or in the narrowing where a named format is used,**
   and nowhere else. Only the value `false` exists (`patient-data.md`, ruling 9).
+- **A leaf inside an object format is marked in the package's own format file,** on the leaf
+  itself: `{ "type": "number", "x-patientData": false }`. A narrowing does not reach inside a
+  named format, and a package cannot mark a leaf of a catalogue format
+  (`design-rulings.md`, R31).
+- **The mark is part of `formatHash` and not of `typeHash`** (`design-rulings.md`, R31).
+- **The built-in `check_result` marks `passed` and `total`,** so both stay for life
+  (`design-rulings.md`, R32).
+- **A list is kept for life only when its elements are a closed type.** A list of objects or of
+  text is dropped after seven days, with its hash kept (`design-rulings.md`, R34).
 - **It is refused** on a boolean, enum or constant, which are kept already; on a plain `string`
   and every text format; and on the built-in `number` and `date` themselves
   (`patient-data.md`, rulings 3 and 9).
@@ -312,7 +322,8 @@ The ruling rests on a reading of the law that the agent recalled and did not re-
 (`patient-data.md`, "Read and counted").
 
 A worked example. Part 01 § 14.1 shows the mark on a leaf in a format file
-(`"standard_year": { "type": "number", "title": "Year of the standard", "x-patientData": false }`).
+(`"standard_year": { "type": "number", "title": "Year of the standard", "x-patientData": false }`),
+which is the form R31 rules for a leaf inside an object.
 In a narrowing, on a fictional input that holds a clinic setting and no fact about a patient:
 
 ```json
@@ -416,7 +427,7 @@ manifest, in Create page order, and are read like nodes (31 part 02 § 8).
 | images | JPEG and PNG, as file values of the `image` format, for agents that take images. Embedding in deliverables comes later | `input-kinds.md`, § The kinds |
 | spreadsheets | a door into array-of-objects inputs: CSV and XLSX, with no new format (§ 5) | `input-kinds.md`, § The kinds |
 | transcripts | a `transcript` format, a list of turns (§ 4) | `input-kinds.md`, § Transcripts |
-| audio and video | no audio or video input type. Audio fills a `transcript` input when speech-to-text is set up (§ 2.7). Whether a recording becomes an upload is #1566, in a later milestone | `input-kinds.md`, § The kinds; `package-questions.md`, P18 |
+| audio and video | no audio or video input type. Audio fills a `transcript` input when speech-to-text is set up (§ 2.7). Whether a recording becomes an upload is #1566, in a later milestone | `input-kinds.md`, § The kinds; `package-questions.md`, P18; `design-rulings.md`, R9 |
 | email | the mailbox stays the only door (§ 6.3) | `input-kinds.md`, § The kinds |
 | DICOM | out of scope, with a refusal sentence | `input-kinds.md`, § The kinds |
 | archives | refused, with a refusal sentence | `input-kinds.md`, § The kinds |
@@ -427,8 +438,8 @@ The refusal sentences for audio, email, DICOM and archives are not written yet
 
 ### 2.2 Which formats an input may take
 
-- **Any named format may be an input's, except a top-level `anyOf`** (31 part 02 § 8.1). Whether
-  inline Markdown is still refused is the disagreement in § 8.2, item 2.
+- **Any named format may be an input's, except a top-level `anyOf` and inline Markdown,** as at
+  31 (31 part 02 § 8.1; `design-rulings.md`, R6).
 - **The format picks the widget.** 31's table is kept for the formats 31 had: a single-line field
   for `string`, a select for an enum, a number field, a checkbox or three choices for a boolean,
   a date picker, a text area for `plaintext`, a rich-text editor for block Markdown that stores
@@ -443,14 +454,15 @@ The refusal sentences for audio, email, DICOM and archives are not written yet
 
 - **A file is a value, by reference only.** It is never inline base64 (`input-kinds.md`, § The
   file model).
-- **Two catalogue formats, `document` and `image`.** Each is a closed object of `mediaType`,
-  `size` and `sha256`, with the accepted media types as an `enum` on `mediaType`
-  (`input-kinds.md`, § The file model).
+- **Two catalogue formats, `document` and `image`.** Each is a closed object of `media_type`,
+  `size` and `sha256`, with the accepted media types as an `enum` on `media_type`
+  (`input-kinds.md`, § The file model). The field is `media_type`, by the case rule
+  (`design-rulings.md`, R8).
 - **An input narrows the media types beside the reference.** Publish checks that the list is a
   subset of the catalogue's (`input-kinds.md`, § The file model):
 
   ```json
-  { "$ref": "document", "properties": { "mediaType": { "enum": ["application/pdf"] } } }
+  { "$ref": "document", "properties": { "media_type": { "enum": ["application/pdf"] } } }
   ```
 
 - **The template decides what a prompt gets, by the read it places.** `.value` sends the file as
@@ -476,7 +488,7 @@ A worked example. A fictional input that takes one PDF and is sent to a model as
   "referral_letter": {
     "title": "Referral letter",
     "description": ["The letter as a PDF."],
-    "format": { "$ref": "document", "properties": { "mediaType": { "enum": ["application/pdf"] } } },
+    "format": { "$ref": "document", "properties": { "media_type": { "enum": ["application/pdf"] } } },
     "entry": { "required": true, "default": null },
     "source": { "channel": null, "extract": null }
   }
@@ -486,7 +498,7 @@ A worked example. A fictional input that takes one PDF and is sent to a model as
 Its value in a run:
 
 ```json
-{ "mediaType": "application/pdf", "size": 48213,
+{ "media_type": "application/pdf", "size": 48213,
   "sha256": "0000000000000000000000000000000000000000000000000000000000000000" }
 ```
 
@@ -535,7 +547,8 @@ Part 01 § 5.2 has the table of values. The behaviour:
 - **`ambient_note` is only a label.** It marks an uploaded file as an ambient scribe's note, on
   the submitter's word. The file is read like any document, and no routing depends on it.
   Nothing changes at 32 but the spelling (`package-questions.md`, P11 and "Read first" of
-  round C).
+  round C). It may sit on a text input or on a list of a text format, as at 31
+  (31 part 02 § 8.3; `design-rulings.md`, R7).
 - **`email_body` names the input that takes an email's body:** at most one in a package, only on
   a text input. A package with none takes no body, and the body is dropped
   (`package-questions.md`, P13).
@@ -544,6 +557,10 @@ Part 01 § 5.2 has the table of values. The behaviour:
 - **`transcript` and `image` are gone.** A transcript is an input whose format is `transcript`
   (§ 4), and 31's `channel: image` door becomes `source.extract` with `ocr: true`
   (`input-kinds.md`, § Transcripts and § Extraction).
+- **The migration writes `"channel": null` on both.** An input it makes a `transcript` input
+  gets `"extract": { "format": "transcript", "ocr": false }`. A text input that had
+  `channel: image` gets the input's own format with `"ocr": true` (`design-rulings.md`, R5).
+  The steps are part 09's.
 
 ### 2.6 `source.extract`
 
@@ -552,8 +569,12 @@ unasked (`input-kinds.md`, § Extraction).
 
 - **`extract` is always written.** `null` means no extraction: the input takes typed text only,
   or, on a file input, the file has only `.value` (`input-kinds.md`, § Extraction).
-- **`format` names the input's own format, whatever it is** (`package-questions.md`, P15). For a
-  list input it names the element's format (`package-questions.md`, P16).
+- **Where the input's value is the extracted thing, `format` names the input's own format:**
+  text, a transcript, rows (`package-questions.md`, P15; `design-rulings.md`, R3). For a list
+  input it names the element's format (`package-questions.md`, P16).
+- **Where the input's value is the file itself, `format` names the text format its `.content`
+  is given in:** `plaintext` or block Markdown on a `document`, `plaintext` only on an `image`
+  (`input-kinds.md`, § Extraction; `design-rulings.md`, R3).
 - **`ocr` says what the input accepts.** `true` takes scans and images of text. `false` refuses a
   file that has no text layer. It has no default. How the engine reads a page is its own choice,
   recorded on the row (`package-questions.md`, P17; `input-kinds.md`, § Extraction).
@@ -570,8 +591,23 @@ What it means for each kind of input:
 | a list of a text format | the element's format | `true` or `false` | each element is typed text, a document or an earlier run's deliverable, in the order sent | `package-questions.md`, P16; `input-kinds.md`, § Arrays and limits |
 | `transcript` | `transcript` | `false` | the turns (§ 4) | `package-questions.md`, P15 |
 | a list of rows | the rows' format | `false`, since no page is read | the rows of a CSV or XLSX file (§ 5) | `package-questions.md`, P15; `input-kinds.md`, § The spreadsheet door |
-| `document`, `image` | see § 8.2, item 1 | | the file's text as `.content`, beside `.value` | `input-kinds.md`, § Extraction |
-| inline Markdown | none: an `extract` is refused | | a document cannot become one line of inline Markdown | `package-questions.md`, P16 |
+| `document` | `plaintext`, or `{ "$ref": "markdown", "x-layout": "block" }` | `true` or `false` | the file's text as `.content`, beside `.value` | `input-kinds.md`, § Extraction; `design-rulings.md`, R3 |
+| `image` | `plaintext` | see § 8.1, item 9 | its OCR text as `.content`, beside `.value` | `input-kinds.md`, § Extraction; `design-rulings.md`, R3 |
+
+No row is needed for inline Markdown: an input may not be inline Markdown (§ 2.2), so P16's
+clause that refuses it an `extract` has nothing to act on (`design-rulings.md`, R6).
+
+For example, the `referral_letter` input of § 2.3 gives its text as block Markdown, beside the
+file, when its `source` is written:
+
+```json
+{
+  "channel": null,
+  "extract": { "format": { "$ref": "markdown", "x-layout": "block" }, "ocr": false }
+}
+```
+
+A template may then read `input.referral_letter.content`, and `.value` still sends the PDF.
 
 - **The step runs once, at the start of the job, before any node.** An unreadable or
   password-protected file refuses the job early (`input-kinds.md`, § Extraction).
@@ -641,7 +677,8 @@ a document, a scan or an earlier run's deliverable. Each file has its own extrac
 ### 2.7 The file kinds beyond the kinds table
 
 The code accepts four file kinds that the kinds table does not name. Each is ruled
-(`package-questions.md`, P18):
+(`package-questions.md`, P18), and the ruling on audio is confirmed: audio fills a `transcript`
+input, and there is still no audio input type (`design-rulings.md`, R9):
 
 | File | Accepted |
 |---|---|
@@ -830,9 +867,9 @@ Not measured or not checked; each is a check for the converter slice unless mark
   |---|---|---|
   | `speaker` | string or `null` | the label in the file: a WebVTT voice tag, a `Name:` prefix, or the service's "Speaker 1" |
   | `text` | `plaintext` | what was said, with the file's tags and inline timestamps removed |
-  | `startMs`, `endMs` | integer or `null` | whole milliseconds from the start of the recording |
+  | `start_ms`, `end_ms` | integer or `null` | whole milliseconds from the start of the recording |
 
-  The two names `startMs` and `endMs` are as the note writes them; see § 8.2, item 3.
+  The two names follow the case rule (`design-rulings.md`, R8).
 - **Turns, not cues, by today's rule.** Consecutive cues of one speaker merge, and unlabelled cues
   break at the end of a sentence. A turn starts at its first cue's start and ends at its last
   cue's end (`input-kinds.md`, § Transcripts).
@@ -841,7 +878,8 @@ Not measured or not checked; each is a check for the converter slice unless mark
 - **The engine no longer flattens when it reads the file.** A `.vtt` or `.srt` file, or the
   speech-to-text result, fills a `transcript` input directly (`input-kinds.md`, § Transcripts).
 - **An author who wants the flattened text asks for it in a `computed` node,** with a new
-  operation, `transcript_text(x)`, returning `plaintext`: one `Speaker: text` line per turn. The
+  operation, `transcript_text(x)`, returning `plaintext`: one `Speaker: text` line per turn, with
+  `\r\n` between turns, as every stored text (`design-rulings.md`, R14). The
   exact name is confirmed when the spec text is written (`input-kinds.md`, § Transcripts;
   `package-questions.md`, "Left where earlier rulings put them").
 - **Text pasted into a `transcript` input is accepted** and read line by line: each line is a
@@ -874,9 +912,9 @@ two cues by one speaker and one by another. The input's value:
 ```json
 [
   { "speaker": "Dr A. Sample", "text": "How have you been since the last visit? Any dizziness?",
-    "startMs": 4200, "endMs": 9100 },
-  { "speaker": "Patient", "text": "Much better, and no dizziness.", "startMs": 9400,
-    "endMs": 12000 }
+    "start_ms": 4200, "end_ms": 9100 },
+  { "speaker": "Patient", "text": "Much better, and no dizziness.", "start_ms": 9400,
+    "end_ms": 12000 }
 ]
 ```
 
@@ -909,7 +947,7 @@ A CSV or XLSX file fills an array-of-objects input (`input-kinds.md`, § The spr
   also type as rows (`input-kinds.md`, § The kinds; 31 part 02 § 8.1).
 
 Because headers match `title`s, a property whose `title` is `""` cannot be matched by a header
-that names it. The notes do not say what the door does with such a property (§ 8.1, item 12).
+that names it. The notes do not say what the door does with such a property (§ 8.1, item 11).
 
 A worked example. `formats/lab_row.json`:
 
@@ -1028,7 +1066,7 @@ and one attachment, `referral_letter.pdf`. The body fills `consult_draft`, the a
 default. A second email carries an attachment `scan0001.pdf`. It is named after no input, so it
 is refused, and the sender is told to name the file after the input. The file name here stands
 for "named after the input"; the exact matching rule is not restated in the notes (§ 8.1,
-item 15).
+item 13).
 
 ### 6.4 Forms
 
@@ -1047,21 +1085,22 @@ item 15).
 | A `format` member | a name or an inline schema | a name, or a named format narrowed; an inline schema is refused | `formats.md`, #1426 |
 | A one-off enum, a list of X | written inline | a format file each | `formats.md`, #1426 |
 | A package's formats | object and array formats only | also an enum, which is a string | `formats.md`, #1426; part 01 § 1.1 |
-| Beside a `$ref` | `title` and `description` only | also the closed list: `x-layout`, the `mediaType` list, `x-evidence`, `"x-patientData": false` | `input-kinds.md`, § Text formats |
+| Beside a `$ref` | `title` and `description` only | also the closed list: `x-layout`, the `media_type` list, `x-evidence`, `"x-patientData": false` | `input-kinds.md`, § Text formats |
 | Markdown | `markdown_block`, `markdown_inline` | `{ "$ref": "markdown", "x-layout": "block" }` and `… "inline"`; a bare `markdown` is refused | `input-kinds.md`, § Text formats |
 | The layout keyword | `x-markdown`, at a format's root | `x-layout`, beside the reference | `input-kinds.md`, § Text formats |
 | The inline layout's description | 31's wording | the new wording of § 1.5 | `formats.md`, #1522 |
 | The Markdown pipeline | thirteen extensions, no grid tables | the same, with grid tables | `input-kinds.md`, § The converter |
 | Built-in formats | no `evidence`, no `span` | both added | `producers.md`, rounds 2 and 3 |
 | `judgement` | `{ answer: boolean, reason }` | `{ answer: boolean or null, reason, evidence }`, narrowed with `x-evidence` at each use | `producers.md`, rounds 2 and 8 |
-| Catalogue formats | no file or transcript format | `document`, `image`, `transcript` | `input-kinds.md` |
-| A number or date leaf | dropped after seven days | the same, unless marked `"x-patientData": false` | `patient-data.md`, ruling 4 |
+| Catalogue formats | no file or transcript format | `document`, `image`, `transcript`, `health_findings`; their fields are snake_case (`media_type`, `start_ms`, `end_ms`) | `input-kinds.md`; `design-rulings.md`, R8 and R10 |
+| A number or date leaf | dropped after seven days | the same, unless marked `"x-patientData": false`; the mark is in `formatHash`, not in `typeHash` | `patient-data.md`, ruling 4; `design-rulings.md`, R31 |
+| `check_result`'s `passed` and `total` | kept for life | kept for life, by the mark on both | `design-rulings.md`, R32 |
 | `title` in a format | required on an object input's properties | required on every format file and every field; may be `""` in a package | `names.md`, H18 and H19 |
 | A labelled enum's title | `input.<id>.title` | `input.<id>.value.title` | `names.md`, H32 |
 | An agent node's prompt | no format of its own | `prompt.format`, required | `formats.md`, #1546 |
 | An input's members | `label`, `required`, `channel` | `title`, `entry.required`, `source.channel` | `names.md`, H8 and H11 |
 | An input's default | none | `entry.default`, a prefill | `input-kinds.md`, § The input declaration |
-| Extraction | implicit on any text input | `source.extract { format, ocr }`, or `null` | `input-kinds.md`, § Extraction |
+| Extraction | implicit on any text input | `source.extract { format, ocr }`, or `null`; on a file input `format` names the text format of `.content` | `input-kinds.md`, § Extraction; `design-rulings.md`, R3 |
 | Extraction in the record | a list of steps in the header | one row for each step, `extracted` | `input-kinds.md`, § Extraction; `producers.md`, round 1 |
 | `channel` values | `transcript`, `image`, `ambient-note`, `form`, `null` | `ambient_note`, `email_body`, `form`, `null` | `package-questions.md`, P11 and P13 |
 | A document sent to a Markdown input | its extracted text, as at 30 | Markdown from the converter | `input-kinds.md`, § The converter |
@@ -1089,75 +1128,39 @@ item 15).
    itself holds, since "there is no bare `markdown` whose own description could be sent".
 3. **What counts as a "field" for the required `title`:** a property certainly; an array's
    `items` schema and an entry of `$defs` are not mentioned (§ 1.8).
-4. **`x-patientData` in a narrowing:** the notes give no written example, and do not say how a
-   narrowing marks a leaf that sits inside a named object format (§ 1.7). Whether the mark is
-   part of `typeHash` or `formatHash` is not said either.
-5. **How `x-evidence` and `x-patientData` are shown in a type string.** Braces are shown only for
-   `x-layout` and the `mediaType` list (§ 1.4).
-6. **The `evidence` format's `source` member:** its stored type. The notes say only that it names
+4. **How `x-evidence` and `x-patientData` are shown in a type string.** Braces are shown only for
+   `x-layout` and the `media_type` list (§ 1.4).
+5. **The `evidence` format's `source` member:** its stored type. The notes say only that it names
    a read and is sent to the model as a closed list (§ 1.6).
-7. **The names of the findings format** and of `transcript_text` (§§ 1.2 and 4).
-8. **The exact media-type strings** in the `document` and `image` formats. The notes name the
+6. **The name of `transcript_text`** (§ 4).
+7. **The exact media-type strings** in the `document` and `image` formats. The notes name the
    kinds (PDF, DOCX, JPEG, PNG) and write only `application/pdf`. Whether TIFF can be an `image`
    value, and not only a scan for extraction, is not said (§§ 2.3 and 2.7).
-9. **A `.value` read of a file outside a prompt:** what a `rendered` node, a deliverable or a
+8. **A `.value` read of a file outside a prompt:** what a `rendered` node, a deliverable or a
    rule gets from it (§ 2.3).
-10. **`ocr` on an `image` input,** where `false` would refuse every file; and whether a list of
-    `document` or `image` may carry a `default`, since P19 names only the two formats (§§ 2.4 and
-    2.6).
-11. **A text input with `"extract": null`:** whether it still takes an earlier run's deliverable.
+9. **`ocr` on an `image` input,** where `false` would refuse every file; and whether a list of
+   `document` or `image` may carry a `default`, since P19 names only the two formats (§§ 2.4 and
+   2.6).
+10. **A text input with `"extract": null`:** whether it still takes an earlier run's deliverable.
     The notes speak only of a list "with `extract`" (§ 2.8).
-12. **The spreadsheet door and an empty `title`:** headers match `title`s, and a `title` may be
+11. **The spreadsheet door and an empty `title`:** headers match `title`s, and a `title` may be
     `""` (§ 5).
-13. **`ambient_note` on a list of a text format.** 31 allows it (31 part 02 § 8.3); P11 says "a
-    text input".
-14. **`WorkflowPackages/Current` at 32,** beyond serving the default (§ 6.2).
-15. **The email door in detail:** how an attachment's name is matched to an input id; whether one
+12. **`WorkflowPackages/Current` at 32,** beyond serving the default (§ 6.2).
+13. **The email door in detail:** how an attachment's name is matched to an input id; whether one
     unnamed attachment refuses the whole message or only that file; and whether the door treats
     a `document`, `image`, `transcript` or rows input differently from a text input (§ 6.3).
-16. **The converter's element-by-element output for a DOCX** (links, footnotes, emphasis, a
+14. **The converter's element-by-element output for a DOCX** (links, footnotes, emphasis, a
     picture, text boxes, tracked changes): the notes say it "reads everything" and is pinned by
     golden files, and list no mapping. What "the characters written" are for a DOCX equation is
     not said (§ 3.2).
-17. **What the migration writes as `extract` on an input it turns into a `transcript` input.**
-    `input-kinds.md` writes `extract` on text inputs; A11 writes `null` on an input that is not
-    text; P15 gives `{ "format": "transcript", "ocr": false }`. This is part 09's.
 
 ### 8.2 Places where two notes disagree and no later ruling resolves it
 
-1. **`extract.format` on a `document` or `image` input.**
-   `package-questions.md`, lines 129 and 130: "**P15. `extract.format` always names the input's
-   own format, whatever it is,** as in `{ "format": "transcript", "ocr": false }` on a
-   `transcript` input or the rows' format on a list of rows."
-   `input-kinds.md`, lines 69 and 70: "**A `document` extracts to `markdown_block`** through the
-   converter, or to `plaintext`. An **`image`** may set `extract` with `format: plaintext`, which
-   gives its OCR text as `.content`."
-   A `document` input's own format is not a text format. P15 is later but does not mention file
-   inputs. This part states P15 in § 2.6 and gives no example of `extract` on a file input, as
-   part 01 does.
-2. **Whether an input may be inline Markdown.**
-   31 part 02 § 8.1, lines 759 and 760: "**Any format may be an input's,** since formats are pure
-   shape (§ 1.3), **except** `markdown_inline` (no widget, and an inline fragment is not
-   something a clinician submits)".
-   `package-questions.md`, lines 132 and 133: "An inline-Markdown input is refused an `extract`:
-   a document cannot become one line of inline Markdown."
-   P16 reads as if such an input can exist. No ruling lifts 31's refusal. `audit.md`'s corrected
-   table counts no input with inline Markdown in the fixtures.
-3. **camelCase field names in the new catalogue formats.**
-   `input-kinds.md`, lines 31 and 32: "Each is a closed object of `mediaType`, `size` and
-   `sha256`"; and line 159: "`startMs`, `endMs` | integer or `null`".
-   `names.md`, lines 99 and 100: "**The two catalogue fields become `is_snomed_concept` and
-   `is_active`** (#1523), and the checker's exemption is removed."; and lines 102 and 103: "a
-   value, and every name an author chooses (ids, field names), is snake_case."
-   The names round is later and removes the exemption that let a catalogue field break the id
-   pattern, but no ruling renames `mediaType`, `startMs` or `endMs`. This part keeps the names as
-   the notes and part 01 § 14.1 write them.
-4. **Audio.** `input-kinds.md`, line 20: "**Stay outside the engine:** no audio or video input
-   type." `package-questions.md`, lines 140 and 141: "audio fills a `transcript` input when
-   speech-to-text is set up". P18 is later and is what this part states; the kinds table carries
-   no pointer to it.
+None is left. The four of the first draft are ruled: `extract.format` on a file input
+(`design-rulings.md`, R3), inline Markdown on an input (R6), the field names of the new
+catalogue formats (R8) and audio (R9).
 
-No disagreement with part 01 was found for this topic. Its § 5.3 already marks items 1 and 2.
+No disagreement with part 01 was found for this topic.
 
 ### 8.3 Rulings that rest on something not measured or not checked
 
@@ -1175,11 +1178,13 @@ No disagreement with part 01 was found for this topic. Its § 5.3 already marks 
 - **Line endings of extracted documents** were not measured (`quick-rulings.md`, #1465).
 - **The read at `input.<id>.value.title`** (H32): no fixture has the old read; the live packages
   were not read.
+- **The three field names `media_type`, `start_ms` and `end_ms`** (R8): whether anything reads
+  the camelCase names today was not checked (`design-rulings.md`, "Not checked").
 
 ### 8.4 Left to a slice's plan
 
 - **Which slice builds the narrowing mechanism.** #1545 is listed in slice 2, and slice 1 uses it
-  for the `mediaType` lists and `extract.format`; settled when the converter plan is written
+  for the `media_type` lists and `extract.format`; settled when the converter plan is written
   (`triage.md`).
 - **The publish sentences** for an inline schema and for a bare `markdown`; the migration's
   naming notices, and its handling of one shape used by several inputs; how "always named" reads
@@ -1196,5 +1201,5 @@ No disagreement with part 01 was found for this topic. Its § 5.3 already marks 
 - **How the kept values and per-leaf hashes of an input sit on its record** (`patient-data.md`,
   "Left to slice 5's plan").
 - **Where an extraction's pinned text sits in a test file** when the input is also read as
-  `.value` (part 01 § 20.1, item 11).
+  `.value` (part 01 § 20.1, item 7).
 - **The Editor's picker and its controls,** in Milestone 41 (`input-kinds.md`, § Text formats).

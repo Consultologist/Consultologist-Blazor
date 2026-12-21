@@ -261,6 +261,32 @@ draft and is not reviewed.
 - **It sits in `m40/design-32/`,** since the agent may write only a runbook and a short index
   in `package-format-v32/`.
 
+**The 37 entries that could not wait were then ruled, on the owner's word**
+(`design-rulings.md`, R1 to R37): the 28 places where two texts in force disagreed and the 9
+on patient data. Each was ruled as the agent recommended.
+
+- **A correction came first.** At H30 the agent had said that numbering a loop's items changes
+  only the rail and History. That is wrong where a document uses a loop's standard `.content`,
+  which at 31 writes `## <item name>` over each item: 6 fixture loops over data, two in public
+  packages. R1 settles it: `.content` writes no heading at 32, a node in the loop writes it,
+  and the migration writes that node by rule, so no document changes.
+- **Among the others:** `expect.reproducible` names every leaf of an object format (R2; the
+  agent's `classifier` example had been wrong); a `detect` node's text is an argument in
+  `with` (R4); the new catalogue fields are `media_type`, `start_ms`, `end_ms` (R8); a retry
+  after a failed quote never carries the quote (R20); patient text never goes in a request's
+  address (R21); a copy is its own kind of event (R23); the log sits beside the record (R26);
+  storage version 13 (R27); naming a format file is not a hand edit (R28).
+- **The nine parts were revised to match,** each by its own reviser, with 248 citations to
+  the rulings. Checked by script: every example parses, no old spelling is left, and every
+  one-value `reproducible` sits on a format that is not an object.
+- **One question came out of the agent's own wording** and is put to the owner: R31 names one
+  place for the patient-data mark where the earlier ruling allows two, and the revisers read
+  it both ways, so part 08 disagrees with parts 01 and 02.
+- **Part 10 is being rewritten from the revised parts;** the version committed with this is
+  the first one and its pointers are stale.
+- **Owed by the agent:** the type-check test for `reduce` (R13) before slice 3's plan; the
+  check of the SNOMED search route (R21) before slice 2's plan.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

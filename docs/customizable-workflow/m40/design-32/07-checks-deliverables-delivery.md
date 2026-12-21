@@ -37,8 +37,9 @@ A check takes the same two structs as every node (`names.md`, H2). Part 01 § 10
   author does not edit them (`names.md`, G6 and H2; `producers.md`, round 11).
 - **`expect.reproducible` is written by the formatter,** since a check is `computed`
   (`names.md`, G15). `check_result` is an object, so the member is an object naming every leaf
-  (`producers.md`, round 7), and a `computed` value carries every leaf `true`
-  (`producers.md`, rounds 7 and 11).
+  (`producers.md`, round 7; `design-rulings.md`, R2), and a `computed` value carries every leaf
+  `true` (`producers.md`, rounds 7 and 11). A list is one leaf, so `uncovered` and `untested`
+  are each named once (`design-rulings.md`, R2).
 - **`expect.reads` is the author's.** A check may write it to constrain what it reads, and
   publish refuses the package when any read could carry a flag the member names
   (`producers.md`, round 11; `names.md`, G16). Its keys are `model`, `run` and `profile`
@@ -93,13 +94,14 @@ What the two aggregates do with a list that holds nothing to judge:
 What the author sees: a refusal at publish for a `failWith` that is not a literal. What the
 clinician sees: the check's row in History with its result, and a banner when it blocked a
 deliverable (31 part 06 § 5). What the record holds: the check's row, with `pass` kept for the
-life of the record (`producers.md`, round 7).
+life of the record (`producers.md`, round 7), and `passed` and `total` with it
+(`design-rulings.md`, R32).
 
-**Not ruled:** whether the built-in `check_result` marks its `passed` and `total` leaves
-`"x-patientData": false`. 31 keeps the two counts for the life of the record
-(`patient-data.md`, "Read and counted"). At 32 a number leaf is patient data by default and its
-value is dropped after seven days unless the format marks it (`patient-data.md`, ruling 4). No
-ruling says which holds for these two leaves.
+**The built-in `check_result` marks its `passed` and `total` leaves `"x-patientData": false`,**
+so both counts stay for the life of the record, as at 31 (`design-rulings.md`, R32;
+`patient-data.md`, "Read and counted"). Without the mark a number leaf is patient data by
+default at 32, and its value is dropped after seven days (`patient-data.md`, ruling 4). The mark
+is written on each of the two leaves in the format's file (`design-rulings.md`, R31).
 
 ### 1.4 Check loops
 
@@ -126,7 +128,7 @@ What 32 changes:
 | `until`, `max` | `stop { until, max }` | `names.md`, G12 |
 | `parallel` (boolean), `maxParallel` | `parallel`, an integer from 1 to 15 | `names.md`, G3 and G13 |
 | no gate of its own | `if`, and `alwaysRun` beside it | `gates.md`, ruling 1; `names.md`, G17 |
-| `"itemLabel": "label"` | removed; a loop has no member for naming its items | `names.md`, H16 |
+| `"itemLabel": "label"` | removed; a loop has no member for naming its items, and each check item is named by its `.items` element's `title` | `names.md`, H16; `design-rulings.md`, R22 |
 | an element of `.items` carries `label` | it carries `title`, read as `item.title` | `names.md`, H23 |
 | `"format": { "type": "array", "items": { "$ref": "check_result" } }` | a format name; an inline schema is refused | `formats.md`, #1426 |
 | `reproducible`, the three flags | `expect`, `dependsOn` | `names.md`, G6, G7 and G15 |
@@ -138,13 +140,14 @@ What 32 changes:
 - **A check loop skipped by its own `if` reads as any skipped flow node:** state `skipped`, and
   its `.value` and `.items` read `null` (`gates.md`, ruling 3). An `all_pass` over it then
   fails (§ 1.3).
-- **Not ruled:** how a check loop's items are named. At 31 a check item takes the production
-  item's name through `"itemLabel": "label"` (31 part 06 § 3.1). At 32 that member is gone, and
-  an item is named by its own `title` only when it is a file; otherwise by the loop's `title`
-  and its position, with no field copied into a name (`names.md`, H16 and H30). An `.items`
-  element is not a file, so read literally a check item is named "Section coverage 2" and no
-  longer by its section. No ruling says this was meant. The element's `title` can still be
-  read as `item.title` (`names.md`, H23).
+- **A check item is named by its `.items` element's `title`.** A loop over another loop's
+  `.items` names each item by that element's `title`, which is the production item's name
+  (`design-rulings.md`, R22). So a check item carries the name of the production item it
+  checks, as it did at 31 through `"itemLabel": "label"` (31 part 06 § 3.1), and the loop
+  writes no member for it (`names.md`, H16). The name is the engine's own value, never patient
+  data (`design-rulings.md`, R22). The production item's own name is still its `title` when it
+  is a file that has one, and its loop's `title` and its position otherwise (`names.md`, H30).
+  A rule or a template reads the element's `title` as `item.title` (`names.md`, H23).
 
 ### 1.5 Aggregates and the gate
 
@@ -193,8 +196,8 @@ The dialect's id at 32 is not ruled; the example writes 31's, as part 01 § 14.1
 }
 ```
 
-`expect.reproducible` is written as a bare `true` here; the per-leaf form for a list of objects
-is not ruled (part 01 § 6.4).
+`expect.reproducible` is a bare `true` here: the loop's format is a list and not an object, and
+a list is one leaf (`design-rulings.md`, R2).
 
 `checks/part_coverage/coverage.md`, the check in its body. Its header, with an empty body after
 it:
@@ -340,6 +343,12 @@ shared shape.
 **Empty means** the composed text is empty after white space is trimmed. The template's own
 fixed text counts as content (31 part 06 § 6.6).
 
+**An object-format deliverable is empty** when every member of its value is `null`, blank text
+or an empty list. A boolean, a number or a choice is never empty (`package-questions.md`, P32;
+`design-rulings.md`, R24). Its `onEmpty` then acts as the table below says. This changes 31,
+where such a deliverable was never empty and `whenEmpty` had no effect on it (31 part 06
+§ 6.6).
+
 | `action` | Effect | `sentence` | Ruling |
 |---|---|---|---|
 | `release` | the empty document is released and recorded | `false`, and only `false` | `names.md`, rulings 25 and 29; 31 part 06 § 6.6 |
@@ -361,8 +370,6 @@ fixed text counts as content (31 part 06 § 6.6).
 **Not ruled:** where a deliverable's `sentence` is shown and recorded for `hold` and `fail`. At
 31 a held deliverable is recorded as *held: empty* and a failed one fails the job "naming the
 deliverable" (31 part 06 §§ 6.6 and 7); no ruling says which of those the sentence replaces.
-
-**Not ruled:** whether an object-format deliverable can be empty at 32. See § 13.2, item 2.
 
 ### 2.6 `expect.reads`
 
@@ -701,6 +708,8 @@ say on every blocked deliverable (`review-delivery.md`, ruling 3).
   (`review-delivery.md`, ruling 12).
 - **The sealed record is not reopened.** The release, and the delivery it causes, are entries
   in the log of § 8 (`review-delivery.md`, ruling 7).
+- **A release does not change how long the text is kept:** seven days from the job
+  (`design-rulings.md`, R35).
 - **From its release on, the deliverable is offered as a previous-run input.** It is not
   offered while blocked (`package-questions.md`, P41). At 31 an earlier run offers its released
   deliverables only (31 part 09 § 5.1).
@@ -745,12 +754,15 @@ when the send fails, and what the reason must hold.
 At 31 Copy note runs in the browser only and makes no call to the Api
 (`review-delivery.md`, "Read in the code"). At 32 a copy is recorded.
 
-- **A copy is recorded as a delivery of kind "copy":** who, when, and the hash of the copied
-  text. The Web calls the Api for it (`review-delivery.md`, ruling 6). In the log its entry's
-  kind is `copy` (`names.md`, ruling 17). § 13.2, item 1, quotes the two wordings.
+- **A copy is recorded:** who, when, and the hash of the copied text. The Web calls the Api for
+  it (`review-delivery.md`, ruling 6).
+- **A copy is an event kind of its own.** Its entry in the log of § 8 has the kind `copy`, and
+  it is not listed among a deliverable's deliveries (`names.md`, ruling 17;
+  `design-rulings.md`, R23).
+- **Only the job's owning account may copy a note** (`design-rulings.md`, R37).
 - **A manual copy of part of the text is recorded as a partial copy,** with who, when and the
-  hash of the selection. Its entry's kind is `copy_partial`
-  (`review-delivery.md`, ruling 17; `names.md`, ruling 17).
+  hash of the selection. Its entry's kind is `copy_partial`, an event kind of its own too
+  (`review-delivery.md`, ruling 17; `names.md`, ruling 17; `design-rulings.md`, R23).
 - **The hash of a selection is handled as patient data.** A selection can be one word, so its
   hash can be reversed by trying values (`review-delivery.md`, ruling 17; `patient-data.md`,
   ruling 13).
@@ -776,12 +788,14 @@ slice 5's plan (`review-delivery.md`, "Left to slice 5's plan"), and it decides 
 ## 8. The log of events after the seal
 
 - **Events after the seal go into a log beside the sealed record.** The record is never
-  reopened (`review-delivery.md`, ruling 7).
-- **The log is the record's `events`** (`names.md`, ruling 17).
+  reopened (`review-delivery.md`, ruling 7; `design-rulings.md`, R26).
+- **The log's name is `events`** (`names.md`, ruling 17; `design-rulings.md`, R26).
 - **Its entries are chained.** Each entry holds the hash of the entry before it, and the first
   holds the record's hash (`review-delivery.md`, ruling 7).
 - **An entry holds ids, times and hashes,** and the account's internal id and its email
   (`review-delivery.md`, rulings 7 and 13). The email is the clinician's own data.
+- **An entry for an account with no email holds the account's id and `null`**
+  (`design-rulings.md`, R36).
 - **Entries are kept for the life of the record** (`review-delivery.md`, ruling 7).
 - **A closed account's email stays in its entries.** Either the whole set is deleted with
   every account detail, or, where records must be kept, the contact stays so a document can be
@@ -801,7 +815,7 @@ The kinds of entry (`names.md`, ruling 17):
 `edit` joins the kinds with in-app editing, #1616, in Milestone 41 (`names.md`, ruling 17).
 
 - **"Download record" gives the sealed record and its log together**
-  (`review-delivery.md`, ruling 18; `package-questions.md`, P45).
+  (`review-delivery.md`, ruling 18; `package-questions.md`, P45; `design-rulings.md`, R26).
 - **History shows the log** (`review-delivery.md`, ruling 9).
 - **The design is to be looked at again after the move to XML:** #1615, in Milestone 44
   (`review-delivery.md`, ruling 7).
@@ -844,8 +858,9 @@ or in a `delivery` entry of `events` for a release), and the members' names.
 - **One change is in shared code and so reaches 31 jobs too:** the engine stops saving sent
   messages to Sent Items (`review-delivery.md`, ruling 5).
 
-The Web work of Milestone 40 is the smallest that lets a release be tried on dev
-(`review-delivery.md`, rulings 9 and 15):
+The Web work of Milestone 40 is the smallest that lets a release be tried on dev: the Release
+button, Copy, the log and the hashes (`review-delivery.md`, rulings 9 and 15;
+`design-rulings.md`, R25):
 
 | Built in Milestone 40 | Waits for Milestone 41 |
 |---|---|
@@ -854,6 +869,8 @@ The Web work of Milestone 40 is the smallest that lets a release be tried on dev
 | the log shown in History | a "check this file" page |
 | the hashes shown in History | the Editor running the formatter (`package-questions.md`, P42) |
 
+- **What other rounds said History would show waits for Milestone 41,** and is in the
+  downloaded record meanwhile (`design-rulings.md`, R25).
 - **In-app editing is #1616, in Milestone 41.** An edit is to be recorded as the hash of the
   text before and after, with who and when, and no hash of the diff. The owner leans to each
   changed span getting a "clinician" producer; that design is #1616's
@@ -885,19 +902,20 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 | Where | 31 | 32 | Ruling |
 |---|---|---|---|
 | Check, check loop | `label` | `title`, may be `""` | `names.md`, H8 and H15 |
-| Check, check loop | `reproducible` | `expect.reproducible`, an object naming every leaf on a check | `names.md`, G7 and G15; `producers.md`, round 7 |
+| Check, check loop | `reproducible` | `expect.reproducible`, an object naming every leaf on a check, and a bare boolean on a check loop | `names.md`, G7 and G15; `producers.md`, round 7; `design-rulings.md`, R2 |
 | Check, check loop | `modelDerived`, `runDependent`, `profileCarrying` | `dependsOn { model, run, profile }` | `names.md`, G6 and H2 |
 | Check, check loop, deliverable | none | `expect.reads` | `names.md`, G16; `package-questions.md`, P35 |
 | Check loop | `nodes`, `ret` | `body { nodes, returns }` | `names.md`, G5 |
 | Check loop | `until`, `max` | `stop { until, max }` | `names.md`, G12 |
 | Check loop | `parallel` (boolean), `maxParallel` | `parallel`, an integer from 1 to 15 | `names.md`, G13 |
 | Check loop | no gate of its own | `if`, with `alwaysRun` beside it | `gates.md`, ruling 1; `names.md`, G17 |
-| Check loop | `"itemLabel": "label"` | removed | `names.md`, H16 |
+| Check loop | `"itemLabel": "label"` | removed; each check item is named by its `.items` element's `title` | `names.md`, H16; `design-rulings.md`, R22 |
 | Check loop | an inline list format | a named format | `formats.md`, #1426 |
 | An element of `.items` | `label` | `title` | `names.md`, H23 |
 | `all_pass` on an empty or `null` list | fails; to be revisited in #1461 | fails; settled, and no "not judged" outcome | `quick-rulings.md`, #1461; `package-questions.md`, P6 |
 | Deliverable | `label` | `title` | `names.md`, H8 |
 | Deliverable | `"whenEmpty": "release"`, `"hold"` or `"fail"` | `onEmpty { action, sentence }` | `names.md`, rulings 21, 25 and 29 |
+| An object-format deliverable | never empty; `whenEmpty` has no effect | empty when every member is `null`, blank text or an empty list, and `onEmpty` then acts | `package-questions.md`, P32; `design-rulings.md`, R24 |
 | Deliverable `format` | `markdown_block` | `{ "$ref": "markdown", "x-layout": "block" }` | `input-kinds.md`, § Text formats |
 | Deliverable template | a choice's title as `input.<id>.title` | `input.<id>.value.title` | `names.md`, H32 |
 | Deliverables folder | `delivery`, `bundle` | `delivery { kinds, bundle }` | `names.md`, H4 |
@@ -907,13 +925,13 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 | Profile `signature`, `closing` | `markdown_block` | `{ "$ref": "markdown", "x-layout": "block" }` | `input-kinds.md`, § Text formats |
 | A blocked deliverable | withheld; never delivered | the clinician may release it within seven days, with a required reason | `review-delivery.md`, rulings 2, 3 and 11 |
 | A blocked deliverable as a previous-run input | not offered | offered from its release on | `package-questions.md`, P41 |
-| Copy | in the browser only; not recorded | recorded through the Api: `copy` and `copy_partial` | `review-delivery.md`, rulings 6 and 17 |
-| After the seal | nothing is recorded | the record's `events`, a chained log | `review-delivery.md`, ruling 7; `names.md`, ruling 17 |
+| Copy | in the browser only; not recorded | recorded through the Api as event kinds of their own, `copy` and `copy_partial`; not listed among a deliverable's deliveries; only the job's owning account may copy | `review-delivery.md`, rulings 6 and 17; `design-rulings.md`, R23 and R37 |
+| After the seal | nothing is recorded | `events`, a chained log beside the sealed record | `review-delivery.md`, ruling 7; `names.md`, ruling 17; `design-rulings.md`, R26 |
 | Hashes of what is delivered | the composed text | also the plain-text projection, each attachment and the message body | `review-delivery.md`, ruling 4 |
 | A PDF's footer | no job id | the job id | `review-delivery.md`, ruling 14 |
 | Sent Items | every sent message is saved | not saved; for 31 jobs too | `review-delivery.md`, ruling 5 |
 | Line endings of composed and delivered text | `\n` | `\r\n` | `quick-rulings.md`, #1465 |
-| "Download record" | the record | the sealed record and its log together | `package-questions.md`, P45 |
+| "Download record" | the record | the sealed record and its log together | `package-questions.md`, P45; `design-rulings.md`, R26 |
 
 ## 13. Not ruled, and left to the plans
 
@@ -925,96 +943,62 @@ Checks:
    § 10).
 2. **A check in the derived gates:** whether a check gets a derived gate and a skip reason of
    its own (§ 1.2).
-3. **`check_result`'s `passed` and `total`:** whether the built-in format marks them
-   `"x-patientData": false`, so they are kept for life as at 31 (§ 1.3).
-4. **A list of `check_result`:** a built-in format, or a file in each package (§ 1.4).
-5. **The names of a check loop's items,** now that `itemLabel` is gone (§ 1.4; § 13.2,
-   item 3).
-6. **`expect.reproducible` on a check loop,** whose format is a list of objects: the per-leaf
-   form is not ruled (part 01 § 6.4).
+3. **A list of `check_result`:** a built-in format, or a file in each package (§ 1.4).
 
 Deliverables:
 
-7. **`expect.reads`:** the values a key may hold, and the refusal sentence (§ 2.6).
-8. **A deliverable's `onEmpty.sentence`:** where it is shown and recorded for `hold` and
+4. **`expect.reads`:** the values a key may hold, and the refusal sentence (§ 2.6).
+5. **A deliverable's `onEmpty.sentence`:** where it is shown and recorded for `hold` and
    `fail` (§ 2.5).
-9. **An object-format deliverable and `onEmpty`** (§ 13.2, item 2).
-10. **The engine's fixed sentence for an empty value:** its wording goes to #1483
-    (`names.md`, ruling 29).
+6. **The engine's fixed sentence for an empty value:** its wording goes to #1483
+   (`names.md`, ruling 29).
 
 Delivery folders and channels:
 
-11. **The account's kind-to-endpoint section:** whether Milestone 40 builds it (§ 3.2).
-12. **The `email` kind alone:** what it sends when the folder does not list `pdf` (§ 3.2).
+7. **The account's kind-to-endpoint section:** whether Milestone 40 builds it (§ 3.2).
+8. **The `email` kind alone:** what it sends when the folder does not list `pdf` (§ 3.2).
 
 The profile:
 
-13. **`profile.json`'s own `title`** (part 01 § 15).
-14. **`profile.*` in a classifier's `body`, a `question` and a marker `sentence`** (§ 4).
+9. **`profile.json`'s own `title`** (part 01 § 15).
+10. **`profile.*` in a classifier's `body`, a `question` and a marker `sentence`** (§ 4).
 
 Delivery, release, copy and the log:
 
-15. **The job id in the PDF footer:** its place and wording, left to slice 5's plan; and
+11. **The job id in the PDF footer:** its place and wording, left to slice 5's plan; and
     whether a 31 job's PDF carries it, since PDFs are made in shared code and P38 names only
     the copy, the log and release.
-16. **The reason for a release:** whether a reason of only spaces is refused, and any limit on
+12. **The reason for a release:** whether a reason of only spaces is refused, and any limit on
     its length.
-17. **A release's delivery that fails:** whether § 5.1's retries, window and operator alert
+13. **A release's delivery that fails:** whether § 5.1's retries, window and operator alert
     apply to it, and whether a release can then be tried again.
-18. **A release made twice, or undone:** nothing says whether a released deliverable can be
+14. **A release made twice, or undone:** nothing says whether a released deliverable can be
     released again or its release withdrawn.
-19. **A blocked deliverable in a job that failed:** whether it can be released. A failed job
+15. **A blocked deliverable in a job that failed:** whether it can be released. A failed job
     delivers nothing (31 part 06 § 8), and ruling 11 does not name this case.
-20. **A released deliverable from a bundle:** how "sent alone" is formed where the folder's
+16. **A released deliverable from a bundle:** how "sent alone" is formed where the folder's
     bundle is `zip` (as a plain attachment, or an archive of one).
-21. **The link-only message after a release:** a job whose every deliverable was blocked has
+17. **The link-only message after a release:** a job whose every deliverable was blocked has
     already sent "no document could be sent"; what the later message says is not ruled.
-22. **What an email sender is told** when their deliverable is blocked, and after a release
+18. **What an email sender is told** when their deliverable is blocked, and after a release
     (slice 5's plan).
-23. **Copy:** whether it copies the plain-text projection or the Markdown (slice 5's plan);
-    whether a manual copy of the whole text is a `copy` or a `copy_partial`; and who may copy
-    a note besides the job's owner.
-24. **The log:** its storage, its order under two events at once, and its storage version
-    (slice 5's plan); each entry's member names; what a `delivery` entry holds; what is
-    written when the account has no email, which the code allows.
-25. **The hashed stages:** what the plain-text projection is (slice 5's plan); where each hash
+19. **Copy:** whether it copies the plain-text projection or the Markdown (slice 5's plan);
+    and whether a manual copy of the whole text is a `copy` or a `copy_partial`.
+20. **The log:** its storage, its order under two events at once, and its storage version
+    (slice 5's plan); each entry's member names; what a `delivery` entry holds.
+21. **The hashed stages:** what the plain-text projection is (slice 5's plan); where each hash
     sits in the record and what it is called (§ 9).
-26. **The record's members for this topic:** the deliverable row's and the delivery row's
+22. **The record's members for this topic:** the deliverable row's and the delivery row's
     names at 32 are slice 5's (`names.md`, H1); part 08 states what is ruled.
-27. **Account closure:** what `AccountClosure` does to records today, checked against ruling 19
+23. **Account closure:** what `AccountClosure` does to records today, checked against ruling 19
     (slice 5's plan).
-28. **The statement that gates cannot prevent every unused call,** a check that blocks a
+24. **The statement that gates cannot prevent every unused call,** a check that blocks a
     finished deliverable among its cases (slice 4's plan).
-29. **In-app editing:** its whole design is #1616's, in Milestone 41.
+25. **In-app editing:** its whole design is #1616's, in Milestone 41.
 
 ### 13.2 Places where two texts disagree and no later ruling settles it
 
-1. **A copy: a delivery, or a kind of its own.**
-   `review-delivery.md`, lines 59 and 60: "**A copy is recorded** as a delivery of kind "copy":
-   who, when, and the hash of the copied text."
-   `names.md`, lines 80 and 81: "**The log after the seal is the record's `events`,** with the
-   kinds `release`, `delivery`, `copy` and `copy_partial`".
-   The first makes a copy one kind of delivery; the second, later the same day, lists `copy`
-   beside `delivery` as a kind of event. This part states both in § 7 and writes the entry's
-   kind as `copy`. Whether a copy is also listed among a deliverable's deliveries is not said.
-2. **An empty object, and an object-format deliverable.**
-   31 part 06, lines 534 and 535: "**An object-format deliverable is never empty** …: its
-   canonical JSON is never blank, so `whenEmpty` has no effect there, but is still written".
-   `package-questions.md`, lines 224 and 225: "**P32. An object is empty when every member is
-   `null`, blank text or an empty list.** A boolean, number or choice is never empty".
-   P32 answers a question about node replies and does not name deliverables. This part keeps
-   31's rule out of § 2.5's table and marks the point as not ruled.
-3. **The names of a check loop's items.**
-   31 part 06, lines 165 to 167: "**Check items are named with `"itemLabel": "label"`** …: the
-   `.items` element's own `label`, which carries the production item's name".
-   `names.md`, lines 468 to 470: "an item is named by its own `title` when it is a file that
-   has one, and by the loop's `title` and its position otherwise. No field is copied into a
-   name".
-   `names.md`, lines 360 and 361, read before H16, notes that such a loop "writes
-   `"itemLabel": "label"`" and that under H8 the member is `title`; it does not say what
-   happens when `itemLabel` goes. This part states H30's literal result in § 1.4 and marks it
-   as not ruled.
-4. **`onInvalid` on a deliverable.**
+1. **`onInvalid` on a deliverable.**
    `names.md`, lines 107 and 108: "**`onInvalid` and `onEmpty` each hold a struct, `{ "action":
    …, "sentence": … }`,** on nodes and on deliverables."
    Part 01 § 11.1 gives a deliverable `onEmpty` only, as the 31 schema does and as the same
@@ -1038,8 +1022,9 @@ Delivery, release, copy and the log:
   lighter proof of the migration is "the package publishes at 32, and an agent reads one run on
   dev", and it does not compare a 32 package with its 31 version (`audit.md`, round A, item 3;
   `migration-round.md`, A7 and A20).
-- **An account's email can be absent,** read in the code; the ruling that each log entry holds
-  it does not say what is written then (`review-delivery.md`, ruling 13).
+- **An object-format deliverable that can be empty** (§ 2.5) was ruled without checking whether
+  any package has one that the ruling would now hold or fail (`design-rulings.md`, R24 and "Not
+  checked").
 - **The `null` list from a skipped production loop** (§ 1.3) follows from two rulings read
   together (`gates.md`, ruling 3; `quick-rulings.md`, #1461). No note states the combined
   effect on a gated deliverable, and how many fixture packages it reaches was not counted.

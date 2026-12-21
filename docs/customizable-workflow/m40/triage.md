@@ -44,7 +44,7 @@ same day.
 | 3 | The rule language and classifiers | #1607 | the operations (rounds 5 and 10); #1416's `question`, `answer` as `boolean \| null`, the nested per-leaf record; #1471 (the operation set, round 6); #1485 (pairing lists, proved at publish); #1533 (an absent list stays distinct; `blank` accepts a list); #1593 (`failIfEmpty` on `computed` and `call` nodes) | nothing as a round |
 | 4 | Gates | #1608 | #1547, #1592, #1534 (the gates round, `gates.md`) | none |
 | 5 | Record, review and delivery | #1609 | #1596; #1542 (a `form` origin); #1550 (the full chain of `for`s in the record); #1457 and #1476 (placements, 2026-12-17, `placements.md`: its own plan, first in the slice); #1448 (patient data, 2026-12-17, `patient-data.md`); #1446, #1524, #1443 (the review, release and delivery round, 2026-12-18, `review-delivery.md`) | none |
-| 6 | Names, migration and the production switch | #1610 | the migration's `using` and `question` steps; #1601's catalogue refusing agents with tools; #1474 (a required `maxParallel`, now one integer `parallel`); #1595, #1523, #1483 (the names and grouping rounds, 2026-12-18, `names.md`, with the round on grouping outside nodes) | none |
+| 6 | Names, migration and the production switch | #1610 | the migration's last steps (its `using` and `question` steps are built in slices 2 to 4, and #1474 with the renames: `design-rulings.md`, R29); #1601's catalogue refusing agents with tools; #1595, #1523, #1483 (the names and grouping rounds, 2026-12-18, `names.md`, with the round on grouping outside nodes) | none |
 
 Slice 1 is planned first, and building starts on the owner's word. ~~Renames go last so they
 happen once.~~ **Changed on 2026-12-21** (`migration-round.md`, A16 and A17): the renames and

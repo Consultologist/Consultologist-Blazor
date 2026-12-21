@@ -33,8 +33,8 @@ decides and is recorded, and a body only presents (31 part 05 § 1).
 | deliverable | the body of a deliverable file | once, after its reads complete | the composed text | 31 part 05 § 1.1 |
 
 A `computed` node and a check have no template; their body is empty (31 part 05 § 1.1). A `detect`
-node has no prompt (`producers.md`, round 3). Whether the body of a `detect` or `retrieve` node
-must be empty is not ruled (part 01 § 7.6).
+node has no prompt (`producers.md`, round 3). A `detect` or a `retrieve` node has no body
+(`design-rulings.md`, R4).
 
 ## 2. The dialect, as kept from 31
 
@@ -125,7 +125,7 @@ The rules on the tag itself are 31's (31 part 05 § 2.6):
 - **Refused on a placement:** `~}}`; `-` on either side; `{{~ x }}` inside a line; text after
   `{{~ x }}` on its line.
 - **A placement inside a template `if` or `for` is refused.** Its decision is recorded once, so
-  the unit's own `if` makes it. No ruling of 32 changes this (see § 21.2, item 3).
+  the unit's own `if` makes it. 32 keeps the refusal, as at 31 (`design-rulings.md`, R19).
 - **`-` is refused on every tag.** Statements and ordinary outputs may use `~` on either side.
 
 The line-ending rules for Markdown bodies are in § 16.
@@ -674,8 +674,12 @@ point give these numbers.
   `decisions` lists the whole chain (`placements.md`, "What may nest").
 - **A macro placed inside another macro's instruction has its question asked only when the outer
   macro applies.** Its call waits for the outer answer (`package-questions.md`, P4).
-- **Not ruled:** whether the classifier of a macro that is placed only inside a part is asked
-  when that part's `if` is false (§ 21.2, item 1).
+- **A classifier generated for a macro placed in a part, or in a folder with an `if`, is asked
+  only when every `if` above it holds,** as for a macro inside a macro. A macro placed only
+  inside a part whose `if` is false has no question asked (`design-rulings.md`, R17).
+- **Not ruled:** a macro placed at two places in one node, where every `if` above one placement
+  holds and an `if` above the other does not. It has one classifier (§ 13.1), and R17 does not
+  name this case.
 
 ### 10.2 Cycles and depth
 
@@ -809,7 +813,8 @@ reply and in every string of a structured one. Marker checks run after that conv
 - **It goes to the node's `onInvalid`** (31 part 05 § 8.6): `retry` asks once more, `fail` fails
   the node. The struct and its `sentence` are in part 01 § 7.1.
 - **A retry message never quotes the reply.** It is fixed engine text that names each macro and
-  what was wrong, since the reply may hold patient text (31 part 05 § 8.6).
+  what was wrong, since the reply may hold patient text (31 part 05 § 8.6;
+  `design-rulings.md`, R20).
 - **Not ruled:** the reply check's sentences for a missing or a repeated numbered marker
   (`placements.md`, "Left to the plan"), and what the check says about a reply that holds the
   marker without its number.
@@ -846,6 +851,8 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   ruling 14).
 - **Its gate is the macro's `if` and the placing node's gate.** Inside a loop it runs once for
   each item (`gates.md`, ruling 15).
+- **Where the macro is placed in a part, or sits in a folder with an `if`, the classifier is
+  asked only when every `if` above it holds** (`design-rulings.md`, R17; § 10.1).
 - **A macro placed twice in one node still has one classifier** (`gates.md`, ruling 15).
 - **Each question is its own model call.** The switch that combines classifiers is not built in
   Milestone 40 (`package-questions.md`, P3).
@@ -887,10 +894,12 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   macro outside a loop over a snippet folder (`macros-round.md`, M15).
 - **A question that places only snippet values is rendered in full at publish.** `resolve.json`
   holds the question's template and its reads; the record holds it as rendered
-  (`producers.md`, round 8).
-- **Not ruled:** where the guard goes for a value that can be `null` (§ 21.2, item 2); how a
-  snippet placement is spelled inside a question, which the macros round marked "not re-read";
-  and whether a snippet placed in a question may have an `if`.
+  (`producers.md`, round 8), and keeps the rendered question for life
+  (`design-rulings.md`, R33).
+- **The guard for a value that can be `null` sits in the macro's own `if`,** which gates its
+  classifier. Publish refuses the question otherwise (`design-rulings.md`, R18).
+- **Not ruled:** how a snippet placement is spelled inside a question, which the macros round
+  marked "not re-read"; and whether a snippet placed in a question may have an `if`.
 
 ### 13.4 `producer`, `format`, `using` and the settings
 
@@ -900,13 +909,19 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
 - **A quoted classifier's quotes are checked against what it read.** A quote that is not found
   goes to `onInvalid`. A "no" answer may have no quotes, since an absence cannot be quoted
   (`package-questions.md`, P8).
+- **A retry after a quote fails its check is fixed engine text.** It names which quote failed
+  and in which source, and never carries the quote or the nearby passage
+  (`design-rulings.md`, R20).
 - **`using` names the agent that answers.** Neither the placing node's `using` nor a package
   default is used (`package-questions.md`, P2).
 - **`onInvalid`, `onFailure` and `expect` are written as on an agent node**
   (`package-questions.md`, P2).
+- **`expect.reproducible` names every leaf of the classifier's format,** each with `true` or
+  `false`. A list is one leaf, so `evidence` is named once. A bare `true` or `false` is not
+  written on an object format (`design-rulings.md`, R2).
 - **Not ruled, as part 01 § 20.1 lists:** whether the struct has `onEmpty`; whether its `expect`
-  has `reads`; the form of `expect.reproducible` on its object format; and the `prompt.format`
-  and `prompt.markers` of the generated node, which M10 requires "on every agent node".
+  has `reads`; and the `prompt.format` and `prompt.markers` of the generated node, which M10
+  requires "on every agent node".
 
 ### 13.5 One text under several questions
 
@@ -938,13 +953,13 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
     "question": ["Does the note ask the patient to come back for a review?"],
     "onInvalid": { "action": "retry", "sentence": true },
     "onFailure": { "action": "retry", "sentence": true },
-    "expect": { "reproducible": false }
+    "expect": { "reproducible": { "answer": false, "reason": false, "evidence": false } }
   }
 }
 ```
 
-The body is as in § 8.4. `"expect": { "reproducible": false }` is copied from P2's example; part
-01 § 20.2 records that it disagrees with the per-leaf rule.
+The body is as in § 8.4. `expect.reproducible` names each leaf of the `judgement`; the list
+`evidence` is one leaf (`design-rulings.md`, R2).
 
 What happens, for `nodes/draft_plan.md`, which places the macro:
 
@@ -957,7 +972,8 @@ What happens, for `nodes/draft_plan.md`, which places the macro:
    the question. It answers `true` with a quote from the note; the engine checks the quote
    against the note. The macro is offered and `draft_plan`'s prompt holds the instruction.
 4. **If it answers `false` or `null`,** the macro is not offered.
-5. **If a quote is not found in the note,** the reply is invalid and `onInvalid` asks once more.
+5. **If a quote is not found in the note,** the reply is invalid and `onInvalid` asks once more,
+   with fixed engine text that does not carry the quote (`design-rulings.md`, R20).
 
 ### 13.7 Example: `item` in a question, and one text under two questions
 
@@ -1052,9 +1068,11 @@ block Markdown, body `## {{ value.heading }}`). In a `rendered` node inside the 
 For the item `history` the first line renders as `## History of the present illness`. The use
 has its own sub-row, `…/render:1`.
 
-**Not ruled:** what heading a loop's standard `.content` rendering writes at 32. 31 writes
-`## label` and then the text (31 part 05 § 5.3); H16 removes the loop's `itemLabel` and says "a
-heading in a document is assembled by a node". This belongs to part 05.
+**A loop's `.content` writes no heading at 32.** 31 wrote `## <item name>` over each item's text
+(31 part 04 § 2.5). At 32 each heading is written by a node inside the loop, as the `rendered`
+node of this example does, or with `## {{ item.value.title }}`, a blank line, then the item's
+text. The migration writes such a node by rule, so no document changes
+(`design-rulings.md`, R1). The loop's side is part 05's.
 
 ## 16. Line endings
 
@@ -1213,6 +1231,7 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
 | The dialect's statements and built-ins | 31 part 05 § 2 | unchanged | no ruling |
 | A body `if` | recorded facts only | unchanged | `gates.md`, ruling 18 |
 | The reply | never rendered; markers replaced literally | unchanged | 31 part 05 § 8.6 |
+| A loop's `.content` | `## <item name>` over each item's text | no heading; a node inside the loop writes it | `design-rulings.md`, R1 |
 
 ## 21. Not ruled, and left to the plans
 
@@ -1235,8 +1254,7 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
 9. **A question:** how a snippet placement is spelled in it, and whether a placed snippet may
    have an `if` (§ 13.3).
 10. **The generated classifier:** its id and row key (slice 4's plan); its `prompt.format` and
-    `prompt.markers`; `onEmpty`; `expect.reads`; the form of `expect.reproducible`
-    (§ 13.4; part 01 § 20.1, items 9 and 10).
+    `prompt.markers`; `onEmpty`; `expect.reads` (§ 13.4; part 01 § 20.1).
 11. **Round 8's conditions for combining, checked against macros with different `if`s,** left to
     slice 4's plan for the day the switch exists (`gates.md`, ruling 17).
 12. **The locale in templates:** which built-ins and patterns are locale-dependent; case mapping;
@@ -1245,50 +1263,21 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
     `\n` literal in a rule, at 32 (§ 16.4).
 14. **A lone `\r` in a package file** (§ 16.4).
 15. **The block-read refusal on a Markdown prompt** (§ 16.3).
-16. **A loop's standard `.content` heading** at 32 (§ 15).
-17. **Reserved ids:** whether `title`, `instruction` and `text` join them, now that paths read
+16. **Reserved ids:** whether `title`, `instruction` and `text` join them, now that paths read
     those members (part 01 § 18.1).
-18. **The template dialect's version at 32.** 31 records it in `lock.json`
+17. **The template dialect's version at 32.** 31 records it in `lock.json`
     (31 part 05 § 2). The scaffold keeps 31's dialect ids (`plan-01-scaffold.md`, D6); no ruling
     says what the numbered marker, the named placement forms and the locale do to that version.
-19. **Whether a `detect` or `retrieve` node's body must be empty** (part 01 § 7.6).
+18. **A generated classifier's call when its macro is placed twice in one node** and the `if`s
+    above only one of the placements hold (§ 10.1).
 
 ### 21.2 Places where two notes disagree and no later ruling settles it
 
-1. **The gate of a generated classifier when its macro is placed inside a part.**
-   `gates.md`, lines 111 and 112: "Its gate is the macro's `if` and the placing node's gate;
-   inside a loop it runs once for each item."
-   `placements.md`, line 41: "**A nested part or macro is offered only when every `if` above it
-   holds.**"
-   `package-questions.md`, lines 40 and 41 (P4), settles it for a macro inside another macro's
-   instruction only. For a macro placed only inside a part whose `if` is false, the first
-   sentence has the question asked and the second has the macro not offered whatever the
-   answer. This part states both and marks the case as not ruled (§ 10.1).
-2. **The guard for a nullable value in a macro's question.**
-   `producers.md`, line 908: "**A value that can be `null` needs a guard in the node's own
-   `if`.**"
-   `package-questions.md`, lines 33 to 35 (P2): "`question` moves inside it, beside `using`,
-   `onInvalid`, `onFailure` and `expect`."
-   `gates.md`, line 95, makes round 8's rules hold for a macro's question. The struct has no
-   `if`, and the generated node's gate is "the macro's `if` and the placing node's gate"
-   (`gates.md`, line 111). Nothing says which of the two must hold the guard. This part does not
-   choose (§ 13.3).
-3. **A placement inside a template loop.**
-   `placements.md`, lines 26 to 28: "the `if` is decided once, but the text can render
-   differently at each place (inside a template loop it can read the item), and there is nowhere
-   to put a second rendering."
-   31 part 05 § 2.6 (line 242): "`{{ x }}` inside an `if` or a `for` | refused (A07-009): a
-   placement's decision is recorded once".
-   The first is a statement of fact in a round's notes, not a ruling, and no ruling lifts the
-   refusal. This part keeps 31's refusal (§ 2.5), which also keeps every placement's number
-   fixed.
-4. **Counts in the macros round.** `macros-round.md`, lines 53 and 54 (M4) and line 92 (M16),
+1. **Counts in the macros round.** `macros-round.md`, lines 53 and 54 (M4) and line 92 (M16),
    say 25 of 42 fixture macro files repeat the wording. `audit.md`, lines 221 to 223, corrects
    this to 22 of 39 with the hand edits applied. This part uses the audit's numbers (§ 19).
 
-No disagreement was found between the notes and `01-files-and-members.md` on this topic. Part 01
-§ 20.2, item 1 (the form of `expect.reproducible` in the `classifier` struct) applies to the
-example in § 13.6.
+No disagreement was found between the notes and `01-files-and-members.md` on this topic.
 
 ### 21.3 Rulings that rest on something not measured or not checked
 

@@ -53,7 +53,7 @@ sources:
 | a snippet folder | `"snippet.standards"` | each file's own `title`, where it is not empty |
 | a list in a visible node's value | `"node.plan.value.sections"` | the loop's `title` and the position |
 | a list field of the outer item | `"item.value.paragraphs"` | the loop's `title` and the position |
-| a loop's `.items` | `"node.sections.items"` | see the note on `.items` in section 3 |
+| a loop's `.items` | `"node.sections.items"` | each element's `title`, the production item's name (`design-rulings.md`, R22) |
 | inside a function, a parameter's list | `"param.sections.value"` | by what each call passes (`package-questions.md`, P46) |
 
 - **The source must be typed as a list** (31 part 04 § 2.2).
@@ -128,7 +128,7 @@ Inside the body:
 |---|---|---|
 | `.value` | the values of the items that completed, in item order | unchanged from 31 (part 04 § 2.5) |
 | `.items` | every item, in item order, each with its state and outputs | unchanged from 31 (part 04 § 2.5) |
-| `.content` | the standard rendering, as block Markdown | 31 part 04 § 2.5; `input-kinds.md`, § Text formats |
+| `.content` | the standard rendering, as block Markdown: each item's text, with no heading | `design-rulings.md`, R1; `input-kinds.md`, § Text formats |
 | `.state` | `"completed"`, `"skipped"` or `"not_run"`: the loop node's own state | unchanged from 31 (part 04 § 2.5) |
 | `.stopped` | `"until"`, `"bound"` or `"end"` | unchanged from 31 (part 04 § 2.4) |
 
@@ -157,10 +157,13 @@ Each element of `.items` (31 part 04 § 2.6, with one member renamed):
   loop's `.items` may be paired whatever `if`, `stop.until` or `stop.max` the loop has, because
   `.items` keeps every item with its state; a loop's `.value` may not
   (`quick-rulings.md`, #1485). Part 03 has the operation.
-- **Not ruled:** whether `.content` still writes a `## <item name>` heading over each item's
-  text, as 31 does (31 part 04 § 2.5), now that some loops show numbers where they showed names
-  drawn from data. H16 says the names "are for the rail, progress, History and the record.
-  A heading in a document is assembled by a node."
+- **A loop's `.content` writes no heading at 32.** It is each item's text, joined by blank
+  lines; 31 wrote `## <item name>` over each item (31 part 04 § 2.5). Each heading is written by
+  a node inside the loop, for example a `rendered` node that is the loop's `returns`, whose body
+  is `## {{ item.value.title }}`, a blank line, then the item's text
+  (`design-rulings.md`, R1; `names.md`, H16). The migration writes that node, so no document
+  changes (§ 8). Not checked: whether documents outside the fixtures rely on the automatic
+  heading (`design-rulings.md`, "Not checked").
 - **Not ruled:** what `.stopped` reads on a loop skipped by its own `if`. Ruling 3 names
   `.value`, `.items` and `.content` only.
 
@@ -205,6 +208,8 @@ What happens on a job with four letters, where the second answers the question:
 
 The rule is one sentence: **an item is named by its own `title` when it is a file that has a
 non-empty one, and by the loop's `title` and its position otherwise** (`names.md`, H16 and H30).
+One case has a rule of its own: a loop over another loop's `.items` names each item by that
+element's `title` (`design-rulings.md`, R22).
 
 | The item | Its name | Ruling |
 |---|---|---|
@@ -212,6 +217,7 @@ non-empty one, and by the loop's `title` and its position otherwise** (`names.md
 | a snippet folder item whose `title` is `""` | the loop's `title` and the item's position | `names.md`, H16 |
 | an element of an input list | the loop's `title` and the item's position | `names.md`, H29 |
 | an element of a node's output | the loop's `title` and the item's position | `names.md`, H30 |
+| an element of another loop's `.items` | that element's `title`, the production item's name | `design-rulings.md`, R22 |
 | any unnamed item, where the loop's `title` is `""` too | the loop's id and the item's position | `names.md`, H20 |
 
 - **A loop has no member for naming its items.** 31's `itemLabel` is gone (`names.md`, H16).
@@ -220,7 +226,8 @@ non-empty one, and by the loop's `title` and its position otherwise** (`names.md
   plain field, read as `item.value.title` (`names.md`, H17).
 - **One list may mix the two forms:** "Pathology", "Section 2", "Plan" (`names.md`, H16).
 - **Where the names are shown:** the rail, progress, History and the record. A heading in a
-  document is assembled by a node (`names.md`, H16).
+  document is assembled by a node, and a loop's `.content` writes none (`names.md`, H16;
+  `design-rulings.md`, R1).
 - **`item.title` is a read inside a loop,** and gives the same name (`names.md`, H23).
 - **`item.title` never holds patient data,** so the record keeps an item's name for life.
   31's seven-day rule for names drawn from an input or a model has nothing left to govern
@@ -238,11 +245,12 @@ non-empty one, and by the loop's `title` and its position otherwise** (`names.md
 
 **A loop over `.items`.** Each element of `.items` carries `title`, the production item's name
 (`names.md`, H23). At 31 a loop over `.items` named its own items with `"itemLabel": "label"`
-(31 part 04 § 2.7). That member is gone, and an element of `.items` is not a file, so by H30's
-sentence such a loop's items are named by its own `title` and the position. **Not ruled:** the
-notes do not say this for a loop over `.items`, and do not say whether `item.title` inside such a
-loop reads the element's `title` (the production item's name) or the loop's own name for the
-item. Both are listed in the last section.
+(31 part 04 § 2.7). That member is gone. At 32 a loop over another loop's `.items` names each
+item by that element's `title`, with no member written for it (`design-rulings.md`, R22). So a
+loop that checks each produced section shows the section's own name beside each check, and
+`item.title` inside it reads that name, since `item.title` is the item's name (`names.md`, H23).
+The element's `title` is the engine's own value and never patient data
+(`design-rulings.md`, R22), so the rule that a name is kept for life holds here too.
 
 **What the record keeps.** An item's row is named as above, and the name is kept for life
 (`names.md`, H30). **Not ruled:** the members of a loop's row at 32. At 31 the row carries
@@ -488,9 +496,9 @@ At 31 a node with no `if` runs on every job, even when everything that reads it 
 - **A reader inside a loop needs a node only when the loop's list has at least one item,** and,
   where the reader has a per-item condition, at least one item that passes it
   (`gates.md`, ruling 12).
-- **Publish writes that gate with `some` over the loop's own list,** where the per-item condition
-  reads only the item and values outside the loop (`gates.md`, ruling 9). `some` is in 32's rule
-  language (`producers.md`, round 6).
+- **Publish writes that gate with `some` over the loop's own list,** only where the per-item
+  condition reads `item.value` and values outside the loop (`gates.md`, ruling 9;
+  `design-rulings.md`, R15). `some` is in 32's rule language (`producers.md`, round 6).
 - **A `some` gate is false on an empty or `null` list,** so the node is skipped then
   (`gates.md`, rulings 9 and 12; `producers.md`, round 6).
 - **The node waits for the list,** wherever the list comes from (`gates.md`, ruling 12).
@@ -500,9 +508,10 @@ At 31 a node with no `if` runs on every job, even when everything that reads it 
   snippet folder. When the list is another node's output, the node starts after that node
   finishes, so the job is longer by at most the shorter of the two. Slice 4 measures the effect
   on job times (`gates.md`, ruling 12).
-- **Not ruled:** a per-item condition that reads `item.id`, `item.content` or `item.title`. Ruling
-  9 says the condition may read "the item"; round 6 says a list operation's `item` "has `.value`
-  only". Both are quoted in the last section.
+- **Where the per-item condition reads `item.id` or `item.content`, publish refuses,** and
+  `alwaysRun` is the way out (`design-rulings.md`, R15). A `some` rule cannot name either: a list
+  operation's `item` has `.value` only (`producers.md`, round 6). R15 does not name `item.title`;
+  by its "only", a condition that reads it gets no derived gate either.
 - **Not ruled:** a reader inside a loop that is itself inside a loop, where the inner list is a
   node's output for each outer item.
 
@@ -516,17 +525,21 @@ a list.
 
 - **Publish refuses the package where it cannot derive a gate.** The sentence names the node,
   the reader and the reason, and suggests a fix (#1547, § 3).
-- **The one such case the rulings name** is a reader inside a loop whose per-item condition
-  reads a node inside the loop (`gates.md`, ruling 9).
+- **The rulings name two such cases,** both of a reader inside a loop: its per-item condition
+  reads a node inside the loop (`gates.md`, ruling 9), or reads `item.id` or `item.content`
+  (`design-rulings.md`, R15).
 - **`alwaysRun` is the author's way out.** The author writes `"alwaysRun": { "reason": "…" }` on
   the node (`names.md`, ruling 12). It means the author accepts possible unused calls. The node's
   own `if` still applies (#1547, § 3).
 - **The reason is required** (`gates.md`, ruling 10).
 - **It is allowed only where publish cannot derive a gate, and refused anywhere else**
   (`gates.md`, ruling 10). So an author cannot use it to switch the gate off.
-- **It is never written by the engine or by a migration** (`gates.md`, ruling 10).
+- **It is never written by the engine or by the migration's rewriter** (`gates.md`, ruling 10).
+  The agent making a hand edit in the migration may write it with its reason, recorded in the
+  notice; "never written by a migration" meant the rewriter (`design-rulings.md`, R16).
 - **It is shown in the source, in `resolve.json`, in the publish report and in History**
-  (`gates.md`, ruling 10; #1547, § 3).
+  (`gates.md`, ruling 10; #1547, § 3). History shows it from Milestone 41; in Milestone 40 it is
+  in the downloaded record (`design-rulings.md`, R25).
 - **Every node kind may carry it,** flow kinds included (`names.md`, G17). It sits beside `if`
   and outside `expect`, because it is an instruction to the engine and not a claim something
   checks (`names.md`, G14).
@@ -566,7 +579,8 @@ a list.
 - **When both halves are false the row says `own_if`,** which is checked first
   (`gates.md`, ruling 11).
 - **History can say it in words,** for example "not needed: urgent_letter doesn't apply"
-  (#1547, § 2).
+  (#1547, § 2). That line waits for Milestone 41; in Milestone 40 the two members are in the
+  downloaded record (`design-rulings.md`, R25).
 - **Not ruled:** the shape of `notNeededBy` (a list of keys, or more); what the two members hold
   on a row that was not skipped; and which value a node gets when it is skipped for a reason 31
   already has: it sits in an untaken branch, in a flow node skipped by that node's own `if`, or
@@ -583,6 +597,10 @@ Part 06 has the macro and its `classifier` struct (part 01 § 12.1). What bears 
 - **Its gate is the macro's `if` and the placing node's gate** (`gates.md`, ruling 15). So the
   question is not asked on a job where the macro does not apply, or where the placing node does
   not run.
+- **Where the macro is placed in a part, or sits in a folder with an `if`, the question is asked
+  only when every `if` above the macro holds,** as P4 rules for a macro inside a macro
+  (`design-rulings.md`, R17). A macro placed only inside a part whose `if` is false has no
+  question asked.
 - **Inside a loop it runs once for each item** (`gates.md`, ruling 15). Each question is its own
   call: the switch that combines classifiers is not built in Milestone 40
   (`package-questions.md`, P3).
@@ -596,16 +614,13 @@ Part 06 has the macro and its `classifier` struct (part 01 § 12.1). What bears 
   (`package-questions.md`, P7), so a node that body reads is needed whenever the classifier is.
 - **A question may place `item`,** and publish then refuses any placement of that macro outside
   a loop over a snippet folder (`macros-round.md`, M15).
-- **A guard on a question stays the author's.** Where a question places a value that can be
-  `null`, publish refuses unless the node's own `if` guards it; the engine adds no guard, since a
+- **A guard on a question stays the author's, and sits in the macro's own `if`,** which gates
+  its classifier. Where a question places a value that can be `null`, publish refuses unless
+  the macro's `if` guards it (`design-rulings.md`, R18). The engine adds no guard, since a
   derived one would be a second source of skips beside the one gate model
   (`producers.md`, round 8).
 - **Not ruled:** the generated classifier's id and row key, left to slice 4's plan
-  (`gates.md`, ruling 15); whether the `if` of a macro's folder, which must also hold for the
-  macro to be offered (31 part 05 § 8.1), is part of the classifier's gate; and the gate of a
-  classifier whose macro is placed inside a part, where the part's `if` decides the placement.
-  The audit asked about "another macro's instruction or … a part" (`audit.md`, round B, item 4),
-  and P4 answers for the instruction only.
+  (`gates.md`, ruling 15).
 
 ### 7.11 What gates cannot prevent
 
@@ -723,8 +738,11 @@ flow node (`migration-round.md`, A11); `parallel` is written as 1 for `false`, a
 the old `maxParallel`, or 15 where that was `null` (`names.md`, G13); the field a loop's
 `itemLabel` named is copied into each folder item's new `title` and left in place, and each loop
 over data whose `itemLabel` named a field is reported as now numbered (`names.md`, H22 and H31);
-a node with no derivable gate, and a gate over the size bound, are hand edits
-(`migration-round.md`, A12).
+the node that writes each item's heading (§ 2.5) is written by rule, from the field the loop's
+`itemLabel` named, or from `item.title` where it named none or the item is a folder's, so no
+document changes (`design-rulings.md`, R1); a node with no derivable gate, and a gate over the
+size bound, are hand edits (`migration-round.md`, A12), and the agent making one may write
+`alwaysRun` with its reason, recorded in the notice (`design-rulings.md`, R16).
 
 ### Example
 
@@ -813,13 +831,15 @@ patients" is dropped, and a notice names the unwrap.
 | `for` | `itemLabel` names a field of each element | removed; no member names the items | `names.md`, H16 |
 | Item names | a field's value, or the loop's label and position | the file's own `title`, or the loop's `title` and position; the loop's id when its `title` is `""` | `names.md`, H16, H20 and H30 |
 | Item names from an input or a model | kept seven days, then the position name | never drawn from data; every name is kept for life | `names.md`, H30; `patient-data.md`, ruling 1 |
+| A loop over another loop's `.items` | `"itemLabel": "label"` names each item | each item is named by the element's `title`, with no member | `design-rulings.md`, R22 |
+| A loop's `.content` | `## <item name>` over each item's text | no heading; a node inside the loop writes it | `design-rulings.md`, R1 |
 | Inside a loop | no read of the item's name | `item.title` | `names.md`, H23 |
 | An element of `.items` | `label` | `title` | `names.md`, H23 |
 | A snippet folder item | the header is the item's fields | `{ title, value }`; reads stay `item.value.<field>` | `names.md`, H21 |
 | Pairing two lists | refused | allowed where publish proves every match; `.items` may be paired | `quick-rulings.md`, #1485 |
 | A loop's or function's `format` | a name or an inline schema | a name, or a named format narrowed | `formats.md`, #1426 |
 | Function parameter | `label` | `title` | `names.md`, H8 |
-| A macro's classifier | a hand-wired node the macro's `if` reads | may be generated by publish, gated by the macro's `if` and the placing node's gate | `gates.md`, ruling 15; `package-questions.md`, P2 |
+| A macro's classifier | a hand-wired node the macro's `if` reads | may be generated by publish, gated by the macro's `if`, the placing node's gate and every `if` above the macro | `gates.md`, ruling 15; `package-questions.md`, P2; `design-rulings.md`, R17 |
 | A one-child `if` wrapper with no `else` | the way to gate one node | unwrapped by the migration | `gates.md`, ruling 4 |
 | A gate the 30-to-31 migration wrote | an ordinary `if` in the source | removed where it equals the derived gate | `gates.md`, ruling 7 |
 
@@ -827,75 +847,52 @@ patients" is dropped, and a notice names the unwrap.
 
 ### 11.1 Gaps
 
-1. **A loop's `.content`:** whether it still writes a `## <item name>` heading over each item
-   (§ 2.5).
-2. **`.stopped`, `.passes` and `.history` on a flow node skipped by its own `if`** (§ 2.5).
-3. **A loop over `.items`:** how its items are named, stated here only as H30's sentence gives
-   it; and whether `item.title` there is the element's `title` or the loop's own name (§ 3).
-4. **The loop's id and the position, written together,** for an unnamed item of a loop whose
+1. **`.stopped`, `.passes` and `.history` on a flow node skipped by its own `if`** (§ 2.5).
+2. **The loop's id and the position, written together,** for an unnamed item of a loop whose
    `title` is `""` (§ 3).
-5. **The members of a loop's row in the record,** now that `maxParallel` and `itemLabel` are gone
+3. **The members of a loop's row in the record,** now that `maxParallel` and `itemLabel` are gone
    (§ 3).
-6. **Whether `item.title` may be placed in a classifier's question.** Round 8 allows "the `item`
+4. **Whether `item.title` may be placed in a classifier's question.** Round 8 allows "the `item`
    of a loop over a snippet folder" and predates H23.
-7. **Passing a whole snippet folder into a function:** the argument's spelling, the parameter's
+5. **Passing a whole snippet folder into a function:** the argument's spelling, the parameter's
    format, and `item.content` inside such a loop (§ 6).
-8. **Whether a loop over a parameter that is passed a snippet folder counts as "a loop over a
+6. **Whether a loop over a parameter that is passed a snippet folder counts as "a loop over a
    snippet folder"** for M15's refusal and for round 8's rule on `item` in a question.
-9. **A generated classifier's body inside a function's sealed scope** (§ 6).
-10. **Gates and functions:** how a gate is derived for a node inside a function, and how a `call`
-    counts as a reader (§ 6).
-11. **How a union format of an `if` or `case` is written** where no inline schema is allowed
-    (§ 5.3).
-12. **A reader inside nested loops,** where the inner list is made for each outer item (§ 7.4).
-13. **`alwaysRun` on a node whose gate is over the size bound** (§ 7.7).
-14. **Every case where publish cannot derive a gate.** The rulings name one (§ 7.6).
-15. **A node that nothing reads at all:** whether publish refuses it, warns, or leaves it with a
+7. **A generated classifier's body inside a function's sealed scope** (§ 6).
+8. **Gates and functions:** how a gate is derived for a node inside a function, and how a `call`
+   counts as a reader (§ 6).
+9. **How a union format of an `if` or `case` is written** where no inline schema is allowed
+   (§ 5.3).
+10. **A reader inside nested loops,** where the inner list is made for each outer item (§ 7.4).
+11. **`alwaysRun` on a node whose gate is over the size bound** (§ 7.7).
+12. **Every case where publish cannot derive a gate.** The rulings name two (§ 7.6).
+13. **A node that nothing reads at all:** whether publish refuses it, warns, or leaves it with a
     gate that never holds. #1547's title says such a node "doesn't run"; no ruling says what the
     author is told.
-16. **Checks:** whether a check is a root, as a deliverable is, or a reader with a gate of its
+14. **Checks:** whether a check is a root, as a deliverable is, or a reader with a gate of its
     own; and whether it carries `alwaysRun` (part 01 § 10).
-17. **`resolve.json`'s members** for the gate and for where each part came from (§ 7.8).
-18. **`skipReason` and `notNeededBy`:** the shape of `notNeededBy`, their values on a row that
+15. **`resolve.json`'s members** for the gate and for where each part came from (§ 7.8).
+16. **`skipReason` and `notNeededBy`:** the shape of `notNeededBy`, their values on a row that
     ran, and the value for a node skipped for one of 31's reasons (§ 7.9).
-19. **A generated classifier's gate** where its macro sits in a folder with an `if`, or is placed
-    inside a part (§ 7.10).
-20. **`alwaysRun.reason`:** one string or an array of lines (part 01 § 6.3).
-21. **`detect` and `retrieve` nodes inside a function:** no ruling speaks of them (§ 6).
-22. **The publish note on calls in flight.** 31 counts a `maxParallel: null` loop by its list's
+17. **`alwaysRun.reason`:** one string or an array of lines (part 01 § 6.3).
+18. **`detect` and `retrieve` nodes inside a function:** no ruling speaks of them (§ 6).
+19. **The publish note on calls in flight.** 31 counts a `maxParallel: null` loop by its list's
     length or as unbounded (31 part 04 § 8); no ruling restates the note for a loop that always
     has a number.
 
 ### 11.2 Places where two texts disagree and no later ruling settles it
 
-1. **What a per-item condition may read for a `some` gate.**
-   `gates.md`, lines 61 and 62: "Where the per-item condition reads only the item and values
-   outside the loop, publish derives the gate with `some` over the loop's own list."
-   `producers.md`, line 756: "A list operation's `item` has `.value` only, and `.accumulator` in
-   `reduce`."
-   A per-item condition may read `item.id` or `item.content` (31 part 04 § 5.4 has one on
-   `item.id`), which a `some` rule cannot name. This part states ruling 9 as written in § 7.4.
-2. **`alwaysRun` and the migration.**
-   `gates.md`, lines 66 to 68: "a node member with a required reason, allowed only where publish
-   cannot derive a gate, refused anywhere else, never written by the engine or a migration".
-   `migration-round.md`, lines 105 and 106: "A node with no derivable gate, and a gate over the
-   size bound, are hand edits."
-   With `migration-round.md`, A10 (line 80): "The agent making a hand edit chooses freely and
-   records it in the notice". Nothing says whether that agent may write `alwaysRun` with its own
-   reason, or must restructure the package.
-3. **A `while` that reaches its bound.**
+1. **A `while` that reaches its bound.**
    31 part 04 § 3.2: "reaching the bound is a named state: *"stopped at its bound of 3; the check
    never stopped holding"*; the run continues with the last pass's output".
    `names.md`, lines 52 and 53: "Not checked: how many sentences name a renamed member; what a
    `while` does when it reaches its `max`."
    The notes leave it to slice 6's plan (`names.md`, line 510). This part quotes 31 in § 4 and
    does not state it as 32's rule.
-4. **A loop's `.content` and item names.**
-   31 part 04 § 2.5: "the standard rendering (`## <item name>`, then the item's text, joined by
-   blank lines)".
-   `names.md`, lines 395 and 396: "These names are for the rail, progress, History and the
-   record. A heading in a document is assembled by a node."
-   Item 1 of 11.1.
+
+Three earlier entries are ruled: what a per-item condition may read for a `some` gate
+(`design-rulings.md`, R15; § 7.4), `alwaysRun` in the migration (R16; § 7.6), and a loop's
+`.content` (R1; § 2.5).
 
 No disagreement was found between the notes and part 01 on this topic.
 
@@ -907,6 +904,8 @@ No disagreement was found between the notes and part 01 on this topic.
 - **The generated classifier** (P2, P4, P7, P8): not tried on a model
   (`package-questions.md`, round B).
 - **P46:** not checked against the fixtures.
+- **A loop's `.content` with no heading** (`design-rulings.md`, R1): not checked whether documents
+  outside the fixtures rely on the automatic heading.
 - **The details cited from #1547's body** (§§ 7.1, 7.3, 7.8 and 7.11) are in the issue, which
   `gates.md` ruling 10 and `SESSION-LOG.md` point to as decided on 2026-11-30. The notes files do
   not repeat them.

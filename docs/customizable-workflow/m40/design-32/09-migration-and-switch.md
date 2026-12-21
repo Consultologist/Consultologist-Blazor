@@ -28,6 +28,9 @@ migration follows (`package-format-v31/10-migration-and-tools.md`). Nothing here
   (`plan-01-scaffold.md`, Task 10).
 - **Every ruled "the agent doing the migration decides" is a hand edit** (`migration-round.md`,
   A1). The sections below mark each one.
+- **Two such steps are not hand edits:** naming a new format file (step 35) and removing the
+  marker wording (step 49). The rewriter does both by rule and writes a notice for each
+  (`design-rulings.md`, R28).
 - **The agent making a hand edit chooses freely and records its choice in the notice.** It does
   not ask the owner about each. The exception is where a ruling already says the owner decides:
   the 63 clinician sentences of the sentence review (`migration-round.md`, A10; `names.md`,
@@ -63,7 +66,9 @@ version's publish record (31 part 10 § 1.5). **Not ruled:** where the 32 report
 - **It renames no field of a format.** `title` stays allowed as an author's field name
   (`names.md`, H17). `max` keeps its name and its value (`names.md`, ruling 20).
 - **It never writes `alwaysRun`** with a reason (`gates.md`, ruling 10). It writes `null`
-  (`migration-round.md`, A11).
+  (`migration-round.md`, A11). The agent making a hand edit may write it, with its reason,
+  recorded in the notice: "never written by a migration" meant the rewriter
+  (`design-rulings.md`, R16).
 - **It writes no `"x-patientData": false` mark.** Nothing is claimed that an author did not
   claim (`patient-data.md`, ruling 12).
 - **It removes none of the five header members** that 31 writes on every node (`reproducible`,
@@ -99,7 +104,8 @@ They are not in force:
   is the only source (`migration-round.md`, "Not checked").
 
 What an owner of an account package sees: nothing changes. The package keeps running at 31 and
-its pin stays (§ 12). **Not ruled:** when and how the owner is told, and by whom.
+its pin stays (§ 12). Each such owner is told, with a date, before the retiring of 31 starts
+(`design-rulings.md`, R30). **Not ruled:** how the owner is told, and by whom.
 
 ## 3. The fixtures
 
@@ -202,13 +208,23 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
 |---|---|---|---|---|---|
 | 28 | `"title": ""` is written wherever a title is now required and none existed: every `index.json`, every format file and each field in it, every test file, and a folder item with no named field (step 29) | Mechanical | not ruled | the renames plan | `names.md`, H15, H18, H19 and H22 |
 | 29 | A snippet folder item's header becomes `{ "title": …, "value": { … } }`: its fields move under `value` (part 01 § 13.3). The field that a loop's `itemLabel` named is copied into the item's `title`, and the field stays in place under `value` | Mechanical | not ruled | the renames plan | `names.md`, H21 and H22 |
-| 30 | `itemLabel` is removed from every loop, after step 29 has read it | Mechanical | each loop over data whose `itemLabel` named a field is listed, saying its items are now numbered | the renames plan | `names.md`, H16 and H31 |
+| 29a | For each loop whose `.content` is read, a node that writes the heading is added inside the loop, for example a `rendered` node that becomes the loop's `returns`. Its body is `## {{ item.value.<field> }}`, a blank line, then the item's text, where `<field>` is the field the loop's `itemLabel` named. Where `itemLabel` named none, or the item is a folder's, the heading reads `item.title` | Mechanical | not ruled | not ruled; it reads `itemLabel`, which step 30 removes in the renames plan (§ 14.1) | `design-rulings.md`, R1 |
+| 30 | `itemLabel` is removed from every loop, after steps 29 and 29a have read it | Mechanical | each loop over data whose `itemLabel` named a field is listed, saying its items are now numbered | the renames plan | `names.md`, H16 and H31 |
 
-- **Step 29 must run before step 30:** the copy reads `itemLabel` (`audit.md`, round A,
-  point 4).
+- **Steps 29 and 29a must run before step 30:** both read `itemLabel` (`audit.md`, round A,
+  point 4; `design-rulings.md`, R1).
+- **Why step 29a:** at 32 a loop's `.content` writes no heading; at 31 it wrote
+  `## <item name>` over each item (31 part 04 § 2.5). The added node writes the same heading, so
+  no document changes (`design-rulings.md`, R1). Counted with hand edits applied: 6 loops over
+  data named by a data field, 16 unnamed loops over data and 17 folder loops have their
+  `.content` read by a deliverable (`design-rulings.md`, "Found while preparing the round").
 - **A loop over data loses its drawn names.** Its items are named by the loop's `title` and
   their position. The rail, progress, History and the record show "Section 2" where they showed
-  a name drawn from the data for the first week (`names.md`, H16 and H30).
+  a name drawn from the data for the first week (`names.md`, H16 and H30). The heading in a
+  document does not change, since step 29a's node writes it (`design-rulings.md`, R1).
+- **A loop over another loop's `.items` keeps its names.** Each item is named by that element's
+  `title`, which is the production item's name, so a check loop that wrote
+  `"itemLabel": "label"` at 31 is not numbered (`design-rulings.md`, R22; step 27).
 - **A loop over a snippet folder keeps its names,** now from each file's own `title`
   (`names.md`, H16).
 - **An empty `title` shows the thing's id** (part 01 § 3.1), so a migrated index, format or
@@ -221,10 +237,10 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
 | 31 | Every input gets `"entry": { "required": <31's value>, "default": null }` | Mechanical | not ruled | slice 1 (#1456) | `migration-round.md`, A11 |
 | 32 | A per-run macro choice (31's optional boolean) becomes a required boolean with a default: `false` where its macro's `if` was `=== true`, `true` where it was `!== false`. The macro's condition becomes a plain read | Mechanical | not ruled | slice 1 (#1456) | `input-kinds.md`, § The input declaration; `migration-round.md`, A11 |
 | 33a | A text-format input gets `"extract": { "format": <its own format>, "ocr": true }` in `source`; on a list input `format` names the element's format | Mechanical | not ruled | slice 1 (#1442) | `input-kinds.md`, § Extraction; `package-questions.md`, P15 and P16 |
-| 33b | An input that is not text gets `"extract": null` | Mechanical | not ruled | slice 1 | `migration-round.md`, A11 |
-| 33c | A `channel: image` input gets an `extract`, as a text-format input does. The channel value `image` does not exist at 32 (part 01 § 5.2) | Mechanical | not ruled | slice 1 | `input-kinds.md`, § Extraction |
-| 34 | An input with `channel: transcript` becomes a `transcript` input. A `computed` node is added that flattens it, and the package's reads are pointed at that node | Mechanical | not ruled | slice 1 (#1432) | `input-kinds.md`, § Transcripts |
-| 35 | Each distinct inline format in a package becomes one format file, and each `format` member names it. The agent names each file by judgement; a name already taken gets a suffix | Hand edit (the name) | each name, as a notice | slice 2 (#1426) | `formats.md`, #1426; `migration-round.md`, A1 |
+| 33b | An input that is not text, and that step 34 does not change, gets `"extract": null` | Mechanical | not ruled | slice 1 | `migration-round.md`, A11 |
+| 33c | A text input with `channel: image` gets `"extract": { "format": <its own format>, "ocr": true }`, and its `channel` becomes `null`. The channel value `image` does not exist at 32 (part 01 § 5.2) | Mechanical | not ruled | slice 1 | `input-kinds.md`, § Extraction; `design-rulings.md`, R5 |
+| 34 | An input with `channel: transcript` becomes a `transcript` input, with `"extract": { "format": "transcript", "ocr": false }` and `"channel": null`. A `computed` node is added that flattens it, and the package's reads are pointed at that node | Mechanical | not ruled | slice 1 (#1432) | `input-kinds.md`, § Transcripts; `design-rulings.md`, R5 |
+| 35 | Each distinct inline format in a package becomes one format file, and each `format` member names it. The rewriter names each file by rule, from the id of the input or node that holds the format; a name already taken gets a suffix | Mechanical | each name, as a notice | slice 2 (#1426) | `formats.md`, #1426; `design-rulings.md`, R28 |
 | 36 | `markdown_block` and `markdown_inline` become `{ "$ref": "markdown", "x-layout": "block" }` and `{ …, "x-layout": "inline" }` wherever a format is written; `x-markdown` in a format file becomes `x-layout` | Mechanical | not ruled | slice 2 (#1545); slice 1 uses the mechanism, and which slice builds it is settled when the converter plan is written (`triage.md`) | `input-kinds.md`, § Text formats |
 | 37 | Each bare `judgement` becomes `{ "$ref": "judgement", "x-evidence": "none" }`. The node stays `generated`, so no node gains a grounding claim it has not shown | Mechanical | not ruled | slice 2 | `producers.md`, round 2 |
 
@@ -237,9 +253,14 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
   amendment; `package-questions.md`, P18).
 - **Step 34's text may differ from 31's.** The library that reads the files decodes entities
   early, and the flattened text is pinned by new goldens (`input-kinds.md`, § Transcripts).
+  `transcript_text` writes `\r\n` between turns, as every stored text
+  (`design-rulings.md`, R14).
 - **Step 35's sentence is "one format file for each distinct inline shape in a package"**
   (`formats.md`, #1426). How one shape used by several inputs is handled is left to the plan
   (`formats.md`, "Left to the plan").
+- **Step 35 is not a hand edit.** Publish does not wait for an agent, and the author may change
+  a name afterwards (`design-rulings.md`, R28, which narrows A1 for this step and step 49;
+  `formats.md`, #1426).
 - **Step 35 reaches more than inputs.** See § 14.3: `formats.md` found inline formats only on
   inputs, and the fixtures hold them on flow nodes too.
 - **The inline layout's description changes,** and no migrated package uses the inline format,
@@ -250,15 +271,15 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
 | # | Step | Kind | Reports | Built in | Ruling |
 |---|---|---|---|---|---|
 | 38 | Every flow node gets `"if": null`; every node gets `"alwaysRun": null` | Mechanical | not ruled | slice 4 (#1592, #1547) | `migration-round.md`, A11 |
-| 39 | Every agent node gets `using`, from the 31 bindings, with no approval step: each format has exactly one agent there | Mechanical | not ruled | slice 2 (#1586); `triage.md` lists the step under slice 6 (§ 14.2) | `producers.md`, round 10 |
-| 40 | `expect.reproducible` takes its per-leaf form on an object format. On an agent node: the node's 31 value on every leaf. On a `computed` or `rendered` node: every leaf `true` | Mechanical | not ruled | not ruled between slice 2 (#1466) and slice 3 (the per-leaf record) | `migration-round.md`, A11; `producers.md`, round 7 |
+| 39 | Every agent node gets `using`, from the 31 bindings, with no approval step: each format has exactly one agent there | Mechanical | not ruled | slice 2 (#1586) | `producers.md`, round 10; `design-rulings.md`, R29 |
+| 40 | `expect.reproducible` takes its per-leaf form on an object format: an object that names every leaf, a nested leaf by its path, a list as one leaf. On an agent node, a classifier included: the node's 31 value on every leaf. On a `computed` or `rendered` node: every leaf `true` | Mechanical | not ruled | not ruled between slice 2 (#1466) and slice 3 (the per-leaf record) | `migration-round.md`, A11; `producers.md`, round 7; `design-rulings.md`, R2 |
 | 41 | `"reads": {}` is written in `expect` on every node, check and deliverable. A deliverable's `expect` holds `reads` alone | Mechanical | not ruled | slice 2 (#1478) | `migration-round.md`, A11; `names.md`, G16 |
 | 42 | Every `computed` and `call` node gets `"onEmpty": { "action": "accept", "sentence": false }` | Mechanical | not ruled | slice 3 (#1593) | `migration-round.md`, A11 |
 | 43 | Every agent node gets `"onFailure": { "action": "retry", "sentence": true }` | Mechanical | not ruled | the renames plan (the names round, #1595) | `names.md`, G22 |
 | 44 | Every agent node gets `"format": "plaintext"` in `prompt` | Mechanical | not ruled | slice 2 (#1546) | `formats.md`, #1546 |
 | 45 | Every agent node gets `"markers": { "ordered": <the node's value today>, "sentence": true }` in `prompt` | Mechanical | not ruled | slice 5, the placements plan | `macros-round.md`, M17 and M18 |
 | 46 | The formatter's derived members are written: `dependsOn`, and `expect.reproducible` on every kind but `agent` (and `detect`) | Mechanical | not ruled | slice 2 (the formatter, P42) | `migration-round.md`, A18; `producers.md`, round 11; `package-questions.md`, P42 |
-| 47 | A classifier node that stays a node gets its `question`, split out of its body by the agent | Hand edit | the choice, in the notice | slice 3 (#1416) | `producers.md`, round 8, as amended; `migration-round.md`, A2 and A10 |
+| 47 | A classifier node that stays a node gets its `question`, split out of its body by the agent | Hand edit | the choice, in the notice | slice 3 (#1416) | `producers.md`, round 8, as amended; `migration-round.md`, A2 and A10; `design-rulings.md`, R29 |
 
 - **Step 44 does not keep the prompt's bytes.** They change at 32 through numbered markers,
   the marker sentence and line endings (`formats.md`, #1546, the amendment).
@@ -275,7 +296,7 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
 | # | Step | Kind | Reports | Built in | Ruling |
 |---|---|---|---|---|---|
 | 48 | Each bare `{{ macro.<id> }}` becomes `{{ macro.<id>.instruction }}`, and each bare `{{ part.<id> }}` becomes `{{ part.<id>.text }}`, block form kept | Mechanical | not ruled | slice 5, the placements plan | `macros-round.md`, "Following from M2 and M9" |
-| 49 | The 30-to-31 migration's wording on how to write a marker is removed from each macro's `instruction` where it is found; the rest is kept. Wording an author changed is left | Hand edit, by A1 | each file; and each file left because its wording was changed | slice 5, the placements plan | `macros-round.md`, M16; `migration-round.md`, A1 |
+| 49 | The 30-to-31 migration's wording on how to write a marker is removed from each macro's `instruction` where it is found; the rest is kept. Wording an author changed is left | Mechanical | each file, as a notice; and each file left because its wording was changed | slice 5, the placements plan | `macros-round.md`, M16; `design-rulings.md`, R28 |
 | 50 | Every macro gets `"classifier": null`, unless step 51 moves a classifier in | Mechanical | not ruled | slice 4 (#1534) | `migration-round.md`, A11 |
 
 - **Why step 49:** the sentence on how to write a marker is the node's at 32 and is added once
@@ -326,8 +347,12 @@ exists, and otherwise leaves a hand edit with a notice** (`migration-round.md`, 
 | # | Rule broken | What the rewriter does | Kind | Built in | Ruling |
 |---|---|---|---|---|---|
 | 57 | `!== false` on a `judgement`'s answer, which 32 refuses | writes `=== true`; exact, since at 31 the answer is never `null` | Mechanical | slice 3 (#1416) | `migration-round.md`, A12; `producers.md`, round 8 |
-| 58 | a node for which publish can derive no gate | leaves it, with a notice | Hand edit | slice 4 | `migration-round.md`, A12 |
+| 58 | a node for which publish can derive no gate | leaves it, with a notice. The agent may then write `alwaysRun` with its reason, recorded in the notice | Hand edit | slice 4 | `migration-round.md`, A12; `design-rulings.md`, R16 |
 | 59 | a derived gate over the bound of 1,000 expression nodes | leaves it, with a notice | Hand edit | slice 4 | `migration-round.md`, A12; `gates.md`, ruling 8 |
+
+- **Step 58 covers a per-item condition that reads `item.id` or `item.content`.** Publish
+  derives a `some` gate only when the per-item condition reads `item.value` and values outside
+  the loop. Any other is refused, and `alwaysRun` is the way out (`design-rulings.md`, R15).
 
 Other rules a migrated package can break, with no step of their own. A12's general rule
 covers them, and no ruling says which side of it each falls on (§ 14.1):
@@ -379,6 +404,7 @@ asked for (§ 7).
 | An email's body fills only an input whose channel is `email_body`; an unnamed attachment is refused | `package-questions.md`, P12 to P14 |
 | A job is refused at its start when the deployment serves another model version than the package pinned | `package-questions.md`, P25 |
 | A document bound for Markdown goes through the converter | `input-kinds.md`, § The converter |
+| An object-format deliverable can be empty, when every member is `null`, blank text or an empty list, and its `onEmpty` then acts. At 31 it was never empty, and `whenEmpty` had no effect on it | `package-questions.md`, P32; `design-rulings.md`, R24 |
 
 ## 5. The order inside the rewriter
 
@@ -390,8 +416,8 @@ asked for (§ 7).
 - **The exact order of the other steps is left to each slice's plan** (`migration-round.md`,
   A18).
 - **One more order is forced by the steps themselves:** the copy of a folder item's name
-  (step 29) comes before `itemLabel` is removed (step 30) (`audit.md`, round A, point 4;
-  `names.md`, H22).
+  (step 29) and the writing of a loop's heading node (step 29a) come before `itemLabel` is
+  removed (step 30) (`audit.md`, round A, point 4; `names.md`, H22; `design-rulings.md`, R1).
 
 **Each slice adds its own steps to the rewriter as it changes the format, and packages on dev
 are published again after each slice** (`migration-round.md`, A15). So the rewriter after a
@@ -476,7 +502,7 @@ The field was copied into the item's own `title` and left in place, so the read
   "producer": "computed",
   "title": "Section",
   "description": null,
-  "format": "section_drafts",
+  "format": "sections",
   "if": null,
   "alwaysRun": null,
   "expect": { "reproducible": false, "reads": {} },
@@ -488,13 +514,35 @@ The field was copied into the item's own `title` and left in place, so the read
 }
 ```
 
-`formats/section_drafts.json` is new (step 35). The agent chose the name, and the report says
-so in a notice. The file and each field in it carry `"title": ""` (step 28). The rail still
-shows "History" for the item, now from the file's own `title`.
+`formats/sections.json` is new (step 35). The rewriter named it from the loop's id, and the
+report says so in a notice (`design-rulings.md`, R28). The file and each field in it carry
+`"title": ""` (step 28). The rail still shows "History" for the item, now from the file's own
+`title`.
+
+Had a deliverable read `{{ node.sections.content }}`, the rewriter would also add a node inside
+the loop (step 29a), since the loop's `.content` writes no heading at 32
+(`design-rulings.md`, R1). With a `rendered` node `nodes/sections/with_heading.md`, the loop's
+`body` would be:
+
+```json
+{ "nodes": ["draft", "with_heading"], "returns": "node.sections.with_heading" }
+```
+
+and the new node's body, the items being a folder's:
+
+```text
+## {{ item.title }}
+
+{{ node.sections.draft.content }}
+```
+
+The delivered note keeps its `## History` heading. The id `with_heading` is made up; the
+node's id is not ruled (§ 14.1).
 
 Had the loop run over an input's list with `"itemLabel": "title"`, nothing would be copied. The
 report would list the loop, saying its items are now numbered, and the rail would show
-"Section 1", "Section 2" (step 30).
+"Section 1", "Section 2" (step 30). The heading node would read `## {{ item.value.title }}`,
+the field `itemLabel` named, so the document's headings would stay as they were (step 29a).
 
 ### 6.3 A per-run macro choice
 
@@ -563,15 +611,15 @@ The macro's header is then:
     "question": ["Does the plan ask the patient to come back for a review?"],
     "onInvalid": { "action": "retry", "sentence": true },
     "onFailure": { "action": "retry", "sentence": true },
-    "expect": { "reproducible": false }
+    "expect": { "reproducible": { "answer": false, "reason": false, "evidence": false } }
   }
 }
 ```
 
 The instruction also lost the 30-to-31 migration's sentence on how to write the marker
-(step 49). `judgement_strict` stands for the 32 catalogue entry. `expect.reproducible` is
-written as P2's example writes it; part 01 § 20.2, item 1, records that this disagrees with
-the per-leaf rule. Publish now generates one `judgement` node in each node that places the
+(step 49). `judgement_strict` stands for the 32 catalogue entry. `expect.reproducible`
+names every leaf of the format, as on any object format, a classifier included
+(`design-rulings.md`, R2; step 40). Publish now generates one `judgement` node in each node that places the
 macro (part 01 § 12.1), and each is asked the same text the hand-wired node was asked.
 
 ### 6.5 An unwrapped `if`
@@ -652,6 +700,7 @@ The scaffold is the first plan (`plan-01-scaffold.md`). It adds no feature.
 
 The record's storage version is also no longer fixed by D5 beyond the scaffold: the 32 record
 has one storage version, changed in place while 32 is on dev (`package-questions.md`, P37).
+That version is 13. The scaffold keeps 12 until the first change (`design-rulings.md`, R27).
 
 ## 9. The order of plans and the six slices
 
@@ -678,7 +727,7 @@ This replaces `triage.md`'s "renames go last so they happen once" (`migration-ro
 - **The check must come before the line-ending switch,** which ends it
   (`migration-round.md`, A17).
 - **Not ruled:** which steps of §§ 4.2 and 4.3 are pure renames. Some of what the names rounds
-  ruled changes behaviour: item naming (step 30), a required `title` (step 28), a new
+  ruled changes behaviour: item naming (step 30), an added heading node (step 29a), a required `title` (step 28), a new
   `onFailure` (step 43), and a `parallel` that turns "uncapped" into 15 (step 10). The planning
   agent's own note says "the identity check covers only the pure renames. The plan must split
   the two" (`SESSION-LOG.md`, the agent's concerns after the migration round); that note is not
@@ -756,7 +805,7 @@ point republished the affected versions, moved their pins and told the owners (3
 - **Packages on dev are published again after each slice** (`migration-round.md`, A15).
 - **The slices are tried on dev through the Api and scripts.** The Web work of Milestone 40 is
   the smallest that lets a release be tried (`package-questions.md`, "Not questions after
-  all"; `review-delivery.md`, ruling 9).
+  all"; `review-delivery.md`, ruling 9; `design-rulings.md`, R25).
 
 ### 11.2 The switch
 
@@ -771,7 +820,8 @@ point republished the affected versions, moved their pins and told the owners (3
 
 - **32 goes to production on the closed-weight stand-in,** without waiting for the open-weight
   models (`package-questions.md`, P29).
-- **The record's storage version is fixed at the switch** (`package-questions.md`, P37).
+- **The record's storage version, 13, is fixed at the switch** (`package-questions.md`, P37;
+  `design-rulings.md`, R27).
 - **Account packages are not part of the switch** (§ 2).
 - **31's detail for these steps is kept where no ruling changes it:** each content release is
   a separate pull request the owner approves; the preview setting is removed in the deployment
@@ -788,9 +838,10 @@ gate with its measured conditions, moving production and operator pins, and tell
 
 ## 12. Retiring 31
 
-- **Retiring the old spec versions is #1450, in Milestone 41.** It starts once slice 6 has 32
-  in production, and it is done before any UI work. Part of it is engine work (`triage.md`,
-  "Moved to Milestone 41").
+- **Retiring the old spec versions is #1450, in Milestone 41.** It starts once 32 is in
+  production with the public packages migrated and every other owner has been told, with a
+  date (`design-rulings.md`, R30). It is done before any UI work. Part of it is engine work
+  (`triage.md`, "Moved to Milestone 41").
 - **Until then 31 keeps running,** from its frozen code, and a package left at 31 keeps its
   version and its pin (`migration-round.md`, A8 and A9).
 - **An account package that was not migrated stops when 31 is retired, and its owner is told**
@@ -817,11 +868,15 @@ gate with its measured conditions, moving production and operator pins, and tell
 | Rollback | a restore script over an operator door, rehearsed on dev | setting a pin; no script | `migration-round.md`, A9 |
 | The weekly operator summary | built | left out of the V32 copy | `plan-01-scaffold.md`, D1 |
 | When renames are built | with the rest | straight after the scaffold, before the line-ending switch | `migration-round.md`, A16 and A17 |
-| Items of a loop over data | named from a field through `itemLabel` | numbered; the report lists each such loop | `names.md`, H30 and H31 |
+| Items of a loop over data | named from a field through `itemLabel` | numbered; the report lists each such loop. A loop over another loop's `.items` is named by each element's `title` | `names.md`, H30 and H31; `design-rulings.md`, R22 |
+| The heading over each item of a loop's `.content` | written by the loop's standard rendering, `## <item name>` | written by a node the rewriter adds inside the loop, from the field `itemLabel` named | `design-rulings.md`, R1 |
+| Naming a new format file; removing the marker wording | no such steps | done by the rewriter by rule, each with a notice; not hand edits | `design-rulings.md`, R28 |
+| An input the migration makes a `transcript` input | a text input with `channel: transcript` | `"extract": { "format": "transcript", "ocr": false }`, `channel: null` | `design-rulings.md`, R5 |
+| A hand edit for a node with no derivable gate | no such case | the agent may write `alwaysRun` with its reason; the rewriter never does | `design-rulings.md`, R16 |
 | A classifier's question | a hand edit on the prompt's last line (A10-077) | a hand edit in the `question` member, on the node or in the macro's `classifier` | `migration-round.md`, A2 |
 | Gates the migration writes | written as ordinary `if`s | removed where equal to the derived gate | `gates.md`, ruling 7 |
 | Order of the switch | contracts, the build and a dry run, satellites, the bump, public packages, account packages, pins | contracts, a drain, the engine, public packages | `migration-round.md`, A19 |
-| Retiring the version before | #1450, placed in Milestone 40 | #1450, in Milestone 41 | `triage.md` |
+| Retiring the version before | #1450, placed in Milestone 40 | #1450, in Milestone 41; it starts once 32 is in production with the public packages migrated and every other owner told, with a date | `triage.md`; `design-rulings.md`, R30 |
 
 ## 14. Not ruled, and left to the plans
 
@@ -833,93 +888,62 @@ gate with its measured conditions, moving production and operator pins, and tell
 2. **Where a package's hand edits and the agent's choices are stored** for the fixtures and the
    public packages. 31 kept `hand-edits/` and `options.json` beside each package; A10 says only
    "records it in the notice".
-3. **What makes publish refuse until a hand edit is made,** for the hand edits that leave a
-   valid package: a chosen format name (step 35) and the marker wording (step 49). For a
-   missing `question` or an underivable gate the format itself refuses.
-4. **What the rewriter writes in `question` before the hand edit** (steps 47 and 52).
-5. **A hand-wired classifier's `failIfEmpty` when it moves into a macro.** The `classifier`
+3. **What the rewriter writes in `question` before the hand edit** (steps 47 and 52).
+4. **A hand-wired classifier's `failIfEmpty` when it moves into a macro.** The `classifier`
    struct has no `onEmpty` in part 01 § 12.1, and whether it has one is itself not ruled
-   (part 01 § 20.1, item 9).
-6. **A macro whose `if` reads more than one hand-wired classifier,** one for each placing node
+   (part 01 § 20.1, item 5).
+5. **A macro whose `if` reads more than one hand-wired classifier,** one for each placing node
    (31 part 10 § 1.4, A10-078). A macro has one `classifier` struct; gates ruling 14 speaks of
    one classifier.
-7. **Whether a hand edit for a node with no derivable gate may write `alwaysRun`.** The member
-   is "never written by the engine or a migration" (`gates.md`, ruling 10), and A12 makes the
-   case a hand edit that the agent "chooses freely" (A10).
-8. **Which notice step 56 writes for which `if`:** "a notice for each one it removes or
+6. **Which notice step 56 writes for which `if`:** "a notice for each one it removes or
    leaves" (`gates.md`, ruling 7) does not say whether every `if` in the package is meant or
    only the gates the 30-to-31 migration wrote, which the source does not mark.
-9. **The rule the macro's `if` becomes in step 32:** "their conditions become plain reads"
+7. **The rule the macro's `if` becomes in step 32:** "their conditions become plain reads"
    (`input-kinds.md`), with no example. Also how the rewriter tells a macro-choice input from
    any other optional boolean.
-10. **Whether the rewriter writes `email_body` on any input.** At 31 an email's body fills the
-    input named `consult_draft`; that rule is removed (`package-questions.md`, P12 and P13),
-    and no migration sentence follows it. Without the channel a migrated package takes no body.
-11. **What `source.channel` and `extract` hold on the inputs steps 33c and 34 make:** the
-    channel left when `image` or `transcript` is gone, and the `ocr` value on the new
-    `transcript` input (P15 requires `false` where no page is read; the migration sentence says
-    `ocr: true`). `names.md` reports that every fixture input writes `channel: null`, a count
-    made on `migrated/` alone.
-12. **The id and shape of the `computed` node step 34 adds,** and the final name of
-    `transcript_text` (`input-kinds.md`; `package-questions.md`, "Left where earlier rulings
-    put them").
-13. **The map from 31's bindings to 32's catalogue entry names** for step 39. The entries are
+8. **Whether the rewriter writes `email_body` on any input.** At 31 an email's body fills the
+   input named `consult_draft`; that rule is removed (`package-questions.md`, P12 and P13),
+   and no migration sentence follows it. Without the channel a migrated package takes no body.
+9. **The id and shape of the `computed` node step 34 adds,** and the final name of
+   `transcript_text` (`input-kinds.md`; `package-questions.md`, "Left where earlier rulings
+   put them").
+10. **The map from 31's bindings to 32's catalogue entry names** for step 39. The entries are
     written fresh with snake_case names (`package-questions.md`, P33); the notes give examples
     only.
-14. **The two rules of § 4.9 with no side chosen:** a bare `!` on a `judgement`'s answer, and
+11. **The two rules of § 4.9 with no side chosen:** a bare `!` on a `judgement`'s answer, and
     a `\n` literal in a rule. The second, with how a part's lines are joined, "need a rule in
     the switch's plan" (`quick-rulings.md`, #1465).
-15. **Whether the rewriter writes `\r\n`,** or leaves it to intake (§ 4.1).
-16. **Whether the rewriter rewrites a format file's `$schema`.** The dialect's id at 32 is not
+12. **Whether the rewriter writes `\r\n`,** or leaves it to intake (§ 4.1).
+13. **Whether the rewriter rewrites a format file's `$schema`.** The dialect's id at 32 is not
     ruled (part 01 § 14.1).
-17. **Two loops over one snippet folder whose `itemLabel`s name different fields,** for
+14. **Two loops over one snippet folder whose `itemLabel`s name different fields,** for
     step 29.
-18. **Whether a new id is reserved at 32, and so renamed by the rewriter.** 31's migration
+15. **Whether a new id is reserved at 32, and so renamed by the rewriter.** 31's migration
     renamed reserved ids (31 part 10 § 1.9); part 01 § 18.1 leaves the 32 list open.
-19. **The snapshot:** in which plan it is first regenerated, whether each later slice
+16. **The snapshot:** in which plan it is first regenerated, whether each later slice
     regenerates it when it changes results on purpose, and whether the three hand-rewritten
     packages, which have none, get one (§ 4.10).
-20. **When step 62 is done,** and in which slice.
-21. **What the agent records after reading the run on dev,** and who reads its record (§ 7).
-22. **The bulk publish door:** its route, which packages it takes, pins, its record, what
+17. **When step 62 is done,** and in which slice.
+18. **What the agent records after reading the run on dev,** and who reads its record (§ 7).
+19. **The bulk publish door:** its route, which packages it takes, pins, its record, what
     owners are told, and whether the owner approves each run (§ 10.1).
-23. **The switch beyond A19's four steps:** the satellites, the go/no-go gate, the production
+20. **The switch beyond A19's four steps:** the satellites, the go/no-go gate, the production
     and operator pins, whether an account pinned to a public package moves when that package
     is published at 32, and what "the migration's last steps" in slice 6 are (§§ 9.3, 11.2).
-24. **Telling the owner of an account package** that it stays at 31 and stops when 31 is
-    retired: when, how and by whom (§ 2).
-25. **Step 27 as a step of its own:** no ruling names the rewrite of a read of an `.items`
+21. **How the owner of an account package is told** that it stays at 31 and stops when 31 is
+    retired, and by whom. That each is told, with a date, before the retiring starts is ruled
+    (`design-rulings.md`, R30; §§ 2 and 12).
+22. **Step 27 as a step of its own:** no ruling names the rewrite of a read of an `.items`
     element's `label`.
-26. **Which steps are pure renames** for the identity check (§ 9.2).
+23. **Which steps are pure renames** for the identity check (§ 9.2).
+24. **The heading node of step 29a:** its id and kind where the example of a `rendered` node
+    is not followed, what the loop's `format` becomes when its `returns` moves to the new node,
+    what the step reports, and which plan builds it (`design-rulings.md`, R1, gives the rule
+    and one example).
 
 ### 14.2 Places where two notes disagree
 
-1. **Is naming a new format file a hand edit?**
-   `formats.md`, lines 42 to 45: "The agent doing the migration work uses its judgement to name
-   each file, and the author may change the name afterwards (the owner: speed over a hand edit;
-   complete exactness is not needed at this time). Each name is reported as a notice."
-   `migration-round.md`, lines 47 to 50: "one rewriter that does every mechanical step, writes
-   a notice for each thing it cannot decide, and leaves publish refusing until an agent has
-   made each hand edit. Each ruled 'the agent doing the migration decides' is such a hand
-   edit."
-   A1 is later, so § 4.4 marks step 35 a hand edit. A1 does not say that publish refuses a
-   package whose files were named, and the earlier ruling chose speed over exactly that. The
-   same doubt holds for step 49 (`macros-round.md`, M16).
-2. **Which slice builds the `using` and `question` steps.**
-   `triage.md`, line 47, lists under slice 6: "the migration's `using` and `question` steps".
-   `migration-round.md`, lines 112 and 113: "Each slice adds its own steps to the rewriter as
-   it changes the format".
-   A15 is later, so §§ 4.5 and 9.3 put the steps in slices 2, 3 and 4. The row in `triage.md`
-   was not changed. The same holds for #1474, which `triage.md` and `quick-rulings.md`
-   (line 43) place in slice 6 "with the migration", and which is a regrouping under A16.
-3. **When #1450 starts.**
-   `triage.md`, lines 124 and 125: "It starts once slice 6 has 32 in production with every
-   package and pin migrated".
-   `migration-round.md`, lines 74 and 75: "only the public packages and the fixtures are
-   migrated. Any other account's package stays at 31 until 31 is retired".
-   A8 is later, so § 12 leaves out "with every package and pin migrated". No ruling restates
-   the start condition.
-4. **Whether a migrated package's inline formats are only on inputs.**
+1. **Whether a migrated package's inline formats are only on inputs.**
    `formats.md`, lines 14 to 16: "Inline formats are used only on inputs. In the 25 migrated
    fixtures 33 formats are written inline, all on inputs … All 169 nodes name their format."
    Part 01 § 8.1 shows a `for` node with a named list format, and at 31 a flow node's `format`
@@ -957,6 +981,10 @@ No disagreement was found between the notes and part 01 on this topic.
 9. **P46** was not checked against the fixtures: whether any passes a snippet folder into a
    function (`package-questions.md`, P46). `formats.md` found that no fixture defines a
    function.
+10. **Step 29a (R1)** rests on a count of the fixtures. Not checked: whether documents outside
+    the fixtures rely on a loop's automatic heading (`design-rulings.md`, "Not checked").
+11. **R24** was not checked against the packages: whether any has an object-format deliverable
+    that would now be held or failed (`design-rulings.md`, "Not checked").
 
 ### 14.4 Left to a plan by the notes
 

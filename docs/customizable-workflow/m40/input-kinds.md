@@ -17,7 +17,7 @@ open is at the end.
 | spreadsheets | #1434 | **Design as a door** into array-of-objects inputs: CSV and XLSX, with no new format. |
 | DICOM | #1436 | **Out of scope,** with a refusal sentence. |
 | archives | #1437 | **Refused,** with a refusal sentence. |
-| audio and video | #1432, #1566 | **Stay outside the engine:** no audio or video input type. Whether a recording becomes an upload a package can take is #1566, in Milestone 42. |
+| audio and video | #1432, #1566 | **Stay outside the engine:** no audio or video input type. Whether a recording becomes an upload a package can take is #1566, in Milestone 42. **Since ruled** (`package-questions.md`, P18; `design-rulings.md`, R9): an audio file still fills a `transcript` input when speech-to-text is set up, as the code does today. |
 | transcripts | #1432 | **Design:** a `transcript` format, a list of turns (§ Transcripts). |
 | email | #1435 | **The mailbox stays the only door.** |
 | FHIR, HL7 v2, CDA | #1433 | **Moved out of Milestone 40** to Milestone 42 (retitled "deferred from Milestone 40" on 2026-12-01), beside the integrations work in Milestone 24. |

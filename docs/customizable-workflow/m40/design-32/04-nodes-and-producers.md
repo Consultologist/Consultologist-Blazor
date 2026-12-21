@@ -16,8 +16,8 @@ first four (31 part 02 § 1); `detect` and `retrieve` are new (`producers.md`, r
 | `kind` | What runs | Answered by | `producer` | `using` | Body |
 |---|---|---|---|---|---|
 | `agent` | one model call with a prompt | an agent in `agents.json` | `generated` or `quoted`, the author's choice | required | its prompt |
-| `detect` | a model reads one text and returns findings; it writes no text | a detector in `detectors.json` | `detected` | required | **Not ruled** (§ 4.2) |
-| `retrieve` | the engine looks up stored data through a service | a service in `services.json` | `retrieved` | required | **Not ruled** (§ 5.1) |
+| `detect` | a model reads one text and returns findings; it writes no text | a detector in `detectors.json` | `detected` | required | none (§ 4.2) |
+| `retrieve` | the engine looks up stored data through a service | a service in `services.json` | `retrieved` | required | none (§ 5.1) |
 | `computed` | one rule in the rule language | the engine | `computed` | refused | empty |
 | `rendered` | one template | the engine | `computed` | refused | its template |
 | `call` | a function's body | the engine | `computed` | refused | empty |
@@ -66,8 +66,9 @@ Part 01 § 6.1 says where each value is written. This table says what each one p
 - **`grounded` is reserved and refused.** It is kept for a later check that a quote supports
   the answer, which is not designed or measured (`producers.md`, round 10; `names.md`,
   ruling 8).
-- **A package cannot read a producer.** It is in the record, and History shows it
-  (`producers.md`, round 1).
+- **A package cannot read a producer.** It is in the record (`producers.md`, round 1). History
+  shows it from Milestone 41; until then it is in the downloaded record
+  (`design-rulings.md`, R25).
 - **Input elements have no producer.** They keep their `origin` (31 part 02 § 1.3;
   `producers.md`, round 1).
 
@@ -146,14 +147,16 @@ History, or to an author's own check or node (`producers.md`, rounds 2 and 10).
 - **A quote that is not found makes the reply invalid.** It goes to the node's `onInvalid`
   (§ 10.2), so a retry can ask again. The value is never downgraded to `generated`
   (`producers.md`, round 2; `package-questions.md`, P8).
-- **Not ruled:** what the retry message may say about a failed quote. Round 2 says the message
-  carries where the quote differs; 31's rule is that a retry message never quotes the reply
-  (§ 13.2, item 1).
+- **The retry after a failed quote is fixed engine text.** It names which quote failed and in
+  which source. It never carries the quote or the nearby passage. 31's rule that a retry never
+  quotes the reply stands, and round 2's "the retry message carries that" is amended
+  (`design-rulings.md`, R20; § 10.2).
 
 **What the record sees.** One entry for each quote, in the value's order: the source, the
 quote's hash, whether it was found, the offset and length of the match, the number of matches,
-and for a failed quote the nearest passage and where it differs. Offsets count Unicode code
-points into the value as stored, before normalisation. When a quote occurs more than once the
+and for a failed quote the nearest passage and where it differs, kept under the seven-day rule
+(`design-rulings.md`, R20). Offsets count Unicode code points into the value as stored, before
+normalisation. When a quote occurs more than once the
 entry keeps the first match. The match and its place are the engine's, so they are in the
 record and not in the value: the engine does not rewrite a reply. The member names are settled
 when the slice is planned (`producers.md`, round 2). The shape is part 08's.
@@ -171,7 +174,7 @@ member `evidence` that is the evidence list or `null`. `nodes/plan_finding.md`:
   "format": { "$ref": "finding", "x-evidence": "quoted" },
   "if": null,
   "alwaysRun": null,
-  "expect": { "reproducible": false, "reads": {} },
+  "expect": { "reproducible": { "summary": false, "evidence": false }, "reads": {} },
   "dependsOn": { "model": true, "run": false, "profile": false },
   "prompt": { "format": "plaintext", "parts": null,
               "markers": { "ordered": false, "sentence": true } },
@@ -181,8 +184,8 @@ member `evidence` that is the evidence list or `null`. `nodes/plan_finding.md`:
 }
 ```
 
-`expect.reproducible` is written here as a bare `false`; the per-leaf form for a format that
-holds a list of objects is not ruled (part 01 § 6.4).
+`expect.reproducible` names both leaves of `finding`. The evidence list is one leaf (§ 8.1)
+(`design-rulings.md`, R2).
 
 The fictional draft says "Start the new tablet at 2.5 mg daily." The first reply is:
 
@@ -198,7 +201,9 @@ The fictional draft says "Start the new tablet at 2.5 mg daily." The first reply
 1. The engine normalises the quote and the draft and looks for an exact match. There is none:
    the draft says "2.5 mg".
 2. It finds the nearest passage and records the quote as not found, with where it differs.
-3. The reply is invalid. `onInvalid` is `retry`, so the engine asks once more.
+3. The reply is invalid. `onInvalid` is `retry`, so the engine asks once more. Its message is
+   fixed text that names the failed quote and its source, `input.consult_draft`, and holds
+   neither the quote nor the passage (`design-rulings.md`, R20).
 4. The second reply quotes "Start the new tablet at 2.5 mg daily". It is found once. The row
    records the match's offset and length, and the node completes as `quoted`.
 
@@ -309,8 +314,8 @@ that are not ruled. In behaviour:
   with tools** (§ 6) (`producers.md`, round 9).
 - **Not ruled:** which agents `agents/v32/` holds and which formats and producers each
   declares. Round 5 left "the `grounded` rows the 32 catalogue needs" to the plan, and round 10
-  says only what `custom_json` declares. The names `judgement_strict`, `note_reader` and
-  `health_text` in the notes are examples.
+  says only what `custom_json` declares. The names `judgement_strict` and `note_reader` in the
+  notes are examples.
 
 ### 3.4 Versions
 
@@ -333,7 +338,7 @@ that are not ruled. In behaviour:
   published package keeps the edition it was published with. Two editions needed side by side
   are two entries (`package-questions.md`, P24).
 - **Not ruled:** whether a service, like an agent and a detector, has one marked current
-  version; and how a release marks the current one (part 01 § 20.1, item 16).
+  version; and how a release marks the current one (part 01 § 20.1, item 12).
 - **Left to the plan:** what `lock.json` and `resolve.json` show for a model, for example a
   `models` list beside `agents` (`producers.md`, round 11, "Left to the plan").
 
@@ -399,6 +404,8 @@ that are not ruled. In behaviour:
   no prompt, so a `detect` node is not an `agent` node (`producers.md`, round 3).
 - **A `detect` node returns findings, not an answer.** "Is letrozole recommended?" is a
   `computed` node over the findings (`producers.md`, round 3).
+- **The first detector's entry is `health_text` and its format is `health_findings`**
+  (`design-rulings.md`, R10).
 - **The first detector is Azure's Text Analytics for health,** built in Milestone 40 although it
   did not pass the bar set for it. Its measured misses are written in its entry's `limits`. The
   bar stays as the test a later detector is reported against (`producers.md`, round 3, "What is
@@ -422,17 +429,22 @@ Part 01 § 7.6 gives the members. In behaviour:
   (`producers.md`, rounds 3 and 10).
 - **`with` holds the node's arguments,** checked against what the detector's entry declares
   (`names.md`, G20).
+- **The node's text is one of those arguments,** under the name the detector's entry declares.
+  Each value in `with` is a reference string or the literal `null`, as on a `call`
+  (`design-rulings.md`, R4).
+- **It has no body** (`design-rulings.md`, R4).
 - **Its format is a catalogue format** (§ 3.1).
 - **It carries `onEmpty` and `onFailure` and no `onInvalid`** (§ 10).
-- **The author writes `expect.reproducible`** (§ 8.1).
+- **The author writes `expect.reproducible`** (§ 8.1). The findings format is an object, so the
+  member names every leaf and is never a bare boolean; a list is one leaf
+  (`design-rulings.md`, R2).
 - **The row records** `producer: "detected"`, the detector and its model version
   (`producers.md`, round 3).
-- **Not ruled:** the member that names the text a `detect` node reads, what a value in its
-  `with` may be, and whether its body must be empty (part 01 § 20.1, items 5 and 6).
 
 ### 4.3 The findings
 
-The findings format is a catalogue format; its file is part 02's. What a detector's value holds
+The findings format is a catalogue format, `health_findings` (`design-rulings.md`, R10); its
+file is part 02's. What a detector's value holds
 (`producers.md`, round 3, "The findings format"; the decisions of 2026-12-06; round 6):
 
 | In the value | What it is |
@@ -455,10 +467,9 @@ The findings format is a catalogue format; its file is part 02's. What a detecto
 - **A `computed` node after the `detect` node keeps the code systems an author wants**
   (`producers.md`, round 3).
 - **Not ruled:** the names of the members that hold a finding's codes and its sentence number;
-  the spelling of the enum values the format takes from the service (the measurement shows the
+  and the spelling of the enum values the format takes from the service (the measurement shows the
   service's own `MedicationName` and `neutralPossible`, and the case rule asks for snake_case
-  values); and the format's name, `clinical_findings` in round 3 or `health_findings` in
-  round 10 (§ 13.2, item 5).
+  values).
 
 ### 4.4 Line endings and offsets
 
@@ -531,14 +542,14 @@ Part 01 § 7.7 gives the members. In behaviour:
 - **Retrieval is a node the engine runs.** The engine can record exactly what came back only
   when it makes the call itself (`producers.md`, round 4).
 - **The node passes its arguments in `with`,** typed against the service's declared input
-  format (`producers.md`, round 4).
+  format (`producers.md`, round 4). Each value is a reference string or the literal `null`, as
+  on a `call` (`design-rulings.md`, R4).
+- **It has no body** (`design-rulings.md`, R4).
 - **Its value is exactly what the service returned,** mapped to the one format the entry names.
   The result is an ordinary value that later nodes read (`producers.md`, round 4).
 - **Its format is a catalogue format** (§ 3.1).
 - **It carries `onEmpty` and `onFailure` and no `onInvalid`** (§ 10).
 - **`expect.reproducible` is `true` by rule** (§ 8.1).
-- **Not ruled:** what a value in its `with` may be, and whether its body must be empty
-  (part 01 § 20.1, item 6).
 
 ### 5.2 How a service is called
 
@@ -562,8 +573,12 @@ Part 01 § 7.7 gives the members. In behaviour:
   concept id is not (`producers.md`, the decision of 2026-12-06).
 - **The edition is not the node's to write.** The entry holds it, and the request pins it
   (`package-questions.md`, P24; `producers.md`, round 4).
-- **Not ruled:** how the first service sends a term. The one-request route found for it carries
-  the term in the address (§ 13.2, item 2).
+- **A service entry may only use a route that takes such an argument in the body**
+  (`design-rulings.md`, R21).
+- **Not checked:** whether the SNOMED service has a search route that takes the term in the
+  body. The one-request route found for it carries the term in the address. The agent checks
+  before slice 2's plan, and comes back to the owner if there is none
+  (`design-rulings.md`, R21; § 13.3).
 
 ### 5.4 The record and failures
 
@@ -673,8 +688,8 @@ replaced.
   (`producers.md`, round 8).
 - **A hand-written combined node stays allowed** and needs nothing new: a `generated` node on a
   package format whose members are each a `judgement` (`producers.md`, round 8).
-- **Not ruled:** whether P1's definition keeps round 8's word "flat" for the members other than
-  `evidence` (§ 13.1, item 9).
+- **A classifier's format is still flat:** its members are leaves only, none an object or a
+  list, plus the one `evidence` member (`design-rulings.md`, R12; `producers.md`, round 8).
 
 ### 7.2 The `judgement` format
 
@@ -722,6 +737,8 @@ Part 01 § 7.2 gives the member's shape and what it may place. In behaviour:
 - **`resolve.json` holds the question's template and its reads; the record holds it as
   rendered.** A question that places only snippet values is rendered in full at publish
   (`producers.md`, round 8).
+- **The rendered question is kept for life** (`design-rulings.md`, R33). Part 08 has what is
+  kept.
 - **Not ruled:** how the question is joined to the body, and where it sits relative to the
   marker sentence, which the engine also places "at the end of the node's prompt"
   (`macros-round.md`, M11).
@@ -745,6 +762,8 @@ A macro with a question holds its classifier's settings in its `classifier` stru
 generates one `judgement` node for it in each node that places the macro (part 01 § 12.1;
 `package-questions.md`, P2, P7 and P8; `gates.md`, ruling 15). A generated classifier fails,
 retries and is recorded as any agent node is (`package-questions.md`, "Following from these").
+The guard for a value that can be `null` in a macro's question sits in the macro's own `if`,
+which gates its classifier; publish refuses the question otherwise (`design-rulings.md`, R18).
 Its gate is part 05's and the macro file is part 06's.
 
 ### 7.7 An example
@@ -761,7 +780,8 @@ Its gate is part 05's and the macro file is part 06's.
   "format": { "$ref": "judgement", "x-evidence": "quoted" },
   "if": null,
   "alwaysRun": null,
-  "expect": { "reproducible": false, "reads": {} },
+  "expect": { "reproducible": { "answer": false, "reason": false, "evidence": false },
+              "reads": {} },
   "dependsOn": { "model": true, "run": false, "profile": false },
   "prompt": { "format": "plaintext", "parts": null,
               "markers": { "ordered": false, "sentence": true } },
@@ -774,8 +794,8 @@ Its gate is part 05's and the macro file is part 06's.
 ```
 
 Its body is `{{ input.consult_draft.content }}`. `visit_kind` is a required input with a
-labelled enum, so the question needs no guard. `expect.reproducible` is written as P2's example
-writes it (§ 13.2, item 3).
+labelled enum, so the question needs no guard. `expect.reproducible` names every leaf of
+`judgement`, as on any object format (`design-rulings.md`, R2).
 
 The engine sends the body, then the question. Three replies and what follows:
 
@@ -850,17 +870,21 @@ nothing. It is a check for later runs, not a promise that every run is the same
 
 **Per leaf on an object format.**
 
-- **The shape follows the format's shape.** On a node whose format is an object it is an object
-  naming every leaf with `true` or `false`, for example `{ "answer": true, "reason": false }`.
-  Otherwise it is a bare `true` or `false` (`producers.md`, round 7).
+- **The shape follows the format's shape.** On a node whose format is an object it is always an
+  object naming every leaf with `true` or `false`, for example
+  `{ "urgency": true, "reason": false }`. A classifier and a `detect` node are included: an
+  object format never takes a bare boolean. Otherwise it is a bare `true` or `false`
+  (`producers.md`, round 7; `design-rulings.md`, R2).
+- **A leaf inside a nested object is named by its path,** for example `plan.dose`
+  (`design-rulings.md`, R2).
+- **A list is one leaf,** with one hash over its values in order. Nothing inside a list is
+  named (`producers.md`, round 7; `design-rulings.md`, R2).
 - **Publish refuses a missing or unknown leaf.** Any leaf may be expected to repeat, text
   included (`producers.md`, round 7).
 - **Each leaf marked `true` has its own entry on the row:** the value where the leaf is kept,
   its own hash otherwise, with the whole-output hash beside them. A rerun can then say which
   leaf differed (`producers.md`, round 7; `patient-data.md`, ruling 7). Part 08 has the row.
 - **The migration writes the node's 31 value on every leaf** (`migration-round.md`, A11).
-- **Not ruled:** how the object names a leaf inside a nested object or a list of objects
-  (part 01 § 6.4).
 
 **An agent with a tool.** A node whose agent has a tool is refused `true` on any leaf
 (`producers.md`, round 9; `package-questions.md`, P28). Round 11's "publish requires nothing"
@@ -935,10 +959,14 @@ Part 01 § 6.5 gives the three flags.
   substituted into it. Each spreads through what a value is made from and never through a
   condition (31 part 02 § 1.2; 31 part 03 § 4.6).
 - **An agent node is always `model: true`** (31 part 01 § 5.1).
+- **A `detect` node's output is model-derived,** so it is always `model: true` too
+  (`design-rulings.md`, R11).
+- **A `retrieve` node's output is not model-derived:** no model made it. Its `model` flag is
+  `true` only when a value its arguments read is model-derived, since the flag still flows in
+  from there (`design-rulings.md`, R11).
 - **Why they stay written:** the files explain themselves, and an edit that makes a node
   model-derived shows as a changed member in the package's history
   (`producers.md`, round 11).
-- **Not ruled:** whether a `detect` or a `retrieve` node starts `model: true` (§ 13.2, item 4).
 
 ## 10. The `on…` structs
 
@@ -967,7 +995,9 @@ round 4.) Each struct is always written where the kind has it, and nothing in it
   accepting an invalid reply would bring back the `flag` that 31 removed
   (`package-questions.md`, P31; `audit.md`, quick ruling 1).
 - **A retry message never quotes the reply.** It is fixed engine text naming what was wrong,
-  since the reply may hold patient text (31 part 05 § 8.6).
+  since the reply may hold patient text (31 part 05 § 8.6). After a failed quote it names which
+  quote failed and in which source, and never carries the quote or the nearby passage
+  (`design-rulings.md`, R20).
 - **An unfinished reply is not an invalid reply.** It is a failure of its kind (§ 11.1) and is
   never asked again under `onInvalid` (31 part 09 § 3.4).
 - **The row records the outcome** in `invalid`: the reason, the action and the attempts
@@ -1175,9 +1205,10 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 | Tools a model calls | two agents carry the SNOMED tool | removed; retrieval is a `retrieve` node | `producers.md`, round 9 |
 | The four `concept_list` nodes | one agent node each, with the tool | `detect`, `retrieve`, `agent` and `computed` nodes | `producers.md`, round 9 |
 | A classifier's question | in the prompt's body; publish checks that the prompt asks a question | the `question` member, placed after the body by the engine | `producers.md`, round 8 |
-| `reproducible` | a flat member, checked against a derived value; always `false` on an agent | `expect.reproducible`; an expectation the author writes on `agent` and `detect` nodes; per leaf on an object format | `producers.md`, rounds 7 and 11; `names.md`, G7 |
+| `reproducible` | a flat member, checked against a derived value; always `false` on an agent | `expect.reproducible`; an expectation the author writes on `agent` and `detect` nodes; on an object format an object naming every leaf, a nested leaf by its path, a list as one leaf | `producers.md`, rounds 7 and 11; `names.md`, G7; `design-rulings.md`, R2 |
 | The rerun comparison | none (`null` for every job) | restored, built on `expect.reproducible` | `producers.md`, rounds 7 and 11 |
 | A guard on reads | none | `expect.reads` | `producers.md`, round 11; `names.md`, G7 |
+| Where model-derived starts | at the output of every node whose `producer` isn't `computed` | at the output of an `agent` or a `detect` node; a `retrieve` node's output is not model-derived | `design-rulings.md`, R11 |
 | The three flags | `modelDerived`, `runDependent`, `profileCarrying`, written by the author and checked | `dependsOn { model, run, profile }`, written by the formatter and checked | `names.md`, G6; `producers.md`, round 11 |
 | `onInvalid` | `"retry"` or `"fail"` on an agent node | a struct `{ action, sentence }` | `names.md`, ruling 25 |
 | An empty value | `failIfEmpty` on an agent node: a sentence or `null` | `onEmpty { action, sentence }` on `agent`, `computed`, `call`, `detect` and `retrieve`; `retry` is new, on `agent` only | `names.md`, rulings 21, 26 and 27, G19 |
@@ -1198,79 +1229,34 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 4. **The agents of `agents/v32/`:** which exist, and which formats and producers each declares;
    what becomes of `concept-extraction` (§§ 3.3 and 6).
 5. **Catalogue entries:** nearly every member's name; how a release marks the current version;
-   whether a service has one current version (§ 3.4; part 01 § 20.1, item 16).
-6. **A `detect` node:** the member naming its text, what a `with` value may be, whether its
-   body is empty; the same last two for a `retrieve` node (§§ 4.2 and 5.1; part 01 § 20.1,
-   items 5 and 6).
-7. **The findings format:** the names of the codes list and the sentence number, the spelling
+   whether a service has one current version (§ 3.4; part 01 § 20.1, item 12).
+6. **The findings format:** the names of the codes list and the sentence number, the spelling
    of the enum values taken from the service, and the `length` of a span that crosses a line
    ending (§§ 4.3 and 4.4).
-8. **A `retrieve` row:** the member that holds the query (§ 5.4).
-9. **A classifier's format:** whether it must still be flat apart from `evidence`. Round 8
-   (`producers.md`, lines 885 and 886): "a flat object (its members are leaves, none an object
-   or a list)". P1 (`package-questions.md`, lines 29 to 31) restates the definition without the
-   word and says it "amends round 8's definition" (§ 7.1).
-10. **The question in the prompt:** how it is joined to the body, and its place relative to the
-    marker sentence (§ 7.4).
-11. **`expect.reproducible`:** the form for a nested leaf; the publish note's shape; the seed
-    (§ 8.1). **`expect.reads`:** the values a key may hold (§ 8.2).
-12. **`onEmpty`:** whether a value that is `null` as a whole is empty (§ 10.3).
-13. **`onInvalid` and `onEmpty` together:** how many calls an agent node may make when one
+7. **A `retrieve` row:** the member that holds the query (§ 5.4).
+8. **The question in the prompt:** how it is joined to the body, and its place relative to the
+   marker sentence (§ 7.4).
+9. **`expect.reproducible`:** the publish note's shape; the seed (§ 8.1). **`expect.reads`:**
+   the values a key may hold (§ 8.2).
+10. **`onEmpty`:** whether a value that is `null` as a whole is empty (§ 10.3).
+11. **`onInvalid` and `onEmpty` together:** how many calls an agent node may make when one
     reply is invalid and the next is empty. Each `retry` "asks once more"; nothing says whether
     the two share one second try.
-14. **A 3xx answer to an `agent` call** (§ 11.1).
-15. **Limits:** whether a `detect` or `retrieve` call counts against the 500 agent calls of a
+12. **A 3xx answer to an `agent` call** (§ 11.1).
+13. **Limits:** whether a `detect` or `retrieve` call counts against the 500 agent calls of a
     job or has its own limit (`reconciliation.md`, point 19).
-16. **In-package tests:** the stub for a `detect` or `retrieve` node
-    (`reconciliation.md`, point 23; part 01 § 20.1, item 11).
-17. **Whether `attention` stays a reserved producer word.** Round 10 names only `grounded` as
+14. **In-package tests:** the stub for a `detect` or `retrieve` node
+    (`reconciliation.md`, point 23; part 01 § 20.1, item 7).
+15. **Whether `attention` stays a reserved producer word.** Round 10 names only `grounded` as
     reserved; the opening of `producers.md` says `detected` "replaces `attention`".
 
 ### 13.2 Places where two notes disagree and no later ruling settles it
 
-1. **What a retry message says after a failed quote.**
-   `producers.md`, lines 85 to 87: "When the exact match fails, the engine finds the nearest
-   passage and records where the quote differs; the retry message carries that."
-   31 part 05 § 8.6, lines 846 and 847: "**A retry message never quotes the reply** …: a `retry`
-   sends fixed engine text naming each macro and what was wrong, since the reply may hold
-   patient text."
-   `reconciliation.md`, point 20, says the first "must fit" the second and gives no way. This
-   part states both in §§ 2.3 and 10.2.
-2. **A search term in the address.**
-   `producers.md`, lines 649 to 651: "**An argument that can hold patient text is sent in the
-   request body, never in the address,** … A search by term is such a case".
-   `producers.md`, lines 1125 and 1126, and line 1236: "`browser/{branch}/descriptions?term=…`
-   searches every description" and "The `lookup` step can be one request on the descriptions
-   route, with a language filter."
-   The route found for the first service carries the term in the address. This part states the
-   rule in § 5.3.
-3. **`expect.reproducible` on a classifier with an object format.**
-   `producers.md`, lines 830 to 832: "On a node whose format is an object it is an object naming
-   every leaf with `true` or `false`".
-   `package-questions.md`, line 68, in P2's example of a `judgement` classifier:
-   `"expect":    { "reproducible": false }`.
-   Part 01 § 20.2, item 1, records the same. This part states the per-leaf rule in § 8.1 and
-   writes the bare form in the examples whose format holds an evidence list.
-4. **`dependsOn.model` on `detect` and `retrieve` nodes.**
-   31 part 02 § 1.2, lines 74 and 75: model-derived "starts at the output of every node whose
-   `producer` isn't `computed`".
-   `producers.md`, lines 526 and 527, of a `retrieve` node: "The value is exactly what the
-   service returned, and no model made it."
-   `reconciliation.md`, point 18, says the 31 rule needs rewriting for `retrieved` and
-   `detected` in a round; no round did. Part 01's examples write `true` on both and mark it as
-   not ruled (part 01 § 20.1, item 7).
-5. **The names in the `detect` examples.**
-   `producers.md`, lines 388 to 393: `"format": "clinical_findings"` and
-   `"detected": { "name": "text-analytics-health", "version": 1 }`.
-   `producers.md`, line 1183: `"using": "health-text",      "format": "health_findings"`.
-   Neither is a ruling on a name. This part follows part 01 and uses the later pair in
-   snake_case.
-6. **A `detect` node's text: a member or an argument.**
-   `producers.md`, lines 388 and 389: `"format": "clinical_findings", "text": "note"`, under
-   "member names illustrative".
-   `names.md`, lines 262 to 264 (G20): "A `detect` node passes its arguments in `with`, as
-   `call` and `retrieve` do, checked against what the detector's catalogue entry declares."
-   Part 01 § 20.2, item 5, records the same.
+None is left. The six this part listed are ruled (`design-rulings.md`): the retry message after
+a failed quote (R20; §§ 2.3 and 10.2), a search term in the address (R21; § 5.3, with its check
+in § 13.3), `expect.reproducible` on a classifier (R2; § 8.1), `dependsOn.model` on `detect` and
+`retrieve` nodes (R11; § 9), the names `health_text` and `health_findings` (R10; §§ 4.1 and 4.3),
+and a `detect` node's text (R4; § 4.2).
 
 ### 13.3 Rulings that rest on something not measured or not checked
 
@@ -1280,6 +1266,9 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
   checked: its price and limits on a paid tier, and Canada Central (`producers.md`, "Still to
   do").
 - **Sending a detector `\n` and converting offsets back** (P20) was not tried on the service.
+- **A search by term in the request's body** (R21) rests on a route not checked: whether the
+  SNOMED service has a search route that takes the term in the body. The agent checks before
+  slice 2's plan and comes back to the owner if it has none (§ 5.3).
 - **The replacement of the four concept nodes** was measured on the stand-in with loose and
   tight prompts; the rate on the model clients will use is not measured, and no rate is set
   (§ 6).

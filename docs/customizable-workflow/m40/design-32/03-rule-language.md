@@ -45,7 +45,10 @@ The sites at 32. The member shapes are in part 01, in the section named.
 - **A folder item of a snippet folder has no `if`** (31 part 03 § 3; part 01 § 13.3).
 - **Publish also writes rules.** A derived gate is a rule that publish works out for a node. It
   uses `some` over a loop's list where a reader sits inside a loop, and it is held to the same
-  size bound as an author's rule (`gates.md`, rulings 8, 9 and 12). The gate model is part 05's.
+  size bound as an author's rule (`gates.md`, rulings 8, 9 and 12). Publish derives a `some` gate
+  only when the per-item condition reads `item.value` and values outside the loop; one that reads
+  `item.id` or `item.content` is refused, and `alwaysRun` is the way out (`design-rulings.md`,
+  R15). The gate model is part 05's.
 - **A body `if` in a template is not a rule of this language.** It tests recorded facts and
   whether a nullable object is there, as at 31 (`gates.md`, ruling 18).
 
@@ -68,7 +71,7 @@ spelling exists for each thing:
   (`producers.md`, the decisions of 2026-12-06).
 - **Inside `reduce` the element is `item.value` and the result so far is `item.accumulator`.**
   Native JSON Logic's `current` and `accumulator` are not stored forms (`producers.md`, the
-  decisions of 2026-12-06).
+  decisions of 2026-12-06). Both hold only if `reduce` is in 32 (§ 4.4; `design-rulings.md`, R13).
 - **A path has no list position.** `list[n]` and a numeric segment are refused anywhere
   (31 part 03 § 2.2; `producers.md`, round 6; `quick-rulings.md`, #1485).
 
@@ -109,6 +112,9 @@ The roots are 31's (31 part 03 § 4.1). What changed is marked.
   formatter writes them in `dependsOn` (part 01 § 6.5). A condition does not pass a flag on to
   what it chooses, and a condition that reads a profile-carrying value is refused at publish
   (31 part 03 §§ 4.4 and 4.6).
+- **Where the model flag starts changes for two kinds.** A `detect` node's output is
+  model-derived. A `retrieve` node's is not, since no model made it; the flag still flows in from
+  what its arguments read (`design-rulings.md`, R11).
 
 **Not ruled:** whether a rule may read `run.locale`, and its type there. The locale is added "as
 the run fact `run.locale`" (`input-kinds.md`, § The locale), and 31 lets a rule read the same run
@@ -135,6 +141,9 @@ facts as a body (31 part 03 § 4.3). No ruling names it among the facts a rule r
 - **Each element of a loop's `.items` carries `title` in place of `label`** (`names.md`, H23). A
   loop over `.items` then reads `item.state`, `item.value`, `item.nodes.<id>` and the element's
   `title` (31 part 04 § 2.6, with H23's rename).
+- **A loop over another loop's `.items` names each item by that element's `title`,** which is the
+  production item's name. So `item.title` there is that name. It is the engine's own value, never
+  patient data (`design-rulings.md`, R22).
 - **`.content` of a file input exists only where `source.extract` is set.** Publish refuses a
   `.content` read of a file input whose `extract` is `null` (`input-kinds.md`, § Extraction;
   part 01 § 18.1).
@@ -322,11 +331,12 @@ operations alone:
 
 ### 4.4 `reduce`, `merge` and `missing_some`
 
-- **32 accepts `reduce`, `merge` and `missing_some`** (`producers.md`, "The rule language",
-  2026-12-06).
-- **`reduce` goes in only if it passes round 10's test,** and otherwise moves to an issue
-  (`producers.md`, round 10). The notes do not record that the test was run. `reduce` has no use
-  case on record (`SESSION-LOG.md`, the critique of 2026-12-08, point 2).
+- **32 accepts `merge` and `missing_some`** (`producers.md`, "The rule language", 2026-12-06).
+- **`reduce` and `item.accumulator` are in 32 only if round 10's type-check test passes**
+  (`design-rulings.md`, R13). Otherwise they move to an issue (`producers.md`, round 10). The
+  test was never run; the agent runs it before slice 3's plan (`design-rulings.md`, R13). `reduce`
+  has no use case on record (`SESSION-LOG.md`, the critique of 2026-12-08, point 2). The other
+  bullets on `reduce` here, and every mention of it in this part, hold only if it is in.
 - **In `reduce` the starting value, the rule's result and `item.accumulator` must have one
   type,** checked at publish (`producers.md`, the decisions of 2026-12-06).
 - **A `reduce` inside another list operation reaches the outer one as `item.parent`**
@@ -353,6 +363,8 @@ rule, starting value) is native JSON Logic's; the notes do not restate it.
 
 - **`transcript_text(x)` takes a `transcript` value and returns `plaintext`:** one
   `Speaker: text` line for each turn (`input-kinds.md`, § Transcripts).
+- **It writes `\r\n` between turns,** as every stored text has (`design-rulings.md`, R14;
+  § 10).
 - **It exists because the engine no longer flattens a transcript when it reads the file.** A
   `.vtt` or `.srt` file fills a `transcript` input directly, as a list of turns. An author who
   wants the flattened text asks for it in a `computed` node (`input-kinds.md`, § Transcripts).
@@ -390,7 +402,7 @@ node whose producer is not `computed` and at a previous run's deliverable (31 pa
 the engine records `extracted` on the extraction step's row (`producers.md`, round 1).
 
 **Not ruled:** what it gives for a `null` transcript; the line for a turn whose `speaker` is
-`null`; the line ending between turns (§ 10); whether it may be used in a condition or only in a
+`null`; whether it may be used in a condition or only in a
 `computed` node; and whether it is listed in `requires.operations` and versioned as 31's custom
 operations are (31 part 03 § 5.2).
 
@@ -571,7 +583,9 @@ classifier format, or the `judgement` format only.
 A related rule sits beside this one and is part 04's: a classifier's `question` that places a
 value which can be `null` needs a guard in the node's own `if`, such as
 `{ "!==": [ { "var": "input.note_type.value" }, null ] }`. The guard is the author's, and the
-engine adds none (`producers.md`, round 8).
+engine adds none (`producers.md`, round 8). For a macro's question the guard sits in the macro's
+own `if`, which gates its classifier; publish refuses the question otherwise
+(`design-rulings.md`, R18).
 
 ## 8. `matches`, `has_word` and the locale
 
@@ -754,6 +768,9 @@ of `"status"`.
 | `dependsOn.model`, `dependsOn.run`, `dependsOn.profile` | every node and check | `producers.md`, round 11; `names.md`, G2 and G6 |
 | `expect.reproducible` | every kind but `agent` and `detect`; `true` by rule on a `retrieve` node; every leaf `true` on `computed` and `rendered` nodes | `producers.md`, rounds 7 and 11; `names.md`, G15; `package-questions.md`, P27 |
 
+- **On an object format `expect.reproducible` names every leaf,** whoever writes it. A leaf inside
+  a nested object is named by its path, and a list is one leaf. No object format takes a bare
+  `true` or `false`, a `retrieve` node's included (`design-rulings.md`, R2).
 - **The author writes only the two that are choices:** `producer` on an agent node, and
   `expect.reproducible` on an `agent` or `detect` node (`producers.md`, round 11).
 - **Publish refuses a header whose derived member is wrong or missing,** and names the formatter
@@ -843,19 +860,21 @@ list operations nest, beyond the two bounds above.
 | Topic | 31 | 32 | Ruling |
 |---|---|---|---|
 | List operations | `map`, `filter`, `some`, `all`, `none` refused | allowed and typed; the element is `item.value` | `producers.md`, "The rule language" and round 6 |
-| `reduce`, `merge`, `missing_some` | refused | accepted; `reduce` only if it passes round 10's test | `producers.md`, "The rule language" and round 10 |
+| `reduce`, `merge`, `missing_some` | refused | `merge` and `missing_some` accepted; `reduce` only if round 10's type-check test passes (not yet run) | `producers.md`, "The rule language" and round 10; `design-rulings.md`, R13 |
 | `first`, `last` | none | new operations of ours; `null` on an empty list | `producers.md`, "The rule language" and round 6 |
 | `item` | the innermost loop's item | also a list operation's element; `item.parent` is the next enclosing loop or list operation | `producers.md`, round 6 |
-| `item.accumulator` | none | the result so far, inside `reduce` | `producers.md`, the decisions of 2026-12-06 |
-| `item.title` | none | the item's own name, inside a loop | `names.md`, H23 |
+| `item.accumulator` | none | the result so far, inside `reduce`; in 32 only if `reduce` is | `producers.md`, the decisions of 2026-12-06; `design-rulings.md`, R13 |
+| `item.title` | none | the item's own name, inside a loop; in a loop over another loop's `.items`, that element's `title` | `names.md`, H23; `design-rulings.md`, R22 |
 | A labelled choice's title | `input.<id>.title`, `node.<id>.title` | `input.<id>.value.title`, `node.<id>.value.title`; the old reads are refused | `names.md`, H32 and H33 |
 | An element of `.items` | `label` | `title` | `names.md`, H23 |
 | `blank` | text only | text or a list; true for an absent list and an empty one | `quick-rulings.md`, #1533 |
-| `transcript_text` | none; the engine flattened a transcript itself | a new operation, in a `computed` node; name not confirmed | `input-kinds.md`, § Transcripts |
+| `transcript_text` | none; the engine flattened a transcript itself | a new operation, in a `computed` node, with `\r\n` between turns; name not confirmed | `input-kinds.md`, § Transcripts; `design-rulings.md`, R14 |
 | Pairing two lists | every pairing refused | allowed where publish proves every item has its match | `quick-rulings.md`, #1485 |
 | `judgement`'s `answer` | boolean | boolean or `null`; `!== false` and a bare `!` on it are refused | `producers.md`, round 8 |
 | `?:`, a three-operand comparison | refused, and the author rewrites | still not stored forms; the formatter rewrites them | `producers.md`, the decisions of 2026-12-06 |
 | A native path inside a list operation | not applicable | the formatter rewrites it to `item.value.…` | `producers.md`, the decisions of 2026-12-06 |
+| Where the model flag starts | at every node whose `producer` is not `computed` | a `detect` node's output is model-derived; a `retrieve` node's is not | `design-rulings.md`, R11 |
+| A derived `some` gate | none | derived only when the per-item condition reads `item.value` and values outside the loop | `design-rulings.md`, R15 |
 | The derived flags | written by the author, checked at publish | written by the formatter in `dependsOn`, checked at publish | `producers.md`, round 11; `names.md`, G6 |
 | `reproducible` on a `computed` node | `true`, written by the author | `expect.reproducible`, every leaf `true`, written by the formatter | `producers.md`, rounds 7 and 11 |
 | An unformatted file | not a notion | refused at publish and import, which name the script | `package-questions.md`, P42 |
@@ -883,7 +902,7 @@ list operations nest, beyond the two bounds above.
 2. **A `\n` literal in a rule** under the line-ending switch: refused, rewritten or left; its
    meaning in each operation; and the migration's step. Left to the line-ending plan (§ 10).
 3. **`transcript_text`:** its confirmed name; its answer on `null`; the line for a turn with no
-   speaker; the line ending between turns; whether it is allowed outside a `computed` node; and
+   speaker; whether it is allowed outside a `computed` node; and
    whether it is versioned and listed in `requires.operations` (§ 4.5).
 4. **The refusal on a `judgement` answer:** whether `!== true`, `=== null`, `!== null`, a bare
    read of the answer, and a read inside `and`, `or` or a list operation are refused or allowed;
@@ -910,23 +929,7 @@ list operations nest, beyond the two bounds above.
 
 ### 15.2 Places where two notes disagree and no later ruling settles it
 
-1. **Whether `reduce` is in 32.**
-   `producers.md`, line 501: "**32 also accepts `reduce`, `merge` and `missing_some`.**"
-   `producers.md`, lines 1151 and 1152: "`reduce` and `item.accumulator` go in only if they pass
-   it, and otherwise move to an issue."
-   Round 10 is the later ruling and it is conditional. No note records the test's result. This
-   part describes `reduce` in § 4.4 and marks it as conditional.
-2. **The bytes `transcript_text` returns.**
-   `input-kinds.md`, lines 169 to 171: "returning `plaintext`: one `Speaker: text` line per turn,
-   the same bytes the engine writes today. The exact name is confirmed when the spec text is
-   written."
-   `quick-rulings.md`, line 49: "**One form and one hash throughout:** stored package files, text
-   inside a run, and delivered text."
-   The engine writes `\n` between lines today. The dated pointer in `input-kinds.md` says the text
-   "may differ" because of the library that reads the files; it does not speak of the line
-   ending. This part states the first sentence without "the same bytes" and lists the line ending
-   as not ruled.
-3. **Which forms are refused on a `judgement` answer.**
+1. **Which forms are refused on a `judgement` answer.**
    `producers.md`, lines 894 and 895: "**Publish refuses `!== false` and a bare `!` on a
    `judgement`'s `answer`,** pointing to `=== true` or `=== false`".
    `migration-round.md`, lines 104 and 105: "`!== false` on a judgement's answer becomes
@@ -939,8 +942,9 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
 
 ### 15.3 Rulings that rest on something not measured or not checked
 
-- **`reduce` and `item.accumulator`:** round 10's type-check test is not recorded as run
-  (`producers.md`, round 10).
+- **`reduce` and `item.accumulator`:** they are in 32 only if round 10's type-check test passes.
+  The test was never run; the agent runs it before slice 3's plan (`producers.md`, round 10;
+  `design-rulings.md`, R13).
 - **The other roots inside a list operation:** read in the evaluator library's documentation for
   5.8.12, not run (`producers.md`, "Facts found on 2026-12-06").
 - **The cost for each element of a list operation,** under the evaluator's lock: unmeasured

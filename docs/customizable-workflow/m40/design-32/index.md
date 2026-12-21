@@ -95,6 +95,9 @@ the milestone GitHub holds each in.
   audited that way on 2026-12-21 (`audit.md`), and that audit found two clashes and about
   forty-five gaps.
 - **Not measured:** nearly everything a model will see at 32. Part 10 lists each item.
+- **Since the first draft the owner ruled 37 of part 10's entries** (`design-rulings.md`, R1 to
+  R37), and parts 01 to 09 were revised to state them. Part 10 is being rewritten from the
+  revised parts; until it is, its pointers and its counts below are those of the first draft.
 - **Part 10 holds 243 open entries:** 130 decisions for the owner (28 of them places where two
   texts in force disagree, 9 on patient data that leaves the engine or is kept), 58 left to a
   slice's plan, 45 to measure or check, 6 owed by an earlier ruling, and 4 disagreements

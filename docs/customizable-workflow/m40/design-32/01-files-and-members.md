@@ -142,12 +142,15 @@ What an empty `title` shows:
 | the manifest | the package's ref | `names.md`, H24 |
 | an item of a loop, where the item is a file | the loop's `title` and the item's position | `names.md`, H16 |
 | the same, where the loop's `title` is empty too | the loop's id and the item's position | `names.md`, H20 |
+| an item of a loop over another loop's `.items` | that element's `title`, which is the production item's name | `design-rulings.md`, R22 |
 
 A loop has no member for naming its items. An item is named by its own `title` when it is a file
 that has a non-empty one, and by the loop's `title` and its position otherwise. No field is
 copied into a name (`names.md`, H16 and H30). A loop over a function's parameter follows the same
 rule: it uses the files' own `title` when the parameter is passed a snippet folder, and numbers
-its items when it is passed data (`package-questions.md`, P46).
+its items when it is passed data (`package-questions.md`, P46). A loop over another loop's
+`.items`, as a check loop is, names each item by that element's `title`. It is the engine's own
+value, never patient data (`design-rulings.md`, R22).
 
 `title` stays allowed as an author's own field name inside a format (`names.md`, H17). Section 18
 says how the two are told apart in a read.
@@ -241,7 +244,7 @@ structs beside `title`, `description` and `format` (`names.md`, H11).
 | `source` | object | no | where a value may come from | `names.md`, H11 |
 | `source.channel` | string | yes | the content channel (below) | `names.md`, H11; `input-kinds.md` (#1427: the name stays) |
 | `source.extract` | object | yes | how a file's text is extracted; `null` for no extraction | `names.md`, H11; `input-kinds.md`, § Extraction |
-| `source.extract.format` | a format name, or a named format narrowed | no | the format the extraction gives (below) | `package-questions.md`, P15 and P16 |
+| `source.extract.format` | a format name, or a named format narrowed | no | the format the extraction gives (below) | `package-questions.md`, P15 and P16; `design-rulings.md`, R3 |
 | `source.extract.ocr` | boolean | no | what the input accepts: `true` takes scans and images of text, `false` refuses a file with no text layer | `package-questions.md`, P17 |
 
 ### 5.1 `entry`
@@ -261,7 +264,7 @@ structs beside `title`, `description` and `format` (`names.md`, H11).
 | Value | Allowed on | Meaning | Ruling |
 |---|---|---|---|
 | `null` | any input | no channel | unchanged from 31 (part 02 § 8.3) |
-| `ambient_note` | a text input | the file is labelled as an ambient scribe's note; nothing else follows from it | `package-questions.md`, P11 |
+| `ambient_note` | a text input, or a list of a text format | the file is labelled as an ambient scribe's note; nothing else follows from it | `package-questions.md`, P11; `design-rulings.md`, R7 |
 | `email_body` | a text input; at most one in a package | this input takes an email's body. A package with none takes no body, and the body is dropped | `package-questions.md`, P13 |
 | `form` | an object with at least one property; never an array of objects | the input is filled from a form response | unchanged from 31 (part 02 § 8.3) |
 
@@ -274,16 +277,19 @@ structs beside `title`, `description` and `format` (`names.md`, H11).
 - **`extract` is always written.** `null` means the input takes typed text only, or, on a file
   input, that the file has only `.value` (`input-kinds.md`, § Extraction;
   `package-questions.md`, "Read first" of round C).
-- **`format` names the input's own format,** as in `{ "format": "transcript", "ocr": false }` on
-  a `transcript` input (`package-questions.md`, P15).
+- **Where the input's value is the extracted thing, `format` names the input's own format:**
+  text, a list of text, a transcript, rows. An example is
+  `{ "format": "transcript", "ocr": false }` on a `transcript` input
+  (`package-questions.md`, P15; `design-rulings.md`, R3).
+- **Where the input's value is the file itself, `format` names the text format its `.content`
+  is given in:** `plaintext` or block Markdown on a `document`, `plaintext` only on an `image`
+  (`design-rulings.md`, R3).
 - **For a list input, `format` names the element's format** (`package-questions.md`, P16).
-- **An inline-Markdown input is refused an `extract`** (`package-questions.md`, P16).
+- **An input may not be inline Markdown,** as at 31, so no `extract` names it either
+  (31 part 02 § 8.1; `design-rulings.md`, R6).
 - **`ocr` must be `false` where no page is read** (`package-questions.md`, P15).
 - **The same member opens the spreadsheet door:** a CSV or XLSX file fills an array-of-objects
   input (`input-kinds.md`, § The spreadsheet door).
-
-Two points here are not settled; both are listed in the last section: what `extract.format`
-holds on a `document` or `image` input, and whether an input may be inline Markdown at all.
 
 The manifest example in § 4 shows three inputs. A `transcript` input:
 
@@ -295,6 +301,23 @@ The manifest example in § 4 shows three inputs. A `transcript` input:
     "format": "transcript",
     "entry": { "required": false, "default": null },
     "source": { "channel": null, "extract": { "format": "transcript", "ocr": false } }
+  }
+}
+```
+
+A `document` input whose text is read as block Markdown:
+
+```json
+{
+  "referral_letter": {
+    "title": "Referral letter",
+    "description": null,
+    "format": "document",
+    "entry": { "required": false, "default": null },
+    "source": {
+      "channel": null,
+      "extract": { "format": { "$ref": "markdown", "x-layout": "block" }, "ocr": true }
+    }
   }
 }
 ```
@@ -316,7 +339,7 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
 | `if` | a JSON Logic condition | yes: always | the node's own gate, on every kind | `gates.md`, ruling 1; `names.md`, G9 |
 | `alwaysRun` | `{ "reason": … }` | yes | an instruction to run the node where publish cannot work out a gate (§ 6.3) | `names.md`, ruling 12, G14 and G17 |
 | `expect` | object | no | what the node is held to (§ 6.4) | `names.md`, G7 and G15 |
-| `expect.reproducible` | boolean, or an object naming every leaf | no | whether a rerun is expected to match | `names.md`, G7 and G15; `producers.md`, rounds 7 and 11 |
+| `expect.reproducible` | boolean, or on an object format an object naming every leaf | no | whether a rerun is expected to match | `names.md`, G7 and G15; `producers.md`, rounds 7 and 11; `design-rulings.md`, R2 |
 | `expect.reads` | object | no | what the node's reads may carry; `{}` for no constraint | `names.md`, G7 and G16; `package-questions.md`, P35 |
 | `dependsOn` | `{ model, run, profile }` | no | the three derived flags, written by the formatter (§ 6.5) | `names.md`, G2 and G6 |
 
@@ -360,7 +383,9 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
   required (`gates.md`, ruling 10).
   **Not ruled:** whether `reason` is one string or an array of lines.
 - **It is allowed only where publish cannot derive a gate,** is refused anywhere else, and is
-  never written by the engine or a migration (`gates.md`, ruling 10).
+  never written by the engine or the migration's rewriter (`gates.md`, ruling 10). The agent
+  making a hand edit in the migration may write it with its reason, recorded in the notice
+  (`design-rulings.md`, R16).
 - **Every node kind may carry it,** flow kinds included (`names.md`, G17). It sits beside `if`,
   outside `expect` (`names.md`, G14).
 
@@ -372,17 +397,25 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
   else (`names.md`, G15; `producers.md`, round 11; `package-questions.md`, P27).
 - **It is `true` by rule on a `retrieve` node** (`producers.md`, round 11;
   `package-questions.md`, P27).
-- **Its shape follows the format's shape.** On a node whose format is an object it is an object
-  naming every leaf with `true` or `false`; otherwise it is a bare `true` or `false`. Publish
-  refuses a missing or unknown leaf (`producers.md`, round 7).
+- **Its shape follows the format's shape.** On a node whose format is an object it is always an
+  object naming every leaf with `true` or `false`, a classifier and a `detect` node included;
+  otherwise it is a bare `true` or `false`. Publish refuses a missing or unknown leaf, and a
+  bare boolean on an object format (`producers.md`, round 7; `design-rulings.md`, R2).
+- **A leaf inside a nested object is named by its path,** as in `"plan.dose"`. **A list is one
+  leaf,** whatever its elements are: it has one hash over its values in order
+  (`design-rulings.md`, R2; `producers.md`, round 7).
 - **`computed` and `rendered` nodes carry every leaf `true`,** written by the formatter
   (`producers.md`, rounds 7 and 11).
 - **A node whose agent has a tool is refused `true` on any leaf** (`producers.md`, round 9;
   `package-questions.md`, P28).
-- **Not ruled:** how the object names a leaf that sits inside a nested object or a list of
-  objects. Round 7 gives the path form `findings[].certainty` for `resolve.json`'s `leaves`, and
-  round 8 says the per-leaf record "nests as the format nests"; neither says which the source
-  member uses.
+
+An object format with a nested object, `{ summary, plan: { drug, dose }, warnings: [ … ] }`,
+is written:
+
+```json
+{ "reproducible": { "summary": false, "plan.drug": true, "plan.dose": true, "warnings": false },
+  "reads": {} }
+```
 
 `expect.reads`:
 
@@ -400,7 +433,7 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
 
 | Member | Type | Null | Meaning | Ruling |
 |---|---|---|---|---|
-| `model` | boolean | no | the node reads model output, directly or through other values; always `true` on an agent node (31's `modelDerived`) | `names.md`, G6; 31 part 02 § 1.2 |
+| `model` | boolean | no | the node reads model output, directly or through other values; always `true` on an `agent` node and on a `detect` node. A `retrieve` node's own output is not model output, so it is `true` there only when an argument reads a model-derived value (31's `modelDerived`) | `names.md`, G6; 31 part 02 § 1.2; `design-rulings.md`, R11 |
 | `run` | boolean | no | the node reads `run.*` or a run-dependent value (31's `runDependent`) | `names.md`, G6; 31 part 02 § 1.2 |
 | `profile` | boolean | no | the node reads a profile-carrying value (31's `profileCarrying`) | `names.md`, G6; 31 part 03 § 4.6 |
 
@@ -448,7 +481,8 @@ In `onFailure` only `true` is allowed (`names.md`, G23).
 
 What counts as empty: blank text or an empty list (`quick-rulings.md`, #1593); an object is
 empty when every member is `null`, blank text or an empty list. A boolean, number or choice is
-never empty (`package-questions.md`, P32).
+never empty (`package-questions.md`, P32). The same rule holds for an object-format deliverable,
+whose `onEmpty` then acts (`design-rulings.md`, R24).
 
 ### 7.2 `agent`
 
@@ -486,6 +520,8 @@ A classifier:
 - **A node is a classifier when its format has at least one closed leaf** (boolean, enum,
   constant), any other leaf being text, and at most the one `evidence` member. It may be
   `generated` or `quoted` (`producers.md`, round 8; `package-questions.md`, P1).
+- **A classifier's format is flat:** its members are leaves, none an object or a list, apart
+  from the one `evidence` member (`producers.md`, round 8; `design-rulings.md`, R12).
 - **`question` is an array of lines,** as a part's text is. It stays flat on the node, outside
   `prompt`. Empty or white space is refused (`producers.md`, round 8; `names.md`, G18).
 - **The engine places the question after the body** (`producers.md`, round 8).
@@ -658,12 +694,12 @@ Its body must be empty (31 part 04 § 7.7).
 ### 7.6 `detect`
 
 A `detect` node reads one text and is answered by a detector from the catalogue. It has no
-prompt (`producers.md`, round 3).
+prompt (`producers.md`, round 3) and no body (`design-rulings.md`, R4).
 
 | Member | Type | Null | Meaning | Ruling |
 |---|---|---|---|---|
 | the shared members | | | § 6; `producer` is `detected`; `using` names a detector | § 6; `producers.md`, round 10 |
-| `with` | object | no | the node's arguments, checked against what the detector's entry declares | `names.md`, G20 |
+| `with` | object keyed by argument name; each value a reference string or the literal `null` | no | the node's arguments, the text it reads among them, checked against what the detector's entry declares | `names.md`, G20; `design-rulings.md`, R4 |
 | `onEmpty` | struct | no | § 7.1; `accept` or `fail` | `names.md`, G19 |
 | `onFailure` | struct | no | § 7.1 | `names.md`, G22 |
 
@@ -671,13 +707,14 @@ prompt (`producers.md`, round 3).
   publish (`producers.md`, round 5).
 - **`expect.reproducible` is the author's** (`producers.md`, round 11; `package-questions.md`,
   P27).
-- **Not ruled:** the member that names the text the node reads. Round 3's example writes
-  `"text": "note"` and marks its member names as illustrative; G20, later, says a `detect` node
-  "passes its arguments in `with`". Nothing says whether the text is one of those arguments or
-  a member of its own, or what its name is. The example below puts it in `with` under round 3's
-  name, as one reading.
-- **Not ruled:** what a value in a `detect` or `retrieve` node's `with` may be (a reference
-  string as on a `call`, a literal, or a rule), and whether the node's body must be empty.
+- **The text the node reads is an argument in `with`,** under the name the detector's entry
+  declares. The node has no member of its own for it (`design-rulings.md`, R4).
+- **Each value in `with` is a reference string or the literal `null`,** as on a `call`
+  (`design-rulings.md`, R4).
+- **The health detector's entry is `health_text` and its format `health_findings`**
+  (`design-rulings.md`, R10).
+- **Its output is model-derived,** so `dependsOn.model` is always `true`
+  (`design-rulings.md`, R11).
 
 ```json
 {
@@ -689,7 +726,7 @@ prompt (`producers.md`, round 3).
   "format": "health_findings",
   "if": null,
   "alwaysRun": null,
-  "expect": { "reproducible": true, "reads": {} },
+  "expect": { "reproducible": { "findings": true, "relations": true }, "reads": {} },
   "dependsOn": { "model": true, "run": false, "profile": false },
   "with": { "text": "input.consult_draft.content" },
   "onEmpty": { "action": "accept", "sentence": false },
@@ -697,21 +734,20 @@ prompt (`producers.md`, round 3).
 }
 ```
 
-The example writes `expect.reproducible` as a bare boolean and `dependsOn.model` as `true`.
-Neither is ruled for this kind: the findings format is an object, so round 7's rule calls for an
-object naming every leaf, in the form that § 6.4 lists as not ruled; and no ruling says whether
-a detector's output counts as model output for `dependsOn.model`.
+The example takes the `health_text` entry to declare one argument, named `text`. The findings
+format is an object of two lists, `findings` and `relations`, and a list is one leaf, so
+`expect.reproducible` names those two (§ 6.4; `design-rulings.md`, R2).
 
 ### 7.7 `retrieve`
 
 A `retrieve` node is answered by stored data, looked up through a service the engine calls. If a
 model has any hand in the result, the node is not a `retrieve` (`producers.md`, rounds 4 and
-10).
+10). It has no body (`design-rulings.md`, R4).
 
 | Member | Type | Null | Meaning | Ruling |
 |---|---|---|---|---|
 | the shared members | | | § 6; `producer` is `retrieved`; `using` names a service | § 6; `producers.md`, round 10 |
-| `with` | object | no | the arguments, typed against the service's declared input format | `producers.md`, round 4; `names.md`, "The kinds 32 adds" |
+| `with` | object keyed by argument name; each value a reference string or the literal `null` | no | the arguments, typed against the service's declared input format | `producers.md`, round 4; `names.md`, "The kinds 32 adds"; `design-rulings.md`, R4 |
 | `onEmpty` | struct | no | § 7.1; `accept` or `fail` | `names.md`, G19 |
 | `onFailure` | struct | no | § 7.1 | `names.md`, G22 |
 
@@ -719,6 +755,8 @@ model has any hand in the result, the node is not a `retrieve` (`producers.md`, 
 - **`expect.reproducible` is `true` by rule** (`package-questions.md`, P27).
 - **The node never writes the service's edition.** The catalogue entry holds it
   (`package-questions.md`, P24).
+- **Its output is not model-derived:** no model made it. `dependsOn.model` is `true` only where
+  the flag flows in from what its arguments read (`design-rulings.md`, R11).
 
 ```json
 {
@@ -730,7 +768,7 @@ model has any hand in the result, the node is not a `retrieve` (`producers.md`, 
   "format": "concept_list",
   "if": null,
   "alwaysRun": null,
-  "expect": { "reproducible": true, "reads": {} },
+  "expect": { "reproducible": { "concepts": true }, "reads": {} },
   "dependsOn": { "model": true, "run": false, "profile": false },
   "with": { "term": "item.value" },
   "onEmpty": { "action": "accept", "sentence": false },
@@ -738,8 +776,10 @@ model has any hand in the result, the node is not a `retrieve` (`producers.md`, 
 }
 ```
 
-`expect.reproducible` is written as a bare `true` here although `concept_list` is not a plain
-value; the per-leaf form for a list of objects is not ruled (§ 6.4).
+`concept_list` is an object with one member, the list `concepts`, and a list is one leaf, so
+`expect.reproducible` names that one leaf (§ 6.4; `design-rulings.md`, R2). `dependsOn.model` is
+`true` in the example because its argument is taken to read a list a model wrote; with an
+argument that reads no model output it is `false` (`design-rulings.md`, R11).
 
 ## 8. The flow node kinds
 
@@ -772,6 +812,9 @@ A body is always a struct, `{ nodes, returns }` (`names.md`, G5):
 - **Publish refuses a boolean in `parallel`** with a sentence, since the name is 31's with a new
   type (`names.md`, G13).
 - **A loop has no `itemLabel`** and no other member for naming its items (`names.md`, H16).
+- **A loop's `.content` writes no heading.** Each heading is written by a node inside the loop,
+  for example a `rendered` node that is the loop's `returns`, with the body
+  `## {{ item.value.title }}`, a blank line, then the item's text (`design-rulings.md`, R1).
 
 `nodes/sections/index.json`:
 
@@ -943,6 +986,9 @@ package input's `required` and `channel`, which a parameter never had.
 | `dependsOn` | `{ model, run, profile }` | no | as on a node (§ 6.5) | `names.md`, H2 |
 | `expression` | a JSON Logic rule | no | returns a `check_result` | unchanged from 31 (schema `check`) |
 
+The built-in `check_result` marks its `passed` and `total` leaves with `"x-patientData": false`,
+so both are kept for life (`design-rulings.md`, R32).
+
 **Not ruled:** whether a check carries `alwaysRun`, and whether it carries `onEmpty` as a
 `computed` node does. G17 and ruling 27 of `names.md` speak of node kinds; H2 gives a check "the
 same structs as every node" and names only `expect` and `dependsOn`.
@@ -982,7 +1028,7 @@ same structs as every node" and names only `expect` and `dependsOn`.
 | `format` | `plaintext`, `{ "$ref": "markdown", "x-layout": "block" }`, or an object format's name | no | the composed output's format; inline Markdown is refused | 31 part 06 § 6.1; `input-kinds.md`, § Text formats |
 | `if` | a JSON Logic condition | yes: always | whether the deliverable exists; stays flat | unchanged from 31; `names.md`, H10 |
 | `check` | `check.<id>` | yes: ungated | the check that gates release; stays flat | unchanged from 31; `names.md`, H10 |
-| `onEmpty` | `{ action, sentence }` | no | what happens when the composed text is empty: `release`, `hold` or `fail` (§ 7.1) | `names.md`, rulings 21 and 25 |
+| `onEmpty` | `{ action, sentence }` | no | what happens when the composed text is empty, or when an object-format deliverable is empty by § 7.1's rule: `release`, `hold` or `fail` (§ 7.1) | `names.md`, rulings 21 and 25; `design-rulings.md`, R24 |
 | `expect` | `{ reads }` | no | what the template's reads may carry; it holds `reads` alone | `names.md`, G16 |
 
 A deliverable has no `alwaysRun` (`names.md`, G9) and no `dependsOn` (31 schema `deliverable`;
@@ -1065,7 +1111,7 @@ The `classifier` struct (`package-questions.md`, P2, P7 and P8):
 | `question` | array of strings | no | the macro's question; the engine places it after the body. It follows round 8's rules for a question | `package-questions.md`, P2 and P7; `gates.md`, ruling 13 |
 | `onInvalid` | `{ action, sentence }` | no | as on an agent node (§ 7.1) | `package-questions.md`, P2 |
 | `onFailure` | `{ action, sentence }` | no | as on an agent node (§ 7.1) | `package-questions.md`, P2 |
-| `expect` | `{ reproducible }` | no | as on a node | `package-questions.md`, P2 |
+| `expect` | `{ reproducible }` | no | as on a node: `reproducible` names the three leaves `answer`, `reason` and `evidence` | `package-questions.md`, P2; `design-rulings.md`, R2 |
 
 - **Publish generates one `judgement` node for each macro with a question, in each node that
   places it.** A macro placed twice in one node still has one classifier (`gates.md`,
@@ -1077,10 +1123,13 @@ The `classifier` struct (`package-questions.md`, P2, P7 and P8):
   these").
 - **The sentence on how to write a marker is not written in the instruction.** It is the node's
   (`macros-round.md`, M4 and M7).
+- **The struct has no `if`.** The macro's own `if` gates its classifier, so the guard for a
+  value that can be `null` in the question sits there. Publish refuses the question otherwise
+  (`design-rulings.md`, R18).
 
-The notes do not settle four things about the struct; each is in the last section: whether it
-has `onEmpty`; whether its `expect` has `reads`; the form of `expect.reproducible` on its object
-format; and the prompt format of the generated classifier.
+The notes do not settle three things about the struct; each is in the last section: whether it
+has `onEmpty`; whether its `expect` has `reads`; and the prompt format of the generated
+classifier.
 
 A macro, `macros/follow_up_advice.md`. Its header:
 
@@ -1102,7 +1151,7 @@ A macro, `macros/follow_up_advice.md`. Its header:
     "question": ["Does the plan ask the patient to come back for a review?"],
     "onInvalid": { "action": "retry", "sentence": true },
     "onFailure": { "action": "retry", "sentence": true },
-    "expect": { "reproducible": false }
+    "expect": { "reproducible": { "answer": false, "reason": false, "evidence": false } }
   }
 }
 ```
@@ -1113,8 +1162,8 @@ Its body:
 Please book a review visit in six weeks. Call the clinic sooner if anything changes.
 ```
 
-The example writes `"expect": { "reproducible": false }` as P2's own example does; see the
-disagreement recorded in the last section.
+`expect.reproducible` names every leaf of `judgement`. The bare `false` of P2's own example was
+shorthand and is wrong (`design-rulings.md`, R2).
 
 ### 12.2 A macro folder
 
@@ -1245,7 +1294,7 @@ The keywords allowed in a format file:
 | `$defs` | at the file's root | sub-definitions used inside the file | unchanged from 31 (part 02 § 3.1) |
 | `format` | only `"date"`, beside `"type": "string"` | the built-in `date` | unchanged from 31 (part 02 § 3.1) |
 | `contentMediaType` | at a text format's root | `text/plain` or `text/markdown` | unchanged from 31 (part 02 § 5.1) |
-| `x-patientData` | on a number or date leaf | only the value `false` (below) | `names.md`, ruling 22; `patient-data.md`, ruling 9 |
+| `x-patientData` | on a number or date leaf | only the value `false` (below) | `names.md`, ruling 22; `patient-data.md`, ruling 9; `design-rulings.md`, R31 |
 
 A keyword outside the dialect is refused at publish (31 part 02 § 3.1). 31's `x-markdown` is
 replaced by `x-layout` (`input-kinds.md`, § Text formats).
@@ -1256,7 +1305,7 @@ replaced by `x-layout` (`input-kinds.md`, § Text formats).
 | Keyword | Beside a reference to | Values | Kind | Ruling |
 |---|---|---|---|---|
 | `x-layout` | `markdown` | `"block"` or `"inline"`; required, with no default. A bare `markdown` is refused | distinguishing: the values must match exactly | `input-kinds.md`, § Text formats |
-| `properties.mediaType.enum` | `document`, `image` | a subset of the catalogue format's media types | restricting: the narrower type fits where the wider is expected | `input-kinds.md`, § The file model |
+| `properties.media_type.enum` | `document`, `image` | a subset of the catalogue format's media types | restricting: the narrower type fits where the wider is expected | `input-kinds.md`, § The file model; `design-rulings.md`, R8 |
 | `x-evidence` | a format with a member that is the `evidence` list or `null` | `"none"` or `"quoted"`; required at each use of such a format | restricting | `producers.md`, round 2 |
 | `x-patientData` | a number or date leaf | `false` only | a mark, not a new type: a marked number fits wherever a number is expected, and the reverse | `patient-data.md`, ruling 9; `package-questions.md`, P44 |
 
@@ -1264,6 +1313,12 @@ replaced by `x-layout` (`input-kinds.md`, § Text formats).
   format is used,** and nowhere else. It is refused on a boolean, enum or constant, on a plain
   `string` and every text format, and on the built-in `number` and `date` themselves
   (`patient-data.md`, rulings 3 and 9).
+- **A leaf inside an object format is marked on the leaf itself, in the package's own format
+  file,** as `{ "type": "number", "x-patientData": false }`. A package cannot mark a leaf of a
+  catalogue format (`design-rulings.md`, R31).
+- **The mark is in `formatHash` and not in `typeHash`** (`design-rulings.md`, R31).
+- **The new catalogue formats' fields follow the case rule:** `media_type` in `document` and
+  `image`, `start_ms` and `end_ms` in `transcript` (`design-rulings.md`, R8).
 - **`x-` keywords are stripped from the format sent to a model** (`input-kinds.md`, § Text
   formats).
 - **The same narrowing form is what a `format` member holds** on a node, an input, a snippet, a
@@ -1523,7 +1578,7 @@ left out because their names are not ruled, not because they are optional.
 | the one format it returns, as a `$ref` to a catalogue format | `format` in round 3's example | `producers.md`, round 3 |
 | what it was measured on, the score and the known misses; required | `limits` | `producers.md`, round 3 ("`limits` is a required member") |
 | the time allowed for a polled job | **Not ruled** | `producers.md`, round 4 |
-| what its arguments are, for the node's `with` | **Not ruled** | `names.md`, G20 |
+| what its arguments are, for the node's `with`, the text it reads among them | **Not ruled** | `names.md`, G20; `design-rulings.md`, R4 |
 | the model entry it names | **Not ruled** | `producers.md`, round 11 |
 | its retry numbers | `retry` | `names.md`, H14 |
 
@@ -1568,8 +1623,10 @@ and `retry` are named by a ruling.
   keeps the edition it was published with. Two editions needed side by side are two entries
   (`package-questions.md`, P24).
 - **A service names no model entry:** it has no model (`producers.md`, round 11).
-- **An argument that can hold patient text is sent in the request body, never in the address**
-  (`producers.md`, round 4).
+- **An argument that can hold patient text is sent in the request body, never in the address.**
+  A service entry may only use a route that takes it there (`producers.md`, round 4;
+  `design-rulings.md`, R21). Whether the SNOMED service has such a search route is not checked
+  yet (§ 20.3).
 
 ```json
 {
@@ -1685,7 +1742,8 @@ member.
 | All `format` members | a name or an inline schema | a name, or a named format narrowed; an inline schema is refused | `formats.md`, #1426 |
 | Text formats | `markdown_block`, `markdown_inline` | `{ "$ref": "markdown", "x-layout": "block" }`, `{ "$ref": "markdown", "x-layout": "inline" }` | `input-kinds.md`, § Text formats |
 | Format files | `x-markdown` | `x-layout`, beside the reference | `input-kinds.md`, § Text formats |
-| Format files | beside a `$ref`: `title`, `description` | also `x-layout`, a shorter `mediaType` list, `x-evidence`, `"x-patientData": false` | `input-kinds.md`; `producers.md`, round 2; `patient-data.md`, ruling 9 |
+| Format files | beside a `$ref`: `title`, `description` | also `x-layout`, a shorter `media_type` list, `x-evidence`, `"x-patientData": false` | `input-kinds.md`; `producers.md`, round 2; `patient-data.md`, ruling 9; `design-rulings.md`, R8 |
+| Built-in `check_result` | `passed`, `total`: kept for life | the same, by the mark `"x-patientData": false` on both | `design-rulings.md`, R32 |
 | Catalogue format `concept_list` | `isSnomedConcept`, `isActive` | `is_snomed_concept`, `is_active` | `names.md`, ruling 23 |
 | Manifest | `"specVersion": 31` | `"specVersion": 32` | `producers.md`, round 3 |
 | Manifest | `title`: string or `null` | `title`: string, may be `""` | `names.md`, H15 and H24 |
@@ -1695,7 +1753,7 @@ member.
 | Input | `channel` | `source.channel` | `names.md`, H11 |
 | Input `channel` values | `transcript`, `image`, `ambient-note`, `form`, `null` | `ambient_note`, `email_body`, `form`, `null` | `names.md`, ruling 24; `package-questions.md`, P11 and P13; `input-kinds.md` |
 | Input | implicit extraction of a document | `source.extract { format, ocr }`, or `null` | `input-kinds.md`, § Extraction; `names.md`, H11 |
-| Every node, check | `reproducible` | `expect.reproducible`; an object naming every leaf on an object format | `names.md`, G7 and G15; `producers.md`, round 7 |
+| Every node, check | `reproducible` | `expect.reproducible`; on an object format always an object naming every leaf, a nested leaf by its path and a list as one leaf | `names.md`, G7 and G15; `producers.md`, round 7; `design-rulings.md`, R2 |
 | Agent node | `reproducible` always `false` | the author's expectation; may be `true` | `producers.md`, round 11 |
 | Every node, check | `modelDerived`, `runDependent`, `profileCarrying` | `dependsOn { model, run, profile }` | `names.md`, G6 |
 | Every node, check, deliverable | none | `expect.reads` | `names.md`, G7 and G16 |
@@ -1718,10 +1776,13 @@ member.
 | `for`, `while` | `until`, `max` | `stop { until, max }` | `names.md`, G12 |
 | `for` | `parallel` (boolean), `maxParallel` | `parallel`, an integer from 1 to 15 | `names.md`, G3 and G13 |
 | `for` | `itemLabel` | removed | `names.md`, H16 |
+| `for` | `.content` writes `## <item name>` over each item | `.content` writes no heading; a node inside the loop writes it | `design-rulings.md`, R1 |
+| A loop over another loop's `.items` | items named with `"itemLabel": "label"` | each item named by that element's `title` | `design-rulings.md`, R22 |
 | `if` kind | `if` (the decision) | `condition` | `names.md`, ruling 5 |
 | `case` branch | `when` | `values` | `names.md`, ruling 7 |
 | Function parameter | `label` | `title` | `names.md`, H8 |
 | Deliverable | `whenEmpty`: `release`, `hold` or `fail` | `onEmpty { action, sentence }` | `names.md`, rulings 21 and 25 |
+| Object-format deliverable | never empty | empty when every member is `null`, blank text or an empty list; `onEmpty` then acts | `package-questions.md`, P32; `design-rulings.md`, R24 |
 | Deliverables folder | `delivery`, `bundle` | `delivery { kinds, bundle }` | `names.md`, H4 |
 | Macro | none | `classifier` | `package-questions.md`, P2 |
 | Snippet folder item | the header is the item's fields | `{ title, value }` | `names.md`, H21 |
@@ -1748,77 +1809,31 @@ member.
 
 1. **The manifest's locale member:** its name, its type and whether it may be `null` (§ 4).
 2. **`alwaysRun.reason`:** one string or an array of lines (§ 6.3).
-3. **`expect.reproducible` on a nested format:** how the object names a leaf inside a nested
-   object or a list of objects (§ 6.4).
-4. **`expect.reads`:** the values a key may hold, beyond the `false` of the one example (§ 6.4).
-5. **A `detect` node's text:** the member that names the text it reads, and whether it sits in
-   `with` (§ 7.6).
-6. **`with` on `detect` and `retrieve` nodes:** what a value may be, and whether the node's body
-   must be empty (§ 7.6).
-7. **`dependsOn.model` on `detect` and `retrieve` nodes:** whether a detector's output counts as
-   model output, and what a `retrieve` node writes (§§ 7.6 and 7.7).
-8. **A check:** whether it carries `alwaysRun` and `onEmpty` (§ 10).
-9. **A macro's `classifier` struct:** whether it has `onEmpty`, which every agent node has;
+3. **`expect.reads`:** the values a key may hold, beyond the `false` of the one example (§ 6.4).
+4. **A check:** whether it carries `alwaysRun` and `onEmpty` (§ 10).
+5. **A macro's `classifier` struct:** whether it has `onEmpty`, which every agent node has;
    whether its `expect` has `reads`; and the prompt format and marker settings of the generated
    classifier, which M10 requires "on every agent node" (§ 12.1).
-10. **The generated classifier's id and row key,** left to slice 4's plan (`gates.md`,
-    ruling 15), and so its stub key in a test (§ 14.3).
-11. **A test file:** where an extraction's pinned text sits when the input is also read as
-    `.value`; the stub for a `detect` or `retrieve` node, which makes a call a test cannot make;
-    and whether `run` gains `locale` (§ 14.3).
-12. **The dialect's id at 32** (§ 14.1).
-13. **The registry file of keywords beside a `$ref`:** its name and its members (§ 1.3).
-14. **`profile.json`:** whether it carries a `title` at its top (§ 15).
-15. **Reserved ids:** whether `title`, `instruction` and `text` join them (§ 18.1).
-16. **Catalogue entries:** the member names of everything but `strictRejects`, `limits` and
-    `retry`; how a release marks the one current version; whether an entry carries a `title`;
-    and whether a service, like an agent and a detector, has one current version (§ 17).
-17. **The names of the new catalogue and built-in formats,** where examples differ (20.2,
-    item 3). They belong to part 02.
-18. **A lone `\r` in a package file:** refused, as at 31, or converted (§ 1.1).
-19. **What a `while` does when it reaches `stop.max`,** left to slice 6's plan (§ 8.2).
-20. **The four hyphenated values outside authored files,** left to slice 6's plan (§ 2).
+6. **The generated classifier's id and row key,** left to slice 4's plan (`gates.md`,
+   ruling 15), and so its stub key in a test (§ 14.3).
+7. **A test file:** where an extraction's pinned text sits when the input is also read as
+   `.value`; the stub for a `detect` or `retrieve` node, which makes a call a test cannot make;
+   and whether `run` gains `locale` (§ 14.3).
+8. **The dialect's id at 32** (§ 14.1).
+9. **The registry file of keywords beside a `$ref`:** its name and its members (§ 1.3).
+10. **`profile.json`:** whether it carries a `title` at its top (§ 15).
+11. **Reserved ids:** whether `title`, `instruction` and `text` join them (§ 18.1).
+12. **Catalogue entries:** the member names of everything but `strictRejects`, `limits` and
+    `retry`, the name of a detector's text argument included; how a release marks the one
+    current version; whether an entry carries a `title`; and whether a service, like an agent
+    and a detector, has one current version (§ 17).
+13. **A lone `\r` in a package file:** refused, as at 31, or converted (§ 1.1).
+14. **What a `while` does when it reaches `stop.max`,** left to slice 6's plan (§ 8.2).
+15. **The four hyphenated values outside authored files,** left to slice 6's plan (§ 2).
 
 ### 20.2 Places where two notes disagree and no later ruling resolves it
 
-1. **`expect.reproducible` on a classifier with an object format.**
-   `producers.md`, lines 830 to 832: "On a node whose format is an object it is an object naming
-   every leaf with `true` or `false`, for example `{ "answer": true, "reason": false }`;
-   otherwise it is a bare `true` or `false`."
-   `package-questions.md`, line 68, in P2's example of a `judgement` classifier:
-   `"expect":    { "reproducible": false }`.
-   The later `migration-round.md`, A11 (line 97), still writes "Per-leaf `expect.reproducible` on
-   an agent node with an object format", so this part states the per-leaf rule in § 6.4 and
-   copies P2's example unchanged in § 12.1.
-2. **`extract.format` on a file input.**
-   `package-questions.md`, line 129: "`extract.format` always names the input's own format,
-   whatever it is".
-   `input-kinds.md`, lines 69 and 70: "A `document` extracts to `markdown_block` through the
-   converter, or to `plaintext`. An **`image`** may set `extract` with `format: plaintext`".
-   A `document` input's own format is `document`, which is not a text format. P15 is the later
-   ruling, but its examples are a `transcript` input and a list of rows, and it does not mention
-   file inputs. This part states P15 in § 5.3 and gives no example of `extract` on a `document`
-   input.
-3. **The names in the `detect` examples.**
-   `producers.md`, lines 388 and 393: `"format": "clinical_findings"` and
-   `"detected": { "name": "text-analytics-health", "version": 1 }`.
-   `producers.md`, line 1183: `{ "kind": "detect", … "using": "health-text", "format":
-   "health_findings" }`.
-   Both are examples and neither is a ruling on the name. This part uses the later pair, in
-   snake_case under P33.
-4. **Whether an input may be inline Markdown.**
-   31 part 02 § 8.1: "**Any format may be an input's,** … **except** `markdown_inline`".
-   `package-questions.md`, lines 132 and 133: "An inline-Markdown input is refused an `extract`:
-   a document cannot become one line of inline Markdown."
-   P16 reads as if such an input can exist at 32. No ruling lifts 31's refusal, and `audit.md`
-   counts no inline-Markdown input in the fixtures. This part states P16 as written in § 5.3.
-5. **A `detect` node's text: a member or an argument.**
-   `producers.md`, lines 388 and 389: `"findings": { "kind": "detect", "producer": "detected",
-   "format": "clinical_findings", "text": "note" }`, under "member names illustrative".
-   `names.md`, G20 (lines 262 to 264): "A `detect` node passes its arguments in `with`, as `call`
-   and `retrieve` do, checked against what the detector's catalogue entry declares."
-   G20 is later, but it does not say the text is one of the arguments. This part shows it in
-   `with` in § 7.6 and marks it as not ruled.
+None. The five that stood here are ruled (`design-rulings.md`, R2, R3, R4, R6 and R10).
 
 ### 20.3 Rulings that rest on something not measured or not checked
 
@@ -1829,6 +1844,9 @@ member.
   engine checks; the publish report lists each one (`macros-round.md`, M10 and M12).
 - **The classifier rulings of round B** (`classifier`, a `quoted` judgement as a classifier):
   "Not tried on a model: any of it" (`package-questions.md`, round B).
+- **A service's route** (`design-rulings.md`, R21): whether the SNOMED service has a search
+  route that takes the term in the request's body is not checked. The agent checks it before
+  slice 2's plan and comes back to the owner if there is none.
 - **`source.extract.ocr` and the file kinds beyond the kinds table:** whether anyone uses them,
   and whether the Markdown service takes TIFF, were not checked (`package-questions.md`, P18).
 - **The catalogue change that removes `bindings.json`** was looked at a second time and stands
