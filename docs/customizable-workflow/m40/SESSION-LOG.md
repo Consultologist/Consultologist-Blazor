@@ -137,6 +137,17 @@ changed.
 - **Not tried on a model:** anything in the classifier rulings. Not measured: the matching in
   P23. The live packages are still unread.
 
+**About those posts** (committed at `961b19a6`; 31 comments, all sent):
+
+- Three of the issues are closed (#1461, #1427, #1441). The ruling answers their question, so
+  it was posted there; none was reopened.
+- #1435 is about saved email files as an input, not the email door. It was the closest home
+  for the four email rulings (P10, P12 to P14); no issue exists for the door itself.
+- Some rulings are on two or more issues where each owns the question, such as P27 on #1438,
+  #1440, #1441 and #1466.
+- The six rulings that change an earlier one (P7, P10, P12 to P14, P17, P24, P31) carry no
+  pointer yet in the earlier notes; that joins the list of notes to bring up to date.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
