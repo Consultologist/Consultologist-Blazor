@@ -170,6 +170,19 @@ its issue on the owner's word.
 - **Not checked:** the packages in production and who owns them (the owner's statement is the
   only source); the size of the renames plan.
 
+**The list of rounds gains six rows from 2026-12-21,** after the macros round already noted:
+
+| Round | Notes |
+|---|---|
+| The audit of the notes | `audit.md` |
+| B. Classifiers | `package-questions.md`, P1 to P9 |
+| C. Inputs | `package-questions.md`, P10 to P23 |
+| D. Models, editions and reruns | `package-questions.md`, P24 to P30 |
+| Quick rulings | `package-questions.md`, P31 to P45 |
+| A. The migration and the production switch | `migration-round.md`, A1 to A19 |
+
+All are committed, pushed and posted on their issues.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
