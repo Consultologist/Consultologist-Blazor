@@ -94,6 +94,24 @@ here is ruled.**
   the migration on paper through two or three fixtures; read the live packages once; look
   again at building the renames last.
 
+**The owner then asked for the whole set of notes to be gone over, to see whether more rounds
+are needed** (`audit.md`). Three independent reviewers each read all sixteen files; the agent
+checked about twenty of their main findings, which held. Nothing is ruled and no ruling was
+changed.
+
+- **Yes, more rounds are needed:** about forty-five open decisions, sorted into four rounds
+  (A the migration and the production switch; B classifiers and the one a macro generates; C
+  inputs; D models, editions and reruns) and a batch of eighteen quick rulings.
+- **The most serious:** the notes never say what the migration is or how a migrated package
+  is proved; two rulings on a classifier's `question` clash; the combining switch is both in
+  and out of Milestone 40; `judgement` no longer fits the definition of a classifier; a
+  generated classifier has no place to get its settings from.
+- **Also listed:** eleven notes to bring up to date with no ruling needed, and six facts for
+  the agent to find.
+- **Not done:** no GitHub issue was read; the live packages were not read; the stale notes
+  are not yet fixed.
+- **The agent recommends round A first.** Not ruled.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

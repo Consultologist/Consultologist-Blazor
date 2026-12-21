@@ -1,0 +1,187 @@
+# Milestone 40 planning: an audit of the notes (2026-12-21)
+
+The owner asked for the whole set of notes to be gone over, to see whether more rounds are
+needed. **Nothing here is ruled.** It lists questions, not answers.
+
+**How it was done.** Three independent reviewers each read all sixteen files of this folder in
+full, with different questions: contradictions and stale text; every step ruled for the
+31-to-32 migration; decisions still missing that the notes do not flag. The planning agent
+gave them none of its conclusions, collected the items the notes mark as open itself, and
+checked about twenty of the main findings against the files; those held. **Not done:** the
+remaining findings are the reviewers', each given with quotes, and were not each re-checked.
+No GitHub issue was read, so a point may be answered in an issue's body (#1547 especially).
+The live packages were not read.
+
+**The answer in short: yes, more rounds are needed.** About forty-five decisions are open.
+They sort into four rounds and one batch of quick rulings, below. Beside them are notes to
+bring up to date, and facts for the agent to find.
+
+## Round A: the migration and the production switch
+
+No round was ever held on the migration as a whole; each round added steps to it. The second
+reviewer listed about 55 ruled steps.
+
+1. **What the migration is.** The notes name three actors and never assign them: a tool that
+   "moves nothing by guesswork" (`producers.md:984`), a building agent that "proposes"
+   (`:982`), and "the agent doing the migration" that chooses (`gates.md:89`,
+   `formats.md:43`). The scaffold gives only a script and "no new HTTP door"
+   (`plan-01-scaffold.md:49`), and leaves out 31's `MigratePackage`, `RestorePin` and
+   `OutstandingHandEdits`.
+2. **Which packages, and the switch itself.** Account-owned packages, pins, a package that
+   cannot migrate, the operator doors at 32, and rollback. The end state is "every package and
+   pin migrated" (`triage.md:115`); slice 6 is listed as nothing left to grill.
+3. **How a migrated package is proved to work.** Byte comparison is gone; the V32 copy leaves
+   the comparison harness out. Twelve changes to what a model receives or a document holds
+   have no stated check (numbered markers, the marker sentence, generated classifiers,
+   `judgement`'s `evidence` and `null`, the question after the body, derived gates, the
+   concept nodes, transcript reading, the converter, line endings, item names, releasable
+   blocks).
+4. **The order of the steps.** Unwrapping an `if`, replacing a hand-wired classifier and
+   removing a migrated gate each change what the others work on (`gates.md:56`, `:86`,
+   `:99`). Copying a folder item's name must come before `itemLabel` is removed.
+5. **Two rulings on a classifier's `question` clash.** Round 8: the owner approves each one
+   and nothing moves by guesswork (`producers.md:982-984`). Gates ruling 14: the migration
+   moves the classifier's question to the macro (`gates.md:96-99`); a 31 classifier has no
+   `question` to move. The counts differ too: "two classifiers exist today" against 8 macros
+   gated by a hand-wired `judgement` in the fixtures.
+6. **New required members with no value ruled for an existing package:** an input's `default`
+   and a macro choice's default; `extract` on inputs that are not text; `onEmpty` on
+   `computed` and `call` nodes; per-leaf `reproducible` on an agent node with an object
+   format; `expect.reads`; a check's `expect` and `dependsOn`; a deliverable's `expect`; an
+   own `if` on flow nodes; a macro's `question`; the manifest's locale.
+7. **Rules of 32 that a migrated package can break, with no step ruled:** `!== false` on a
+   `judgement`'s answer; date formatting on an account with no locale; a node with no
+   derivable gate (`alwaysRun` is never written by a migration); a gate over the size bound; a
+   `\n` literal in a rule; file kinds accepted today.
+8. **In-package tests.** Nothing is ruled for migrating them, though nodes are removed, moved
+   and added, stubs name them, and a file with no pinned text is refused.
+9. **The four `concept_list` nodes.** The replacement is designed; who rewrites them in real
+   packages, and what match rate is good enough, is not (`producers.md:1066-1069`).
+10. **Slices against the migration.** 32 is publishable on dev from slice 1 and each slice
+    changes what a valid 32 package is; nothing says what happens to a 32 package published
+    under an earlier slice, or in which slice each migration step is built. With it: whether
+    renames are still built last (`triage.md:49`).
+11. **Statements that a migrated package behaves as at 31, which later rulings break**
+    (`formats.md:53`, `input-kinds.md:74`, `:167`, `:278`, `producers.md:1309`,
+    `quick-rulings.md:132`).
+
+## Round B: classifiers, and the classifier a macro generates
+
+1. **Is `judgement` still a classifier?** Round 8 defines a classifier as a flat object
+   (`producers.md:875`); round 7 gave `judgement` an `evidence` list (`:122`). A `quoted`
+   judgement is not `generated` (`:1169`). So whether it carries the required `question`
+   is undefined.
+2. **Where a generated classifier's settings come from.** `using` is required with no default
+   (`producers.md:1156`); a bare `judgement` is refused without `x-evidence` (`:153`); a
+   macro file has no place for these or for `onInvalid`, `onEmpty`, `onFailure` and
+   `expect.reproducible`. Also unsaid: what a failed or invalid classifier does to the placing
+   node, and exactly what text it reads.
+3. **Is the combining switch in Milestone 40?** `triage.md:59` says it is not built; gates
+   ruling 17, later, sends several macro questions in one combined call (`gates.md:120`).
+   Without it a node placing N macros with questions makes N more calls for each item.
+4. **The gate of a classifier generated for a nested macro** (in another macro's instruction
+   or in a part): is the inner question asked when the outer answer was no?
+5. **The gate for a node read only inside a `while`,** or by its condition. Rulings 9 and 12
+   speak of a loop's list; a `while` has none. Possibly answered in #1547's body.
+6. **A "not judged" outcome** was to be raised in the gates round "if that round needs it"
+   (`quick-rulings.md:24`); the round neither raised nor dismissed it.
+7. **May a question place a number or date marked `x-patientData: false`?** "Any kept leaf"
+   was ruled when kept meant a closed type; it now includes an author's unchecked claim.
+
+## Round C: inputs, what the earlier rounds left
+
+1. **`extract` on a `transcript` input and on a spreadsheet input.** It is "one shape
+   everywhere", `{ format, ocr }`, with `format` plain text or block Markdown; neither fits.
+2. **`extract` written "with the input's own format"** by the migration (`input-kinds.md:73`)
+   cannot hold for an inline-Markdown input or a list input (`:58`, `:61`).
+3. **What `ocr: false` means for a PDF bound for Markdown,** since every such PDF now goes to
+   a service that reads by OCR (`input-kinds.md:112`).
+4. **An input with `channel: ambient_note`:** a text input, which refuses a transcript, or a
+   `transcript` input. The migration moves only `channel: transcript`.
+5. **Jobs not started from Create.** Macro choices become required booleans and the default
+   is a prefill the engine never applies (`input-kinds.md:335`, `:341`), so an emailed or
+   form-started job omits them. The same doors have no ruled way to give a file, a transcript
+   or a locale.
+6. **File kinds accepted today and not in the kinds table:** HTML, TIFF, plain-text files and
+   five audio formats (`reconciliation.md:153`, "needs a ruling when the slices are planned").
+7. **Whether a file input may carry a `default`** (recorded as not ruled in the session log).
+8. **Line endings and a detector's offsets.** Text is stored with `\r\n` and sent to a model
+   with `\n`; a `span`'s offsets count "the value as stored" (`producers.md:199`). Whether a
+   `detect` call is a model boundary is unsaid, and the offsets shift by one a line if it is.
+9. **How a package test supplies** a file with no extraction, a spreadsheet or a transcript.
+
+## Round D: models, editions and reruns
+
+1. **Who pins the edition a `retrieve` node reads:** the author, the catalogue entry or the
+   server's current one (`producers.md:550`, `:641`, `:1305`).
+2. **The deployment's model against the model a package pinned in `lock.json`**
+   (`producers.md:1195`, `:1253`, `:1262`): refuse the job, or run and record the difference.
+3. **What makes a job a rerun, and of which earlier job** (`producers.md:830`, `:1346`): an
+   explicit action or automatic matching, and within one account or across them.
+4. **Who writes `reproducible` on `retrieve`, extraction and `detect`.** Round 4 gave it to
+   the author on `retrieve` (`producers.md:533`); round 11 says `true` by rule (`:1305`), and
+   earlier text lets a measurement turn a service read `false` (`:52`, `:241`). Likely round
+   11 wins; the earlier text carries no pointer.
+5. **A node whose agent has a tool is refused `reproducible: true`** (`producers.md:1020`),
+   while round 11 says publish requires nothing for it (`:1279`).
+6. **Does the production switch wait for the open-weight models to be chosen?** Every
+   measurement used the closed-weight stand-in, and several rulings say "measured again".
+7. **Does `reproducible` keep its name?** It was kept because a rename "would touch every
+   node"; it has since moved to `expect.reproducible` and become an expectation.
+
+## A batch of quick rulings
+
+1. Is `accept` a legal action on `onInvalid`? Ruling 25 gives one action list for both structs
+   (`names.md:107`); accepting an invalid reply would bring back 31's removed `flag`.
+2. What counts as empty for a `detect` or `retrieve` node and for an object reply, and whether
+   a `judgement` with `answer: null` is empty.
+3. Does the case rule reach catalogue entry names? The notes write `"using": "custom-json"`
+   and `"using": "note_reader"`. Renaming means new agents and attestations.
+4. Do `title` on every format and field (H18, H19) apply to catalogue and built-in formats?
+5. May the read guard name `profile`? Round 11 allows two flags (`producers.md:1322`); G7
+   gives `reads` the same three keys as `dependsOn`.
+6. The record's origin for a form-filled input: `form` (`quick-rulings.md:179`) or
+   `form_response` (`names.md:246`).
+7. One storage version for the record or several, and which slice owns each record change
+   (G21 against `quick-rulings.md:182` and `patient-data.md:90`).
+8. Do the `events` log, the recorded copy and release apply to jobs at 31 and below?
+9. Are the `emr` and `zip` delivery channels built in Milestone 40? A release "sends to its
+   declared destinations", which for `emr` means "recorded as not sent".
+10. What a release does when the deliverable's folder has a bundle, and whether a released
+    deliverable is offered as a previous-run input.
+11. What a log entry holds: "ids, times and hashes" (ruling 7) or also an email (ruling 13).
+12. Which slice builds the formatter, and what an author runs in Milestone 40. Publish refuses
+    an unformatted file and names the formatter; the Editor that runs it is Milestone 41.
+13. Which Web screens Milestone 40 builds for 32, slice by slice.
+14. #1485's pairing operation: its name, and one operation or two ("the owner is asked before
+    that plan is written").
+15. `transcript_text`'s name, and the reviewed sentence for a `detect` or `retrieve` format.
+16. Confirm ruling 18 of the review round ("Download record"), which rests on the agent's
+    reading of an answer numbered for another question.
+17. May a `quoted` node name a file it read by `.value` as a quote's source?
+18. Is `x-patientData` a distinguishing keyword or a restricting one?
+
+## Notes to bring up to date (no ruling needed)
+
+- `README.md` still gives the status of 2026-12-01 and lists moved issues as in scope.
+- `plan-01-scaffold.md` is stale against the `factoryctl` rulings, the line-ending plan and D5.
+- `input-kinds.md`: inline schemas still allowed (`:299`); the standard-components spike
+  still first (`:348`); #1533 still "waits" (`:344`); two text-format statements overtaken.
+- `patient-data.md:44` keeps 31's loop-label rule, which H30 removed.
+- `producers.md:1343`: round 11's reasons for `cannot_compare`, overtaken the same day;
+  `:1150` cites round 6 where it means round 4; `:718` gives `agents/v32/` a `bindings.json`.
+- The record's `binding` object and `via` after `bindings.json` was removed.
+- `names.md:331` and `:488` list H7 as in force though H18 and H21 change it;
+  `macros-round.md:181` lists as unsettled what M15 settles.
+- #1614 is in Milestone 43 on GitHub; `gates.md` and `triage.md` say 42.
+- `layout-model.md`: three superseded statements.
+- `triage.md` tracks `retrieve` through no open issue (#1441 is closed).
+
+## Facts for the agent to find
+
+- Why 15 of 42 fixture macro files have an instruction with no marker.
+- How many classifiers the live packages hold, and the other live counts.
+- What #1547's body says on `while` and on its numbered points.
+- Whether a loop can run over a function's parameter.
+- How many of the 382 sentences name a renamed member.
+- Whether the six issues with notes from the names round were all posted.
