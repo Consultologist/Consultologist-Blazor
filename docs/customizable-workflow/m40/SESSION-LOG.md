@@ -65,6 +65,35 @@ line under the example (`{{ input.note_type.value.title }}` at 32), and the note
 and #1609, held 2026-12-21, `macros-round.md`, M1 to M20. Four rounds were then added on the
 owner's word to the seven the triage planned.
 
+**After the macros round the owner asked for the agent's thoughts on all the rounds. Nothing
+here is ruled.**
+
+- **What holds the design together:** explicit over default; one way to do each thing; one
+  word with one meaning (`title`, `sentence`, `.value`, `instruction`); members grouped by
+  topic.
+- **The agent's concerns:**
+  - there is no single 32 design: the rulings sit in about thirteen notes files, and
+    `names.md` has been amended four times, with node shapes that are out of date;
+  - **nothing says how a migrated package is proved to work.** 31 was proved by comparing
+    bytes; at 32 every prompt changes (numbered markers, line endings, the marker sentence,
+    removed wording), and no round decided what replaces that proof. The agent calls this
+    the one real gap, needing a round;
+  - many things are reasoned and not measured, several resting on one measurement in slice 5;
+  - the counts come from 25 test fixtures, which have no ordered node, no snippet with an
+    `if` and no labelled choice; the live packages are unread;
+  - the migration is long and has not been walked through on one package;
+  - slice 5 keeps growing;
+  - renames are planned last (the triage: "so they happen once", decided before the names
+    rounds), which now means building slices 1 to 5 with 31's names and touching most of the
+    code twice;
+  - four rounds were added after the triage's list was empty.
+- **The agent on its own work:** several rulings were made and withdrawn because a question
+  came before an example or rested on an unchecked statement. Examples first from now on.
+- **The agent's proposed order, not ruled:** stop adding rulings unless building forces one;
+  write the 32 design as one set of documents; decide how a migrated package is proved; walk
+  the migration on paper through two or three fixtures; read the live packages once; look
+  again at building the renames last.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
