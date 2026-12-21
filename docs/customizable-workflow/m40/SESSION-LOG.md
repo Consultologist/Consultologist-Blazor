@@ -286,6 +286,12 @@ on patient data. Each was ruled as the agent recommended.
   the first one and its pointers are stale.
 - **Owed by the agent:** the type-check test for `reduce` (R13) before slice 3's plan; the
   check of the SNOMED search route (R21) before slice 2's plan.
+- **R38, ruled after that** (committed at `12344581`): the patient-data mark may be written
+  in both places, on a leaf in a format file and in a narrowing. Part 08 § 7.2 was corrected,
+  so parts 01, 02 and 08 agree again. The owner answered by quoting the question with its
+  recommendation, which the agent read as "yes".
+- **Still running when this was written:** the rewrite of part 10. Its entry on the mark's
+  place is to be taken out before it is committed.
 
 ## Session 17 (2026-12-18)
 
