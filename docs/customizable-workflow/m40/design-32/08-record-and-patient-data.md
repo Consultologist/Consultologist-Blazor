@@ -471,8 +471,11 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
   counted").
 - **The mark is the author's claim.** Publish does not check it through the node's reads. It
   lists every claim in the publish report (`patient-data.md`, ruling 4).
-- **The mark is written on the leaf in the package's own format file,**
-  `{ "type": "number", "x-patientData": false }` (part 01 § 14.1; `design-rulings.md`, R31). A
+- **The mark is written in one of two places** (`patient-data.md`, ruling 9;
+  `design-rulings.md`, R38): on a leaf in the package's own format file,
+  `{ "type": "number", "x-patientData": false }` (part 01 § 14.1; `design-rulings.md`, R31),
+  or in the narrowing where a named format is used,
+  `{ "$ref": "number", "x-patientData": false }`, for a value that is one number or date. A
   package cannot mark a leaf of a catalogue format (`design-rulings.md`, R31). It is only a
   mark, not a new type (`patient-data.md`, ruling 9; `package-questions.md`, P44).
 - **The migration writes no mark.** Nothing is claimed that an author did not claim

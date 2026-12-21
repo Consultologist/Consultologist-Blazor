@@ -107,6 +107,14 @@ deliverable, two of them in public packages (`example-conditional-sections`,
 
 **All 37 are ruled (2026-12-21).**
 
+- **R38. The patient-data mark may be written in both places the patient data round allowed**
+  (`patient-data.md`, ruling 9): on a leaf in a format file, and in the narrowing where a
+  named format is used, as on an input that is one number. R31 answered only the case that
+  ruling left open, a leaf inside an object format; the agent's wording of R31 named one
+  place, and the design's revisers read it both ways. The owner answered by quoting the
+  question with its recommendation, which the agent read as "yes". Part 08 § 7.2 is corrected
+  to state both.
+
 **Not checked:** whether documents outside the fixtures rely on a loop's automatic heading;
 whether anything reads the three renamed field names today; the SNOMED search route (R21);
 whether any package has an object-format deliverable that R24 would now hold or fail.
