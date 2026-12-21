@@ -342,6 +342,19 @@ limited in what it takes instead of being left out; the agent put a limited form
 (a number only) and the owner ruled it in (R40). Part 03 and part 10 (N22) are changed to
 match. Both checks are closed. Committed and pushed as `43dd9992`; nothing is posted.
 
+**Where the session stopped, second save (2026-12-21):** the branch is committed and pushed up
+to `517b5c80`. Nothing is posted on GitHub about the design, R1 to R40 or the two checks.
+
+- **Waiting for the owner:** whether the write routes the SNOMED server lists, with no
+  declared sign-in, are open (the agent tests none of them); whether an issue is opened for a
+  wider `reduce`; #1485's pairing operation; the `max` for `example-nested-note`; the 63
+  clinician sentences.
+- **Proposed by the agent and not ruled, in its order:** a short brief of 32 for the owner;
+  one complete fictional package written at 32; the sorting of the 95 open decisions; an
+  independent review of the design; the milestone's size.
+- **Waiting on `factoryctl` 0.3.0:** the runbook, the `index.md` of `package-format-v32/`, the
+  revision of the scaffold plan.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
