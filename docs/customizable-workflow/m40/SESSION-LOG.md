@@ -61,6 +61,10 @@ line under the example (`{{ input.note_type.value.title }}` at 32), and the note
 - **Not checked:** the live packages; why 15 of 42 fixture macro files have no marker in their
   instruction; any sentence on a model.
 
+**The table of rounds in Session 17's entry gains one row:** Macros, #1457, #1476, #1534, #1595
+and #1609, held 2026-12-21, `macros-round.md`, M1 to M20. Four rounds were then added on the
+owner's word to the seven the triage planned.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
