@@ -644,6 +644,20 @@ the proposals, the sentences, the review or the checks.
   on a model of the marker sentence and a quoted classifier; the milestone's size, and
   whether functions and `reduce` belong in it; whether to post the design and the rulings.
 
+**Where the session stopped, eleventh save (2026-12-22).** Committed and pushed up to
+`45239f59`, and this paragraph in the commit after it. No agent is running. Posted from this
+session's design work: only #1485's move to Milestone 44.
+
+- **Explained to the owner, who asked what "yours to arrange" meant:** the intake mailbox's
+  retention is an Exchange setting (30 days today, 7 ruled, R101); the SNOMED server lists
+  write routes with no declared sign-in, untested by the agent, and a proxy must pass
+  `POST /{branch}/concepts/search`, `POST /browser/{branch}/concepts/bulk-load` and `GET`
+  (R83, R104). The agent called the server the more urgent of the two.
+- **Proposed by the agent and not answered:** for any ruling that rests on what 31 does, the
+  agent reads the code first and says so in the question. Two of the nine reversed rulings
+  (R45, R77) rested on a fact about 31 it had not read.
+- **Everything else is as the tenth save lists it.**
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
