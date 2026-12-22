@@ -72,6 +72,10 @@ A check takes the same two structs as every node (`names.md`, H2). Part 01 § 10
   `title` on the format and on each field at 32 (`package-questions.md`, P34); the format file
   is part 02's.
 - **`failWith` and `min` stay literals,** checked at publish (31 part 06 § 2.2).
+- **A check's `message` is kept for life, as at 31.** It is an exception to the leaf rule of
+  part 08 § 7.2, by which a text leaf is never kept. The `message` is always the author's own
+  fixed sentence, and publish refuses one built from data (`design-rulings.md`, R106).
+  **Not checked:** whether 31 already refuses that; if it does not, the refusal is new at 32.
 - **An operation always returns a `check_result`, never `null`,** so a gate always has a result
   to read (31 part 06 § 2.2).
 
@@ -99,7 +103,8 @@ What the author sees: a refusal at publish for a `failWith` that is not a litera
 clinician sees: the check's row in History with its result, and a banner when it blocked a
 deliverable (31 part 06 § 5). What the record holds: the check's row, with `pass` kept for the
 life of the record (`producers.md`, round 7), and `passed` and `total` with it
-(`design-rulings.md`, R32).
+(`design-rulings.md`, R32), and `message` too, so the banner reads the same after the week
+(`design-rulings.md`, R106).
 
 **The built-in `check_result` marks its `passed` and `total` leaves `"x-patientData": false`,**
 so both counts stay for the life of the record, as at 31 (`design-rulings.md`, R32;
@@ -123,6 +128,10 @@ What 32 keeps (31 part 06 § 3):
   the per-job ceiling.
 - **The check's own `if` skips the items that did not run:**
   `{ "===": [ { "var": "item.state" }, "completed" ] }`.
+- **That `if` may read `item.state`, and no gate is made from it.** A node that a check in a
+  check loop reads is needed whenever the check loop is, with no finer gate, as for a `while`
+  and for nested loops. Publish refuses nothing for it and asks for no `alwaysRun`
+  (`design-rulings.md`, R102; part 05 §§ 7.4 and 7.6).
 
 What 32 changes:
 
@@ -459,8 +468,11 @@ Its body:
 Date: {{ node.visit_date_text.content }}
 ```
 
-If `node.visit_date_text` is a `computed` node that reads only an input, its `dependsOn.model`
-is `false` and the package publishes. If an author later makes that node read an agent node's
+If `node.visit_date_text` is a `computed` node that reads only a date input, its
+`dependsOn.model` is `false` and the package publishes. The input's kind matters: an input that
+accepts OCR (`"ocr": true`) or is a transcript is model-derived, and a node that reads it gets
+`"model": true` (`design-rulings.md`, R50; part 01 § 6.5). Every text input of a migrated
+package is such an input (part 09, step 33a). If an author later makes that node read an agent node's
 output, the formatter writes `"model": true` on it, and publish refuses the deliverable.
 
 ### 2.7 The states
@@ -548,8 +560,8 @@ The four values are unchanged from 31 (`names.md`, H4; part 01 § 11.2).
 
 | Kind | Channel in Milestone 40 | What is recorded | Ruling |
 |---|---|---|---|
-| `email` | email, by Microsoft Graph (§ 5); alone it is always the link-only message | sent, not sent or failed, with times | `review-delivery.md`, "Read in the code"; `design-rulings.md`, R45 |
-| `pdf` | the same email, with each document as a password-protected PDF; the link-only message when the account has no document password or the attachments are over the message budget | sent, with the reason when it went link-only | 31 part 06 § 8; `review-delivery.md`, "Read in the code" |
+| `email` | email, by Microsoft Graph (§ 5); always the link-only message, as at 31 | sent, not sent or failed, with times | `review-delivery.md`, "Read in the code"; `design-rulings.md`, R45 and R98 |
+| `pdf` | email, by Microsoft Graph (§ 5), with each document as a password-protected PDF; the link-only message when the account has no document password or the attachments are over the message budget | sent, with the reason when it went link-only | 31 part 06 § 8; `review-delivery.md`, "Read in the code" |
 | `emr` | none | not sent | `package-questions.md`, P39 |
 | `zip` | none | not sent | `package-questions.md`, P39 |
 
@@ -560,12 +572,15 @@ The four values are unchanged from 31 (`names.md`, H4; part 01 § 11.2).
 - **A copy is not a value of `delivery.kinds`.** It is recorded when the clinician copies
   (§ 7); an author never writes it.
 
-- **The `email` kind alone always sends the link-only message.** PDFs are attached only when
-  the folder lists `pdf` (`design-rulings.md`, R45). This changes 31, where the code attached
-  password-protected PDFs whenever the account had a document password
-  (`review-delivery.md`, "Read in the code").
-- **The migration keeps 31's behaviour:** it adds `pdf` to a folder that lists `email` without
-  it (`design-rulings.md`, R45). Part 09 has the step.
+- **The `email` kind always sends the link-only message.** PDFs are attached only for the
+  `pdf` kind (`design-rulings.md`, R45).
+- **This is what 31 already does.** Read in `src/Consultologist.Api/V31/DeliveryChannels.cs`:
+  31's `email` kind sends a link-only message and never reads the document password. Only
+  `pdf` attaches. So R45 states 31's behaviour and changes nothing (`design-rulings.md`, R98).
+- **The migration has no step for it.** The step that added `pdf` to a folder listing `email`
+  without it is withdrawn (`design-rulings.md`, R98; part 09 § 4.5, step 47a).
+- **Left to slice 5's plan:** whether a folder that lists both `email` and `pdf` sends one
+  message or two. At 31 it is one message for each kind (`design-rulings.md`, R98).
 - **The account's section that maps kinds to endpoints is not built in Milestone 40.** It is
   built with the `emr` and `zip` channels (`design-rulings.md`, R58;
   `package-questions.md`, P39). 31 had planned it for Milestone 40 with the two channels
@@ -606,7 +621,7 @@ deliverables/
 ```
 
 In a run where both letters are released, the pack's `email` destination is delivered as the
-link-only message, since the folder does not list `pdf` (`design-rulings.md`, R45), and its
+link-only message, since the `email` kind attaches nothing (`design-rulings.md`, R45), and its
 `emr` destination is recorded as not sent. In a run where `summary` is blocked, the bundle
 holds `gp_letter` alone, and History lists `summary` as left out and why.
 
@@ -699,7 +714,9 @@ macro's `question` (`design-rulings.md`, R64). The table above has the row.
   no password no PDF is sent, and the link-only message goes instead. So no unencrypted PDF
   ever leaves the engine (`review-delivery.md`, "Read in the code"; 31 part 06 § 8).
 - **A folder that lists `email` without `pdf` always gets the link-only message,** whether or
-  not the account has a document password (`design-rulings.md`, R45; § 3.2).
+  not the account has a document password, as at 31 (`design-rulings.md`, R45 and R98; § 3.2).
+- **Left to slice 5's plan:** whether a folder that lists both `email` and `pdf` sends one
+  message or two. At 31 it is one for each kind (`design-rulings.md`, R98; § 3.2).
 - **Attachments over the message budget are dropped whole,** and the link-only message goes
   instead (31 part 06 § 8).
 - **PDFs are made at send time and never stored** (`review-delivery.md`, "Read in the code").
@@ -711,10 +728,16 @@ macro's `question` (`design-rulings.md`, R64). The table above has the row.
   and 14; `package-questions.md`, P38). **Not checked:** whether a test pins the layout of a 31
   PDF. The code that renders a PDF takes the spec version, so it could branch; it should not.
 - **The engine stops saving sent messages to Sent Items** (`review-delivery.md`, ruling 5). At
-  31 the service mailbox keeps every sent message with its attachments, outside the seven-day
-  rule. The change is in shared code, so it applies to 31 jobs too. **Not checked:** what the
-  service mailbox holds now, and whether anyone relies on it to trace a sent message
-  (`review-delivery.md`, "Not checked").
+  31 the service mailbox keeps every sent message with its attachments, past the seven-day
+  rule: for 30 days, by the mailbox's retention policy (`docs/CONFIGURATION.md`). The change
+  is in shared code, so it applies to 31 jobs too. **Not checked:** whether anyone relies on
+  Sent Items to trace a sent message (`review-delivery.md`, "Not checked").
+- **The intake mailbox's retention policy is shortened to seven days.** Today the mailbox
+  keeps every folder for 30 days by its retention policy: the inbox, the accepted messages,
+  the refused ones and Sent Items (read in `docs/CONFIGURATION.md`). The owner arranges the
+  change, as with R83; there is no engine work. It covers refused messages too. This is about
+  the product as it runs today, not only 32 (`design-rulings.md`, R101). **Not checked:** the
+  mailbox itself, and whether anyone relies on the 30 days to trace a message.
 - **"Sent" means Microsoft Graph accepted the request.** No delivery status is read back
   (`review-delivery.md`, "To state in the design").
 - **A job whose every deliverable is blocked or held still sends one link-only message,**
@@ -734,7 +757,8 @@ A fictional account has a delivery address and a document password. Its job on t
    accepts: the destination's result is sent.
 3. The pack lists `email` and `emr` with a `zip` bundle. The folder does not list `pdf`, so the
    `email` destination is sent as the link-only message, although the account has a document
-   password (`design-rulings.md`, R45). The `emr` destination is recorded as not sent.
+   password, as at 31 (`design-rulings.md`, R45 and R98). The `emr` destination is recorded as
+   not sent.
 4. Delivery ends, and the record is sealed.
 
 The same job on an account with no document password sends the link-only message for the
@@ -753,8 +777,16 @@ say on every blocked deliverable (`review-delivery.md`, ruling 3).
   until roles exist (`review-delivery.md`, ruling 2).
 - **How:** the clinician sees the check's result, writes a reason and releases. The reason is
   required (`review-delivery.md`, ruling 3).
-- **The reason is free text.** Its text is dropped after seven days and its hash is kept
+- **The reason is free text.** Its text is dropped and its hash is kept
   (`review-delivery.md`, ruling 3).
+- **The reason's text is stored with the job's text,** and the same sweep removes it seven
+  days after the job. The clock is the job's, in line with R35, and not the release's. The
+  reason's hash, who released and when stay for life in the log
+  (`design-rulings.md`, R107; part 08 §§ 7.5 and 9.3).
+- **The job's owning account may read the reason's text** while it exists
+  (`design-rulings.md`, R107). Not said by the ruling: the screen that shows it.
+- **The clinician is told so.** The drafted sentence says the reason is kept "until 7 days
+  after the job finished" (`design-rulings.md`, R107; `clinician-sentences.md`).
 - **A reason that is empty or holds only white space is refused,** at the door and on the
   screen (`open-decisions-proposals.md`, E69; `review-delivery.md`, ruling 3; `names.md`, H24).
 - **The reason has no length limit of its own.** The request's size limit is the only bound
@@ -834,7 +866,9 @@ types the reason "Sections 4 and 6 do not apply to this visit" and presses Relea
    is there and is not only white space (`open-decisions-proposals.md`, E69), that the job did not fail
    (`design-rulings.md`, R43), and that the blocked text still exists.
 2. It appends a `release` entry to the job's `events`. The entry says that the check failed
-   (and not that it could not run), and holds the hash of the reason.
+   (and not that it could not run), and holds the hash of the reason. The reason's text is
+   stored with the job's text, where the job's owning account may read it
+   (`design-rulings.md`, R107).
 3. It sends `note` to the root folder's destinations, here one `pdf` destination, and appends
    a `delivery` entry.
 4. Copy is enabled for `note`, and the note is offered as a previous-run input from now on.
@@ -844,8 +878,9 @@ Had Graph refused the send in step 3, the engine would have tried three times in
 window, alerted the operator and recorded the result as failed. History would say to copy the
 note, and Copy would be enabled all the same (`design-rulings.md`, R41).
 
-Five days after that, the reason's text and the note's text are dropped. The entries and their
-hashes stay for the life of the record.
+Five days after that, seven days after the job, one sweep drops the reason's text and the
+note's text (`design-rulings.md`, R107 and R35). The entries and their hashes stay for the
+life of the record.
 
 On day eight no release is possible: the blocked text no longer exists.
 
@@ -917,7 +952,7 @@ The kinds of entry (`names.md`, ruling 17):
 
 | Kind | Written when | What the rulings say it holds |
 |---|---|---|
-| `release` | a clinician releases a blocked deliverable | the hash of the reason; whether the check failed or could not run (`review-delivery.md`, rulings 3 and 10) |
+| `release` | a clinician releases a blocked deliverable | the hash of the reason; whether the check failed or could not run (`review-delivery.md`, rulings 3 and 10). The reason's text is not in the entry: it is stored with the job's text and removed seven days after the job (`design-rulings.md`, R107; § 6.1) |
 | `delivery` | a deliverable is delivered after the seal, as a release does | not said beyond the common members |
 | `copy` | the Copy button, or a manual copy of the whole text | who, when, the hash of the copied text (`review-delivery.md`, rulings 6, 16 and 17) |
 | `copy_partial` | a manual copy of part of the text | who, when, the hash of the selection (`review-delivery.md`, ruling 17) |
@@ -926,6 +961,13 @@ The kinds of entry (`names.md`, ruling 17):
 
 - **"Download record" gives the sealed record and its log together**
   (`review-delivery.md`, ruling 18; `package-questions.md`, P45; `design-rulings.md`, R26).
+- **Who may read a job is 31's rule, and no ruling changes it.** At 31 a job's rows, their
+  retained text and the record's download are served only to the job's own account. Someone
+  else's job answers 404, as a job that does not exist does
+  (`src/Consultologist.Api/V31/RecordRoutes.cs`). The downloaded record is the canonical
+  document built from the rows, and retained text is never in a row (part 08 § 1.1).
+  **Not ruled:** that the log, which is new at 32, is read and downloaded under the same
+  rule. No note names who may read it.
 - **History shows the log** (`review-delivery.md`, ruling 9).
 - **The design is to be looked at again after the move to XML:** #1615, in Milestone 44
   (`review-delivery.md`, ruling 7).
@@ -1008,6 +1050,13 @@ input's default (`package-questions.md`, P10 to P14). For this part:
   matching. **Not counted:** how often senders attach unnamed files today.
 - **A job whose every deliverable is blocked or held still sends the link-only message** of
   § 5.2 (31 part 06 § 8).
+- **The message that came in stays in the mailbox, with its body and every attachment,
+  accepted or refused.** A body the package drops and a file that matched no input are still
+  there. Today that is for 30 days, by the mailbox's retention policy on every folder
+  (`docs/CONFIGURATION.md`). The policy is shortened to seven days. The owner arranges it, as
+  with R83; there is no engine work, and it is about the product as it runs today, not only
+  32 (`design-rulings.md`, R101; § 5.2). **Not checked:** the mailbox itself, and whether
+  anyone relies on the 30 days to trace a message.
 - **Not ruled:** what an email sender is told when their deliverable is blocked, and after a
   release. Both are left to slice 5's plan (`review-delivery.md`, "Left to slice 5's plan").
   What is ruled is the delivery message a release causes: it is an ordinary one
@@ -1040,7 +1089,6 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 | Deliverables folder | no display name | `title` | `names.md`, H18 |
 | `emr` and `zip` channels | planned for Milestone 40 | not built in Milestone 40; recorded as not sent | `package-questions.md`, P39 |
 | The account's section that maps kinds to endpoints | planned for Milestone 40, with the two channels | not built in Milestone 40; built with the `emr` and `zip` channels | `design-rulings.md`, R58 |
-| The `email` kind without `pdf` | password-protected PDFs attached whenever the account had a document password | always the link-only message; PDFs only when the folder lists `pdf`; the migration adds `pdf` to such a folder | `design-rulings.md`, R45 |
 | A held or failed deliverable's sentence | none; *held: empty*, or the job's failure naming the deliverable | `onEmpty.sentence` also recorded on the deliverable's row and shown beside its state, kept for life | `design-rulings.md`, R46 |
 | `profile.*` in a classifier's `body`, a macro's `question`, a marker `sentence`, and the `question` of a classifier node written by hand | no such places | refused | `design-rulings.md`, R49 and R64 |
 | Profile field | `label` | `title` | `names.md`, H8 |
@@ -1048,11 +1096,14 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 | Profile `signature`, `closing` | `markdown_block` | `{ "$ref": "markdown", "x-layout": "block" }` | `input-kinds.md`, § Text formats |
 | A blocked deliverable | withheld; never delivered | the clinician may release it within seven days, with a required reason; the release is final, and none is possible in a job that failed | `review-delivery.md`, rulings 2, 3 and 11; `design-rulings.md`, R42 and R43 |
 | A blocked deliverable as a previous-run input | not offered | offered from its release on | `package-questions.md`, P41 |
+| The release reason's text | no release | stored with the job's text, removed by the same sweep seven days after the job, readable by the job's owning account; its hash, who and when kept for life | `design-rulings.md`, R107 |
+| A check's `message` | kept for life | kept for life, as an exception to 32's leaf rule; publish refuses one built from data. Not checked: whether 31 already refuses that | `design-rulings.md`, R106 |
 | Copy | in the browser only; not recorded | recorded through the Api as event kinds of their own, `copy` and `copy_partial`; not listed among a deliverable's deliveries; only the job's owning account may copy | `review-delivery.md`, rulings 6 and 17; `design-rulings.md`, R23 and R37 |
 | After the seal | nothing is recorded | `events`, a chained log beside the sealed record | `review-delivery.md`, ruling 7; `names.md`, ruling 17; `design-rulings.md`, R26 |
 | Hashes of what is delivered | the composed text | also the plain-text projection, each attachment and the message body | `review-delivery.md`, ruling 4 |
 | A PDF's footer | no job id | the job id; for 31 jobs too | `review-delivery.md`, ruling 14; `open-decisions-proposals.md`, E68 |
 | Sent Items | every sent message is saved | not saved; for 31 jobs too | `review-delivery.md`, ruling 5 |
+| The intake mailbox's retention policy | 30 days, on every folder (`docs/CONFIGURATION.md`) | seven days, arranged by the owner with no engine work; for the product as it runs today too | `design-rulings.md`, R101 |
 | Line endings of composed and delivered text | `\n` | `\r\n` | `quick-rulings.md`, #1465 |
 | "Download record" | the record | the sealed record and its log together | `package-questions.md`, P45; `design-rulings.md`, R26 |
 
@@ -1084,8 +1135,9 @@ Delivery folders and channels:
 
 7. **Ruled:** the account's kind-to-endpoint section is not built in Milestone 40
    (`design-rulings.md`, R58; § 3.2).
-8. **Ruled:** the `email` kind alone always sends the link-only message
-   (`design-rulings.md`, R45; § 3.2).
+8. **Ruled:** the `email` kind alone always sends the link-only message, as 31 already does;
+   the migration adds nothing (`design-rulings.md`, R45 and R98; § 3.2). Left to slice 5's
+   plan: whether a folder listing both `email` and `pdf` sends one message or two.
 
 The profile:
 
@@ -1101,7 +1153,9 @@ Delivery, release, copy and the log:
     **Answered:** a 31 job's PDF carries it too (`open-decisions-proposals.md`, E68; § 5.2).
 12. **Answered:** a release reason that is empty or only white space is refused; it has no
     length limit of its own until slice 5's plan names a number
-    (`open-decisions-proposals.md`, E69; § 6.1).
+    (`open-decisions-proposals.md`, E69; § 6.1). **Ruled:** the reason's text is stored with
+    the job's text, removed seven days after the job, and readable by the job's owning account
+    (`design-rulings.md`, R107; § 6.1).
 13. **Ruled:** a release's delivery that fails is treated as any delivery, and there is no
     second Release button (`design-rulings.md`, R41; § 6.2).
 14. **Ruled:** a release is final; it cannot be made again or withdrawn
@@ -1131,6 +1185,8 @@ Delivery, release, copy and the log:
 24. **The statement that gates cannot prevent every unused call,** a check that blocks a
     finished deliverable among its cases (slice 4's plan).
 25. **In-app editing:** its whole design is #1616's, in Milestone 41.
+26. **Ruled:** a check's `message` is kept for life as an exception to the leaf rule, and
+    publish refuses one built from data (`design-rulings.md`, R106; § 1.3).
 
 ### 13.2 Places where two texts disagree and no later ruling settles it
 
@@ -1147,9 +1203,15 @@ Delivery, release, copy and the log:
   Whether two renders of one PDF give the same bytes was not measured, so a holder can check
   the file that was sent, and nobody can yet re-make it (`review-delivery.md`, "Not
   measured").
-- **Stopping the save to Sent Items** was ruled without checking what the service mailbox
-  holds now, or whether anyone relies on it to trace a sent message. Copies are still made
-  there until slice 5 is built (`review-delivery.md`, "Not checked").
+- **Stopping the save to Sent Items** was ruled without checking whether anyone relies on it
+  to trace a sent message. Copies are still made there until slice 5 is built
+  (`review-delivery.md`, "Not checked"). What the mailbox holds is read in
+  `docs/CONFIGURATION.md`: every folder, Sent Items among them, for 30 days.
+- **Shortening the intake mailbox's retention policy to seven days** (`design-rulings.md`,
+  R101) rests on `docs/CONFIGURATION.md`. Not checked: the mailbox itself, and whether anyone
+  relies on the 30 days to trace a message.
+- **Keeping a check's `message` for life** (`design-rulings.md`, R106) rests on publish
+  refusing one built from data. Not checked: whether 31 already refuses that.
 - **Keeping a closed account's email in its log entries** was ruled without reading what
   account closure does to records today (`review-delivery.md`, "Left to slice 5's plan").
 - **"Download record"** rests on the agent's reading of an answer numbered for another

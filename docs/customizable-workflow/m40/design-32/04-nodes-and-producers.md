@@ -10,8 +10,9 @@ record part 08's; this part says only what a node's row must hold for the rules 
 
 ## 1. The leaf kinds and what answers them
 
-A leaf node is one file, `nodes/<id>.md` (31 part 01 § 1). 32 has six leaf kinds. 31 has the
-first four (31 part 02 § 1); `detect` and `retrieve` are new (`producers.md`, rounds 3 and 4).
+A leaf node is one file, `nodes/<id>.md` (31 part 01 § 1). 32 has six leaf kinds. 31 has four
+of them, `agent`, `rendered`, `computed` and `call` (31 part 02 § 1); `detect` and `retrieve`
+are new (`producers.md`, rounds 3 and 4).
 
 | `kind` | What runs | Answered by | `producer` | `using` | Body |
 |---|---|---|---|---|---|
@@ -27,9 +28,12 @@ first four (31 part 02 § 1); `detect` and `retrieve` are new (`producers.md`, r
 - **`detect` and `retrieve` stay two kinds.** A `detect` node is answered by a model reading the
   input. A `retrieve` node is answered by stored data (`producers.md`, round 10).
 - **If a model has any hand in the result, the node is not a `retrieve`.** A search that uses a
-  model to rank stored records is a `detect`, and its catalogue entry pins the data edition
-  and names the model entry, which holds the pinned model version (`design-rulings.md`, R73).
-  No such service exists today (`producers.md`, round 10).
+  model to rank stored records is a `detect`, and its catalogue entry pins the model version
+  and the data edition (`producers.md`, round 10). The model version is pinned in the model
+  entry the detector's entry names (`design-rulings.md`, R73). **Not ruled:** where such an
+  entry pins the data edition. A detector's entry as R73 rules it has no member for one
+  (§ 3.3), and R73 does not speak of ranking. No such service exists today
+  (`producers.md`, round 10).
 - **A classifier is not a kind.** It is an `agent` node with a `question` (§ 7)
   (`names.md`, "The kinds 32 adds").
 - **The four concept nodes of the public packages are not kinds either.** Each is replaced by
@@ -172,8 +176,9 @@ History, or to an author's own check or node (`producers.md`, rounds 2 and 10).
 
 **What the record sees.** One entry for each quote, in the value's order: the source, the
 quote's hash, whether it was found, the offset and length of the match, the number of matches,
-and for a failed quote the nearest passage and where it differs, kept under the seven-day rule
-(`design-rulings.md`, R20). Offsets count Unicode code points into the value as stored, before
+and for a failed quote a hash of the nearest passage and where it differs. The passage and
+where it differed are in the job's text, which the seven-day sweep deletes; the row holds only
+the hash (`design-rulings.md`, R100, which corrects R20's "on the row"; part 08 § 5.8). Offsets count Unicode code points into the value as stored, before
 normalisation. When a quote occurs more than once the
 entry keeps the first match. The match and its place are the engine's, so they are in the
 record and not in the value: the engine does not rewrite a reply. The member names are settled
@@ -218,7 +223,8 @@ The fictional draft says "Start the new tablet at 2.5 mg daily." The first reply
 
 1. The engine normalises the quote and the draft and looks for an exact match. There is none:
    the draft says "2.5 mg".
-2. It finds the nearest passage and records the quote as not found, with where it differs.
+2. It finds the nearest passage and records the quote as not found. The passage and where it
+   differs go in the job's text, and the row holds a hash (`design-rulings.md`, R100).
 3. The reply is invalid. `onInvalid` is `retry`, so the engine asks once more. Its message is
    fixed text that names the failed quote and its source, `input.consult_draft.content`, and holds
    neither the quote nor the passage (`design-rulings.md`, R20).
@@ -317,7 +323,7 @@ one rename). In behaviour:
 |---|---|---|---|
 | `agents.json` | an attested agent | what publish reads (the producers it serves, the formats it writes, the model entry it names), and the hash of the definition it was released with | `producers.md`, rounds 10 and 11; `design-rulings.md`, R57 and R72 |
 | `detectors.json` | an attested detector | the service, its API version, the model entry it names, its one argument, the one format it returns, its `limits`, the time allowed for a polled job | `producers.md`, rounds 3, 4 and 11; `design-rulings.md`, R73 |
-| `services.json` | an attested service | its requests in order (the method, the path and the reply's expected content type of each), its arguments, the one format it returns, the edition, the statement that it logs no queries | `producers.md`, round 4; `package-questions.md`, P24; `design-rulings.md`, R39 and R74 |
+| `services.json` | an attested service | its requests in order (the method, the path and the reply's expected content type of each), its arguments, the one format it returns, the edition, the statement that it logs no queries | `producers.md`, round 4; `package-questions.md`, P24; `design-rulings.md`, R39, R74 and R104 |
 | `models.json` | a model | what identifies it and how it is run: the publisher's name and version, open or closed weight, the weights' hash and source, the quantisation, the inference software and its version | `producers.md`, round 11; `design-rulings.md`, R75 |
 
 **The file is the same for all four kinds** (`design-rulings.md`, R71):
@@ -334,7 +340,7 @@ one rename). In behaviour:
 |---|---|---|
 | agent | `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry` | `design-rulings.md`, R72 |
 | detector | `service`, `apiVersion`, `model`, `inputs`, `format`, `limits`, `timeoutSeconds`, `retry` | `design-rulings.md`, R73 |
-| service | `requests`, `inputs`, `format`, `edition`, `logsQueries`, `retry` | `design-rulings.md`, R74 |
+| service | `requests`, `inputs`, `format`, `edition`, `logsQueries`, `retry` | `design-rulings.md`, R74 and R104 |
 | model | `identity { name, version }`, `weights { open, hash, source, quantisation }`, `software { name, version }` | `design-rulings.md`, R75 |
 
 - **`anyPackageFormat` is a boolean.** `true` means the agent also writes any format a package
@@ -361,10 +367,17 @@ one rename). In behaviour:
   (`design-rulings.md`, R73).
 - **A service's `requests` is a list in order,** each `{ method, path, contentType }`. How one
   reply feeds the next request is engine code for each entry (`design-rulings.md`, R74; § 5.2).
-- **An argument of a service states where it is sent:** its `sentIn` is `body` or `address`.
-  The catalogue's own check refuses `address` for a text argument
-  (`design-rulings.md`, R74 and R21; § 5.3).
+- **Every argument of a service is sent in the request's body.** An argument has no `sentIn`
+  member: R74's member goes away, and with it the catalogue's check on `address`. A service
+  entry may only use routes that take its arguments in the body
+  (`design-rulings.md`, R104 and R21; § 5.3).
 - **A service's `logsQueries` may only be `false`** (`design-rulings.md`, R74; § 5.4).
+- **Every outside service that is sent patient text must be known to keep it no longer than it
+  needs to answer.** A detector is one: it is sent the node's whole text. No member is added
+  to a detector's entry for this until the facts are in. The agent owes them, from each
+  service's own documentation, before the plans of slices 1 and 2
+  (`design-rulings.md`, R105; § 4.2; part 08 § 8). **Not checked:** what each Azure service
+  keeps by default.
 - **For a closed-weight model `weights.open` is `false`,** and the hash, the source, the
   quantisation and the software are `null`, meaning not known (`design-rulings.md`, R75).
 - **An agent's instructions, schema mode and reasoning effort stay in its definition file.**
@@ -525,7 +538,8 @@ The `services.json` example is in § 5.2. Part 01 § 17 has the `models.json` on
   `weights.open` is `false`, the version is in `identity.version`, and the hash, the source,
   the quantisation and the software are `null`, meaning not known
   (`design-rulings.md`, R75).
-- **Not decided:** which milestone owns the choice of model (`package-questions.md`, P29).
+- **Milestone 43 owns the choice of the open-weight models** (`design-rulings.md`, R88, which
+  settles what P29 left not decided). **Not ruled:** the test a model must pass.
 - **Left to the plan:** the stand-in's `models.json` entry (`producers.md`, round 11).
 - **Not checked:** which open-weight models will be used, how repeatable each is on fixed
   software and hardware, and which inference servers report a digest of what they loaded
@@ -578,6 +592,18 @@ Part 01 § 7.6 gives the members. In behaviour:
 - **The node's text is the one argument,** and it is named `text` on every detector. Each
   value in `with` is a reference string or the literal `null`, as on a `call`
   (`design-rulings.md`, R4 and R73).
+- **Publish refuses an argument that can be `null`, unless the node's own `if` guards it,** as
+  for a classifier's question (§ 7.6; `design-rulings.md`, R114 and R18). So a reference to
+  an optional input needs a guard. Not said by the ruling: what the literal `null` is for
+  once this holds.
+- **The text is sent in the request's body,** as every argument of a `detect` or `retrieve`
+  node is. Nothing from a job is written in an address (`design-rulings.md`, R104; § 5.3).
+- **The detector's service must be known to keep the text no longer than it needs to answer.**
+  The design states what it keeps, from the service's own documentation. One that keeps more
+  comes back to the owner. The facts are a check the agent owes before the plans of slices 1
+  and 2, and no member is added to a detector's entry until then
+  (`design-rulings.md`, R105; § 3.3). **Not checked:** what Azure's health service keeps by
+  default, for a polled job's text and its result.
 - **It has no body** (`design-rulings.md`, R4).
 - **Its format is a catalogue format** (§ 3.1).
 - **It carries `onEmpty` and `onFailure` and no `onInvalid`** (§ 10).
@@ -596,8 +622,9 @@ Part 01 § 7.6 gives the members. In behaviour:
 
 ### 4.3 The findings
 
-The findings format is a catalogue format, `health_findings` (`design-rulings.md`, R10); its
-file is part 02's. What a detector's value holds
+The findings format is a catalogue format, `health_findings` (`design-rulings.md`, R10). Part
+02 § 1.2 names it and does not give its file, and no other part does: the file is not written
+out yet. What a detector's value holds
 (`producers.md`, round 3, "The findings format"; the decisions of 2026-12-06; round 6):
 
 | In the value | What it is |
@@ -615,8 +642,9 @@ file is part 02's. What a detector's value holds
   `conditionality` `none`, `association` `subject`, `temporality` `current`
   (`producers.md`, "Facts found on 2026-12-06").
 - **`category` and the four assertions are enums, so a rule can compare them with `===`.** A
-  finding's `text` is a text format, and a drug name is matched with `lower` and `in` against a
-  written list (`producers.md`, round 6).
+  finding's text is a text format, and a drug name is matched with `lower` and `in` against a
+  written list (`producers.md`, round 6). The text is the span's `text`: a finding has no
+  `text` member of its own (`producers.md`, round 3; the example below).
 - **A `computed` node after the `detect` node keeps the code systems an author wants**
   (`producers.md`, round 3).
 - **A finding's codes are `codes`, and its sentence number is `sentence_number`.** The name is
@@ -631,6 +659,9 @@ file is part 02's. What a detector's value holds
   calls them plain strings, so they may stay as the service writes them, and the `rxnorm` of
   the example below is the proposal's own spelling. Whether relations carry the same members
   (`open-decisions-proposals.md`, E31).
+- **Not ruled:** the rest of the file. No note gives the members of a relation, which members
+  may be `null`, which text format `span.text` names, or the `title` of the format and of each
+  field, which P34 says is never `""` (part 02 § 1.2).
 
 One finding, as an example (`open-decisions-proposals.md`, E31; its span crosses a line ending, § 4.4):
 
@@ -693,7 +724,8 @@ node").
 
 ### 4.6 An example
 
-The header of `nodes/note_findings.md` is the one in part 01 § 7.6. With the fictional note of
+The node is `nodes/note_findings.md`, a name made up for this example. Its header is the
+`detect` header of part 01 § 7.6, which names no file. With the fictional note of
 § 4.4, the node's value holds one finding whose span is `{ "text": "letrozole", "offset": 13,
 "length": 9 }` and whose four assertions are the defaults. A `computed` node after it answers
 the author's question:
@@ -718,6 +750,10 @@ Part 01 § 7.7 gives the members. In behaviour:
 - **The node passes its arguments in `with`,** typed against the entry's `inputs`, which is
   keyed by argument (`producers.md`, round 4; `design-rulings.md`, R74). Each value is a
   reference string or the literal `null`, as on a `call` (`design-rulings.md`, R4).
+- **Publish refuses an argument that can be `null`, unless the node's own `if` guards it,** as
+  on a `detect` node (§ 4.2) and for a classifier's question
+  (`design-rulings.md`, R114 and R18).
+- **Every argument goes in the request's body** (`design-rulings.md`, R104; § 5.3).
 - **It has no body** (`design-rulings.md`, R4).
 - **Its value is exactly what the service returned,** mapped to the one format the entry names.
   The result is an ordinary value that later nodes read (`producers.md`, round 4).
@@ -737,7 +773,10 @@ Part 01 § 7.7 gives the members. In behaviour:
 - **An entry states its requests in `requests`, a list in order,** each
   `{ method, path, contentType }`. `contentType` is the reply's expected type, and `path` may
   hold `{edition}`. A search by term on the SNOMED service is two requests
-  (`design-rulings.md`, R39 and R74; `open-decisions-proposals.md`, E29; § 5.3).
+  (`design-rulings.md`, R39, R74 and R104; `open-decisions-proposals.md`, E29; § 5.3).
+- **Every route in `requests` takes the node's arguments, and anything made from them, in the
+  request's body.** A service that can only be asked through its address cannot be used
+  (`design-rulings.md`, R104; § 5.3).
 - **How one reply feeds the next request is engine code for each entry.** The list only states
   the routes; no declarative form is given (`design-rulings.md`, R74).
 - **Only to an allowed host.** A package can call services hosted under `.consultologist.ai`.
@@ -764,12 +803,11 @@ and the edition are not checked values:
         "requests": [
           { "method": "POST", "path": "/MAIN/{edition}/concepts/search",
             "contentType": "application/json" },
-          { "method": "GET", "path": "/browser/MAIN/{edition}/concepts",
+          { "method": "POST", "path": "/browser/MAIN/{edition}/concepts/bulk-load",
             "contentType": "application/json" }
         ],
         "inputs": {
-          "term": { "title": "Term", "description": null, "format": "string",
-                    "sentIn": "body" }
+          "term": { "title": "Term", "description": null, "format": "string" }
         },
         "format": "concept_list",
         "edition": "2025-11-30",
@@ -781,32 +819,39 @@ and the edition are not checked values:
 }
 ```
 
-### 5.3 What may go in an address
+### 5.3 Nothing from a job goes in an address
 
-- **An argument that can hold patient text is sent in the request body, never in the address,**
-  since addresses end up in server and proxy logs. A search by term is such a case; a lookup by
-  concept id is not (`producers.md`, the decision of 2026-12-06).
+- **Every argument of a `detect` or `retrieve` node goes in the request's body.** Nothing from
+  a job is written in an address, since addresses end up in server and proxy logs. This holds
+  for a term, an id, a number and a date alike. It replaces the decision of 2026-12-06, which
+  kept only patient text out of the address and let a concept id sit there
+  (`design-rulings.md`, R104; `producers.md`, the decision of 2026-12-06).
+- **What one request's reply gives the next request goes in the body too.** The concept ids
+  found for a term are made from a job's text.
 - **The edition is not the node's to write.** The entry holds it, and the request pins it
   (`package-questions.md`, P24; `producers.md`, round 4).
-- **A service entry may only use a route that takes such an argument in the body**
-  (`design-rulings.md`, R21).
-- **Each argument in the entry's `inputs` says where it is sent:** `"sentIn": "body"` or
-  `"sentIn": "address"`. The catalogue's own check refuses `address` for a text argument: one
-  whose format is `string` or a text format
-  (`design-rulings.md`, R74; `open-decisions-proposals.md`, E29).
-- **A search by term on the SNOMED service is two requests** (`design-rulings.md`, R39). The first is
-  `POST /{branch}/concepts/search`, with the term in the JSON body as `termFilter`; it answers
-  with the concepts found. The second is `GET /browser/{branch}/concepts?conceptIds=…`, which
-  gives every description of those concepts. A concept id is not patient text, so it may sit in
-  the address. The one-request route of round 9 (`GET /browser/{branch}/descriptions`) takes
-  the term only in the address and is not used.
+- **A service entry may only use routes that take its arguments in the body.** A service that
+  can only be asked through its address cannot be used (`design-rulings.md`, R104 and R21).
+- **An argument in the entry's `inputs` has no `sentIn` member.** R74 gave it one, with a
+  check in the catalogue that refused `address` for a text argument. Both are gone: there is
+  one place an argument is sent (`design-rulings.md`, R104).
+- **A search by term on the SNOMED service is two requests** (`design-rulings.md`, R39 and
+  R104). The first is `POST /{branch}/concepts/search`, with the term in the JSON body as
+  `termFilter`; it answers with the concepts found. The second is
+  `POST /browser/{branch}/concepts/bulk-load`, with the ids in the body, which gives every
+  description of those concepts. It replaces R39's `GET /browser/{branch}/concepts` with
+  `conceptIds` in the address. The one-request route of round 9
+  (`GET /browser/{branch}/descriptions`) takes the term only in the address and is not used.
 - **Checked on 2026-12-21** on Snowstorm 10.9.1: the first request, once, with a fictional
-  term. **Not tried:** the second request with five ids, the language filter on the body
-  route, and the time two requests take (§ 13.3).
+  term. The second request's route was read in the server's route list and not called.
+  **Not tried:** the second request with five ids, the language filter on the body route, and
+  the time two requests take (§ 13.3).
 - **The write routes seen on the SNOMED server are checked by whoever runs the server, not by
   the agent.** The server is then put in Snowstorm's read-only mode, or behind a proxy that
   passes only `GET` and the one `POST` search. The read-only setting is from the agent's
-  memory and is not checked in Snowstorm's documentation. The agent tests nothing on that
+  memory and is not checked in Snowstorm's documentation. With R104 the second request is a
+  `POST` too, so a proxy that passes one `POST` would stop it; neither R83 nor R104 says so,
+  and it is for whoever arranges the proxy. The agent tests nothing on that
   host, and nothing in Milestone 40's plans does this; it is the owner's to arrange
   (`design-rulings.md`, R83).
 
@@ -817,6 +862,14 @@ and the edition are not checked values:
 - **A service's entry has a required member saying that it does not log queries:**
   `logsQueries`, which may only be `false`. The catalogue's own check refuses any other value
   (`producers.md`, round 4; `design-rulings.md`, R74).
+- **The wider rule covers a service too:** every outside service that is sent patient text
+  must be known to keep it no longer than it needs to answer. The design states what each one
+  keeps, from the service's own documentation; one that keeps more comes back to the owner.
+  The facts are a check the agent owes before the plans of slices 1 and 2
+  (`design-rulings.md`, R105; §§ 3.3 and 4.2; part 08 § 8). **Not checked:** what each
+  service keeps by default.
+- **No query reaches an address,** so none reaches a log of addresses or the engine's record
+  of outgoing requests (`design-rulings.md`, R104; § 5.3).
 - **The source's edition is on the record,** beside the reply's hash (`producers.md`, round 4).
 - **The failure rules are those of a `detect` node** (§ 4.5), with one new kind.
 - **`redirected` is a redirect off the allowed hosts.** The engine never follows it and never
@@ -828,15 +881,17 @@ and the edition are not checked values:
 
 ### 5.5 An example
 
-A made-up service entry, `drug_lookup`, says: one request in `requests`, with method `GET`, a
-path and content type `application/json`; one argument in `inputs`, `concept_id`, with
-`"sentIn": "address"`; the edition `2026-10-31`; and `"logsQueries": false`. The argument's
-format is not text, or the catalogue's check would refuse `address` for it (§ 5.3). A node
-writes `"using": "drug_lookup"` and `"with": { "concept_id": "item.value" }`.
+A made-up service entry, `drug_lookup`, says: one request in `requests`, with method `POST`, a
+path and content type `application/json`; one argument in `inputs`, `concept_id`, whose format
+is `string`; the edition `2026-10-31`; and `"logsQueries": false`. The argument has no
+`sentIn` member (§ 5.3). A node writes `"using": "drug_lookup"` and
+`"with": { "concept_id": "item.value" }`. Publish checks that `item.value` cannot be `null`
+there, or that the node's `if` guards it (§ 5.1).
 
 1. At publish `lock.json` pins the entry's version, and with it the edition.
-2. At the run the engine builds the address from its configured host, the entry's path, the
-   pinned edition and the id. An id cannot hold patient text, so it may sit in the address.
+2. At the run the engine builds the address from its configured host, the entry's path and the
+   pinned edition. None of these comes from the job. The id goes in the request's body
+   (`design-rulings.md`, R104).
 3. The reply is JSON with status 200. The engine maps it to the entry's format and checks it
    against the node's `format`.
 4. The row keeps the query's hash, the edition and the reply's hash.
@@ -869,7 +924,7 @@ call (`producers.md`, round 9, "Facts found first").
 
 | Node | Replacement |
 |---|---|
-| `extract_patient_concepts` | a `detect` node, a `retrieve` for each code to confirm it on the server, a `computed` assembly |
+| `extract_patient_concepts` | a `detect` node, a `retrieve` for each code to confirm it on the server (the code goes in the request's body, § 5.3), a `computed` assembly |
 | `identify_problem` | the agent chooses among concepts already in its inputs; a `computed` step rejects a choice not in the list and copies the concept's facts |
 | `create_typical_trajectory` | propose, look up, exact match, assemble (below) |
 | `create_patient_trajectory` | as `identify_problem` |
@@ -1061,8 +1116,8 @@ retries and is recorded as any agent node is (`package-questions.md`, "Following
 **The struct has what a hand-written classifier node has:** the eight members of P2
 (`producer`, `format`, `using`, `body`, `question`, `onInvalid`, `onFailure`, `expect`), and
 `onEmpty` and the whole `prompt` (`format`, `parts`, `markers`). Each is written by the author
-(`design-rulings.md`, R68). **In the struct `prompt.parts` must be `null`**
-(`design-rulings.md`, R77). The settings are in the list below.
+(`design-rulings.md`, R68). **The struct may have `prompt.parts`, as any agent node**
+(`design-rulings.md`, R103). The settings are in the list below.
 The guard for a value that can be `null` in a macro's question sits in the macro's own `if`,
 which gates its classifier; publish refuses the question otherwise (`design-rulings.md`, R18).
 **`profile.*` is refused in a classifier's `body`, a macro's `question` and a marker
@@ -1079,15 +1134,17 @@ Its gate is part 05's and the macro file is part 06's.
 - **`prompt` holds `format`, `parts` and `markers`, as on an agent node.** `markers` never acts
   on a classifier, as on a hand-written one (§ 7.4): the author writes a member with no effect
   (`design-rulings.md`, R68; `open-decisions-proposals.md`, E40).
-- **`prompt.parts` must be `null` in a macro's `classifier`,** and a part placed in its body is
-  refused. The member is required and `null` is its only value there. A part's text is a file
-  in its node's folder, and a macro is one file with no folder to hold it. A classifier node
-  written by hand may have parts, as any agent node (`design-rulings.md`, R77, which keeps E43
-  and narrows R68 by one member's value).
+- **A macro's `classifier` may have `prompt.parts` and place them in its body,** as any agent
+  node and as a classifier node written by hand. A part is a member of the node's header, not
+  a file, so the struct holds it as a node does. R77, which required `null` there, is
+  withdrawn: its reason was false. The part of the accepted E43 that refused a part in the
+  body is withdrawn too (`design-rulings.md`, R103; `package-questions.md`, P7;
+  `design-rulings.md`, R68).
 - **The migration writes the values that keep 31** in a `classifier` it makes
-  (`design-rulings.md`, R68 and R77). By E40 these are `onEmpty` from the node's `failIfEmpty`, with
+  (`design-rulings.md`, R68 and R103). By E40 these are `onEmpty` from the node's `failIfEmpty`, with
   `null` becoming `accept`; `"reads": {}` in `expect`; `prompt.format: "plaintext"`;
-  `prompt.parts: null`; and the node's `ordered` in `prompt.markers`
+  the node's own `parts` in `prompt.parts`, carried over; and the node's `ordered` in
+  `prompt.markers`
   (`open-decisions-proposals.md`, E40). Part 09 has the step.
 - **Not tried on a model:** the generated classifier, with these settings
   (`open-decisions-proposals.md`, E40; § 7.9).
@@ -1122,11 +1179,11 @@ Its gate is part 05's and the macro file is part 06's.
   defines a function or has a `call`.
 - **The `body` is an agent node's body, so it may place a snippet, with or without an `if`.**
   The snippet's `if` is decided at that placement, as everywhere. A macro placement is
-  refused, because the classifier's format is `judgement`, an object. A part placement is
-  refused, because the struct declares no parts: its `prompt.parts` is `null`
-  (`design-rulings.md`, R77). Both use the sentences a hand-written
-  classifier node would get (`open-decisions-proposals.md`, E43; `package-questions.md`, P7; 31 part 05
-  §§ 6.3, 7.2 and 8.3). Not checked: 31's sentence for a macro placed by a node with an object
+  refused, because the classifier's format is `judgement`, an object. It uses the sentence a
+  hand-written classifier node would get (`open-decisions-proposals.md`, E43;
+  `package-questions.md`, P7; 31 part 05 §§ 6.3 and 8.3). A part of the struct's own
+  `prompt.parts` may be placed, as in any agent node's body; E43's refusal of a part is
+  withdrawn (`design-rulings.md`, R103). Not checked: 31's sentence for a macro placed by a node with an object
   format was not looked up by its id.
 - **A macro placed twice in one node has one classifier, and it is called once.** It is asked
   when the macro's own `if` holds, the placing node runs, and every `if` above at least one of
@@ -1304,7 +1361,8 @@ has no fixed seed, publish adds its note and still publishes.
 - **Every node kind, a check and a deliverable may write it.** A deliverable's `expect` holds
   `reads` alone (`names.md`, G16).
 - **`"model": false` refuses a package whose node reads a model-derived input:** one that
-  accepts OCR or is a transcript (§ 9) (`design-rulings.md`, R50).
+  accepts OCR, is a transcript, or whose extraction gives Markdown (§ 9)
+  (`design-rulings.md`, R50 and R110).
 - **`{}` constrains nothing,** and the migration writes it everywhere
   (`migration-round.md`, A11).
 - **A key holds `false` and nothing else.** `"model": false` means no read may carry that
@@ -1325,7 +1383,8 @@ An example: a check that must not depend on a model's output.
 
 If the check's rule reads `node.draft_plan.value`, an agent node's output, publish refuses the
 check. It refuses it too if the rule reads an input whose `source.extract` has `"ocr": true`,
-or a transcript input (`design-rulings.md`, R50).
+a transcript input, or an input whose extraction gives Markdown
+(`design-rulings.md`, R50 and R110).
 
 ## 9. `dependsOn`
 
@@ -1344,10 +1403,16 @@ Part 01 § 6.5 gives the three flags.
 - **A `retrieve` node's output is not model-derived:** no model made it. Its `model` flag is
   `true` only when a value its arguments read is model-derived, since the flag still flows in
   from there (`design-rulings.md`, R11).
-- **An input is model-derived when it accepts OCR (`"ocr": true` in its `source.extract`) or is
-  a transcript,** which audio can fill. A text layer or a DOCX is copied, not recognised. So
-  the `model` flag also starts at such an input, and spreads to what reads it
-  (`design-rulings.md`, R50).
+- **An input is model-derived when it accepts OCR (`"ocr": true` in its `source.extract`), is
+  a transcript,** which audio can fill, **or its extraction gives Markdown.** So the `model`
+  flag also starts at such an input, and spreads to what reads it
+  (`design-rulings.md`, R50 and R110).
+- **Why Markdown counts:** a PDF's headings, tables and reading order come from the document
+  service even when its characters come from the text layer. R50's reason, "copied, not
+  recognised", holds only for an extraction to plain text with `"ocr": false`. This widens R50
+  (`design-rulings.md`, R110).
+- **No fixture changes:** every migrated text input is model-derived already
+  (`design-rulings.md`, R110 and R62).
 - **The flag is worked out at publish.** It follows what the input accepts, not what one job
   sent (`design-rulings.md`, R50).
 - **Not checked:** what 31 records for an input with `channel: image`
@@ -1579,7 +1644,7 @@ agent, detector and service entry.
   agent call. There is no second limit. The limit's new name is the plan's; at 31 it is
   `jobAgentCalls` (`design-rulings.md`, R52).
 - **Not measured:** how many calls the four concept nodes make once rewritten, with two
-  requests for each term (§§ 5.3 and 6; `design-rulings.md`, R52 and R39).
+  requests for each term (§§ 5.3 and 6; `design-rulings.md`, R52, R39 and R104).
 - **Retries are not compared on a rerun** (§ 8.1).
 
 The row's member names at 32 are part 08's; H1 leaves the record to slice 5's plan.
@@ -1634,7 +1699,10 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 | The rerun comparison | none (`null` for every job) | restored, built on `expect.reproducible` | `producers.md`, rounds 7 and 11 |
 | A guard on reads | none | `expect.reads` | `producers.md`, round 11; `names.md`, G7 |
 | Where model-derived starts | at the output of every node whose `producer` isn't `computed` | at the output of an `agent` or a `detect` node; a `retrieve` node's output is not model-derived | `design-rulings.md`, R11 |
-| A model-derived input | not checked: what 31 records for an input with `channel: image` | an input that accepts OCR or is a transcript is model-derived, worked out at publish | `design-rulings.md`, R50 |
+| A model-derived input | not checked: what 31 records for an input with `channel: image` | an input that accepts OCR, is a transcript, or whose extraction gives Markdown is model-derived, worked out at publish | `design-rulings.md`, R50 and R110 |
+| Where a job's value is sent to an outside service | no `detect` or `retrieve` node | always in the request's body, never in the address; a service that can only be asked through its address cannot be used | `design-rulings.md`, R104 |
+| A `null` argument of a `detect` or `retrieve` node | no such node | publish refuses an argument that can be `null`, unless the node's own `if` guards it | `design-rulings.md`, R114 |
+| What an outside service keeps of patient text | not stated | each must be known to keep it no longer than it needs to answer; the facts are owed before the plans of slices 1 and 2 | `design-rulings.md`, R105 |
 | Calls for one reply's content | not read: what 31's code does when one reply is invalid and the next is empty | at most two: `onInvalid` and `onEmpty` share one second try | `design-rulings.md`, R51 |
 | The job's limit of 500 calls | counts agent calls (`jobAgentCalls`) | counts `detect` and `retrieve` calls too; its new name is the plan's | `design-rulings.md`, R52 |
 | `profile.*` where text is sent to a model | the clinician's details are never sent to a model | the same rule refuses it in a classifier's `body`, a macro's `question` and a marker `sentence`, which are new places, and in the `question` of a classifier node written by hand | `design-rulings.md`, R49 and R64 |
@@ -1642,7 +1710,7 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 | `onInvalid` | `"retry"` or `"fail"` on an agent node | a struct `{ action, sentence }` | `names.md`, ruling 25 |
 | An empty value | `failIfEmpty` on an agent node: a sentence or `null` | `onEmpty { action, sentence }` on `agent`, `computed`, `call`, `detect` and `retrieve`; `retry` is new, on `agent` only | `names.md`, rulings 21, 26 and 27, G19 |
 | What counts as empty | blank text or an empty list; 31 does not say what `null` is | also an object whose every member is `null`, blank or an empty list, and a value that is `null` as a whole | `package-questions.md`, P32; `design-rulings.md`, R67 |
-| The settings of a classifier a macro generates | no generated classifier | the macro's `classifier` struct, with what a hand-written classifier node has, `onEmpty` and `prompt` included; its `prompt.parts` must be `null` | `package-questions.md`, P2; `design-rulings.md`, R68 and R77 |
+| The settings of a classifier a macro generates | no generated classifier | the macro's `classifier` struct, with what a hand-written classifier node has, `onEmpty` and `prompt` included; it may have `prompt.parts`, as any agent node | `package-questions.md`, P2; `design-rulings.md`, R68 and R103 |
 | A failed call | always retried by the engine's rules; nothing in the package | `onFailure { action, sentence }` on `agent`, `detect` and `retrieve` | `names.md`, G22 |
 | Failure kinds | ten, hyphenated in the record | the ten in snake_case, and `redirected` | `producers.md`, round 4; `names.md`, G21 |
 | Retry numbers | engine settings only | engine settings, or an entry's own `retry` numbers; the row states those in force | `names.md`, G25, G26 and H14 |
@@ -1670,7 +1738,9 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
    (`design-rulings.md`, R57; § 3.3). The decoding settings and the seed sit there too, by round 11.
    **Ruled:** the members of an agent, a detector, a service and a model entry, and the
    `current` map that marks each name's one current version, a service's and a model's
-   included (`design-rulings.md`, R71 to R76; §§ 3.3 and 3.4).
+   included (`design-rulings.md`, R71 to R76; §§ 3.3 and 3.4). **Ruled:** a service's
+   argument has no `sentIn`; every argument goes in the body (`design-rulings.md`, R104;
+   § 5.3).
 6. **Answered:** the findings format's members are `codes` and `sentence_number`, its enum
    values are the service's in snake_case, and a span's `length` counts code points of the
    stored text (`open-decisions-proposals.md`, E31; §§ 4.3 and 4.4).
@@ -1696,11 +1766,16 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
     (`open-decisions-proposals.md`, E38; § 2.1).
 16. **Ruled:** a new model version from a detector's service is a new version of the model
     entry; the detector's entry carries no `modelVersion` (`design-rulings.md`, R73; § 3.3).
+17. **Ruled:** publish refuses an argument of a `detect` or `retrieve` node that can be `null`,
+    unless the node's own `if` guards it (`design-rulings.md`, R114; §§ 4.2 and 5.1).
+18. **What each outside service keeps of the patient text it is sent.** Ruled as a rule; the
+    facts are a check the agent owes before the plans of slices 1 and 2, and a detector's
+    entry gains no member until then (`design-rulings.md`, R105; §§ 3.3, 4.2 and 5.4).
 
 ### 13.2 Places where two notes disagree and no later ruling settles it
 
 None is left. The six this part listed are ruled (`design-rulings.md`): the retry message after
-a failed quote (R20; §§ 2.3 and 10.2), a search term in the address (R21 and R39; § 5.3), `expect.reproducible` on a classifier (R2; § 8.1), `dependsOn.model` on `detect` and
+a failed quote (R20; §§ 2.3 and 10.2), a search term in the address (R21, R39 and R104; § 5.3), `expect.reproducible` on a classifier (R2; § 8.1), `dependsOn.model` on `detect` and
 `retrieve` nodes (R11; § 9), the names `health_text` and `health_findings` (R10; §§ 4.1 and 4.3),
 and a `detect` node's text (R4; § 4.2).
 
@@ -1713,8 +1788,12 @@ and a `detect` node's text (R4; § 4.2).
   do").
 - **Sending a detector `\n` and converting offsets back** (P20) was not tried on the service.
 - **A search by term in the request's body** (R21) was checked on 2026-12-21: the SNOMED
-  service has such a route, and the lookup is two requests (R39; § 5.3). Not tried: the second
-  request with five ids, the language filter on the body route, the time two requests take.
+  service has such a route, and the lookup is two requests (R39; § 5.3). The second request
+  is now `POST /browser/{branch}/concepts/bulk-load`, read in the server's route list and not
+  called (R104). Not tried: the second request with five ids, the language filter on the body
+  route, the time two requests take.
+- **R105:** not checked: what each Azure service keeps by default of the text it is sent
+  (§§ 3.3, 4.2 and 5.4). **R110:** no fixture was changed for it (§ 9).
 - **The replacement of the four concept nodes** was measured on the stand-in with loose and
   tight prompts; the rate on the model clients will use is not measured, and no rate is set
   (§ 6).

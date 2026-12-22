@@ -529,3 +529,149 @@ the agent took it as this one, which was numbered Q1. The owner then answered th
 
 **Left to slice 3's plan:** the types the two named members may have; whether a `pair` or a
 `join` may stand directly in a condition; the two operations' version numbers.
+
+**R89, corrected the same day (2026-12-22).** The independent review found (finding 1-F6)
+that the check called Document Intelligence, while the Markdown route of the design uses
+Content Understanding on the AI Services resource in Canada Central. The script now has a
+second part, `run_cu.py`: the same two fictional files, `prebuilt-layout`, API `2025-11-01`,
+sent as bytes. It hashes the service's whole structured result, which is what the engine
+builds the Markdown from. Two runs nine seconds apart gave the same structured result for
+both files. Day one therefore covers three things: `prebuilt-read` (the plain-text route),
+the layout model's Markdown (not the design's route, kept for comparison), and Content
+Understanding's structured result (the design's route). **Not checked:** the processing
+location the call used; a real scan; a DOCX, which the engine converts itself and sends
+nowhere.
+
+**Three high findings of the review, checked by the agent (2026-12-22), each holds:**
+R1's heading node is the loop's `returns`, so `.value` and `.items` carry the heading too
+(of 41 fixture loops whose `.content` is read, 3 are also read by `.value` or `.items`,
+counted in `migrated/` without the hand edits: `edge-items-not-run`,
+`example-conditional-sections`, `example-prior-letters`); R20 puts a failed quote's passage
+"on the row", and 31 part 08 says a row is "written once ... and never rewritten"; the
+check-loop example reads `item.state`, which part 05's closed list refuses a gate for.
+
+## Rulings on the independent review's findings (2026-12-22)
+
+`design-review.md` sorts the findings; 28 needed a ruling. Each ruling names its finding.
+
+### First round: the high findings, each as recommended
+
+- **R98 (3-F1). The migration step that added `pdf` to a folder listing `email` is
+  withdrawn** (step 47a). R45's ground was wrong: read in `V31/DeliveryChannels.cs`, 31's
+  `email` kind already sends a link-only message and never reads the document password; only
+  `pdf` attaches. R45's rule stands as a statement of what 31 already does, and the design's
+  sentences that say it "changes 31" are removed. Left to slice 5's plan: whether a folder
+  listing both `email` and `pdf` sends one message or two; at 31 it is one for each kind.
+- **R99 (3-F2). The migration's heading node sits after the loop, not inside it.** The loop is
+  left alone. One `rendered` node is added after it; it writes each heading and each item's
+  text from the loop's `.items`, and every reader of the loop's `.content` is pointed at the
+  new node. So `.value` and `.items` do not change. R1's rule stands: a loop's `.content`
+  writes no heading at 32. This replaces R1's "a node inside the loop ... that is the loop's
+  `returns`" for the migration. Not tried on a package.
+- **R100 (5-F2). A failed quote's nearest passage, and where it differed, go in the job's
+  text,** which the seven-day sweep deletes; the row holds only a hash. R20's "on the row" was
+  the agent's loose wording.
+- **R101 (5-F3). The intake mailbox's retention policy is shortened to seven days.** The
+  owner arranges it, as with R83; no engine work. It covers refused messages too. Read in
+  `docs/CONFIGURATION.md`: the policy is 30 days today, on every folder. Not checked: the
+  mailbox itself, and whether anyone relies on the 30 days to trace a message. This is about
+  the product as it runs today, not only 32.
+- **R102 (2-F1). A node that a check in a check loop reads is needed whenever the check loop
+  is,** with no finer gate, as for a `while` (P5) and nested loops (R69). The check's own
+  `if` may read `item.state`.
+- **R103 (2-F4, 4-F5). R77 is withdrawn.** Its reason was false: a part is a member of the
+  node's header, not a file. A macro's `classifier` may have parts and place them in its
+  body, as any agent node (P7, R68). The part of the accepted E43 that refused a part there
+  is withdrawn too.
+
+### Second round: patient data (2026-12-22), each as recommended
+
+- **R104 (5-F4, 1-F5). Every argument of a `detect` or `retrieve` node goes in the request's
+  body, and a service entry may only use routes that take them there.** Nothing from a job is
+  written in an address. R74's `sentIn` member goes away. The SNOMED lookup's second request
+  uses `POST /browser/{branch}/concepts/bulk-load`, with the ids in the body, in place of the
+  `GET` with `conceptIds` in the address (R39 is changed in this). The route was read in the
+  server's route list and not called. A service that can only be asked through its address
+  cannot be used.
+- **R105 (5-F6). Every outside service that is sent patient text must be known to keep it no
+  longer than it needs to answer.** The design states what each one keeps, from the service's
+  own documentation: the detector, the converter, the OCR service, speech-to-text. One that
+  keeps more comes back to the owner. The agent owes the facts before the plans of slices 1
+  and 2. No member is added to a detector's entry until then. Not checked: what each Azure
+  service keeps by default.
+- **R106 (5-F7). A check's `message` is kept for life,** as at 31, as an exception to the leaf
+  rule: it is always the author's own fixed sentence, and publish refuses one built from
+  data. Not checked: whether 31 already refuses that; if not, the refusal is new at 32.
+- **R107 (5-F11, 3-F12). The release reason's text is stored with the job's text, removed by
+  the same sweep seven days after the job, and readable by the job's owning account.** The
+  clock is the job's, in line with R35. The hash, who and when stay for life. The drafted
+  sentence says "until 7 days after the job finished".
+- **R108 (5-F12). For a 32 job the engine sends a prompt's length to telemetry and not its
+  hash.** A prompt that places only a date or a choice could be rebuilt from the public
+  package. The record keeps each prompt's hash under its own rules. Not checked: whether
+  anything in operations uses the hash in telemetry today.
+- **R109 (5-F13). The "equals the default" flag is written only for an input whose value is
+  itself kept for life.**
+- **R110 (1-F7). An input is model-derived when it accepts OCR, is a transcript, or its
+  extraction gives Markdown.** For Markdown a PDF's headings, tables and reading order come
+  from the document service even when its characters come from the text layer. This widens
+  R50. No fixture changes: every migrated text input is model-derived already (R62).
+
+**Left to slice 5's plan, the owner not objecting:** what a `delivery` entry holds (5-F14);
+who hashes a copy and what the Web sends for it (5-F10); where a copy made while the job is
+still `delivering` is recorded (3-F6).
+
+### Third round: inputs, rules and the migration (2026-12-22), each as recommended
+
+- **R111 (1-F2). The email door keeps two of today's rules.** Numbered files fill a list input
+  in order (`prior_notes-1.pdf`, `prior_notes-2.docx`), and a file named after an input wins
+  over the email's body for that input. Two files that name the same single input refuse the
+  message. This amends R54's "nothing else changed". Read by the reviewer in the intake code;
+  the agent did not open it.
+- **R112 (1-F3). `extract.format` names the input's own format, except that a list input names
+  its element's format, and a transcript names itself.** A rows input `lab_rows` writes
+  `"format": "lab_row"`.
+- **R113 (1-F4). A spreadsheet cell:** for a labelled choice the cell holds the choice's
+  `title`, not its stored value. A cell that does not fit refuses the whole file; the
+  sentence names the row and the column and never quotes the cell. The forms of numbers and
+  dates are slice 1's plan.
+- **R114 (1-F11). Publish refuses an argument of a `detect` or `retrieve` node that can be
+  `null`, unless the node's own `if` guards it,** as for a classifier's question (R18).
+- **R115 (2-F2). A gate over a loop on a snippet folder is expanded at publish** into one
+  condition for each item, joined by `or`, and counted against the size bound. A rule still
+  never reads a snippet. The exact form is slice 4's plan.
+- **R116 (2-F5). `pair` and `join` leave 32.** Pairing stays refused, as at 31. A `pair` of two
+  loops' `.items` has no format a package can write and no place that can hold it. R90 to R97
+  are kept as the starting design. This reverses the placing of #1485 in slice 3
+  (`quick-rulings.md`). #1485 moves to Milestone 44 on GitHub when the owner gives the word
+  to post; nothing is changed there yet.
+- **R117 (2-F6). Inside a `while` body, 31's refusal of a node that is neither returned nor
+  read stays, and `alwaysRun` is not accepted there.** R53 applies outside a `while` body.
+- **R118 (2-F7, 3-F3). The migration moves a hand-wired classifier into a macro only when the
+  node's `if` is `null` and it sits beside the one node that places the macro.** Otherwise
+  it stays a node, with a notice. Not counted: how many of the 8 fixture macros qualify.
+- **R119 (4-F4). A list is one leaf in the record's list of leaves too** (R2, R34). Nothing
+  inside a list is named there. A generated `judgement` classifier has three leaves:
+  `answer`, `reason`, `evidence`.
+- **R120 (3-F14). Publish reads only the package, never the migration's notices.** A hand edit
+  whose rewriter output is valid is tracked by the migration's report alone. Part 09's
+  sentence that publish refuses until every hand edit is made is reworded.
+
+**All 28 findings that needed a ruling are ruled** (R98 to R120, with three left to slice 5's
+plan). Of the review's 70 distinct findings: 36 corrected, 28 ruled, 5 checks (one done,
+1-F6), 1 a plan's matter.
+
+**Follow-ons found while the parts were revised (2026-12-22), not ruled:**
+
+- **R83's proxy must pass two `POST` routes, not one,** since R104 moves the lookup's second
+  request to `POST /browser/{branch}/concepts/bulk-load`. Whoever arranges the proxy should
+  pass both. In read-only mode of the server, whether `POST` searches still answer is not
+  checked.
+- **R62's way out does not work for a Markdown input.** R62 says an author keeps an input from
+  being model-derived by writing `ocr: false`. Under R110 a Markdown extraction is
+  model-derived whatever `ocr` says. For such an input the way out is plain text, or no
+  extraction.
+- **Left "not ruled" by the revisers:** which format `extract.format` names on a list of
+  `document` or `image` (R112 against R3); whether `with` may still hold a literal `null`
+  (R114); the class of the `evidence` leaf in the record's list of leaves (R119); and two
+  sentences for the sentence review.

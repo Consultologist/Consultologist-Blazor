@@ -55,8 +55,8 @@ publish, with a sentence (31 part 05 § 2).
   joining strings with `+`; a `for` over anything but a list; the `for` options `limit:`,
   `offset:` and `reversed`; `for.rindex`, `for.length` and `for.changed`; index access such as
   `list[0]` (31 part 05 § 2.1).
-- **Index access stays refused at 32.** The pairing round allows two lists to be paired where
-  publish can prove the match, and still refuses `list[n]` anywhere (`quick-rulings.md`, #1485).
+- **Index access stays refused at 32.** Pairing two lists stays refused too, as at 31, and
+  `list[n]` is refused anywhere (`design-rulings.md`, R116; part 03 § 9).
 - **A body compares with `==` and `!=`,** only inside a body `if` (31 part 05 § 2.1).
 
 ### 2.2 Built-ins
@@ -175,7 +175,7 @@ The table is 31's (31 part 05 § 3.1) with the changes of the placements and mac
 | snippet body | what the template that places it reads and places | what that template may not | 31 part 05 § 3.2; `placements.md`, "What may nest" |
 | question (a node's, or a macro's `classifier.question`) | simple placements of package text and kept leaves (§ 13.3) | a body `if`, a `for`, a renderer pipe; a free input; an open node output; `profile.*`, in a macro's question and in the question of a classifier node written by hand | `producers.md`, round 8; `gates.md`, ruling 13; `design-rulings.md`, R49 and R64 |
 | marker sentence | plain text, and snippets that are plain text only (§ 11.3) | everything else, `profile.*` included | `macros-round.md`, M19 and M20; `design-rulings.md`, R49 |
-| classifier body | what a node's body reads; checked at each place the macro is placed. Inside a function, what a prompt there may read (§ 13.2; not tried on any package) | `profile.*`; inside a function `input.*`, a node outside and `run.*`; see § 13.2 | `package-questions.md`, P7; `design-rulings.md`, R49 and R70; `open-decisions-proposals.md`, E54 |
+| classifier body | what a node's body reads, the parts of its own `classifier.prompt.parts` included (`design-rulings.md`, R103); checked at each place the macro is placed. Inside a function, what a prompt there may read (§ 13.2; not tried on any package) | `profile.*`; inside a function `input.*`, a node outside and `run.*`; see § 13.2 | `package-questions.md`, P7; `design-rulings.md`, R49 and R70; `open-decisions-proposals.md`, E54 |
 | `rendered` node | `node.*`, `input.*`, `check.*`, `item`, `pass`, `param`, `snippet.*`, the `renderer.` pipe, `run.*` | `profile.*`, `part.*`, `macro.*`, `deliverable.*` | 31 part 05 § 3.1; `macros-round.md`, M3 |
 | renderer | its piped `value` only | everything else, the `renderer.` pipe included | 31 part 05 § 3.1 |
 | deliverable | `node.*`, `input.*`, `snippet.*`, `check.*` (not its own), `profile.*`, `run.*`, the `renderer.` pipe | `item` and `pass` outside its own `for`, `part.*`, `macro.*`, `deliverable.*` | 31 part 05 § 3.1; `macros-round.md`, M3 |
@@ -883,6 +883,12 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   each item (`gates.md`, ruling 15).
 - **Where the macro is placed in a part, or sits in a folder with an `if`, the classifier is
   asked only when every `if` above it holds** (`design-rulings.md`, R17; § 10.1).
+- **A snippet's `if` is one of the `if`s above.** A snippet with an `if` may place a macro
+  (§ 6.4), and its `if` is evaluated at each placement (§ 6.1). Where the macro is placed
+  through such a snippet, the snippet's `if` must hold too, or that placement cannot be offered
+  and the classifier is not asked for it. R17 names a part and a macro folder; E45's "every
+  `if` above at least one of the placements" covers the snippet
+  (`open-decisions-proposals.md`, E45; `design-rulings.md`, R17).
 - **A macro placed twice in one node still has one classifier** (`gates.md`, ruling 15). It is
   called once, when every `if` above at least one of the placements holds
   (`open-decisions-proposals.md`, E45; § 10.1).
@@ -911,13 +917,15 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   snippet's `if` is decided at that placement, as everywhere (`open-decisions-proposals.md`,
   E43; `package-questions.md`, P7).
 - **A macro placement is refused in the body,** because the classifier's format is `judgement`,
-  an object. **A part placement is refused.** Both use the sentences a hand-written classifier
-  node would get (`open-decisions-proposals.md`, E43; 31 part 05 §§ 7.2 and 8.3). Not checked:
-  31's sentence for a macro placed by a node with an object format was not looked up by its id.
-- **In a macro's `classifier`, `prompt.parts` must be `null`,** and so no part exists to place.
-  A part's text is a file in its node's folder, and a macro is one file with no folder to hold
-  it. A classifier node written by hand may have parts, as any agent node
-  (`design-rulings.md`, R77, which keeps E43 and narrows R68 by one member's value; § 13.4).
+  an object. It uses the sentence a hand-written classifier node would get
+  (`open-decisions-proposals.md`, E43; 31 part 05 § 8.3). Not checked: 31's sentence for a
+  macro placed by a node with an object format was not looked up by its id.
+- **A macro's `classifier` may have `prompt.parts` and place them in its body,** as any agent
+  node (`package-questions.md`, P7; `design-rulings.md`, R68). A part is a member of the
+  node's header, not a file, and the struct holds it as a node does (part 01 § 7.2). R77,
+  which required `null`, is withdrawn: its reason was false. The part of the accepted E43
+  that refused a part placement in the body is withdrawn too (`design-rulings.md`, R103;
+  § 13.4). A part is placed as in a node's body (§ 5.2).
 - **Inside a function the body may read what a prompt inside that function may read:**
   `param.<id>`, the function's own nodes, `item` and `pass` of loops inside it, and snippets the
   function owns or lists in `uses`. Not tried on any package (`open-decisions-proposals.md`,
@@ -1013,8 +1021,9 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
 - **The struct has what a hand-written classifier node has:** the eight members of P2, and
   `onEmpty` and the whole `prompt` (`format`, `parts`, `markers`) (`design-rulings.md`, R68;
   `open-decisions-proposals.md`, E40; part 01 § 12.1).
-- **`prompt.parts` must be `null` in the struct.** The member is required, and publish refuses
-  any other value. This narrows R68 by one member's value (`design-rulings.md`, R77; § 13.2).
+- **`prompt.parts` is written as on an agent node:** `null` or `{}` for none, or the
+  classifier's parts, which its body may place. R77, which required `null`, is withdrawn
+  (`design-rulings.md`, R103; § 13.2).
 - **`onInvalid`, `onEmpty`, `onFailure` and `expect` are written as on an agent node,** each by
   the author. `expect` has `reproducible` and `reads` (`package-questions.md`, P2;
   `open-decisions-proposals.md`, E40; `design-rulings.md`, R68).
@@ -1023,7 +1032,8 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   `open-decisions-proposals.md`, E40).
 - **The migration writes the values that keep 31:** `onEmpty` from the node's `failIfEmpty`
   (`null` becomes `accept`), `"reads": {}`, `prompt.format` `plaintext`, the node's `ordered`,
-  and `"parts": null` (`open-decisions-proposals.md`, E40; `design-rulings.md`, R68 and R77).
+  and the node's own `parts`, carried over as they are (`open-decisions-proposals.md`, E40;
+  `design-rulings.md`, R68 and R103).
 - **These are settings of a call that a model answers.** The generated classifier has not been
   tried on a model (N2). Not checked: all 9 `judgement` nodes in the fixtures have
   `"failIfEmpty": null` and `"ordered": false`, so no fixture has a sentence to carry over. A
@@ -1075,7 +1085,8 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
 The body is as in § 8.4. `expect.reproducible` names each leaf of the `judgement`; the list
 `evidence` is one leaf (`design-rulings.md`, R2). `prompt` and `onEmpty` are written as on a
 hand-written classifier node; `markers` has no effect here (`design-rulings.md`, R68).
-`"parts": null` is the only value the struct may hold there (`design-rulings.md`, R77).
+`"parts": null` says this classifier has no parts; it could have some, as any agent node
+(`design-rulings.md`, R103).
 
 What happens, for `nodes/draft_plan.md`, which places the macro:
 
@@ -1178,17 +1189,27 @@ block Markdown, body `## {{ value.heading }}`). In a `rendered` node inside the 
 ```text
 {{ item.value | renderer.section_heading }}
 
-{{ node.sections.draft.content }}
+{{ node.draft.content }}
 ```
 
 For the item `history` the first line renders as `## History of the present illness`. The use
-has its own sub-row, `…/render:1`.
+has its own sub-row, `…/render:1`. The node reads its sibling `draft` by bare id: only a body's
+`returns` takes the qualified form `node.sections.draft` (31 part 04 § 1; part 05 § 2.3).
 
 **A loop's `.content` writes no heading at 32.** 31 wrote `## <item name>` over each item's text
-(31 part 04 § 2.5). At 32 each heading is written by a node inside the loop, as the `rendered`
-node of this example does, or with `## {{ item.value.title }}`, a blank line, then the item's
-text. The migration writes such a node by rule, so no document changes
-(`design-rulings.md`, R1). The loop's side is part 05's.
+(31 part 04 § 2.5). At 32 a heading is written by a node (`design-rulings.md`, R1). An author
+may write it inside the loop, as the `rendered` node of this example does; where that node is
+the loop's `returns`, the heading is in the loop's `.value` and `.items` too. The migration
+does not do that. It adds one `rendered` node after the loop, which goes over the loop's
+`.items` and writes each heading and each item's text, and it points every reader of the
+loop's `.content` at that node. The loop is left alone. Not tried on a package
+(`design-rulings.md`, R99; part 09 § 6.2 has the node). R1 says "so no
+document changes". That holds where the field is not empty after trimming, has no white space
+around it and is at most 120 characters. 31's heading was the item's name: the field trimmed,
+cut to 120 characters ending in "…", or the position name ("Sections 2") when the field was
+empty. The migrated node writes the field as it is (31 part 04 § 2.7;
+`V31/Run/PlanRunner.Loops.cs`, `Name`). Not counted: whether any fixture has such a value. The
+loop's side is part 05's.
 
 ## 16. Line endings
 
@@ -1254,7 +1275,7 @@ text. The migration writes such a node by rule, so no document changes
 | each placing node | an `agent` node with a text format that suits the macro's format | 31 part 05 § 8.3 |
 | the chains | no cycle; nesting at most 15 | `placements.md`, "What may nest" |
 | `prompt.markers` | present on every agent node; `sentence` is `true` or a string; a string holds only plain text and plain snippets, and no `profile.*` | `macros-round.md`, M10, M19 and M20; `design-rulings.md`, R49 |
-| each `classifier` | every member of part 01 § 12.1 is written, `onEmpty` and `prompt` included (`design-rulings.md`, R68); `prompt.parts` is `null` (`design-rulings.md`, R77); the body at each place the macro is placed; the question's rules; `item` only for a macro placed inside loops over a snippet folder; no `profile.*` in the body or the question | `package-questions.md`, P7; `macros-round.md`, M15; `design-rulings.md`, R49 |
+| each `classifier` | every member of part 01 § 12.1 is written, `onEmpty` and `prompt` included (`design-rulings.md`, R68); a part placed in the body is one of the struct's own `prompt.parts` (`design-rulings.md`, R103); the body at each place the macro is placed; the question's rules; `item` only for a macro placed inside loops over a snippet folder; no `profile.*` in the body or the question | `package-questions.md`, P7; `macros-round.md`, M15; `design-rulings.md`, R49 |
 | a classifier node's `question`, written by hand | no `profile.*`, as in a macro's `question` | `design-rulings.md`, R64 |
 | a `judgement`'s `answer` in a rule | only `=== true`, `=== false`, `=== null` and `!== null`; `!== false`, a bare `!`, `!== true` and a bare read are refused | `producers.md`, round 8; `design-rulings.md`, R65 |
 
@@ -1310,8 +1331,8 @@ The rewriter's steps for this topic; part 09 has the whole migration:
 | `"markers": { "ordered": <the node's value today>, "sentence": true }` on every agent node | `macros-round.md`, M17 |
 | `prompt.format` is `plaintext` on every agent node | `formats.md`, #1546 |
 | the 30-to-31 migration's wording on how to write a marker is removed from each instruction where it is found; wording an author changed is left; each file is reported | `macros-round.md`, M16 |
-| a hand-wired classifier that only its macro's `if` reads is moved into the macro's `classifier` struct with its body unchanged; the `question` is a hand edit | `gates.md`, ruling 14; `migration-round.md`, A2 |
-| the moved classifier's settings keep 31: `onEmpty` from the node's `failIfEmpty` (`null` becomes `accept`), `"reads": {}`, `prompt.format` `plaintext`, the node's `ordered`, and `"parts": null` | `open-decisions-proposals.md`, E40; `design-rulings.md`, R68 and R77 |
+| a hand-wired classifier that only its macro's `if` reads is moved into the macro's `classifier` struct with its body unchanged; the `question` is a hand edit. The move keeps the macro's meaning only where the `if` read the answer as `=== true`, alone or as a term of an `and`: a generated classifier offers its macro on `true` only, and only when the macro's own `if` holds (§ 13.1). A read as `=== false`, or inside an `or`, would change which runs offer the macro; part 09 § 4.7, step 51, has the step and what it does then. **The move is made only when the node's own `if` is `null` and the node sits beside the one node that places the macro.** Otherwise it stays a node, with a notice. So no moved node has an `if` to carry, and the one call does not become one for each item or each placing node. Not counted: how many of the 8 fixture macros qualify | `gates.md`, ruling 14; `migration-round.md`, A2; `design-rulings.md`, R118; part 01 § 12.1 |
+| the moved classifier's settings keep 31: `onEmpty` from the node's `failIfEmpty` (`null` becomes `accept`), `"reads": {}`, `prompt.format` `plaintext`, the node's `ordered`, and the node's own `parts`, carried over | `open-decisions-proposals.md`, E40; `design-rulings.md`, R68 and R103 |
 | before that hand edit the rewriter writes `"question": []` and leaves the body as it was, with the question still on its last line; publish refuses the empty question, and the notice names the file and the member | `open-decisions-proposals.md`, E80 |
 | where a macro's `if` reads more than one hand-wired classifier, none is moved: each stays a node, the macro keeps `"classifier": null` and every read, and one notice names the macro and the classifiers | `open-decisions-proposals.md`, E46 |
 | `"classifier": null` on every other macro | `migration-round.md`, A11 |
@@ -1344,7 +1365,7 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
 | How to write a marker | in each macro's `instruction`, by the author | once for each prompt, from `prompt.markers.sentence`, at the end of the prompt | `macros-round.md`, M4, M10 and M11 |
 | The `instruction` | says only where | says what the text is and where it goes | `macros-round.md`, M6 |
 | "In order" | the order of the macros' placements | the order of the offered numbered placements | `macros-round.md`, M14 |
-| A macro's classifier | a hand-written `judgement` node read by the macro's `if` | also the `classifier` struct, from which publish generates the node; the struct has what a hand-written classifier node has, `onEmpty` and `prompt` included; its `prompt.parts` must be `null` | `gates.md`, ruling 15; `package-questions.md`, P2; `design-rulings.md`, R68 and R77 |
+| A macro's classifier | a hand-written `judgement` node read by the macro's `if` | also the `classifier` struct, from which publish generates the node; the struct has what a hand-written classifier node has, `onEmpty` and `prompt` included; it may have `prompt.parts`, as any agent node | `gates.md`, ruling 15; `package-questions.md`, P2; `design-rulings.md`, R68 and R103 |
 | A classifier's question | inside its prompt, on its last line | the `question` member, sent after the body and one blank line, which is the same text | `producers.md`, round 8; `open-decisions-proposals.md`, E41 |
 | A macro placed twice in one node | not possible: a macro is placed at most once | allowed; its one generated classifier is called once, when every `if` above at least one placement holds | `placements.md`; `open-decisions-proposals.md`, E45 |
 | Reserved ids | 31's list | also `title`, `instruction` and `text`, in singular and plural | `open-decisions-proposals.md`, E21; part 01 § 18.1 |
@@ -1361,7 +1382,7 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
 | The dialect's statements and built-ins | 31 part 05 § 2 | unchanged | no ruling |
 | A body `if` | recorded facts only | unchanged | `gates.md`, ruling 18 |
 | The reply | never rendered; markers replaced literally | unchanged | 31 part 05 § 8.6 |
-| A loop's `.content` | `## <item name>` over each item's text | no heading; a node inside the loop writes it | `design-rulings.md`, R1 |
+| A loop's `.content` | `## <item name>` over each item's text | no heading; a node writes it, and the migration adds a `rendered` node after the loop | `design-rulings.md`, R1 and R99 |
 
 ## 21. Not ruled, and left to the plans
 
@@ -1379,14 +1400,16 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
    says about a marker written without its number (§ 12.3).
 6. **How a part's placements appear in the record** (§ 5.2).
 7. **The refusal sentences** for a bare `macro.<id>` and a bare `part.<id>` (§ 17).
-8. **Answered:** a classifier's `body` may place a snippet, with or without an `if`; a macro and
-   a part are refused in it (`open-decisions-proposals.md`, E43; § 13.2).
+8. **Answered:** a classifier's `body` may place a snippet, with or without an `if`; a macro
+   is refused in it (`open-decisions-proposals.md`, E43; § 13.2). **Ruled:** a part is not
+   refused; E43's refusal of a part is withdrawn (`design-rulings.md`, R103; § 13.2).
 9. **Answered:** a snippet is placed in a question as `{{ snippet.<id>.content }}`, and it must
    have `"if": null` (`open-decisions-proposals.md`, E44; § 13.3).
 10. **The generated classifier:** its id and row key (slice 4's plan). **Ruled:** the struct
     has `onEmpty`, `expect.reads` and the whole `prompt` (`design-rulings.md`, R68;
-    `open-decisions-proposals.md`, E40; § 13.4). **Ruled:** its `prompt.parts` must be `null`,
-    and a part placed in its `body` is refused (`design-rulings.md`, R77; § 13.2).
+    `open-decisions-proposals.md`, E40; § 13.4). **Ruled:** it may have `prompt.parts`
+    and place them in its `body`, as any agent node; R77 is withdrawn
+    (`design-rulings.md`, R103; § 13.2).
 11. **Round 8's conditions for combining, checked against macros with different `if`s,** left to
     slice 4's plan for the day the switch exists (`gates.md`, ruling 17).
 12. **The locale in templates.** **Ruled:** a template may read `run.locale`, and only a
@@ -1408,6 +1431,9 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
 18. **Answered:** a generated classifier whose macro is placed twice in one node is called once,
     when every `if` above at least one of the placements holds (`open-decisions-proposals.md`,
     E45; § 10.1).
+19. **Ruled:** the migration moves a hand-wired classifier into a macro only when the node's
+    `if` is `null` and it sits beside the one node that places the macro; otherwise it stays a
+    node, with a notice (`design-rulings.md`, R118; § 19).
 
 ### 21.2 Places where two notes disagree and no later ruling settles it
 
@@ -1419,9 +1445,10 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
    `open-decisions-proposals.md`, E43: a part placement is refused in the body, "because the
    struct declares no parts".
    `design-rulings.md`, R68: the struct has "the whole `prompt` (`format`, `parts`, `markers`)".
-   **Ruled:** in a macro's `classifier`, `prompt.parts` must be `null`, and a part placed in
-   its body is refused. This keeps E43 and narrows R68 by one member's value
-   (`design-rulings.md`, R77; § 13.2).
+   **Ruled:** R68 stands whole. A macro's `classifier` may have `prompt.parts` and place
+   them in its body, as any agent node. R77, which had kept E43 here, is withdrawn, and so is
+   E43's refusal of a part: a part is a member of the node's header, not a file
+   (`design-rulings.md`, R103; § 13.2).
 
 No disagreement was found between the notes and `01-files-and-members.md` on this topic.
 
@@ -1439,6 +1466,8 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
 - **A generated classifier inside a function, and a loop over a parameter as a loop over a
   snippet folder** (`open-decisions-proposals.md`, E53 and E54; `design-rulings.md`, R70): not
   tried on any package. No fixture defines a function or has a `call`.
+- **The moved classifier** (`design-rulings.md`, R118; § 19): how many of the 8 fixture macros
+  qualify was not counted.
 - **The marker measurement used one closed-weight model.** It is repeated when an open-weight
   model is chosen (`quick-rulings.md`, #1465; `package-questions.md`, P29).
 - **The dialect's white-space rules on `\r\n` text** are not recorded as tested (§ 16.4).

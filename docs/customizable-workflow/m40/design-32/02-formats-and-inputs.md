@@ -59,11 +59,15 @@ agent's format is never inline" (`formats.md`, #1426).
   formats (31 part 02 § 4). At 32 a one-off enum needs a file, and an enum is a string
   (`formats.md`, #1426; part 01 § 1.1).
 - **A package defines no other scalar format.** A package's format file is an object, an array,
-  or an enum (plain or labelled, nullable or not). Any other scalar file, such as a nullable
-  number or a bare `string`, is refused, with 31's sentence. A nullable number is written as a
-  leaf inside an object format, or the built-in `number` is used on an input that is not
-  required (`open-decisions-proposals.md`, E4; 31 part 02 § 4). Not checked: whether 31's
-  sentence needs the word "enum" added; that is the sentence review's.
+  an enum (plain or labelled, nullable or not), or the union file of § 1.1. Any other scalar
+  file, such as a nullable number or a bare `string`, is refused, with 31's sentence. A nullable
+  number is written as a leaf inside an object format, or the built-in `number` is used on an
+  input that is not required (`open-decisions-proposals.md`, E4; 31 part 02 § 4). Not checked:
+  whether 31's sentence needs the word "enum" added; that is the sentence review's.
+- **The union file is the fourth kind of format file.** Its root is `anyOf` and it has no
+  `type`. It is the format an `if` or a `case` names when its bodies return different formats
+  (`open-decisions-proposals.md`, E57). It is never an input's format (§ 2.2) and is never sent
+  to a model (part 01 § 14.1, the row `anyOf`).
 - **A list of `check_result` is a file in each package that has a check loop.** No built-in is
   added. The rewriter makes the file once for a package, and every check loop of the package
   names it. The file has the fixed name `check_results`
@@ -74,6 +78,13 @@ agent's format is never inline" (`formats.md`, #1426).
   (`package-questions.md`, P34).
 - **The findings format is `health_findings`,** and the health detector's entry is `health_text`
   (`design-rulings.md`, R10).
+- **This part names `health_findings` and `span` and does not give their files.** What is ruled
+  of them is in part 04 § 4.3: `span` is `{ text, offset, length }`, counted in Unicode code
+  points, and a `health_findings` value holds `findings` and `relations`
+  (`producers.md`, round 3, "The findings format", and round 6;
+  `open-decisions-proposals.md`, E31). **Not written in any part, and no source gives it:** a
+  relation's members, the full enum value lists, which members may be `null`, and each field's
+  `title`. So the format file cannot be written out yet.
 
 ### 1.3 The dialect
 
@@ -618,6 +629,10 @@ template that reads `input.referral_letter.content` is refused at publish, becau
 - **The record says when a value is the default.** The input's header entry gains a flag saying
   the submitted value equals the package's default. The engine computes it; Create does not
   report whether a field was touched (`input-kinds.md`, § The input declaration).
+- **The flag is written only for an input whose value is itself kept for life**
+  (`design-rulings.md`, R109). The header is kept for life and the default is in the public
+  package, so the flag would otherwise state a dropped value for life. An unmarked number or
+  date input with a default gets no flag (§ 1.7).
 - **A per-run macro choice is a required boolean with a default.** 31's optional booleans are
   rewritten by the migration, and the macros' conditions become plain reads. The default is
   `false` where the macro's `if` was `=== true` and `true` where it was `!== false`
@@ -635,7 +650,8 @@ A worked example. `include_follow_up` in part 01 § 4 is `"format": "boolean"` w
 `"entry": { "required": true, "default": false }`. On Create the clinician sees the choice set to
 "no" and may change it. The macro's `if` is the plain read
 `{ "var": "input.include_follow_up.value" }`. If the clinician leaves it, the job records `false`
-and the header says the value equals the default. A direct caller that leaves the input out is
+and the header says the value equals the default: a boolean's value is kept for life, so the
+flag is written (`design-rulings.md`, R109). A direct caller that leaves the input out is
 refused at the start, since it is required. An email that leaves it out runs with `false`, and
 the record says the door applied the default.
 
@@ -681,9 +697,10 @@ unasked (`input-kinds.md`, § Extraction).
   documents only with it. An earlier run's deliverable is text already and needs no extraction
   (`open-decisions-proposals.md`, E14; 31 part 02 § 8.2; § 2.8). Not checked: how Create's
   picker offers earlier runs today, in the code.
-- **Where the input's value is the extracted thing, `format` names the input's own format:**
-  text, a transcript, rows (`package-questions.md`, P15; `design-rulings.md`, R3). For a list
-  input it names the element's format (`package-questions.md`, P16).
+- **`format` names the input's own format, except that a list input names its element's
+  format, and a transcript names itself** (`design-rulings.md`, R112; `package-questions.md`,
+  P15 and P16). A transcript is a list of turns and still writes `"format": "transcript"`. A
+  rows input is a list input: `lab_rows` writes `"format": "lab_row"` (§ 5).
 - **Where the input's value is the file itself, `format` names the text format its `.content`
   is given in:** `plaintext` or block Markdown on a `document`, `plaintext` only on an `image`
   (`input-kinds.md`, § Extraction; `design-rulings.md`, R3).
@@ -704,16 +721,22 @@ What it means for each kind of input:
 | `plaintext` | `plaintext` | `true` or `false` | the file's text as `.content` and `.value` | `input-kinds.md`, § Extraction; `package-questions.md`, P15 |
 | block Markdown | `{ "$ref": "markdown", "x-layout": "block" }` | `true` or `false` | Markdown from the converter (§ 3). A `.content` read of it stands alone on its line | `input-kinds.md`, § Extraction |
 | a list of a text format | the element's format | `true` or `false` | each element is typed text, a document or an earlier run's deliverable, in the order sent | `package-questions.md`, P16; `input-kinds.md`, § Arrays and limits |
-| `transcript` | `transcript` | `false` | the turns (§ 4) | `package-questions.md`, P15 |
-| a list of rows | the rows' format | `false`, since no page is read | the rows of a CSV or XLSX file (§ 5) | `package-questions.md`, P15; `input-kinds.md`, § The spreadsheet door |
+| `transcript` | `transcript`: it names itself, though its value is a list | `false` | the turns (§ 4) | `package-questions.md`, P15; `design-rulings.md`, R112 |
+| a list of rows | the element's format, one row's: `lab_row` for the input `lab_rows` | `false`, since no page is read | the rows of a CSV or XLSX file (§ 5) | `design-rulings.md`, R112; `input-kinds.md`, § The spreadsheet door |
 | `document` | `plaintext`, or `{ "$ref": "markdown", "x-layout": "block" }` | `true` or `false` | the file's text as `.content`, beside `.value` | `input-kinds.md`, § Extraction; `design-rulings.md`, R3 |
 | `image` | `plaintext` | `true`; `false` is refused at publish | its OCR text as `.content`, beside `.value` | `input-kinds.md`, § Extraction; `design-rulings.md`, R3; `open-decisions-proposals.md`, E13 |
 
 No row is needed for inline Markdown: an input may not be inline Markdown (§ 2.2), so P16's
 clause that refuses it an `extract` has nothing to act on (`design-rulings.md`, R6).
 
-For example, the `referral_letter` input of § 2.3 gives its text as block Markdown, beside the
-file, when its `source` is written:
+The table has no row for a list of `document` or of `image` (§ 2.8) that sets `extract`, and no
+source decides one. P16 says a list names its element's format. R3 says an input whose value is
+the file names the text format of its `.content`. No note gives a read path for one element's
+`.content`. R112 states the rule for a list input and does not name this case. So what
+`extract.format` holds on such a list, and how its text is read, is not ruled.
+
+For example, the `referral_letter` input of § 2.3 has `"extract": null` there. It gives its
+text as block Markdown, beside the file, when its `source` is written this way instead:
 
 ```json
 {
@@ -742,20 +765,26 @@ A template may then read `input.referral_letter.content`, and `.value` still sen
   to run (`design-rulings.md`, R89; § 8.3).
 - **A package cannot read the producer of an extraction** in this version (`producers.md`,
   round 1).
-- **An input is model-derived when it accepts OCR (`"ocr": true`) or is a transcript,** which
-  audio can fill. A text layer or a DOCX is copied, not recognised, so an input with
-  `"ocr": false` that is not a transcript is not model-derived (`design-rulings.md`, R50).
+- **An input is model-derived when it accepts OCR (`"ocr": true`), is a transcript, or its
+  extraction gives Markdown** (`design-rulings.md`, R110, which widens R50). Audio can fill a
+  transcript. For Markdown a PDF's headings, tables and reading order come from the document
+  service even when its characters come from the text layer (§ 3.1).
+- **An input whose extraction gives `plaintext` with `"ocr": false`, and that is not a
+  transcript, is not model-derived.** Its text layer is copied, not recognised
+  (`design-rulings.md`, R50 and R110).
 - **The flag is worked out at publish.** It follows what the input accepts, not what one job
-  sent: an input with `"ocr": true` is model-derived also on a job that sent typed text
-  (`design-rulings.md`, R50).
+  sent: an input with `"ocr": true`, or with a Markdown extraction, is model-derived also on a
+  job that sent typed text (`design-rulings.md`, R50 and R110).
 - **An author's `expect.reads: { "model": false }` then refuses a package that reads such an
   input** (`design-rulings.md`, R50; part 01 § 6.4). Not checked: what 31 records for an input
   with `channel: image`.
 - **Every migrated text input is model-derived.** The migration writes `"ocr": true` on every
   text input (part 09 § 4.4, step 33a), so a `computed` node that reads one directly is
   recorded `dependsOn.model: true`. An author who wants `false` writes `"ocr": false` on that
-  input. Agent nodes are model-derived already; choices, numbers and dates are not text
-  inputs (`design-rulings.md`, R62). Not counted: how many `computed` nodes in the fixtures
+  input (`design-rulings.md`, R62); where its extraction gives Markdown the input stays
+  model-derived all the same (`design-rulings.md`, R110). Agent nodes are model-derived
+  already; choices, numbers and dates are not text inputs (`design-rulings.md`, R62). R110
+  changes no fixture: every migrated text input is model-derived already. Not counted: how many `computed` nodes in the fixtures
   read a text input directly.
 - **Typed inputs and extracted documents are converted to `\r\n` on arrival**
   (`quick-rulings.md`, #1465, point 5). The line endings of extracted documents were not measured.
@@ -807,7 +836,10 @@ A clinician may type into `consult_draft` or give it a DOCX or a PDF with a text
 PDF is refused there, because `ocr` is `false`. `earlier_notes` takes several items, each typed,
 a document, a scan or an earlier run's deliverable. Each file has its own extraction row.
 `earlier_notes` accepts OCR, so it is model-derived, and a node that reads it has
-`dependsOn.model` as `true`. `consult_draft` is not model-derived (`design-rulings.md`, R50).
+`dependsOn.model` as `true`. `consult_draft` is model-derived too, although its `ocr` is
+`false`: its extraction gives Markdown, and the document service gives a PDF's structure
+(`design-rulings.md`, R110). With `"format": "plaintext"` in its `extract` and `"ocr": false`
+it would not be (`design-rulings.md`, R50).
 
 ### 2.7 The file kinds beyond the kinds table
 
@@ -817,13 +849,19 @@ input, and there is still no audio input type (`design-rulings.md`, R9):
 
 | File | Accepted |
 |---|---|
-| a plain-text file | wherever `extract` is set |
+| a plain-text file | on a text input, or a list of a text format, that sets `extract` |
 | TIFF | as a scan, where `ocr` is `true` |
-| HTML | for a plain-text extraction; refused for Markdown |
+| HTML | on the same inputs, for a plain-text extraction; refused for Markdown |
 | audio | fills a `transcript` input, when speech-to-text is set up |
 
 Not checked: whether anyone uses them, and whether the Markdown service takes TIFF
 (`package-questions.md`, P18).
+
+- **A plain-text or an HTML file is never a `document` value.** P18 says a plain-text file is
+  accepted "wherever `extract` is set". A `document` input sets `extract` too, but its file must
+  be one of the catalogue's media types, and those are PDF and DOCX only (§ 2.3;
+  `open-decisions-proposals.md`, E11, which is later than P18). So the two rows hold where the
+  input's value is the extracted text, as the TIFF row does.
 
 - **TIFF is never a file value.** It is not among the `image` format's media types (§ 2.3). It
   is taken only as a scan on a text input with `ocr: true`, where the value is the extracted
@@ -901,6 +939,9 @@ package keeps "extracted text, as at 30" (`input-kinds.md`, § The converter).
   service's dated version and marked best effort. The higher price is accepted
   (`input-kinds.md`, § The converter).
 - **`plaintext` does not pay for structure** (`input-kinds.md`, § The converter).
+- **An input whose extraction gives Markdown is model-derived,** whatever its `ocr`: on the
+  second row the headings, tables and reading order come from the service even though the
+  characters come from the text layer (`design-rulings.md`, R110; § 2.6).
 - **DOCX conversion reads everything, the equation included, with no HTML step.** List numbering
   and heading styles are the engine's to resolve. It is pinned by golden files
   (`input-kinds.md`, § The converter).
@@ -1048,7 +1089,7 @@ Not measured or not checked; each is a check for the converter slice unless mark
   (`input-kinds.md`, § Transcripts; `producers.md`, round 1).
 - **A `transcript` input is model-derived,** since audio can fill it. The flag follows what the
   input accepts, so it holds also on a job that sent a `.vtt` file or pasted text
-  (`design-rulings.md`, R50; § 2.6).
+  (`design-rulings.md`, R50 and R110; § 2.6).
 - **A text input refuses a transcript file,** with a sentence pointing to a `transcript` input
   (`input-kinds.md`, § Transcripts).
 
@@ -1094,12 +1135,20 @@ can subtract them; how a rule reaches one turn of the list is part 03's.
 
 A CSV or XLSX file fills an array-of-objects input (`input-kinds.md`, § The spreadsheet door).
 
-- **It is opened by `source.extract`,** so it is explicit too. `format` names the rows' format
-  and `ocr` is `false` (`package-questions.md`, P15).
+- **It is opened by `source.extract`,** so it is explicit too. `format` names the element's
+  format, one row's, and `ocr` is `false` (`package-questions.md`, P15; `design-rulings.md`,
+  R112; § 2.6).
 - **Header cells match the properties' `title`s exactly,** after trimming.
 - **An unknown column refuses the file,** and so does a missing column whose property is not
   nullable.
 - **An empty cell is `null`.**
+- **For a labelled choice the cell holds the choice's `title`,** not its stored value
+  (`design-rulings.md`, R113; § 1.9).
+- **A cell that does not fit its property refuses the whole file,** not only its row. The
+  sentence names the row and the column and never quotes the cell (`design-rulings.md`, R113).
+- **Left to slice 1's plan:** the forms of numbers and dates a cell may hold
+  (`design-rulings.md`, R113). The example's `140` and `4.1` are read as numbers; which other
+  forms are taken is not ruled.
 - **An XLSX file with more than one sheet is refused.** A formula gives its stored value and is
   never evaluated.
 - **CSV is UTF-8 only,** RFC 4180.
@@ -1174,7 +1223,9 @@ gives the value:
 ```
 
 A file with a fourth column "Units" is refused, and so is a file with no "Result" column. A file
-with no "Comment" column is accepted, since that property is nullable.
+with no "Comment" column is accepted, since that property is nullable. A file whose second row
+holds `high` under "Result" is refused whole: the sentence names row 2 and the column "Result"
+and does not write `high` (`design-rulings.md`, R113).
 
 ## 6. How each door fills inputs
 
@@ -1209,13 +1260,25 @@ by name, then by position (`package-questions.md`, "Read first" of round C). At 
 |---|---|---|
 | the body | it fills the one input whose `source.channel` is `email_body`. A package with none takes no body, and the body is dropped | `package-questions.md`, P13 |
 | an attachment whose name matches an input | it fills that input | `package-questions.md`, P14; `design-rulings.md`, R54 |
+| attachments named after a list input, with a number: `prior_notes-1.pdf`, `prior_notes-2.docx` | they fill that list input, in the order of their numbers | `design-rulings.md`, R111 |
+| the body, and an attachment named after the `email_body` input | the file fills the input; the file wins over the body | `design-rulings.md`, R111 |
+| two attachments that name the same single input | the whole message is refused | `design-rulings.md`, R111 |
 | an attachment that matches no input | the whole message is refused, and the sender is told the count and each file's kind, never its name | `package-questions.md`, P14; `design-rulings.md`, R54 and R96 |
 | a required input left out, with a `default` | it takes the default, and the record says the door applied it | `package-questions.md`, P10 |
 | a required input left out, with no `default` | the job is refused at its start, and the sender is told | `package-questions.md`, P10 |
 
 - **A file fills the input whose id equals the file's name before its extension.** Case is
-  ignored, and nothing else is changed (`design-rulings.md`, R54). So `Referral_Letter.PDF`
-  fills `referral_letter`, and `referral letter.pdf` matches no input.
+  ignored (`design-rulings.md`, R54). So `Referral_Letter.PDF` fills `referral_letter`, and
+  `referral letter.pdf` matches no input. R54 said "nothing else changed"; R111 amends that by
+  keeping two of today's rules, below.
+- **Numbered files fill a list input in order.** `prior_notes-1.pdf` and `prior_notes-2.docx`
+  fill the list input `prior_notes`, the first file first (`design-rulings.md`, R111).
+- **A file named after an input wins over the email's body for that input**
+  (`design-rulings.md`, R111).
+- **Two files that name the same single input refuse the message** (`design-rulings.md`,
+  R111). Not ruled: what the sender is told then.
+- **The two kept rules were read by the reviewer in the intake code;** the agent did not open
+  it (`design-rulings.md`, R111).
 - **One file that matches no input refuses the whole message,** not only that file. The sender
   is told which attachment by its kind and the count (`design-rulings.md`, R54 and R96).
 - **The answer never writes a file's name,** in the reply or in the record: the name is the
@@ -1225,7 +1288,8 @@ by name, then by position (`package-questions.md`, "Read first" of round C). At 
   that the mail service gives attachments in the sender's order (`design-rulings.md`, R96).
   **Not checked:** that order.
 - **Every input kind is matched the same way:** a text, `document`, `image`, `transcript` or
-  rows input (`design-rulings.md`, R54).
+  rows input (`design-rulings.md`, R54). A list input also takes numbered files
+  (`design-rulings.md`, R111).
 - **The rule that the body fills the input named `consult_draft` is removed**
   (`package-questions.md`, P12). The rewriter writes `"channel": "email_body"` on a migrated
   package's text input `consult_draft`, so the sender sees no change
@@ -1235,6 +1299,12 @@ by name, then by position (`package-questions.md`, "Read first" of round C). At 
   files today (`design-rulings.md`, R54).
 - **An account setting for the body's input was considered and not chosen:** it would hold an
   input id from a package that can change (`package-questions.md`, P13).
+- **A dropped body and a refused file are not kept by the engine, and are still in the
+  mailbox.** The message stays in the intake mailbox with its body and every attachment,
+  accepted or refused: for 30 days today, by the mailbox's retention policy on every folder
+  (`docs/CONFIGURATION.md`). The policy is shortened to seven days; the owner arranges it,
+  with no engine work (`design-rulings.md`, R101; part 07 §§ 5.2 and 11). **Not checked:** the
+  mailbox itself, and whether anyone relies on the 30 days to trace a message.
 - **Email sends no macro choices,** so each one takes its default under P10
   (`package-questions.md`, "Read first" of round C, and P10).
 
@@ -1246,8 +1316,17 @@ and one attachment, `referral_letter.pdf`. The body fills `consult_draft`, the a
 default. The name before the extension, `referral_letter`, equals the input's id; an attachment
 named `Referral_Letter.PDF` would fill the same input, since case is ignored. A second email
 carries a body and two attachments, `referral_letter.pdf` and `scan0001.pdf`. `scan0001` equals
-no input's id, so the whole message is refused and no job starts. The sender is told that
-`scan0001.pdf` matched no input (`design-rulings.md`, R54).
+no input's id, so the whole message is refused and no job starts. The sender is told that one
+attachment, a PDF, matched no input, and is given the input names the package accepts. The
+answer does not write `scan0001.pdf` or any other file's name, in the reply or in the record
+(`design-rulings.md`, R54 as narrowed by R96).
+
+Suppose the package also has `prior_notes`, a list of block Markdown with an `extract`. A third
+email carries `prior_notes-1.pdf` and `prior_notes-2.docx`: they fill `prior_notes` as its
+first and second elements. A fourth email carries a body and `consult_draft.docx`: the file
+fills `consult_draft` and the body does not. A fifth carries `referral_letter.pdf` twice, once
+as `Referral_Letter.pdf`: both name the single input `referral_letter`, so the message is
+refused (`design-rulings.md`, R111).
 
 ### 6.4 Forms
 
@@ -1285,7 +1364,7 @@ no input's id, so the whole message is refused and no job starts. The sender is 
 | An agent node's prompt | no format of its own | `prompt.format`, required | `formats.md`, #1546 |
 | An input's members | `label`, `required`, `channel` | `title`, `entry.required`, `source.channel` | `names.md`, H8 and H11 |
 | An input's default | none | `entry.default`, a prefill | `input-kinds.md`, § The input declaration |
-| Extraction | implicit on any text input | `source.extract { format, ocr }`, or `null`; on a file input `format` names the text format of `.content` | `input-kinds.md`, § Extraction; `design-rulings.md`, R3 |
+| Extraction | implicit on any text input | `source.extract { format, ocr }`, or `null`; `format` names the input's own format, a list's element's format, or `transcript`; on a file input it names the text format of `.content` | `input-kinds.md`, § Extraction; `design-rulings.md`, R3 and R112 |
 | Extraction in the record | a list of steps in the header | one row for each step, `extracted` | `input-kinds.md`, § Extraction; `producers.md`, round 1 |
 | `channel` values | `transcript`, `image`, `ambient-note`, `form`, `null` | `ambient_note`, `email_body`, `form`, `null` | `package-questions.md`, P11 and P13 |
 | A document sent to a Markdown input | its extracted text, as at 30 | Markdown from the converter | `input-kinds.md`, § The converter |
@@ -1293,12 +1372,13 @@ no input's id, so the whole message is refused and no job starts. The sender is 
 | A file as a value | none | `document` and `image`, by reference | `input-kinds.md`, § The file model |
 | A transcript file | flattened to `Speaker: text` lines on a text input | fills a `transcript` input as turns; a text input refuses it | `input-kinds.md`, § Transcripts |
 | Reading `.vtt` and `.srt` | the engine's own readers | libse, with a check for a corrupt file | `input-kinds.md`, "Reading the files" |
-| A spreadsheet | not accepted | fills a list of rows through `extract` | `input-kinds.md`, § The spreadsheet door |
+| A spreadsheet | not accepted | fills a list of rows through `extract`; a labelled choice's cell holds its `title`; a cell that does not fit refuses the file | `input-kinds.md`, § The spreadsheet door; `design-rulings.md`, R113 |
 | A per-run macro choice | an optional boolean, read as `=== true` or `!== false` | a required boolean with a default | `input-kinds.md`, § The input declaration |
 | The locale | invariant only | `run.locale`, and `locale` in the manifest | `input-kinds.md`, § The locale; `open-decisions-proposals.md`, E2 |
 | An email's body | fills the input named `consult_draft` | fills the input whose channel is `email_body`; the rewriter writes that channel on a text input `consult_draft` | `package-questions.md`, P12 and P13; `open-decisions-proposals.md`, E83 |
 | An unnamed attachment | fills the first free input | refuses the whole message, and the sender is told the count and each file's kind, never its name | `package-questions.md`, P14; `design-rulings.md`, R54 and R96 |
 | Matching an attachment to an input | by name, then by position | the file's name before its extension equals the input's id, with case ignored | `design-rulings.md`, R54 |
+| Numbered files for a list input, a named file against the body, two files for one single input | filled in order; the file wins; the message is refused | unchanged: the three rules are kept | `design-rulings.md`, R111 |
 | A required input left out of an email | the job is refused | it takes its `default` if it has one | `package-questions.md`, P10 |
 | A form-filled input's origin | `typed` | `form_response` | `package-questions.md`, P36 |
 | Line endings of an input's text | `\n` | `\r\n` | `quick-rulings.md`, #1465 |
@@ -1341,12 +1421,24 @@ no input's id, so the whole message is refused and no job starts. The sender is 
     picture, text boxes, tracked changes): the notes say it "reads everything" and is pinned by
     golden files, and list no mapping. What "the characters written" are for a DOCX equation is
     not said (§ 3.2).
+15. **Ruled:** numbered files fill a list input in order, a file named after an input wins over
+    the body, and two files for one single input refuse the message (`design-rulings.md`, R111;
+    § 6.3).
+16. **Ruled:** `extract.format` names the input's own format, except that a list input names its
+    element's format and a transcript names itself (`design-rulings.md`, R112; § 2.6). A list
+    of `document` or of `image` that sets `extract` is still not ruled (§ 2.6).
+17. **Ruled:** a labelled choice's cell holds the choice's `title`, and a cell that does not fit
+    refuses the whole file, in a sentence that names the row and the column and never quotes
+    the cell (`design-rulings.md`, R113; § 5). The forms of numbers and dates are left to
+    slice 1's plan (§ 8.4).
+18. **What the sender is told** when two files name the same single input (§ 6.3).
 
 ### 8.2 Places where two notes disagree and no later ruling resolves it
 
 None is left. The four of the first draft are ruled: `extract.format` on a file input
 (`design-rulings.md`, R3), inline Markdown on an input (R6), the field names of the new
-catalogue formats (R8) and audio (R9).
+catalogue formats (R8) and audio (R9). P15 against P16 on a list input's `extract.format`,
+found by the independent review, is ruled too (R112).
 
 No disagreement with part 01 was found for this topic.
 
@@ -1368,8 +1460,10 @@ No disagreement with part 01 was found for this topic.
 - **The four extra file kinds** (P18): whether anyone uses them; whether the service takes TIFF.
 - **Unnamed attachments refused** (P14; `design-rulings.md`, R54): how often they are sent was
   not counted.
-- **A model-derived input** (`design-rulings.md`, R50): what 31 records for an input with
-  `channel: image` was not checked.
+- **A model-derived input** (`design-rulings.md`, R50 and R110): what 31 records for an input
+  with `channel: image` was not checked.
+- **The email door's two kept rules** (`design-rulings.md`, R111): read by the reviewer in the
+  intake code; the agent did not open it.
 - **Every migrated text input is model-derived** (`design-rulings.md`, R62; § 2.6): how many
   `computed` nodes in the fixtures read a text input directly was not counted.
 - **The join and the inline wording** (#1522): one model, the closed-weight stand-in, and one
@@ -1394,6 +1488,7 @@ No disagreement with part 01 was found for this topic.
   input; for an unnamed attachment; and for each file limit (`input-kinds.md`).
 - **The Create page's widgets for files, how an agent declares the media types it accepts, and
   the limits' numbers** (`input-kinds.md`, § Open).
+- **The forms of numbers and dates in a spreadsheet cell** (`design-rulings.md`, R113; § 5).
 - **The number of the new `effectiveInputHash` definition** (`input-kinds.md`, § The converter).
 - **The extraction row's members:** what happens to 31's `kind` and `extractor` on an input's
   header entry (`reconciliation.md`, point 25); how the per-account confidence gate is accounted

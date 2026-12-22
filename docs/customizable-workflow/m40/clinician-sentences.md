@@ -44,7 +44,7 @@ ruling 19). A sentence that a later slice changes is redrafted then (R87). Nothi
 | proposed unchanged | 49 |
 | proposed changed | 9 |
 | proposed retired | 5 |
-| **New sentences proposed** | **43 rows** (a row that covers several limits or cases holds one draft for each) |
+| **New sentences proposed** | **44 rows** (a row that covers several limits or cases holds one draft for each) |
 
 Of the 9 changes, 4 follow a rename or a ruling (S06-032, A12-006, S06-037, S09-015) and 5
 follow rule 4 or rule 7 alone (S07-017, S04-002, S08-002, S04-077, S06-006).
@@ -207,12 +207,13 @@ passage that makes the sentence necessary; none of the wordings is in the design
 | new | the same: a transcript file given to a text input | *"\<input title\> takes text, and this file is a transcript. Send it under \<transcript input title\> instead."* | a text input refuses a transcript file, "with a sentence pointing to a `transcript` input" (`design-32/02-formats-and-inputs.md` § 2.7). Not ruled: what is said when the workflow has no transcript input |
 | new | the same: a file over a limit (size, count, pages, image size) | *"The file for \<input title\> is larger than \<limit\>. Send a smaller file."*; *"\<input title\> was given \<n\> files; the most is \<limit\>."*; *"The file for \<input title\> has \<n\> pages; the most is \<limit\>."*; *"The image for \<input title\> is \<width\> by \<height\> pixels; the most is \<limit\>."* | each file limit has a refusal sentence; the numbers are not ruled (`design-32/02-formats-and-inputs.md` § 2.8) |
 | new | the same: a spreadsheet with a missing column, an unknown column, or more than one sheet | *"The file for \<input title\> has no '\<column title\>' column. Add it and send the file again."*; *"The file for \<input title\> has a column this workflow doesn't use. Remove it and send the file again."*; *"The file for \<input title\> has more than one sheet. Keep one sheet and send it again."* | the three refusals of `design-32/02-formats-and-inputs.md` § 5, of which only the lines found by search were read. The unknown column is not named: its header comes from the file and could hold patient text (rule 2) |
+| new | the same: a spreadsheet with a cell that does not fit its column | *"The file for \<input title\> has a value in row \<n\>, column '\<column title\>', that doesn't fit. Correct it and send the file again."* | a cell that does not fit refuses the whole file; the sentence names the row and the column and never quotes the cell, which could hold patient text (`design-rulings.md`, R113; rule 2). The column is named by its `title` from the package, not by the file's header. For a labelled choice the cell holds the choice's `title`, so a stored value written there does not fit. Not said: what the sentence adds about the form expected; the forms of numbers and dates are slice 1's plan |
 
 ### Email
 
 | Id | Where the clinician sees it | The proposed 32 wording | Why |
 |---|---|---|---|
-| new | the answer to an email with an attachment that matches no input | *"\<n\> of your \<total\> attachments doesn't match anything this workflow takes (\<kind\>, such as "a PDF"), so nothing was run. Name each file after what it is for (\<input ids\>) and send the message again."* Redrafted after R96: no file name; the position ("the second one") is added only if slice 1's plan finds the order reliable | one file that matches no input refuses the whole message, and the sender is told which file (`design-rulings.md`, R54; `design-32/02-formats-and-inputs.md` § 6.3). See Not sure 5 |
+| new | the answer to an email with an attachment that matches no input | *"\<n\> of your \<total\> attachments doesn't match anything this workflow takes (\<kind\>, such as "a PDF"), so nothing was run. Name each file after what it is for (\<input ids\>) and send the message again."* Redrafted after R96: no file name; the position ("the second one") is added only if slice 1's plan finds the order reliable | one file that matches no input refuses the whole message (`design-rulings.md`, R54). The answer never writes a file's name, which is the sender's text and can hold a patient's name: it says the count of unmatched attachments and each one's kind, and lists the input names the package accepts (`design-rulings.md`, R96, which narrows R54's "is told which file"; `design-32/02-formats-and-inputs.md` § 6.3). See Not sure 5 |
 | new | the answer to an email that leaves out a required input with no default | *"This workflow needs \<input title\>, and the message didn't include it. Add it and send the message again."* | the job is refused at its start and the sender is told (`design-32/02-formats-and-inputs.md` § 6.3). No clinician sentence of 31 says this; whether an author sentence of 31 is reused was not checked |
 
 ### During the run
@@ -244,7 +245,7 @@ passage that makes the sentence necessary; none of the wordings is in the design
 | new | the release screen, when the check failed | *"This document was blocked because a check failed. If you release it, it is sent to \<destinations\> now. A release can't be undone."* | the clinician sees the check's result and releases; a release sends at once and is final (`design-32/07-checks-deliverables-delivery.md` §§ 6.1 and 6.2; `design-rulings.md`, R42) |
 | new | the release screen, when the check could not run | *"This document was blocked because its check could not run, so nothing has checked it. If you release it, it is sent to \<destinations\> now. A release can't be undone."* | the screen says the check did not run (`design-32/07-checks-deliverables-delivery.md` § 6.1) |
 | new | the release screen, when no destination can be sent to | *"If you release it, nothing is sent, and you can copy it. A release can't be undone."* | a document whose only kind is `emr` or `zip` gets Copy and nothing more (`design-32/07-checks-deliverables-delivery.md` § 6.2) |
-| new | the reason field | *"Why are you releasing it?"*; beneath it: *"Your reason is kept for 7 days. After that only its hash is kept."* | the reason is required free text, dropped after seven days with its hash kept (`design-32/07-checks-deliverables-delivery.md` § 6.1). It is never repeated in a sentence (rule 2) |
+| new | the reason field | *"Why are you releasing it?"*; beneath it: *"Your reason is kept until 7 days after the job finished. After that only its hash is kept."* | the reason is required free text. Its text is stored with the job's text and removed by the same sweep, seven days after the job; the clock is the job's, in line with R35. Its hash, who and when are kept for life, and the job's owning account may read the text while it exists (`design-rulings.md`, R107; `design-32/07-checks-deliverables-delivery.md` §§ 6.1 and 6.4; `design-32/08-record-and-patient-data.md` §§ 7.5 and 9.3). A reason written on day six is kept for one day, so the sentence says "until 7 days after the job finished" and not "for 7 days". It is never repeated in a sentence (rule 2) |
 | new | the release screen, when the reason is empty | *"Write a reason before you release the document."* | an empty or white-space reason is refused, at the door and on the screen (`open-decisions-proposals.md`, E69, as stated in `design-32/07-checks-deliverables-delivery.md` § 6.1) |
 | new | History, on a blocked document in a failed job | *"This document can't be released or copied because the job failed. You can read it here for 7 days after the job."* | `design-rulings.md`, R43 |
 | new | the answer to a release after seven days | *"This document can no longer be released: its text was deleted 7 days after the job finished."* | a release is possible only while the blocked text exists (`design-32/07-checks-deliverables-delivery.md` § 6.1). Modelled on A12-002 |
@@ -286,11 +287,13 @@ Each point names what the right wording depends on.
    with its own `title` is named by that title here, or still by position as at 31 ("reasons
    name items by position, never by a drawn name"). At 32 no name is drawn from data, so either
    is safe.
-5. **Settled by R96 (2026-12-22): the sentence never writes the file's name.** As first noted: the email refusal that names the file (R54). A file's name is written by the sender and
-   can hold a patient's name, which rule 2 forbids in a sentence. R54 rules that the sender is
-   told which file, and the answer goes only to that sender, so the draft names it. The owner
-   may prefer the file's position ("the second attachment"). Also not ruled: whether the answer
-   lists the names it would accept; the draft lists the input ids, which are package text.
+5. **Settled by R96 (2026-12-22): the sentence never writes the file's name.** A file's name
+   is written by the sender and can hold a patient's name, which rule 2 forbids in a sentence.
+   R96 narrows R54's "is told which file": the sentence says the count of unmatched
+   attachments and each one's kind, and lists the input names the package accepts. The
+   position ("the second one") is added only if slice 1's plan finds that the mail service
+   gives attachments in the sender's order. The first draft named the file, on R54, and was
+   redrafted. The draft lists the input ids, which are package text.
 6. **The engine's own sentence for an empty value.** The design says one does not exist yet.
    Not ruled: whether it is one sentence for every case or one each for a node, a held document
    and a failed document; the drafts give three. Also not ruled: how *held: empty* and the

@@ -4,10 +4,11 @@ This folder is the design of specVersion 32 of the workflow package format, as o
 documents. It was written on 2026-12-21 from the planning notes in the folder above
 (`docs/customizable-workflow/m40/`), which stay the record of how each decision was made.
 
-**State: a first draft, not yet reviewed.** Nothing in it is built. It states only what the
-notes rule, with the ruling cited beside each statement, and says "Not ruled" wherever the
-notes are silent. Part 10 gathers every such gap. Read `CONVENTIONS.md` for the rules each
-part follows.
+**State: a first draft, revised for the owner's rulings R1 to R120, and read once by
+independent reviewers (2026-12-22, `../design-review.md`).** Nothing in it is built. It states
+only what the notes rule, with the ruling cited beside each statement, and says "Not ruled"
+wherever the notes are silent. Part 10 gathers every such gap. Read `CONVENTIONS.md` for the
+rules each part follows.
 
 ## What 32 is
 
@@ -41,7 +42,7 @@ production until the last (`triage.md`).
 |---|---|
 | [`01-files-and-members.md`](01-files-and-members.md) | The package's files, the case rule, `title`, and every member of every file kind. **The reference for every name and shape** |
 | [`02-formats-and-inputs.md`](02-formats-and-inputs.md) | Formats and their keywords; inputs, files, extraction, the converter, the doors |
-| [`03-rule-language.md`](03-rule-language.md) | The rule language: operations, `null`, lists, pairing, the formatter |
+| [`03-rule-language.md`](03-rule-language.md) | The rule language: operations, `null`, lists, why pairing stays refused, the formatter |
 | [`04-nodes-and-producers.md`](04-nodes-and-producers.md) | Node kinds, producers, `using` and the catalogues, classifiers, `expect`, the `on…` structs, retries |
 | [`05-loops-functions-gates.md`](05-loops-functions-gates.md) | Loops, functions, item names, the gate model |
 | [`06-templates-and-macros.md`](06-templates-and-macros.md) | Prompts, parts, snippets, macros, markers, a macro's classifier |
@@ -80,8 +81,9 @@ Moved out by the triage and the rounds: confidence measures, imports and namespa
 features with no user in 32, the evaluator and standard-component swaps, the switch that
 combines classifiers (designed, measured later), in-app editing of a deliverable (#1616,
 Milestone 41), the Editor and every screen beyond the smallest (Milestone 41), retiring 31
-(#1450, Milestone 41), and a packaged PDF converter (#1565). `triage.md` lists the issues and
-the milestone GitHub holds each in.
+(#1450, Milestone 41), a packaged PDF converter (#1565), and the pairing of two lists (#1485,
+which moves to Milestone 44 when the owner gives the word; `design-rulings.md`, R116).
+`triage.md` lists the issues and the milestone GitHub holds each in.
 
 ## How far to trust this draft
 
@@ -91,9 +93,17 @@ the milestone GitHub holds each in.
 - **Checked across the parts by script:** every JSON example parses or is a marked fragment;
   the main structs have the same members in every example; old names appear only in examples
   labelled "At 31".
-- **Not yet done:** a reading of the whole by reviewers who did not write it. The notes were
-  audited that way on 2026-12-21 (`audit.md`), and that audit found two clashes and about
-  forty-five gaps.
+- **An independent review was made on 2026-12-22** (`../design-review.md`, with the five
+  reports in `../design-review/`). Five reviewers who wrote none of the design reported 81
+  findings, 70 of them distinct. 36 were corrections that the sources decide, and they are
+  made. 28 needed the owner's ruling, and all are ruled (`design-rulings.md`, R98 to R120,
+  with three left to slice 5's plan). 5 need a check, of which one is done (1-F6). 1 is a
+  plan's matter. Corrected in parts 01, 02, 03, 05 and 06 and in this file: 1-F1, 1-F12,
+  1-F16, 1-F17, 2-F3, 2-F9, 2-F10, 2-F11, 2-F12, 2-F14, 2-F16, 2-F17 and 4-F10 (with the
+  findings other reviewers made of the same faults), and in part 1-F9, 3-F3 and 4-F12. The
+  corrections that touch parts 04 and 07 to 10 and `clinician-sentences.md` are not listed
+  here; `../design-review.md` has them. The notes were audited the same way on 2026-12-21
+  (`audit.md`), and that audit found two clashes and about forty-five gaps.
 - **Not measured:** nearly everything a model will see at 32. Part 10 lists each item.
 - **Since the first draft the owner ruled 38 points** (`design-rulings.md`, R1 to R38): the 28
   places where two texts in force disagreed, the 9 on patient data, and one that the rulings
@@ -101,18 +111,36 @@ the milestone GitHub holds each in.
   from the revised parts. Two more followed the agent's two checks: R39 (a SNOMED search by
   term is two requests) and R40 (`reduce` is in, limited to a number).
 - **On 2026-12-22 the owner ruled 21 more,** R41 to R61: the 20 of part 10's 95 decisions
-  that were the owner's to rule. Of the other 56, the owner accepted 45 proposed answers
-  as a batch (`open-decisions-proposals.md`) and ruled 11 as R65 to R76. The parts state all
-  of them. Nineteen decisions are left, each to a slice's plan.
+  that were the owner's to rule. R62 to R64 are three gaps the revisers found. Of the other 56
+  decisions, the owner accepted 45 proposed answers as a batch (`open-decisions-proposals.md`)
+  and ruled the other 11: 10 as R65 to R70, and E29 as R71 to R76. The parts state all of them.
+  So 76 of the 95 are settled. Nineteen decisions are left, each to a slice's plan, and none of
+  the 95 waits on the owner.
 - **R77 to R85 followed the same day:** six points left over (stated in the parts), and three
   on how things are settled later: the SNOMED server's write routes (R83), the pairing
   operation's own round (R84) and the 63 clinician sentences (R85).
 - **R86 to R95 followed, also that day:** four points on timing (R86 to R89), under which the
   extraction check over days started, and the pairing round, which ruled the operations `pair`
-  and `join` (R90 to R95).
-- **Part 10 now holds 215 open entries:** 95 decisions for the owner (one of them a
-  contradiction, none on patient data), 58 left to a slice's plan, 50 to measure or check, 7
-  owed by an earlier ruling, and 5 disagreements between the parts or with part 01, one of
-  them closed. Its § 6 maps each entry of the first version to the ruling that settled it.
+  and `join` (R90 to R95). R116 later took both out of 32.
+- **R96 and R97 followed, also that day.** R96: the answer to an email with an attachment that
+  matches no input never writes the file's name. It narrows R54. R97: a `join` names its two
+  folders as plain reference strings. It corrects the example under R90. R97 is kept with R90
+  to R95 as a starting design and is not in force (R116).
+- **R98 to R103 followed the independent review, also that day:** the owner ruled on its high
+  findings, and the parts state them. R103 withdraws R77.
+- **R104 to R120 followed, also that day,** in two rounds: patient data (R104 to R110), then
+  inputs, rules and the migration (R111 to R120). Among them: every argument of a `detect` or
+  `retrieve` node goes in the request's body (R104); an input whose extraction gives Markdown
+  is model-derived (R110); the email door keeps numbered files and the rule that a named file
+  wins over the body (R111); `pair` and `join` leave 32, pairing stays refused as at 31, and
+  #1485 moves to Milestone 44 when the owner gives the word (R116). With them all 28 findings
+  that needed a ruling are ruled. **The rulings now run from R1 to R120.**
+- **Part 10 lists 215 entries, and they are not all open.** As first counted it holds 95
+  decisions (one of them a contradiction, none on patient data), 58 items left to a slice's
+  plan, 50 to measure or check, 7 owed by an earlier ruling, and 5 disagreements between the
+  parts or with part 01, one of them closed. Of the 95 decisions, 76 are settled and their rows
+  say so. **19 are left, each to a slice's plan:** E6, E16, E18, E26, E27, E49, E62, E76 to
+  E79, E81 and E85 to E91. The other four counts are those of the register as first written.
+  Its § 6 maps each entry of the first version to the ruling that settled it.
 - **The counts** are those of `audit.md`'s corrected table. The fixture packages are the
   thirteen public packages and twelve test packages; packages owned by accounts were not read.

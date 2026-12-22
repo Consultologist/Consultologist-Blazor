@@ -13,6 +13,21 @@ appears. It holds 215 entries: 95 decisions for the owner (§ 1), 58 items left 
 part was written. § 6 says what became of D1 to D37. § 7 gives the counts again, and the ten
 entries most likely to block a build plan.
 
+**The 215 and the 95 count the register as first written, not what is open now.** Since then 76
+of the 95 decisions are settled: 20 ruled as R41 to R61, 45 answered as a batch and 11 ruled as
+R65 to R76 (`design-rulings.md`; § 1). Nineteen are left, each a plan's matter, and none of the
+95 waits on the owner. Each settled row says so at its start.
+
+**An independent review was made on 2026-12-22** (`design-review.md`, in the folder above, with
+its five files in `design-review/`). Of its 70 distinct findings, 36 were corrected in the
+parts, 28 were ruled as R98 to R120 (three of them left to slice 5's plan: K29, K33b and K33c),
+5 are checks and 1 is a plan's matter. Of the 5 checks one is done (1-F6). The other four are
+not done, and each is an entry of § 3: what each Azure service keeps of the text it is sent
+(R105; N21a), the deployed names of all five agents (1-F8; N45a), whether the old pins are
+saved at the switch (3-F13; N45b), and what intake does with a file whose job is refused
+(5-F18; N45c). The lettered entries were added after the register was counted, so the counts
+in § 7 do not include them.
+
 How to read an entry:
 
 - **The ids are new, so that none collides with the first version's:** E for a decision, K for a
@@ -27,7 +42,9 @@ How to read an entry:
   plan item hides a question, the entry says so and points to the other entry.
 - **"May be a plan matter"** marks a decision that a slice's plan could perhaps settle without
   the owner. No note says so, and it is listed as a decision for that reason.
-- **Nothing here is resolved.** No entry proposes an answer.
+- **No entry proposes an answer.** An entry that was ruled, answered, closed or done since the
+  register was written says so at its start, in bold, with the ruling or the proposal. Every
+  other entry is open.
 
 ## 1. Decisions for the owner
 
@@ -40,6 +57,14 @@ to E79, E81 and E85 to E91. N17 and N22 were checked, and R39
 and R40 followed. Six points left over were ruled after that, R77 to R82: the rows of E1, E40,
 E43 and E64 and entries W1 to W3 of § 4 say what each changes. R86 to R95 followed the same
 day: W1 is closed by the pairing round, W3 is drafted, W5 is ruled in part, and N12 is started.
+R96 and R97 followed: the answer to an email with an attachment that matches no input never
+writes the file's name, which narrows R54 (E17; part 02 § 6.3), and a `join` names its two
+folders as plain reference strings (W1; part 03 § 9.4).
+R98 to R103 followed the independent review's high findings: the rows of E40, E43, E67 and E86,
+K33a and N20 say what each changes.
+R104 to R120 followed the review's other findings. In this part they change the rows of E27,
+K29, N17 and W1, § 2.3 and the table of § 7, and they add K33b, K33c, N21a and N45a to N45c.
+The parts' own last sections say what each ruling changes there.
 The counts in § 7 are those of
 the register as first written.
 
@@ -128,7 +153,7 @@ needs text or a list from it (`design-rulings.md`, R79).
 | E24 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide whether a rule may read a member of what `first` or `last` gives. | An author writes it to read one field of the last item. | 03 § 15.1 (7); body 03 § 4.3 |
 | E25 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide whether `item.title` in a rule types as data or as text. | It decides which operations accept it. | 03 § 15.1 (8); body 03 § 3.2 |
 | E26 | Decide whether list operations have bounds beyond the 1,000 nodes and the 32 levels. | Nothing limits the work one rule can do over a long list. | 03 § 15.1 (12); body 03 § 12 |
-| E27 | Confirm the printed form of `first`, `last`, `reduce`, `merge`, `missing_some`, `transcript_text` and pairing. | They follow "every other operation" by 31's rule; no ruling restates it for them. May be a plan matter. | 03 § 15.1 (15) |
+| E27 | Confirm the printed form of `first`, `last`, `reduce`, `merge`, `missing_some`, `transcript_text` and pairing. | They follow "every other operation" by 31's rule; no ruling restates it for them. May be a plan matter. **Since R116 (2026-12-22):** `pair` and `join` leave 32, so pairing is no longer part of this entry. | 03 § 15.1 (15) |
 | E28 | **Ruled 2026-12-22 (`design-rulings.md`, R50).** Was: Decide whether a rule that reads an extracted input, a transcript among them, is model-derived. | Part 03's example writes `dependsOn.model` as `false`, and says the question belongs to part 04; part 04 does not list it. R11 rules the flag for `detect` and `retrieve` nodes only. | 03 § 15.1 (14); body 03 § 4.5 |
 
 ### 1.5 Nodes, producers and catalogues
@@ -137,7 +162,7 @@ needs text or a list from it (`design-rulings.md`, R79).
 |---|---|---|---|
 | E29 | **Ruled 2026-12-22 (`design-rulings.md`, R57 and R71 to R76).** Was: Decide the member names of an agent, a detector, a service and a model catalogue entry, beyond `strictRejects`, `limits` and `retry`, the name of a detector's text argument included; how a release marks the one current version; whether an entry carries a `title`; and whether a service has one current version. | These entries replace `bindings.json`. Their member names "were never listed" (`names.md`, "Not re-read"), every `using` resolves against them, and R4 passes a `detect` node's text "under the name the detector's entry declares". Fact (2026-12-22): three places are corrected from rulings in force. A detector's entry does not hold the pinned model version, which sits in the model entry (`producers.md`, round 11). A service's entry may state more than one request (R39); the shape of that is open here. The edition is no argument of a node's `with` (`package-questions.md`, P24). Whether a new model version is still a new version of the detector's entry, as round 3 said, is not ruled (04 § 13.1 (16)). | 01 § 20.1 (12), 01 § 20.3, 04 § 13.1 (5), 04 § 13.3; body 01 § 17, 04 § 3.4 |
 | E30 | **Ruled 2026-12-22 (`design-rulings.md`, R56).** Was: Decide which agents `agents/v32/` holds, which formats and producers each declares, and what becomes of `concept-extraction`. | An author can name only what the catalogue holds. | 04 § 13.1 (4); body 04 §§ 3.3 and 6 |
-| E31 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide the findings format's members: the names of the codes list and the sentence number, the spelling of the enum values taken from the service, and the `length` of a span that crosses a line ending. | Rules and templates read these members, and offsets must point at the right characters. The format's name is ruled (R10). | 04 § 13.1 (6); body 04 §§ 4.3 and 4.4 |
+| E31 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide the findings format's members: the names of the codes list and the sentence number, the spelling of the enum values taken from the service, and the `length` of a span that crosses a line ending. **Not covered by the answer, and still not ruled:** the rest of the `health_findings` file, which no part writes out: the members of a relation, which members may be `null`, the text format of `span.text`, and the `title` of the format and of each field (04 § 4.3). | Rules and templates read these members, and offsets must point at the right characters. The format's name is ruled (R10). | 04 § 13.1 (6); body 04 §§ 4.3 and 4.4 |
 | E32 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide the values a key of `expect.reads` may hold beyond `false`, on a node and a deliverable, and the refusal sentence. | It is the one guard an author writes that can stop a publish. Whether a macro's `classifier` has `reads` at all is E40. | 01 § 20.1 (3), 04 § 13.1 (9), 07 § 13.1 (4); body 01 § 6.4, 04 § 8.2, 07 § 2.6 |
 | E33 | **Ruled 2026-12-22 (`design-rulings.md`, R67).** Was: Decide whether a value that is `null` as a whole is empty for `onEmpty`. | It decides whether a `null` reply is tried again, or fails the node. | 04 § 13.1 (10); body 04 § 10.3 |
 | E34 | **Ruled 2026-12-22 (`design-rulings.md`, R51).** Was: Decide how many calls an agent node may make when one reply is invalid and the next is empty. | Each `retry` "asks once more"; nothing says whether `onInvalid` and `onEmpty` share one second try. It sets cost and the row's retry numbers. | 04 § 13.1 (11) |
@@ -151,10 +176,10 @@ needs text or a list from it (`design-rulings.md`, R79).
 
 | Id | The decision | Why it matters | Where |
 |---|---|---|---|
-| E40 | **Ruled 2026-12-22 (`design-rulings.md`, R68).** Narrowed by R77: in a macro's `classifier`, `prompt.parts` must be `null`. Was: Decide the settings of the classifier a macro generates: whether the `classifier` struct has `onEmpty`; whether its `expect` has `reads`; its `prompt.format` and `prompt.markers`, which M10 requires "on every agent node"; and what a hand-wired classifier's `failIfEmpty` becomes when the migration moves it into a macro. | The generated node is a real agent node on the record, and the author has nowhere to write these members. Its id is K14. | 01 § 20.1 (5), 06 § 21.1 (10), 09 § 14.1 (4); body 01 § 12.1, 06 § 13.4 |
+| E40 | **Ruled 2026-12-22 (`design-rulings.md`, R68).** R77, which narrowed it, is withdrawn: a macro's `classifier` may have `prompt.parts`, as any agent node (`design-rulings.md`, R103). Was: Decide the settings of the classifier a macro generates: whether the `classifier` struct has `onEmpty`; whether its `expect` has `reads`; its `prompt.format` and `prompt.markers`, which M10 requires "on every agent node"; and what a hand-wired classifier's `failIfEmpty` becomes when the migration moves it into a macro. | The generated node is a real agent node on the record, and the author has nowhere to write these members. Its id is K14. | 01 § 20.1 (5), 06 § 21.1 (10), 09 § 14.1 (4); body 01 § 12.1, 06 § 13.4 |
 | E41 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** **Corrected 2026-12-22, in part:** the place relative to the marker sentence is already ruled by `macros-round.md`, M13: a classifier's prompt offers no marker, so it never gets the sentence. How the question is joined to the body stays open. Was: Decide how a classifier's question is joined to the body, and its place relative to the marker sentence. | It is the text the model answers; its place has not been tried on a model (N2). | 04 § 13.1 (8); body 04 § 7.4 |
 | E42 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide whether `item.title` may be placed in a classifier's question. | Round 8 allows "the `item` of a loop over a snippet folder" and predates H23. | 05 § 11.1 (4) |
-| E43 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Kept by R77: a part placed in the body of a macro's `classifier` is refused, and its `prompt.parts` must be `null`. Decide whether a classifier's `body` may place a snippet with an `if`, and the refusal of a part or a macro in it. | Publish must accept or refuse each. | 06 § 21.1 (8); body 06 § 13.2 |
+| E43 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** **Withdrawn in part (`design-rulings.md`, R103):** the refusal of a part in the body of a macro's `classifier` is withdrawn with R77; the classifier may have `prompt.parts` and place them in its body, as any agent node. The rest stands. Decide whether a classifier's `body` may place a snippet with an `if`, and the refusal of a part or a macro in it. | Publish must accept or refuse each. | 06 § 21.1 (8); body 06 § 13.2 |
 | E44 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide how a snippet placement is spelled in a question, and whether a placed snippet may have an `if`. | An author writes the placement by hand. | 06 § 21.1 (9); body 06 § 13.3 |
 | E45 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide whether a generated classifier is called when its macro is placed twice in one node and the `if`s above only one of the placements hold. | The macro has one classifier in the node, and R17 ("asked only when every `if` above it holds") does not name this case. The answer decides a paid call. | 06 § 21.1 (18); body 06 § 10.1 |
 | E46 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide what the migration makes of a macro whose `if` reads more than one hand-wired classifier, one for each placing node. | A macro has one `classifier` struct, and gates ruling 14 speaks of one classifier (31 part 10 § 1.4, A10-078). | 09 § 14.1 (5) |
@@ -188,7 +213,7 @@ needs text or a list from it (`design-rulings.md`, R79).
 | E64 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** The file's name `check_results` is ruled (`design-rulings.md`, R81). Decide whether a list of `check_result` is a built-in format or a file in each package. | Every check loop names it, now that formats are always named. | 07 § 13.1 (3); body 07 § 1.4 |
 | E65 | **Ruled 2026-12-22 (`design-rulings.md`, R46).** Was: Decide where a deliverable's `onEmpty.sentence` is shown and recorded for `hold` and `fail`. | At 31 a held deliverable is recorded as *held: empty* and a failed one fails the job "naming the deliverable"; no ruling says which of those the sentence replaces. Under R24 this now reaches object-format deliverables too. | 07 § 13.1 (5); body 07 § 2.5 |
 | E66 | **Ruled 2026-12-22 (`design-rulings.md`, R58).** Was: Decide whether Milestone 40 builds the account's kind-to-endpoint section. | 31 planned it together with the two channels (31 part 06 § 8), and P39 speaks of the channels only. | 07 § 13.1 (7); body 07 § 3.2 |
-| E67 | **Ruled 2026-12-22 (`design-rulings.md`, R45).** Was: Decide what the `email` kind sends when the folder does not list `pdf`. | It is what the recipient gets. The 31 design defines the `pdf` kind's message and its link-only fallback, and nothing for `email` alone. | 07 § 13.1 (8); body 07 § 3.2 |
+| E67 | **Ruled 2026-12-22 (`design-rulings.md`, R45).** R45 states what 31 already does: 31's `email` kind is link-only and only `pdf` attaches, so the migration step that added `pdf` (step 47a) is withdrawn (`design-rulings.md`, R98). Whether a folder listing both kinds sends one message or two is K33a. Was: Decide what the `email` kind sends when the folder does not list `pdf`. | It is what the recipient gets. The 31 design defines the `pdf` kind's message and its link-only fallback, and nothing for `email` alone. | 07 § 13.1 (8); body 07 § 3.2 |
 | E68 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide whether a 31 job's PDF carries the job id in its footer. | PDFs are made in shared code, and P38 names only the copy, the log and release. The footer's place and wording are slice 5's (K31). | 07 § 13.1 (11) |
 | E69 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide whether a release reason of only spaces is refused, and any limit on its length. | The reason is required and is the record of why a blocked note went out. | 07 § 13.1 (12) |
 | E70 | **Ruled 2026-12-22 (`design-rulings.md`, R41).** Was: Decide whether the retries, the window and the operator alert of an ordinary delivery apply to a release's delivery that fails, and whether the release can be tried again. | A clinician who released a note needs to know whether it went. | 07 § 13.1 (13); body 07 § 5.1 |
@@ -216,15 +241,15 @@ version's number is ruled (R27), and so is the place of its log (R26).
 | E79 | Decide where a package's hand edits and the agent's choices are stored, for the fixtures and the public packages. | 31 kept `hand-edits/` and `options.json` beside each package; A10 says only "records it in the notice". | 09 § 14.1 (2) |
 | E80 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide what the rewriter writes in `question` before the hand edit (steps 47 and 52). | The package must refuse publish until the edit is made, and must still be a readable folder. | 09 § 14.1 (3) |
 | E81 | Decide which notice step 56 writes for which `if`. | "A notice for each one it removes or leaves" (`gates.md`, ruling 7) does not say whether every `if` is meant or only the gates the 30-to-31 migration wrote, which the source does not mark. | 09 § 14.1 (6) |
-| E82 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** **Corrected 2026-12-22, in part:** the design's own examples of a macro choice at 32 now write the plain read, `{ "var": "input.<id>.value" }`, by `input-kinds.md`, § The input declaration (01 § 12.1, 02 § 2.4, 06 §§ 8.4 and 13.6). The rewriter's rule and how it tells a macro choice stay open. Was: Decide the rule a macro's `if` becomes in step 32, and how the rewriter tells a macro-choice input from any other optional boolean. | "Their conditions become plain reads" has no example; a wrong guess changes which macros are offered. | 09 § 14.1 (7) |
+| E82 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** **Corrected 2026-12-22, in part:** the design's own examples of a macro choice at 32 now write the plain read, `{ "var": "input.<id>.value" }`, by `input-kinds.md`, § The input declaration (01 § 12.1, 02 § 2.4, 06 §§ 8.4 and 13.6). The rewriter's rule and how it tells a macro choice are answered by the same proposal and stated in part 09: the comparison becomes the bare read, and an input is a macro choice when it is an optional `boolean`, a macro's or macro folder's `if` reads it, and every read of it is `=== true`, or every read is `!== false` (09 § 4.4, steps 32, 32a and 32b; 09 § 14.1 (7)). Was: Decide the rule a macro's `if` becomes in step 32, and how the rewriter tells a macro-choice input from any other optional boolean. | "Their conditions become plain reads" has no example; a wrong guess changes which macros are offered. | 09 § 14.1 (7) |
 | E83 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide whether the rewriter writes `email_body` on any input. | At 31 an email's body fills the input named `consult_draft`; P12 and P13 remove that rule, so without the channel a migrated package takes no body. Fact (2026-12-22): in the fixture `test/general` the input `consult_draft` is a list, and P13 puts `email_body` "only on a text input". | 09 § 14.1 (8) |
 | E84 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide what step 29 does with two loops over one snippet folder whose `itemLabel`s name different fields. | One `title` for each folder item cannot serve both loops. | 09 § 14.1 (14) |
 | E85 | Decide whether the rewrite of a read of an `.items` element's `label` (step 27) is a step of its own. | No ruling names it; without it a migrated rule reads a member that no longer exists. May be a plan matter. | 09 § 14.1 (22) |
-| E86 | Decide the heading node of step 29a: its id and kind where the example of a `rendered` node is not followed, what the loop's `format` becomes when its `returns` moves to the new node, what the step reports, and which plan builds it. | R1 gives the rule and one example. The node is what keeps every delivered heading unchanged, and the author finds a node they did not write. May be a plan matter. | 09 § 14.1 (24); body 09 §§ 4.3 and 6.2 |
+| E86 | **Ruled in part 2026-12-22 (`design-rulings.md`, R99):** the node is a `rendered` node after the loop that writes each heading and each item's text from the loop's `.items`; every reader of the loop's `.content` is pointed at it; the loop, its `returns` and its `format` are unchanged. Not tried on a package. Still to decide for the heading node of step 29a: its id, its `if` where the loop has one, what the step reports, and which plan builds it. Also who writes its derived members if it is built before the formatter (09 § 5). | R1 gives the rule. The node is what keeps every delivered heading unchanged, and the author finds a node they did not write. May be a plan matter. | 09 § 14.1 (24); body 09 §§ 4.3 and 6.2 |
 | E87 | Decide the id and the shape of the `computed` node step 34 adds. | The author finds a node they did not write, and the package's reads are pointed at it. May be a plan matter. | 09 § 14.1 (9) |
 | E88 | Decide the map from 31's bindings to 32's catalogue entry names, for step 39. | The entries are written fresh with snake_case names (P33); the notes give examples only. It waits on E29. May be a plan matter. | 09 § 14.1 (10) |
 | E89 | Decide whether the rewriter writes `\r\n`, or leaves it to intake. | It decides whether a migrated folder on disk is in the stored form. May be a plan matter. | 09 § 14.1 (12); body 09 § 4.1 |
-| E90 | Decide the snapshot's rules: in which plan it is first regenerated, whether each later slice regenerates it when it changes results on purpose, and whether the three hand-rewritten packages get one. | The snapshot is what the fixtures' tests compare against. May be a plan matter. | 09 § 14.1 (16); body 09 § 4.10 |
+| E90 | Decide the snapshot's rules: in which plan it is first regenerated, whether each later slice regenerates it when it changes results on purpose, and whether the three hand-rewritten packages get one. Also which function or script makes it at 32: it is made from a package that publishes, after the hand edits, and not by `Migrate(files)`; and what migrates a test an author wrote. | The snapshot is what the fixtures' tests compare against. May be a plan matter. | 09 § 14.1 (16); body 09 § 4.10 |
 | E91 | Decide when step 62, the rewriting by hand of the three packages that do not publish at 31, is done, and in which slice. | It needed W2, closed by R80, and the fixtures are raised to "32 so far" at every slice. May be a plan matter. | 09 § 14.1 (17) |
 | E92 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide what the agent records after reading the run on dev, and who reads its record. | That reading is the whole proof of a migrated package beyond "it publishes at 32". | 09 § 14.1 (18); body 09 § 7 |
 | E93 | **Ruled 2026-12-22 (`design-rulings.md`, R59).** Was: Decide the bulk publish door: its route under `Operator/`, which packages it takes, whether it moves pins, what it records, what owners are told, and whether the owner approves each run. | At a model swap every package in use must be published again before it runs (P25). 31's republish path moved pins and told owners; no ruling says the 32 door does. | 09 § 14.1 (19); body 09 § 10.1 |
@@ -269,8 +294,10 @@ The check of the SNOMED search route was done on 2026-12-21 (N17; `design-ruling
 |---|---|---|
 | K13 | The checker, the printer's parser, the conformance vectors and `plainConverts` for the new operations; a conformance vector for each new `null` row (`producers.md`, round 6, "Left for the plan"). | 03 § 15.4 |
 
-The pairing operations, `pair` and `join`, are also slice 3's. They are ruled (W1; R90 to R95), so
-the owner is not asked again before the plan. The type-check test
+The pairing operations, `pair` and `join`, are not slice 3's and are not in 32
+(`design-rulings.md`, R116). Pairing stays refused, as at 31. The pairing round's rulings, R90
+to R97, are kept as the starting design, and #1485 moves to Milestone 44 on GitHub when the
+owner gives the word to post; nothing is changed there yet (W1). The type-check test
 for `reduce` was done on 2026-12-21 and `reduce` is ruled in, limited to a number (N22; R40).
 
 ### 2.4 Slice 4: gates (#1608)
@@ -278,7 +305,7 @@ for `reduce` was done on 2026-12-21 and `reduce` is ruled in, limited to a numbe
 | Id | Left to the plan | Where |
 |---|---|---|
 | K14 | The generated classifier's id and row key (`gates.md`, ruling 15), and so its stub key in a test and what a macro row's `classifier` member holds for it. | 01 § 20.1 (6), 04 § 13.4, 05 § 11.4, 06 § 21.1 (10), 06 § 21.4, 08 § 15.1 (12), 08 § 15.4, 09 § 14.4; body 05 § 7.10, 08 § 5.5 |
-| K15 | How derived gates use `some` (`gates.md`, "Left to slice 4's plan"). What a per-item condition may read is ruled (R15); nested loops are E58. | 03 § 15.4 |
+| K15 | How derived gates use `some`. **Corrected 2026-12-22:** no note leaves this to a plan; the list "Left to slice 4's plan" in `gates.md` does not hold it, and the citation was wrong. The stored form of a `some` gate over a loop's `.items` and over a snippet folder is not ruled and is put to the owner (`../design-review.md`, 2-F1 and 2-F2; part 03 § 15.4). What a per-item condition may read is ruled (R15); nested loops are E58. | 03 § 15.4 |
 | K16 | The statement that gates cannot prevent every unused call, a check that blocks a finished deliverable among its cases. | 05 § 11.4, 07 § 13.1 (24) |
 | K17 | The other parts that change with gates: scheduling, the diagram, `requires`, the sentences, the in-package tests and the conformance cases. | 05 § 11.4, 09 § 14.4 |
 | K18 | Round 8's conditions for combining, checked against macros with different `if`s, for the day the switch exists (`gates.md`, ruling 17). | 05 § 11.4, 06 § 21.1 (11), 06 § 21.4 |
@@ -299,11 +326,14 @@ The measurement of waiting for a gate is slice 4's too; it is N46.
 | K26 | The member that holds a `retrieve` node's query on its row. | 04 § 13.1 (7), 08 § 15.1 (9); body 04 § 5.4 |
 | K27 | Per-leaf entries: their member names; how an input's kept values and per-leaf hashes sit on its record (`patient-data.md`, "Left to slice 5's plan"). Which lists are kept is ruled (R34). | 02 § 8.4, 08 § 15.1 (17), 08 § 15.1 (18), 08 § 15.4 |
 | K28 | Origins of a file read as `.value`, an email's body and a transcript file; the two default members' names, and whether "the door applied it" is an origin or a flag. | 08 § 15.1 (4), 08 § 15.1 (5); body 08 §§ 3.2 and 3.3 |
-| K29 | The log: where `events` is stored and served; its order under two events at once; its storage version; each entry's member names and the bytes its hash covers; what a `delivery` entry holds (`review-delivery.md`). That it sits beside the sealed record is ruled (R26). | 07 § 13.1 (20), 08 § 15.1 (20), 08 § 15.4 |
+| K29 | The log: where `events` is stored and served; its order under two events at once; its storage version; each entry's member names and the bytes its hash covers; what a `delivery` entry holds (`review-delivery.md`; the review's 5-F14, left to this plan on 2026-12-22, the owner not objecting: the "hashes of the bytes sent" in part 08 § 9.3's example is not a ruling). That it sits beside the sealed record is ruled (R26). | 07 § 13.1 (20), 08 § 15.1 (20), 08 § 15.4; body 07 §§ 8 and 9, 08 § 9.3 |
 | K30 | The hashed stages: what the plain-text projection is; where each hash sits in the record and what it is called; whether Copy copies the projection or the Markdown. | 07 § 13.1 (19), 07 § 13.1 (21), 08 § 15.1 (19), 08 § 15.4 |
 | K31 | The job id in the PDF footer: its place and wording. See E68. | 07 § 13.1 (11) |
 | K32 | What an email sender is told when their deliverable is blocked, and after a release (`review-delivery.md`, "Left to slice 5's plan"). | 07 § 13.1 (18); body 07 § 11 |
 | K33 | How History orders and draws rows of the new kinds, `detect` and `retrieve` among them, and History's line for the rerun comparison (`reconciliation.md`, point 24; `producers.md`, round 11). Under R25 both wait for Milestone 41 on the screen; the parts still list them with these plans. | 08 § 15.1 (21), 08 § 15.1 (22), 08 § 15.4; body 08 § 11 |
+| K33a | Whether a folder that lists both `email` and `pdf` sends one message or two. At 31 it is one message for each kind (`design-rulings.md`, R98). | 07 §§ 3.2, 5.2 and 13.1 (8); 01 § 11.2 |
+| K33b | Who hashes a copy, and what the Web sends to the Api for it. Left to this plan on 2026-12-22, the owner not objecting (`design-rulings.md`, "Left to slice 5's plan"; the review's 5-F10). | body 07 §§ 7 and 8, 08 § 9.3 |
+| K33c | Where a copy made while the job is still `delivering` is recorded. The log starts at the seal, and its first entry holds the record's hash. Left to this plan on 2026-12-22, the owner not objecting (`design-rulings.md`, "Left to slice 5's plan"; the review's 3-F6). Not checked: whether the Web shows Copy during `delivering` today, and when a failed job's record gets its `recordHash`. | body 07 §§ 5.1, 7 and 8, 08 §§ 9.1 and 9.3 |
 
 ### 2.6 The placements plan, first in slice 5
 
@@ -390,11 +420,12 @@ new rulings, and each names its ruling: N17 (R21), N22 (R13), N25 (R1), N26 (R8)
 | N14 | The four extra file kinds and `source.extract.ocr` (P18): whether anyone uses them, and whether the Markdown service takes TIFF, were not checked. | A count of use, and one TIFF sent to the service. | 01 § 20.3, 02 § 8.3 |
 | N15 | The health text detector did not pass its bar, and is built on the owner's ruling. Not checked: its price and limits on a paid tier, and Canada Central (`producers.md`, "Still to do"). | The three checks on the paid service. | 04 § 13.3 |
 | N16 | Sending a detector `\n` and converting the offsets back (P20) was not tried on the service. | One call with `\r\n` text, and its offsets compared. | 04 § 13.3 |
-| N17 | **Checked 2026-12-21, route found** (`design-rulings.md`, R39): a search by term is two requests, the term in the first one's body. Still not tried: the second request with five ids, the language filter on the body route, the time two requests take, and whether the two-request route gives the same matches as round 9's measured run. | A trial on fictional terms, in slice 2's plan. | 04 §§ 5.3, 6, 13.3 |
+| N17 | **Checked 2026-12-21, route found** (`design-rulings.md`, R39): a search by term is two requests, the term in the first one's body. **Changed 2026-12-22 (`design-rulings.md`, R104):** the second request is `POST /browser/{branch}/concepts/bulk-load`, with the ids in the body; the route was read in the server's route list and not called. Still not tried: the second request with five ids, the language filter on the body route, the time two requests take, and whether the two-request route gives the same matches as round 9's measured run. | A trial on fictional terms, in slice 2's plan. | 04 §§ 5.3, 6, 13.3 |
 | N18 | The line endings of extracted documents were not measured (`quick-rulings.md`, #1465). | A read of what the converter and OCR return. | 02 § 8.3, 03 § 15.3 |
 | N19 | Hashing each attachment rests on PDFs made at send time and never stored. Whether two renders of one PDF give the same bytes was not measured, so a holder can check the file that was sent and nobody can yet re-make it; the unencrypted PDF has no hash for this reason. | Two renders of one PDF, compared byte for byte. | 07 § 13.3, 08 § 15.3 |
-| N20 | Stopping the save to Sent Items was ruled without checking what the service mailbox holds now, or whether anyone relies on it to trace a sent message. Copies are still made there until slice 5 is built. | A look at the mailbox, and a question to whoever traces messages. | 07 § 13.3, 08 § 15.3 |
+| N20 | Stopping the save to Sent Items was ruled without checking whether anyone relies on it to trace a sent message. Copies are still made there until slice 5 is built. **Read 2026-12-22 in `docs/CONFIGURATION.md`:** the intake mailbox keeps every folder for 30 days by its retention policy, the inbox, the accepted and refused messages and Sent Items among them. **Ruled (`design-rulings.md`, R101):** the owner shortens the policy to seven days; no engine work; it covers refused messages too, and it is about the product as it runs today, not only 32. Not checked: the mailbox itself, and whether anyone relies on the 30 days to trace a message. | A look at the mailbox, and a question to whoever traces messages. | 07 § 13.3, 08 § 15.3 |
 | N21 | The 1 MiB ceiling on a row bears on findings lists, retrieved replies and extracted text, and is unmeasured for them (`reconciliation.md`, point 34). | The sizes of real replies and extractions against the ceiling. | 02 § 8.4, 08 § 15.3 |
+| N21a | Every outside service that is sent patient text must be known to keep it no longer than it needs to answer (`design-rulings.md`, R105; the review's 5-F6). Not checked: what each Azure service keeps by default: the detector, the converter, the OCR service and speech-to-text. No member is added to a detector's entry until the facts are in, and a service that keeps more comes back to the owner. | The agent reads each service's own documentation and the design states what each keeps. Owed before the plans of slices 1 and 2. | 04 §§ 3.3, 4.2, 5.4, 13.1 (18) and 13.3; 08 §§ 8, 15.1 (28) and 15.3 |
 
 ### 3.3 In the fixtures or the code
 
@@ -403,7 +434,7 @@ new rulings, and each names its ruling: N17 (R21), N22 (R13), N25 (R1), N26 (R8)
 | N22 | **Done 2026-12-21:** as first designed `reduce` failed round 10's test; the owner ruled it in limited to a number (`design-rulings.md`, R40). Still not done: the limit was judged by reading 31's checker, nothing was run, and no fixture uses `reduce`. | A conformance vector for each refusal, in slice 3's plan. | 03 §§ 4.4, 15.3 |
 | N23 | The live packages were never read. Every count behind the rulings is of the fixtures (`audit.md`, "How it was done"; `names.md`, `gates.md` and `macros-round.md`, "Read and counted"). | A read of the packages in production. | 03 § 15.3, 05 § 11.3, 06 § 21.3, 09 § 14.3 (6) |
 | N24 | "No-one is depending on these specific packages" is the ground for A7 to A10. The packages in production and who owns them were not checked; P25's cost, publishing every package in use again at a model swap, was accepted and not sized. | A list of the packages in production, with their owners and pins. | 04 § 13.3, 09 § 14.3 (2) |
-| N25 | R1: a loop's `.content` writes no heading, and step 29a's node keeps each heading. The ruling rests on a count of the fixtures. Not checked: whether documents outside the fixtures rely on a loop's automatic heading. | N23, with a search for a deliverable that reads a loop's `.content`. | 05 § 11.3, 09 § 14.3 (10) |
+| N25 | R1: a loop's `.content` writes no heading, and step 29a's node keeps each heading. The node sits after the loop and reads `.items` (R99); that was not tried on a package. The ruling rests on a count of the fixtures. Not checked: whether documents outside the fixtures rely on a loop's automatic heading. | N23, with a search for a deliverable that reads a loop's `.content`. | 05 § 11.3, 09 § 14.3 (10) |
 | N26 | R8: the fields are `media_type`, `start_ms` and `end_ms`. Whether anything reads the camelCase names today was not checked. | A search of the code, the fixtures and the packages for the three old names. | 02 § 8.3 |
 | N27 | R24: an object-format deliverable can be empty, and its `onEmpty` then acts. Not checked: whether any package has one that the ruling would now hold or fail. | A search of the fixtures and the packages for a deliverable on an object format, with its `onEmpty`. | 07 § 13.3, 09 § 14.3 (11); body 07 § 2.5 |
 | N28 | H32's rewrite of a read at `input.<id>.value.title` (step 26) rests on "No fixture has the old read; the live packages were not read". | N23. | 02 § 8.3, 09 § 14.3 (8) |
@@ -424,6 +455,9 @@ new rulings, and each names its ruling: N17 (R21), N22 (R13), N25 (R1), N26 (R8)
 | N43 | Keeping a closed account's email in its log entries was ruled without reading what `AccountClosure` does to records today. The reading is left to slice 5's plan, checked against ruling 19. | A read of `AccountClosure`. | 07 § 13.1 (23), 07 § 13.3, 08 § 15.1 (20), 08 § 15.4 |
 | N44 | The reply's hash line: readers outside the repository were not checked (`patient-data.md`, "Left to slice 5's plan"). | A search for what reads the line. | 08 § 15.3, 08 § 15.4 |
 | N45 | Unnamed attachments are refused (P14); how often they are sent was not counted. | A count over the mailbox's past messages. | 02 § 8.3 |
+| N45a | The deployed names of all five agents (the review's 1-F8). All five are renamed to snake_case, and the check on whether a catalogue name must equal the name the agent is published under in the model service is made for `test_json` alone (R82). Today's code asks the model service for the deployed agent by the catalogue's name. Not checked: whether the engine has a mapping between the two names, and what characters the model service allows in a name. | One read of how the 31 reader maps a catalogue name to the deployed name; then the same condition on all the renames, or a stated mapping. | 04 §§ 3.3 and 13.3; 09 step 39 |
+| N45b | Whether the old pins are saved at the switch (the review's 3-F13). The switch moves every account pinned to a public package to its 32 version, and "going back is setting a pin"; no step saves the version each pin had. Not checked: whether any account is pinned to a public package today, and how an account's pin is set outside 31's `Operator/RestorePin`. | That check; then one line saying that the switch records each pin it moves, and who sets a pin back and how. | 09 §§ 10.2 and 11.2 |
+| N45c | What intake does with a file whose job is refused at its start (the review's 5-F18). File bytes are stored with a job's retained text and dropped seven days after completion; a refused job has no completion. Not checked: the upload code and 31 part 09. | A read of what 31's intake does with such an upload; then a sentence in the design. | 02 §§ 2.3 and 2.6; 08 § 7.5 |
 
 ### 3.4 Other
 
@@ -441,7 +475,7 @@ A ruling says the owner is asked, or decides, at a later point. Nothing here is 
 
 | Id | What is owed | When | Where |
 |---|---|---|---|
-| W1 | **Closed 2026-12-22 (R90 to R95):** the pairing round was held (R86 changed R84's timing to now). Two operations: `pair`, by position, for two lists from one source with every item kept, and `join`, for two snippet folders by a named field. The author names the two members of each element; the result is a list of objects matched against the format the node names. Exactly two lists. A `join`'s field is named once and must be a closed type in both folders' formats. Publish refuses what it cannot prove, and the sentences go to the sentence review. Both are versioned and listed in `requires.operations`. Not checked: whether the rule library accepts a list of name-and-list pairs as an operand; nothing was run. Was: the pairing operation (#1485), its name, its typing, and whether pairing by position and joining by key are one operation or two. | Done. | 03 § 15.1 (1), 03 § 15.4; body 03 § 9.4 |
+| W1 | **Closed 2026-12-22: the round was held, then R116 took `pair` and `join` out of 32; #1485 moves to Milestone 44.** Pairing stays refused, as at 31: a `pair` of two loops' `.items` has no format a package can write and no place that can hold it. R90 to R97 are kept as the starting design. This reverses the placing of #1485 in slice 3 (`quick-rulings.md`). The move is made on GitHub when the owner gives the word to post; nothing is changed there yet. What the round ruled (R90 to R95; R86 changed R84's timing to now), kept for Milestone 44 and not in force at 32: two operations: `pair`, by position, for two lists from one source with every item kept, and `join`, for two snippet folders by a named field. The author names the two members of each element; the result is a list of objects matched against the format the node names. Exactly two lists. A `join`'s field is named once and must be a closed type in both folders' formats. Publish refuses what it cannot prove, and the sentences go to the sentence review. Both are versioned and listed in `requires.operations`. Not checked: whether the rule library accepts a list of name-and-list pairs as an operand; nothing was run. Was: the pairing operation (#1485), its name, its typing, and whether pairing by position and joining by key are one operation or two. | Done. | 03 § 15.1 (1), 03 § 15.4; body 03 § 9.4 |
 | W2 | **Closed 2026-12-22 (R80):** the agent chooses the `max` that `example-nested-note` needs and reports it. It starts from 8 on the `sections` loop and 6 on `paragraphs`, takes the largest values that publish, and writes them in the notice. Nothing returns to the owner (`design-rulings.md`, R80). Was: the one `max` that `example-nested-note` needs, which was ruled as not guessed (`migration-round.md`, A21; 31 part 10 § 1.4, A10-081). | Done. | body 09 §§ 3 and 4.11 |
 | W3 | **Drafted 2026-12-22 (`design-rulings.md`, R87, which changed R85's timing only):** the agent drafted the 63 clinician sentences in `clinician-sentences.md`, in the folder above, each with its 31 wording beside it. They are drafts; none is ruled. The owner rules them in one sitting, when the owner chooses. A sentence that a later slice changes is redrafted then. The review of the author sentences stays in slice 6 (K46). The 63 are the clinician sentences of the sentence review, which the owner decides and the migrating agent does not (`migration-round.md`, A10; `names.md`, ruling 19). **Still owed:** the owner's ruling of the drafts. | When the owner chooses; one sitting. | body 09 §§ 1.1 and 9.3 |
 | W4 | Whether an extraction stays `reproducible: true` by rule, if the converter slice's check over days shows that the document service varies under one version: "the owner is asked again" (`package-questions.md`, P27). | After N12, and only if it fails. | body 02 § 2.6, 04 § 8.1, 08 § 4 |
@@ -526,8 +560,9 @@ parts 02, 05, 06, 08 and 09 still say "History shows" with no milestone.**
 **Y5. What the migration writes in `extract` on a text input: part 09 step 33a against what
 part 02 states.**
 
-- Part 09 § 4.4, step 33a: "A text-format input gets `"extract": { "format": <its own format>,
-  "ocr": true }` in `source`; on a list input `format` names the element's format", citing
+- Part 09 § 4.4, step 33a: "A text-format input, other than one with `channel: transcript`,
+  which step 34 changes, gets `"extract": { "format": <its own format>, "ocr": true }` in
+  `source`; on a list input `format` names the element's format", citing
   `input-kinds.md`, § Extraction, and P15 and P16. Step 33c writes the same `extract` on "a
   text input with `channel: image`", citing R5.
 - Part 02 § 2.5 states only R5's two cases: "An input it makes a `transcript` input gets
@@ -551,8 +586,9 @@ part 02 states.**
   `evidence` leaf is named there too. No part says so in words: part 06 § 13.4 gives the reason
   "A list is one leaf, so `evidence` is named once", and under `"none"` the member is restricted
   to `null` (part 02 § 1.6). No part's last section lists the point.
-- **`ocr` on an `image` input.** Only part 02 speaks of it, and leaves it open (E13). Part 01
-  § 5 gives the general meaning of `ocr` and no rule for an `image`.
+- **`ocr` on an `image` input.** Parts 01 and 02 state the same rule since E13 was answered:
+  `ocr` must be `true` on an `image` input that sets `extract`, and `false` is refused at
+  publish (01 §§ 5 and 5.3; 02 §§ 2.6 and 8.1 (9); `open-decisions-proposals.md`, E13).
 - **The copy, the log and the storage version.** Parts 07 and 08 state R23, R26, R36 and R27 in
   the same words; part 09 § 8 agrees on storage 13.
 - **Item names of a loop over `.items`.** Parts 01, 03, 05, 07, 08 and 09 state R22 alike.
@@ -565,7 +601,7 @@ carried into this version under new ids where they are still open.
 
 | First version | Ruling | In a few words |
 |---|---|---|
-| D16 | R1 | A loop's `.content` writes no heading; a node inside the loop writes it, and the migration adds that node. Remainders: N25, E86. |
+| D16 | R1 | A loop's `.content` writes no heading; a node writes it, and the migration adds that node, after the loop by R99. Remainders: N25, E86. |
 | D1 | R2 | `expect.reproducible` on an object format always names every leaf; a nested leaf by its path; a list is one leaf. |
 | D2 | R3 | On a file input `extract.format` names the text format of `.content`; P15 holds where the value is the extracted thing. |
 | D8 | R4 | A `detect` node's text is an argument in `with`; a `detect` or `retrieve` node has no body. |
@@ -585,7 +621,7 @@ carried into this version under new ids where they are still open.
 | D18 | R18 | The guard for a nullable value in a macro's question sits in the macro's own `if`. |
 | D19 | R19 | A placement inside a template `if` or `for` stays refused. |
 | D29 | R20 | A retry after a failed quote is fixed engine text, and never carries the quote or the passage. |
-| D30 | R21 | An argument that can hold patient text goes in the request's body; a service entry may only use such a route. The route was checked and R39 states it; remainder: N17's trials. |
+| D30 | R21 | An argument that can hold patient text goes in the request's body; a service entry may only use such a route. The route was checked and R39 states it; remainder: N17's trials. R104 widens it: every argument goes in the body, and `sentIn` is gone. |
 | D22 | R22 | A loop over another loop's `.items` names each item by that element's `title`. It also closes D87. |
 | D20 | R23 | A copy is an event kind of its own, `copy` and `copy_partial`. |
 | D21 | R24 | An object-format deliverable can be empty, by P32, and its `onEmpty` then acts. Remainder: N27. |
@@ -625,12 +661,12 @@ converter, then slices 2 to 6.
 | Rank | Entry | Why it is likely to block |
 |---|---|---|
 | 1 | K48, the pure renames | The renames plan is the next plan after the scaffold, and its identity check covers pure renames only; no ruling says which steps those are. |
-| 2 | E86, the heading node of step 29a | R1 makes the rewriter add a node when `itemLabel` goes, which is renames work; the node's id, the loop's `format` and the plan that builds it are not said. |
+| 2 | E86, the heading node of step 29a | R1 makes the rewriter add a node when `itemLabel` goes, which is renames work. R99 rules the node's kind and place, and it is not tried on a package; the node's id and the plan that builds it are not said. |
 | 3 | E2, the manifest's locale member | Slice 1 adds the locale to every manifest and the rewriter writes it; the member has no name. |
 | 4 | E5, the dialect's id at 32 | Every format file states it, slices 1 and 2 add keywords to the dialect, and the rewriter either rewrites each `$schema` or does not. |
 | 5 | E29, the catalogue entries' members | Slice 2 writes `agents/v32/`, the detector and the service entries and the startup check over them; almost no member name is ruled, and every `using` resolves against them. |
-| 6 | N17, the SNOMED search route | **Done 2026-12-21:** the route exists and the lookup is two requests (R39). It no longer blocks slice 2's plan. |
+| 6 | N17, the SNOMED search route | **Done 2026-12-21:** the route exists and the lookup is two requests (R39). The second is now a `POST` with the ids in the body, read in the route list and not called (R104). It no longer blocks slice 2's plan. |
 | 7 | N22, the type-check test for `reduce` | **Done 2026-12-21:** `reduce` is in 32 limited to a number (R40). It no longer blocks slice 3's plan. |
-| 8 | W1, the pairing operation | **Closed 2026-12-22:** the pairing round ruled `pair` and `join` (R90 to R95). It no longer blocks slice 3's plan. |
+| 8 | W1, the pairing operation | **Closed 2026-12-22:** the round was held, then R116 took `pair` and `join` out of 32; #1485 moves to Milestone 44. Slice 3's plan builds no pairing, so it does not block that plan. |
 | 9 | E40, the generated classifier's settings | Slice 4 generates a real agent node from each macro's `classifier`, and three required members of that node have no source. |
 | 10 | N1, the numbered marker on a model | The placements plan, first in slice 5, and five rulings of the macros round rest on a marker form that no model has been shown. |

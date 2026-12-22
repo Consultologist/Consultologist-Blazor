@@ -559,6 +559,70 @@ proposals, the sentences or the checks.
   sentences where the list has 412.
 - **The owner's to arrange:** the check of the SNOMED server's write routes (R83).
 
+**The independent read of the design was then made, on the owner's word (2026-12-22).** Five
+reviewers who wrote none of it, each from one seat, with no list of suspected faults:
+`design-review.md` sorts their 81 findings (70 distinct) and `design-review/` holds the five
+reports. 28 need a ruling (5 high), 36 are corrections (1 high), 5 are checks, 1 is a plan's.
+Nothing in the design is changed for them yet.
+
+- **Confirmed by the agent:** the email example still names a file to the sender (found by
+  three reviewers); R45's ground was wrong, since 31's `email` kind is already link-only, so
+  step 47a would add PDF attachments; R77's reason was false; the intake mailbox keeps
+  inbound mail for 30 days by `docs/CONFIGURATION.md`; the extraction check of R89 calls
+  Document Intelligence where the Markdown route uses Content Understanding.
+- **Not confirmed by the agent:** the other 65.
+- **Rulings a finding says are wrong or cannot work:** R1 (step 29a), R20, R21, R45, R47, R50,
+  R77, R82, R89, R90 and R91. The table is in `design-review.md`.
+- In the commit after `1a646a34`.
+
+**Where the session stopped, ninth save (2026-12-22).** Committed and pushed up to
+`1a646a34` then; the review and what followed are in the commit after it. Nothing is posted.
+
+- **Put to the owner and not answered:** whether the agent goes ahead, in this order, with
+  (1) the 36 corrections, each confirmed against its source first; (2) a round on the 28
+  findings that need a ruling, highest first, after the agent has verified the high ones it
+  has not checked (R1's heading node, R20's passage on the row, the check loop's gate);
+  (3) the extraction check changed to call Content Understanding for the Markdown route.
+- **Owed by the agent besides:** the extraction check on later days; a read of
+  `clinician-sentences.md`; the facts beside R51, R53, R60, R62, R80 and R82.
+- **Proposed after the review's findings are settled, not ruled:** one complete fictional
+  package at 32; trials on a model; the milestone's size; whether to post.
+
+**After the ninth save (2026-12-22).** The owner said yes to the three steps.
+
+- **The 36 corrections are made,** by two correctors who confirmed each against its source;
+  none failed to hold. Seven were made in part (`design-review.md` lists them). Checked:
+  every JSON example in the parts parses.
+- **The agent checked the three high findings it had not:** R1's heading node, R20's passage
+  on the row, and the check loop's gate. Each holds (`design-rulings.md`, last note).
+- **The extraction check is corrected:** `run_cu.py` calls Content Understanding, the
+  Markdown route's service. Run all three on later days:
+  `cd /home/factory/Projects/M40/scratch-extract && python3 -I run.py && python3 -I run_cu.py
+  && python3 -I compare.py`.
+- **The ruling round on the 28 findings is started:** the first six are put to the owner
+  (R45 and step 47a; R1's heading node; R20's passage; the intake mailbox; the check loop's
+  gate; R77's parts). Twenty-two remain to ask.
+- In the commit after `1a646a34`.
+
+**The review's 28 findings were then ruled (2026-12-22), R98 to R120,** in three rounds, each
+as recommended, and the design's parts state them.
+
+- **Reversed or corrected by these rulings:** R1's migration (R99: the heading node sits after
+  the loop), R20's wording (R100), R45's ground and step 47a (R98), R50 (R110: Markdown
+  extraction is model-derived), R54 (R111), R74's `sentIn` and R39's second request (R104),
+  R77 (R103, withdrawn), and R90 to R97 (R116: `pair` and `join` leave 32).
+- **The owner's to arrange:** the intake mailbox's retention to seven days (R101); the SNOMED
+  server (R83), whose proxy must now pass two `POST` routes.
+- **Waiting for the word "post":** moving #1485 to Milestone 44 with a note (R116).
+- **Checks owed by the agent from the review:** what each Azure service keeps of what it is
+  sent (R105), before the plans of slices 1 and 2; whether all five agents' catalogue names
+  are tied to deployed names; whether old pins are saved at the switch; what intake does
+  with a file whose job is refused. Part 10 lists them as N21a and N45a to N45c.
+- **Left not ruled by the revisers:** listed at the end of `design-rulings.md`.
+- Checked: every JSON example in the parts parses (two marked fragments in part 09 apart);
+  no `sentIn`, `"pair"` or `"join"` is left outside text that says they were removed.
+- In the commit after `1a646a34`.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

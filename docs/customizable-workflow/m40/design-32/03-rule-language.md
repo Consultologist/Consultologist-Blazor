@@ -2,10 +2,11 @@
 
 This part gives the behaviour, at specVersion 32, of the one language a package uses to decide and
 to compute: JSON Logic, written in a header as a condition or as a `computed` node's `expression`.
-It covers the operation set, the stored form and the formatter, `null` and empty lists, pairing
-two lists, what a rule may read, the rules on a `judgement` answer, `transcript_text`, `matches`
-under the locale, a `\n` literal under the line-ending switch, and the limits. It leans on part 01
-(`01-files-and-members.md`) for every member's name and shape, and on part 03 of the 31 design
+It covers the operation set, the stored form and the formatter, `null` and empty lists, why
+pairing two lists stays refused, what a rule may read, the rules on a `judgement` answer,
+`transcript_text`, `matches` under the locale, a `\n` literal under the line-ending switch, and
+the limits. It leans on part 01 (`01-files-and-members.md`) for every member's name and shape,
+and on part 03 of the 31 design
 (`package-format-v31/03-expressions.md`) for every rule that 32 keeps. Gates that publish derives
 are part 05's; templates are part 06's; the record is part 08's.
 
@@ -48,7 +49,10 @@ The sites at 32. The member shapes are in part 01, in the section named.
   size bound as an author's rule (`gates.md`, rulings 8, 9 and 12). Publish derives a `some` gate
   only when the per-item condition reads `item.value` and values outside the loop; one that reads
   `item.id` or `item.content` is refused, and `alwaysRun` is the way out (`design-rulings.md`,
-  R15). The gate model is part 05's.
+  R15). Where the loop runs over a snippet folder, publish writes no `some`: it expands the gate
+  into one condition for each item, joined by `or`, and the whole counts against the size
+  bound. A rule still never reads a snippet. The exact form is slice 4's plan
+  (`design-rulings.md`, R115; part 05 § 7.4). The gate model is part 05's.
 - **A body `if` in a template is not a rule of this language.** It tests recorded facts and
   whether a nullable object is there, as at 31 (`gates.md`, ruling 18).
 
@@ -90,20 +94,32 @@ The roots are 31's (31 part 03 § 4.1). What changed is marked.
 | `input.<id>` | `.value`, the raw value; `.content`, the text of a text format; `.value.title`, a labelled choice's chosen title | 31 part 03 § 4.1; `names.md`, H32 |
 | `node.<id>` | `.value`, `.content`, `.state`, and by kind `.items`, `.passes`, `.stopped`, `.history`; `.value.title` for a labelled choice | 31 part 03 § 4.1; 31 part 04 §§ 2.5 and 3.4; `names.md`, H32 |
 | `check.<id>` | `.value` (a `check_result`), `.state`; a check loop's `.items` | unchanged from 31 (part 03 § 4.1) |
-| `item` | inside a loop: `.id`, `.value`, `.content` (a snippet folder's item only), `.parent`, and `.title`. Inside a list operation: § 3.3 | 31 part 04 § 2.6; `names.md`, H23; `producers.md`, round 6 |
+| `item` | inside a loop: `.id`, `.value`, `.content` (a snippet folder's item only), `.parent`, and `.title`; in a loop over another loop's `.items`, the element's members too (the table below). Inside a list operation: § 3.3 | 31 part 04 § 2.6; `names.md`, H23; `producers.md`, round 6 |
 | `pass` | inside a `while`: `.number`, `.node.<id>`, `.previous`, `.parent`, `.history` | unchanged from 31 (part 04 § 3.3) |
 | `param.<id>` | inside a function only: `.value`, `.content` | unchanged from 31 (part 04 § 7.4) |
 | `run.<fact>` | `run.date`, `run.id`, `run.package`, `run.engine`, and `run.locale` | 31 part 03 § 4.3; `design-rulings.md`, R55 |
 
+What `item` carries depends on what the loop runs over (31 part 04 § 2.6; `names.md`, H21 and
+H23). This table is the one list; part 05 § 2.4 and part 07 § 1.4 follow it.
+
+| The loop runs over | `item` has | What differs |
+|---|---|---|
+| a list of data: an input's list or a node's list | `.id`, `.value`, `.title`, `.parent` | `.value` is the element. No `.content` |
+| a snippet folder | `.id`, `.value`, `.content`, `.title`, `.parent` | `.value` is the item's `value` struct; `.content` is the item's body |
+| another loop's `.items` | `.id`, `.title`, `.parent`, and the element's own members: `.item`, `.state`, `.reason`, `.value`, `.content`, `.nodes.<id>` | `.value` is the value of that item's `returns` and `.content` its text, both `null` unless `.state` is `"completed"`. `.reason` is `null` when completed. `.nodes.<id>` has `.value`, `.content` and `.state`. `.item` is the source element. `.id` is the production item's id |
+
+- **The third row is 31's rule:** a loop over `.items` "has the element above as its `item`"
+  (31 part 04 § 2.6), with `label` renamed `title` (`names.md`, H23). The members are those of
+  part 05 § 2.5's table of an `.items` element. No example in 31 or in this design reads
+  `item.item`; it is listed because the element holds it. Not checked in the code.
 - **A bare `input.<id>` or `node.<id>` is refused** (31 part 03 § 4.1; part 01 § 18.1).
 - **A rule never reads `profile.*`, `snippet.*`, `part.*`, `macro.*` or `renderer.*`.** It reads
   `deliverable.*` only in a rule under `checks/` (31 part 03 § 4.1). A snippet folder's item data
   is read through the loop over the folder, as `item.value.<field>` (31 part 03 § 4.1; part 01
   § 13.3).
-- **A `join` names its two folders as plain reference strings,** `"snippet.<folder>"`, the way
-  a loop's `in` writes one, and not as a `var` read (`design-rulings.md`, R97; § 9.4). So the
-  line above holds whole: a rule never reads a snippet. A `join` only names two folders, and
-  publish resolves them.
+- **A derived gate does not read a snippet either.** A gate over a loop on a snippet folder is
+  expanded at publish into one condition for each item, joined by `or`
+  (`design-rulings.md`, R115; § 1; part 05 § 7.4).
 - **What each site may read is 31's table** (31 part 03 § 4.2): a deliverable's `if` reads data
   (`.value`) and `.state`, never text or a check; a macro's `if` is evaluated where the macro is
   placed and never reads `param.*`; inside a function every site reads only `param.*` and the
@@ -119,15 +135,19 @@ The roots are 31's (31 part 03 § 4.1). What changed is marked.
 - **Where the model flag starts changes for two kinds.** A `detect` node's output is
   model-derived. A `retrieve` node's is not, since no model made it; the flag still flows in from
   what its arguments read (`design-rulings.md`, R11).
-- **The model flag also starts at an input that accepts OCR (`"ocr": true`) or is a
-  transcript.** Such an input is model-derived, and so is a rule that reads it. The flag is
-  worked out at publish from what the input accepts, not from what one job sent
-  (`design-rulings.md`, R50; part 02 § 2.6).
+- **The model flag also starts at an input that accepts OCR (`"ocr": true`), is a transcript,
+  or whose extraction gives Markdown.** Such an input is model-derived, and so is a rule that
+  reads it. For Markdown a PDF's headings, tables and reading order come from the document
+  service even when its characters come from the text layer. The flag is worked out at publish
+  from what the input accepts, not from what one job sent (`design-rulings.md`, R110, which
+  widens R50; part 02 § 2.6).
 - **So a rule that reads a migrated text input directly is model-derived.** The migration
   writes `"ocr": true` on every text input (part 09 § 4.4, step 33a), and a `computed` node
   that reads one directly is recorded `dependsOn.model: true`. An author who wants `false`
-  writes `"ocr": false` on that input. Agent nodes are model-derived already; choices, numbers
-  and dates are not text inputs (`design-rulings.md`, R62). Not counted: how many `computed`
+  writes `"ocr": false` on that input (`design-rulings.md`, R62); where its extraction gives
+  Markdown the input stays model-derived all the same (`design-rulings.md`, R110). Agent nodes
+  are model-derived already; choices, numbers and dates are not text inputs
+  (`design-rulings.md`, R62). R110 changes no fixture. Not counted: how many `computed`
   nodes in the fixtures read a text input directly.
 - **A rule may read `run.locale`.** It is a closed choice of the supported locales, `en-CA` and
   `fr-CA` at first (`design-rulings.md`, R55; `input-kinds.md`, § The locale). No operation of a
@@ -154,8 +174,12 @@ The roots are 31's (31 part 03 § 4.1). What changed is marked.
   compared literal against a list of titles, since position names are mixed with file titles
   (`open-decisions-proposals.md`, E25; `names.md`, H15 and H23; 31 part 03 § 7).
 - **Each element of a loop's `.items` carries `title` in place of `label`** (`names.md`, H23). A
-  loop over `.items` then reads `item.state`, `item.value`, `item.nodes.<id>` and the element's
-  `title` (31 part 04 § 2.6, with H23's rename).
+  loop over `.items` then reads `item.state`, `item.reason`, `item.value`, `item.content`,
+  `item.nodes.<id>` and the element's `title` (31 part 04 § 2.6, with H23's rename; the table
+  of § 3.1).
+- **A check's own `if` in a check loop may read `item.state`.** Publish derives no gate from
+  that condition: a node the check reads is needed whenever the check loop is
+  (`design-rulings.md`, R102; part 05 § 7.4).
 - **A loop over another loop's `.items` names each item by that element's `title`,** which is the
   production item's name. So `item.title` there is that name. It is the engine's own value, never
   patient data (`design-rulings.md`, R22).
@@ -332,7 +356,8 @@ A medication with no dose gives `false` for the comparison (§ 5.1), so it does 
 - **They are operations of ours, not standard JSON Logic.** A package that uses one lists it in
   `requires.operations` (`producers.md`, "Facts found on 2026-12-06", `requires` at 32).
 - **The author documentation says to pair through a loop's `.items`** (`producers.md`, round 6).
-  The operation that does it is `pair` (§ 9.4; `design-rulings.md`, R90).
+  No operation pairs two lists at 32: `pair` and `join` left it (`design-rulings.md`, R116;
+  § 9).
 
 An example, on the list above: the last medication the reply names, as one element.
 
@@ -461,24 +486,18 @@ rule, starting value) is native JSON Logic's; the notes do not restate it.
 
 A prompt then places `{{ node.visit_text.content }}`. The example writes `dependsOn.model` as
 `true`: the rule reads a transcript, which audio can fill, and an input is model-derived when it
-accepts OCR or is a transcript (`design-rulings.md`, R50). The flag follows what the input
-accepts, so it is `true` also on a job that sent a `.vtt` file. A rule that reads an input with
-`"ocr": false` that is not a transcript keeps `false`: a text layer or a DOCX is copied, not
-recognised. An author's `expect.reads: { "model": false }` on this node would refuse the
+accepts OCR, is a transcript, or its extraction gives Markdown (`design-rulings.md`, R50 and
+R110). The flag follows what the input accepts, so it is `true` also on a job that sent a
+`.vtt` file. A rule that reads an input with `"ocr": false` whose extraction gives `plaintext`,
+and that is not a transcript, keeps `false`: its text layer is copied, not recognised. An
+author's `expect.reads: { "model": false }` on this node would refuse the
 package (`design-rulings.md`, R50). Not checked: what 31 records for an input with
 `channel: image`. A text input the migration wrote has `"ocr": true`, so a rule that reads it
-directly has `true` as well, until the author writes `"ocr": false` on the input
-(`design-rulings.md`, R62; § 3.1).
+directly has `true` as well, until the author writes `"ocr": false` on the input and its
+extraction gives `plaintext` (`design-rulings.md`, R62 and R110; § 3.1).
 
-**`pair` and `join` are two more operations of ours,** new at 32. `pair` puts two lists from
-one source together by position; `join` puts two snippet folders together by a named field.
-Both are versioned and listed in `requires.operations` when used. § 9.4 has their operands,
-typing and refusals (`design-rulings.md`, R90 to R95).
-
-| Operation | Operands | Gives | Ruling |
-|---|---|---|---|
-| `pair` | two name-and-list pairs | a list of objects with the two named members; `null` when a list is `null` | `design-rulings.md`, R90 to R92; `quick-rulings.md`, #1485 |
-| `join` | two name-and-folder pairs, then the field's name | a list of objects with the two named members | `design-rulings.md`, R90 to R93 |
+**`pair` and `join` are not operations of 32.** The pairing round ruled them, and they left 32
+again: pairing stays refused, as at 31 (`design-rulings.md`, R116; § 9).
 
 ### 4.6 What stays refused
 
@@ -505,8 +524,8 @@ rule means, so the author rewrites the rule (`producers.md`, the decisions of 20
   `requires` at 32).
 - **It lists `transcript_text` when used,** a custom operation with the version `1.0.0`
   (`open-decisions-proposals.md`, E10; § 4.5).
-- **It lists `pair` and `join` when used.** Both are versioned, as `first`, `last` and
-  `transcript_text` are (`design-rulings.md`, R95; § 9.4).
+- **It never lists `pair` or `join`.** Neither is an operation of 32 (`design-rulings.md`,
+  R116; § 9).
 - **It does not list `missing_some`,** which is standard JSON Logic
   (`open-decisions-proposals.md`, E22; § 4.4).
 - **The engine checks `requires` before a job starts,** as at 31 (31 part 07 § 3.1).
@@ -570,7 +589,6 @@ unknown, where native JSON Logic would give an empty list (`producers.md`, round
 | `in` (membership), as the list | false | false | 31 part 03 § 5.1 |
 | `all_pass` | fails, with its sentence | fails, with its sentence | `quick-rulings.md`, #1461 |
 | `terms_subset` | reads as empty | empty | 31 part 03 § 5.4 |
-| `pair` (§ 9) | `null` | not said | `quick-rulings.md`, #1485; `design-rulings.md`, "The pairing round" |
 
 Round 6 restates the empty-list answer for `all`, `some` and `none` only.
 
@@ -665,10 +683,15 @@ list (31 part 03 § 5.1).
   any other list operation that reads a `judgement`'s `answer` writes one of the four forms,
   and publish refuses every other read there (`design-rulings.md`, R78;
   `open-decisions-proposals.md`, E1).
-- **The ruling is on a `judgement`'s `answer`.** The proposal it answers adds two things that
-  neither R65 nor R78 repeats: the refusal holds on an operand of `and`, `or` or `!`, and a
-  nullable boolean of any other format keeps the plain `null` rules of § 5.1
-  (`open-decisions-proposals.md`, E1).
+- **A bare read is refused as an operand too.** The answer read with no comparison is refused
+  alone as a condition and as an operand of `and`, `or` or `!`. R65 allows four forms only and
+  refuses "a bare read", and an operand of `and` is one. E1, which R65 rules as recommended,
+  says so in words (`design-rulings.md`, R65; `open-decisions-proposals.md`, E1;
+  part 04 § 7.2).
+- **The refusal covers the `judgement` format's `answer` only.** A nullable boolean of any
+  other format keeps the plain `null` rules of § 5.1, since no guard is required elsewhere
+  (`design-rulings.md`, R65, which is on a `judgement`'s `answer`;
+  `open-decisions-proposals.md`, E1; `quick-rulings.md`, #1453).
 - **Not counted:** how many fixture rules use `!== true`, a bare `!` or a bare read of an
   answer (`open-decisions-proposals.md`, E1, "Not checked").
 
@@ -730,139 +753,59 @@ A second example: a condition that holds on an `fr-CA` account only.
 
 ## 9. Pairing two lists
 
-31 refuses every pairing by position. A loop's `.value` drops skipped items, so two loops over
-one list that each skip a different item give two lists of the same size, misaligned by one
-(`quick-rulings.md`, #1485; 31 part 04 § 2.5).
+**Pairing stays refused at 32, as at 31** (`design-rulings.md`, R116). The two operations the
+pairing round ruled, `pair` and `join`, leave 32. No rule, at any site, puts two lists together
+item by item.
 
-### 9.1 What 32 allows
+### 9.1 What is refused
 
-**32 allows pairing where publish can prove every item has its match** (`quick-rulings.md`,
-#1485), in two situations. Each has its own operation (`design-rulings.md`, R90; § 9.4):
-
-| Situation | The lists | Operation | Ruling |
-|---|---|---|---|
-| both lists come from one source list, with every item kept | the list itself, a `map` of it, the `.items` of loops over it | `pair` | `quick-rulings.md`, #1485; `design-rulings.md`, R90 |
-| both lists' keys are known at publish | snippet folders, joined on a named field | `join` | `quick-rulings.md`, #1485; `design-rulings.md`, R90 |
-
-- **An unmatched item refuses publish.** Every item must be matched (`quick-rulings.md`, #1485).
-- **There is no run-time check.** Only the publish check exists (`quick-rulings.md`, #1485).
-- **A loop's `.items` is allowed whatever `if`, `stop.until` or `stop.max` the loop has,** because
-  `.items` keeps every item with its state. The rule that reads a pair handles an item that did
-  not complete (`quick-rulings.md`, #1485).
-- **A `null` list gives `null`.** Its loop did not run. It is not an unmatched item
-  (`quick-rulings.md`, #1485).
-
-### 9.2 What stays refused
+31 refuses every pairing by position, and 32 keeps that. A loop's `.value` drops skipped items,
+so two loops over one list that each skip a different item give two lists of the same size,
+misaligned by one (31 part 04 § 2.5; `quick-rulings.md`, #1485).
 
 | Refused | Why | Ruling |
 |---|---|---|
-| a model's reply list | nothing can be proved about it at publish | `quick-rulings.md`, #1485 |
-| an input list | the same | `quick-rulings.md`, #1485 |
-| a loop's `.value` | it drops the items that did not complete | `quick-rulings.md`, #1485 |
-| a `filter` result | it drops elements | `quick-rulings.md`, #1485 |
-| two list members of one model reply | nothing ties one to the other | `quick-rulings.md`, #1485 |
-| `list[n]` anywhere | a position | `quick-rulings.md`, #1485 |
+| `list[n]` and a numeric segment in a path, anywhere | a position is how two lists get paired | 31 part 03 § 2.2; § 2 |
+| the operations `pair` and `join` | they are not operations of 32 | `design-rulings.md`, R116 |
 
-- **Joining a model's reply by key is not in 32.** It is #1612: a format keyword that guarantees
-  one element for each key, checked when the reply arrives (`quick-rulings.md`, #1485).
-- **What pairing adds:** joining the outputs of two separate loops item by item, and joining two
-  snippet folders by a member. Pairing a list with its own `map`s adds nothing a single `map`
-  cannot write (`quick-rulings.md`, #1485).
+- **`first` and `last` are not pairing.** Each reads one list (§ 4.3).
+- **Joining a model's reply by key is not in 32 either.** It is #1612: a format keyword that
+  guarantees one element for each key, checked when the reply arrives (`quick-rulings.md`,
+  #1485).
+- **A package that names `pair` or `join` is refused like any unknown operation.** Not ruled:
+  a sentence of its own for either.
 
-### 9.3 An example
+### 9.2 Why the two operations left
 
-A package has a snippet folder `standards` with the items `history` and `plan`. Two loops run
-over it: `drafts` writes a section for each item, and `reviews` judges each item. `reviews` has
-an `if` that skips `history`.
+The independent review found that a `pair` of two loops' `.items` cannot be written
+(`design-review.md`, finding 2-F5; `design-rulings.md`, R116):
 
-| A rule pairs | Publish | Why |
-|---|---|---|
-| `node.drafts.items` with `node.reviews.items` | accepts | both are the `.items` of loops over one source list; each holds two elements, and the `history` element of `reviews` has the state `skipped` |
-| `node.drafts.value` with `node.reviews.value` | refuses | `.value` holds completed items only: two drafts against one review |
-| `snippet.standards` with a second folder, joined on a member, where the second folder has no item for `plan` | refuses | an unmatched item |
+- **It has no format a package can write.** R91 has the result match the properties of the
+  format the node names. Each member would be an `.items` element (`item`, `title`, `state`,
+  `reason`, `value`, `content`, `nodes`). No named format exists for that element, and a
+  package's format file cannot write one: `nodes` is keyed by body id.
+- **It has no place that can hold it.** The `computed` node that would hold the pair has no
+  `format` to name. A loop's `in` is a reference string and never an expression (part 05
+  § 2.1). Whether the operation could stand in a condition was not ruled.
 
-The first row's rule is a `pair` and the third row's is a `join`. § 9.4 gives both forms.
+Pairing two loops' outputs item by item is the use #1485 named as new, so the operations had
+no use left that could be written.
 
-### 9.4 The two operations: `pair` and `join`
+### 9.3 What is kept, and where it goes
 
-The pairing round ruled the operations on 2026-12-22 (`design-rulings.md`, R90 to R95; the round
-was held then by R86, which changed R84's timing). What #1485 ruled stands (§§ 9.1 and 9.2).
-No fixture pairs lists, so both examples are made up (`design-rulings.md`, "The pairing round").
+- **R90 to R97 are kept as the starting design,** in `design-rulings.md` under "The pairing
+  round" and R97. They are not in force at 32 (`design-rulings.md`, R116).
+- **This reverses the placing of #1485 in slice 3** (`quick-rulings.md`, #1485;
+  `design-rulings.md`, R116).
+- **#1485 moves to Milestone 44** on GitHub when the owner gives the word to post. Nothing is
+  changed there yet (`design-rulings.md`, R116).
 
-- **There are two operations** (`design-rulings.md`, R90):
+### 9.4 The two operations: not in 32
 
-| Operation | Pairs | By |
-|---|---|---|
-| `pair` | two lists from one source, with every item kept | position |
-| `join` | two snippet folders | a named field |
-
-A `pair` of two loops' `.items`:
-
-```json
-{ "pair": [ [ "draft",  { "var": "node.draft_sections.items" } ],
-            [ "review", { "var": "node.review_sections.items" } ] ] }
-```
-
-A `join` of two snippet folders on the field `code`:
-
-```json
-{ "join": [ [ "standard",    "snippet.standards" ],
-            [ "explanation", "snippet.explanations" ],
-            "code" ] }
-```
-
-**The operands.**
-
-- **Each list is written as a name and a list:** an array of a literal string, then the list.
-  The string is the name the author gives that list's member in each element
-  (`design-rulings.md`, R91).
-- **Exactly two lists,** in both operations. One list, or three, is refused
-  (`design-rulings.md`, R92).
-- **A `join`'s field is named once,** as the third operand. `pair` has no third operand
-  (`design-rulings.md`, R93).
-
-**The typing.**
-
-- **The result is a list of objects with the two members the author named.** In the first
-  example each element has `draft` and `review`; in the second, `standard` and `explanation`
-  (`design-rulings.md`, R91).
-- **The two names must match the properties of the format the node names.** Publish checks it
-  (`design-rulings.md`, R91).
-- **A reader writes `item.value.draft` and `item.value.review`,** inside a list operation or a
-  loop over the result (`design-rulings.md`, R91; § 3.3).
-- **A `join`'s field must exist under that name in both folders' formats, as a closed type,**
-  not free text (`design-rulings.md`, R93).
-- **Not ruled:** the type of each of the two members beyond "the properties of the format the
-  node names"; and whether a `pair` or a `join` may be written in a condition, where no node
-  names a format.
-
-**What publish refuses** (`design-rulings.md`, R94; `quick-rulings.md`, #1485).
-
-| Operation | Refused | The sentence names | Ruling |
-|---|---|---|---|
-| `pair` | lists that publish cannot prove come from one source with every item kept (§ 9.2) | the node and the two lists | `design-rulings.md`, R94 |
-| `join` | a key that is missing from one folder | the node, the two lists, the key and the folder it is missing from | `design-rulings.md`, R93 and R94 |
-| `join` | a key that is repeated in one folder | the node, the two lists and the key | `design-rulings.md`, R93 and R94 |
-| `join` | a field that is not in both folders' formats under that name, or is free text | not said | `design-rulings.md`, R93 |
-| either | a member name that is not a property of the format the node names | not said | `design-rulings.md`, R91 |
-| either | a number of lists other than two | not said | `design-rulings.md`, R92 |
-
-- **Publish reads both folders for a `join`,** and finds a missing or repeated key there
-  (`design-rulings.md`, R93).
-- **The wording of each sentence goes to the sentence review** in slice 6
-  (`design-rulings.md`, R94; `names.md`, ruling 19).
-- **There is still no run-time check** (`quick-rulings.md`, #1485).
-
-**`null`.** A `null` list gives `null`: its loop did not run. It is not an unmatched item
-(`quick-rulings.md`, #1485; § 5.2). A `join`'s folders are package files, known at publish.
-
-**`requires.operations`.** Both operations are versioned and listed in `requires.operations`
-when used, as `first`, `last` and `transcript_text` are (`design-rulings.md`, R95; § 4.7).
-**Not ruled:** the version number of each.
-
-**Not checked:** whether the rule library accepts a list of name-and-list pairs as an operand of
-one of our own operations. If it does not, the stored form stays and the formatter rewrites it,
-as it does `item.value`. Nothing was run (`design-rulings.md`, "The pairing round").
+The first drafts of this section gave the operands, the typing and the refusals of `pair` and
+`join`. They are removed with the operations. The forms the pairing round ruled are in
+`design-rulings.md`, R90 to R97, for the milestone that takes #1485 up
+(`design-rulings.md`, R116).
 
 ## 10. Line endings and a `\n` literal
 
@@ -1053,12 +996,12 @@ list operations nest, beyond the two bounds above.
 | An element of `.items` | `label` | `title` | `names.md`, H23 |
 | `blank` | text only | text or a list; true for an absent list and an empty one | `quick-rulings.md`, #1533 |
 | `transcript_text` | none; the engine flattened a transcript itself | a new custom operation, version `1.0.0`, wherever a `plaintext` operand is accepted, with `\r\n` between turns; `null` on a `null` transcript | `input-kinds.md`, § Transcripts; `design-rulings.md`, R14; `open-decisions-proposals.md`, E10 |
-| Pairing two lists | every pairing refused | allowed where publish proves every item has its match, with two new operations of ours: `pair` (by position, two lists from one source) and `join` (two snippet folders, by a named field); each gives a list of objects with two author-named members | `quick-rulings.md`, #1485; `design-rulings.md`, R90 to R94 |
+| Pairing two lists | every pairing refused | the same: still refused. `pair` and `join` were ruled and then left 32 | `design-rulings.md`, R116 |
 | `judgement`'s `answer` | boolean; any form may read it | boolean or `null`; a rule may write `=== true`, `=== false`, `=== null` and `!== null` only. `!== false`, a bare `!`, `!== true` and a bare read are refused | `producers.md`, round 8; `design-rulings.md`, R65 |
 | `?:`, a three-operand comparison | refused, and the author rewrites | still not stored forms; the formatter rewrites them | `producers.md`, the decisions of 2026-12-06 |
 | A native path inside a list operation | not applicable | the formatter rewrites it to `item.value.…` | `producers.md`, the decisions of 2026-12-06 |
-| Where the model flag starts | at every node whose `producer` is not `computed` | a `detect` node's output is model-derived; a `retrieve` node's is not; an input that accepts OCR or is a transcript is, which takes in every text input the migration writes | `design-rulings.md`, R11, R50 and R62 |
-| A derived `some` gate | none | derived only when the per-item condition reads `item.value` and values outside the loop | `design-rulings.md`, R15 |
+| Where the model flag starts | at every node whose `producer` is not `computed` | a `detect` node's output is model-derived; a `retrieve` node's is not; an input that accepts OCR, is a transcript, or whose extraction gives Markdown is, which takes in every text input the migration writes | `design-rulings.md`, R11, R50, R62 and R110 |
+| A derived `some` gate | none | derived only when the per-item condition reads `item.value` and values outside the loop; over a snippet folder it is expanded at publish into one condition for each item, joined by `or` | `design-rulings.md`, R15 and R115 |
 | The derived flags | written by the author, checked at publish | written by the formatter in `dependsOn`, checked at publish | `producers.md`, round 11; `names.md`, G6 |
 | `reproducible` on a `computed` node | `true`, written by the author | `expect.reproducible`, every leaf `true`, written by the formatter | `producers.md`, rounds 7 and 11 |
 | An unformatted file | not a notion | refused at publish and import, which name the script | `package-questions.md`, P42 |
@@ -1067,7 +1010,7 @@ list operations nest, beyond the two bounds above.
 | An empty `computed` value | no member | `onEmpty` with `accept` or `fail`; a value that is `null` as a whole is empty | `quick-rulings.md`, #1593; `names.md`, ruling 27; `design-rulings.md`, R67 |
 | Text a rule reads | line endings are `\n` | line endings are `\r\n` | `quick-rulings.md`, #1465 |
 | A detector's offsets | none | counted in the stored `\r\n` text | `package-questions.md`, P20 |
-| `requires` | `operations` lists the custom operations used | also `first`, `last`, `transcript_text`, `pair` and `join` when used; not `missing_some` | `producers.md`, "Facts found on 2026-12-06"; `open-decisions-proposals.md`, E10 and E22; `design-rulings.md`, R95 |
+| `requires` | `operations` lists the custom operations used | also `first`, `last` and `transcript_text` when used; not `missing_some` | `producers.md`, "Facts found on 2026-12-06"; `open-decisions-proposals.md`, E10 and E22 |
 | The text formats a rule types | `plaintext`, `markdown_block`, `markdown_inline` | `plaintext`, and `markdown` narrowed with `x-layout` | `input-kinds.md`, § Text formats |
 | `null` in comparisons, arithmetic and dates | 31's rules | the same | `quick-rulings.md`, #1453 |
 | `==`, `!=`, `!!`, `log`, `substr`, `list[n]` | refused | still refused | `producers.md`, round 6 and the decisions of 2026-12-06 |
@@ -1080,12 +1023,9 @@ list operations nest, beyond the two bounds above.
 
 ### 15.1 Gaps
 
-1. **Ruled:** two operations, `pair` by position and `join` by a named field; exactly two
-   lists, each with an author-given member name; the result is a list of objects matched
-   against the node's format; publish refuses what it cannot prove; both are listed in
-   `requires.operations` (`design-rulings.md`, R90 to R95; § 9.4). Still open there: each
-   member's type, the two operations in a condition, their version numbers, and whether the
-   rule library accepts the operand form (not checked).
+1. **Ruled:** `pair` and `join` leave 32, and pairing stays refused, as at 31. R90 to R97 are
+   kept in `design-rulings.md` as the starting design, and #1485 moves to Milestone 44 when
+   the owner gives the word (`design-rulings.md`, R116; § 9).
 2. **A `\n` literal in a rule** under the line-ending switch: refused, rewritten or left; its
    meaning in each operation; and the migration's step. Left to the line-ending plan (§ 10).
 3. **Answered:** the name stays `transcript_text`; `null` on a `null` transcript; a turn with no
@@ -1110,19 +1050,19 @@ list operations nest, beyond the two bounds above.
     covers beyond the four rewrites and the derived members; and which slice adds the rule
     rewrites, since the formatter is slice 2's and the operations are slice 3's (§ 11.3).
 12. **Bounds on list operations:** none is ruled beyond the 1,000 nodes and the 32 levels (§ 12).
-13. **The refusal sentences** for each new refusal here: a `pair` or a `join` that publish
-    refuses (R94; § 9.4), a list operation's rule that is not a
+13. **The refusal sentences** for each new refusal here: a list operation's rule that is not a
     boolean, `item.parent` with nothing enclosing, a `merge` operand that is not a list, a
     `reduce` that is not on numbers (R40), each refused form on a judgement's answer (R65), an
     unformatted file.
     The sentences are reviewed once, in slice 6 (`names.md`, ruling 19).
-14. **Ruled:** an input is model-derived when it accepts OCR (`"ocr": true`) or is a transcript,
-    and so is a rule that reads it (`design-rulings.md`, R50; §§ 3.1 and 4.5). Every migrated
+14. **Ruled:** an input is model-derived when it accepts OCR (`"ocr": true`), is a transcript,
+    or its extraction gives Markdown, and so is a rule that reads it (`design-rulings.md`, R50
+    and R110; §§ 3.1 and 4.5). Every migrated
     text input has `"ocr": true`, so a `computed` node that reads one directly is recorded
     `dependsOn.model: true`; the author's way out is `"ocr": false` (`design-rulings.md`, R62;
     § 3.1).
 15. **The printed form of the new operations beyond the function form:** `first`, `last`,
-    `reduce`, `merge`, `missing_some`, `transcript_text`, `pair` and `join` follow "every other
+    `reduce`, `merge`, `missing_some` and `transcript_text` follow "every other
     operation" by 31's rule (31 part 03 § 8); no ruling restates it for them.
 
 ### 15.2 Places where two notes disagree and no later ruling settles it
@@ -1136,9 +1076,6 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
 
 ### 15.3 Rulings that rest on something not measured or not checked
 
-- **`pair` and `join`:** whether the rule library accepts a list of name-and-list pairs as an
-  operand of one of our own operations was not checked, and nothing was run. No fixture pairs
-  lists, so the examples are made up (`design-rulings.md`, "The pairing round"; § 9.4).
 - **`reduce` and `item.accumulator`:** the limited form (R40) was judged to pass round 10's test
   by reading 31's checker. Nothing was run, and no fixture uses `reduce`, so the limit was
   tried on no real rule (`design-rulings.md`, "The two checks the agent owed" and R40).
@@ -1157,7 +1094,7 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
   of extracted documents were not measured (`quick-rulings.md`, #1465).
 - **The classifier rulings, the `null` answer among them:** not tried on a model
   (`package-questions.md`, round B).
-- **A model-derived input** (`design-rulings.md`, R50): what 31 records for an input with
+- **A model-derived input** (`design-rulings.md`, R50 and R110): what 31 records for an input with
   `channel: image` was not checked.
 - **Every migrated text input is model-derived** (`design-rulings.md`, R62; § 3.1): how many
   `computed` nodes in the fixtures read a text input directly was not counted.
@@ -1168,14 +1105,19 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
 
 - **Slice 3's plan:** the checker, the printer's parser, the conformance vectors and
   `plainConverts` for the new operations; a conformance vector for each new `null` row
-  (`producers.md`, round 6, "Left for the plan"); the same for `pair` and `join`, which are
-  ruled (`design-rulings.md`, R90 to R95; § 9.4).
+  (`producers.md`, round 6, "Left for the plan"). Nothing for `pair` and `join`, which left 32
+  (`design-rulings.md`, R116; § 9).
 - **The line-ending plan:** the rule for a `\n` literal, and for the join of a part's lines
   (`quick-rulings.md`, #1465).
 - **Slice 2's plan:** the formatter and its writing of the derived members
   (`package-questions.md`, P42; `producers.md`, round 11, "Left to the plan").
-- **Slice 4's plan:** how derived gates use `some`, and the measurement of waiting
-  (`gates.md`, "Left to slice 4's plan").
+- **Slice 4's plan:** the measurement of waiting (`gates.md`, "Left to slice 4's plan").
+- **How derived gates use `some` is not in that list.** No note leaves it to a plan, and an
+  earlier draft of this line cited `gates.md` for it wrongly. Both points the review raised
+  are ruled. A node that a check in a check loop reads is needed whenever the check loop is,
+  with no finer gate (`design-rulings.md`, R102; part 05 § 7.4). A gate over a loop on a
+  snippet folder is expanded at publish into one condition for each item, joined by `or`; its
+  exact form is slice 4's plan (`design-rulings.md`, R115; part 05 § 7.4).
 - **Slice 6's plan:** the refusal sentence for each old name, such as `input.<id>.title`
   (`names.md`, "Left to slice 6's plan").
 - **The migration's rewriter:** the step that rewrites each refused form on a judgement's answer

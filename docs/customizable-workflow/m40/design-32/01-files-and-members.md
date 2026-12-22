@@ -47,8 +47,9 @@ What 32 changes in the package folder:
   where it is used. An inline schema is refused on inputs and on nodes, so a one-off enum and a
   "list of X" each need a format file (`formats.md`, #1426). This changes 31's sentence that a
   package defines only object and array formats (31 part 02 § 4): an enum format is a string.
-  No other scalar format file is allowed: a package's format file is an object, an array or an
-  enum (`open-decisions-proposals.md`, E4; § 14.1).
+  No other scalar format file is allowed: a package's format file is an object, an array, an
+  enum, or the union file of an `if` or a `case`, which has `anyOf` at its root
+  (`open-decisions-proposals.md`, E4 and E57; § 14.1).
 - **A snippet folder's item has a new header shape,** `{ title, value }` (`names.md`, H21).
 - **Every `index.json` gains `title`** (`names.md`, H18).
 - **Line endings are `\r\n` in every stored file.** 31 normalises to `\n`; 32 normalises to
@@ -268,7 +269,7 @@ structs beside `title`, `description` and `format` (`names.md`, H11).
 | `source` | object | no | where a value may come from | `names.md`, H11 |
 | `source.channel` | string | yes | the content channel (below) | `names.md`, H11; `input-kinds.md` (#1427: the name stays) |
 | `source.extract` | object | yes | how a file's text is extracted; `null` for no extraction | `names.md`, H11; `input-kinds.md`, § Extraction |
-| `source.extract.format` | a format name, or a named format narrowed | no | the format the extraction gives (below) | `package-questions.md`, P15 and P16; `design-rulings.md`, R3 |
+| `source.extract.format` | a format name, or a named format narrowed | no | the format the extraction gives (below) | `package-questions.md`, P15 and P16; `design-rulings.md`, R3 and R112 |
 | `source.extract.ocr` | boolean | no | what the input accepts: `true` takes scans and images of text, `false` refuses a file with no text layer. On an `image` input it must be `true` | `package-questions.md`, P17; `open-decisions-proposals.md`, E13 |
 
 ### 5.1 `entry`
@@ -308,14 +309,14 @@ structs beside `title`, `description` and `format` (`names.md`, H11).
   takes typed text and earlier runs' deliverables with or without it, as at 31, and takes
   documents only with it (`open-decisions-proposals.md`, E14; 31 part 02 § 8.2). Not checked:
   how Create's picker offers earlier runs today.
-- **Where the input's value is the extracted thing, `format` names the input's own format:**
-  text, a list of text, a transcript, rows. An example is
-  `{ "format": "transcript", "ocr": false }` on a `transcript` input
-  (`package-questions.md`, P15; `design-rulings.md`, R3).
+- **`format` names the input's own format, except that a list input names its element's
+  format, and a transcript names itself** (`design-rulings.md`, R112; `package-questions.md`,
+  P15 and P16). A text input names its text format. A list of text names the element's text
+  format. A rows input `lab_rows` writes `"format": "lab_row"`. A transcript is a list of turns
+  and still writes `{ "format": "transcript", "ocr": false }`.
 - **Where the input's value is the file itself, `format` names the text format its `.content`
   is given in:** `plaintext` or block Markdown on a `document`, `plaintext` only on an `image`
   (`design-rulings.md`, R3).
-- **For a list input, `format` names the element's format** (`package-questions.md`, P16).
 - **An input may not be inline Markdown,** as at 31, so no `extract` names it either
   (31 part 02 § 8.1; `design-rulings.md`, R6).
 - **`ocr` must be `false` where no page is read** (`package-questions.md`, P15).
@@ -356,6 +357,10 @@ A `document` input whose text is read as block Markdown:
   }
 }
 ```
+
+This input is this section's own example. Part 02 §§ 2.3 and 2.6 use the id `referral_letter`
+for another made-up input: required, PDF only, with `"extract": null` in § 2.3 and
+`"ocr": false` in § 2.6.
 
 ## 6. Members every node shares
 
@@ -445,6 +450,9 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
 - **A node that nothing reads is refused at publish, unless it carries `alwaysRun` with its
   reason.** It then runs on every job, as at 31. This widens ruling 10 of `gates.md`
   (`design-rulings.md`, R53; part 05 § 7.6). Not counted: how many fixture nodes nothing reads.
+- **Inside a `while` body this way out is closed.** A body node that is neither returned nor
+  read is refused there as at 31, and `alwaysRun` is not accepted there
+  (`design-rulings.md`, R117; part 05 §§ 4 and 7.6).
 - **It is never written by the engine or the migration's rewriter** (`gates.md`, ruling 10).
   The agent making a hand edit in the migration may write it with its reason, recorded in the
   notice (`design-rulings.md`, R16 and R53).
@@ -468,6 +476,9 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
 - **A leaf inside a nested object is named by its path,** as in `"plan.dose"`. **A list is one
   leaf,** whatever its elements are: it has one hash over its values in order
   (`design-rulings.md`, R2; `producers.md`, round 7).
+- **A list is one leaf in the record's list of leaves too.** Nothing inside a list is named
+  there. A generated `judgement` classifier has three leaves: `answer`, `reason` and
+  `evidence` (`design-rulings.md`, R119, with R2 and R34; § 12.1; part 08).
 - **`computed` and `rendered` nodes carry every leaf `true`,** written by the formatter
   (`producers.md`, rounds 7 and 11).
 - **A node whose agent has a tool is refused `true` on any leaf** (`producers.md`, round 9;
@@ -503,7 +514,7 @@ is written:
 
 | Member | Type | Null | Meaning | Ruling |
 |---|---|---|---|---|
-| `model` | boolean | no | the node reads model output, directly or through other values; always `true` on an `agent` node and on a `detect` node. A `retrieve` node's own output is not model output, so it is `true` there only when an argument reads a model-derived value (31's `modelDerived`). An input that accepts OCR (`"ocr": true`) or is a transcript is model-derived, by what it accepts and not by what one job sent | `names.md`, G6; 31 part 02 § 1.2; `design-rulings.md`, R11 and R50 |
+| `model` | boolean | no | the node reads model output, directly or through other values; always `true` on an `agent` node and on a `detect` node. A `retrieve` node's own output is not model output, so it is `true` there only when an argument reads a model-derived value (31's `modelDerived`). An input that accepts OCR (`"ocr": true`), is a transcript, or whose extraction gives Markdown is model-derived, by what it accepts and not by what one job sent | `names.md`, G6; 31 part 02 § 1.2; `design-rulings.md`, R11, R50 and R110 |
 | `run` | boolean | no | the node reads `run.*` or a run-dependent value (31's `runDependent`) | `names.md`, G6; 31 part 02 § 1.2 |
 | `profile` | boolean | no | the node reads a profile-carrying value (31's `profileCarrying`) | `names.md`, G6; 31 part 03 § 4.6 |
 
@@ -811,6 +822,10 @@ prompt (`producers.md`, round 3) and no body (`design-rulings.md`, R4).
   `text` on every detector (`design-rulings.md`, R73; § 17.2).
 - **Each value in `with` is a reference string or the literal `null`,** as on a `call`
   (`design-rulings.md`, R4).
+- **Publish refuses an argument that can be `null`, unless the node's own `if` guards it,** as
+  for a classifier's question (`design-rulings.md`, R114 and R18). The same holds on a
+  `retrieve` node (§ 7.7). In the example below the input `consult_draft` is taken to be
+  required, so its text is never `null` and `"if": null` stands.
 - **The health detector's entry is `health_text` and its format `health_findings`**
   (`design-rulings.md`, R10).
 - **A finding's codes are `codes`,** a list of `{ system, code }`, **and its sentence number is
@@ -861,6 +876,11 @@ model has any hand in the result, the node is not a `retrieve` (`producers.md`, 
 - **`expect.reproducible` is `true` by rule** (`package-questions.md`, P27).
 - **The node never writes the service's edition.** The catalogue entry holds it
   (`package-questions.md`, P24).
+- **Publish refuses an argument that can be `null`, unless the node's own `if` guards it,** as
+  on a `detect` node and as for a classifier's question (`design-rulings.md`, R114 and R18;
+  § 7.6).
+- **Every argument goes in the request's body,** never in an address (`design-rulings.md`,
+  R104; § 17.3).
 - **Its output is not model-derived:** no model made it. `dependsOn.model` is `true` only where
   the flag flows in from what its arguments read (`design-rulings.md`, R11).
 
@@ -925,9 +945,11 @@ A body is always a struct, `{ nodes, returns }` (`names.md`, G5):
 - **Publish refuses a boolean in `parallel`** with a sentence, since the name is 31's with a new
   type (`names.md`, G13).
 - **A loop has no `itemLabel`** and no other member for naming its items (`names.md`, H16).
-- **A loop's `.content` writes no heading.** Each heading is written by a node inside the loop,
-  for example a `rendered` node that is the loop's `returns`, with the body
-  `## {{ item.value.title }}`, a blank line, then the item's text (`design-rulings.md`, R1).
+- **A loop's `.content` writes no heading.** A heading is written by a node
+  (`design-rulings.md`, R1). The migration adds one `rendered` node after the loop, which writes
+  each heading and each item's text from the loop's `.items`; the loop and its `returns` are
+  left alone, and every reader of the loop's `.content` reads the new node
+  (`design-rulings.md`, R99; part 09 § 4.3).
 
 `nodes/sections/index.json`:
 
@@ -977,12 +999,15 @@ slice 6's plan").
   "alwaysRun": null,
   "expect": { "reproducible": false, "reads": {} },
   "dependsOn": { "model": true, "run": false, "profile": false },
-  "while": { "===": [ { "var": "node.refine.judge.value.verdict" }, "revise" ] },
+  "while": { "===": [ { "var": "node.judge.value.verdict" }, "revise" ] },
   "checkFirst": false,
   "stop": { "until": null, "max": 3 },
   "body": { "nodes": ["draft_summary", "judge"], "returns": "node.refine.draft_summary" }
 }
 ```
+
+The check reads the body node `judge` by its bare id. Only `returns` takes the qualified form
+`node.refine.<id>` (31 part 04 §§ 1 and 3.5; part 05 §§ 2.3 and 4).
 
 ### 8.3 `if`
 
@@ -1243,6 +1268,11 @@ not sent (`package-questions.md`, P39).
 }
 ```
 
+The `email` kind sends a link-only message and only `pdf` attaches, at 32 as at 31
+(`design-rulings.md`, R45 and R98; part 07 § 3.2). Left to slice 5's plan: whether a folder
+that lists both kinds, as this one does, sends one message or two. At 31 it is one for each
+kind (`design-rulings.md`, R98).
+
 ## 12. A macro and a macro folder
 
 ### 12.1 A macro
@@ -1270,7 +1300,7 @@ and `onEmpty` and the whole `prompt` (`package-questions.md`, P2, P7 and P8;
 | `using` | string | no | the agent that answers the classifier. Neither the placing node's `using` nor a package default is used | `package-questions.md`, P2 |
 | `body` | array of strings | no | the classifier's body, written as a node's body is; publish checks it at each place the macro is placed | `package-questions.md`, P7 |
 | `question` | array of strings | no | the macro's question; the engine places it after the body. It follows round 8's rules for a question | `package-questions.md`, P2 and P7; `gates.md`, ruling 13 |
-| `prompt` | `{ format, parts, markers }` | no | the whole struct of an agent node (§ 7.2), with one limit: `parts` must be `null` here. `markers` never acts on a classifier, as on a hand-written one | `design-rulings.md`, R68 and R77; `open-decisions-proposals.md`, E40 |
+| `prompt` | `{ format, parts, markers }` | no | the whole struct of an agent node (§ 7.2). `parts` may hold parts, as on any agent node. `markers` never acts on a classifier, as on a hand-written one | `design-rulings.md`, R68 and R103; `open-decisions-proposals.md`, E40 |
 | `onInvalid` | `{ action, sentence }` | no | as on an agent node (§ 7.1) | `package-questions.md`, P2 |
 | `onEmpty` | `{ action, sentence }` | no | as on an agent node (§ 7.1) | `design-rulings.md`, R68; `open-decisions-proposals.md`, E40 |
 | `onFailure` | `{ action, sentence }` | no | as on an agent node (§ 7.1) | `package-questions.md`, P2 |
@@ -1291,13 +1321,13 @@ and `onEmpty` and the whole `prompt` (`package-questions.md`, P2, P7 and P8;
   `open-decisions-proposals.md`, E42).
 - **A snippet is placed in a question as `{{ snippet.<id>.content }}`,** and it must have
   `"if": null` (`open-decisions-proposals.md`, E44; § 7.2).
-- **The `body` may place a snippet, with or without an `if`.** A macro placement and a part
-  placement are refused in it (`open-decisions-proposals.md`, E43; `design-rulings.md`, R77;
-  part 06 § 13.2).
-- **`prompt.parts` must be `null` in the struct.** The member is required and its only value
-  here is `null`. A part's text is a file in its node's folder, and a macro is one file with no
-  folder to hold it. A classifier node written by hand may have parts, as any agent node
-  (`design-rulings.md`, R77, which keeps E43 and narrows R68 by one member's value).
+- **The `body` may place a snippet, with or without an `if`.** A macro placement is refused
+  in it (`open-decisions-proposals.md`, E43; part 06 § 13.2).
+- **A macro's `classifier` may have `prompt.parts` and place them in its `body`,** as any
+  agent node. A part is a member of the header, not a file, so the struct holds it as a node
+  does (§ 7.2). R77, which required `null` here, is withdrawn, and so is the part of the
+  accepted E43 that refused a part in the body (`design-rulings.md`, R103;
+  `package-questions.md`, P7; `design-rulings.md`, R68).
 - **An answer of `null` leaves the macro unoffered** (`package-questions.md`, "Following from
   these").
 - **A rule reads a `judgement`'s `answer` in four forms only:** `=== true`, `=== false`,
@@ -1310,14 +1340,19 @@ and `onEmpty` and the whole `prompt` (`package-questions.md`, P2, P7 and P8;
 - **The struct has no `if`.** The macro's own `if` gates its classifier, so the guard for a
   value that can be `null` in the question sits there. Publish refuses the question otherwise
   (`design-rulings.md`, R18).
+- **The migration moves a hand-wired classifier into this struct only when the node's own `if`
+  is `null` and the node sits beside the one node that places the macro.** Otherwise the
+  classifier stays a node, with a notice. So a moved classifier never had an `if` that the
+  struct cannot hold. Not counted: how many of the 8 fixture macros qualify
+  (`design-rulings.md`, R118; part 06 § 19; part 09 § 4.7).
 
 - **Each setting is written by the author.** The author writes `prompt.markers` although it
   has no effect on a classifier (`open-decisions-proposals.md`, E40; `design-rulings.md`, R68;
-  part 06 § 11.2).
+  part 06 § 13.4).
 - **The migration writes the values that keep 31:** `onEmpty` from the node's `failIfEmpty`
   (`null` becomes `accept`), `"reads": {}`, `"format": "plaintext"` in `prompt`, the node's
-  `ordered`, and `"parts": null` (`open-decisions-proposals.md`, E40; `design-rulings.md`,
-  R68 and R77).
+  `ordered`, and the node's own `parts`, carried over as they are
+  (`open-decisions-proposals.md`, E40; `design-rulings.md`, R68 and R103).
 - **Not checked:** all 9 `judgement` nodes in the fixtures have `"failIfEmpty": null` and
   `"ordered": false`, so no fixture has a sentence to carry over. A judgement is empty only
   when `answer` is `null` and `reason` is blank (§ 7.1); that case was not tried. The generated
@@ -1332,7 +1367,8 @@ A macro, `macros/follow_up_advice.md`. Its header:
   "if": { "var": "input.include_follow_up.value" },
   "format": "plaintext",
   "instruction": [
-    "Place the following marker, alone on its own line, at the end of the plan:",
+    "A fixed paragraph of follow-up advice goes at the end of the plan.",
+    "Put its marker there:",
     "{{~ macro.follow_up_advice.content }}"
   ],
   "classifier": {
@@ -1342,7 +1378,7 @@ A macro, `macros/follow_up_advice.md`. Its header:
     "prompt": { "format": "plaintext", "parts": null,
                 "markers": { "ordered": false, "sentence": true } },
     "body": ["{{ input.consult_draft.content }}"],
-    "question": ["Does the plan ask the patient to come back for a review?"],
+    "question": ["Does the note ask the patient to come back for a review?"],
     "onInvalid": { "action": "retry", "sentence": true },
     "onEmpty": { "action": "accept", "sentence": false },
     "onFailure": { "action": "retry", "sentence": true },
@@ -1359,7 +1395,9 @@ Please book a review visit in six weeks. Call the clinic sooner if anything chan
 ```
 
 `expect.reproducible` names every leaf of `judgement`. The bare `false` of P2's own example was
-shorthand and is wrong (`design-rulings.md`, R2).
+shorthand and is wrong (`design-rulings.md`, R2). The `instruction` says what the text is and
+where it goes, and does not say how a marker is written (`macros-round.md`, M4, M6 and M7). The
+header is the one of part 06 § 13.6.
 
 ### 12.2 A macro folder
 
@@ -1525,9 +1563,14 @@ replaced by `x-layout` (`input-kinds.md`, § Text formats).
   (`open-decisions-proposals.md`, E11; part 02 § 2.3).
 - **A file's value is the closed object `{ media_type, size, sha256 }`,** and nothing more
   (`open-decisions-proposals.md`, E12; § 18.1).
-- **A package's format file is an object, an array or an enum** (plain or labelled, nullable or
-  not). Any other scalar file, such as a nullable number or a bare `string`, is refused, with
-  31's sentence (`open-decisions-proposals.md`, E4; 31 part 02 § 4; part 02 § 1.2).
+- **A package's format file is an object, an array, an enum** (plain or labelled, nullable or
+  not) **or a union file.** Any other scalar file, such as a nullable number or a bare `string`,
+  is refused, with 31's sentence (`open-decisions-proposals.md`, E4; 31 part 02 § 4;
+  part 02 § 1.2).
+- **A union file has `anyOf` at its root and no `type`.** It is the format an `if` or a `case`
+  names when its bodies return different formats, as in the last example below. It is never an
+  input's format and is never sent to a model (`open-decisions-proposals.md`, E57; the row
+  `anyOf` above; part 02 § 2.2).
 - **`x-` keywords are stripped from the format sent to a model** (`input-kinds.md`, § Text
   formats).
 - **The same narrowing form is what a `format` member holds** on a node, an input, a snippet, a
@@ -1801,10 +1844,10 @@ and a service. A `models.json` entry carries none (`names.md`, G25, H6, H14 and 
 narrowed where it is used (`formats.md`, #1426; `design-rulings.md`, R76). Round 3's bare
 `{ "$ref": … }` is replaced (`design-rulings.md`, R76).
 
-**The catalogue's own publish makes three checks** (`open-decisions-proposals.md`, E29;
-`design-rulings.md`, R72 and R74): an argument with `"sentIn": "address"` must not be `string`
-or a text format (`design-rulings.md`, R21); `logsQueries` must be `false`; and a `formats`
-item that needs `x-evidence` or `x-layout` must carry it.
+**The catalogue's own publish makes two checks** (`open-decisions-proposals.md`, E29;
+`design-rulings.md`, R72 and R74): `logsQueries` must be `false`; and a `formats` item that
+needs `x-evidence` or `x-layout` must carry it. The third check of E29, on an argument sent in
+the address, is gone: no argument is sent there (`design-rulings.md`, R104; § 17.3).
 
 ### 17.1 An agent
 
@@ -1932,7 +1975,7 @@ A service entry has six members of its own, beside `title` and `description`
 | Member | Type | Null | Meaning |
 |---|---|---|---|
 | `requests` | array, at least one, of `{ method, path, contentType }` | no | each request it makes, in order; `contentType` is the reply's expected type; `path` may hold `{edition}` (`producers.md`, round 4; `design-rulings.md`, R39) |
-| `inputs` | object keyed by argument; each `{ title, description, format, sentIn }` | no | as a detector's, plus `sentIn`: `body` or `address`; it types the node's `with` (`producers.md`, round 4) |
+| `inputs` | object keyed by argument; each `{ title, description, format }` | no | as a detector's; it types the node's `with`. Every argument goes in the request's body (`producers.md`, round 4; `design-rulings.md`, R104) |
 | `format` | a format name | no | the one catalogue format it returns, written as a node writes it (`producers.md`, rounds 4 and 5; `design-rulings.md`, R76) |
 | `edition` | string | yes: the service has no editions | the pinned edition, held by the entry and pinned through `lock.json` at publish (`package-questions.md`, P24) |
 | `logsQueries` | boolean, only `false` | no | the required statement that the service logs no queries (`producers.md`, round 4) |
@@ -1947,11 +1990,16 @@ A service entry has six members of its own, beside `title` and `description`
   keeps the edition it was published with. Two editions needed side by side are two entries
   (`package-questions.md`, P24).
 - **A service names no model entry:** it has no model (`producers.md`, round 11).
-- **An argument that can hold patient text is sent in the request body, never in the address.**
-  The catalogue's own check refuses `"sentIn": "address"` for a text argument
-  (`producers.md`, round 4; `design-rulings.md`, R21 and R74). The SNOMED service has a search
-  route that takes the term in the body, and a search by term there is two requests
-  (`design-rulings.md`, R39; part 04 § 5.3).
+- **Every argument of a `detect` or `retrieve` node goes in the request's body.** Nothing from
+  a job is written in an address. An argument has no `sentIn` member: R74's member is gone, and
+  with it the catalogue's check on `address` (`design-rulings.md`, R104, which changes R21 and
+  R74).
+- **A service entry may only use routes that take its arguments in the body.** A service that
+  can only be asked through its address cannot be used (`design-rulings.md`, R104).
+- **A SNOMED search by term is two requests, both `POST`.** The first takes the term in the
+  body. The second is `POST /browser/{branch}/concepts/bulk-load`, with the ids in the body, in
+  place of the `GET` with `conceptIds` in the address (`design-rulings.md`, R39 as changed by
+  R104; part 04 § 5.3). The second route was read in the server's route list and not called.
 
 ```json
 {
@@ -1965,12 +2013,11 @@ A service entry has six members of its own, beside `title` and `description`
         "requests": [
           { "method": "POST", "path": "/MAIN/{edition}/concepts/search",
             "contentType": "application/json" },
-          { "method": "GET", "path": "/browser/MAIN/{edition}/concepts",
+          { "method": "POST", "path": "/browser/MAIN/{edition}/concepts/bulk-load",
             "contentType": "application/json" }
         ],
         "inputs": {
-          "term": { "title": "Term", "description": null, "format": "string",
-                    "sentIn": "body" }
+          "term": { "title": "Term", "description": null, "format": "string" }
         },
         "format": "concept_list",
         "edition": "2025-11-30",
@@ -1982,8 +2029,9 @@ A service entry has six members of its own, beside `title` and `description`
 }
 ```
 
-The two paths are invented and not checked (`open-decisions-proposals.md`, E29,
-"Not checked").
+The first path is invented and not checked (`open-decisions-proposals.md`, E29, "Not
+checked"). The second is the route R104 names, with `MAIN/{edition}` written for its branch;
+it was read in the server's route list and not called (`design-rulings.md`, R104).
 
 ### 17.4 A model entry
 
@@ -2176,7 +2224,7 @@ member.
 | `for`, `while` | `until`, `max` | `stop { until, max }` | `names.md`, G12 |
 | `for` | `parallel` (boolean), `maxParallel` | `parallel`, an integer from 1 to 15 | `names.md`, G3 and G13 |
 | `for` | `itemLabel` | removed | `names.md`, H16 |
-| `for` | `.content` writes `## <item name>` over each item | `.content` writes no heading; a node inside the loop writes it | `design-rulings.md`, R1 |
+| `for` | `.content` writes `## <item name>` over each item | `.content` writes no heading; a node writes it, and the migration adds that node after the loop | `design-rulings.md`, R1 and R99 |
 | A loop over another loop's `.items` | items named with `"itemLabel": "label"` | each item named by that element's `title` | `design-rulings.md`, R22 |
 | `if` kind | `if` (the decision) | `condition` | `names.md`, ruling 5 |
 | `case` branch | `when` | `values` | `names.md`, ruling 7 |
@@ -2184,7 +2232,7 @@ member.
 | Deliverable | `whenEmpty`: `release`, `hold` or `fail` | `onEmpty { action, sentence }` | `names.md`, rulings 21 and 25 |
 | Object-format deliverable | never empty | empty when every member is `null`, blank text or an empty list; `onEmpty` then acts | `package-questions.md`, P32; `design-rulings.md`, R24 |
 | Deliverables folder | `delivery`, `bundle` | `delivery { kinds, bundle }` | `names.md`, H4 |
-| Macro | none | `classifier`, with what a hand-written classifier node has, `onEmpty` and `prompt` included; its `prompt.parts` must be `null` | `package-questions.md`, P2; `design-rulings.md`, R68 and R77 |
+| Macro | none | `classifier`, with what a hand-written classifier node has, `onEmpty` and `prompt` included; it may have `prompt.parts`, as any agent node | `package-questions.md`, P2; `design-rulings.md`, R68 and R103 |
 | `call` argument | a reference to an input, a node, a parameter or one folder item | also a whole snippet folder, `snippet.<folder>`; not tried on any package | `open-decisions-proposals.md`, E52; `design-rulings.md`, R70 |
 | A value that is `null` as a whole | not said | empty, on every kind that carries `onEmpty`; not validated against the format | `design-rulings.md`, R67 |
 | Snippet folder item | the header is the item's fields | `{ title, value }` | `names.md`, H21 |
@@ -2225,9 +2273,9 @@ member.
    (`design-rulings.md`, R63; §§ 8 and 10).
 5. **Ruled:** a macro's `classifier` struct has what a hand-written classifier node has:
    `onEmpty`, `expect.reads` and the whole `prompt` beside P2's eight members
-   (`design-rulings.md`, R68; `open-decisions-proposals.md`, E40; § 12.1). **Ruled:** its
-   `prompt.parts` must be `null`, and a part placed in its `body` is refused
-   (`design-rulings.md`, R77; § 12.1).
+   (`design-rulings.md`, R68; `open-decisions-proposals.md`, E40; § 12.1). **Ruled:** it
+   may have `prompt.parts` and place them in its `body`, as any agent node; R77 is withdrawn
+   (`design-rulings.md`, R103; § 12.1).
 6. **The generated classifier's id and row key,** left to slice 4's plan (`gates.md`,
    ruling 15), and so its stub key in a test (§ 14.3).
 7. **A test file:** where an extraction's pinned text sits when the input is also read as
@@ -2252,6 +2300,13 @@ member.
     (`open-decisions-proposals.md`, E19; § 1.1).
 14. **What a `while` does when it reaches `stop.max`,** left to slice 6's plan (§ 8.2).
 15. **The four hyphenated values outside authored files,** left to slice 6's plan (§ 2).
+16. **Ruled:** a service's argument has no `sentIn`; every argument goes in the request's body,
+    and a service entry may only use routes that take them there (`design-rulings.md`, R104;
+    § 17.3).
+17. **Ruled:** `extract.format` names the input's own format, except that a list input names
+    its element's format and a transcript names itself (`design-rulings.md`, R112; § 5.3).
+18. **Ruled:** publish refuses an argument of a `detect` or `retrieve` node that can be `null`,
+    unless the node's own `if` guards it (`design-rulings.md`, R114; §§ 7.6 and 7.7).
 
 ### 20.2 Places where two notes disagree and no later ruling resolves it
 
@@ -2268,14 +2323,16 @@ None. The five that stood here are ruled (`design-rulings.md`, R2, R3, R4, R6 an
   "Not tried on a model: any of it" (`package-questions.md`, round B).
 - **A service's route** (`design-rulings.md`, R21): checked on 2026-12-21. The SNOMED service has a
   search route that takes the term in the request's body, and the lookup is two requests
-  (R39; part 04 § 5.3). Not tried: the second request with five ids.
+  (R39; part 04 § 5.3). The second request is now `POST /browser/{branch}/concepts/bulk-load`,
+  with the ids in the body. That route was read in the server's route list and not called
+  (`design-rulings.md`, R104; § 17.3).
 - **`source.extract.ocr` and the file kinds beyond the kinds table:** whether anyone uses them,
   and whether the Markdown service takes TIFF, were not checked (`package-questions.md`, P18).
 - **The catalogue change that removes `bindings.json`** was looked at a second time and stands
   (`producers.md`, round 11). The member names of the entries that replace it are E29's
   (`design-rulings.md`, R71 to R76; § 17). Not read for them: the 31 `agents` JSON schema and
-  `AgentBindings.cs`. Invented and not checked in § 17's examples: `120` seconds, the two
-  paths, `q8`, `sha256:0000` and the model names (`open-decisions-proposals.md`, E29,
+  `AgentBindings.cs`. Invented and not checked in § 17's examples: `120` seconds, the first
+  path of the service, `q8`, `sha256:0000` and the model names (`open-decisions-proposals.md`, E29,
   "Not checked").
 - **The five statements on functions** (§§ 7.5 and 9) are not tried on any package: no fixture
   defines a function or has a `call` (`design-rulings.md`, R70).

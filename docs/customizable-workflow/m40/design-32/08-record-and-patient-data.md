@@ -136,6 +136,10 @@ Two facts about a default are recorded, and they are different facts.
   value equals the package's `entry.default`. The engine computes it. Create does not report
   whether a field was touched, so the flag does not say the clinician left the prefill alone
   (`input-kinds.md`, § The input declaration).
+- **The flag is written only for an input whose value is itself kept for life** (§ 7.4): a
+  boolean, an enum, or a number or date the author marked. The default is in the public
+  package, so a flag of `true` states the value. For an unmarked number or date, and for
+  text, no flag is written (`design-rulings.md`, R109).
 - **The email door applied the default.** At the email door, a required input that is left out
   and has a default takes it, and the record says the door applied it
   (`package-questions.md`, P10). At every other door what is submitted is what is recorded.
@@ -251,7 +255,8 @@ What the row records about what answered the node:
   `producers.md`, round 4).
 - **A `retrieve` node's query is recorded as the node's reads,** under the existing rules:
   hashes kept for life, text for seven days, nothing in telemetry (`producers.md`, round 4).
-  **Not ruled:** the member. A 31 node row has no `reads` member (`reconciliation.md`,
+  The query is sent in the request's body and never in an address (`design-rulings.md`, R104;
+  § 8). **Not ruled:** the member. A 31 node row has no `reads` member (`reconciliation.md`,
   point 16).
 - **A detector row names the model entry and its version.** Round 3 had the row record "the
   detector and its model version". Round 11 replaces round 3 here: a new model version is a
@@ -296,9 +301,12 @@ What the row records about what answered the node:
   `onEmpty`, on every kind that carries one, and nothing is recorded in `invalid` for it:
   `null` is not validated against the format. Where the action is `accept`, the `null` is the
   row's output (`design-rulings.md`, R67; `quick-rulings.md`, #1593; part 04 § 10.3).
-- **Not ruled:** the names of the two retry numbers on the row; how the row shows an `onEmpty`
-  retry or an `onFailure` of `fail` (part 01 § 7.1); and whether a `detect` or `retrieve` call
-  counts against `jobAgentCalls` (`reconciliation.md`, point 19).
+- **`detect` and `retrieve` calls count against the job's one limit of 500 calls,** with every
+  agent call. There is no second limit. The limit's new name is the plan's; at 31 it is
+  `jobAgentCalls` (`design-rulings.md`, R52; part 04 § 11.4). This settles
+  `reconciliation.md`, point 19.
+- **Not ruled:** the names of the two retry numbers on the row; and how the row shows an
+  `onEmpty` retry or an `onFailure` of `fail` (part 01 § 7.1).
 
 ### 5.4 Why a node was skipped: `skipReason` and `notNeededBy`
 
@@ -388,8 +396,8 @@ keeps").
 - **One entry for each quote, in the value's order,** with the normalisation rule's version once
   for the row.
 - **An entry holds:** the source, the quote's hash, whether it was found, the offset and length
-  of the match, the number of matches, and for a quote not found the nearest text with the
-  places where it differs.
+  of the match, the number of matches, and for a quote not found a hash of the nearest passage
+  with the places where it differs. That text itself is not in the entry (below).
 - **A `source` names one of the node's reads as `resolve.json` lists them,** with no list
   position; the engine searches every text leaf of that read and records where it found the
   quote (`producers.md`, round 9). A source must be a read that has text, never a file read as
@@ -405,8 +413,12 @@ keeps").
   (`producers.md`, round 2).
 - **When a quote occurs more than once** the entry keeps the first match and the number of
   matches (`producers.md`, round 2).
-- **Where a quote differed is recorded on the row and nowhere else.** It is under the seven-day
-  rule, and it is never sent back to the model in a retry (§ 5.3; `design-rulings.md`, R20).
+- **A failed quote's nearest passage, and where it differed, go in the job's text.** The row
+  holds only a hash. The passage is patient text from an input, and a row is written once and
+  never rewritten, so text on the row could not be dropped (§ 1.1; § 7.5). The seven-day sweep
+  deletes it with the job's other text. R20's "on the row" was loose wording
+  (`design-rulings.md`, R100).
+- **It is never sent back to the model in a retry** (§ 5.3; `design-rulings.md`, R20).
 - **After the text is dropped, the offsets and hashes remain** (`producers.md`, round 2,
   "Lineage").
 - **Not ruled:** the member names. Round 2's example (`evidence`, `normalisation`, `quotes`,
@@ -518,6 +530,11 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
 - **31 already keeps some numbers derived from patient data:** a check's `passed` and `total`
   stay for life (31 part 08 § 6). At 32 the built-in `check_result` marks `passed` and `total`
   with `"x-patientData": false`, so both still stay for life (`design-rulings.md`, R32).
+- **A check's `message` is kept for life, as at 31.** It is an exception to the leaf rule: by
+  the table it is a text leaf and would never be kept. It is kept because it is always the
+  author's own fixed sentence, and publish refuses a `message` built from data
+  (`design-rulings.md`, R106; part 07 § 1.3). **Not checked:** whether 31 already refuses
+  that; if it does not, the refusal is new at 32.
 - **The words are "exact", "kept" and "reproducible".** "Verifiable" is not used: an exact
   answer from a model can be compared, not shown to be right (`producers.md`, round 7).
 - **The law was recalled by the agent and not re-read.** The ground for "a number or date cannot
@@ -544,7 +561,9 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
   can be reversed by trying every value. The design states this handling rule
   (`patient-data.md`, ruling 13). 31 says the same of short values (31 part 08 § 11). The hash
   of a partly copied selection (§ 9.3) and of a release reason fall under it too
-  (`review-delivery.md`, ruling 17).
+  (`review-delivery.md`, ruling 17). So do the hash of a quote (§ 5.8) and the hash of a
+  `retrieve` node's query (§ 5.2): a quote can be two words and a query is often one term,
+  and 31's rule covers any short value, text included (31 part 08 § 11).
 - **A list whose elements are a closed type has its values kept for life.** A list of objects
   or of text has its one hash and no kept value: no leaf inside it is kept on its own
   (`design-rulings.md`, R34).
@@ -565,16 +584,24 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
 | every hash, key, id, status, count, clock and token figure (31) | replies, prompts as sent, composed deliverables (31) |
 | the value of every kept leaf of a node's output and of an input (§ 7.2) | the value of every other leaf: text, and an unmarked number or date |
 | titles, every item name (§ 5.7), and a classifier's rendered question (§ 5.6) | input text, held inputs and file bytes |
-| printed conditions, `failWith` sentences, template sites (31) | extracted text |
+| printed conditions, `failWith` sentences (a `check_result`'s `message`; `design-rulings.md`, R106), template sites (31) | extracted text |
 | decision results, check verdicts, `passed` and `total`, states and reasons (31) | a blocked deliverable's text, with its hash kept (31) |
-| `skipReason` and `notNeededBy` | the reason a clinician writes for a release; its hash is kept (§ 9.3) |
+| `skipReason` and `notNeededBy` | the text of the reason a clinician writes for a release; its hash, who and when are kept (§ 9.3; `design-rulings.md`, R107) |
 | run facts, and the outputs of run spots that read raw `run.*` facts only (31) | renderer inputs and outputs; a `check_result`'s `uncovered` and `untested` lists (31) |
 | `resolveHash`, `lockHash`, `versionsRan`, `recordHash`; what answered each node (§ 5.2) | the text behind profile reads, and profile-carrying text (31) |
 | the extraction row's versions and counts (§ 4); evidence offsets and hashes (§ 5.8) | the text of a `retrieve` node's query |
+| the hash of a failed quote's nearest passage (§ 5.8) | a failed quote's nearest passage, and where it differed (§ 5.8; `design-rulings.md`, R100) |
 | the log of events: ids, times, hashes, the account's id and its email or `null` (§ 9) | |
 
 Rows marked (31) are 31 part 08 § 11, unchanged. The sweep deletes text blobs and never rewrites
 a row (31 part 08 § 1.1).
+
+- **A check's `message` is in the left column as an exception to the leaf rule** (§ 7.2;
+  `design-rulings.md`, R106).
+- **The release reason's text is stored with the job's text.** The same sweep removes it,
+  seven days after the job. The clock is the job's and not the release's, in line with R35.
+  So a reason written on day six is removed a day later. The entry in `events` holds the
+  reason's hash, who and when, and these stay for life (`design-rulings.md`, R107; § 9.3).
 
 ### 7.6 Example
 
@@ -595,16 +622,38 @@ claim on `standard_year`.
 ## 8. Telemetry
 
 - **No kept value and no per-leaf hash is sent to telemetry** (`patient-data.md`, ruling 11).
-- **The shared model caller logs the length and SHA-256 of every prompt, and the length of
-  every reply.** It stops logging the SHA-256 of a reply (`patient-data.md`, ruling 14).
-- **Why the two differ:** a reply can be one small value, so its hash is the value in disguise;
-  a prompt always holds free text (`patient-data.md`, ruling 14).
+- **The shared model caller logs the length of every reply and no longer its SHA-256**
+  (`patient-data.md`, ruling 14). A reply can be one small value, so its hash is the value in
+  disguise.
+- **For a 32 job the engine sends a prompt's length to telemetry and not its hash**
+  (`design-rulings.md`, R108). Ruling 14 kept the prompt's hash on the ground that a prompt
+  always holds free text. That is not true: a prompt that places only a date or a choice
+  could be rebuilt from the public package, and its hash reversed by trying each value.
+- **The record keeps each prompt's hash under its own rules** (`design-rulings.md`, R108;
+  § 7.5).
+- **For a 31 job the prompt's length and SHA-256 are still logged.** R108 names a 32 job only.
+- **Not checked:** whether anything in operations uses the prompt's hash in telemetry today
+  (`design-rulings.md`, R108).
 - **A reply is still matched by job, node and attempt** (`patient-data.md`, ruling 14).
-- **The change is in shared code, so it also applies to 31 jobs,** in telemetry only
-  (`patient-data.md`, ruling 14).
+- **The change to the reply's hash is in shared code, so it also applies to 31 jobs,** in
+  telemetry only (`patient-data.md`, ruling 14).
 - **Not chosen:** dropping both hashes, or leaving the line and handling telemetry as patient
   data, which #245 was written to avoid.
 - **A `retrieve` node's query is never in telemetry** (`producers.md`, round 4).
+- **Every argument of a `detect` or `retrieve` node goes in the request's body, so nothing
+  from a job is written in an address.** An address ends up in server and proxy logs, and the
+  engine's own record of outgoing requests may hold it. This covers a number, a date and an
+  id as well as text, and the concept ids the SNOMED lookup's second request sends. A service
+  that can only be asked through its address cannot be used
+  (`design-rulings.md`, R104; part 04 § 5.3). **Not checked:** whether the engine's telemetry
+  records the query string of outgoing requests today.
+- **Every outside service that is sent patient text must be known to keep it no longer than it
+  needs to answer.** The design states what each one keeps, from the service's own
+  documentation: the detector, the converter, the OCR service and speech-to-text. One that
+  keeps more comes back to the owner. The agent owes the facts before the plans of slices 1
+  and 2, and no member is added to a detector's entry until then
+  (`design-rulings.md`, R105; part 04 §§ 3.3, 4.2 and 5.4). **Not checked:** what each Azure
+  service keeps by default. So this part states no fact for any of the four yet.
 - **File bytes are never in telemetry** (`input-kinds.md`, § The file model).
 - **Kept from 31:** no clinical text in telemetry; the engine's own activities log the package's
   `resolveHash` and no output hash; peak concurrency goes to telemetry only
@@ -657,7 +706,7 @@ is hashed once (31 part 08 § 1.2).
 
 | Kind | When | What the entry records | Ruling |
 |---|---|---|---|
-| `release` | the clinician releases a blocked deliverable | who, when, the hash of the required reason, and which of the two blocks it was: the check failed, or the check could not run | `review-delivery.md`, rulings 3 and 10 |
+| `release` | the clinician releases a blocked deliverable | who, when, the hash of the required reason, and which of the two blocks it was: the check failed, or the check could not run. The reason's text is not in the entry | `review-delivery.md`, rulings 3 and 10; `design-rulings.md`, R107 |
 | `delivery` | a delivery after the seal: a released deliverable sent to its declared destinations | ids, times and hashes | `review-delivery.md`, rulings 7 and 11; `names.md`, ruling 17 |
 | `copy` | the Copy button, or a manual copy of the whole text | who, when, and the hash of the copied text | `review-delivery.md`, rulings 6, 16 and 17; `open-decisions-proposals.md`, E75 |
 | `copy_partial` | a manual select-and-copy of part of the text | who, when, and the hash of the selection | `review-delivery.md`, ruling 17 |
@@ -680,8 +729,17 @@ is hashed once (31 part 08 § 1.2).
   records. Either the whole set is deleted with every account detail, or, where records must be
   kept, the contact information stays so that a document can be matched to the person
   responsible for it (`review-delivery.md`, ruling 19).
-- **The release reason is free text,** so it is dropped after seven days and its hash is kept
-  (`review-delivery.md`, ruling 3). A reason that is empty or holds only white space is refused,
+- **The release reason is free text,** so its text is dropped and its hash is kept
+  (`review-delivery.md`, ruling 3).
+- **The reason's text is stored with the job's text,** not in the entry and not in the sealed
+  record, which is never reopened (§ 9.1). The same sweep removes it, seven days after the
+  job. The clock is the job's, in line with R35: a release does not start a new seven days.
+  The hash, who and when stay for life in the entry (`design-rulings.md`, R107 and R35).
+- **The job's owning account may read the reason's text** while it exists
+  (`design-rulings.md`, R107). Not said by the ruling: the screen that shows it.
+- **The clinician is told "until 7 days after the job finished"** in the drafted sentence
+  (`design-rulings.md`, R107; `clinician-sentences.md`).
+- **A reason that is empty or holds only white space is refused,**
   and it has no length limit of its own until slice 5's plan names a number
   (`open-decisions-proposals.md`, E69). **Not checked:** whether the reason is trimmed before it is hashed.
 - **The hash of a partial copy can be reversed,** since a selection can be one word. It is
@@ -694,6 +752,13 @@ is hashed once (31 part 08 § 1.2).
   (`review-delivery.md`, ruling 12).
 - **"Download record" gives the sealed record and its log together**
   (`review-delivery.md`, ruling 18; `package-questions.md`, P45; `design-rulings.md`, R26).
+- **Who may read a job is 31's rule, and no ruling changes it.** At 31 a job's rows, their
+  retained text and the record's download are served only to the job's own account. Someone
+  else's job answers 404, as a job that does not exist does
+  (`src/Consultologist.Api/V31/RecordRoutes.cs`). The downloaded record is the canonical
+  document built from the rows, and retained text is never in a row (§ 1.1; 31 part 08
+  § 1.1). **Not ruled:** that the log, which is new at 32, is read and downloaded under the
+  same rule. No note names who may read it.
 - **To be revisited after the move to XML:** #1615, in Milestone 44
   (`review-delivery.md`, ruling 7).
 
@@ -729,14 +794,22 @@ events
                                       the account's id and email; the time
 ```
 
+What a `delivery` entry holds is left to slice 5's plan; "the hashes of the bytes sent" in
+entry 2 is not a ruling (`design-rulings.md`, "Left to slice 5's plan").
+
 Seven days after the job the note's text is gone, released or not (`design-rulings.md`, R35).
-After seven days the reason's text is gone. Entries 1 to 3 stay.
+The reason's text goes in the same sweep: it was written on day two, so it was held for five
+days (`design-rulings.md`, R107). Entries 1 to 3 stay, with the reason's hash in entry 1.
 
 **Not ruled, for the log:**
 
 - **The log's storage, its order when two events arrive at once, and its storage version**
   (`review-delivery.md`, "Left to slice 5's plan").
 - **An entry's member names, and the bytes an entry's hash is taken over.**
+- **What a `delivery` entry holds; who hashes a copy and what the Web sends for it; and where
+  a copy made while the job is still `delivering` is recorded.** Left to slice 5's plan, the
+  owner not objecting (`design-rulings.md`, "Left to slice 5's plan"; part 10, K29, K33b and
+  K33c).
 - **What `AccountClosure` does to records today,** to be checked against ruling 19
   (`review-delivery.md`, "Left to slice 5's plan").
 
@@ -902,12 +975,20 @@ Both stay evidence written at publish, never authored, and the record pins their
 | `alwaysRun` | shown as written: `null`, or `{ "reason": "…" }` with the reason one string | `gates.md`, ruling 10; `open-decisions-proposals.md`, E39 |
 | `requires.kinds` | gains `detect` and `retrieve` | `producers.md`, decided 2026-12-06 |
 | `requires.detectors`, `requires.services` | shaped like `requires.agents`: name to exact version, `{}` for none | `producers.md`, decided 2026-12-06 |
-| `requires.operations` | lists `first` and `last` when used, and `transcript_text` when used; `missing_some` is standard JSON Logic and is not listed | `producers.md`, decided 2026-12-06; `open-decisions-proposals.md`, E10 and E22 |
+| `requires.operations` | lists `first` and `last` when used, and `transcript_text` when used; `missing_some` is standard JSON Logic and is not listed. `pair` and `join` are not operations of 32 and are never listed | `producers.md`, decided 2026-12-06; `open-decisions-proposals.md`, E10 and E22; `design-rulings.md`, R116; part 03 § 4.7 |
 
 - **The leaf labels are written only in `resolve.json`.** The record does not store them
   (`producers.md`, round 7). The member is named `leaves` in round 7, and "the name is the
-  plan's". A leaf inside a list is one path, `findings[].certainty`. Round 8 says the per-leaf
-  shape "nests as the format nests … in `resolve.json`'s `leaves` as well".
+  plan's". Round 8 says the per-leaf shape "nests as the format nests … in `resolve.json`'s
+  `leaves` as well".
+- **A list is one leaf in `leaves` too.** Nothing inside a list is named there: the findings
+  format has the leaf `findings` and no `findings[].certainty`. This follows R2 and R34, which
+  are later than round 7 (`design-rulings.md`, R119; § 7.3; part 04 § 8.1).
+- **A generated `judgement` classifier has three leaves:** `answer`, `reason` and `evidence`
+  (`design-rulings.md`, R119).
+- **`pair` and `join` leave 32,** so `requires.operations` never lists them. Pairing stays
+  refused, as at 31. R95, which listed them, falls with this; R90 to R97 are kept as the
+  starting design for Milestone 44 (`design-rulings.md`, R116).
 - **One version of each name in `requires`,** for agents, detectors and services
   (`producers.md`, round 5).
 - **The placement numbers are visible here because here they are always true.** The source
@@ -924,10 +1005,15 @@ Both stay evidence written at publish, never authored, and the record pins their
   "generatedFrom": { "macro": "follow_up_advice" },
   "leaves": {
     "answer": { "class": "exact", "kept": true, "keptBecause": "closed_type" },
-    "reason": { "class": "open", "kept": false }
+    "reason": { "class": "open", "kept": false },
+    "evidence": { "class": "open", "kept": false }
   }
 }
 ```
+
+`evidence` is a list of quotes, and it is one leaf (`design-rulings.md`, R119). A list of
+objects is not kept (`design-rulings.md`, R34). **Not ruled:** the class written for a list of
+objects; `open` is shown here because its elements hold text.
 
 A `for` node's entry, the same way:
 
@@ -994,12 +1080,21 @@ A `for` node's entry, the same way:
 | kept leaves, per-leaf hashes, the rerun comparison | yes | no; a 31 job's rerun verdict is `null` | `producers.md`, rounds 7 and 11 |
 | macro rows for each placement, `skipReason`, the extraction row | yes | no | §§ 4 to 6 |
 | the reply's hash no longer logged | yes | yes: the change is in shared code | `patient-data.md`, ruling 14 |
+| the prompt's hash no longer sent to telemetry | yes | no: R108 names a 32 job only | `design-rulings.md`, R108 |
 | sent messages no longer saved to Sent Items | yes | yes: the change is in shared code | `review-delivery.md`, ruling 5 |
 | the job id in a PDF's footer | yes | yes: PDFs are made in shared code | `review-delivery.md`, ruling 14; `open-decisions-proposals.md`, E68 |
 
 Until ruling 5 is built, the service mailbox keeps every sent message with its attachments,
-outside the seven-day rule. **Not checked:** what the mailbox holds now, and whether anyone
-relies on it to trace a sent message (`review-delivery.md`, "Not checked").
+past the seven-day rule. **Not checked:** whether anyone relies on it to trace a sent message
+(`review-delivery.md`, "Not checked").
+
+**The intake mailbox is outside the record, and holds patient text too.** Every message that
+comes in stays there with its body and attachments, accepted or refused. Today the mailbox's
+retention policy keeps every folder for 30 days, Sent Items among them (read in
+`docs/CONFIGURATION.md`). The policy is shortened to seven days. The owner arranges it, as with
+R83, and there is no engine work. It covers refused messages too, and it is about the product
+as it runs today, not only 32 jobs (`design-rulings.md`, R101). **Not checked:** the mailbox
+itself, and whether anyone relies on the 30 days to trace a message.
 
 ## 14. Changes from 31
 
@@ -1009,7 +1104,7 @@ relies on it to trace a sent message (`review-delivery.md`, "Not checked").
 | Values | some hyphenated (`server-error`, `previous-run`) | snake_case (`server_error`, `previous_run`) | `names.md`, G21 |
 | Line endings in hashed text | `\n` | `\r\n`; a prompt is sent with `\n` | `quick-rulings.md`, #1465 |
 | A form-filled input's origin | `typed` | `form_response`, with the form's and the response's ids | `package-questions.md`, P36 |
-| An input's header entry | no default flag | a flag for a value equal to the default; a note that the email door applied the default | `input-kinds.md`; `package-questions.md`, P10 |
+| An input's header entry | no default flag | a flag for a value equal to the default, written only for an input whose value is itself kept for life; a note that the email door applied the default | `input-kinds.md`; `package-questions.md`, P10; `design-rulings.md`, R109 |
 | Extraction | steps listed in the header (`converter`, `parser`, `ocr`) | a row of its own, `producer: "extracted"`, with confidence, counts and the count of differing characters | `input-kinds.md`; `producers.md`, round 1; `package-questions.md`, P22 |
 | A row's format | hashes only; a name on a deliverable row | `format` as written, on every row that has one | `input-kinds.md`, § Text formats |
 | `producer` on a row | `generated`, `computed` | also `quoted`, `detected`, `retrieved`, `extracted` | `producers.md`, rounds 1 to 4 and 10 |
@@ -1026,7 +1121,11 @@ relies on it to trace a sent message (`review-delivery.md`, "Not checked").
 | A number or date leaf | dropped after seven days | dropped unless marked `"x-patientData": false`; its own hash when claimed | `patient-data.md`, rulings 4 and 7 |
 | A list leaf | dropped after seven days | kept for life only when its elements are a closed type; a list of objects or text is dropped, with its hash kept | `design-rulings.md`, R34 |
 | An input's values | dropped after seven days | kept leaves stay for life | `patient-data.md`, ruling 8 |
-| Telemetry | the length and SHA-256 of every prompt and every reply | the reply's hash is no longer logged | `patient-data.md`, ruling 14 |
+| Telemetry | the length and SHA-256 of every prompt and every reply | the reply's hash is no longer logged; for a 32 job the prompt's hash is not sent either, only its length | `patient-data.md`, ruling 14; `design-rulings.md`, R108 |
+| A check's `message` | kept for life (`failWith` sentences) | kept for life, as an exception to the leaf rule; publish refuses one built from data. Not checked: whether 31 already refuses that | `design-rulings.md`, R106 |
+| A value sent to an outside service | no `detect` or `retrieve` node | in the request's body only; nothing from a job is written in an address | `design-rulings.md`, R104 |
+| What an outside service keeps | not stated | each service sent patient text must be known to keep it no longer than it needs to answer; the facts are owed before the plans of slices 1 and 2 | `design-rulings.md`, R105 |
+| The release reason's text | no release | stored with the job's text, removed seven days after the job, readable by the job's owning account | `design-rulings.md`, R107 |
 | A blocked deliverable | never delivered; "a later release" left to Milestone 40 | releasable by the clinician; the release is an `events` entry | `review-delivery.md`, ruling 3 |
 | Delivered bytes | not hashed | the plain-text projection and the bytes sent are hashed | `review-delivery.md`, ruling 4 |
 | After the seal | nothing is recorded | `events`, a log beside the sealed record: `release`, `delivery`, `copy`, `copy_partial`, chained by hash | `review-delivery.md`, ruling 7; `names.md`, ruling 17; `design-rulings.md`, R26 |
@@ -1034,9 +1133,9 @@ relies on it to trace a sent message (`review-delivery.md`, "Not checked").
 | Download record | the sealed record | the sealed record and its log | `package-questions.md`, P45; `design-rulings.md`, R26 |
 | A rerun | not compared; the verdict is `null` | `matches`, `differs` or `cannot_compare` for each node or leaf | `producers.md`, rounds 7 and 11; `package-questions.md`, P26 |
 | `resolve.json` | derived `ret`, `nodes` | `returnsKey`, `children` | `names.md`, ruling 6 |
-| `resolve.json` | none | `generatedFrom`, the leaf labels with `keptBecause`, the placement list | `names.md`, rulings 14 and 15; `placements.md` |
+| `resolve.json` | none | `generatedFrom`, the leaf labels with `keptBecause` (a list is one leaf there), the placement list | `names.md`, rulings 14 and 15; `placements.md`; `design-rulings.md`, R119 |
 | `resolve.json`, `lock.json` | `via` on a binding | dropped | `producers.md`, round 10 |
-| `requires` | `kinds`, `agents`, hyphenated `features` | also `detect`, `retrieve`, `detectors`, `services`; `features` renamed; `operations` also lists `first`, `last` and `transcript_text` when used | `producers.md`, decided 2026-12-06; `names.md`, ruling 24 |
+| `requires` | `kinds`, `agents`, hyphenated `features` | also `detect`, `retrieve`, `detectors`, `services`; `features` renamed; `operations` also lists `first`, `last` and `transcript_text` when used. Pairing stays refused, as at 31 | `producers.md`, decided 2026-12-06; `names.md`, ruling 24; `design-rulings.md`, R116 |
 | `lock.json` | the agents catalogue's version | also each agent's, detector's and model entry's version, and a service's edition | `producers.md`, round 11; `package-questions.md`, P24 |
 
 ## 15. Not ruled, and left to the plans
@@ -1052,15 +1151,17 @@ relies on it to trace a sent message (`review-delivery.md`, "Not checked").
 4. **Origins** of a file read as `.value`, an email's body and a transcript file; the header
    entry's `kind` and `extractor` (§ 3.2).
 5. **The two default members:** their names, and whether "the door applied it" is an origin or
-   a flag (§ 3.3).
+   a flag (§ 3.3). **Ruled:** the "equals the default" flag is written only for an input whose
+   value is itself kept for life (`design-rulings.md`, R109; § 3.3).
 6. **The extraction row:** its key, its section and its member names (§ 4).
 7. **`format` on a flow node's row** (§ 5.1).
 8. **The row's `binding` object,** and the member names for the model entry, the service's
    report, the declared mark, the service and the edition (§ 5.2).
 9. **The member that holds a `retrieve` node's query** (§ 5.2).
 10. **The retry numbers on a row:** their names; how an `onEmpty` retry and an `onFailure` of
-    `fail` are shown; whether `detect` and `retrieve` calls count against `jobAgentCalls`
-    (§ 5.3).
+    `fail` are shown (§ 5.3). **Ruled:** `detect` and `retrieve` calls count against the job's
+    one limit of 500 calls; only the limit's new name is left, to the plan
+    (`design-rulings.md`, R52; § 5.3).
 11. **`skipReason` and `notNeededBy`:** the shape of `notNeededBy`; the value on a row that
     was not skipped; the value for a node in an untaken branch; whether a derived gate is a
     decision; the decision site of an `if` flow node's `condition` (§ 5.4).
@@ -1082,7 +1183,22 @@ relies on it to trace a sent message (`review-delivery.md`, "Not checked").
 22. **History's rows and order for the new kinds** (§ 11).
 23. **`resolve.json` and `lock.json`:** the `models` list, the `bindings` member, the placement
     list's shape, the name and shape of `leaves`, a generated entry's key, `documentVersion`
-    and the schema's new entries, the new `features` spellings (§ 12).
+    and the schema's new entries, the new `features` spellings (§ 12). **Ruled:** a list is
+    one leaf in `leaves` (`design-rulings.md`, R119; § 12.2).
+24. **Ruled:** a check's `message` is kept for life as an exception to the leaf rule, and
+    publish refuses one built from data (`design-rulings.md`, R106; § 7.2).
+25. **Ruled:** the release reason's text is stored with the job's text, removed by the same
+    sweep seven days after the job, and readable by the job's owning account
+    (`design-rulings.md`, R107; §§ 7.5 and 9.3). Not said: the screen that shows it.
+26. **Ruled:** for a 32 job a prompt's length goes to telemetry and its hash does not
+    (`design-rulings.md`, R108; § 8).
+27. **Ruled:** every argument of a `detect` or `retrieve` node goes in the request's body
+    (`design-rulings.md`, R104; § 8).
+28. **What each outside service keeps of the patient text it is sent.** The rule is ruled; the
+    facts are a check the agent owes before the plans of slices 1 and 2
+    (`design-rulings.md`, R105; § 8).
+29. **Ruled:** `pair` and `join` leave 32 and are never in `requires.operations`
+    (`design-rulings.md`, R116; § 12.2).
 
 ### 15.2 Places where two notes disagree and no later ruling settles it
 
@@ -1114,10 +1230,19 @@ relies on it to trace a sent message (`review-delivery.md`, "Not checked").
 - **"A number or date cannot be derived as safe"** rests on law recalled and not re-read
   (`patient-data.md`, "Read and counted").
 - **The reply's hash line:** readers outside the repository were not checked
-  (`patient-data.md`, "Left to slice 5's plan").
+  (`patient-data.md`, "Left to slice 5's plan"). **The prompt's hash line:** whether anything
+  in operations uses it today was not checked (`design-rulings.md`, R108; § 8).
+- **R104:** the SNOMED lookup's second route was read in the server's route list and not
+  called; whether the engine's telemetry records the query string of outgoing requests today
+  was not checked (§ 8; part 04 § 5.3).
+- **R105:** what each Azure service keeps by default was not checked (§ 8).
+- **R106:** whether 31 already refuses a check `message` built from data was not checked
+  (§ 7.2).
 - **Byte-for-byte PDFs** are not measured; the unencrypted PDF has no hash for that reason and
   because it is never sent (`review-delivery.md`, ruling 4).
 - **The service mailbox's Sent Items** were not checked (`review-delivery.md`, "Not checked").
+  The mailbox's 30-day policy is read in `docs/CONFIGURATION.md`, not in the mailbox, and
+  whether anyone relies on the 30 days was not asked (`design-rulings.md`, R101; § 13).
 - **The rerun comparison on the models clients will use** is not measured. The stand-in gave
   the same 16 classifier answers on two runs of eight fictional notes, on one model
   (`producers.md`, round 11; `quick-rulings.md`, #1465).
