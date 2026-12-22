@@ -419,6 +419,18 @@ matter.
   check: whether the catalogue name must equal the name the agent is published under in the
   model service. If it must, the rename reaches a deployed name and waits for the owner.
 
-**Not ruled, by their own timing:** #1485's pairing operation, in a round before slice 3's
-plan; the 63 clinician sentences, drafted by the agent and ruled in slice 6. **Not the
-agent's to do:** the check of the SNOMED server's write routes.
+**The owner then accepted the recommendation on the other three of the nine as well
+(2026-12-22):**
+
+- **R83. The SNOMED server's write routes are checked by whoever runs the server, without the
+  agent.** The server is then either put in Snowstorm's read-only mode, or behind a proxy
+  that passes only `GET` and the one `POST` search. The read-only setting is from the agent's
+  memory and is not checked in Snowstorm's documentation. The agent tests nothing on that
+  host. This is the owner's to arrange; nothing in Milestone 40's plans does it.
+- **R84. #1485's pairing operation is settled in a small round of its own, just before slice
+  3's plan.** The agent's starting position for that round is two operations: one pairs two
+  lists from the same source by position, one joins two snippet folders on a named member.
+  The agent reads the owner's "yes" as accepting the timing and that starting position, not
+  as ruling the operation's names or typing, which the round still settles with examples.
+- **R85. The 63 clinician sentences: nothing now.** In slice 6 the agent drafts a wording for
+  each, and the owner rules them in one sitting.

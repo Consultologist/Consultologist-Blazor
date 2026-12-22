@@ -37,7 +37,9 @@ R61, and each row below says so; E29 is ruled in part. Of the other 56, 45 propo
 accepted as a batch and 11 were ruled (R65 to R76); each row says which. Nineteen are a
 plan's matter, and they are all that is left of the 95: E6, E16, E18, E26, E27, E49, E62, E76
 to E79, E81 and E85 to E91. N17 and N22 were checked, and R39
-and R40 followed. The counts in § 7 are those of the register as first written.
+and R40 followed. Six points left over were ruled after that, R77 to R82: the rows of E1, E40,
+E43 and E64 and entries W1 to W3 of § 4 say what each changes. The counts in § 7 are those of
+the register as first written.
 
 These are the questions a builder would otherwise have to guess, where the guess changes what an
 author, a clinician or the record sees.
@@ -52,7 +54,8 @@ because the parts leave them to a plan or to a count: a `while` at its bound (K4
 formats are written (N30), and `onInvalid` on a deliverable (Y2).
 
 **E1. Ruled 2026-12-22 (`design-rulings.md`, R65): four forms only, `=== true`, `=== false`,
-`=== null`, `!== null`.** Was: decide which forms are refused on a `judgement` answer, beyond
+`=== null`, `!== null`.** The four forms hold inside a list operation too
+(`design-rulings.md`, R78). Was: decide which forms are refused on a `judgement` answer, beyond
 `!== false`.
 
 - `producers.md`, lines 894 and 895: "**Publish refuses `!== false` and a bare `!` on a
@@ -113,7 +116,8 @@ No decision is left in this group. The nine that stood here are ruled as R20, R2
 ### 1.4 The rule language
 
 The forms refused on a `judgement` answer are E1. `reduce` is in 32 limited to a number (R40); what
-is left of its test is N22.
+is left of its test is N22. No issue is opened for a wider `reduce`; one is opened when a package
+needs text or a list from it (`design-rulings.md`, R79).
 
 | Id | The decision | Why it matters | Where |
 |---|---|---|---|
@@ -145,10 +149,10 @@ is left of its test is N22.
 
 | Id | The decision | Why it matters | Where |
 |---|---|---|---|
-| E40 | **Ruled 2026-12-22 (`design-rulings.md`, R68).** Was: Decide the settings of the classifier a macro generates: whether the `classifier` struct has `onEmpty`; whether its `expect` has `reads`; its `prompt.format` and `prompt.markers`, which M10 requires "on every agent node"; and what a hand-wired classifier's `failIfEmpty` becomes when the migration moves it into a macro. | The generated node is a real agent node on the record, and the author has nowhere to write these members. Its id is K14. | 01 § 20.1 (5), 06 § 21.1 (10), 09 § 14.1 (4); body 01 § 12.1, 06 § 13.4 |
+| E40 | **Ruled 2026-12-22 (`design-rulings.md`, R68).** Narrowed by R77: in a macro's `classifier`, `prompt.parts` must be `null`. Was: Decide the settings of the classifier a macro generates: whether the `classifier` struct has `onEmpty`; whether its `expect` has `reads`; its `prompt.format` and `prompt.markers`, which M10 requires "on every agent node"; and what a hand-wired classifier's `failIfEmpty` becomes when the migration moves it into a macro. | The generated node is a real agent node on the record, and the author has nowhere to write these members. Its id is K14. | 01 § 20.1 (5), 06 § 21.1 (10), 09 § 14.1 (4); body 01 § 12.1, 06 § 13.4 |
 | E41 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** **Corrected 2026-12-22, in part:** the place relative to the marker sentence is already ruled by `macros-round.md`, M13: a classifier's prompt offers no marker, so it never gets the sentence. How the question is joined to the body stays open. Was: Decide how a classifier's question is joined to the body, and its place relative to the marker sentence. | It is the text the model answers; its place has not been tried on a model (N2). | 04 § 13.1 (8); body 04 § 7.4 |
 | E42 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide whether `item.title` may be placed in a classifier's question. | Round 8 allows "the `item` of a loop over a snippet folder" and predates H23. | 05 § 11.1 (4) |
-| E43 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide whether a classifier's `body` may place a snippet with an `if`, and the refusal of a part or a macro in it. | Publish must accept or refuse each. | 06 § 21.1 (8); body 06 § 13.2 |
+| E43 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Kept by R77: a part placed in the body of a macro's `classifier` is refused, and its `prompt.parts` must be `null`. Decide whether a classifier's `body` may place a snippet with an `if`, and the refusal of a part or a macro in it. | Publish must accept or refuse each. | 06 § 21.1 (8); body 06 § 13.2 |
 | E44 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide how a snippet placement is spelled in a question, and whether a placed snippet may have an `if`. | An author writes the placement by hand. | 06 § 21.1 (9); body 06 § 13.3 |
 | E45 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide whether a generated classifier is called when its macro is placed twice in one node and the `if`s above only one of the placements hold. | The macro has one classifier in the node, and R17 ("asked only when every `if` above it holds") does not name this case. The answer decides a paid call. | 06 § 21.1 (18); body 06 § 10.1 |
 | E46 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide what the migration makes of a macro whose `if` reads more than one hand-wired classifier, one for each placing node. | A macro has one `classifier` struct, and gates ruling 14 speaks of one classifier (31 part 10 § 1.4, A10-078). | 09 § 14.1 (5) |
@@ -179,7 +183,7 @@ is left of its test is N22.
 | Id | The decision | Why it matters | Where |
 |---|---|---|---|
 | E63 | **Ruled 2026-12-22 (`design-rulings.md`, R47).** Was: Decide whether a check carries `alwaysRun` and `onEmpty`, and whether it is a root, as a deliverable is, or a reader with a derived gate and a skip reason of its own. | A check that is gated away blocks nothing, and one that always runs costs every job. H2 gives a check "the same structs as every node" and names only `expect` and `dependsOn`. | 01 § 20.1 (4), 05 § 11.1 (14), 07 § 13.1 (1), 07 § 13.1 (2); body 01 § 10, 07 § 1.2 |
-| E64 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide whether a list of `check_result` is a built-in format or a file in each package. | Every check loop names it, now that formats are always named. | 07 § 13.1 (3); body 07 § 1.4 |
+| E64 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** The file's name `check_results` is ruled (`design-rulings.md`, R81). Decide whether a list of `check_result` is a built-in format or a file in each package. | Every check loop names it, now that formats are always named. | 07 § 13.1 (3); body 07 § 1.4 |
 | E65 | **Ruled 2026-12-22 (`design-rulings.md`, R46).** Was: Decide where a deliverable's `onEmpty.sentence` is shown and recorded for `hold` and `fail`. | At 31 a held deliverable is recorded as *held: empty* and a failed one fails the job "naming the deliverable"; no ruling says which of those the sentence replaces. Under R24 this now reaches object-format deliverables too. | 07 § 13.1 (5); body 07 § 2.5 |
 | E66 | **Ruled 2026-12-22 (`design-rulings.md`, R58).** Was: Decide whether Milestone 40 builds the account's kind-to-endpoint section. | 31 planned it together with the two channels (31 part 06 § 8), and P39 speaks of the channels only. | 07 § 13.1 (7); body 07 § 3.2 |
 | E67 | **Ruled 2026-12-22 (`design-rulings.md`, R45).** Was: Decide what the `email` kind sends when the folder does not list `pdf`. | It is what the recipient gets. The 31 design defines the `pdf` kind's message and its link-only fallback, and nothing for `email` alone. | 07 § 13.1 (8); body 07 § 3.2 |
@@ -219,7 +223,7 @@ version's number is ruled (R27), and so is the place of its log (R26).
 | E88 | Decide the map from 31's bindings to 32's catalogue entry names, for step 39. | The entries are written fresh with snake_case names (P33); the notes give examples only. It waits on E29. May be a plan matter. | 09 § 14.1 (10) |
 | E89 | Decide whether the rewriter writes `\r\n`, or leaves it to intake. | It decides whether a migrated folder on disk is in the stored form. May be a plan matter. | 09 § 14.1 (12); body 09 § 4.1 |
 | E90 | Decide the snapshot's rules: in which plan it is first regenerated, whether each later slice regenerates it when it changes results on purpose, and whether the three hand-rewritten packages get one. | The snapshot is what the fixtures' tests compare against. May be a plan matter. | 09 § 14.1 (16); body 09 § 4.10 |
-| E91 | Decide when step 62, the rewriting by hand of the three packages that do not publish at 31, is done, and in which slice. | It needs W2, and the fixtures are raised to "32 so far" at every slice. May be a plan matter. | 09 § 14.1 (17) |
+| E91 | Decide when step 62, the rewriting by hand of the three packages that do not publish at 31, is done, and in which slice. | It needed W2, closed by R80, and the fixtures are raised to "32 so far" at every slice. May be a plan matter. | 09 § 14.1 (17) |
 | E92 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide what the agent records after reading the run on dev, and who reads its record. | That reading is the whole proof of a migrated package beyond "it publishes at 32". | 09 § 14.1 (18); body 09 § 7 |
 | E93 | **Ruled 2026-12-22 (`design-rulings.md`, R59).** Was: Decide the bulk publish door: its route under `Operator/`, which packages it takes, whether it moves pins, what it records, what owners are told, and whether the owner approves each run. | At a model swap every package in use must be published again before it runs (P25). 31's republish path moved pins and told owners; no ruling says the 32 door does. | 09 § 14.1 (19); body 09 § 10.1 |
 | E94 | **Ruled 2026-12-22 (`design-rulings.md`, R60).** Was: Decide the switch beyond A19's four steps: the satellites, the go/no-go gate with its measured conditions, the production and operator pins, whether an account pinned to a public package moves when that package is published at 32, and what "the migration's last steps" in slice 6 are. | The switch is the one step that reaches every clinician. | 09 § 14.1 (20); body 09 §§ 9.3 and 11.2 |
@@ -433,9 +437,9 @@ A ruling says the owner is asked, or decides, at a later point. Nothing here is 
 
 | Id | What is owed | When | Where |
 |---|---|---|---|
-| W1 | The pairing operation (#1485): its name, its typing, and whether pairing by position and joining by key are one operation or two. With it: what the paired element looks like to a rule, how the join's member is named, its sentence for an unmatched item, and whether it is listed in `requires.operations`. | Before slice 3's plan is written (`quick-rulings.md`, #1485). | 03 § 15.1 (1), 03 § 15.4; body 03 § 9.4 |
-| W2 | The one `max` that `example-nested-note` needs, which was ruled as not guessed (`migration-round.md`, A21; 31 part 10 § 1.4, A10-081). | Before step 62; when that is, is E91. | body 09 §§ 3 and 4.11 |
-| W3 | The 63 clinician sentences of the sentence review, which the owner decides and the migrating agent does not (`migration-round.md`, A10; `names.md`, ruling 19). | In slice 6, with K46. | body 09 § 1.1 |
+| W1 | **How it is settled is ruled (`design-rulings.md`, R84: a small round of its own just before slice 3's plan; the agent's starting position is two operations).** The pairing operation (#1485): its name, its typing, and whether pairing by position and joining by key are one operation or two. With it: what the paired element looks like to a rule, how the join's member is named, its sentence for an unmatched item, and whether it is listed in `requires.operations`. **Still owed 2026-12-22:** not ruled, by its own timing (`design-rulings.md`, "Six points left over"). | In a round before slice 3's plan is written (`quick-rulings.md`, #1485). | 03 § 15.1 (1), 03 § 15.4; body 03 § 9.4 |
+| W2 | **Closed 2026-12-22 (R80):** the agent chooses the `max` that `example-nested-note` needs and reports it. It starts from 8 on the `sections` loop and 6 on `paragraphs`, takes the largest values that publish, and writes them in the notice. Nothing returns to the owner (`design-rulings.md`, R80). Was: the one `max` that `example-nested-note` needs, which was ruled as not guessed (`migration-round.md`, A21; 31 part 10 § 1.4, A10-081). | Done. | body 09 §§ 3 and 4.11 |
+| W3 | **How it is settled is ruled (`design-rulings.md`, R85: the agent drafts each wording and the owner rules them in one sitting, in slice 6).** The 63 clinician sentences of the sentence review, which the owner decides and the migrating agent does not (`migration-round.md`, A10; `names.md`, ruling 19). **Still owed 2026-12-22:** the agent drafts each wording, and the owner rules them in slice 6 (`design-rulings.md`, "Six points left over"). | In slice 6, with K46. | body 09 § 1.1 |
 | W4 | Whether an extraction stays `reproducible: true` by rule, if the converter slice's check over days shows that the document service varies under one version: "the owner is asked again" (`package-questions.md`, P27). | After N12, and only if it fails. | body 02 § 2.6, 04 § 8.1, 08 § 4 |
 | W5 | The choice of the open-weight models. 32 goes to production on the closed-weight stand-in and the models "are chosen later" (`package-questions.md`, P29); part 09 lists which milestone owns the choice as "not decided". | Not decided. | 09 § 14.4; body 09 §§ 10.1 and 11.2 |
 | W6 | The owner's approval of each content release, which is a separate pull request, at the switch (31 part 10 § 1.6, kept where no ruling changes it). | At the switch. | body 09 § 11.2 |

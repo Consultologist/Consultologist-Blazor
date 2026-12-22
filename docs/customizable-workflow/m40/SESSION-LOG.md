@@ -487,6 +487,20 @@ the 63 sentences, and the SNOMED server's write routes.
 - **Waiting on `factoryctl` 0.3.0:** the runbook, the `index.md` of `package-format-v32/`, the
   revision of the scaffold plan.
 
+**Where the session stopped, sixth save (2026-12-22).** Committed and pushed up to
+`ba3e4529`. One reviser was still stating R77 to R82 in the design's parts when saved; those
+files may be half-changed, so check `git status` and the parts' JSON examples before
+committing them. Next after that, on the owner's word and not started: one complete
+fictional package written at 32.
+
+**After the sixth save (2026-12-22):** the reviser reported, and R77 to R82 are stated in
+parts 01 to 07, 09 and 10. The owner then accepted the recommendation on the other three of
+the nine points too: R83 (the SNOMED server's write routes are checked by whoever runs it,
+then read-only mode or a proxy), R84 (the pairing operation gets its own round before slice
+3's plan) and R85 (the 63 sentences are drafted by the agent and ruled in slice 6). No design
+question waits for the owner. Checked: every JSON example in the parts parses. This is the
+commit after `ba3e4529`.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

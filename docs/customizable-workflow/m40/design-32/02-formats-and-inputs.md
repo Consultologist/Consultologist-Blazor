@@ -66,8 +66,9 @@ agent's format is never inline" (`formats.md`, #1426).
   sentence needs the word "enum" added; that is the sentence review's.
 - **A list of `check_result` is a file in each package that has a check loop.** No built-in is
   added. The rewriter makes the file once for a package, and every check loop of the package
-  names it. The file has the fixed name `check_results`; the name awaits the owner's word
-  (`open-decisions-proposals.md`, E64; `formats.md`, #1426; part 01 § 10). Not counted: how
+  names it. The file has the fixed name `check_results`
+  (`open-decisions-proposals.md`, E64; `design-rulings.md`, R81; `formats.md`, #1426;
+  part 01 § 10). Not counted: how
   many fixture packages have a check loop.
 - **Catalogue and built-in formats carry `title` on the format and on each field, never `""`**
   (`package-questions.md`, P34).
@@ -1258,7 +1259,7 @@ no input's id, so the whole message is refused and no job starts. The sender is 
 | A package's formats | object and array formats only | also an enum, which is a string; no other scalar file | `formats.md`, #1426; part 01 § 1.1; `open-decisions-proposals.md`, E4 |
 | The dialect's id | `urn:consultologist:spec:31:dialect` | `urn:consultologist:spec:32:dialect` in every format file, written by the rewriter | `open-decisions-proposals.md`, E5 |
 | The union format of an `if` or `case` | written in the node's `format` | a format file with `anyOf` at its root | `open-decisions-proposals.md`, E57 |
-| A list of `check_result` | written inline on each check loop | the package's format file `check_results` | `open-decisions-proposals.md`, E64 |
+| A list of `check_result` | written inline on each check loop | the package's format file `check_results` | `open-decisions-proposals.md`, E64; `design-rulings.md`, R81 |
 | Beside a `$ref` | `title` and `description` only | also the closed list: `x-layout`, the `media_type` list, `x-evidence`, `"x-patientData": false` | `input-kinds.md`, § Text formats |
 | A type string | braces for a list of values | also braces for a narrowing: `markdown {block}`, `finding {quoted}`, `judgement {no evidence}`; `x-patientData` is not shown | `input-kinds.md`, § Text formats; `design-rulings.md`, R66 |
 | Markdown | `markdown_block`, `markdown_inline` | `{ "$ref": "markdown", "x-layout": "block" }` and `… "inline"`; a bare `markdown` is refused | `input-kinds.md`, § Text formats |

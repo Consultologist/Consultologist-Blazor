@@ -385,8 +385,10 @@ one rename). In behaviour:
   are made up, and they are not in the catalogue of R56.
 - **`concept_extraction` is dropped in the slice that replaces the four concept nodes** (§ 6)
   (`design-rulings.md`, R56).
-- **Not ruled:** whether `test_json` is renamed. It was offered and not ruled
-  (`design-rulings.md`, R56).
+- **The agent `test_json` is renamed `text_writer`, in the renames plan,** after one check:
+  whether the catalogue name must equal the name the agent is published under in the model
+  service. If it must, the rename reaches a deployed name and waits for the owner
+  (`design-rulings.md`, R82). **Not checked:** whether the two names must be equal.
 - **Not ruled:** which formats and producers each agent declares. Round 5 left "the `grounded`
   rows the 32 catalogue needs" to the plan, and round 10 says only what `custom_json` declares.
   R72 names the members that hold them, not their values.
@@ -847,7 +849,8 @@ call (`producers.md`, round 9, "Facts found first").
   (`producers.md`, round 9).
 - **No record of tool calls is built in the meantime** (`producers.md`, round 9).
 - **`test_json` (31's `test-json`) loses its tool at 32,** as a new agent version
-  (`producers.md`, round 9; `design-rulings.md`, R56).
+  (`producers.md`, round 9; `design-rulings.md`, R56). The renames plan renames it
+  `text_writer`, after one check (`design-rulings.md`, R82; § 3.3).
 - **A node whose agent has a tool is refused `expect.reproducible: true` on any leaf,** until
   the catalogue refuses such agents altogether (`producers.md`, round 9;
   `package-questions.md`, P28).
@@ -935,7 +938,8 @@ the tool. Until that slice it is in the 32 catalogue (§ 3.3).
   operand of `and`, `or` or `!`, inside a list operation too. It points to `=== true` or
   `=== false`. With `!== false` or a bare `!` a "could not tell" would count as a yes; with
   `!== true` it would count as a no (`design-rulings.md`, R65;
-  `open-decisions-proposals.md`, E1).
+  `open-decisions-proposals.md`, E1). That the four forms hold inside a list operation is
+  ruled (`design-rulings.md`, R78).
 - **The refusal covers the `judgement` format's `answer` only.** A nullable boolean of any
   other format keeps the plain `null` rules (`open-decisions-proposals.md`, E1;
   `quick-rulings.md`, #1453).
@@ -1051,7 +1055,8 @@ retries and is recorded as any agent node is (`package-questions.md`, "Following
 **The struct has what a hand-written classifier node has:** the eight members of P2
 (`producer`, `format`, `using`, `body`, `question`, `onInvalid`, `onFailure`, `expect`), and
 `onEmpty` and the whole `prompt` (`format`, `parts`, `markers`). Each is written by the author
-(`design-rulings.md`, R68). The settings are in the list below.
+(`design-rulings.md`, R68). **In the struct `prompt.parts` must be `null`**
+(`design-rulings.md`, R77). The settings are in the list below.
 The guard for a value that can be `null` in a macro's question sits in the macro's own `if`,
 which gates its classifier; publish refuses the question otherwise (`design-rulings.md`, R18).
 **`profile.*` is refused in a classifier's `body`, a macro's `question` and a marker
@@ -1068,8 +1073,13 @@ Its gate is part 05's and the macro file is part 06's.
 - **`prompt` holds `format`, `parts` and `markers`, as on an agent node.** `markers` never acts
   on a classifier, as on a hand-written one (§ 7.4): the author writes a member with no effect
   (`design-rulings.md`, R68; `open-decisions-proposals.md`, E40).
+- **`prompt.parts` must be `null` in a macro's `classifier`,** and a part placed in its body is
+  refused. The member is required and `null` is its only value there. A part's text is a file
+  in its node's folder, and a macro is one file with no folder to hold it. A classifier node
+  written by hand may have parts, as any agent node (`design-rulings.md`, R77, which keeps E43
+  and narrows R68 by one member's value).
 - **The migration writes the values that keep 31** in a `classifier` it makes
-  (`design-rulings.md`, R68). By E40 these are `onEmpty` from the node's `failIfEmpty`, with
+  (`design-rulings.md`, R68 and R77). By E40 these are `onEmpty` from the node's `failIfEmpty`, with
   `null` becoming `accept`; `"reads": {}` in `expect`; `prompt.format: "plaintext"`;
   `prompt.parts: null`; and the node's `ordered` in `prompt.markers`
   (`open-decisions-proposals.md`, E40). Part 09 has the step.
@@ -1107,7 +1117,8 @@ Its gate is part 05's and the macro file is part 06's.
 - **The `body` is an agent node's body, so it may place a snippet, with or without an `if`.**
   The snippet's `if` is decided at that placement, as everywhere. A macro placement is
   refused, because the classifier's format is `judgement`, an object. A part placement is
-  refused, because the struct declares no parts. Both use the sentences a hand-written
+  refused, because the struct declares no parts: its `prompt.parts` is `null`
+  (`design-rulings.md`, R77). Both use the sentences a hand-written
   classifier node would get (`open-decisions-proposals.md`, E43; `package-questions.md`, P7; 31 part 05
   §§ 6.3, 7.2 and 8.3). Not checked: 31's sentence for a macro placed by a node with an object
   format was not looked up by its id.
@@ -1604,7 +1615,7 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 | A catalogue file's top members | `version` and `agents`; the current version was named only by `bindings.json` | `version`, `current` and the kind's map; `current` names each name's one current version | `design-rulings.md`, R71 |
 | An `agents.json` entry | one member, `strictRejects` | `title`, `description`, `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry` | `design-rulings.md`, R71 and R72 |
 | A format in a catalogue entry | no entry names a format | written as a node writes it: a name, or a named format narrowed where it is used | `design-rulings.md`, R76 |
-| The agents in the catalogue | five, with hyphenated names such as `test-json`, `concept-extraction` and `custom-json` | the same five to start, in snake_case: `test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json`; `concept_extraction` is dropped when the four concept nodes are replaced | `design-rulings.md`, R56 |
+| The agents in the catalogue | five, with hyphenated names such as `test-json`, `concept-extraction` and `custom-json` | the same five to start, in snake_case: `test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json`; `concept_extraction` is dropped when the four concept nodes are replaced; `test_json` is renamed `text_writer` in the renames plan, after one check that is not yet made | `design-rulings.md`, R56 and R82 |
 | An agent's instructions, schema mode and reasoning effort | in the agent's definition file | unchanged; the catalogue entry also holds the hash of the definition it was released with | `design-rulings.md`, R57 |
 | An agent's version | named in `bindings.json` | one current version for each release, pinned in `lock.json` | `producers.md`, round 11 |
 | The model | a name inside the agent definition; not recorded | a `models.json` entry, pinned at publish; on the row | `producers.md`, round 11 |
@@ -1624,7 +1635,7 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 | `onInvalid` | `"retry"` or `"fail"` on an agent node | a struct `{ action, sentence }` | `names.md`, ruling 25 |
 | An empty value | `failIfEmpty` on an agent node: a sentence or `null` | `onEmpty { action, sentence }` on `agent`, `computed`, `call`, `detect` and `retrieve`; `retry` is new, on `agent` only | `names.md`, rulings 21, 26 and 27, G19 |
 | What counts as empty | blank text or an empty list; 31 does not say what `null` is | also an object whose every member is `null`, blank or an empty list, and a value that is `null` as a whole | `package-questions.md`, P32; `design-rulings.md`, R67 |
-| The settings of a classifier a macro generates | no generated classifier | the macro's `classifier` struct, with what a hand-written classifier node has, `onEmpty` and `prompt` included | `package-questions.md`, P2; `design-rulings.md`, R68 |
+| The settings of a classifier a macro generates | no generated classifier | the macro's `classifier` struct, with what a hand-written classifier node has, `onEmpty` and `prompt` included; its `prompt.parts` must be `null` | `package-questions.md`, P2; `design-rulings.md`, R68 and R77 |
 | A failed call | always retried by the engine's rules; nothing in the package | `onFailure { action, sentence }` on `agent`, `detect` and `retrieve` | `names.md`, G22 |
 | Failure kinds | ten, hyphenated in the record | the ten in snake_case, and `redirected` | `producers.md`, round 4; `names.md`, G21 |
 | Retry numbers | engine settings only | engine settings, or an entry's own `retry` numbers; the row states those in force | `names.md`, G25, G26 and H14 |
@@ -1645,7 +1656,8 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 4. **Ruled:** `agents/v32/` starts with 31's five agents under snake_case names, and
    `concept_extraction` is dropped in the slice that replaces the four concept nodes
    (`design-rulings.md`, R56; §§ 3.3 and 6). Still open: which formats and producers each
-   declares, and whether `test_json` is renamed.
+   declares. **Ruled:** `test_json` is renamed `text_writer` in the renames plan, after one
+   check (`design-rulings.md`, R82; § 3.3).
 5. **Ruled in part:** an agent's instructions, schema mode and reasoning effort stay in its
    definition file, and the entry holds what publish reads and the definition's hash
    (`design-rulings.md`, R57; § 3.3). The decoding settings and the seed sit there too, by round 11.
@@ -1722,6 +1734,9 @@ and a `detect` node's text (R4; § 4.2).
   bare read of an answer (§ 7.2).
 - **R67 and R68:** what the 31 engine does with a `null` reply was not read (§ 10.3); a
   generated classifier's `onEmpty` on an empty judgement was not tried (§ 7.6).
+- **R82:** not checked: whether the catalogue name of an agent must equal the name it is
+  published under in the model service. The rename of `test_json` to `text_writer` waits on
+  it (§ 3.3).
 
 ### 13.4 Left to a slice's plan
 

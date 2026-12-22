@@ -1135,8 +1135,9 @@ so both are kept for life (`design-rulings.md`, R32).
   an exception to G17, which gives every flow node the member (`design-rulings.md`, R63).
 - **A check loop's `format` names a format file of the package, a list of `check_result`.** No
   built-in list is added. The file is one for a package, and every check loop of the package
-  names it. Its fixed name is `check_results`; the name awaits the owner's word
-  (`open-decisions-proposals.md`, E64; `formats.md`, #1426; part 07 § 1.4).
+  names it. Its fixed name is `check_results`
+  (`open-decisions-proposals.md`, E64; `design-rulings.md`, R81; `formats.md`, #1426;
+  part 07 § 1.4).
 
 `formats/check_results.json`:
 
@@ -1269,7 +1270,7 @@ and `onEmpty` and the whole `prompt` (`package-questions.md`, P2, P7 and P8;
 | `using` | string | no | the agent that answers the classifier. Neither the placing node's `using` nor a package default is used | `package-questions.md`, P2 |
 | `body` | array of strings | no | the classifier's body, written as a node's body is; publish checks it at each place the macro is placed | `package-questions.md`, P7 |
 | `question` | array of strings | no | the macro's question; the engine places it after the body. It follows round 8's rules for a question | `package-questions.md`, P2 and P7; `gates.md`, ruling 13 |
-| `prompt` | `{ format, parts, markers }` | no | the whole struct of an agent node (§ 7.2). `markers` never acts on a classifier, as on a hand-written one | `design-rulings.md`, R68; `open-decisions-proposals.md`, E40 |
+| `prompt` | `{ format, parts, markers }` | no | the whole struct of an agent node (§ 7.2), with one limit: `parts` must be `null` here. `markers` never acts on a classifier, as on a hand-written one | `design-rulings.md`, R68 and R77; `open-decisions-proposals.md`, E40 |
 | `onInvalid` | `{ action, sentence }` | no | as on an agent node (§ 7.1) | `package-questions.md`, P2 |
 | `onEmpty` | `{ action, sentence }` | no | as on an agent node (§ 7.1) | `design-rulings.md`, R68; `open-decisions-proposals.md`, E40 |
 | `onFailure` | `{ action, sentence }` | no | as on an agent node (§ 7.1) | `package-questions.md`, P2 |
@@ -1291,14 +1292,19 @@ and `onEmpty` and the whole `prompt` (`package-questions.md`, P2, P7 and P8;
 - **A snippet is placed in a question as `{{ snippet.<id>.content }}`,** and it must have
   `"if": null` (`open-decisions-proposals.md`, E44; § 7.2).
 - **The `body` may place a snippet, with or without an `if`.** A macro placement and a part
-  placement are refused in it (`open-decisions-proposals.md`, E43; part 06 § 13.2).
+  placement are refused in it (`open-decisions-proposals.md`, E43; `design-rulings.md`, R77;
+  part 06 § 13.2).
+- **`prompt.parts` must be `null` in the struct.** The member is required and its only value
+  here is `null`. A part's text is a file in its node's folder, and a macro is one file with no
+  folder to hold it. A classifier node written by hand may have parts, as any agent node
+  (`design-rulings.md`, R77, which keeps E43 and narrows R68 by one member's value).
 - **An answer of `null` leaves the macro unoffered** (`package-questions.md`, "Following from
   these").
 - **A rule reads a `judgement`'s `answer` in four forms only:** `=== true`, `=== false`,
   `=== null` and `!== null`. Publish refuses `!== false`, a bare `!`, `!== true` and a bare
   read. A macro choice's `if`, as in the example below, is a bare read of a required boolean
   that is never `null`; the two cases differ on purpose (`design-rulings.md`, R65; part 03
-  § 7).
+  § 7). The four forms hold inside a list operation too (`design-rulings.md`, R78).
 - **The sentence on how to write a marker is not written in the instruction.** It is the node's
   (`macros-round.md`, M4 and M7).
 - **The struct has no `if`.** The macro's own `if` gates its classifier, so the guard for a
@@ -1311,10 +1317,7 @@ and `onEmpty` and the whole `prompt` (`package-questions.md`, P2, P7 and P8;
 - **The migration writes the values that keep 31:** `onEmpty` from the node's `failIfEmpty`
   (`null` becomes `accept`), `"reads": {}`, `"format": "plaintext"` in `prompt`, the node's
   `ordered`, and `"parts": null` (`open-decisions-proposals.md`, E40; `design-rulings.md`,
-  R68).
-- **Not ruled:** whether a part declared in the struct's `prompt.parts` may be placed in the
-  `body`. E43 refuses a part placement there because the struct declared no parts; R68 is later
-  and gives the struct `prompt.parts` (part 06 § 21.2).
+  R68 and R77).
 - **Not checked:** all 9 `judgement` nodes in the fixtures have `"failIfEmpty": null` and
   `"ordered": false`, so no fixture has a sentence to carry over. A judgement is empty only
   when `answer` is `null` and `reason` is blank (§ 7.1); that case was not tried. The generated
@@ -1834,8 +1837,10 @@ An agent entry has seven members of its own, beside `title` and `description`
 - **`concept_extraction` is dropped in the slice that replaces the four concept nodes**
   (`design-rulings.md`, R56). From then the catalogue refuses any agent definition with tools
   (`producers.md`, round 9).
-- **Not ruled:** whether `test_json` is renamed. It was offered and not ruled
-  (`design-rulings.md`, R56).
+- **The agent `test_json` is renamed `text_writer`, in the renames plan,** after one check:
+  whether the catalogue name must equal the name the agent is published under in the model
+  service. If it must, the rename reaches a deployed name and waits for the owner
+  (`design-rulings.md`, R82). **Not checked:** whether the two names must be equal.
 - **Not ruled:** whether an entry may still say it has tools before that slice. E29 leaves it
   out (`open-decisions-proposals.md`, E29, "Not checked").
 
@@ -2137,7 +2142,7 @@ member.
 | Manifest | no locale | `locale`: one of the supported locales, or `null` | `input-kinds.md`, § The locale; `open-decisions-proposals.md`, E2 |
 | Format files | `$schema` is `urn:consultologist:spec:31:dialect` | `urn:consultologist:spec:32:dialect`, written by the rewriter | `open-decisions-proposals.md`, E5 |
 | `if`, `case` whose bodies return different formats | the union written in the node's `format` | a format file with `anyOf` at its root, named by the node | `open-decisions-proposals.md`, E57 |
-| A check loop's `format` | the inline list of `check_result` | the package's format file `check_results` | `open-decisions-proposals.md`, E64 |
+| A check loop's `format` | the inline list of `check_result` | the package's format file `check_results` | `open-decisions-proposals.md`, E64; `design-rulings.md`, R81 |
 | `profile.json` | no display name at its top | `title`, required, never `""` | `open-decisions-proposals.md`, E20 |
 | Reserved ids | 31's list | also `title`, `titles`, `instruction`, `instructions`, `text`, `texts` | `open-decisions-proposals.md`, E21 |
 | Input | `required` | `entry.required` | `names.md`, H11 |
@@ -2152,7 +2157,7 @@ member.
 | Every node | none | `alwaysRun`; a check and a check loop carry none | `names.md`, ruling 12 and G17; `design-rulings.md`, R47 and R63 |
 | A node that nothing reads | runs on every job | refused at publish, unless it carries `alwaysRun` with its reason | `design-rulings.md`, R53 |
 | Test file | `run`: exactly the run facts the package reads; may be `{}` | also `run.locale`, required, so `run` is never `{}`; the migration writes `"locale": "en-CA"` | `design-rulings.md`, R55 and the note on it |
-| Agents catalogue | five agents | the same five under snake_case names: `test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json` | `design-rulings.md`, R56 |
+| Agents catalogue | five agents | the same five under snake_case names: `test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json`; `test_json` is then renamed `text_writer` in the renames plan, after one check that is not yet made | `design-rulings.md`, R56 and R82 |
 | `agent` node | bound through `bindings.json` | `using` | `producers.md`, round 10 |
 | Node kinds | `agent`, `computed`, `rendered`, `call`, `for`, `while`, `if`, `case` | also `detect` and `retrieve` | `producers.md`, rounds 3 and 4 |
 | `producer` values | `generated`, `computed` | also `quoted`, `detected`, `retrieved`; `grounded` reserved; `attention` no longer a reserved word, and still refused | `producers.md`, rounds 3, 4 and 10; `open-decisions-proposals.md`, E38 |
@@ -2179,7 +2184,7 @@ member.
 | Deliverable | `whenEmpty`: `release`, `hold` or `fail` | `onEmpty { action, sentence }` | `names.md`, rulings 21 and 25 |
 | Object-format deliverable | never empty | empty when every member is `null`, blank text or an empty list; `onEmpty` then acts | `package-questions.md`, P32; `design-rulings.md`, R24 |
 | Deliverables folder | `delivery`, `bundle` | `delivery { kinds, bundle }` | `names.md`, H4 |
-| Macro | none | `classifier`, with what a hand-written classifier node has, `onEmpty` and `prompt` included | `package-questions.md`, P2; `design-rulings.md`, R68 |
+| Macro | none | `classifier`, with what a hand-written classifier node has, `onEmpty` and `prompt` included; its `prompt.parts` must be `null` | `package-questions.md`, P2; `design-rulings.md`, R68 and R77 |
 | `call` argument | a reference to an input, a node, a parameter or one folder item | also a whole snippet folder, `snippet.<folder>`; not tried on any package | `open-decisions-proposals.md`, E52; `design-rulings.md`, R70 |
 | A value that is `null` as a whole | not said | empty, on every kind that carries `onEmpty`; not validated against the format | `design-rulings.md`, R67 |
 | Snippet folder item | the header is the item's fields | `{ title, value }` | `names.md`, H21 |
@@ -2220,8 +2225,9 @@ member.
    (`design-rulings.md`, R63; §§ 8 and 10).
 5. **Ruled:** a macro's `classifier` struct has what a hand-written classifier node has:
    `onEmpty`, `expect.reads` and the whole `prompt` beside P2's eight members
-   (`design-rulings.md`, R68; `open-decisions-proposals.md`, E40; § 12.1). Still not ruled:
-   whether a part declared in its `prompt.parts` may be placed in its `body` (§ 12.1).
+   (`design-rulings.md`, R68; `open-decisions-proposals.md`, E40; § 12.1). **Ruled:** its
+   `prompt.parts` must be `null`, and a part placed in its `body` is refused
+   (`design-rulings.md`, R77; § 12.1).
 6. **The generated classifier's id and row key,** left to slice 4's plan (`gates.md`,
    ruling 15), and so its stub key in a test (§ 14.3).
 7. **A test file:** where an extraction's pinned text sits when the input is also read as

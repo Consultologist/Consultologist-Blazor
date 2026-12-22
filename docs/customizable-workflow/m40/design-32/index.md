@@ -104,6 +104,9 @@ the milestone GitHub holds each in.
   that were the owner's to rule. Of the other 56, the owner accepted 45 proposed answers
   as a batch (`open-decisions-proposals.md`) and ruled 11 as R65 to R76. The parts state all
   of them. Nineteen decisions are left, each to a slice's plan.
+- **R77 to R85 followed the same day:** six points left over (stated in the parts), and three
+  on how things are settled later: the SNOMED server's write routes (R83), the pairing
+  operation's own round (R84) and the 63 clinician sentences (R85).
 - **Part 10 now holds 215 open entries:** 95 decisions for the owner (one of them a
   contradiction, none on patient data), 58 left to a slice's plan, 50 to measure or check, 7
   owed by an earlier ruling, and 5 disagreements between the parts or with part 01, one of

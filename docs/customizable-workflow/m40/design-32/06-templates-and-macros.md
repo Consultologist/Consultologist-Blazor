@@ -914,9 +914,10 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   an object. **A part placement is refused.** Both use the sentences a hand-written classifier
   node would get (`open-decisions-proposals.md`, E43; 31 part 05 §§ 7.2 and 8.3). Not checked:
   31's sentence for a macro placed by a node with an object format was not looked up by its id.
-- **Not ruled:** whether a part declared in the struct's `prompt.parts` may be placed in the
-  body. E43 gave as its reason that the struct declares no parts. R68 is later and gives the
-  struct the whole `prompt`, `parts` included (§ 13.4; § 21.2).
+- **In a macro's `classifier`, `prompt.parts` must be `null`,** and so no part exists to place.
+  A part's text is a file in its node's folder, and a macro is one file with no folder to hold
+  it. A classifier node written by hand may have parts, as any agent node
+  (`design-rulings.md`, R77, which keeps E43 and narrows R68 by one member's value; § 13.4).
 - **Inside a function the body may read what a prompt inside that function may read:**
   `param.<id>`, the function's own nodes, `item` and `pass` of loops inside it, and snippets the
   function owns or lists in `uses`. Not tried on any package (`open-decisions-proposals.md`,
@@ -1012,6 +1013,8 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
 - **The struct has what a hand-written classifier node has:** the eight members of P2, and
   `onEmpty` and the whole `prompt` (`format`, `parts`, `markers`) (`design-rulings.md`, R68;
   `open-decisions-proposals.md`, E40; part 01 § 12.1).
+- **`prompt.parts` must be `null` in the struct.** The member is required, and publish refuses
+  any other value. This narrows R68 by one member's value (`design-rulings.md`, R77; § 13.2).
 - **`onInvalid`, `onEmpty`, `onFailure` and `expect` are written as on an agent node,** each by
   the author. `expect` has `reproducible` and `reads` (`package-questions.md`, P2;
   `open-decisions-proposals.md`, E40; `design-rulings.md`, R68).
@@ -1020,7 +1023,7 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   `open-decisions-proposals.md`, E40).
 - **The migration writes the values that keep 31:** `onEmpty` from the node's `failIfEmpty`
   (`null` becomes `accept`), `"reads": {}`, `prompt.format` `plaintext`, the node's `ordered`,
-  and `"parts": null` (`open-decisions-proposals.md`, E40; `design-rulings.md`, R68).
+  and `"parts": null` (`open-decisions-proposals.md`, E40; `design-rulings.md`, R68 and R77).
 - **These are settings of a call that a model answers.** The generated classifier has not been
   tried on a model (N2). Not checked: all 9 `judgement` nodes in the fixtures have
   `"failIfEmpty": null` and `"ordered": false`, so no fixture has a sentence to carry over. A
@@ -1072,6 +1075,7 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
 The body is as in § 8.4. `expect.reproducible` names each leaf of the `judgement`; the list
 `evidence` is one leaf (`design-rulings.md`, R2). `prompt` and `onEmpty` are written as on a
 hand-written classifier node; `markers` has no effect here (`design-rulings.md`, R68).
+`"parts": null` is the only value the struct may hold there (`design-rulings.md`, R77).
 
 What happens, for `nodes/draft_plan.md`, which places the macro:
 
@@ -1250,7 +1254,7 @@ text. The migration writes such a node by rule, so no document changes
 | each placing node | an `agent` node with a text format that suits the macro's format | 31 part 05 § 8.3 |
 | the chains | no cycle; nesting at most 15 | `placements.md`, "What may nest" |
 | `prompt.markers` | present on every agent node; `sentence` is `true` or a string; a string holds only plain text and plain snippets, and no `profile.*` | `macros-round.md`, M10, M19 and M20; `design-rulings.md`, R49 |
-| each `classifier` | every member of part 01 § 12.1 is written, `onEmpty` and `prompt` included (`design-rulings.md`, R68); the body at each place the macro is placed; the question's rules; `item` only for a macro placed inside loops over a snippet folder; no `profile.*` in the body or the question | `package-questions.md`, P7; `macros-round.md`, M15; `design-rulings.md`, R49 |
+| each `classifier` | every member of part 01 § 12.1 is written, `onEmpty` and `prompt` included (`design-rulings.md`, R68); `prompt.parts` is `null` (`design-rulings.md`, R77); the body at each place the macro is placed; the question's rules; `item` only for a macro placed inside loops over a snippet folder; no `profile.*` in the body or the question | `package-questions.md`, P7; `macros-round.md`, M15; `design-rulings.md`, R49 |
 | a classifier node's `question`, written by hand | no `profile.*`, as in a macro's `question` | `design-rulings.md`, R64 |
 | a `judgement`'s `answer` in a rule | only `=== true`, `=== false`, `=== null` and `!== null`; `!== false`, a bare `!`, `!== true` and a bare read are refused | `producers.md`, round 8; `design-rulings.md`, R65 |
 
@@ -1307,7 +1311,7 @@ The rewriter's steps for this topic; part 09 has the whole migration:
 | `prompt.format` is `plaintext` on every agent node | `formats.md`, #1546 |
 | the 30-to-31 migration's wording on how to write a marker is removed from each instruction where it is found; wording an author changed is left; each file is reported | `macros-round.md`, M16 |
 | a hand-wired classifier that only its macro's `if` reads is moved into the macro's `classifier` struct with its body unchanged; the `question` is a hand edit | `gates.md`, ruling 14; `migration-round.md`, A2 |
-| the moved classifier's settings keep 31: `onEmpty` from the node's `failIfEmpty` (`null` becomes `accept`), `"reads": {}`, `prompt.format` `plaintext`, the node's `ordered`, and `"parts": null` | `open-decisions-proposals.md`, E40; `design-rulings.md`, R68 |
+| the moved classifier's settings keep 31: `onEmpty` from the node's `failIfEmpty` (`null` becomes `accept`), `"reads": {}`, `prompt.format` `plaintext`, the node's `ordered`, and `"parts": null` | `open-decisions-proposals.md`, E40; `design-rulings.md`, R68 and R77 |
 | before that hand edit the rewriter writes `"question": []` and leaves the body as it was, with the question still on its last line; publish refuses the empty question, and the notice names the file and the member | `open-decisions-proposals.md`, E80 |
 | where a macro's `if` reads more than one hand-wired classifier, none is moved: each stays a node, the macro keeps `"classifier": null` and every read, and one notice names the macro and the classifiers | `open-decisions-proposals.md`, E46 |
 | `"classifier": null` on every other macro | `migration-round.md`, A11 |
@@ -1340,7 +1344,7 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
 | How to write a marker | in each macro's `instruction`, by the author | once for each prompt, from `prompt.markers.sentence`, at the end of the prompt | `macros-round.md`, M4, M10 and M11 |
 | The `instruction` | says only where | says what the text is and where it goes | `macros-round.md`, M6 |
 | "In order" | the order of the macros' placements | the order of the offered numbered placements | `macros-round.md`, M14 |
-| A macro's classifier | a hand-written `judgement` node read by the macro's `if` | also the `classifier` struct, from which publish generates the node; the struct has what a hand-written classifier node has, `onEmpty` and `prompt` included | `gates.md`, ruling 15; `package-questions.md`, P2; `design-rulings.md`, R68 |
+| A macro's classifier | a hand-written `judgement` node read by the macro's `if` | also the `classifier` struct, from which publish generates the node; the struct has what a hand-written classifier node has, `onEmpty` and `prompt` included; its `prompt.parts` must be `null` | `gates.md`, ruling 15; `package-questions.md`, P2; `design-rulings.md`, R68 and R77 |
 | A classifier's question | inside its prompt, on its last line | the `question` member, sent after the body and one blank line, which is the same text | `producers.md`, round 8; `open-decisions-proposals.md`, E41 |
 | A macro placed twice in one node | not possible: a macro is placed at most once | allowed; its one generated classifier is called once, when every `if` above at least one placement holds | `placements.md`; `open-decisions-proposals.md`, E45 |
 | Reserved ids | 31's list | also `title`, `instruction` and `text`, in singular and plural | `open-decisions-proposals.md`, E21; part 01 § 18.1 |
@@ -1381,8 +1385,8 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
    have `"if": null` (`open-decisions-proposals.md`, E44; § 13.3).
 10. **The generated classifier:** its id and row key (slice 4's plan). **Ruled:** the struct
     has `onEmpty`, `expect.reads` and the whole `prompt` (`design-rulings.md`, R68;
-    `open-decisions-proposals.md`, E40; § 13.4). Still not ruled: whether a part declared in
-    its `prompt.parts` may be placed in its `body` (§ 13.2).
+    `open-decisions-proposals.md`, E40; § 13.4). **Ruled:** its `prompt.parts` must be `null`,
+    and a part placed in its `body` is refused (`design-rulings.md`, R77; § 13.2).
 11. **Round 8's conditions for combining, checked against macros with different `if`s,** left to
     slice 4's plan for the day the switch exists (`gates.md`, ruling 17).
 12. **The locale in templates.** **Ruled:** a template may read `run.locale`, and only a
@@ -1415,9 +1419,9 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
    `open-decisions-proposals.md`, E43: a part placement is refused in the body, "because the
    struct declares no parts".
    `design-rulings.md`, R68: the struct has "the whole `prompt` (`format`, `parts`, `markers`)".
-   R68 is later, so the struct has `prompt.parts`. Neither says whether a part declared there
-   may be placed in the body. This part keeps E43's refusal and lists the question as not ruled
-   (§ 13.2).
+   **Ruled:** in a macro's `classifier`, `prompt.parts` must be `null`, and a part placed in
+   its body is refused. This keeps E43 and narrows R68 by one member's value
+   (`design-rulings.md`, R77; § 13.2).
 
 No disagreement was found between the notes and `01-files-and-members.md` on this topic.
 

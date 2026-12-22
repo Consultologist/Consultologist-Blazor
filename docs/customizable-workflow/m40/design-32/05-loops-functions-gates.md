@@ -26,8 +26,8 @@ every node shares in part 01 § 6. This part adds the behaviour.
 - **`format` is written and checked** against the format that `returns` gives the node (31 part 04
   § 1). At 32 a `format` member holds a name or a named format narrowed, never an inline schema,
   so a loop's "list of X" is a format file (`formats.md`, #1426). A check loop names the
-  package's one file for a list of `check_result`, with the fixed name `check_results`; the
-  name awaits the owner's word (`open-decisions-proposals.md`, E64; part 07 § 1.4).
+  package's one file for a list of `check_result`, with the fixed name `check_results`
+  (`open-decisions-proposals.md`, E64; `design-rulings.md`, R81; part 07 § 1.4).
 - **The formatter writes `expect.reproducible` and `dependsOn`** on a flow node; the author writes
   neither (`names.md`, G15; `producers.md`, round 11). The three flags still cross levels as at
   31: into a loop's items from its source, out through `returns`, and through a call's arguments

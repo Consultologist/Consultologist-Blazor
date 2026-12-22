@@ -145,8 +145,8 @@ What 32 changes:
   every check loop of the package names it (`open-decisions-proposals.md`, E64; `formats.md`, #1426;
   `design-rulings.md`, R28). § 1.6 shows the file.
 - **The file has the fixed name `check_results`.** This was added when the proposal was
-  accepted, and the name awaits the owner's word (`open-decisions-proposals.md`, E64). **Not counted:** how
-  many fixture packages have a check loop.
+  accepted, and the name is ruled (`open-decisions-proposals.md`, E64; `design-rulings.md`,
+  R81). **Not counted:** how many fixture packages have a check loop.
 - **A check loop skipped by its own `if` reads as any skipped flow node:** state `skipped`, and
   its `.value` and `.items` read `null` (`gates.md`, ruling 3). An `all_pass` over it then
   fails (§ 1.3).
@@ -1068,8 +1068,8 @@ Checks:
 2. **Ruled:** a check is always a root, with no derived gate, and runs unless its own `if` says
    no (`design-rulings.md`, R47; § 1.1).
 3. **Answered:** a list of `check_result` is a file in each package that has a check loop,
-   under the fixed name `check_results`; the name awaits the owner's word
-   (`open-decisions-proposals.md`, E64; § 1.4).
+   under the fixed name `check_results`. **Ruled:** the name
+   (`open-decisions-proposals.md`, E64; `design-rulings.md`, R81; § 1.4).
 
 Deliverables:
 

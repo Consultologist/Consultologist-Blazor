@@ -181,7 +181,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E1. Which forms are refused on a `judgement` answer, beyond `!== false`
 
-- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R65).
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R65). The four forms hold
+  inside a list operation too, as proposed here (`design-rulings.md`, R78).
 
 - **Proposed:** On a `judgement`'s `answer`, publish accepts four forms only: `=== true`,
   `=== false`, `=== null` and `!== null`. It refuses every other read of the answer in a rule:
@@ -969,7 +970,9 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E40. The settings of the classifier a macro generates
 
-- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R68).
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R68). Narrowed by one
+  member's value: in a macro's `classifier`, `prompt.parts` must be `null`
+  (`design-rulings.md`, R77).
 
 - **Proposed:** The `classifier` struct carries the same settings as a hand-written classifier
   node, each written by the author: `onEmpty`, `expect.reads` and `prompt`. The migration writes
@@ -1061,7 +1064,9 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E43. Whether a classifier's `body` may place a snippet with an `if`, and the refusal of a part or a macro in it
 
-- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+- **Status:** accepted by the owner as part of the batch, 2026-12-22. Kept by R77: in a macro's
+  `classifier`, `prompt.parts` must be `null`, and a part placed in its body is refused
+  (`design-rulings.md`, R77).
 
 - **Proposed:** The body is an agent node's body, so it may place a snippet, with or without an
   `if`; the snippet's `if` is decided at that placement, as everywhere. A macro placement is
@@ -1397,7 +1402,7 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E64. Whether a list of `check_result` is a built-in format or a file in each package
 
-- **Status:** accepted by the owner as part of the batch, 2026-12-22. **Added on acceptance:** the file has the fixed name `check_results`; the name awaits the owner's word.
+- **Status:** accepted by the owner as part of the batch, 2026-12-22. **Added on acceptance:** the file has the fixed name `check_results`. The name is ruled (`design-rulings.md`, R81).
 
 - **Proposed:** A file in each package that has a check loop. No built-in is added. The rewriter
   makes the file once for a package, names it by rule, and every check loop of the package names

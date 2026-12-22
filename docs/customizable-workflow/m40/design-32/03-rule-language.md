@@ -372,6 +372,8 @@ repository. The status of the last medication:
   `filter` then `last` for the last element that passes, `merge` for one list from several.
   A wider `reduce` is not in 32. `reduce` has no use case on record (`SESSION-LOG.md`, the
   critique of 2026-12-08, point 2).
+- **No issue is opened for a wider `reduce`.** R40 and this section record the limit and why.
+  One is opened when a package needs text or a list from it (`design-rulings.md`, R79).
 - **A `reduce` inside another list operation reaches the outer one as `item.parent`**
   (`producers.md`, the decisions of 2026-12-06).
 - **`merge` takes only lists of one element type.** Any other operand is refused at publish:
@@ -642,9 +644,13 @@ list (31 part 03 § 5.1).
   `design-rulings.md`, R65).
 - **A macro choice's `if` is a bare read,** and stays one. It reads a required boolean that is
   never `null`. The two cases differ on purpose (`design-rulings.md`, R65; part 06 § 7.2).
+- **The four forms hold inside a list operation too.** A rule inside `filter`, `map`, `some` or
+  any other list operation that reads a `judgement`'s `answer` writes one of the four forms,
+  and publish refuses every other read there (`design-rulings.md`, R78;
+  `open-decisions-proposals.md`, E1).
 - **The ruling is on a `judgement`'s `answer`.** The proposal it answers adds two things that
-  R65 does not repeat: the refusal holds inside a list operation and on an operand of `and`,
-  `or` or `!`, and a nullable boolean of any other format keeps the plain `null` rules of § 5.1
+  neither R65 nor R78 repeats: the refusal holds on an operand of `and`, `or` or `!`, and a
+  nullable boolean of any other format keeps the plain `null` rules of § 5.1
   (`open-decisions-proposals.md`, E1).
 - **Not counted:** how many fixture rules use `!== true`, a bare `!` or a bare read of an
   answer (`open-decisions-proposals.md`, E1, "Not checked").
@@ -995,8 +1001,8 @@ list operations nest, beyond the two bounds above.
    speaker is its text alone; allowed wherever a `plaintext` operand is accepted; versioned and
    listed in `requires.operations` (`open-decisions-proposals.md`, E10; § 4.5).
 4. **Ruled:** on a `judgement`'s `answer` a rule may write `=== true`, `=== false`, `=== null`
-   and `!== null` only; `!== false`, a bare `!`, `!== true` and a bare read are refused
-   (`design-rulings.md`, R65; § 7).
+   and `!== null` only; `!== false`, a bare `!`, `!== true` and a bare read are refused,
+   inside a list operation too (`design-rulings.md`, R65 and R78; § 7).
 5. **Answered:** `missing_some` takes a literal minimum and one array of literal paths, gives a
    `list<string>` and never `null` (`open-decisions-proposals.md`, E22; § 4.4).
 6. **Answered:** `reduce` on a `null` list gives `null`, and `merge` gives `null` when any
@@ -1031,7 +1037,8 @@ list operations nest, beyond the two bounds above.
 
 1. **Ruled:** which forms are refused on a `judgement` answer. Round 8 of `producers.md` and
    A12 of `migration-round.md` named `!== false` and a bare `!` and did not say the rest. Four
-   forms are allowed and every other is refused (`design-rulings.md`, R65; § 7).
+   forms are allowed and every other is refused, inside a list operation too
+   (`design-rulings.md`, R65 and R78; § 7).
 
 No disagreement was found between the notes and `01-files-and-members.md` on this part's topic.
 
