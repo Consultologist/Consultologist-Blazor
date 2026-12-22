@@ -678,6 +678,20 @@ server).
   note on the issue giving the reason and why it has no label. The building waits for the
   next format version. Committed and pushed.
 
+**Where the session stopped, thirteenth save (2026-12-22).** Committed and pushed up to
+`2a0d2fba`, and this paragraph in the commit after it. No agent is running.
+
+- **Posted from this session:** #1485's move to Milestone 44, and #1617 (opened, then moved
+  to Milestone 43 with a note). Nothing else of the design or R1 to R127 is posted.
+- **The owner's to do, apart from Milestone 40:** the mailbox commands (R121, R122), the first
+  of which shows any hold; then the SNOMED rule (R124), after the MCP app's routes are read.
+- **Owed by the agent when asked:** the one write-method request that must be refused, and
+  the two read-only requests after it (R126); the correction of `docs/CONFIGURATION.md` is a
+  separate change on `main` on the owner's word (R123).
+- **Not checked:** the Exchange commands, which are from the agent's memory; the mailbox
+  itself; the SNOMED CT licence; whether a later Snowstorm answers a posted FHIR expand.
+- **Everything else owed is as the tenth and eleventh saves list it.**
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
