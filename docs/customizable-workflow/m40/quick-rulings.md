@@ -92,6 +92,9 @@ outside the repository; the eight fictional notes of `docs/research/Detected-Pro
 
 ### #1485: pairing two lists, proved at publish
 
+**Amended 2026-12-22:** pairing leaves 32 and #1485 moves to Milestone 44
+(`design-rulings.md`, R116). What follows is the ruling as first made.
+
 31 refuses every pairing by position, because a loop's `.value` drops skipped items: two loops
 over one list that each skip a different item give two lists of the same size, misaligned by one.
 

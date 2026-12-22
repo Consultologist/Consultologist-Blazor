@@ -643,8 +643,8 @@ still `delivering` is recorded (3-F6).
 - **R116 (2-F5). `pair` and `join` leave 32.** Pairing stays refused, as at 31. A `pair` of two
   loops' `.items` has no format a package can write and no place that can hold it. R90 to R97
   are kept as the starting design. This reverses the placing of #1485 in slice 3
-  (`quick-rulings.md`). #1485 moves to Milestone 44 on GitHub when the owner gives the word
-  to post; nothing is changed there yet.
+  (`quick-rulings.md`). #1485 was moved to Milestone 44 on GitHub, with a note, on the
+  owner's word (2026-12-22).
 - **R117 (2-F6). Inside a `while` body, 31's refusal of a node that is neither returned nor
   read stays, and `alwaysRun` is not accepted there.** R53 applies outside a `while` body.
 - **R118 (2-F7, 3-F3). The migration moves a hand-wired classifier into a macro only when the

@@ -41,7 +41,7 @@ same day.
 |---|---|---|---|---|
 | 1 | Files and the converter | #1605 | #1442, #1430, #1431, #1432, #1434, #1435, #1436, #1437, #1438, #1452, #1456 (an input's `default` member, a prefill only), #1465 (`\r\n` as the one form; its own plan after the scaffold) | nothing |
 | 2 | Producers, and the nodes that name what answers them | #1606 | #1439, #1440, #1586, #1415, #1601 (`test-json` without its tool; the four concept nodes, after `retrieve` and `detect`), #1545 (one `markdown` format with a required `x-layout`); #1602, #1466, #1478 (round 11, 2026-12-17: the models catalogue, `reproducible` as an expectation, requiring what a read may carry); #1426 (a format is always named), #1546 (a prompt's format), #1522 (the join stays a newline; the inline description reworded), all from the formats round of 2026-12-17 (`formats.md`) | nothing |
-| 3 | The rule language and classifiers | #1607 | the operations (rounds 5 and 10); #1416's `question`, `answer` as `boolean \| null`, the nested per-leaf record; #1471 (the operation set, round 6); #1485 (pairing lists, proved at publish); #1533 (an absent list stays distinct; `blank` accepts a list); #1593 (`failIfEmpty` on `computed` and `call` nodes) | nothing as a round |
+| 3 | The rule language and classifiers | #1607 | the operations (rounds 5 and 10); #1416's `question`, `answer` as `boolean \| null`, the nested per-leaf record; #1471 (the operation set, round 6); #1485 (pairing lists, proved at publish; **moved to Milestone 44 on 2026-12-22**, `design-rulings.md`, R116); #1533 (an absent list stays distinct; `blank` accepts a list); #1593 (`failIfEmpty` on `computed` and `call` nodes) | nothing as a round |
 | 4 | Gates | #1608 | #1547, #1592, #1534 (the gates round, `gates.md`) | none |
 | 5 | Record, review and delivery | #1609 | #1596; #1542 (a `form` origin); #1550 (the full chain of `for`s in the record); #1457 and #1476 (placements, 2026-12-17, `placements.md`: its own plan, first in the slice); #1448 (patient data, 2026-12-17, `patient-data.md`); #1446, #1524, #1443 (the review, release and delivery round, 2026-12-18, `review-delivery.md`) | none |
 | 6 | Names, migration and the production switch | #1610 | the migration's last steps (its `using` and `question` steps are built in slices 2 to 4, and #1474 with the renames: `design-rulings.md`, R29); #1601's catalogue refusing agents with tools; #1595, #1523, #1483 (the names and grouping rounds, 2026-12-18, `names.md`, with the round on grouping outside nodes) | none |
@@ -85,7 +85,7 @@ the permanence of numbers, dates and inputs' kept values, which rounds 7 and 8 h
 
 **Batch 1, ruled on 2026-12-17** (`quick-rulings.md`): #1453 and #1477 move to Milestone 42;
 #1455, #1461 and #1484 close; #1465, #1474 and #1485 are designed and listed in their slices
-above; #1457 and #1476 get a grilling round of their own.
+above (#1485 later left slice 3 for Milestone 44, R116); #1457 and #1476 get a grilling round of their own.
 
 **Batch 2, ruled on 2026-12-17** (`quick-rulings.md`): #1522 joins the formats round and #1534
 the gates round; #1533, #1542, #1550 and #1593 are designed and listed in their slices above;

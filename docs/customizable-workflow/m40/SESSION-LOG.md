@@ -623,6 +623,27 @@ as recommended, and the design's parts state them.
   no `sentIn`, `"pair"` or `"join"` is left outside text that says they were removed.
 - In the commit after `1a646a34`.
 
+**Where the session stopped, tenth save (2026-12-22).** Committed and pushed up to
+`1078cb9b`. No agent is running. Nothing is posted on GitHub about the design, R1 to R120,
+the proposals, the sentences, the review or the checks.
+
+- **No design question waits for the owner.** Five follow-ons are listed, not ruled, at the
+  end of `design-rulings.md`.
+- **Posted on the owner's word after this save:** #1485 moved to Milestone 44, with a comment
+  saying why pairing leaves 32 and where the starting design is (R116). It is the only thing
+  posted from this session's design work.
+- **The owner's to arrange:** the intake mailbox's retention to seven days (R101); the SNOMED
+  server's write routes, with a proxy that passes two `POST` routes (R83, R104).
+- **For the owner to read when the owner chooses:** `clinician-sentences.md` (63 drafts and 44
+  new).
+- **Owed by the agent:** the extraction check on later days (`run.py`, `run_cu.py`,
+  `compare.py` in `/home/factory/Projects/M40/scratch-extract/`); the four checks from the
+  review (part 10, N21a and N45a to N45c); the facts beside R51, R53, R60, R62, R80, R82 and
+  R118; a read of the revised parts, which no one has read through since the review.
+- **Proposed next, none ruled, none started:** one complete fictional package at 32; trials
+  on a model of the marker sentence and a quoted classifier; the milestone's size, and
+  whether functions and `reduce` belong in it; whether to post the design and the rulings.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
