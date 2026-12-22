@@ -101,7 +101,8 @@ change:
   values (`names.md`, ruling 24). Operators of the rule language keep their own spelling
   (`names.md`, "Read and counted").
 - **Catalogue entry names are snake_case too:** `judgement_strict`, `custom_json`
-  (`package-questions.md`, P33).
+  (`package-questions.md`, P33). `judgement_strict` and `note_writer` are made-up names for
+  this part's examples, and they are not in the catalogue of R56 (§ 17.1).
 - **The five hyphenated values of 31's package files are renamed.** One is authored:
   `ambient-note` becomes `ambient_note` (`names.md`, ruling 24; `package-questions.md`, P11).
   The other four (`check-loops`, `macro-markers`, `run-spots`, `operator-migration`) are not in
@@ -183,6 +184,11 @@ package may fix its own locale in the manifest, and it wins over the account's; 
 locales are `en-CA` and `fr-CA` at first (`input-kinds.md`, § The locale). The migration writes
 `en-CA` (`migration-round.md`, A11). Whether the member may be `null` (no locale fixed) is not
 said either.
+
+**What the locale reaches is ruled.** A rule and a template may read `run.locale`, a closed
+choice of the supported locales. Only a template's formatting built-ins follow the locale; a
+rule's `cat` still writes a number in the invariant form (`design-rulings.md`, R55; part 03
+§§ 3.1 and 8; part 06 § 2.6). R55 does not name the manifest member.
 
 The switch that combines classifiers (round 8's provisional `combineClassifiers`) is not built
 in Milestone 40, so the manifest has no such member (`package-questions.md`, P3).
@@ -337,7 +343,7 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
 | `format` | a format name, or a named format narrowed | no | the value's type; never an inline schema | `formats.md`, #1426 |
 | `using` | string | no | the catalogue entry that answers the node; on `agent`, `detect` and `retrieve` only (§ 6.2) | `producers.md`, round 10; `names.md`, ruling 8 |
 | `if` | a JSON Logic condition | yes: always | the node's own gate, on every kind | `gates.md`, ruling 1; `names.md`, G9 |
-| `alwaysRun` | `{ "reason": … }` | yes | an instruction to run the node where publish cannot work out a gate (§ 6.3) | `names.md`, ruling 12, G14 and G17 |
+| `alwaysRun` | `{ "reason": … }` | yes | an instruction to run the node where publish cannot work out a gate, or where nothing reads the node (§ 6.3) | `names.md`, ruling 12, G14 and G17; `design-rulings.md`, R53 |
 | `expect` | object | no | what the node is held to (§ 6.4) | `names.md`, G7 and G15 |
 | `expect.reproducible` | boolean, or on an object format an object naming every leaf | no | whether a rerun is expected to match | `names.md`, G7 and G15; `producers.md`, rounds 7 and 11; `design-rulings.md`, R2 |
 | `expect.reads` | object | no | what the node's reads may carry; `{}` for no constraint | `names.md`, G7 and G16; `package-questions.md`, P35 |
@@ -382,12 +388,18 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
 - **`alwaysRun` holds `null` or `{ "reason": "…" }`** (`names.md`, ruling 12). The reason is
   required (`gates.md`, ruling 10).
   **Not ruled:** whether `reason` is one string or an array of lines.
-- **It is allowed only where publish cannot derive a gate,** is refused anywhere else, and is
-  never written by the engine or the migration's rewriter (`gates.md`, ruling 10). The agent
-  making a hand edit in the migration may write it with its reason, recorded in the notice
-  (`design-rulings.md`, R16).
+- **It is allowed in two places:** where publish cannot derive a gate (`gates.md`, ruling 10),
+  and on a node that nothing reads (`design-rulings.md`, R53). It is refused anywhere else.
+- **A node that nothing reads is refused at publish, unless it carries `alwaysRun` with its
+  reason.** It then runs on every job, as at 31. This widens ruling 10 of `gates.md`
+  (`design-rulings.md`, R53; part 05 § 7.6). Not counted: how many fixture nodes nothing reads.
+- **It is never written by the engine or the migration's rewriter** (`gates.md`, ruling 10).
+  The agent making a hand edit in the migration may write it with its reason, recorded in the
+  notice (`design-rulings.md`, R16 and R53).
 - **Every node kind may carry it,** flow kinds included (`names.md`, G17). It sits beside `if`,
-  outside `expect` (`names.md`, G14).
+  outside `expect` (`names.md`, G14). A check carries none (`design-rulings.md`, R47; § 10).
+  A check loop carries none either, which is an exception to G17 (`design-rulings.md`, R63;
+  §§ 8 and 10).
 
 ### 6.4 `expect`
 
@@ -433,7 +445,7 @@ is written:
 
 | Member | Type | Null | Meaning | Ruling |
 |---|---|---|---|---|
-| `model` | boolean | no | the node reads model output, directly or through other values; always `true` on an `agent` node and on a `detect` node. A `retrieve` node's own output is not model output, so it is `true` there only when an argument reads a model-derived value (31's `modelDerived`) | `names.md`, G6; 31 part 02 § 1.2; `design-rulings.md`, R11 |
+| `model` | boolean | no | the node reads model output, directly or through other values; always `true` on an `agent` node and on a `detect` node. A `retrieve` node's own output is not model output, so it is `true` there only when an argument reads a model-derived value (31's `modelDerived`). An input that accepts OCR (`"ocr": true`) or is a transcript is model-derived, by what it accepts and not by what one job sent | `names.md`, G6; 31 part 02 § 1.2; `design-rulings.md`, R11 and R50 |
 | `run` | boolean | no | the node reads `run.*` or a run-dependent value (31's `runDependent`) | `names.md`, G6; 31 part 02 § 1.2 |
 | `profile` | boolean | no | the node reads a profile-carrying value (31's `profileCarrying`) | `names.md`, G6; 31 part 03 § 4.6 |
 
@@ -465,6 +477,10 @@ struct is `null` (`names.md`, rulings 25, 27 and 29).
   and `retrieve` and no further.
 - **`retry` on an empty value is for `agent` nodes only.** It asks once more and fails with the
   sentence if the second reply is empty too (`names.md`, ruling 26 and G19).
+- **A node makes at most two calls for a reply's content.** `onInvalid` and `onEmpty` share one
+  second try: an invalid reply followed by an empty one fails the node. The catalogue's `retry`
+  for errors and capacity (§ 17) is separate (`design-rulings.md`, R51). Not read: what 31's
+  code does in this mix.
 - **`retry` in `onFailure` follows the engine's rules** for the failure kinds that can pass on a
   second try; the others still fail at once. `fail` fails the node on the first failed call
   (`names.md`, G22).
@@ -786,7 +802,9 @@ argument that reads no model output it is `false` (`design-rulings.md`, R11).
 A flow node is a folder, `nodes/<path>/<id>/`, described by its `index.json`: plain JSON with no
 front matter (31 part 04 § 1). Every flow kind has the shared members of § 6, with `producer`
 always `computed` and no `using`. At 32 each also takes an `if` of its own and may carry
-`alwaysRun` (`gates.md`, ruling 1; `names.md`, G17). A flow node skipped by its own `if` has the
+`alwaysRun` (`gates.md`, ruling 1; `names.md`, G17). A check loop is the exception to G17: it
+is a root, as a check is, and carries no `alwaysRun` (`design-rulings.md`, R63; § 10). A flow
+node skipped by its own `if` has the
 state `skipped`, and its `.value`, `.items` and `.content` read `null` (`gates.md`, ruling 3).
 `format` is written and checked against the format its `returns` gives it (31 part 01 § 5.1).
 
@@ -989,9 +1007,15 @@ package input's `required` and `channel`, which a parameter never had.
 The built-in `check_result` marks its `passed` and `total` leaves with `"x-patientData": false`,
 so both are kept for life (`design-rulings.md`, R32).
 
-**Not ruled:** whether a check carries `alwaysRun`, and whether it carries `onEmpty` as a
-`computed` node does. G17 and ruling 27 of `names.md` speak of node kinds; H2 gives a check "the
-same structs as every node" and names only `expect` and `dependsOn`.
+- **A check is always a root, as a deliverable is.** It runs unless its own `if` says no
+  (`design-rulings.md`, R47).
+- **A check carries no `alwaysRun` and no `onEmpty`.** Neither is written, and neither is
+  written as `null` (`design-rulings.md`, R47).
+- **What a check reads is needed whenever the check's `if` holds.** So an agent node read only
+  by a check runs, as at 31 (`design-rulings.md`, R47; part 05 § 7.3).
+- **A check loop is a root too, and carries no `alwaysRun`.** It has the members of its flow
+  kind (§ 8) without that one: `alwaysRun` is not written, and not written as `null`. This is
+  an exception to G17, which gives every flow node the member (`design-rulings.md`, R63).
 
 ```json
 {
@@ -1409,7 +1433,8 @@ test's `expect` both keep the name (`names.md`, H12).
 | `description` | array of strings | yes | what the test pins | unchanged from 31 (schema `test`) |
 | `inputs` | object keyed by input id | no | a fictional value for every declared input, or `null` for an optional one left unset (below) | 31 schema `test`; `package-questions.md`, P21 |
 | `profile` | object keyed by profile field | no | a fixed fictional value for exactly the fields the package needs; `{}` when none | unchanged from 31 (schema `test`) |
-| `run` | object keyed by run fact | no | a fixed value for exactly the run facts the package reads; `{}` when none | unchanged from 31 (schema `test`) |
+| `run` | object keyed by run fact | no | `locale`, and a fixed value for exactly the other run facts the package reads | 31 schema `test`; `design-rulings.md`, R55 |
+| `run.locale` | string, one of the supported locales | no | the locale the test runs under; required in every test | `design-rulings.md`, R55 |
 | `outputs` | object keyed by stub key | no | a stubbed value for every agent node instance that runs | unchanged from 31 (part 07 § 8.2) |
 | `expect` | object | no | the expectations; every member is optional, and `{}` checks only that the run completes | unchanged from 31 (part 07 § 8.3); `names.md`, H12 |
 
@@ -1433,10 +1458,16 @@ The members of `expect`, each optional and unchanged from 31 (schema `test`; par
   (`input-kinds.md`, § Extraction).
 - **A stubbed reply holds the numbered marker,** since it stands for what a model wrote
   (`migration-round.md`, A13).
+- **A test's `run` gains `locale`, and it is required.** Its value is one of the supported
+  locales, `en-CA` and `fr-CA` at first (`design-rulings.md`, R55; `input-kinds.md`, § The
+  locale). This ends 31's `"run": {}` (`design-rulings.md`, the note on R55 under R64).
+- **The migration writes `"locale": "en-CA"` in every test's `run`** (`design-rulings.md`, the
+  note on R55 under R64; part 09 § 4.10, step 60a). The fixtures have no test an author wrote
+  (`audit.md`, fact 7), so the step acts on none today.
 
-Four things about a 32 test are not ruled; each is in the last section: where the pinned text of
-an extraction sits when the same input is also read as `.value`; the stub for a `detect` or
-`retrieve` node; the stub key of a generated classifier; and `run.locale` among the run facts.
+Three things about a 32 test are not ruled; each is in the last section: where the pinned text
+of an extraction sits when the same input is also read as `.value`; the stub for a `detect` or
+`retrieve` node; and the stub key of a generated classifier.
 
 ```json
 {
@@ -1448,7 +1479,7 @@ an extraction sits when the same input is also read as `.value`; the stub for a 
     "include_follow_up": false
   },
   "profile": { "signature": "Dr A. Sample" },
-  "run": {},
+  "run": { "locale": "en-CA" },
   "outputs": {
     "node.draft_plan": "Continue the present tablets. Review in six weeks."
   },
@@ -1547,17 +1578,29 @@ one current version of each agent and detector (`producers.md`, round 11).
 | the keywords its provider's strict mode rejects | `strictRejects` | unchanged from 31 (schema `agents`) |
 | the formats it writes; `custom_json` declares any package format, for the `generated` and `quoted` producers | **Not ruled** | `producers.md`, round 10 |
 | the model entry it names, by id only | **Not ruled** | `producers.md`, round 11 |
-| how the agent uses the model: instructions, schema, reasoning effort, decoding settings, a seed | **Not ruled** | `producers.md`, round 11 |
+| the hash of the definition it was released with | **Not ruled** | `design-rulings.md`, R57 |
+| how the agent uses the model, beyond what its definition file keeps: decoding settings, a seed | **Not ruled** | `producers.md`, round 11 |
 | its retry numbers | `retry` | `names.md`, H14 |
 
-Once the four concept nodes are replaced, the catalogue refuses any agent definition with tools
-(`producers.md`, round 9).
+- **An agent's instructions, schema mode and reasoning effort stay in its definition file.**
+  They are not members of the entry. The entry holds what publish reads, and the hash of the
+  definition it was released with (`design-rulings.md`, R57). Round 11 of `producers.md` listed
+  the three among what an entry holds; R57 is the later ruling.
+- **The catalogue starts with 31's five agents under snake_case names:** `test_json`,
+  `judgement`, `classification`, `concept_extraction` and `custom_json`
+  (`design-rulings.md`, R56).
+- **An agent is added only when a slice needs one** (`design-rulings.md`, R56).
+- **`concept_extraction` is dropped in the slice that replaces the four concept nodes**
+  (`design-rulings.md`, R56). From then the catalogue refuses any agent definition with tools
+  (`producers.md`, round 9).
+- **Not ruled:** whether `test_json` is renamed. It was offered and not ruled
+  (`design-rulings.md`, R56).
 
 ```json
 {
   "version": "v2027.01.1",
   "agents": {
-    "note_writer": {
+    "custom_json": {
       "3": {
         "strictRejects": [],
         "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } }
@@ -1757,7 +1800,10 @@ member.
 | Agent node | `reproducible` always `false` | the author's expectation; may be `true` | `producers.md`, round 11 |
 | Every node, check | `modelDerived`, `runDependent`, `profileCarrying` | `dependsOn { model, run, profile }` | `names.md`, G6 |
 | Every node, check, deliverable | none | `expect.reads` | `names.md`, G7 and G16 |
-| Every node | none | `alwaysRun` | `names.md`, ruling 12 and G17 |
+| Every node | none | `alwaysRun`; a check and a check loop carry none | `names.md`, ruling 12 and G17; `design-rulings.md`, R47 and R63 |
+| A node that nothing reads | runs on every job | refused at publish, unless it carries `alwaysRun` with its reason | `design-rulings.md`, R53 |
+| Test file | `run`: exactly the run facts the package reads; may be `{}` | also `run.locale`, required, so `run` is never `{}`; the migration writes `"locale": "en-CA"` | `design-rulings.md`, R55 and the note on it |
+| Agents catalogue | five agents | the same five under snake_case names: `test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json` | `design-rulings.md`, R56 |
 | `agent` node | bound through `bindings.json` | `using` | `producers.md`, round 10 |
 | Node kinds | `agent`, `computed`, `rendered`, `call`, `for`, `while`, `if`, `case` | also `detect` and `retrieve` | `producers.md`, rounds 3 and 4 |
 | `producer` values | `generated`, `computed` | also `quoted`, `detected`, `retrieved`; `grounded` reserved | `producers.md`, rounds 3, 4 and 10 |
@@ -1808,17 +1854,21 @@ member.
 ### 20.1 Members and shapes the notes do not settle
 
 1. **The manifest's locale member:** its name, its type and whether it may be `null` (§ 4).
+   What the locale reaches is ruled (`design-rulings.md`, R55; § 4).
 2. **`alwaysRun.reason`:** one string or an array of lines (§ 6.3).
 3. **`expect.reads`:** the values a key may hold, beyond the `false` of the one example (§ 6.4).
-4. **A check:** whether it carries `alwaysRun` and `onEmpty` (§ 10).
+4. **Ruled:** a check is always a root and carries no `alwaysRun` and no `onEmpty`
+   (`design-rulings.md`, R47; § 10). A check loop is a root too and carries no `alwaysRun`
+   (`design-rulings.md`, R63; §§ 8 and 10).
 5. **A macro's `classifier` struct:** whether it has `onEmpty`, which every agent node has;
    whether its `expect` has `reads`; and the prompt format and marker settings of the generated
    classifier, which M10 requires "on every agent node" (§ 12.1).
 6. **The generated classifier's id and row key,** left to slice 4's plan (`gates.md`,
    ruling 15), and so its stub key in a test (§ 14.3).
 7. **A test file:** where an extraction's pinned text sits when the input is also read as
-   `.value`; the stub for a `detect` or `retrieve` node, which makes a call a test cannot make;
-   and whether `run` gains `locale` (§ 14.3).
+   `.value`; and the stub for a `detect` or `retrieve` node, which makes a call a test cannot
+   make (§ 14.3). **Ruled:** a test's `run` gains `locale`, required (`design-rulings.md`, R55;
+   § 14.3).
 8. **The dialect's id at 32** (§ 14.1).
 9. **The registry file of keywords beside a `$ref`:** its name and its members (§ 1.3).
 10. **`profile.json`:** whether it carries a `title` at its top (§ 15).
@@ -1826,7 +1876,10 @@ member.
 12. **Catalogue entries:** the member names of everything but `strictRejects`, `limits` and
     `retry`, the name of a detector's text argument included; how a release marks the one
     current version; whether an entry carries a `title`; and whether a service, like an agent
-    and a detector, has one current version (§ 17).
+    and a detector, has one current version (§ 17). **Ruled, in part:** an agent's
+    instructions, schema mode and reasoning effort stay in its definition file, and the entry
+    holds the definition's hash (`design-rulings.md`, R57; § 17.1); the catalogue starts with
+    31's five agents (R56; § 17.1). The member names stay not ruled.
 13. **A lone `\r` in a package file:** refused, as at 31, or converted (§ 1.1).
 14. **What a `while` does when it reaches `stop.max`,** left to slice 6's plan (§ 8.2).
 15. **The four hyphenated values outside authored files,** left to slice 6's plan (§ 2).

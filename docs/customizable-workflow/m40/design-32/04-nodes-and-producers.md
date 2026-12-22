@@ -296,7 +296,7 @@ that are not ruled. In behaviour:
 
 | File | An entry is | What one version fixes | Ruling |
 |---|---|---|---|
-| `agents.json` | an attested agent | the formats it writes, the model entry it names, and how it uses the model: instructions, schema, reasoning effort, decoding settings, a seed | `producers.md`, rounds 10 and 11 |
+| `agents.json` | an attested agent | what publish reads (the formats it writes, the model entry it names), and the hash of the definition it was released with | `producers.md`, rounds 10 and 11; `design-rulings.md`, R57 |
 | `detectors.json` | an attested detector | the service, its API version, its pinned model version, the one format it returns, its `limits`, the time allowed for a polled job, the model entry it names | `producers.md`, rounds 3, 4 and 11 |
 | `services.json` | an attested service | the path, the method, the reply's expected content type, the input format, the one format it returns, the edition, a statement that it does not log queries | `producers.md`, round 4; `package-questions.md`, P24 |
 | `models.json` | a model | what identifies it and how it is run: open or closed weight, the weights' hash and source, the quantisation, the inference software and its version | `producers.md`, round 11 |
@@ -310,12 +310,29 @@ that are not ruled. In behaviour:
   and the known misses. The Editor shows it, in Milestone 41 (`producers.md`, round 3).
 - **A new model version from a detector's service is a new version of the detector's entry**
   (`producers.md`, round 3).
+- **An agent's instructions, schema mode and reasoning effort stay in its definition file.**
+  The catalogue entry holds what publish reads, and the hash of the definition it was released
+  with (`design-rulings.md`, R57). The name of the member that holds the hash is not ruled
+  (part 01 § 17).
+- **The decoding settings and the seed sit in the agent's definition file too**
+  (`producers.md`, round 11: "The agent definition holds how the agent uses it: instructions,
+  schema, reasoning effort, decoding settings, a seed"). R57 did not name them and does not
+  change that. Publish reads whether they are fixed for its note (§ 8.1); how it reads them
+  from the definition is left to the plan.
 - **Once the four concept nodes are replaced, the agents catalogue refuses any agent definition
   with tools** (§ 6) (`producers.md`, round 9).
-- **Not ruled:** which agents `agents/v32/` holds and which formats and producers each
-  declares. Round 5 left "the `grounded` rows the 32 catalogue needs" to the plan, and round 10
-  says only what `custom_json` declares. The names `judgement_strict` and `note_reader` in the
-  notes are examples.
+- **`agents/v32/` starts with 31's five agents under snake_case names:** `test_json`,
+  `judgement`, `classification`, `concept_extraction` and `custom_json`
+  (`design-rulings.md`, R56).
+- **An agent is added only when a slice needs one** (`design-rulings.md`, R56). The names
+  `judgement_strict`, `note_writer` and `note_reader` in the notes and in this part's examples
+  are made up, and they are not in the catalogue of R56.
+- **`concept_extraction` is dropped in the slice that replaces the four concept nodes** (§ 6)
+  (`design-rulings.md`, R56).
+- **Not ruled:** whether `test_json` is renamed. It was offered and not ruled
+  (`design-rulings.md`, R56).
+- **Not ruled:** which formats and producers each agent declares. Round 5 left "the `grounded`
+  rows the 32 catalogue needs" to the plan, and round 10 says only what `custom_json` declares.
 
 ### 3.4 Versions
 
@@ -627,7 +644,8 @@ call (`producers.md`, round 9, "Facts found first").
   a `retrieve` node feeding an agent node, with no exception for a retrieval tool on an agent
   (`producers.md`, round 9).
 - **No record of tool calls is built in the meantime** (`producers.md`, round 9).
-- **`test-json` loses its tool at 32,** as a new agent version (`producers.md`, round 9).
+- **`test_json` (31's `test-json`) loses its tool at 32,** as a new agent version
+  (`producers.md`, round 9; `design-rulings.md`, R56).
 - **A node whose agent has a tool is refused `expect.reproducible: true` on any leaf,** until
   the catalogue refuses such agents altogether (`producers.md`, round 9;
   `package-questions.md`, P28).
@@ -673,11 +691,13 @@ terms matched exactly, and every match was correct; the server's search requires
 match, so the prompt's wording decides the rate; fuzzy matching at 0.85 passed wrong terms
 (`producers.md`, round 9, "Measured on 2026-12-13"). **Not measured:** the match rate on the
 model clients will use, and whether matching on the two-request route's hits (§ 5.3) gives the same matches as the
-measured run (`producers.md`, rounds 9 and 10; `design-rulings.md`, R39).
+measured run (`producers.md`, rounds 9 and 10; `design-rulings.md`, R39). Also not measured:
+how many calls the four nodes make once rewritten, with two requests for each term. They count
+against the job's limit of 500 calls (§ 11.4; `design-rulings.md`, R52).
 
-**Not ruled:** what becomes of the `concept-extraction` agent, which serves `concept_list` with
-the tool at 31. The notes say only that an agent with tools is refused once the four nodes are
-replaced.
+**The `concept_extraction` agent is dropped in the slice that replaces the four nodes**
+(`design-rulings.md`, R56). It is 31's `concept-extraction`, which serves `concept_list` with
+the tool. Until that slice it is in the 32 catalogue (§ 3.3).
 
 ## 7. Classifiers
 
@@ -727,6 +747,8 @@ Part 01 § 7.2 gives the member's shape and what it may place. In behaviour:
   `"x-patientData": false` (`producers.md`, round 8; `package-questions.md`, P9).
 - **Simple placements only:** no `if`, no loop and no renderer pipe. A free-text input and an
   open node output are refused (`producers.md`, round 8).
+- **`profile.*` is refused in the `question` of a classifier node written by hand,** as in a
+  macro's `question` (`design-rulings.md`, R64 and R49).
 - **A value that can be `null` needs a guard in the node's own `if`.** Publish refuses the
   question otherwise, with a sentence that names the two fixes: make the input required, or add
   a test against `null` to the node's `if`. The engine adds no guard of its own
@@ -769,6 +791,11 @@ generates one `judgement` node for it in each node that places the macro (part 0
 retries and is recorded as any agent node is (`package-questions.md`, "Following from these").
 The guard for a value that can be `null` in a macro's question sits in the macro's own `if`,
 which gates its classifier; publish refuses the question otherwise (`design-rulings.md`, R18).
+**`profile.*` is refused in a classifier's `body`, a macro's `question` and a marker
+`sentence`.** All three are sent to a model, and 31's rule that the clinician's details are
+never sent to a model holds for them (`design-rulings.md`, R49). **It is refused too in the
+`question` of a classifier node written by hand,** as in a macro's `question`
+(`design-rulings.md`, R64; § 7.3).
 Its gate is part 05's and the macro file is part 06's.
 
 ### 7.7 An example
@@ -799,7 +826,9 @@ Its gate is part 05's and the macro file is part 06's.
 ```
 
 Its body is `{{ input.consult_draft.content }}`. `visit_kind` is a required input with a
-labelled enum, so the question needs no guard. `expect.reproducible` names every leaf of
+labelled enum, so the question needs no guard. `judgement_strict` is a made-up entry: the
+catalogue starts with `judgement`, and which producers it declares is not ruled
+(§ 3.3). `expect.reproducible` names every leaf of
 `judgement`, as on any object format (`design-rulings.md`, R2).
 
 The engine sends the body, then the question. Three replies and what follows:
@@ -936,6 +965,8 @@ has no fixed seed, publish adds its note and still publishes.
   model-derived (`producers.md`, round 11).
 - **Every node kind, a check and a deliverable may write it.** A deliverable's `expect` holds
   `reads` alone (`names.md`, G16).
+- **`"model": false` refuses a package whose node reads a model-derived input:** one that
+  accepts OCR or is a transcript (§ 9) (`design-rulings.md`, R50).
 - **`{}` constrains nothing,** and the migration writes it everywhere
   (`migration-round.md`, A11).
 - **Not ruled:** the values a key may hold beyond the `false` of the notes' one example
@@ -950,7 +981,8 @@ An example: a check that must not depend on a model's output.
 ```
 
 If the check's rule reads `node.draft_plan.value`, an agent node's output, publish refuses the
-check.
+check. It refuses it too if the rule reads an input whose `source.extract` has `"ocr": true`,
+or a transcript input (`design-rulings.md`, R50).
 
 ## 9. `dependsOn`
 
@@ -969,6 +1001,14 @@ Part 01 § 6.5 gives the three flags.
 - **A `retrieve` node's output is not model-derived:** no model made it. Its `model` flag is
   `true` only when a value its arguments read is model-derived, since the flag still flows in
   from there (`design-rulings.md`, R11).
+- **An input is model-derived when it accepts OCR (`"ocr": true` in its `source.extract`) or is
+  a transcript,** which audio can fill. A text layer or a DOCX is copied, not recognised. So
+  the `model` flag also starts at such an input, and spreads to what reads it
+  (`design-rulings.md`, R50).
+- **The flag is worked out at publish.** It follows what the input accepts, not what one job
+  sent (`design-rulings.md`, R50).
+- **Not checked:** what 31 records for an input with `channel: image`
+  (`design-rulings.md`, R50).
 - **Why they stay written:** the files explain themselves, and an edit that makes a node
   model-derived shows as a changed member in the package's history
   (`producers.md`, round 11).
@@ -991,12 +1031,20 @@ says what each does.
 round 4.) Each struct is always written where the kind has it, and nothing in it is `null`
 (`names.md`, rulings 27 and 29).
 
+- **A node makes at most two calls for a reply's content.** `onInvalid` and `onEmpty` share one
+  second try: an invalid reply followed by an empty one fails the node
+  (`design-rulings.md`, R51).
+- **The catalogue's `retry` for errors and capacity is separate** (§ 11). A call that failed
+  and was tried again is not a second try for content (`design-rulings.md`, R51).
+- **Not read:** what 31's code does in this mix (`design-rulings.md`, R51).
+
 ### 10.2 `onInvalid`
 
 - **An invalid reply is one that arrived whole and did not pass a check:** it fails its format,
   it fails the macro marker check (part 06), or, on a `quoted` node, a quote was not found
   (31 part 05 § 1.2; `producers.md`, round 2).
-- **`retry` asks once more; `fail` fails the node** (31 part 05 § 1.2). There is no `accept`:
+- **`retry` asks once more; `fail` fails the node** (31 part 05 § 1.2). The second try is the
+  one it shares with `onEmpty` (§ 10.1; `design-rulings.md`, R51). There is no `accept`:
   accepting an invalid reply would bring back the `flag` that 31 removed
   (`package-questions.md`, P31; `audit.md`, quick ruling 1).
 - **A retry message never quotes the reply.** It is fixed engine text naming what was wrong,
@@ -1033,7 +1081,9 @@ relation is.
   `false` (`names.md`, ruling 29).
 - **`fail`:** the node fails with the sentence (`names.md`, ruling 21; 31 part 05 § 1.2).
 - **`retry`:** the engine asks once more, and the node fails with the sentence if the second
-  reply is empty too. It is allowed on `agent` nodes only (`names.md`, ruling 26 and G19).
+  reply is empty too. It is allowed on `agent` nodes only (`names.md`, ruling 26 and G19). The
+  second try is the one it shares with `onInvalid`: an empty reply to a retry made for an
+  invalid reply fails the node, with no third call (§ 10.1; `design-rulings.md`, R51).
 - **On `computed` and `call` nodes the test is the agent node's,** so an author gets their own
   sentence there too (`quick-rulings.md`, #1593).
 - **A connection problem is a failure, not an empty value** (`names.md`, G19). An unfinished
@@ -1090,6 +1140,9 @@ An agent node drafts a text. Its three structs:
 
 - The first reply is blank. The engine asks once more. The second reply is blank too: the node
   fails, and the clinician reads "The summary came back empty twice."
+- In another run the first reply fails its format. `onInvalid` is `retry`, so the engine asks
+  once more. The second reply is blank. `onEmpty` is `retry` too, but the one second try is
+  used: the node fails, after two calls (`design-rulings.md`, R51).
 - In another run the model service answers 503 on the first call. `onFailure` is `fail`, so the
   node fails at once with the engine's sentence for a `server_error`, though the kind could
   have been tried again.
@@ -1164,7 +1217,12 @@ agent, detector and service entry.
   or a service failure, and the error's kind (31 part 09 § 3.4; 31 part 08 § 4).
 - **The row states the two numbers that were in force for the node,** whichever source they
   came from. The job header's `limits` keeps the engine's (`names.md`, G26).
-- **A retry is part of its call** for the per-job count of agent calls (31 part 09 § 3.4).
+- **A retry is part of its call** for the per-job count of calls (31 part 09 § 3.4).
+- **`detect` and `retrieve` calls count against the job's one limit of 500 calls,** with every
+  agent call. There is no second limit. The limit's new name is the plan's; at 31 it is
+  `jobAgentCalls` (`design-rulings.md`, R52).
+- **Not measured:** how many calls the four concept nodes make once rewritten, with two
+  requests for each term (§§ 5.3 and 6; `design-rulings.md`, R52 and R39).
 - **Retries are not compared on a rerun** (§ 8.1).
 
 The row's member names at 32 are part 08's; H1 leaves the record to slice 5's plan.
@@ -1204,6 +1262,8 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 | Who answers an agent node | chosen by `bindings.json` from format and producer; a node cannot name an agent | the node names the entry with `using` | `producers.md`, round 10 |
 | `bindings.json`, `via` | present | removed | `producers.md`, rounds 10 and 11 |
 | Catalogue files | `agents.json`, `bindings.json` | `agents.json`, `detectors.json`, `services.json`, `models.json` | `producers.md`, rounds 3, 4 and 11 |
+| The agents in the catalogue | five, with hyphenated names such as `test-json`, `concept-extraction` and `custom-json` | the same five to start, in snake_case: `test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json`; `concept_extraction` is dropped when the four concept nodes are replaced | `design-rulings.md`, R56 |
+| An agent's instructions, schema mode and reasoning effort | in the agent's definition file | unchanged; the catalogue entry also holds the hash of the definition it was released with | `design-rulings.md`, R57 |
 | An agent's version | named in `bindings.json` | one current version for each release, pinned in `lock.json` | `producers.md`, round 11 |
 | The model | a name inside the agent definition; not recorded | a `models.json` entry, pinned at publish; on the row | `producers.md`, round 11 |
 | The deployment's model differs from the pinned one | not checked | the job is refused at its start | `package-questions.md`, P25 |
@@ -1214,6 +1274,10 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 | The rerun comparison | none (`null` for every job) | restored, built on `expect.reproducible` | `producers.md`, rounds 7 and 11 |
 | A guard on reads | none | `expect.reads` | `producers.md`, round 11; `names.md`, G7 |
 | Where model-derived starts | at the output of every node whose `producer` isn't `computed` | at the output of an `agent` or a `detect` node; a `retrieve` node's output is not model-derived | `design-rulings.md`, R11 |
+| A model-derived input | not checked: what 31 records for an input with `channel: image` | an input that accepts OCR or is a transcript is model-derived, worked out at publish | `design-rulings.md`, R50 |
+| Calls for one reply's content | not read: what 31's code does when one reply is invalid and the next is empty | at most two: `onInvalid` and `onEmpty` share one second try | `design-rulings.md`, R51 |
+| The job's limit of 500 calls | counts agent calls (`jobAgentCalls`) | counts `detect` and `retrieve` calls too; its new name is the plan's | `design-rulings.md`, R52 |
+| `profile.*` where text is sent to a model | the clinician's details are never sent to a model | the same rule refuses it in a classifier's `body`, a macro's `question` and a marker `sentence`, which are new places, and in the `question` of a classifier node written by hand | `design-rulings.md`, R49 and R64 |
 | The three flags | `modelDerived`, `runDependent`, `profileCarrying`, written by the author and checked | `dependsOn { model, run, profile }`, written by the formatter and checked | `names.md`, G6; `producers.md`, round 11 |
 | `onInvalid` | `"retry"` or `"fail"` on an agent node | a struct `{ action, sentence }` | `names.md`, ruling 25 |
 | An empty value | `failIfEmpty` on an agent node: a sentence or `null` | `onEmpty { action, sentence }` on `agent`, `computed`, `call`, `detect` and `retrieve`; `retry` is new, on `agent` only | `names.md`, rulings 21, 26 and 27, G19 |
@@ -1231,9 +1295,14 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 2. **A `source` in an evidence entry:** how a read is spelled (§ 2.3).
 3. **The record's `binding` object** on an agent, detector or service row, after `bindings.json`
    was removed. Slice 5's (§ 3.2).
-4. **The agents of `agents/v32/`:** which exist, and which formats and producers each declares;
-   what becomes of `concept-extraction` (§§ 3.3 and 6).
-5. **Catalogue entries:** nearly every member's name; how a release marks the current version;
+4. **Ruled:** `agents/v32/` starts with 31's five agents under snake_case names, and
+   `concept_extraction` is dropped in the slice that replaces the four concept nodes
+   (`design-rulings.md`, R56; §§ 3.3 and 6). Still open: which formats and producers each
+   declares, and whether `test_json` is renamed.
+5. **Ruled in part:** an agent's instructions, schema mode and reasoning effort stay in its
+   definition file, and the entry holds what publish reads and the definition's hash
+   (`design-rulings.md`, R57; § 3.3). The decoding settings and the seed sit there too, by round 11.
+   **Catalogue entries:** nearly every member's name; how a release marks the current version;
    whether a service has one current version (§ 3.4; part 01 § 20.1, item 12).
 6. **The findings format:** the names of the codes list and the sentence number, the spelling
    of the enum values taken from the service, and the `length` of a span that crosses a line
@@ -1244,12 +1313,11 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 9. **`expect.reproducible`:** the publish note's shape; the seed (§ 8.1). **`expect.reads`:**
    the values a key may hold (§ 8.2).
 10. **`onEmpty`:** whether a value that is `null` as a whole is empty (§ 10.3).
-11. **`onInvalid` and `onEmpty` together:** how many calls an agent node may make when one
-    reply is invalid and the next is empty. Each `retry` "asks once more"; nothing says whether
-    the two share one second try.
+11. **Ruled:** a node makes at most two calls for a reply's content; `onInvalid` and `onEmpty`
+    share one second try (`design-rulings.md`, R51; § 10.1).
 12. **A 3xx answer to an `agent` call** (§ 11.1).
-13. **Limits:** whether a `detect` or `retrieve` call counts against the 500 agent calls of a
-    job or has its own limit (`reconciliation.md`, point 19).
+13. **Ruled:** `detect` and `retrieve` calls count against the job's one limit of 500 calls
+    (`design-rulings.md`, R52; § 11.4).
 14. **In-package tests:** the stub for a `detect` or `retrieve` node
     (`reconciliation.md`, point 23; part 01 § 20.1, item 7).
 15. **Whether `attention` stays a reserved producer word.** Round 10 names only `grounded` as
@@ -1285,6 +1353,10 @@ and a `detect` node's text (R4; § 4.2).
 - **P25's cost,** publishing every package in use again at a model swap, was accepted and not
   sized; how many packages are in production was not checked (`migration-round.md`, "Not
   checked").
+- **R50 to R52** each carry one thing not done: what 31 records for an input with
+  `channel: image` was not checked (§ 9); what 31's code does when one reply is invalid and the
+  next is empty was not read (§ 10.1); the calls the four rewritten concept nodes make were not
+  measured (§ 11.4).
 - **The removal of `bindings.json`** was looked at a second time and stands; the member names
   of the entries that replace it were never listed (`names.md`, "Not re-read").
 

@@ -32,6 +32,8 @@ every node shares in part 01 § 6. This part adds the behaviour.
   and result. A condition passes none of them on to what it chooses (31 part 04 § 4).
 - **Every flow node takes its own `if` and may carry `alwaysRun`** (`gates.md`, ruling 1;
   `names.md`, G17). Both are section 7's.
+- **A check loop is the exception to G17.** It is a root, as a check is, and carries no
+  `alwaysRun` (`design-rulings.md`, R63; part 07 § 1.4).
 - **A flow node has none of the `on…` structs** (part 01 § 7.1).
 - **Scope is unchanged.** A body node reads its siblings, the nodes of the bodies that enclose it,
   aligned by path, and the top level. A node inside a body is read from outside through its flow
@@ -218,13 +220,16 @@ element's `title` (`design-rulings.md`, R22).
 | an element of an input list | the loop's `title` and the item's position | `names.md`, H29 |
 | an element of a node's output | the loop's `title` and the item's position | `names.md`, H30 |
 | an element of another loop's `.items` | that element's `title`, the production item's name | `design-rulings.md`, R22 |
-| any unnamed item, where the loop's `title` is `""` too | the loop's id and the item's position | `names.md`, H20 |
+| any unnamed item, where the loop's `title` is `""` too | the loop's id, a space and the item's position (`sections 2`) | `names.md`, H20; `design-rulings.md`, R48 |
 
 - **A loop has no member for naming its items.** 31's `itemLabel` is gone (`names.md`, H16).
 - **No name is drawn from data.** The engine copies no field of an input or of a model's output
   into a name, and renames no field (`names.md`, H30). An author's field named `title` stays a
   plain field, read as `item.value.title` (`names.md`, H17).
 - **One list may mix the two forms:** "Pathology", "Section 2", "Plan" (`names.md`, H16).
+- **Where the loop's `title` is `""`, an unnamed item is named by the loop's id, a space and the
+  position,** as in `sections 2`. It is the form 31 uses with a label (`names.md`, H20;
+  `design-rulings.md`, R48; 31 part 04 § 2.7).
 - **Where the names are shown:** the rail, progress, History and the record. A heading in a
   document is assembled by a node, and a loop's `.content` writes none (`names.md`, H16;
   `design-rulings.md`, R1).
@@ -283,9 +288,9 @@ A fictional snippet folder, `snippets/standards/index.json`, lists three items: 
 The loop of part 01 § 8.1 runs over `snippet.standards` and has the `title` "Section". Its
 items are shown as "History", "Section 2" and "Plan". `item.title` reads the same three strings
 in the body. `item.value.heading` reads the author's field, which the loop never uses as a name.
-If the loop's `title` were `""`, the second item would be named by the loop's id, `sections`, and
-the position 2. **Not ruled:** how the id and the position are written together; 31 writes a
-position name as the loop's label, a space and the number (31 part 04 § 2.7).
+If the loop's `title` were `""`, the second item would be named `sections 2`: the loop's id, a
+space and the position (`design-rulings.md`, R48). 31 writes a position name the same way, with
+the loop's label in place of the id (31 part 04 § 2.7).
 
 ## 4. `while`
 
@@ -457,7 +462,8 @@ At 31 a node with no `if` runs on every job, even when everything that reads it 
   of what each reader needs. What a reader needs includes the reader's own gate and the branch
   decisions it depends on (#1547, § 1).
 - **Where one reader always needs the node, only the node's own `if` is left** (#1547, § 1).
-- **Publish works backwards from the deliverables** (#1547, § 1).
+- **Publish works backwards from the roots: the deliverables and the checks** (#1547, § 1;
+  `design-rulings.md`, R47).
 - **A node nothing needs does not run.** No call is made, no prompt is sent, and no time or
   tokens are spent on it (#1547, "The problem").
 - **The work is done once, at publish.** The engine uses the result and derives nothing during
@@ -480,6 +486,9 @@ At 31 a node with no `if` runs on every job, even when everything that reads it 
 - **A read by a condition is a use.** A node read by a node's `if`, a flow node's decision or a
   deliverable's `if` is needed whenever the thing deciding could still run. The condition it
   feeds cannot gate it; the conditions above it can (`gates.md`, ruling 5).
+- **A check is always a root, as a deliverable is.** It runs unless its own `if` says no, and
+  it has no derived gate. What a check reads is needed whenever the check's `if` holds, so an
+  agent node read only by a check runs, as at 31 (`design-rulings.md`, R47; part 01 § 10).
 - **Whenever a reader runs, the node it reads has run.** The derived part is the `or` of what
   the readers need, and publish checks this. An author is never asked for a null guard because
   of a gate they did not write (`gates.md`, ruling 6).
@@ -532,18 +541,28 @@ a list.
   the node (`names.md`, ruling 12). It means the author accepts possible unused calls. The node's
   own `if` still applies (#1547, § 3).
 - **The reason is required** (`gates.md`, ruling 10).
-- **It is allowed only where publish cannot derive a gate, and refused anywhere else**
-  (`gates.md`, ruling 10). So an author cannot use it to switch the gate off.
-- **It is never written by the engine or by the migration's rewriter** (`gates.md`, ruling 10).
-  The agent making a hand edit in the migration may write it with its reason, recorded in the
-  notice; "never written by a migration" meant the rewriter (`design-rulings.md`, R16).
+- **A node that nothing reads is refused at publish, unless it carries `alwaysRun` with its
+  reason.** It then runs on every job, as at 31, whenever its own `if` holds
+  (`design-rulings.md`, R53). This is a node no deliverable, check, node or condition reads at
+  all; a node whose readers do not need it on one job is skipped as `not_needed` (§ 7.9).
+- **`alwaysRun` is allowed in those two places and refused anywhere else:** where publish
+  cannot derive a gate (`gates.md`, ruling 10), and on a node that nothing reads, which widens
+  ruling 10 (`design-rulings.md`, R53). So an author cannot use it to switch off a gate that
+  publish can derive.
+- **`alwaysRun` is never written by the engine or by the migration's rewriter** (`gates.md`,
+  ruling 10). The agent making a hand edit in the migration may write it with its reason,
+  recorded in the notice; "never written by a migration" meant the rewriter
+  (`design-rulings.md`, R16 and R53).
 - **It is shown in the source, in `resolve.json`, in the publish report and in History**
   (`gates.md`, ruling 10; #1547, § 3). History shows it from Milestone 41; in Milestone 40 it is
   in the downloaded record (`design-rulings.md`, R25).
 - **Every node kind may carry it,** flow kinds included (`names.md`, G17). It sits beside `if`
   and outside `expect`, because it is an instruction to the engine and not a claim something
   checks (`names.md`, G14).
-- **A deliverable has none** (`names.md`, G9).
+- **A deliverable has none** (`names.md`, G9). **A check has none either,** and no `onEmpty`:
+  it is always a root (`design-rulings.md`, R47).
+- **A check loop has none.** It is a root too. This is an exception to G17, which gives every
+  flow node the member (`design-rulings.md`, R63; part 07 § 1.4).
 
 ### 7.7 The size bound
 
@@ -551,7 +570,8 @@ a list.
   (`bounds.json`, `expressionNodes`), not a new number (`gates.md`, ruling 8).
 - **Publish refuses a gate over the bound and never shortens one** (`gates.md`, ruling 8).
 - **Not ruled:** whether `alwaysRun` is allowed on a node whose gate is over the bound. Ruling 10
-  allows it "only where publish cannot derive a gate"; the migration round lists "a node with no
+  allows it "only where publish cannot derive a gate", and R53 adds only the node that nothing
+  reads; the migration round lists "a node with no
   derivable gate, and a gate over the size bound" as two things (`migration-round.md`, A12).
 
 ### 7.8 Where the gate is kept
@@ -634,7 +654,8 @@ is to say this plainly; the wording of that statement is left to slice 4's plan
 
 **A node only a gated deliverable reads.** `triage` is a classifier with the format `judgement`
 (a classifier's header is in part 01 § 7.2). `cover_note` drafts a note that only the urgent
-letter uses. `nodes/cover_note.md`, its header:
+letter uses. `note_writer` is a made-up name for this part's examples, and it is not in the
+catalogue of R56. `nodes/cover_note.md`, its header:
 
 ```json
 {
@@ -735,7 +756,8 @@ removes or leaves. Every other `if` stays as the author's own. A18's order means
 also sees an `if` that an unwrap has just written.
 
 Other migration steps of this topic, in brief: `if` and `alwaysRun` are written as `null` on every
-flow node (`migration-round.md`, A11); `parallel` is written as 1 for `false`, and for `true` as
+flow node (`migration-round.md`, A11), but a check loop gets no `alwaysRun`
+(`design-rulings.md`, R63); `parallel` is written as 1 for `false`, and for `true` as
 the old `maxParallel`, or 15 where that was `null` (`names.md`, G13); the field a loop's
 `itemLabel` named is copied into each folder item's new `title` and left in place, and each loop
 over data whose `itemLabel` named a field is reported as now numbered (`names.md`, H22 and H31);
@@ -743,7 +765,9 @@ the node that writes each item's heading (§ 2.5) is written by rule, from the f
 `itemLabel` named, or from `item.title` where it named none or the item is a folder's, so no
 document changes (`design-rulings.md`, R1); a node with no derivable gate, and a gate over the
 size bound, are hand edits (`migration-round.md`, A12), and the agent making one may write
-`alwaysRun` with its reason, recorded in the notice (`design-rulings.md`, R16).
+`alwaysRun` with its reason, recorded in the notice (`design-rulings.md`, R16). A node that
+nothing reads is refused at 32 unless it carries `alwaysRun`, and the agent may write it there in
+a hand edit too (`design-rulings.md`, R53).
 
 ### Example
 
@@ -796,6 +820,8 @@ patients" is dropped, and a notice names the unwrap.
   (`gates.md`, "Read and counted"; `audit.md`, "What the 25 fixture packages are"). `audit.md`'s
   corrected table does not hold them, so they are not repeated here.
 - **Not read: the live packages** (`gates.md`, "Read and counted").
+- **Not counted: how many fixture nodes nothing reads,** which R53 refuses without `alwaysRun`
+  (`design-rulings.md`, R53).
 - **Not tried on a model: any of round B,** which holds the classifier rulings P2, P4, P7 and P8
   that § 7.10 uses (`package-questions.md`, round B).
 - **Not re-checked: round 8's conditions for combining classifiers against macros with different
@@ -816,7 +842,8 @@ patients" is dropped, and a notice names the unwrap.
 |---|---|---|---|
 | Every flow node | no gate of its own; an author wraps it in an `if` flow node | its own `if` | `gates.md`, ruling 1 |
 | Every node | runs whenever its own `if` holds | runs only when its own `if` holds and a reader needs it | `gates.md`, ruling 6; #1547 |
-| Every node | none | `alwaysRun`: `null` or `{ "reason" }`, only where publish cannot derive a gate | `gates.md`, ruling 10; `names.md`, ruling 12 and G17 |
+| Every node | none | `alwaysRun`: `null` or `{ "reason" }`, only where publish cannot derive a gate or nothing reads the node | `gates.md`, ruling 10; `names.md`, ruling 12 and G17; `design-rulings.md`, R53 |
+| A node that nothing reads | runs on every job | refused at publish, unless it carries `alwaysRun` with its reason | `design-rulings.md`, R53 |
 | `resolve.json` | the author's `if` | also the derived gate and where each part came from | #1547, § 2 |
 | The record, a skipped node | the printed condition | also `skipReason` (`own_if`, `not_needed`) and `notNeededBy` | `gates.md`, ruling 11; `names.md`, ruling 13 |
 | A skipped flow node | `skipped` only inside an untaken branch | also when its own `if` does not hold; `.value`, `.items`, `.content` read `null` | `gates.md`, ruling 3 |
@@ -830,7 +857,7 @@ patients" is dropped, and a notice names the unwrap.
 | `for` | `"parallel": true, "maxParallel": 1` refused | `"parallel": 1` is the way to say one at a time | `names.md`, G3 |
 | `for` | `until` needs `"parallel": false` | `stop.until` needs `"parallel": 1` | `names.md`, G13 |
 | `for` | `itemLabel` names a field of each element | removed; no member names the items | `names.md`, H16 |
-| Item names | a field's value, or the loop's label and position | the file's own `title`, or the loop's `title` and position; the loop's id when its `title` is `""` | `names.md`, H16, H20 and H30 |
+| Item names | a field's value, or the loop's label and position | the file's own `title`, or the loop's `title` and position; the loop's id, a space and the position when its `title` is `""` | `names.md`, H16, H20 and H30; `design-rulings.md`, R48 |
 | Item names from an input or a model | kept seven days, then the position name | never drawn from data; every name is kept for life | `names.md`, H30; `patient-data.md`, ruling 1 |
 | A loop over another loop's `.items` | `"itemLabel": "label"` names each item | each item is named by the element's `title`, with no member | `design-rulings.md`, R22 |
 | A loop's `.content` | `## <item name>` over each item's text | no heading; a node inside the loop writes it | `design-rulings.md`, R1 |
@@ -849,8 +876,8 @@ patients" is dropped, and a notice names the unwrap.
 ### 11.1 Gaps
 
 1. **`.stopped`, `.passes` and `.history` on a flow node skipped by its own `if`** (§ 2.5).
-2. **The loop's id and the position, written together,** for an unnamed item of a loop whose
-   `title` is `""` (§ 3).
+2. **Ruled:** an unnamed item of a loop whose `title` is `""` is named by the loop's id, a space
+   and the position, as in `sections 2` (`design-rulings.md`, R48; § 3).
 3. **The members of a loop's row in the record,** now that `maxParallel` and `itemLabel` are gone
    (§ 3).
 4. **Whether `item.title` may be placed in a classifier's question.** Round 8 allows "the `item`
@@ -867,11 +894,11 @@ patients" is dropped, and a notice names the unwrap.
 10. **A reader inside nested loops,** where the inner list is made for each outer item (§ 7.4).
 11. **`alwaysRun` on a node whose gate is over the size bound** (§ 7.7).
 12. **Every case where publish cannot derive a gate.** The rulings name two (§ 7.6).
-13. **A node that nothing reads at all:** whether publish refuses it, warns, or leaves it with a
-    gate that never holds. #1547's title says such a node "doesn't run"; no ruling says what the
-    author is told.
-14. **Checks:** whether a check is a root, as a deliverable is, or a reader with a gate of its
-    own; and whether it carries `alwaysRun` (part 01 § 10).
+13. **Ruled:** a node that nothing reads is refused at publish, unless it carries `alwaysRun`
+    with its reason (`design-rulings.md`, R53; § 7.6).
+14. **Ruled:** a check is always a root, as a deliverable is, and carries no `alwaysRun` and no
+    `onEmpty` (`design-rulings.md`, R47; §§ 7.3 and 7.6). A check loop is a root too and
+    carries no `alwaysRun`, an exception to G17 (`design-rulings.md`, R63; §§ 1 and 7.6).
 15. **`resolve.json`'s members** for the gate and for where each part came from (§ 7.8).
 16. **`skipReason` and `notNeededBy`:** the shape of `notNeededBy`, their values on a row that
     ran, and the value for a node skipped for one of 31's reasons (§ 7.9).
@@ -905,6 +932,7 @@ No disagreement was found between the notes and part 01 on this topic.
 - **The generated classifier** (P2, P4, P7, P8): not tried on a model
   (`package-questions.md`, round B).
 - **P46:** not checked against the fixtures.
+- **A node that nothing reads** (`design-rulings.md`, R53): not counted in the fixtures.
 - **A loop's `.content` with no heading** (`design-rulings.md`, R1): not checked whether documents
   outside the fixtures rely on the automatic heading.
 - **The details cited from #1547's body** (§§ 7.1, 7.3, 7.8 and 7.11) are in the issue, which

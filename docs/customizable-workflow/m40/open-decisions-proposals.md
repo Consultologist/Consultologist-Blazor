@@ -11,7 +11,7 @@ of settling them:
 | C. A plan's matter | 19 | The slice's plan |
 
 **State (2026-12-22): proposals only. None is ruled, none is in the design, nothing is
-posted.** Each was written by one of four writers who read the entry's sections
+posted.** The 20 of group A are ruled since (`design-rulings.md`, R41 to R64). Each was written by one of four writers who read the entry's sections
 of the design and the rulings cited. No writer read every notes file; nothing was run, and
 nothing here was tried on a model.
 
@@ -30,8 +30,10 @@ owner's principles). Counted by the main part of each answer:
 
 - **E61 does not follow** (a node that nothing reads): two like rulings point opposite ways.
   It moves to group A.
-- **E29 holds one real choice** inside it: whether an agent's instructions, reasoning and
+- **E29 held one real choice** inside it: whether an agent's instructions, reasoning and
   decoding settings sit in the catalogue entry or stay in the agent's own definition file.
+  It is ruled (R57, with round 11 for the decoding settings and the seed): they stay in the
+  definition file. The E29 block below is corrected to match.
 - **The weakest proposals,** by their writers' own word: E33, E73, E23, E40, E41, E92.
 
 ## Found against the design while writing these
@@ -100,7 +102,7 @@ The decision and the start of each answer; the full text, with its rule and what
 | E23 | What `reduce` gives on a `null` list, and `merge` with one `null` operand among several | `reduce` on a `null` list gives `null`. `reduce` on an empty list gives the starting value. | nearest ruling |
 | E24 | Whether a rule may read a member of what `first` or `last` gives | No. A path starts at a root, so `var` cannot read into an operation's result, and 32 adds no new form for it. | follows directly |
 | E25 | Whether `item.title` in a rule types as data or as text | Data: a `string` that is never `null`. So `===`, `!==` and `in` accept it, and the text operations that take a `string` do too. | nearest ruling |
-| E29 | The members of an agent, a detector, a service and a model catalogue entry | One shape for all four files, then the members of each kind. Every key is camelCase; every name and value we choose is snake_case; every member is written. | judgement |
+| E29 | The members of an agent, a detector, a service and a model catalogue entry | One shape for all four files, then the members of each kind. Every key is camelCase; every name and value we choose is snake_case; every member is written. Corrected after R57: an agent's entry holds what publish reads and the hash of its definition; its instructions, schema mode and reasoning effort stay in its definition file. Its decoding settings and seed stay there too, by round 11's words, so the entry has no `decoding`. | judgement |
 | E31 | The findings format's members | A finding's codes are `codes`, a list of `{ system, code }`. Its sentence number is `sentence_number`, an integer counted from 1; not `sentence`, which means words told to a person or a model. | follows directly |
 | E32 | The values a key of `expect.reads` may hold, and the refusal sentence | A key holds `false` and nothing else. `"model": false` means no read may carry that flag. | nearest ruling |
 | E33 | Whether a value that is `null` as a whole is empty for `onEmpty` | Yes. A value that is `null` as a whole is empty, on every kind that carries `onEmpty`. | nearest ruling |
@@ -540,6 +542,20 @@ The decision and the start of each answer; the full text, with its rule and what
 - **Proposed:** One shape for all four files, then the members of each kind. Every key is
   camelCase; every name and value we choose is snake_case; every member is written.
 
+  **Corrected after R57 (2026-12-22).** This block first put an agent's `instructions`,
+  `schemaMode` and `reasoning` in its `agents.json` entry. The owner ruled the opposite
+  (`design-rulings.md`, R57): an agent's instructions, schema mode and reasoning effort stay in
+  its definition file. The entry holds what publish reads, and the hash of the definition it
+  was released with. The three members are removed below and `definitionHash` is added. The
+  detector, service and model entries are as first proposed.
+
+  **Decoding settings and the seed (2026-12-22).** They stay in the agent's definition file
+  too. This is settled from the notes, with no ruling: round 11 of `producers.md` says "The
+  agent definition holds how the agent uses it: instructions, schema, reasoning effort,
+  decoding settings, a seed", and R57 did not repeat them (`design-rulings.md`, the note under
+  R64). The `decoding` member is removed from the entry and from the example below. The
+  definition's hash in `definitionHash` covers them.
+
   **The file.** `version`, `current` and the kind's map. `current` maps each name to its one
   current version, an integer. A release marks the current version by writing it there. It is
   not written inside an entry, so an old version's entry and its hash never change when a new
@@ -556,11 +572,8 @@ The decision and the start of each answer; the full text, with its rule and what
   | agent | `formats` | array; each item a format name or a narrowed reference | no; `[]` | the catalogue and built-in formats it writes, as a node's `format` writes them |
   | agent | `packageFormats` | boolean | no | `true`: it writes any package format (`custom_json`) |
   | agent | `model` | a `models.json` name | no | the model entry, by name only |
-  | agent | `instructions` | array of lines | no | the instructions, joined as `description` is |
-  | agent | `schemaMode` | `strict` or `in_prompt` | no | the format's schema bound in strict mode, or placed in the prompt and checked by the engine |
+  | agent | `definitionHash` | string | no | the hash of the agent's definition file that this version was released with (R57) |
   | agent | `strictRejects` | array of keywords | no; `[]` | unchanged from 31 |
-  | agent | `reasoning` | `{ effort }` | `effort` may be `null` | the reasoning effort |
-  | agent | `decoding` | `{ temperature, topP, seed }` | each may be `null` | `null`: the setting is not sent |
   | agent | `retry` | ruled | | ruled |
   | detector | `service` | string | no | the service it calls, by name; no address |
   | detector | `apiVersion` | string | no | the service's API version |
@@ -601,11 +614,8 @@ The decision and the start of each answer; the full text, with its rule and what
           "formats": ["plaintext", { "$ref": "markdown", "x-layout": "block" }],
           "packageFormats": false,
           "model": "drafting_model",
-          "instructions": ["You write one section of a clinical note from the text given."],
-          "schemaMode": "strict",
+          "definitionHash": "sha256:0000",
           "strictRejects": ["format"],
-          "reasoning": { "effort": "low" },
-          "decoding": { "temperature": null, "topP": null, "seed": null },
           "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } }
         }
       }
@@ -703,7 +713,9 @@ The decision and the start of each answer; the full text, with its rule and what
   the model's id only"; "The model entry holds ... open or closed weight, the weights' hash and
   source, the quantisation, the inference software and its version"; "The agent definition
   holds ... instructions, schema, reasoning effort, decoding settings, a seed"; "Each catalogue
-  release marks exactly one current version of each agent and detector"). Shapes borrowed:
+  release marks exactly one current version of each agent and detector"). For the agent entry:
+  `design-rulings.md`, R57 ("stay in its definition file"; "The catalogue entry holds what
+  publish reads, and the hash of the definition it was released with"). Shapes borrowed:
   part 01 § 9 (a function's `inputs`, 31 part 04 § 7.2.1); `formats.md`, #1426 ("A `format`
   member holds a name, or a named format narrowed where it is used"); `patient-data.md`,
   ruling 9 (a member whose only value is `false`); `package-questions.md`, P24 (the edition is
@@ -715,18 +727,23 @@ The decision and the start of each answer; the full text, with its rule and what
   `false`-only mark), `title` never empty (P34), a current version for services and models
   (round 11's reason holds for them: only a name is written, and one version must be pinned).
 - **Changes from 31:** `bindings.json` goes; `agents.json` entries grow from one member to
-  eleven; three new files; `current` replaces the version that only `bindings.json` named.
-- **Not checked:** Four things, and the first is a real choice.
-  (1) Whether `instructions`, `schemaMode`, `reasoning` and `decoding` sit in `agents.json` or
-  stay in the `agents/<name>.yaml` definitions that are published to Foundry today. I put them
-  in the entry because round 11 says the definition holds them and an open-weight engine must
-  send them itself. If the `.yaml` files stay, the entry keeps only what publish reads.
+  nine, `title` and `description` among them; three new files; `current` replaces the version
+  that only `bindings.json` named. An agent's instructions, schema mode and reasoning effort
+  stay where 31 has them, in the agent's definition file (R57), and so do its decoding
+  settings and seed (`producers.md`, round 11).
+- **Not checked:** Four things. The first was a real choice and is now ruled in part.
+  (1) Ruled by R57: `instructions`, `schemaMode` and `reasoning` stay in the
+  `agents/<name>.yaml` definitions and are not in the entry. R57 does not name the decoding
+  settings or the seed. Round 11 says the agent definition holds them, so they stay there and
+  the entry has no `decoding` member. Not said: where publish then reads them for its note on
+  a node that expects to repeat. The name `definitionHash`, and which hash it is, are
+  judgement.
   (2) `modelVersion` is dropped from the detector, against round 3's example, because round 11
   puts the pinned model version in the model entry. See the contradictions in my report.
   (3) `requests` as a list only states the routes. How arguments and the first reply fill the
   second request is engine code for each entry; no declarative form is proposed.
-  (4) Invented and unchecked values: `120` seconds, the two paths, `q8`, `in_prompt`, the
-  decoding member names, the model names. Left out: a detector's size limit for `too_long`,
+  (4) Invented and unchecked values: `120` seconds, the two paths, `q8`, `sha256:0000`, the
+  model names. Left out: a detector's size limit for `too_long`,
   whether an entry may still say it has tools before slice 6, and what the row's `binding`
   holds. I did not read the 31 `agents` JSON schema or `AgentBindings.cs`.
 

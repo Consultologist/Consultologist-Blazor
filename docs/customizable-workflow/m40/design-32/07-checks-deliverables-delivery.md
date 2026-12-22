@@ -27,6 +27,11 @@ Nothing here is built.
 - **A failing check never stops production.** Its effect comes only through what reads it
   (31 part 06 § 1.2).
 - **Functions hold no checks** (31 part 06 § 3.3).
+- **A check is always a root, as a deliverable is.** It runs unless its own `if` says no
+  (`design-rulings.md`, R47). Publish derives no gate for it, and it has no skip reason but its
+  own `if`.
+- **What a check reads is needed whenever the check's `if` holds.** So an agent node that only
+  a check reads runs, as at 31 (`design-rulings.md`, R47). Part 05 has the gate model.
 
 ### 1.2 `expect` and `dependsOn` on a check
 
@@ -51,13 +56,11 @@ A check takes the same two structs as every node (`names.md`, H2). Part 01 § 10
 - **A gate check's `if` may still not read a value that can be `null`,** so a gate is never
   skipped by a missing value (31 part 06 § 1.1).
 
-**Not ruled:** whether a check carries `alwaysRun`, and whether it carries `onEmpty` as a
-`computed` node does. Part 01 § 10 records this; H2 names only `expect` and `dependsOn`.
-
-**Not ruled:** how a check takes part in the derived gates of part 05. The gates round speaks of
-nodes and their readers, and names a deliverable's `if` as a reader (`gates.md`, rulings 5 and
-6). It does not say whether a check is given a derived gate of its own, or whether a check that
-only a skipped deliverable names is recorded as not needed.
+- **A check carries no `alwaysRun` and no `onEmpty`** (`design-rulings.md`, R47). It is a root
+  (§ 1.1), so it has no derived gate for `alwaysRun` to set aside. Of the structs every node
+  takes it has `expect` and `dependsOn` only (`names.md`, H2).
+- **A check that only a skipped deliverable names still runs,** unless its own `if` says no
+  (`design-rulings.md`, R47).
 
 ### 1.3 `check_result` and the three operations
 
@@ -127,7 +130,7 @@ What 32 changes:
 | `nodes`, `ret` | `body { nodes, returns }` | `names.md`, G5 and ruling 6 |
 | `until`, `max` | `stop { until, max }` | `names.md`, G12 |
 | `parallel` (boolean), `maxParallel` | `parallel`, an integer from 1 to 15 | `names.md`, G3 and G13 |
-| no gate of its own | `if`, and `alwaysRun` beside it | `gates.md`, ruling 1; `names.md`, G17 |
+| no gate of its own | `if`, and no `alwaysRun` | `gates.md`, ruling 1; `design-rulings.md`, R63 |
 | `"itemLabel": "label"` | removed; a loop has no member for naming its items, and each check item is named by its `.items` element's `title` | `names.md`, H16; `design-rulings.md`, R22 |
 | an element of `.items` carries `label` | it carries `title`, read as `item.title` | `names.md`, H23 |
 | `"format": { "type": "array", "items": { "$ref": "check_result" } }` | a format name; an inline schema is refused | `formats.md`, #1426 |
@@ -140,6 +143,11 @@ What 32 changes:
 - **A check loop skipped by its own `if` reads as any skipped flow node:** state `skipped`, and
   its `.value` and `.items` read `null` (`gates.md`, ruling 3). An `all_pass` over it then
   fails (§ 1.3).
+- **A check loop is a root too:** it runs unless its own `if` says no, and so does each check
+  in its body (`design-rulings.md`, R47 and R63).
+- **A check loop carries no `alwaysRun`,** as a check carries none. It is not written, and
+  not written as `null`. This is an exception to G17, which gives every flow node the member
+  (`design-rulings.md`, R63; part 01 §§ 8 and 10).
 - **A check item is named by its `.items` element's `title`.** A loop over another loop's
   `.items` names each item by that element's `title`, which is the production item's name
   (`design-rulings.md`, R22). So a check item carries the name of the production item it
@@ -186,7 +194,6 @@ The dialect's id at 32 is not ruled; the example writes 31's, as part 01 § 14.1
   "description": null,
   "format": "check_results",
   "if": null,
-  "alwaysRun": null,
   "expect": { "reproducible": true, "reads": {} },
   "dependsOn": { "model": true, "run": false, "profile": false },
   "in": "node.sections.items",
@@ -196,6 +203,7 @@ The dialect's id at 32 is not ruled; the example writes 31's, as part 01 § 14.1
 }
 ```
 
+The loop writes no `alwaysRun`: a check loop carries none (`design-rulings.md`, R63; § 1.4).
 `expect.reproducible` is a bare `true` here: the loop's format is a list and not an object, and
 a list is one leaf (`design-rulings.md`, R2).
 
@@ -367,9 +375,20 @@ where such a deliverable was never empty and `whenEmpty` had no effect on it (31
 - **`held` and `failed` deliverables have nothing to release** (`review-delivery.md`,
   ruling 11).
 
-**Not ruled:** where a deliverable's `sentence` is shown and recorded for `hold` and `fail`. At
-31 a held deliverable is recorded as *held: empty* and a failed one fails the job "naming the
-deliverable" (31 part 06 §§ 6.6 and 7); no ruling says which of those the sentence replaces.
+**The `sentence` is recorded on the deliverable's row and shown beside its state,** for `hold`
+and for `fail` (`design-rulings.md`, R46).
+
+- **It replaces nothing.** The row still holds the state, and for `fail` the job still fails
+  naming the deliverable, as at 31 (31 part 06 §§ 6.6 and 7). The sentence is added to both.
+- **It is the author's fixed text, and it is kept for the life of the record**
+  (`design-rulings.md`, R46).
+- **History shows it from Milestone 41.** In Milestone 40 it is in the downloaded record
+  (`design-rulings.md`, R46 and R25).
+
+An example: the note of § 2.8 has `"onEmpty": { "action": "hold", "sentence": true }`. With the
+author's string "No section was planned for this visit." in place of `true`, a run that composes
+it empty records the state `held` and that sentence on the note's row, and History shows the
+sentence beside *held*.
 
 ### 2.6 `expect.reads`
 
@@ -503,7 +522,7 @@ The four values are unchanged from 31 (`names.md`, H4; part 01 § 11.2).
 
 | Kind | Channel in Milestone 40 | What is recorded | Ruling |
 |---|---|---|---|
-| `email` | email, by Microsoft Graph (§ 5) | sent, not sent or failed, with times | `review-delivery.md`, "Read in the code" |
+| `email` | email, by Microsoft Graph (§ 5); alone it is always the link-only message | sent, not sent or failed, with times | `review-delivery.md`, "Read in the code"; `design-rulings.md`, R45 |
 | `pdf` | the same email, with each document as a password-protected PDF; the link-only message when the account has no document password or the attachments are over the message budget | sent, with the reason when it went link-only | 31 part 06 § 8; `review-delivery.md`, "Read in the code" |
 | `emr` | none | not sent | `package-questions.md`, P39 |
 | `zip` | none | not sent | `package-questions.md`, P39 |
@@ -515,15 +534,16 @@ The four values are unchanged from 31 (`names.md`, H4; part 01 § 11.2).
 - **A copy is not a value of `delivery.kinds`.** It is recorded when the clinician copies
   (§ 7); an author never writes it.
 
-**Not ruled:** whether the account's section that maps kinds to endpoints is built in
-Milestone 40. 31 planned it together with the two channels (31 part 06 § 8), and P39 speaks of
-the channels only.
-
-**Not ruled:** what a destination of kind `email` alone sends. The 31 design defines the `pdf`
-kind's message and its link-only fallback, and the review round reads the code as "a link-only
-message, or password-protected PDFs when the account has `delivery.documentPassword`"
-(`review-delivery.md`, "Read in the code"). Neither says what the `email` kind sends when the
-folder does not also list `pdf`.
+- **The `email` kind alone always sends the link-only message.** PDFs are attached only when
+  the folder lists `pdf` (`design-rulings.md`, R45). This changes 31, where the code attached
+  password-protected PDFs whenever the account had a document password
+  (`review-delivery.md`, "Read in the code").
+- **The migration keeps 31's behaviour:** it adds `pdf` to a folder that lists `email` without
+  it (`design-rulings.md`, R45). Part 09 has the step.
+- **The account's section that maps kinds to endpoints is not built in Milestone 40.** It is
+  built with the `emr` and `zip` channels (`design-rulings.md`, R58;
+  `package-questions.md`, P39). 31 had planned it for Milestone 40 with the two channels
+  (31 part 06 § 8).
 
 ### 3.3 An example
 
@@ -559,7 +579,8 @@ deliverables/
 }
 ```
 
-In a run where both letters are released, the pack's `email` destination is delivered and its
+In a run where both letters are released, the pack's `email` destination is delivered as the
+link-only message, since the folder does not list `pdf` (`design-rulings.md`, R45), and its
 `emr` destination is recorded as not sent. In a run where `summary` is blocked, the bundle
 holds `gp_letter` alone, and History lists `summary` as left out and why.
 
@@ -586,6 +607,8 @@ What may read it is unchanged (31 part 06 § 10.2):
 | a macro's body | yes: it is rendered into the reply and never sent to a model |
 | a snippet's body placed in either of those | yes |
 | a prompt, a `rendered` node, a part, a macro's instruction, a snippet placed in a prompt | no: the clinician's details are not sent to a model |
+| a classifier's `body`, a macro's `question`, a marker `sentence` | no: all three are sent to a model, and the same rule holds for them (`design-rulings.md`, R49) |
+| the `question` of a classifier node written by hand | no: as in a macro's `question` (`design-rulings.md`, R64) |
 | a condition or a `computed` expression, a deliverable's `if` included | no |
 | a value that carries profile text | deliverables only |
 | inside a function | only as a parameter passed in, and then only to macro bodies |
@@ -604,10 +627,13 @@ Also unchanged:
 
 **Not ruled:** whether `profile.json` carries a `title` at its top (part 01 § 15).
 
-**Not ruled:** whether a classifier's `body`, a `question`, or an author's
-`prompt.markers.sentence` may read `profile.*`. All three are sent to a model, so 31's rule
-"the clinician's details are not sent to a model" would refuse them, but they are new places
-at 32 and no ruling lists them.
+**`profile.*` is refused in a classifier's `body`, a macro's `question` and a marker
+`sentence`,** the author's `prompt.markers.sentence` (`design-rulings.md`, R49). They are new
+places at 32. All three are sent to a model, and 31's rule that the clinician's details are
+never sent to a model holds for them. The table above has the row.
+
+**`profile.*` is refused in the `question` of a classifier node written by hand,** as in a
+macro's `question` (`design-rulings.md`, R64). The table above has the row.
 
 ## 5. Delivery at the end of a job
 
@@ -632,9 +658,11 @@ at 32 and no ruling lists them.
 - **Email goes through Microsoft Graph `sendMail`** (`review-delivery.md`, "Read in the
   code").
 - **The message is link-only, or carries password-protected PDFs.** PDFs are sent when the
-  account has a document password; with no password no PDF is sent, and the link-only message
-  goes instead. So no unencrypted PDF ever leaves the engine (`review-delivery.md`, "Read in
-  the code"; 31 part 06 § 8).
+  folder lists `pdf` and the account has a document password (`design-rulings.md`, R45). With
+  no password no PDF is sent, and the link-only message goes instead. So no unencrypted PDF
+  ever leaves the engine (`review-delivery.md`, "Read in the code"; 31 part 06 § 8).
+- **A folder that lists `email` without `pdf` always gets the link-only message,** whether or
+  not the account has a document password (`design-rulings.md`, R45; § 3.2).
 - **Attachments over the message budget are dropped whole,** and the link-only message goes
   instead (31 part 06 § 8).
 - **PDFs are made at send time and never stored** (`review-delivery.md`, "Read in the code").
@@ -662,8 +690,9 @@ A fictional account has a delivery address and a document password. Its job on t
 2. The root folder lists `pdf`. The engine renders `note` to a PDF with the job id in its
    footer, encrypts it with the account's password, and asks Graph to send the message. Graph
    accepts: the destination's result is sent.
-3. The pack lists `email` and `emr` with a `zip` bundle. The `email` destination is sent. The
-   `emr` destination is recorded as not sent.
+3. The pack lists `email` and `emr` with a `zip` bundle. The folder does not list `pdf`, so the
+   `email` destination is sent as the link-only message, although the account has a document
+   password (`design-rulings.md`, R45). The `emr` destination is recorded as not sent.
 4. Delivery ends, and the record is sealed.
 
 The same job on an account with no document password sends the link-only message for the
@@ -692,6 +721,11 @@ say on every blocked deliverable (`review-delivery.md`, ruling 3).
   (`review-delivery.md`, ruling 11).
 - **`held` and `failed` deliverables have nothing to release**
   (`review-delivery.md`, ruling 11).
+- **A blocked deliverable in a job that failed cannot be released.** A failed job gives nothing
+  out, as at 31. Its text can be read in History for seven days, with copy prevented
+  (`design-rulings.md`, R43).
+- **A release is final.** A released deliverable shows no Release button, and a release cannot
+  be withdrawn. A second send is done by Copy (`design-rulings.md`, R42).
 - **A migrated package's blocks become releasable.** No package member turns this off; it is a
   change from 31 that reaches every package (`review-delivery.md`, ruling 3).
 
@@ -704,6 +738,12 @@ say on every blocked deliverable (`review-delivery.md`, ruling 3).
   (`package-questions.md`, P39).
 - **A deliverable in a bundle is sent alone,** to its destinations. The bundle is not sent
   again (`package-questions.md`, P40).
+- **A release's delivery that fails is treated as any delivery:** three tries in the 15-minute
+  window, the operator alert, and History's line to copy the note (§ 5.1). There is no second
+  Release button. Copy is enabled by the release in any case (`design-rulings.md`, R41).
+- **The message after a release is an ordinary delivery message,** as for any released
+  document. It says nothing of the earlier "no document could be sent" message of § 5.2, and
+  nothing of the release (`design-rulings.md`, R44; `review-delivery.md`, ruling 12).
 - **The released document carries no mark.** The release is shown in the log and in History
   (`review-delivery.md`, ruling 12).
 - **The sealed record is not reopened.** The release, and the delivery it causes, are entries
@@ -718,8 +758,8 @@ say on every blocked deliverable (`review-delivery.md`, ruling 3).
 
 | Who | Before the release | After the release |
 |---|---|---|
-| the clinician, in History | the banner that the document was blocked, the check's result or the statement that the check did not run, the text with copy prevented, and a Release button with a field for the reason | the release in the log, Copy enabled, and each destination's result |
-| the receiver | nothing | the document, with no mark on it |
+| the clinician, in History | the banner that the document was blocked, the check's result or the statement that the check did not run, the text with copy prevented, and a Release button with a field for the reason | the release in the log, Copy enabled, each destination's result, and no Release button (`design-rulings.md`, R42) |
+| the receiver | nothing, or the "no document could be sent" message when every deliverable was blocked or held (§ 5.2) | an ordinary delivery message and the document, with no mark on either (`design-rulings.md`, R44) |
 | the record | the deliverable's row with the state `blocked` and its composed hash | the same sealed row; a `release` entry and a `delivery` entry in `events` |
 
 The banner and the prevented copy are 31's (31 part 06 § 5; 31 part 09 § 6.4). The Release
@@ -734,20 +774,26 @@ Two days later the clinician who owns the job opens it in History, reads the che
 types the reason "Sections 4 and 6 do not apply to this visit" and presses Release.
 
 1. The engine checks that the signed-in user is of the job's owning account, that the reason
-   is there, and that the blocked text still exists.
+   is there, that the job did not fail (`design-rulings.md`, R43), and that the blocked text
+   still exists.
 2. It appends a `release` entry to the job's `events`. The entry says that the check failed
    (and not that it could not run), and holds the hash of the reason.
 3. It sends `note` to the root folder's destinations, here one `pdf` destination, and appends
    a `delivery` entry.
 4. Copy is enabled for `note`, and the note is offered as a previous-run input from now on.
+   History no longer shows a Release button for it (`design-rulings.md`, R42).
+
+Had Graph refused the send in step 3, the engine would have tried three times in the 15-minute
+window, alerted the operator and recorded the result as failed. History would say to copy the
+note, and Copy would be enabled all the same (`design-rulings.md`, R41).
 
 Five days after that, the reason's text and the note's text are dropped. The entries and their
 hashes stay for the life of the record.
 
 On day eight no release is possible: the blocked text no longer exists.
 
-The gaps in this flow are listed in § 13.1: what an entry's members are called, what happens
-when the send fails, and what the reason must hold.
+The gaps in this flow are listed in § 13.1: what an entry's members are called, and what the
+reason must hold.
 
 ## 7. Copy
 
@@ -887,13 +933,20 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 - **A job started by email ends as any job ends.** Its released deliverables are delivered to
   the kinds its folders declare, by the rules of § 5.
 - **A refusal is answered with its sentence.** A job refused at its start tells the sender
-  why: a required input that was not supplied, an unnamed attachment, a missing profile field
-  or time zone (`package-questions.md`, "Read first" of round C, and P14; 31 part 06
+  why: a required input that was not supplied, a file that matches no input, a missing profile
+  field or time zone (`package-questions.md`, "Read first" of round C, and P14; 31 part 06
   §§ 10.4 and 10.7).
+- **One file that matches no input refuses the whole message,** and the sender is told which
+  file. A file fills the input whose id equals the file's name before its extension, with case
+  ignored and nothing else changed, and every input kind is matched the same way
+  (`design-rulings.md`, R54). So no job starts and nothing is delivered. Part 02 has the
+  matching. **Not counted:** how often senders attach unnamed files today.
 - **A job whose every deliverable is blocked or held still sends the link-only message** of
   § 5.2 (31 part 06 § 8).
 - **Not ruled:** what an email sender is told when their deliverable is blocked, and after a
   release. Both are left to slice 5's plan (`review-delivery.md`, "Left to slice 5's plan").
+  What is ruled is the delivery message a release causes: it is an ordinary one
+  (`design-rulings.md`, R44; § 6.2).
 - **A release is made in the Web by the signed-in user of the owning account**
   (`review-delivery.md`, rulings 2 and 9). No ruling gives the email door a way to release.
 
@@ -908,7 +961,7 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 | Check loop | `nodes`, `ret` | `body { nodes, returns }` | `names.md`, G5 |
 | Check loop | `until`, `max` | `stop { until, max }` | `names.md`, G12 |
 | Check loop | `parallel` (boolean), `maxParallel` | `parallel`, an integer from 1 to 15 | `names.md`, G13 |
-| Check loop | no gate of its own | `if`, with `alwaysRun` beside it | `gates.md`, ruling 1; `names.md`, G17 |
+| Check loop | no gate of its own | `if`, and no `alwaysRun`: an exception to G17, which gives every flow node the member | `gates.md`, ruling 1; `design-rulings.md`, R63 |
 | Check loop | `"itemLabel": "label"` | removed; each check item is named by its `.items` element's `title` | `names.md`, H16; `design-rulings.md`, R22 |
 | Check loop | an inline list format | a named format | `formats.md`, #1426 |
 | An element of `.items` | `label` | `title` | `names.md`, H23 |
@@ -921,9 +974,13 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 | Deliverables folder | `delivery`, `bundle` | `delivery { kinds, bundle }` | `names.md`, H4 |
 | Deliverables folder | no display name | `title` | `names.md`, H18 |
 | `emr` and `zip` channels | planned for Milestone 40 | not built in Milestone 40; recorded as not sent | `package-questions.md`, P39 |
+| The account's section that maps kinds to endpoints | planned for Milestone 40, with the two channels | not built in Milestone 40; built with the `emr` and `zip` channels | `design-rulings.md`, R58 |
+| The `email` kind without `pdf` | password-protected PDFs attached whenever the account had a document password | always the link-only message; PDFs only when the folder lists `pdf`; the migration adds `pdf` to such a folder | `design-rulings.md`, R45 |
+| A held or failed deliverable's sentence | none; *held: empty*, or the job's failure naming the deliverable | `onEmpty.sentence` also recorded on the deliverable's row and shown beside its state, kept for life | `design-rulings.md`, R46 |
+| `profile.*` in a classifier's `body`, a macro's `question`, a marker `sentence`, and the `question` of a classifier node written by hand | no such places | refused | `design-rulings.md`, R49 and R64 |
 | Profile field | `label` | `title` | `names.md`, H8 |
 | Profile `signature`, `closing` | `markdown_block` | `{ "$ref": "markdown", "x-layout": "block" }` | `input-kinds.md`, § Text formats |
-| A blocked deliverable | withheld; never delivered | the clinician may release it within seven days, with a required reason | `review-delivery.md`, rulings 2, 3 and 11 |
+| A blocked deliverable | withheld; never delivered | the clinician may release it within seven days, with a required reason; the release is final, and none is possible in a job that failed | `review-delivery.md`, rulings 2, 3 and 11; `design-rulings.md`, R42 and R43 |
 | A blocked deliverable as a previous-run input | not offered | offered from its release on | `package-questions.md`, P41 |
 | Copy | in the browser only; not recorded | recorded through the Api as event kinds of their own, `copy` and `copy_partial`; not listed among a deliverable's deliveries; only the job's owning account may copy | `review-delivery.md`, rulings 6 and 17; `design-rulings.md`, R23 and R37 |
 | After the seal | nothing is recorded | `events`, a chained log beside the sealed record | `review-delivery.md`, ruling 7; `names.md`, ruling 17; `design-rulings.md`, R26 |
@@ -939,29 +996,34 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 
 Checks:
 
-1. **A check's `alwaysRun` and `onEmpty`:** whether a check carries either (§ 1.2; part 01
-   § 10).
-2. **A check in the derived gates:** whether a check gets a derived gate and a skip reason of
-   its own (§ 1.2).
+1. **Ruled:** a check carries no `alwaysRun` and no `onEmpty` (`design-rulings.md`, R47;
+   § 1.2). A check loop is a root too and carries no `alwaysRun`, an exception to G17
+   (`design-rulings.md`, R63; § 1.4).
+2. **Ruled:** a check is always a root, with no derived gate, and runs unless its own `if` says
+   no (`design-rulings.md`, R47; § 1.1).
 3. **A list of `check_result`:** a built-in format, or a file in each package (§ 1.4).
 
 Deliverables:
 
 4. **`expect.reads`:** the values a key may hold, and the refusal sentence (§ 2.6).
-5. **A deliverable's `onEmpty.sentence`:** where it is shown and recorded for `hold` and
-   `fail` (§ 2.5).
+5. **Ruled:** a deliverable's `onEmpty.sentence` is recorded on its row and shown beside its
+   state, for `hold` and for `fail` (`design-rulings.md`, R46; § 2.5).
 6. **The engine's fixed sentence for an empty value:** its wording goes to #1483
    (`names.md`, ruling 29).
 
 Delivery folders and channels:
 
-7. **The account's kind-to-endpoint section:** whether Milestone 40 builds it (§ 3.2).
-8. **The `email` kind alone:** what it sends when the folder does not list `pdf` (§ 3.2).
+7. **Ruled:** the account's kind-to-endpoint section is not built in Milestone 40
+   (`design-rulings.md`, R58; § 3.2).
+8. **Ruled:** the `email` kind alone always sends the link-only message
+   (`design-rulings.md`, R45; § 3.2).
 
 The profile:
 
 9. **`profile.json`'s own `title`** (part 01 § 15).
-10. **`profile.*` in a classifier's `body`, a `question` and a marker `sentence`** (§ 4).
+10. **Ruled:** `profile.*` is refused in a classifier's `body`, a macro's `question` and a
+    marker `sentence` (`design-rulings.md`, R49; § 4), and in the `question` of a classifier
+    node written by hand (`design-rulings.md`, R64; § 4).
 
 Delivery, release, copy and the log:
 
@@ -970,16 +1032,16 @@ Delivery, release, copy and the log:
     the copy, the log and release.
 12. **The reason for a release:** whether a reason of only spaces is refused, and any limit on
     its length.
-13. **A release's delivery that fails:** whether § 5.1's retries, window and operator alert
-    apply to it, and whether a release can then be tried again.
-14. **A release made twice, or undone:** nothing says whether a released deliverable can be
-    released again or its release withdrawn.
-15. **A blocked deliverable in a job that failed:** whether it can be released. A failed job
-    delivers nothing (31 part 06 § 8), and ruling 11 does not name this case.
+13. **Ruled:** a release's delivery that fails is treated as any delivery, and there is no
+    second Release button (`design-rulings.md`, R41; § 6.2).
+14. **Ruled:** a release is final; it cannot be made again or withdrawn
+    (`design-rulings.md`, R42; § 6.1).
+15. **Ruled:** a blocked deliverable in a job that failed cannot be released
+    (`design-rulings.md`, R43; § 6.1).
 16. **A released deliverable from a bundle:** how "sent alone" is formed where the folder's
     bundle is `zip` (as a plain attachment, or an archive of one).
-17. **The link-only message after a release:** a job whose every deliverable was blocked has
-    already sent "no document could be sent"; what the later message says is not ruled.
+17. **Ruled:** the message after a release is an ordinary delivery message
+    (`design-rulings.md`, R44; § 6.2).
 18. **What an email sender is told** when their deliverable is blocked, and after a release
     (slice 5's plan).
 19. **Copy:** whether it copies the plain-text projection or the Markdown (slice 5's plan);

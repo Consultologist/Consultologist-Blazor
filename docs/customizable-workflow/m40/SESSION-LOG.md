@@ -369,8 +369,7 @@ grilling round.
   a clinician or a recipient sees (E70, E71, E72, E74, E67, E65, E63, E51), each as
   recommended. The design's parts are not yet changed for them; they are changed in one pass
   when group A is ruled.
-- **Group A, second round, is put to the owner and not answered** (nine questions, in the
-  conversation only, with these recommendations): E47 `profile.*` refused in a classifier's
+- **Group A, second round, is ruled (R49 to R57), each as recommended:** E47 `profile.*` refused in a classifier's
   body, a question and a marker sentence; E28 an input is model-derived when it accepts OCR
   or is a transcript; E34 one shared second try for a bad reply; E36 `detect` and `retrieve`
   calls count against the job's 500; E61 a node nothing reads is refused unless it carries
@@ -379,7 +378,20 @@ grilling round.
   closed choice, `cat` invariant, a test's `run` gains `locale`; E30 32 starts with 31's five
   agents in snake_case and drops `concept_extraction` when the four nodes are replaced; E29
   an agent's instructions stay in its definition file and the entry holds the hash.
-- **Group A, still to ask (third round):** E66, E93, E94, E95.
+- **Group A, third round, is ruled (R58 to R61), each as recommended:** E66, E93, E94, E95.
+  All 20 of group A are ruled. Parts 01 to 07 and 09 are changed to state R41 to R61, by
+  three revisers, and part 10 marks each entry ruled. Checked by script: every JSON example
+  still parses (the two marked fragments of part 09 apart). The agent has not read the
+  revised parts through.
+- **The three gaps below are ruled since (R62 to R64), each as recommended,** and a fourth
+  reviser applied them, with the made-up agent names marked in the examples, `locale` in
+  every test's `run`, and the E29 proposal corrected.
+- **Gaps the revisers found, as they were put to the owner:** R50 makes every migrated
+  text input model-derived, since step 33a writes `ocr: true` on each; whether a check loop
+  carries `alwaysRun` (R47 names only a check); whether `profile.*` is refused in a
+  hand-written classifier node's question too (R49 names a macro's). Settled from the notes
+  without a ruling: decoding settings and the seed stay in the agent's definition file
+  (round 11). The E29 proposal still writes `decoding` in the entry and is to be corrected.
 - **The 57 proposals wait for the owner's reading:** accept as a batch, or strike singly.
 - **Where the session stopped, third save (2026-12-22):** the proposals file, R41 to R48 and
   this entry are committed and pushed in the commit after `cba1eeb0`. Nothing is posted.

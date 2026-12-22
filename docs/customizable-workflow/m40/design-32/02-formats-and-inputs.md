@@ -629,6 +629,21 @@ A template may then read `input.referral_letter.content`, and `.value` still sen
   (`package-questions.md`, P27).
 - **A package cannot read the producer of an extraction** in this version (`producers.md`,
   round 1).
+- **An input is model-derived when it accepts OCR (`"ocr": true`) or is a transcript,** which
+  audio can fill. A text layer or a DOCX is copied, not recognised, so an input with
+  `"ocr": false` that is not a transcript is not model-derived (`design-rulings.md`, R50).
+- **The flag is worked out at publish.** It follows what the input accepts, not what one job
+  sent: an input with `"ocr": true` is model-derived also on a job that sent typed text
+  (`design-rulings.md`, R50).
+- **An author's `expect.reads: { "model": false }` then refuses a package that reads such an
+  input** (`design-rulings.md`, R50; part 01 § 6.4). Not checked: what 31 records for an input
+  with `channel: image`.
+- **Every migrated text input is model-derived.** The migration writes `"ocr": true` on every
+  text input (part 09 § 4.4, step 33a), so a `computed` node that reads one directly is
+  recorded `dependsOn.model: true`. An author who wants `false` writes `"ocr": false` on that
+  input. Agent nodes are model-derived already; choices, numbers and dates are not text
+  inputs (`design-rulings.md`, R62). Not counted: how many `computed` nodes in the fixtures
+  read a text input directly.
 - **Typed inputs and extracted documents are converted to `\r\n` on arrival**
   (`quick-rulings.md`, #1465, point 5). The line endings of extracted documents were not measured.
 - **A package test pins the extraction.** It gives the extracted text, the rows or the turns, and
@@ -676,6 +691,8 @@ A worked example. Two fictional inputs, and the format file the second needs:
 A clinician may type into `consult_draft` or give it a DOCX or a PDF with a text layer. A scanned
 PDF is refused there, because `ocr` is `false`. `earlier_notes` takes several items, each typed,
 a document, a scan or an earlier run's deliverable. Each file has its own extraction row.
+`earlier_notes` accepts OCR, so it is model-derived, and a node that reads it has
+`dependsOn.model` as `true`. `consult_draft` is not model-derived (`design-rulings.md`, R50).
 
 ### 2.7 The file kinds beyond the kinds table
 
@@ -732,7 +749,8 @@ Not checked: whether anyone uses them, and whether the Markdown service takes TI
 
 For example, a package with no locale of its own formats a date by a month name. On an account
 set to `fr-CA` the month name is written in French; on an account with no locale the job is
-refused at its start. Which operations depend on the locale is part 03's.
+refused at its start. A rule and a template may read `run.locale`, and only a template's
+formatting built-ins follow the locale (`design-rulings.md`, R55; part 03 § 8; part 06 § 2.6).
 
 ## 3. The converter
 
@@ -892,6 +910,9 @@ Not measured or not checked; each is a check for the converter slice unless mark
   method "read from the file", the parser and its version (`producers.md`, round 1).
 - **The switch-gated speech-to-text path is kept as it is,** and its row is `extracted`
   (`input-kinds.md`, § Transcripts; `producers.md`, round 1).
+- **A `transcript` input is model-derived,** since audio can fill it. The flag follows what the
+  input accepts, so it holds also on a job that sent a `.vtt` file or pasted text
+  (`design-rulings.md`, R50; § 2.6).
 - **A text input refuses a transcript file,** with a sentence pointing to a `transcript` input
   (`input-kinds.md`, § Transcripts).
 
@@ -1046,16 +1067,23 @@ by name, then by position (`package-questions.md`, "Read first" of round C). At 
 | What arrives | What happens | Ruling |
 |---|---|---|
 | the body | it fills the one input whose `source.channel` is `email_body`. A package with none takes no body, and the body is dropped | `package-questions.md`, P13 |
-| an attachment named after an input | it fills that input | `package-questions.md`, P14 |
-| an unnamed attachment | refused, with a sentence telling the sender to name the file after the input | `package-questions.md`, P14 |
+| an attachment whose name matches an input | it fills that input | `package-questions.md`, P14; `design-rulings.md`, R54 |
+| an attachment that matches no input | the whole message is refused, and the sender is told which file | `package-questions.md`, P14; `design-rulings.md`, R54 |
 | a required input left out, with a `default` | it takes the default, and the record says the door applied it | `package-questions.md`, P10 |
 | a required input left out, with no `default` | the job is refused at its start, and the sender is told | `package-questions.md`, P10 |
 
+- **A file fills the input whose id equals the file's name before its extension.** Case is
+  ignored, and nothing else is changed (`design-rulings.md`, R54). So `Referral_Letter.PDF`
+  fills `referral_letter`, and `referral letter.pdf` matches no input.
+- **One file that matches no input refuses the whole message,** not only that file. The sender
+  is told which file (`design-rulings.md`, R54).
+- **Every input kind is matched the same way:** a text, `document`, `image`, `transcript` or
+  rows input (`design-rulings.md`, R54).
 - **The rule that the body fills the input named `consult_draft` is removed**
   (`package-questions.md`, P12).
 - **The rule that one unnamed attachment fills the first free input is removed,** as
-  position-based (`package-questions.md`, P14). Not counted: how often unnamed attachments are
-  sent.
+  position-based (`package-questions.md`, P14). Not counted: how often senders attach unnamed
+  files today (`design-rulings.md`, R54).
 - **An account setting for the body's input was considered and not chosen:** it would hold an
   input id from a package that can change (`package-questions.md`, P13).
 - **Email sends no macro choices,** so each one takes its default under P10
@@ -1066,10 +1094,11 @@ with `"channel": "email_body"`; `referral_letter`, the PDF input of § 2.3; and
 `include_follow_up`, a required boolean with the default `false`. An email arrives with a body
 and one attachment, `referral_letter.pdf`. The body fills `consult_draft`, the attachment fills
 `referral_letter`, and `include_follow_up` takes `false`; the record says the door applied that
-default. A second email carries an attachment `scan0001.pdf`. It is named after no input, so it
-is refused, and the sender is told to name the file after the input. The file name here stands
-for "named after the input"; the exact matching rule is not restated in the notes (§ 8.1,
-item 13).
+default. The name before the extension, `referral_letter`, equals the input's id; an attachment
+named `Referral_Letter.PDF` would fill the same input, since case is ignored. A second email
+carries a body and two attachments, `referral_letter.pdf` and `scan0001.pdf`. `scan0001` equals
+no input's id, so the whole message is refused and no job starts. The sender is told that
+`scan0001.pdf` matched no input (`design-rulings.md`, R54).
 
 ### 6.4 Forms
 
@@ -1115,7 +1144,8 @@ item 13).
 | A per-run macro choice | an optional boolean, read as `=== true` or `!== false` | a required boolean with a default | `input-kinds.md`, § The input declaration |
 | The locale | invariant only | `run.locale`, and a locale in the manifest | `input-kinds.md`, § The locale |
 | An email's body | fills the input named `consult_draft` | fills the input whose channel is `email_body` | `package-questions.md`, P12 and P13 |
-| An unnamed attachment | fills the first free input | refused | `package-questions.md`, P14 |
+| An unnamed attachment | fills the first free input | refuses the whole message, and the sender is told which file | `package-questions.md`, P14; `design-rulings.md`, R54 |
+| Matching an attachment to an input | by name, then by position | the file's name before its extension equals the input's id, with case ignored | `design-rulings.md`, R54 |
 | A required input left out of an email | the job is refused | it takes its `default` if it has one | `package-questions.md`, P10 |
 | A form-filled input's origin | `typed` | `form_response` | `package-questions.md`, P36 |
 | Line endings of an input's text | `\n` | `\r\n` | `quick-rulings.md`, #1465 |
@@ -1149,9 +1179,9 @@ item 13).
 11. **The spreadsheet door and an empty `title`:** headers match `title`s, and a `title` may be
     `""` (§ 5).
 12. **`WorkflowPackages/Current` at 32,** beyond serving the default (§ 6.2).
-13. **The email door in detail:** how an attachment's name is matched to an input id; whether one
-    unnamed attachment refuses the whole message or only that file; and whether the door treats
-    a `document`, `image`, `transcript` or rows input differently from a text input (§ 6.3).
+13. **Ruled:** a file fills the input whose id equals the file's name before its extension, with
+    case ignored; one file that matches no input refuses the whole message; every input kind is
+    matched the same way (`design-rulings.md`, R54; § 6.3).
 14. **The converter's element-by-element output for a DOCX** (links, footnotes, emphasis, a
     picture, text boxes, tracked changes): the notes say it "reads everything" and is pinned by
     golden files, and list no mapping. What "the characters written" are for a DOCX equation is
@@ -1173,7 +1203,12 @@ No disagreement with part 01 was found for this topic.
   ruling says what follows if it fails.
 - **Extraction as `reproducible: true`** (P27): rests on the check over days.
 - **The four extra file kinds** (P18): whether anyone uses them; whether the service takes TIFF.
-- **Unnamed attachments refused** (P14): how often they are sent was not counted.
+- **Unnamed attachments refused** (P14; `design-rulings.md`, R54): how often they are sent was
+  not counted.
+- **A model-derived input** (`design-rulings.md`, R50): what 31 records for an input with
+  `channel: image` was not checked.
+- **Every migrated text input is model-derived** (`design-rulings.md`, R62; § 2.6): how many
+  `computed` nodes in the fixtures read a text input directly was not counted.
 - **The join and the inline wording** (#1522): one model, the closed-weight stand-in, and one
   task.
 - **The choice of libse:** the engine's fixtures and three more files.

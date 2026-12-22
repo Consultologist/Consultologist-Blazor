@@ -32,7 +32,7 @@ Read [`SESSION-LOG.md`](SESSION-LOG.md) (newest session first) for where things 
 | [`audit.md`](audit.md) | The audit of 2026-12-21: what was found open |
 | [`package-questions.md`](package-questions.md) | P1 to P45, answering the audit's questions on the package |
 | [`migration-round.md`](migration-round.md) | A1 to A21: the migration and the production switch |
-| [`design-rulings.md`](design-rulings.md) | R1 to R40: the rulings on the design's entries that could not wait, and on the two checks that followed |
+| [`design-rulings.md`](design-rulings.md) | R1 to R61: the rulings on the design's entries that could not wait, on the two checks that followed, and on the 20 open decisions that were the owner's to rule |
 | [`open-decisions-proposals.md`](open-decisions-proposals.md) | Proposed answers to 57 of the design's 95 open decisions, with the sorting of all 95. Proposals only, none ruled |
 | [`design-32/`](design-32/index.md) | **The 32 design as one set of documents,** written from all of the above on 2026-12-21: a first draft, not reviewed. Its part 10 lists 243 open entries |
 

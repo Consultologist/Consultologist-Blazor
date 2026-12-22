@@ -100,6 +100,9 @@ the milestone GitHub holds each in.
   themselves raised. Parts 01 to 09 were revised to state them, and part 10 was rewritten
   from the revised parts. Two more followed the agent's two checks: R39 (a SNOMED search by
   term is two requests) and R40 (`reduce` is in, limited to a number).
+- **On 2026-12-22 the owner ruled 21 more,** R41 to R61: the 20 of part 10's 95 decisions
+  that were the owner's to rule. The parts state them. Fifty-six more have a proposed answer
+  in `open-decisions-proposals.md`, none yet accepted, and are not in the parts.
 - **Part 10 now holds 215 open entries:** 95 decisions for the owner (one of them a
   contradiction, none on patient data), 58 left to a slice's plan, 50 to measure or check, 7
   owed by an earlier ruling, and 5 disagreements between the parts or with part 01, one of

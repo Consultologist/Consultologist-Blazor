@@ -10,7 +10,8 @@ every rule 32 keeps. Nothing here is built.
 
 The examples use one made-up package throughout, the one part 01 uses: the inputs `consult_draft`,
 `visit_kind` and `include_follow_up`, the node `draft_plan`, the snippet `house_style`, the folder
-`standards` and the macro `follow_up_advice`.
+`standards` and the macro `follow_up_advice`. The agent name `judgement_strict` in the examples
+is made up, and it is not in the catalogue of R56 (part 01 § 17.1).
 
 ## 1. The template sites
 
@@ -142,10 +143,16 @@ The line-ending rules for Markdown bodies are in § 16.
 - **The supported locales are `en-CA` and `fr-CA` at first** (`input-kinds.md`, § The locale).
   The migration writes `en-CA`, because 31 wrote English month names
   (`migration-round.md`, A11).
-- **Not ruled:** which built-ins and patterns count as locale-dependent formatting; whether the
-  case mapping of `string.upcase`, `string.downcase` and `string.capitalize` stays invariant;
-  and whether a template may read `run.locale`. The manifest member that fixes the locale is not
-  named (part 01 § 4).
+- **A template may read `run.locale`,** as a rule may. It is a closed choice of the supported
+  locales (`design-rulings.md`, R55; part 03 § 3.1).
+- **Only a template's formatting built-ins follow the locale.** A rule's operations do not: in
+  a rule `cat` still writes a number in the invariant form (`design-rulings.md`, R55; part 03
+  § 8).
+- **Left to the plan:** the list of built-ins that follow the locale (`design-rulings.md`,
+  R55). With that list go the patterns that count as locale-dependent formatting, and whether
+  the case mapping of `string.upcase`, `string.downcase` and `string.capitalize` stays
+  invariant.
+- **Not ruled:** the name of the manifest member that fixes the locale (part 01 § 4).
 
 ### 2.7 Run spots
 
@@ -164,9 +171,9 @@ The table is 31's (31 part 05 § 3.1) with the changes of the placements and mac
 | macro instruction | what the placing prompt reads; it may place a snippet and another macro; its own marker | a part; `profile.*`; another macro's marker | 31 part 05 §§ 3.1 and 8.4; `placements.md`, "What may nest" |
 | macro body | `node.*`, `input.*`, `check.*`, `item`, `pass`, `param`, `snippet.*`, the `renderer.` pipe, `run.*` and `profile.*` | `macro.*`, `part.*`, `deliverable.*`, any marker | 31 part 05 § 3.1; `placements.md`, "What may nest" |
 | snippet body | what the template that places it reads and places | what that template may not | 31 part 05 § 3.2; `placements.md`, "What may nest" |
-| question (a node's, or a macro's `classifier.question`) | simple placements of package text and kept leaves (§ 13.3) | a body `if`, a `for`, a renderer pipe; a free input; an open node output | `producers.md`, round 8; `gates.md`, ruling 13 |
-| marker sentence | plain text, and snippets that are plain text only (§ 11.3) | everything else | `macros-round.md`, M19 and M20 |
-| classifier body | what a node's body reads; checked at each place the macro is placed | see § 13.2 | `package-questions.md`, P7 |
+| question (a node's, or a macro's `classifier.question`) | simple placements of package text and kept leaves (§ 13.3) | a body `if`, a `for`, a renderer pipe; a free input; an open node output; `profile.*`, in a macro's question and in the question of a classifier node written by hand | `producers.md`, round 8; `gates.md`, ruling 13; `design-rulings.md`, R49 and R64 |
+| marker sentence | plain text, and snippets that are plain text only (§ 11.3) | everything else, `profile.*` included | `macros-round.md`, M19 and M20; `design-rulings.md`, R49 |
+| classifier body | what a node's body reads; checked at each place the macro is placed | `profile.*`; see § 13.2 | `package-questions.md`, P7; `design-rulings.md`, R49 |
 | `rendered` node | `node.*`, `input.*`, `check.*`, `item`, `pass`, `param`, `snippet.*`, the `renderer.` pipe, `run.*` | `profile.*`, `part.*`, `macro.*`, `deliverable.*` | 31 part 05 § 3.1; `macros-round.md`, M3 |
 | renderer | its piped `value` only | everything else, the `renderer.` pipe included | 31 part 05 § 3.1 |
 | deliverable | `node.*`, `input.*`, `snippet.*`, `check.*` (not its own), `profile.*`, `run.*`, the `renderer.` pipe | `item` and `pass` outside its own `for`, `part.*`, `macro.*`, `deliverable.*` | 31 part 05 § 3.1; `macros-round.md`, M3 |
@@ -182,6 +189,11 @@ Rules that hold across the table:
 - **`profile.*` is never sent to a model.** A macro body may read it, and the node's value then
   carries profile text: a prompt, a part or a condition that reads that value is refused, and a
   deliverable may read it (31 part 05 §§ 3.1 and 8.6).
+- **`profile.*` is refused in a classifier's `body`, a macro's `question` and a marker
+  `sentence`.** All three are sent to a model, and 31's rule that the clinician's details are
+  never sent to a model holds for them (`design-rulings.md`, R49).
+- **`profile.*` is refused in the `question` of a classifier node written by hand,** as in a
+  macro's `question` (`design-rulings.md`, R64).
 - **The `.title` reads follow part 01 § 18.1:** `item.title` inside a loop, and `.title` after
   `.value` for a labelled choice (`names.md`, H23 and H32).
 - **`.value` of a file in a prompt sends the file as a message part, and `.content` sends its
@@ -737,6 +749,9 @@ point give these numbers.
   as every run sends it (`macros-round.md`, M20).
 - **The publish report lists every node whose `sentence` is the author's own,** so a reviewer
   can read each one against what the engine checks (`macros-round.md`, M12).
+- **It reads no `profile.*`.** The sentence is sent to a model (`design-rulings.md`, R49). The
+  same refusal holds in a macro's `question` and in the `question` of a classifier node
+  written by hand (`design-rulings.md`, R49 and R64; § 3).
 - **A stated risk, not removed:** publish cannot check that an author's words match what the
   engine checks. With `ordered: true` the engine still checks the order, and the author's words
   must say so, since they replace the engine's order sentence too (`macros-round.md`, M10).
@@ -874,6 +889,8 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   placement is refused (31 part 05 § 3.2).
 - **So the classifier reads what its own body names,** not what the placing node reads
   (`package-questions.md`, P7, which replaces a sentence of `gates.md`, ruling 14).
+- **`profile.*` is refused in the body.** It is sent to a model, and the clinician's details are
+  never sent to one (`design-rulings.md`, R49).
 - **Not ruled:** whether the body may place a snippet with an `if`, and that it may place no
   part and no macro. The struct has no `parts` member, and a `judgement` reply is an object,
   where a marker has no place; no ruling states either refusal for this body.
@@ -890,6 +907,9 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   leaf marked `"x-patientData": false` (`package-questions.md`, P9).
 - **Simple placements only:** no body `if`, no `for`, no renderer pipe. A free input and an open
   node output are refused (`producers.md`, round 8).
+- **`profile.*` is refused in a macro's question.** The question is sent to a model
+  (`design-rulings.md`, R49). It is refused in the `question` of a classifier node written by
+  hand in the same way (`design-rulings.md`, R64).
 - **A labelled choice's title is placed as `{{ input.<id>.value.title }}`** (`names.md`, H32).
 - **`item` in a macro's question:** it is allowed, and publish then refuses any placement of that
   macro outside a loop over a snippet folder (`macros-round.md`, M15).
@@ -1133,8 +1153,9 @@ text. The migration writes such a node by rule, so no document changes
 | each macro body | it suits `format`; no marker; no macro and no part; its reads within § 3 | 31 part 05 § 8.7 |
 | each placing node | an `agent` node with a text format that suits the macro's format | 31 part 05 § 8.3 |
 | the chains | no cycle; nesting at most 15 | `placements.md`, "What may nest" |
-| `prompt.markers` | present on every agent node; `sentence` is `true` or a string; a string holds only plain text and plain snippets | `macros-round.md`, M10, M19 and M20 |
-| each `classifier` | the body at each place the macro is placed; the question's rules; `item` only for a macro placed inside loops over a snippet folder | `package-questions.md`, P7; `macros-round.md`, M15 |
+| `prompt.markers` | present on every agent node; `sentence` is `true` or a string; a string holds only plain text and plain snippets, and no `profile.*` | `macros-round.md`, M10, M19 and M20; `design-rulings.md`, R49 |
+| each `classifier` | the body at each place the macro is placed; the question's rules; `item` only for a macro placed inside loops over a snippet folder; no `profile.*` in the body or the question | `package-questions.md`, P7; `macros-round.md`, M15; `design-rulings.md`, R49 |
+| a classifier node's `question`, written by hand | no `profile.*`, as in a macro's `question` | `design-rulings.md`, R64 |
 | a `judgement`'s `answer` in a condition | `!== false` and a bare `!` are refused | `producers.md`, round 8 |
 
 The publish report lists every node whose `markers.sentence` is the author's own, and prints
@@ -1228,7 +1249,9 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
 | Text formats in headers | `markdown_block`, `markdown_inline` | `markdown` narrowed with `x-layout` | `input-kinds.md`, § Text formats |
 | The line-ending warning | never on a prompt or a part | also on a Markdown prompt | `formats.md`, #1546 |
 | Line endings | `\n` everywhere | `\r\n` everywhere; `\n` to and from a model | `quick-rulings.md`, #1465 |
-| Culture | invariant for everything | a locale for formatting; the rest invariant | `input-kinds.md`, § The locale |
+| Culture | invariant for everything | a locale for a template's formatting built-ins; the rest invariant | `input-kinds.md`, § The locale; `design-rulings.md`, R55 |
+| Run facts a template reads | no locale | also `run.locale`, a closed choice of the supported locales | `design-rulings.md`, R55 |
+| A classifier's `body`, a macro's `question`, a marker `sentence`, and the `question` of a classifier node written by hand | not sites at 31; `profile.*` is never sent to a model | `profile.*` refused in all four | `design-rulings.md`, R49 and R64 |
 | The dialect's statements and built-ins | 31 part 05 § 2 | unchanged | no ruling |
 | A body `if` | recorded facts only | unchanged | `gates.md`, ruling 18 |
 | The reply | never rendered; markers replaced literally | unchanged | 31 part 05 § 8.6 |
@@ -1258,8 +1281,10 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
     `prompt.markers`; `onEmpty`; `expect.reads` (§ 13.4; part 01 § 20.1).
 11. **Round 8's conditions for combining, checked against macros with different `if`s,** left to
     slice 4's plan for the day the switch exists (`gates.md`, ruling 17).
-12. **The locale in templates:** which built-ins and patterns are locale-dependent; case mapping;
-    a read of `run.locale`; the manifest member's name (§ 2.6).
+12. **The locale in templates.** **Ruled:** a template may read `run.locale`, and only a
+    template's formatting built-ins follow the locale (`design-rulings.md`, R55; § 2.6). Left to
+    the plan: the list of built-ins that follow it, the patterns and case mapping with it. Not
+    ruled: the manifest member's name (§ 2.6).
 13. **The join of array members** (`text`, `instruction`, `question`, `classifier.body`) and a
     `\n` literal in a rule, at 32 (§ 16.4).
 14. **A lone `\r` in a package file** (§ 16.4).

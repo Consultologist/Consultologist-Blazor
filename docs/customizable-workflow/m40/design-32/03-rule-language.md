@@ -93,7 +93,7 @@ The roots are 31's (31 part 03 § 4.1). What changed is marked.
 | `item` | inside a loop: `.id`, `.value`, `.content` (a snippet folder's item only), `.parent`, and `.title`. Inside a list operation: § 3.3 | 31 part 04 § 2.6; `names.md`, H23; `producers.md`, round 6 |
 | `pass` | inside a `while`: `.number`, `.node.<id>`, `.previous`, `.parent`, `.history` | unchanged from 31 (part 04 § 3.3) |
 | `param.<id>` | inside a function only: `.value`, `.content` | unchanged from 31 (part 04 § 7.4) |
-| `run.<fact>` | `run.date`, `run.id`, `run.package`, `run.engine` | unchanged from 31 (part 03 § 4.3) |
+| `run.<fact>` | `run.date`, `run.id`, `run.package`, `run.engine`, and `run.locale` | 31 part 03 § 4.3; `design-rulings.md`, R55 |
 
 - **A bare `input.<id>` or `node.<id>` is refused** (31 part 03 § 4.1; part 01 § 18.1).
 - **A rule never reads `profile.*`, `snippet.*`, `part.*`, `macro.*` or `renderer.*`.** It reads
@@ -115,10 +115,19 @@ The roots are 31's (31 part 03 § 4.1). What changed is marked.
 - **Where the model flag starts changes for two kinds.** A `detect` node's output is
   model-derived. A `retrieve` node's is not, since no model made it; the flag still flows in from
   what its arguments read (`design-rulings.md`, R11).
-
-**Not ruled:** whether a rule may read `run.locale`, and its type there. The locale is added "as
-the run fact `run.locale`" (`input-kinds.md`, § The locale), and 31 lets a rule read the same run
-facts as a body (31 part 03 § 4.3). No ruling names it among the facts a rule reads.
+- **The model flag also starts at an input that accepts OCR (`"ocr": true`) or is a
+  transcript.** Such an input is model-derived, and so is a rule that reads it. The flag is
+  worked out at publish from what the input accepts, not from what one job sent
+  (`design-rulings.md`, R50; part 02 § 2.6).
+- **So a rule that reads a migrated text input directly is model-derived.** The migration
+  writes `"ocr": true` on every text input (part 09 § 4.4, step 33a), and a `computed` node
+  that reads one directly is recorded `dependsOn.model: true`. An author who wants `false`
+  writes `"ocr": false` on that input. Agent nodes are model-derived already; choices, numbers
+  and dates are not text inputs (`design-rulings.md`, R62). Not counted: how many `computed`
+  nodes in the fixtures read a text input directly.
+- **A rule may read `run.locale`.** It is a closed choice of the supported locales, `en-CA` and
+  `fr-CA` at first (`design-rulings.md`, R55; `input-kinds.md`, § The locale). No operation of a
+  rule follows the locale (§ 8).
 
 ### 3.2 `.value`, `.content` and `.title`
 
@@ -401,16 +410,22 @@ rule, starting value) is native JSON Logic's; the notes do not restate it.
   "if": null,
   "alwaysRun": null,
   "expect": { "reproducible": true, "reads": {} },
-  "dependsOn": { "model": false, "run": false, "profile": false },
+  "dependsOn": { "model": true, "run": false, "profile": false },
   "expression": { "transcript_text": [ { "var": "input.visit_recording.value" } ] },
   "onEmpty": { "action": "accept", "sentence": false }
 }
 ```
 
 A prompt then places `{{ node.visit_text.content }}`. The example writes `dependsOn.model` as
-`false`. No ruling says whether an extracted input starts the model flag: 31 starts it only at a
-node whose producer is not `computed` and at a previous run's deliverable (31 part 03 § 4.5), and
-the engine records `extracted` on the extraction step's row (`producers.md`, round 1).
+`true`: the rule reads a transcript, which audio can fill, and an input is model-derived when it
+accepts OCR or is a transcript (`design-rulings.md`, R50). The flag follows what the input
+accepts, so it is `true` also on a job that sent a `.vtt` file. A rule that reads an input with
+`"ocr": false` that is not a transcript keeps `false`: a text layer or a DOCX is copied, not
+recognised. An author's `expect.reads: { "model": false }` on this node would refuse the
+package (`design-rulings.md`, R50). Not checked: what 31 records for an input with
+`channel: image`. A text input the migration wrote has `"ocr": true`, so a rule that reads it
+directly has `true` as well, until the author writes `"ocr": false` on the input
+(`design-rulings.md`, R62; § 3.1).
 
 **Not ruled:** what it gives for a `null` transcript; the line for a turn whose `speaker` is
 `null`; whether it may be used in a condition or only in a
@@ -605,6 +620,11 @@ own `if`, which gates its classifier; publish refuses the question otherwise
   case-sensitive.
 - **The locale covers formatting only:** month and day names, and date and number formats.
   **Comparisons, `matches` and hashing stay invariant** (`input-kinds.md`, § The locale).
+- **Only a template's formatting built-ins follow the locale.** In a rule, `cat` still writes a
+  number in the invariant form, as at 31 (`design-rulings.md`, R55; 31 part 03 § 5.1). The
+  built-ins are part 06's (part 06 § 2.6).
+- **A rule may read `run.locale` and compare it,** as any closed choice (`design-rulings.md`,
+  R55; § 3.1).
 - **So the same rule gives the same answer on an `en-CA` and an `fr-CA` account.** A pattern runs
   with the invariant culture's options (31 part 03 § 5.3), `lower` uses the invariant culture's
   simple case mapping (31 part 03 § 5.2), and `in`, `starts_with`, `ends_with` and `has_word` are
@@ -624,9 +644,11 @@ the text is lowered first.
 { "matches": [ { "lower": [ { "var": "input.consult_draft.content" } ] }, "letrozole|femara" ] }
 ```
 
-**Not ruled:** whether `cat` writes a number by the locale. 31 writes it "in the invariant
-culture" (31 part 03 § 5.1), and the locale ruling says "date and number formats" follow the
-locale without naming the sites. This part keeps 31's rule for `cat`.
+A second example: a condition that holds on an `fr-CA` account only.
+
+```json
+{ "===": [ { "var": "run.locale" }, "fr-CA" ] }
+```
 
 ## 9. Pairing two lists
 
@@ -884,7 +906,7 @@ list operations nest, beyond the two bounds above.
 | `judgement`'s `answer` | boolean | boolean or `null`; `!== false` and a bare `!` on it are refused | `producers.md`, round 8 |
 | `?:`, a three-operand comparison | refused, and the author rewrites | still not stored forms; the formatter rewrites them | `producers.md`, the decisions of 2026-12-06 |
 | A native path inside a list operation | not applicable | the formatter rewrites it to `item.value.…` | `producers.md`, the decisions of 2026-12-06 |
-| Where the model flag starts | at every node whose `producer` is not `computed` | a `detect` node's output is model-derived; a `retrieve` node's is not | `design-rulings.md`, R11 |
+| Where the model flag starts | at every node whose `producer` is not `computed` | a `detect` node's output is model-derived; a `retrieve` node's is not; an input that accepts OCR or is a transcript is, which takes in every text input the migration writes | `design-rulings.md`, R11, R50 and R62 |
 | A derived `some` gate | none | derived only when the per-item condition reads `item.value` and values outside the loop | `design-rulings.md`, R15 |
 | The derived flags | written by the author, checked at publish | written by the formatter in `dependsOn`, checked at publish | `producers.md`, round 11; `names.md`, G6 |
 | `reproducible` on a `computed` node | `true`, written by the author | `expect.reproducible`, every leaf `true`, written by the formatter | `producers.md`, rounds 7 and 11 |
@@ -900,7 +922,8 @@ list operations nest, beyond the two bounds above.
 | `==`, `!=`, `!!`, `log`, `substr`, `list[n]` | refused | still refused | `producers.md`, round 6 and the decisions of 2026-12-06 |
 | `all_pass`, `count_pass`, `terms_subset` | as built | the same | `producers.md`, round 6 |
 | The bound of 1,000 expression nodes | on an author's rule | also on a gate publish derives | `gates.md`, ruling 8 |
-| The locale | none; invariant culture always | a locale for formatting only; comparisons and `matches` stay invariant | `input-kinds.md`, § The locale |
+| The locale | none; invariant culture always | a locale for formatting only, in a template's built-ins; comparisons, `matches` and `cat` stay invariant | `input-kinds.md`, § The locale; `design-rulings.md`, R55 |
+| Run facts a rule reads | `run.date`, `run.id`, `run.package`, `run.engine` | also `run.locale`, a closed choice of the supported locales | `design-rulings.md`, R55 |
 
 ## 15. Not ruled, and left to the plans
 
@@ -922,8 +945,10 @@ list operations nest, beyond the two bounds above.
 6. **`reduce` on a `null` list, and `merge` with one `null` operand among several** (§ 5.2).
 7. **Reading a member of what `first` or `last` gives** (§ 4.3).
 8. **`item.title` in a rule:** whether it types as data or as text (§ 3.2).
-9. **`run.locale` in a rule:** whether a rule may read it, and its type (§ 3.1).
-10. **`cat` and the locale:** whether a number is still written in the invariant culture (§ 8).
+9. **Ruled:** a rule may read `run.locale`, a closed choice of the supported locales
+   (`design-rulings.md`, R55; § 3.1).
+10. **Ruled:** in a rule `cat` still writes a number in the invariant form
+    (`design-rulings.md`, R55; § 8).
 11. **The formatter:** the script's name and arguments; the full list of what the stored form
     covers beyond the four rewrites and the derived members; and which slice adds the rule
     rewrites, since the formatter is slice 2's and the operations are slice 3's (§ 11.3).
@@ -932,8 +957,11 @@ list operations nest, beyond the two bounds above.
     boolean, `item.parent` with nothing enclosing, a `merge` operand that is not a list, a
     `reduce` that is not on numbers (R40), `!== false` on a judgement's answer, an unformatted file.
     The sentences are reviewed once, in slice 6 (`names.md`, ruling 19).
-14. **An extracted input and the model flag:** whether a rule that reads an extracted input, a
-    transcript among them, is model-derived (§ 4.5). It belongs to part 04.
+14. **Ruled:** an input is model-derived when it accepts OCR (`"ocr": true`) or is a transcript,
+    and so is a rule that reads it (`design-rulings.md`, R50; §§ 3.1 and 4.5). Every migrated
+    text input has `"ocr": true`, so a `computed` node that reads one directly is recorded
+    `dependsOn.model: true`; the author's way out is `"ocr": false` (`design-rulings.md`, R62;
+    § 3.1).
 15. **The printed form of the new operations beyond the function form:** `first`, `last`,
     `reduce`, `merge`, `missing_some`, `transcript_text` and pairing follow "every other
     operation" by 31's rule (31 part 03 § 8); no ruling restates it for them.
@@ -969,6 +997,10 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
   of extracted documents were not measured (`quick-rulings.md`, #1465).
 - **The classifier rulings, the `null` answer among them:** not tried on a model
   (`package-questions.md`, round B).
+- **A model-derived input** (`design-rulings.md`, R50): what 31 records for an input with
+  `channel: image` was not checked.
+- **Every migrated text input is model-derived** (`design-rulings.md`, R62; § 3.1): how many
+  `computed` nodes in the fixtures read a text input directly was not counted.
 - **The live packages were not read** for any count behind these rulings (`names.md`, "Read and
   counted"; `gates.md`, "Read and counted").
 

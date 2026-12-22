@@ -4,7 +4,8 @@ The rulings that answer the entries of `design-32/10-open-and-unmeasured.md`. Th
 takes the 37 that could not wait: 28 places where two texts in force disagree (D1 to D28) and
 9 on patient data (D29 to D37). Each ruling names its entry. Nothing here is built.
 
-**State: all 37 are ruled (2026-12-21), R1 to R37, and three more followed: R38 to R40.** The
+**State: all 37 are ruled (2026-12-21), R1 to R37; three more followed, R38 to R40; and on
+2026-12-22 the owner ruled R41 to R61, the 20 open decisions that were the owner's.** The
 design's parts state them. R39, R40 and the parts changed for them are committed (`43dd9992`); nothing
 of this file is posted.
 
@@ -200,8 +201,7 @@ operation before it is typed.
 ## The owner's decisions among the 95 open entries (group A)
 
 The 95 decisions of part 10 § 1 were sorted on 2026-12-21 (`open-decisions-proposals.md`):
-20 are the owner's to rule, and are asked in rounds here. **The design's parts are not yet
-changed for R41 to R48;** they are changed in one pass when the group is ruled.
+20 are the owner's to rule, and are asked in rounds here. The design's parts are changed to state R41 to R61 in one pass after the third round.
 
 ### First round: what a clinician or a recipient sees (2026-12-22), each as recommended
 
@@ -232,3 +232,96 @@ changed for R41 to R48;** they are changed in one pass when the group is ruled.
   the check's `if` holds, so an agent node read only by a check runs, as at 31.
 - **R48 (E51). An unnamed item of a loop whose `title` is `""` is named by the loop's id, a
   space and the position** (`sections 2`), the form 31 uses with a label.
+
+### Second round: authors, cost and patient data (2026-12-22), each as recommended
+
+- **R49 (E47). `profile.*` is refused in a classifier's `body`, a macro's `question` and a
+  marker `sentence`.** All three are sent to a model, and 31's rule that the clinician's
+  details are never sent to a model holds for them.
+- **R50 (E28). An input is model-derived when it accepts OCR (`ocr: true`) or is a
+  transcript,** which audio can fill. A text layer or a DOCX is copied, not recognised. The
+  flag is worked out at publish, so it follows what the input accepts, not what one job sent.
+  An author's `expect.reads: { "model": false }` then refuses a package that reads such an
+  input. Not checked: what 31 records for an input with `channel: image`.
+- **R51 (E34). A node makes at most two calls for a reply's content.** `onInvalid` and
+  `onEmpty` share one second try: an invalid reply followed by an empty one fails the node.
+  The catalogue's `retry` for errors and capacity is separate. Not read: what 31's code does
+  in this mix.
+- **R52 (E36). `detect` and `retrieve` calls count against the job's one limit of 500 calls,**
+  with every agent call. The limit's new name is the plan's. Not measured: how many calls the
+  four concept nodes make once rewritten (two requests for each term, R39).
+- **R53 (E61). A node that nothing reads is refused at publish, unless it carries `alwaysRun`
+  with its reason;** it then runs on every job, as at 31. This widens gates ruling 10, which
+  allowed `alwaysRun` only where no gate can be derived. The agent may write it in a hand
+  edit of the migration (R16). Not counted: how many fixture nodes nothing reads.
+- **R54 (E17). The email door:** a file fills the input whose id equals the file's name before
+  its extension, with case ignored and nothing else changed. One file that matches no input
+  refuses the whole message, and the sender is told which file. Every input kind is matched
+  the same way. Not counted: how often senders attach unnamed files today.
+- **R55 (E3). The locale's reach:** a rule and a template may read `run.locale`, a closed
+  choice of the supported locales. In a rule `cat` still writes a number in the invariant
+  form; only a template's formatting built-ins follow the locale. A test's `run` gains
+  `locale`, required. Left to the plan: the list of built-ins that follow the locale.
+- **R56 (E30). 32's agents catalogue starts with 31's five agents under snake_case names**
+  (`test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json`). An agent
+  is added only when a slice needs one. `concept_extraction` is dropped in the slice that
+  replaces the four concept nodes. Whether `test_json` is renamed was offered and not ruled.
+- **R57 (E29, in part). An agent's instructions, schema mode and reasoning effort stay in its
+  definition file.** The catalogue entry holds what publish reads, and the hash of the
+  definition it was released with. The proposal for E29 in `open-decisions-proposals.md`
+  wrote the opposite and is to be corrected before it is accepted.
+
+### Third round: scope, the switch and the people outside the build (2026-12-22), each as recommended
+
+- **R58 (E66). The account's section that maps kinds to endpoints is not built in Milestone
+  40.** It is built with the `emr` and `zip` channels (P39).
+- **R59 (E93). The bulk publish door:**
+  1. Its route is under `Operator/`.
+  2. It runs only when the owner starts it, by hand, each time. Nothing schedules it.
+  3. It takes every 32 package in use: the public ones and accounts' own.
+  4. It publishes each again with the same content against the current catalogue, as a new
+     version, and moves each pin from the old version to the new one.
+  5. A package that fails to publish keeps its old pin, and the run's answer lists it with
+     its sentence. The run does not stop at the first failure. By P25 such a package is
+     refused at its next job.
+  6. It records one entry for each package: the old version and the new, or the refusal.
+  7. It sends nothing to account owners; the owner tells them (R61).
+  Not read: 31's code for its republish path.
+- **R60 (E94). The switch, beyond A19's four steps:**
+  1. Go or no-go is the owner's word, after an agent has read one run on dev of each
+     migrated public package (A8). There are no measured conditions.
+  2. Pins to a public package move with it: when a public package is published at 32, the
+     operator pin, the production pin and every account pinned to it move to the 32 version
+     in the same step.
+  3. An account's own package is not touched (R30).
+  4. Anything outside the engine that reads the format is listed by slice 6's plan and
+     released before the engine, in step 1.
+  5. "The migration's last steps" in slice 6 are the three packages rewritten by hand (A21)
+     and whatever rewriter steps the earlier slices left.
+  Not checked: whether any account is pinned to a public package today.
+- **R61 (E95). The owner tells each account's owner, by email, with a date the owner
+  chooses,** from a list of accounts and their packages that an operator reads from the
+  store. The engine builds no notice, and nothing is shown in the app in Milestone 40. If
+  the list is long, an in-app notice can be raised then.
+
+**All 20 of group A are ruled (R41 to R61).** The choice inside E29 is R57; the rest of E29
+is among the 57 proposals.
+
+### Three gaps the revisers found (2026-12-22), each as recommended
+
+- **R62. R50 stands together with the migration's step 33a.** The migration writes
+  `ocr: true` on every text input, so every migrated text input is model-derived, and a
+  `computed` node that reads one directly is recorded `dependsOn.model: true`. An author who
+  wants it `false` writes `ocr: false` on that input. Agent nodes are model-derived already;
+  choices, numbers and dates are not text inputs. Not counted: how many `computed` nodes in
+  the fixtures read a text input directly.
+- **R63. A check loop is a root too, and carries no `alwaysRun`,** as a check (R47). The
+  examples that write it on a check loop are corrected. This is an exception to G17, which
+  gives every flow node the member.
+- **R64. `profile.*` is refused in the `question` of a classifier node written by hand,** as
+  in a macro's `question` (R49).
+
+**Settled from the notes, with no ruling:** an agent's decoding settings and seed stay in its
+definition file, by round 11's words; R57 did not repeat them. **Follows from R55:** `locale`
+is required in every test's `run`, which ends 31's `"run": {}`; the migration writes `en-CA`
+there.
