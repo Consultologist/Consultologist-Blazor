@@ -400,3 +400,25 @@ E29, which these rulings accept with one rename.
 **All 56 proposals are now settled:** 45 accepted as a batch, 10 ruled as R65 to R70, and E29
 as R71 to R76. E61 was ruled as R53. Of part 10's 95 decisions, 19 are left, each a plan's
 matter.
+
+### Six points left over (2026-12-22), each as recommended
+
+- **R77. In a macro's `classifier`, `prompt.parts` must be `null`, and a part placed in its
+  body is refused.** A part's text is a file in its node's folder, and a macro is one file
+  with no folder to hold it. A classifier node written by hand may have parts, as any agent
+  node. This keeps E43 and narrows R68 by one member's value.
+- **R78. R65's four forms hold inside a list operation too,** as E1 proposed.
+- **R79. No issue is opened for a wider `reduce`.** R40 and part 03 record the limit and why.
+  One is opened when a package needs text or a list from it.
+- **R80. The agent chooses the `max` that `example-nested-note` needs, and reports it.** It
+  starts from 8 on the `sections` loop and 6 on `paragraphs`, takes the largest values that
+  publish, and writes them in the notice. This changes A21, which said the `max` is not
+  guessed. Read in the fixture: up to 120,814 steps could run against the limit of 10,000.
+- **R81. The format file for a list of `check_result` is named `check_results`** (E64).
+- **R82. The agent `test_json` is renamed `text_writer`, in the renames plan,** after one
+  check: whether the catalogue name must equal the name the agent is published under in the
+  model service. If it must, the rename reaches a deployed name and waits for the owner.
+
+**Not ruled, by their own timing:** #1485's pairing operation, in a round before slice 3's
+plan; the 63 clinician sentences, drafted by the agent and ruled in slice 6. **Not the
+agent's to do:** the check of the SNOMED server's write routes.

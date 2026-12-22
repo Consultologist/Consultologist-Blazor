@@ -461,6 +461,32 @@ is a registry file the rewriter leaves alone; part 09's step lists by slice).
   line on a ranking search was corrected for R73.
 - This pass is the commit after `8f264495`.
 
+**Where the session stopped, fifth save (2026-12-22).** The branch is committed and pushed up
+to `678e7cdc` then. Nothing is posted on GitHub about the design, the rulings, the proposals
+or the two checks.
+
+**After that save the owner ruled six of the points below (R77 to R82), each as
+recommended:** `prompt.parts` is `null` on a macro's `classifier`; the four forms hold inside
+a list operation; no issue for a wider `reduce`; the agent chooses the `max` for
+`example-nested-note`; the name `check_results`; `test_json` becomes `text_writer` after one
+check. The rulings are in the commit after `678e7cdc`; the design's parts follow in the next
+one, when their reviser has reported. Still open of the list below: the pairing operation,
+the 63 sentences, and the SNOMED server's write routes.
+
+- **Waiting for the owner's word:** whether a classifier may have parts, or `prompt.parts`
+  must be `null` on one (E43 against R68); whether R65's four forms hold inside a list
+  operation (the agent would say yes); the name `check_results` (E64); whether `test_json` is
+  renamed; the SNOMED server's write routes, which the agent does not test; whether an issue
+  is opened for a wider `reduce`; #1485's pairing operation; the `max` for
+  `example-nested-note`; the 63 clinician sentences.
+- **Proposed next by the agent, none started and none ruled:** one complete fictional package
+  written at 32; an independent read of the whole design; trials on a model of the marker
+  sentence and a quoted classifier, on fictional notes; the milestone's size.
+- **Left to plans:** 19 of part 10's decisions, 58 other items, and the eight migration
+  steps with no slice named.
+- **Waiting on `factoryctl` 0.3.0:** the runbook, the `index.md` of `package-format-v32/`, the
+  revision of the scaffold plan.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
