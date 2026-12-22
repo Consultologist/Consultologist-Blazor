@@ -446,6 +446,21 @@ posted.
   `example-nested-note`; the 63 clinician sentences; the name `check_results` (E64); whether
   `test_json` is renamed.
 
+**The design's parts state everything ruled up to R76 (2026-12-22).** Two more passes by
+revisers followed the fourth save: the 45 accepted answers into parts 01, 02, 03, 05 and 06,
+then R65 to R76 into all nine parts, with three small fixes (E73 against R45; `profile.json`
+is a registry file the rewriter leaves alone; part 09's step lists by slice).
+
+- **Checked by script:** every JSON example in parts 01 to 09 parses (the two marked
+  fragments of part 09 apart); the catalogue members have one set of names in parts 01 and
+  04; `judgement {none}` is gone. The agent has not read the revised parts through.
+- **Found by the revisers and open:** a classifier's body refuses a part "because the struct
+  declares no parts" (E43), while R68 gives the struct `prompt.parts`; listed as not ruled in
+  parts 01 and 06. Eight migration steps have no slice named (5a, 29a, 29b, 37a, 40, 47a, 60,
+  60a). R65 does not say whether it holds inside a list operation, as E1 proposed. Part 04's
+  line on a ranking search was corrected for R73.
+- This pass is the commit after `8f264495`.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

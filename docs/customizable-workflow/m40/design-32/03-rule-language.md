@@ -145,8 +145,10 @@ The roots are 31's (31 part 03 § 4.1). What changed is marked.
   always the raw value (31 part 03 § 4.1; 31 part 03 § 7). Only the path changes at 32.
 - **`item.title` is the item's own name, inside a loop** (`names.md`, H23). It never holds
   patient data (`names.md`, H30).
-  **Not ruled:** its type in a rule. 31 allows `===` on data and refuses it on text
-  (31 part 03 § 7); no ruling says which `item.title` is.
+- **`item.title` types as data in a rule:** a `string` that is never `null`. So `===`, `!==` and
+  `in` accept it, and the text operations that take a `string` do too. Publish does not check a
+  compared literal against a list of titles, since position names are mixed with file titles
+  (`open-decisions-proposals.md`, E25; `names.md`, H15 and H23; 31 part 03 § 7).
 - **Each element of a loop's `.items` carries `title` in place of `label`** (`names.md`, H23). A
   loop over `.items` then reads `item.state`, `item.value`, `item.nodes.<id>` and the element's
   `title` (31 part 04 § 2.6, with H23's rename).
@@ -158,6 +160,14 @@ The roots are 31's (31 part 03 § 4.1). What changed is marked.
   part 01 § 18.1).
 - **A flow node skipped by its own `if` reads as one in an untaken branch:** its state is
   `skipped`, and `.value`, `.items` and `.content` read `null` (`gates.md`, ruling 3).
+- **Its `.stopped`, `.passes` and `.history` read `null` too.** `.state` is `skipped` and says
+  why. `.passes` is not 0 and `.stopped` is not `"check"`: those are the answers of a `while`
+  that ran its check and made no pass, which is a different thing
+  (`open-decisions-proposals.md`, E50; `producers.md`, round 6). Not checked: what the 31
+  engine gives for these members on a loop in an untaken branch.
+- **A rule reads a file's `.value` as the closed object `{ media_type, size, sha256 }`,** and
+  its members as any object's: `input.referral_letter.value.media_type`
+  (`open-decisions-proposals.md`, E12; part 02 § 2.3).
 - **An offset a rule reads counts in the stored text.** A detector is sent `\n`, and the engine
   converts each offset back to the stored `\r\n` form (`package-questions.md`, P20).
 
@@ -327,11 +337,13 @@ An example, on the list above: the last medication the reply names, as one eleme
 
 It gives `null` when the list is empty and when the list is `null` (§ 5.2).
 
-**Not ruled:** how a member of the element that `first` or `last` gives is read. A path starts at
-a root (31 part 03 § 2.2), so `var` cannot read into an operation's result. The measured rule
-"needed … `last`" (`producers.md`, "The rule language", 2026-12-06), and the notes do not show
-how it was written. A `map` before `last` gives one member, the status here, with the ruled
-operations alone:
+**A rule may not read a member of what `first` or `last` gives.** A path starts at a root
+(31 part 03 § 2.2), so `var` cannot read into an operation's result, and 32 adds no new form for
+it. One member of the last element is written with `map` before `last`. The whole element can
+also be a `computed` node's value, read by a later rule as `node.<id>.value.<field>`
+(`open-decisions-proposals.md`, E24). Not checked: how the measured rule that "needed … `last`"
+was written (`producers.md`, "The rule language", 2026-12-06); the trial script is outside the
+repository. The status of the last medication:
 
 ```json
 { "last": [ { "map": [ { "var": "node.med_list.value.items" },
@@ -354,6 +366,8 @@ operations alone:
   A list that can hold `null` is filtered first, or the rule guards it with an `if`.
 - **The result of `reduce` is a `number`, never an `integer`,** as every arithmetic result at
   31. It cannot fill a leaf that requires a whole number.
+- **On a `null` list `reduce` gives `null`; on an empty list it gives the starting value**
+  (`open-decisions-proposals.md`, E23; § 5.2).
 - **The other uses have an operation already:** `some`, `all` and `none` for a yes or no,
   `filter` then `last` for the last element that passes, `merge` for one list from several.
   A wider `reduce` is not in 32. `reduce` has no use case on record (`SESSION-LOG.md`, the
@@ -363,8 +377,20 @@ operations alone:
 - **`merge` takes only lists of one element type.** Any other operand is refused at publish:
   native JSON Logic wraps a single value, which would be a second spelling of a one-element list
   (`producers.md`, round 6).
-- **`missing_some`: not ruled** beyond that it is accepted. Its operands, its typing and its
-  answer on `null` are not in the notes.
+- **`missing_some` takes two operands, both written as literals:** a whole number of at least
+  1, then one array of literal path strings. It gives a `list<string>`: empty when at least that
+  many of the paths have a value, the missing paths otherwise. A path is missing when its value
+  is `null`, absent or `""`, as for `missing`. It never gives `null`. A condition may use it
+  directly, tested as `missing` is: an empty list is false. It is standard JSON Logic, so it is
+  not listed in `requires.operations` (`open-decisions-proposals.md`, E22; 31 part 03 § 5.1).
+  Not checked: a minimum equal to the number of paths means the same as `missing`; whether
+  publish refuses it as a second spelling is not proposed. Nothing was run.
+
+An example of `missing_some`: the missing paths, when neither of the two has a value.
+
+```json
+{ "missing_some": [ 1, [ "input.weight.value", "input.bmi.value" ] ] }
+```
 
 An example of `reduce`: the sum of a list input of numbers.
 
@@ -394,9 +420,19 @@ rule, starting value) is native JSON Logic's; the notes do not restate it.
 - **The text may differ from 31's.** The files are read by a library, and the flattened text is
   pinned by new goldens (`input-kinds.md`, § Transcripts, "Reading the files", and the dated
   pointer there to `migration-round.md`, A7).
-- **The name is not confirmed.** It is "confirmed when the spec text is written"
-  (`input-kinds.md`, § Transcripts), and that was left in place on 2026-12-21
-  (`package-questions.md`, "Left where earlier rulings put them").
+- **The name stays `transcript_text`** (`open-decisions-proposals.md`, E10). Two rulings had
+  left it "confirmed when the spec text is written" (`input-kinds.md`, § Transcripts).
+- **On a `null` transcript it gives `null`; on an empty list of turns it gives `""`**
+  (`open-decisions-proposals.md`, E10; 31 part 03 § 6.2). The empty list was not ruled before
+  the proposal; `""` is its reading.
+- **A turn whose `speaker` is `null` is written as its text alone,** with no prefix and no
+  colon, as today's code writes it (`open-decisions-proposals.md`, E10).
+- **It is an ordinary operation:** allowed wherever a `plaintext` operand is accepted, not only
+  in a `computed` node (`open-decisions-proposals.md`, E10). Not checked beyond 31 part 03 §§ 4
+  and 5: whether any 31 rule limits an operation to one site; none was found.
+- **It is a custom operation, so it has a version (`1.0.0`),** is pinned in `lock.json` and is
+  listed in `requires.operations` when used (`open-decisions-proposals.md`, E10; 31 part 03
+  § 5.2; § 4.7).
 
 `nodes/visit_text.md`, over the `visit_recording` input of part 01 § 5.3:
 
@@ -427,11 +463,6 @@ package (`design-rulings.md`, R50). Not checked: what 31 records for an input wi
 directly has `true` as well, until the author writes `"ocr": false` on the input
 (`design-rulings.md`, R62; § 3.1).
 
-**Not ruled:** what it gives for a `null` transcript; the line for a turn whose `speaker` is
-`null`; whether it may be used in a condition or only in a
-`computed` node; and whether it is listed in `requires.operations` and versioned as 31's custom
-operations are (31 part 03 § 5.2).
-
 ### 4.6 What stays refused
 
 | Refused | Why | Ruling |
@@ -455,6 +486,10 @@ rule means, so the author rewrites the rule (`producers.md`, the decisions of 20
 - **`requires.operations` lists `first` and `last` when a package uses them.** The standard list
   operations are covered by the evaluator's version (`producers.md`, "Facts found on 2026-12-06",
   `requires` at 32).
+- **It lists `transcript_text` when used,** a custom operation with the version `1.0.0`
+  (`open-decisions-proposals.md`, E10; § 4.5).
+- **It does not list `missing_some`,** which is standard JSON Logic
+  (`open-decisions-proposals.md`, E22; § 4.4).
 - **The engine checks `requires` before a job starts,** as at 31 (31 part 07 § 3.1).
 
 ## 5. `null`, an absent list and an empty one
@@ -504,7 +539,9 @@ unknown, where native JSON Logic would give an empty list (`producers.md`, round
 | Operation | On a `null` list | On an empty list | Ruling |
 |---|---|---|---|
 | `filter`, `map` | `null` | not restated; native JSON Logic gives an empty list | `producers.md`, round 6 |
-| `merge` | `null` | not restated; native JSON Logic gives an empty list | `producers.md`, round 6 |
+| `merge` | `null`; also `null` when any one operand of several is `null` | not restated; native JSON Logic gives an empty list | `producers.md`, round 6; `open-decisions-proposals.md`, E23 |
+| `reduce` | `null` | the starting value | `open-decisions-proposals.md`, E23 |
+| `missing_some` | takes no list: its paths are literals, and it never gives `null` (§ 4.4) | the same | `open-decisions-proposals.md`, E22 |
 | `first`, `last` | `null` | `null` | `producers.md`, round 6 and "The rule language" |
 | `some` | false | false | `producers.md`, round 6 |
 | `all` | false | false | `producers.md`, round 6 |
@@ -522,10 +559,14 @@ Round 6 restates the empty-list answer for `all`, `some` and `none` only.
   skipped then (`gates.md`, rulings 9 and 12).
 - **Each new operation's `null` row becomes a conformance vector** (`producers.md`, round 6,
   "Left for the plan"; 31 part 03 § 6.3).
-- **Not ruled:** `reduce` on a `null` list, and `merge` where one operand of several is `null`.
-  Round 6 lists neither case. R40 puts "never `null`" on the result of `reduce` and does not
-  speak of a `null` list.
-  Waits on E23 (`open-decisions-proposals.md`).
+- **`reduce` on a `null` list gives `null`, and `merge` gives `null` when any operand is
+  `null`.** In both, unknown stays unknown. R40's limits are on the start, the accumulator and
+  the rule's result; the answer on a `null` list is a `null` row beside the `number` type, as
+  `size` and the arithmetic operations have (`open-decisions-proposals.md`, E23;
+  `design-rulings.md`, R40). Not checked: R40's own words put "never `null`" on the rule's
+  result, not on the operation's. If the owner means that `reduce` itself can never give
+  `null`, the answer changes to: publish refuses a `reduce` over a list that can be `null`.
+  Nothing was run; no fixture uses `reduce`.
 
 ### 5.3 An absent list against an empty one, and `blank`
 
@@ -554,6 +595,10 @@ list (31 part 03 § 5.1).
 
 - **A computed value that does not fit its format fails the node.** `null` is not validated
   (`quick-rulings.md`, #1593, point 1).
+- **A value that is `null` as a whole is empty, and not invalid.** The node's `onEmpty` then
+  acts: `accept` keeps the `null`, and `fail` fails the node with the sentence
+  (`design-rulings.md`, R67; `open-decisions-proposals.md`, E33; part 01 § 7.1). Inside a rule
+  an absent list stays distinct from an empty one (§ 5.3).
 - **A `computed` node's `onEmpty` says what an empty value does:** `accept` or `fail`
   (part 01 § 7.1). Empty is blank text or an empty list (`quick-rulings.md`, #1593), or an object
   whose every member is `null`, blank text or an empty list; a boolean, number or choice is never
@@ -581,14 +626,28 @@ list (31 part 03 § 5.1).
 
 - **`judgement`'s `answer` is a boolean or `null` at 32.** `null` means the text does not settle
   the question (`producers.md`, round 8). At 31 it is always a boolean.
-- **Publish refuses `!== false` on a `judgement`'s `answer`, and a bare `!` on it.** The sentence
-  points to `=== true` or `=== false` (`producers.md`, round 8).
-- **Why:** under § 5.1, `null !== false` is true and `!null` is true. Either would treat "could
-  not tell" as "yes" and offer a macro (`producers.md`, round 8).
+- **On a `judgement`'s `answer` a rule may write four forms only:** `=== true`, `=== false`,
+  `=== null` and `!== null` (`design-rulings.md`, R65).
+- **Publish refuses every other read of the answer:** `!== false` and a bare `!`
+  (`producers.md`, round 8), and also `!== true` and a bare read (`design-rulings.md`, R65).
+  The sentence points to `=== true` or `=== false` (`producers.md`, round 8).
+- **Why `!== false` and a bare `!`:** under § 5.1, `null !== false` is true and `!null` is
+  true. Either would treat "could not tell" as "yes" and offer a macro
+  (`producers.md`, round 8). `!== true` is the same fault mirrored: `null !== true` is true.
 - **With `=== true`, an answer of `null` leaves the macro unoffered**
   (`package-questions.md`, "Following from these").
-- **The migration rewrites `!== false` on a judgement's answer to `=== true`.** The two are
-  exactly equal on a 31 package, where the answer is never `null` (`migration-round.md`, A12).
+- **The rewriter writes an exact equivalent for each refused form:** `=== true` for
+  `!== false` and for a bare read, and `=== false` for a bare `!` and for `!== true`. Each is
+  exact on a 31 package, where the answer is never `null` (`migration-round.md`, A12;
+  `design-rulings.md`, R65).
+- **A macro choice's `if` is a bare read,** and stays one. It reads a required boolean that is
+  never `null`. The two cases differ on purpose (`design-rulings.md`, R65; part 06 § 7.2).
+- **The ruling is on a `judgement`'s `answer`.** The proposal it answers adds two things that
+  R65 does not repeat: the refusal holds inside a list operation and on an operand of `and`,
+  `or` or `!`, and a nullable boolean of any other format keeps the plain `null` rules of § 5.1
+  (`open-decisions-proposals.md`, E1).
+- **Not counted:** how many fixture rules use `!== true`, a bare `!` or a bare read of an
+  answer (`open-decisions-proposals.md`, E1, "Not checked").
 
 The condition of a macro that follows a hand-written classifier:
 
@@ -596,17 +655,11 @@ The condition of a macro that follows a hand-written classifier:
 { "===": [ { "var": "node.mentions_review.value.answer" }, true ] }
 ```
 
-| The answer | `=== true` | `=== false` | `!== false` (refused) |
-|---|---|---|---|
-| `true` | true | false | true |
-| `false` | false | true | false |
-| `null` | false | false | true |
-
-**Not ruled:** whether any other form is refused. The notes name `!== false` and a bare `!`. They
-do not say what publish does with `!== true`, with `=== null` or `!== null`, with a bare read of
-the answer as a condition or as an operand of `and` or `or`, or with a read of the answer inside
-a list operation. They also do not say whether the refusal covers a nullable boolean of any other
-classifier format, or the `judgement` format only.
+| The answer | `=== true` | `=== false` | `=== null` | `!== null` | `!== false` (refused) | `!== true` (refused) | a bare `!` (refused) | a bare read (refused) |
+|---|---|---|---|---|---|---|---|---|
+| `true` | true | false | false | true | true | false | false | true |
+| `false` | false | true | false | true | false | true | true | false |
+| `null` | false | false | true | false | true | true | true | false |
 
 A related rule sits beside this one and is part 04's: a classifier's `question` that places a
 value which can be `null` needs a guard in the node's own `if`, such as
@@ -811,7 +864,8 @@ of `"status"`.
 - **Publish refuses a header whose derived member is wrong or missing,** and names the formatter
   as the fix (`producers.md`, round 11).
 - **A member the formatter rewrites cannot stop a publish.** The guard that refuses is
-  `expect.reads` (`producers.md`, round 11, "Requiring what a read may carry").
+  `expect.reads` (`producers.md`, round 11, "Requiring what a read may carry"). A key of it
+  holds `false` and nothing else (`open-decisions-proposals.md`, E32; part 01 § 6.4).
 - **Why the members are written at all:** the files explain themselves, and an edit that makes a
   node model-derived shows as a changed member in the package's history
   (`producers.md`, round 11).
@@ -848,7 +902,7 @@ to `true`. Published without that step, the file is refused.
 | Limit | Value | What happens over it | Ruling |
 |---|---|---|---|
 | expression nodes in one rule (operations, `var`s and literals) | 1,000 | publish and import refuse, with the site and the count | 31 part 01 § 7 (`expressionNodes`) |
-| the same, for a gate publish derives | 1,000 | publish refuses the gate and never shortens it | `gates.md`, ruling 8 |
+| the same, for a gate publish derives | 1,000 | publish refuses the gate and never shortens it; the ways out are smaller conditions, or `alwaysRun` with its reason on the node | `gates.md`, ruling 8; `open-decisions-proposals.md`, E59 |
 | nesting of any JSON value in a file, a rule included | 32 levels | publish and import refuse | 31 part 01 § 7 (`jsonDepth`) |
 | a `matches` pattern | 200 code points | publish refuses | 31 part 03 § 5.3 |
 | a counted repetition in a pattern | 100 | publish refuses | 31 part 03 § 5.3 |
@@ -895,17 +949,17 @@ list operations nest, beyond the two bounds above.
 | Topic | 31 | 32 | Ruling |
 |---|---|---|---|
 | List operations | `map`, `filter`, `some`, `all`, `none` refused | allowed and typed; the element is `item.value` | `producers.md`, "The rule language" and round 6 |
-| `reduce`, `merge`, `missing_some` | refused | `merge` and `missing_some` accepted; `reduce` accepted limited to a number | `producers.md`, "The rule language" and round 10; `design-rulings.md`, R13 and R40 |
+| `reduce`, `merge`, `missing_some` | refused | `merge` and `missing_some` accepted; `reduce` accepted limited to a number. `reduce` gives `null` on a `null` list, `merge` when any operand is `null`; `missing_some` takes a minimum and literal paths (E22, E23) | `producers.md`, "The rule language" and round 10; `design-rulings.md`, R13 and R40 |
 | `first`, `last` | none | new operations of ours; `null` on an empty list | `producers.md`, "The rule language" and round 6 |
 | `item` | the innermost loop's item | also a list operation's element; `item.parent` is the next enclosing loop or list operation | `producers.md`, round 6 |
 | `item.accumulator` | none | the result so far, inside `reduce`; always a `number` | `producers.md`, the decisions of 2026-12-06; `design-rulings.md`, R40 |
-| `item.title` | none | the item's own name, inside a loop; in a loop over another loop's `.items`, that element's `title` | `names.md`, H23; `design-rulings.md`, R22 |
+| `item.title` | none | the item's own name, inside a loop, typed as data: a `string`, never `null`; in a loop over another loop's `.items`, that element's `title` | `names.md`, H23; `design-rulings.md`, R22; `open-decisions-proposals.md`, E25 |
 | A labelled choice's title | `input.<id>.title`, `node.<id>.title` | `input.<id>.value.title`, `node.<id>.value.title`; the old reads are refused | `names.md`, H32 and H33 |
 | An element of `.items` | `label` | `title` | `names.md`, H23 |
 | `blank` | text only | text or a list; true for an absent list and an empty one | `quick-rulings.md`, #1533 |
-| `transcript_text` | none; the engine flattened a transcript itself | a new operation, in a `computed` node, with `\r\n` between turns; name not confirmed | `input-kinds.md`, § Transcripts; `design-rulings.md`, R14 |
+| `transcript_text` | none; the engine flattened a transcript itself | a new custom operation, version `1.0.0`, wherever a `plaintext` operand is accepted, with `\r\n` between turns; `null` on a `null` transcript | `input-kinds.md`, § Transcripts; `design-rulings.md`, R14; `open-decisions-proposals.md`, E10 |
 | Pairing two lists | every pairing refused | allowed where publish proves every item has its match | `quick-rulings.md`, #1485 |
-| `judgement`'s `answer` | boolean | boolean or `null`; `!== false` and a bare `!` on it are refused | `producers.md`, round 8 |
+| `judgement`'s `answer` | boolean; any form may read it | boolean or `null`; a rule may write `=== true`, `=== false`, `=== null` and `!== null` only. `!== false`, a bare `!`, `!== true` and a bare read are refused | `producers.md`, round 8; `design-rulings.md`, R65 |
 | `?:`, a three-operand comparison | refused, and the author rewrites | still not stored forms; the formatter rewrites them | `producers.md`, the decisions of 2026-12-06 |
 | A native path inside a list operation | not applicable | the formatter rewrites it to `item.value.…` | `producers.md`, the decisions of 2026-12-06 |
 | Where the model flag starts | at every node whose `producer` is not `computed` | a `detect` node's output is model-derived; a `retrieve` node's is not; an input that accepts OCR or is a transcript is, which takes in every text input the migration writes | `design-rulings.md`, R11, R50 and R62 |
@@ -914,11 +968,11 @@ list operations nest, beyond the two bounds above.
 | `reproducible` on a `computed` node | `true`, written by the author | `expect.reproducible`, every leaf `true`, written by the formatter | `producers.md`, rounds 7 and 11 |
 | An unformatted file | not a notion | refused at publish and import, which name the script | `package-questions.md`, P42 |
 | Sites | a leaf's `if`; an `if` flow node's `if`; `until`; a part's `if` in `parts` | every node kind's `if`; `condition`; `stop.until`; `prompt.parts.<id>.if` | `gates.md`, ruling 1; `names.md`, rulings 4 and 5, G4 and G12 |
-| A flow node skipped by its own `if` | not possible | `.value`, `.items` and `.content` read `null` | `gates.md`, ruling 3 |
-| An empty `computed` value | no member | `onEmpty` with `accept` or `fail` | `quick-rulings.md`, #1593; `names.md`, ruling 27 |
+| A flow node skipped by its own `if` | not possible | `.value`, `.items` and `.content` read `null`, and so do `.stopped`, `.passes` and `.history` | `gates.md`, ruling 3; `open-decisions-proposals.md`, E50 |
+| An empty `computed` value | no member | `onEmpty` with `accept` or `fail`; a value that is `null` as a whole is empty | `quick-rulings.md`, #1593; `names.md`, ruling 27; `design-rulings.md`, R67 |
 | Text a rule reads | line endings are `\n` | line endings are `\r\n` | `quick-rulings.md`, #1465 |
 | A detector's offsets | none | counted in the stored `\r\n` text | `package-questions.md`, P20 |
-| `requires` | `operations` lists the custom operations used | also `first` and `last` when used | `producers.md`, "Facts found on 2026-12-06" |
+| `requires` | `operations` lists the custom operations used | also `first`, `last` and `transcript_text` when used; not `missing_some` | `producers.md`, "Facts found on 2026-12-06"; `open-decisions-proposals.md`, E10 and E22 |
 | The text formats a rule types | `plaintext`, `markdown_block`, `markdown_inline` | `plaintext`, and `markdown` narrowed with `x-layout` | `input-kinds.md`, § Text formats |
 | `null` in comparisons, arithmetic and dates | 31's rules | the same | `quick-rulings.md`, #1453 |
 | `==`, `!=`, `!!`, `log`, `substr`, `list[n]` | refused | still refused | `producers.md`, round 6 and the decisions of 2026-12-06 |
@@ -937,16 +991,20 @@ list operations nest, beyond the two bounds above.
    an unmatched item, and whether it is listed in `requires.operations` (§ 9.4).
 2. **A `\n` literal in a rule** under the line-ending switch: refused, rewritten or left; its
    meaning in each operation; and the migration's step. Left to the line-ending plan (§ 10).
-3. **`transcript_text`:** its confirmed name; its answer on `null`; the line for a turn with no
-   speaker; whether it is allowed outside a `computed` node; and
-   whether it is versioned and listed in `requires.operations` (§ 4.5).
-4. **The refusal on a `judgement` answer:** whether `!== true`, `=== null`, `!== null`, a bare
-   read of the answer, and a read inside `and`, `or` or a list operation are refused or allowed;
-   and whether the refusal covers nullable booleans of other classifier formats (§ 7).
-5. **`missing_some`:** its operands, typing and `null` answer (§ 4.4).
-6. **`reduce` on a `null` list, and `merge` with one `null` operand among several** (§ 5.2).
-7. **Reading a member of what `first` or `last` gives** (§ 4.3).
-8. **`item.title` in a rule:** whether it types as data or as text (§ 3.2).
+3. **Answered:** the name stays `transcript_text`; `null` on a `null` transcript; a turn with no
+   speaker is its text alone; allowed wherever a `plaintext` operand is accepted; versioned and
+   listed in `requires.operations` (`open-decisions-proposals.md`, E10; § 4.5).
+4. **Ruled:** on a `judgement`'s `answer` a rule may write `=== true`, `=== false`, `=== null`
+   and `!== null` only; `!== false`, a bare `!`, `!== true` and a bare read are refused
+   (`design-rulings.md`, R65; § 7).
+5. **Answered:** `missing_some` takes a literal minimum and one array of literal paths, gives a
+   `list<string>` and never `null` (`open-decisions-proposals.md`, E22; § 4.4).
+6. **Answered:** `reduce` on a `null` list gives `null`, and `merge` gives `null` when any
+   operand is `null` (`open-decisions-proposals.md`, E23; § 5.2).
+7. **Answered:** a rule may not read a member of what `first` or `last` gives; it writes `map`
+   before `last` (`open-decisions-proposals.md`, E24; § 4.3).
+8. **Answered:** `item.title` types as data in a rule, a `string` that is never `null`
+   (`open-decisions-proposals.md`, E25; § 3.2).
 9. **Ruled:** a rule may read `run.locale`, a closed choice of the supported locales
    (`design-rulings.md`, R55; § 3.1).
 10. **Ruled:** in a rule `cat` still writes a number in the invariant form
@@ -957,7 +1015,8 @@ list operations nest, beyond the two bounds above.
 12. **Bounds on list operations:** none is ruled beyond the 1,000 nodes and the 32 levels (§ 12).
 13. **The refusal sentences** for each new refusal here: a list operation's rule that is not a
     boolean, `item.parent` with nothing enclosing, a `merge` operand that is not a list, a
-    `reduce` that is not on numbers (R40), `!== false` on a judgement's answer, an unformatted file.
+    `reduce` that is not on numbers (R40), each refused form on a judgement's answer (R65), an
+    unformatted file.
     The sentences are reviewed once, in slice 6 (`names.md`, ruling 19).
 14. **Ruled:** an input is model-derived when it accepts OCR (`"ocr": true`) or is a transcript,
     and so is a rule that reads it (`design-rulings.md`, R50; §§ 3.1 and 4.5). Every migrated
@@ -970,14 +1029,9 @@ list operations nest, beyond the two bounds above.
 
 ### 15.2 Places where two notes disagree and no later ruling settles it
 
-1. **Which forms are refused on a `judgement` answer.**
-   `producers.md`, lines 894 and 895: "**Publish refuses `!== false` and a bare `!` on a
-   `judgement`'s `answer`,** pointing to `=== true` or `=== false`".
-   `migration-round.md`, lines 104 and 105: "`!== false` on a judgement's answer becomes
-   `=== true` (at 31 the answer is never `null`)."
-   The two agree on `!== false`. Neither says that `=== true` and `=== false` are the only forms
-   allowed, which is how the rule is sometimes summarised. This part states the two refusals and
-   lists the rest as not ruled (§ 7).
+1. **Ruled:** which forms are refused on a `judgement` answer. Round 8 of `producers.md` and
+   A12 of `migration-round.md` named `!== false` and a bare `!` and did not say the rest. Four
+   forms are allowed and every other is refused (`design-rulings.md`, R65; § 7).
 
 No disagreement was found between the notes and `01-files-and-members.md` on this part's topic.
 
@@ -986,6 +1040,8 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
 - **`reduce` and `item.accumulator`:** the limited form (R40) was judged to pass round 10's test
   by reading 31's checker. Nothing was run, and no fixture uses `reduce`, so the limit was
   tried on no real rule (`design-rulings.md`, "The two checks the agent owed" and R40).
+- **`reduce` on a `null` list** (`open-decisions-proposals.md`, E23): rests on a reading of
+  R40's words; nothing was run.
 - **The other roots inside a list operation:** read in the evaluator library's documentation for
   5.8.12, not run (`producers.md`, "Facts found on 2026-12-06").
 - **The cost for each element of a list operation,** under the evaluator's lock: unmeasured
@@ -1020,7 +1076,8 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
   (`gates.md`, "Left to slice 4's plan").
 - **Slice 6's plan:** the refusal sentence for each old name, such as `input.<id>.title`
   (`names.md`, "Left to slice 6's plan").
-- **The migration's rewriter:** the step that rewrites `!== false` on a judgement's answer, and
+- **The migration's rewriter:** the step that rewrites each refused form on a judgement's answer
+  (`!== false`, a bare `!`, `!== true`, a bare read; `design-rulings.md`, R65), and
   the hand edit for a gate over the size bound (`migration-round.md`, A12); the rewrite of a
   31 `.title` read (`names.md`, H32); the `computed` node that flattens a transcript
   (`input-kinds.md`, § Transcripts). Each slice adds its own steps (`migration-round.md`, A15).

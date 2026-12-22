@@ -31,6 +31,14 @@ migration is part 09; this part points to them and does not repeat them.
 - **A name is looked up package-local first, then catalogue, then built-in, and no package format
   may reuse a catalogue or built-in name** (31 part 02 § 6.3).
 - **A list of values written as a narrowing of `string` is not added** (`formats.md`, #1426).
+- **The union format of an `if` or a `case` is a format file too.** The author writes
+  `formats/<id>.json` with `anyOf` at its root, one branch for each format a body returns, and
+  the flow node's `format` names it. When every body returns one format, the node names that
+  format and no file is needed. The rewriter makes the file for a 31 node with an inline union,
+  names it from the node's id, and writes a notice (`open-decisions-proposals.md`, E57;
+  `design-rulings.md`, R28; part 01 § 14.1; part 05 § 5.3). Not counted: how many fixture `if`
+  or `case` nodes have bodies of different formats. The proposal assumes that a branch of the
+  `anyOf` may be a narrowed reference, as anywhere a `$ref` stands.
 
 Two 31 rules have nothing left to govern: "an inline schema carries no layout annotation" and "an
 agent's format is never inline" (`formats.md`, #1426).
@@ -50,7 +58,17 @@ agent's format is never inline" (`formats.md`, #1426).
 - **A package may define an enum as a format file.** 31 let a package define only object and array
   formats (31 part 02 § 4). At 32 a one-off enum needs a file, and an enum is a string
   (`formats.md`, #1426; part 01 § 1.1).
-  **Not ruled:** whether a package may define any other scalar format, such as a nullable number.
+- **A package defines no other scalar format.** A package's format file is an object, an array,
+  or an enum (plain or labelled, nullable or not). Any other scalar file, such as a nullable
+  number or a bare `string`, is refused, with 31's sentence. A nullable number is written as a
+  leaf inside an object format, or the built-in `number` is used on an input that is not
+  required (`open-decisions-proposals.md`, E4; 31 part 02 § 4). Not checked: whether 31's
+  sentence needs the word "enum" added; that is the sentence review's.
+- **A list of `check_result` is a file in each package that has a check loop.** No built-in is
+  added. The rewriter makes the file once for a package, and every check loop of the package
+  names it. The file has the fixed name `check_results`; the name awaits the owner's word
+  (`open-decisions-proposals.md`, E64; `formats.md`, #1426; part 01 § 10). Not counted: how
+  many fixture packages have a check loop.
 - **Catalogue and built-in formats carry `title` on the format and on each field, never `""`**
   (`package-questions.md`, P34).
 - **The findings format is `health_findings`,** and the health detector's entry is `health_text`
@@ -80,8 +98,12 @@ What 32 changes in the dialect:
 | Beside a `$ref`, a closed list of keywords is allowed besides `title` and `description` (§ 1.4) | `input-kinds.md`, § Text formats |
 | `x-evidence` (§ 1.6) and `"x-patientData": false` (§ 1.7) are new | `producers.md`, round 2; `patient-data.md`, ruling 9 |
 
-**Not ruled:** the dialect's id at 32 (part 01 § 14.1). The examples here write 31's id, as part 01
-does.
+**The dialect's id at 32 is `urn:consultologist:spec:32:dialect`.** The rewriter rewrites every
+format file's `$schema` to it, by rule, with no notice. The step lands in the first plan that
+changes the dialect, not in the scaffold. The built-in format ids move to `spec:32` in the same
+step (`open-decisions-proposals.md`, E5; `plan-01-scaffold.md`, D6; part 01 § 14.1). Not checked:
+which plan is the first to change the dialect; the proposal takes it to be the renames plan,
+where `title` becomes required.
 
 **What a model receives.** 31's six steps are kept (31 part 02 § 3.5): each `description` is sent;
 every `x-` keyword and `contentMediaType` is stripped; a referenced text format becomes
@@ -126,6 +148,12 @@ values, is in part 01 § 14.1. The behaviour:
 - **People see the narrowing in braces:** `markdown {block}`, `list<markdown {inline}>`,
   `document {application/pdf}` (`input-kinds.md`, § Text formats). 31's other type strings are
   kept (31 part 02 § 2.4).
+- **A type string shows `"x-evidence": "none"` as `{no evidence}`:** `judgement {no evidence}`.
+  Every other keyword value is shown as written, as in `finding {quoted}`
+  (`design-rulings.md`, R66). The stored value stays `none`; renaming it was offered and not
+  taken (`design-rulings.md`, R66).
+- **`x-patientData` is not shown in a type string** (`design-rulings.md`, R66). The mark is not
+  a type (`package-questions.md`, P44; § 1.7).
 - **The Editor's picker chooses the format, then its narrowing.** "Markdown" shows a required
   layout control that starts unset, and "Document" shows the media types as checkboxes. This is
   Editor work for Milestone 41; Milestone 40 fixes the rule (`input-kinds.md`, § Text formats).
@@ -234,8 +262,14 @@ Line endings in stored text are `\r\n` at 32, and the engine sends `\n` to a mod
 - **A `source` names one of the node's reads as `resolve.json` lists them, with no list
   position.** It is sent to the model as a closed list to choose from; the engine searches every
   text leaf of that read for the quote (`producers.md`, round 9). `resolve.json` lists a read as
-  its full path, suffix included: `"input.consult_draft.content"` (31 part 07, the `reads` row).
-  Not checked: how the `reads` list is written at 32.
+  its full path, suffix included: `"input.consult_draft.content"`, never `"input.consult_draft"`
+  (31 part 07, the `reads` row; `open-decisions-proposals.md`, E9).
+  Not checked: how the `reads` list is written at 32, and whether a read of `item.…` or of
+  `.items` may be a source.
+- **In the registry's `evidence` file, `source` is a plain `string`.** The engine sends the
+  model that string narrowed to an `enum` of the node's reads that have text, and refuses any
+  other reply as invalid. One registry file cannot hold a list that differs for each node
+  (`open-decisions-proposals.md`, E9).
 - **A source must be a read that has text.** A quoted node may not give, as a quote's source, a
   file it read as `.value` (`package-questions.md`, P43).
 - **No keyword sits beside the `evidence` reference itself** in this version
@@ -249,7 +283,7 @@ A worked example. `formats/finding.json`:
 
 ```json
 {
-  "$schema": "urn:consultologist:spec:31:dialect",
+  "$schema": "urn:consultologist:spec:32:dialect",
   "title": "Finding",
   "type": "object",
   "description": "One thing the note says, with the words that say it.",
@@ -283,6 +317,9 @@ The second writes `"producer": "quoted"` and
 
 A node that writes `"format": "finding"` with no keyword is refused at publish. So is the first
 node with `"producer": "quoted"`.
+
+A type string shows the first node's format as `finding {no evidence}` and the second's as
+`finding {quoted}` (`design-rulings.md`, R66; § 1.4).
 
 ### 1.7 `"x-patientData": false`
 
@@ -356,6 +393,11 @@ The notes give no written example of the narrowing form; this one follows ruling
 - **It is a string and may be `""` in a package's format;** a `title` of only spaces is refused
   (`names.md`, H15 and H24). In a catalogue or built-in format it is never `""`
   (`package-questions.md`, P34).
+- **A field is a property of an object:** every entry of a `properties` keyword, at any depth,
+  including the properties of an object that sits in `items` or in `$defs`. An array's `items`
+  schema and a `$defs` entry are not fields and need no `title`. The root of the file needs its
+  own `title` as a file (`open-decisions-proposals.md`, E7; `names.md`, H19). Not checked:
+  whether `title` is allowed, though not required, on an `items` schema or a `$defs` entry.
 - **A field with an empty `title` is shown by its id** (`names.md`, H24).
 - **`title` is removed from the format sent to a model,** and it is part of `formatHash` and not
   of `typeHash`, as at 31 (31 part 02 §§ 3.5 and 5.1).
@@ -365,6 +407,23 @@ The notes give no written example of the narrowing form; this one follows ruling
 
 31 required `title` only on the properties of an object input (31 part 02 § 8.1). At 32 the rule
 is the same for every format, whoever produces the value.
+
+For example, in this list format the property `heading` needs a `title`, and the `items` schema
+needs none (`open-decisions-proposals.md`, E7):
+
+```json
+{
+  "$schema": "urn:consultologist:spec:32:dialect",
+  "title": "Sections",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["heading"],
+    "properties": { "heading": { "type": "string", "title": "Heading" } }
+  }
+}
+```
 
 ### 1.9 Labelled enums
 
@@ -465,6 +524,20 @@ The refusal sentences for audio, email, DICOM and archives are not written yet
   `size` and `sha256`, with the accepted media types as an `enum` on `media_type`
   (`input-kinds.md`, § The file model). The field is `media_type`, by the case rule
   (`design-rulings.md`, R8).
+- **The catalogue's lists are the registered names of the four kinds the notes name**
+  (`open-decisions-proposals.md`, E11; `input-kinds.md`, § The kinds):
+
+  ```json
+  { "document": ["application/pdf",
+                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+    "image": ["image/jpeg", "image/png"] }
+  ```
+
+  Not checked: what strings the intake code's byte check reports; only the DOCX and PDF strings
+  were found in `src/`.
+- **TIFF is not an `image` value.** It is taken only as a scan for extraction, on a text input
+  with `ocr: true`, where the value is the extracted text and no file value exists
+  (`open-decisions-proposals.md`, E11; `package-questions.md`, P18; § 2.7).
 - **An input narrows the media types beside the reference.** Publish checks that the list is a
   subset of the catalogue's (`input-kinds.md`, § The file model):
 
@@ -474,6 +547,14 @@ The refusal sentences for audio, email, DICOM and archives are not written yet
 
 - **The template decides what a prompt gets, by the read it places.** `.value` sends the file as
   a message part; `.content` sends its text (`input-kinds.md`, § The file model).
+- **Outside a prompt, a `.value` read of a file gives the file's value:** the closed object
+  `{ media_type, size, sha256 }`, and nothing more. A rule or a template reads its members as
+  it reads any object's (`input.referral_letter.value.media_type`). Only a prompt turns
+  `.value` into the file itself. A `rendered` node and a deliverable never hold the file's
+  bytes or its text; the text is `.content`, and only where `source.extract` is set
+  (`open-decisions-proposals.md`, E12; `input-kinds.md`, § The file model). Not checked: what
+  31 does when a template prints a whole object with no renderer; the same rule would apply to
+  `{{ input.x.value }}` of a file outside a prompt.
 - **Publish refuses a file part when the node's agent does not declare that media type**
   (`input-kinds.md`, § The file model). How an agent's entry declares the media types it accepts
   is left to the slice's plan (`input-kinds.md`, § Open).
@@ -527,6 +608,10 @@ template that reads `input.referral_letter.content` is refused at publish, becau
   takes the default, and the record says the door applied it (`package-questions.md`, P10;
   § 6.3).
 - **A `document` or `image` input is refused a `default`** (`package-questions.md`, P19).
+- **A list of `document` or of `image` is refused a `default` too,** an empty list included, as
+  a single file input is (`open-decisions-proposals.md`, E13; `input-kinds.md`, § Arrays and
+  limits). Not checked: why P19 was ruled, so whether an empty-list default was meant to be
+  refused too.
 - **The default is served on `WorkflowPackages/Current`,** so a satellite can prefill too
   (`input-kinds.md`, § The input declaration).
 - **The record says when a value is the default.** The input's header entry gains a flag saying
@@ -536,6 +621,14 @@ template that reads `input.referral_letter.content` is refused at publish, becau
   rewritten by the migration, and the macros' conditions become plain reads. The default is
   `false` where the macro's `if` was `=== true` and `true` where it was `!== false`
   (`input-kinds.md`, § The input declaration; `migration-round.md`, A11).
+- **How the rewriter tells a macro choice.** An input is a macro choice when it is an optional
+  `boolean`, a macro's or macro folder's `if` reads it, and every read of it in the package is
+  `=== true`, or every read is `!== false`. The comparison is replaced by the bare read; inside
+  an `and` only that term changes. A snippet's `if` that reads it in the same form is rewritten
+  the same way. Any other optional boolean stays optional with `"default": null`, with a notice
+  where a macro reads it in another form (`open-decisions-proposals.md`, E82; part 09). Not
+  checked: whether 32's checker accepts a bare boolean read as a condition, beyond part 03 § 1
+  ("must type as a boolean").
 
 A worked example. `include_follow_up` in part 01 § 4 is `"format": "boolean"` with
 `"entry": { "required": true, "default": false }`. On Create the clinician sees the choice set to
@@ -559,6 +652,12 @@ Part 01 § 5.2 has the table of values. The behaviour:
 - **`email_body` names the input that takes an email's body:** at most one in a package, only on
   a text input. A package with none takes no body, and the body is dropped
   (`package-questions.md`, P13).
+- **The rewriter writes `"channel": "email_body"` on the input whose id is `consult_draft`,**
+  when that input is a text input and its channel is `null`. Where it is not a text input, or
+  holds another channel, it writes no channel and a notice that the package no longer takes an
+  email's body (`open-decisions-proposals.md`, E83; `migration-round.md`, A11). Not checked:
+  all 25 fixtures have an input `consult_draft` with `channel: null`; in `test/general` it is a
+  list, which P13's "text input" does not clearly cover, so that one gets the notice.
 - **`form` is unchanged:** the input is filled from a form response, on an object with at least
   one property (31 part 02 § 8.3).
 - **`transcript` and `image` are gone.** A transcript is an input whose format is `transcript`
@@ -576,8 +675,11 @@ unasked (`input-kinds.md`, § Extraction).
 
 - **`extract` is always written.** `null` means no extraction. A file input with
   `"extract": null` has only `.value` (`input-kinds.md`, § Extraction).
-  What a text input with `"extract": null` takes, beyond typed text:
-  Waits on E14 (`open-decisions-proposals.md`).
+- **`extract` decides one thing: whether the input takes a document.** A list of a text format
+  takes typed text and earlier runs' deliverables with or without it, as at 31, and takes
+  documents only with it. An earlier run's deliverable is text already and needs no extraction
+  (`open-decisions-proposals.md`, E14; 31 part 02 § 8.2; § 2.8). Not checked: how Create's
+  picker offers earlier runs today, in the code.
 - **Where the input's value is the extracted thing, `format` names the input's own format:**
   text, a transcript, rows (`package-questions.md`, P15; `design-rulings.md`, R3). For a list
   input it names the element's format (`package-questions.md`, P16).
@@ -588,6 +690,9 @@ unasked (`input-kinds.md`, § Extraction).
   file that has no text layer. It has no default. How the engine reads a page is its own choice,
   recorded on the row (`package-questions.md`, P17; `input-kinds.md`, § Extraction).
 - **`ocr` must be `false` where no page is read** (`package-questions.md`, P15).
+- **`ocr` must be `true` on an `image` input that sets `extract`.** `false` is refused at
+  publish, since it would refuse every file: an image never has a text layer
+  (`open-decisions-proposals.md`, E13; `package-questions.md`, P17).
 - **A text input takes a document only when it has an `extract`.** 31's implicit extraction
   becomes this member (`input-kinds.md`, § Extraction).
 
@@ -601,7 +706,7 @@ What it means for each kind of input:
 | `transcript` | `transcript` | `false` | the turns (§ 4) | `package-questions.md`, P15 |
 | a list of rows | the rows' format | `false`, since no page is read | the rows of a CSV or XLSX file (§ 5) | `package-questions.md`, P15; `input-kinds.md`, § The spreadsheet door |
 | `document` | `plaintext`, or `{ "$ref": "markdown", "x-layout": "block" }` | `true` or `false` | the file's text as `.content`, beside `.value` | `input-kinds.md`, § Extraction; `design-rulings.md`, R3 |
-| `image` | `plaintext` | see § 8.1, item 9 | its OCR text as `.content`, beside `.value` | `input-kinds.md`, § Extraction; `design-rulings.md`, R3 |
+| `image` | `plaintext` | `true`; `false` is refused at publish | its OCR text as `.content`, beside `.value` | `input-kinds.md`, § Extraction; `design-rulings.md`, R3; `open-decisions-proposals.md`, E13 |
 
 No row is needed for inline Markdown: an input may not be inline Markdown (§ 2.2), so P16's
 clause that refuses it an `extract` has nothing to act on (`design-rulings.md`, R6).
@@ -652,6 +757,8 @@ A template may then read `input.referral_letter.content`, and `.value` still sen
   read a text input directly.
 - **Typed inputs and extracted documents are converted to `\r\n` on arrival**
   (`quick-rulings.md`, #1465, point 5). The line endings of extracted documents were not measured.
+  A lone `\r` in them is converted; in a package file it is refused, as at 31
+  (`open-decisions-proposals.md`, E19; part 01 § 1.1).
 - **A package test pins the extraction.** It gives the extracted text, the rows or the turns, and
   the run uses them exactly as written. A test that supplies a file with no pinned text is
   refused, so tests never run OCR (`input-kinds.md`, § Extraction; `package-questions.md`, P21).
@@ -687,7 +794,7 @@ A worked example. Two fictional inputs, and the format file the second needs:
 
 ```json
 {
-  "$schema": "urn:consultologist:spec:31:dialect",
+  "$schema": "urn:consultologist:spec:32:dialect",
   "title": "Notes",
   "type": "array",
   "items": { "$ref": "markdown", "x-layout": "block" }
@@ -716,6 +823,10 @@ input, and there is still no audio input type (`design-rulings.md`, R9):
 Not checked: whether anyone uses them, and whether the Markdown service takes TIFF
 (`package-questions.md`, P18).
 
+- **TIFF is never a file value.** It is not among the `image` format's media types (§ 2.3). It
+  is taken only as a scan on a text input with `ocr: true`, where the value is the extracted
+  text (`open-decisions-proposals.md`, E11).
+
 - **A text input refuses a transcript file at 32,** with a sentence pointing to a `transcript`
   input (`input-kinds.md`, § Transcripts).
 - **The extractor picks a file's kind from its bytes,** as today (`package-questions.md`, "Read
@@ -728,6 +839,10 @@ Not checked: whether anyone uses them, and whether the Markdown service takes TI
 - **A text-format list with `extract` takes typed text, documents and earlier runs'
   deliverables,** in the order sent (`input-kinds.md`, § Arrays and limits). An element from an
   earlier run's deliverable starts out model-derived (31 part 02 § 8.2).
+- **A text-format list with `"extract": null` still takes typed text and earlier runs'
+  deliverables,** as at 31. It takes no document (`open-decisions-proposals.md`, E14; § 2.6).
+- **A list of `document` or of `image` is refused a `default`,** an empty list included
+  (`open-decisions-proposals.md`, E13; § 2.4).
 - **A deliverable released after a block is offered as a previous-run input from its release
   on,** not while blocked (`package-questions.md`, P41).
 - **No array mixes file values with typed rows** (`input-kinds.md`, § Arrays and limits).
@@ -746,12 +861,15 @@ Not checked: whether anyone uses them, and whether the Markdown service takes TI
 - **No silent default.** A package that uses locale-dependent formatting on an account with no
   locale set is refused at the start, as for the time zone (`input-kinds.md`, § The locale).
 - **A package may fix its own locale in the manifest,** and that wins over the account's
-  (`input-kinds.md`, § The locale). The member's name is not ruled (part 01 § 4).
+  (`input-kinds.md`, § The locale). The member is `locale`: one of the supported locales as a
+  string, or `null`. `null` means the package fixes none, and the account's locale applies
+  (`open-decisions-proposals.md`, E2; part 01 § 4).
 - **The supported locales are a closed list,** `en-CA` and `fr-CA` at first, with pinned ICU data
   in `lock.json` and golden outputs for each locale (`input-kinds.md`, § The locale).
 - **A job from email has no locale of its own:** the locale is an account setting
   (`package-questions.md`, "Not questions after all").
-- **The migration writes `en-CA`** as a migrated package's locale (`migration-round.md`, A11).
+- **The migration writes `"locale": "en-CA"`** in a migrated package's manifest
+  (`migration-round.md`, A11; `open-decisions-proposals.md`, E2).
 
 For example, a package with no locale of its own formats a date by a month name. On an account
 set to `fr-CA` the month name is written in French; on an account with no locale the job is
@@ -906,9 +1024,17 @@ Not measured or not checked; each is a check for the converter slice unless mark
   speech-to-text result, fills a `transcript` input directly (`input-kinds.md`, § Transcripts).
 - **An author who wants the flattened text asks for it in a `computed` node,** with a new
   operation, `transcript_text(x)`, returning `plaintext`: one `Speaker: text` line per turn, with
-  `\r\n` between turns, as every stored text (`design-rulings.md`, R14). The
-  exact name is confirmed when the spec text is written (`input-kinds.md`, § Transcripts;
-  `package-questions.md`, "Left where earlier rulings put them").
+  `\r\n` between turns, as every stored text (`design-rulings.md`, R14;
+  `input-kinds.md`, § Transcripts).
+- **The name stays `transcript_text`** (`open-decisions-proposals.md`, E10).
+- **On a `null` transcript it gives `null`; on an empty list of turns it gives `""`.** A turn
+  whose `speaker` is `null` is written as its text alone, with no prefix and no colon
+  (`open-decisions-proposals.md`, E10). Not ruled before the proposal: the empty list; `""` is
+  the proposal's reading.
+- **It is an ordinary operation,** allowed wherever a `plaintext` operand is accepted, not only
+  in a `computed` node. It is a custom operation, so it has a version (`1.0.0`), is pinned in
+  `lock.json` and is listed in `requires.operations` when used (`open-decisions-proposals.md`,
+  E10; part 03 § 4.5).
 - **Text pasted into a `transcript` input is accepted** and read line by line: each line is a
   turn, a `Name:` prefix becomes the speaker, and the times are `null`. Its origin is `typed`,
   with no extraction row (`input-kinds.md`, § Transcripts).
@@ -957,7 +1083,7 @@ Dr A. Sample: How have you been since the last visit? Any dizziness?
 Patient: Much better, and no dizziness.
 ```
 
-`transcript_text` is written here under its provisional name. The times are numbers, so a rule
+The times are numbers, so a rule
 can subtract them; how a rule reaches one turn of the list is part 03's.
 
 ## 5. The spreadsheet door
@@ -976,14 +1102,19 @@ A CSV or XLSX file fills an array-of-objects input (`input-kinds.md`, § The spr
 - **No new format is added:** the input is an ordinary list of objects, which a clinician can
   also type as rows (`input-kinds.md`, § The kinds; 31 part 02 § 8.1).
 
-Because headers match `title`s, a property whose `title` is `""` cannot be matched by a header
-that names it. The notes do not say what the door does with such a property (§ 8.1, item 11).
+- **A property whose `title` is `""` is matched by its id,** the property's name in the format.
+  The header cell must equal the id exactly, after trimming. This is the name Create shows for
+  that field, so the header a clinician copies from the screen matches
+  (`open-decisions-proposals.md`, E15; `names.md`, H24; § 1.8).
+- **Publish refuses a format on a rows input where two properties would match the same header:**
+  two equal `title`s, or one's `title` equal to another's id (`open-decisions-proposals.md`,
+  E15, added on acceptance).
 
 A worked example. `formats/lab_row.json`:
 
 ```json
 {
-  "$schema": "urn:consultologist:spec:31:dialect",
+  "$schema": "urn:consultologist:spec:32:dialect",
   "title": "Lab result",
   "type": "object",
   "required": ["test", "result", "comment"],
@@ -1000,7 +1131,7 @@ A worked example. `formats/lab_row.json`:
 
 ```json
 {
-  "$schema": "urn:consultologist:spec:31:dialect",
+  "$schema": "urn:consultologist:spec:32:dialect",
   "title": "Lab results",
   "type": "array",
   "items": { "$ref": "lab_row" }
@@ -1086,7 +1217,9 @@ by name, then by position (`package-questions.md`, "Read first" of round C). At 
 - **Every input kind is matched the same way:** a text, `document`, `image`, `transcript` or
   rows input (`design-rulings.md`, R54).
 - **The rule that the body fills the input named `consult_draft` is removed**
-  (`package-questions.md`, P12).
+  (`package-questions.md`, P12). The rewriter writes `"channel": "email_body"` on a migrated
+  package's text input `consult_draft`, so the sender sees no change
+  (`open-decisions-proposals.md`, E83; § 2.5).
 - **The rule that one unnamed attachment fills the first free input is removed,** as
   position-based (`package-questions.md`, P14). Not counted: how often senders attach unnamed
   files today (`design-rulings.md`, R54).
@@ -1122,8 +1255,12 @@ no input's id, so the whole message is refused and no job starts. The sender is 
 |---|---|---|---|
 | A `format` member | a name or an inline schema | a name, or a named format narrowed; an inline schema is refused | `formats.md`, #1426 |
 | A one-off enum, a list of X | written inline | a format file each | `formats.md`, #1426 |
-| A package's formats | object and array formats only | also an enum, which is a string | `formats.md`, #1426; part 01 § 1.1 |
+| A package's formats | object and array formats only | also an enum, which is a string; no other scalar file | `formats.md`, #1426; part 01 § 1.1; `open-decisions-proposals.md`, E4 |
+| The dialect's id | `urn:consultologist:spec:31:dialect` | `urn:consultologist:spec:32:dialect` in every format file, written by the rewriter | `open-decisions-proposals.md`, E5 |
+| The union format of an `if` or `case` | written in the node's `format` | a format file with `anyOf` at its root | `open-decisions-proposals.md`, E57 |
+| A list of `check_result` | written inline on each check loop | the package's format file `check_results` | `open-decisions-proposals.md`, E64 |
 | Beside a `$ref` | `title` and `description` only | also the closed list: `x-layout`, the `media_type` list, `x-evidence`, `"x-patientData": false` | `input-kinds.md`, § Text formats |
+| A type string | braces for a list of values | also braces for a narrowing: `markdown {block}`, `finding {quoted}`, `judgement {no evidence}`; `x-patientData` is not shown | `input-kinds.md`, § Text formats; `design-rulings.md`, R66 |
 | Markdown | `markdown_block`, `markdown_inline` | `{ "$ref": "markdown", "x-layout": "block" }` and `… "inline"`; a bare `markdown` is refused | `input-kinds.md`, § Text formats |
 | The layout keyword | `x-markdown`, at a format's root | `x-layout`, beside the reference | `input-kinds.md`, § Text formats |
 | The inline layout's description | 31's wording | the new wording of § 1.5 | `formats.md`, #1522 |
@@ -1148,8 +1285,8 @@ no input's id, so the whole message is refused and no job starts. The sender is 
 | Reading `.vtt` and `.srt` | the engine's own readers | libse, with a check for a corrupt file | `input-kinds.md`, "Reading the files" |
 | A spreadsheet | not accepted | fills a list of rows through `extract` | `input-kinds.md`, § The spreadsheet door |
 | A per-run macro choice | an optional boolean, read as `=== true` or `!== false` | a required boolean with a default | `input-kinds.md`, § The input declaration |
-| The locale | invariant only | `run.locale`, and a locale in the manifest | `input-kinds.md`, § The locale |
-| An email's body | fills the input named `consult_draft` | fills the input whose channel is `email_body` | `package-questions.md`, P12 and P13 |
+| The locale | invariant only | `run.locale`, and `locale` in the manifest | `input-kinds.md`, § The locale; `open-decisions-proposals.md`, E2 |
+| An email's body | fills the input named `consult_draft` | fills the input whose channel is `email_body`; the rewriter writes that channel on a text input `consult_draft` | `package-questions.md`, P12 and P13; `open-decisions-proposals.md`, E83 |
 | An unnamed attachment | fills the first free input | refuses the whole message, and the sender is told which file | `package-questions.md`, P14; `design-rulings.md`, R54 |
 | Matching an attachment to an input | by name, then by position | the file's name before its extension equals the input's id, with case ignored | `design-rulings.md`, R54 |
 | A required input left out of an email | the job is refused | it takes its `default` if it has one | `package-questions.md`, P10 |
@@ -1160,30 +1297,32 @@ no input's id, so the whole message is refused and no job starts. The sender is 
 
 ### 8.1 Gaps
 
-1. **Package scalar formats.** A package may define an enum file; whether it may define any
-   other scalar format is not said (§ 1.2).
-2. **The dialect's id at 32,** and the registry file of the closed list: its name and member
-   names (part 01 §§ 1.3 and 14.1). Also not said: what the registry's `markdown` format file
-   itself holds, since "there is no bare `markdown` whose own description could be sent".
-3. **What counts as a "field" for the required `title`:** a property certainly; an array's
-   `items` schema and an entry of `$defs` are not mentioned (§ 1.8).
-4. **How `x-evidence` and `x-patientData` are shown in a type string.** Braces are shown only for
-   `x-layout` and the `media_type` list (§ 1.4).
-5. **The `evidence` format's `source` member:** its stored type. The notes say only that it names
-   a read and is sent to the model as a closed list (§ 1.6).
-6. **The name of `transcript_text`** (§ 4).
-7. **The exact media-type strings** in the `document` and `image` formats. The notes name the
-   kinds (PDF, DOCX, JPEG, PNG) and write only `application/pdf`. Whether TIFF can be an `image`
-   value, and not only a scan for extraction, is not said (§§ 2.3 and 2.7).
-8. **A `.value` read of a file outside a prompt:** what a `rendered` node, a deliverable or a
-   rule gets from it (§ 2.3).
-9. **`ocr` on an `image` input,** where `false` would refuse every file; and whether a list of
-   `document` or `image` may carry a `default`, since P19 names only the two formats (§§ 2.4 and
+1. **Answered:** a package may define an enum file and no other scalar format
+   (`open-decisions-proposals.md`, E4; § 1.2).
+2. **Answered, in part:** the dialect's id at 32 is `urn:consultologist:spec:32:dialect`
+   (`open-decisions-proposals.md`, E5; § 1.3). Still not ruled: the registry file of the closed
+   list, its name and member names (part 01 § 1.3). Also not said: what the registry's
+   `markdown` format file itself holds, since "there is no bare `markdown` whose own description
+   could be sent".
+3. **Answered:** a field is a property of an object, at any depth; an array's `items` schema and
+   an entry of `$defs` are not fields (`open-decisions-proposals.md`, E7; § 1.8).
+4. **Ruled:** a type string shows `"x-evidence": "none"` as `{no evidence}` and every other
+   keyword value as written; `x-patientData` is not shown (`design-rulings.md`, R66; § 1.4).
+5. **Answered:** the `evidence` format's `source` is stored as a plain `string`, narrowed to an
+   `enum` of the node's reads when it is sent (`open-decisions-proposals.md`, E9; § 1.6).
+6. **Answered:** the name stays `transcript_text`; its other rules are in § 4
+   (`open-decisions-proposals.md`, E10; § 4).
+7. **Answered:** the media types are the four registered names in § 2.3, and TIFF is not an
+   `image` value (`open-decisions-proposals.md`, E11; §§ 2.3 and 2.7).
+8. **Answered:** outside a prompt a `.value` read of a file gives the closed object
+   `{ media_type, size, sha256 }` (`open-decisions-proposals.md`, E12; § 2.3).
+9. **Answered:** `ocr` must be `true` on an `image` input that sets `extract`, and a list of
+   `document` or `image` is refused a `default` (`open-decisions-proposals.md`, E13; §§ 2.4 and
    2.6).
-10. **A text input with `"extract": null`:** whether it still takes an earlier run's deliverable.
-    The notes speak only of a list "with `extract`" (§ 2.8).
-11. **The spreadsheet door and an empty `title`:** headers match `title`s, and a `title` may be
-    `""` (§ 5).
+10. **Answered:** a text-format list with `"extract": null` still takes an earlier run's
+    deliverable (`open-decisions-proposals.md`, E14; §§ 2.6 and 2.8).
+11. **Answered:** a property whose `title` is `""` is matched by its id, and publish refuses two
+    properties that would match one header (`open-decisions-proposals.md`, E15; § 5).
 12. **`WorkflowPackages/Current` at 32,** beyond serving the default (§ 6.2).
 13. **Ruled:** a file fills the input whose id equals the file's name before its extension, with
     case ignored; one file that matches no input refuses the whole message; every input kind is

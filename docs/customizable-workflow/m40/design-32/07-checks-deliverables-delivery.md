@@ -373,7 +373,8 @@ fixed text counts as content (31 part 06 § 6.6).
 
 **An object-format deliverable is empty** when every member of its value is `null`, blank text
 or an empty list. A boolean, a number or a choice is never empty (`package-questions.md`, P32;
-`design-rulings.md`, R24). Its `onEmpty` then acts as the table below says. This changes 31,
+`design-rulings.md`, R24). A value that is `null` as a whole is empty too, and not invalid
+(`design-rulings.md`, R67). Its `onEmpty` then acts as the table below says. This changes 31,
 where such a deliverable was never empty and `whenEmpty` had no effect on it (31 part 06
 § 6.6).
 
@@ -787,8 +788,10 @@ say on every blocked deliverable (`review-delivery.md`, ruling 3).
   again (`package-questions.md`, P40).
 - **Where the folder's bundle is `zip`, "sent alone" is a plain attachment:** the one
   password-protected PDF, named for the deliverable, with no archive. Nothing of the bundle's
-  form is repeated (`open-decisions-proposals.md`, E73; `package-questions.md`, P40). E73 does not say
-  what is sent where § 5.2 gives the link-only message. **Not checked:** the other reading.
+  form is repeated (`open-decisions-proposals.md`, E73; `package-questions.md`, P40).
+- **E73 covers only the case where a PDF is sent.** A folder without `pdf`, or an account with
+  no document password, gets the link-only message, as at any delivery
+  (`design-rulings.md`, R45; § 5.2). **Not checked:** the other reading of E73.
   31's code puts a bundle's PDFs in one archive named for the folder and the job, also when
   only one document was released, so an archive of one would carry the same file name as the
   archive already sent.
@@ -1106,7 +1109,9 @@ Delivery, release, copy and the log:
 15. **Ruled:** a blocked deliverable in a job that failed cannot be released
     (`design-rulings.md`, R43; § 6.1).
 16. **Answered:** a released deliverable from a `zip` bundle is sent as a plain attachment,
-    with no archive (`open-decisions-proposals.md`, E73; § 6.2).
+    with no archive, where a PDF is sent. A folder without `pdf`, or an account with no
+    document password, gets the link-only message
+    (`open-decisions-proposals.md`, E73; `design-rulings.md`, R45; § 6.2).
 17. **Ruled:** the message after a release is an ordinary delivery message
     (`design-rulings.md`, R44; § 6.2).
 18. **What an email sender is told** when their deliverable is blocked, and after a release

@@ -240,8 +240,8 @@ What the row records about what answered the node:
 | `agent` | the model entry's name and version, beside the agent's | `producers.md`, round 11 |
 | `agent` | what the service reported about the model, on every row | `producers.md`, round 11 |
 | `agent` | that the model's identity was declared, not verified | `producers.md`, round 11 |
-| `detect` | the detector and its version, in a `detector` member shaped as the `agent` member is; its model version | `producers.md`, round 3 |
-| `detect` | the model entry's name and version, as for an agent | `producers.md`, round 11 |
+| `detect` | the detector and its version, in a `detector` member shaped as the `agent` member is | `producers.md`, round 3 |
+| `detect` | the model entry the detector names and that entry's version, as for an agent. The row holds no separate model version of the detector's: a detector entry carries no `modelVersion`, and the model's version is the model entry's | `producers.md`, round 11; `design-rulings.md`, R73 |
 | `retrieve` | the service and its version | `producers.md`, round 5 |
 | `retrieve` | the edition of the source, beside the reply's hash | `producers.md`, round 4; `package-questions.md`, P24 |
 
@@ -252,6 +252,11 @@ What the row records about what answered the node:
   hashes kept for life, text for seven days, nothing in telemetry (`producers.md`, round 4).
   **Not ruled:** the member. A 31 node row has no `reads` member (`reconciliation.md`,
   point 16).
+- **A detector row names the model entry and its version.** Round 3 had the row record "the
+  detector and its model version". Round 11 replaces round 3 here: a new model version is a
+  new version of the model entry, and the detector's entry does not change
+  (`design-rulings.md`, R73; part 04 § 3.3). The model entry's `identity.version` holds the
+  publisher's own version of the model (`design-rulings.md`, R75).
 - **Not ruled:** what the row's `binding` object holds. 31 writes
   `binding: { format, producer, via }` on an agent row (31 part 08 § 4.1). Round 10 removed
   `bindings.json` and dropped `via`; "what the row's `binding` holds after that is not ruled; it
@@ -286,6 +291,10 @@ What the row records about what answered the node:
   carries the quote or the nearby passage (`design-rulings.md`, R20).
 - **Only the value the node finally accepted is the row's output.** Retries are recorded on the
   row as at 31 (`producers.md`, round 11, "The comparison").
+- **A value that is `null` as a whole is empty, and not invalid.** It is handled by the node's
+  `onEmpty`, on every kind that carries one, and nothing is recorded in `invalid` for it:
+  `null` is not validated against the format. Where the action is `accept`, the `null` is the
+  row's output (`design-rulings.md`, R67; `quick-rulings.md`, #1593; part 04 § 10.3).
 - **Not ruled:** the names of the two retry numbers on the row; how the row shows an `onEmpty`
   retry or an `onFailure` of `fail` (part 01 § 7.1); and whether a `detect` or `retrieve` call
   counts against `jobAgentCalls` (`reconciliation.md`, point 19).
@@ -697,7 +706,9 @@ What a release does to the record:
   (`review-delivery.md`, ruling 11). An `emr` or `zip` destination stays recorded as not sent
   (`package-questions.md`, P39). A blocked deliverable in a bundle is sent alone
   (`package-questions.md`, P40), as a plain attachment with no archive
-  (`open-decisions-proposals.md`, E73; part 07 § 6.2).
+  (`open-decisions-proposals.md`, E73; part 07 § 6.2). E73 covers only the case where a PDF is
+  sent: a folder without `pdf`, or an account with no document password, gets the link-only
+  message (`design-rulings.md`, R45).
 - **The sealed row does not change.** The deliverable's row stays as it was sealed, and the
   release and its deliveries are entries in `events` (`review-delivery.md`, ruling 7).
 - **A release does not change how long the text is kept:** seven days from the job, with its
@@ -938,9 +949,12 @@ A `for` node's entry, the same way:
 ### 12.4 What `lock.json` pins
 
 - **The version of each agent and detector a node names with `using`.** `using` holds only the
-  name (`producers.md`, round 11).
+  name (`producers.md`, round 11). The version pinned is the one the catalogue's `current` map
+  names at publish (`design-rulings.md`, R71).
 - **The model entry's version** for each agent and detector. A published package version keeps
-  the model it was published with (`producers.md`, round 11).
+  the model it was published with (`producers.md`, round 11). A detector's entry carries no
+  model version of its own, so this pin is the only one for its model
+  (`design-rulings.md`, R73).
 - **A service's edition,** through its catalogue entry's version. A published package keeps the
   edition it was published with (`package-questions.md`, P24).
 - **The registry file of keywords that may sit beside a `$ref`** (`input-kinds.md`, § Text

@@ -152,7 +152,9 @@ The line-ending rules for Markdown bodies are in § 16.
   R55). With that list go the patterns that count as locale-dependent formatting, and whether
   the case mapping of `string.upcase`, `string.downcase` and `string.capitalize` stays
   invariant.
-- **Not ruled:** the name of the manifest member that fixes the locale (part 01 § 4).
+- **The manifest member that fixes the locale is `locale`:** one of the supported locales as a
+  string, or `null`. `null` means the package fixes none, and the account's locale applies
+  (`open-decisions-proposals.md`, E2; part 01 § 4).
 
 ### 2.7 Run spots
 
@@ -173,7 +175,7 @@ The table is 31's (31 part 05 § 3.1) with the changes of the placements and mac
 | snippet body | what the template that places it reads and places | what that template may not | 31 part 05 § 3.2; `placements.md`, "What may nest" |
 | question (a node's, or a macro's `classifier.question`) | simple placements of package text and kept leaves (§ 13.3) | a body `if`, a `for`, a renderer pipe; a free input; an open node output; `profile.*`, in a macro's question and in the question of a classifier node written by hand | `producers.md`, round 8; `gates.md`, ruling 13; `design-rulings.md`, R49 and R64 |
 | marker sentence | plain text, and snippets that are plain text only (§ 11.3) | everything else, `profile.*` included | `macros-round.md`, M19 and M20; `design-rulings.md`, R49 |
-| classifier body | what a node's body reads; checked at each place the macro is placed | `profile.*`; see § 13.2 | `package-questions.md`, P7; `design-rulings.md`, R49 |
+| classifier body | what a node's body reads; checked at each place the macro is placed. Inside a function, what a prompt there may read (§ 13.2; not tried on any package) | `profile.*`; inside a function `input.*`, a node outside and `run.*`; see § 13.2 | `package-questions.md`, P7; `design-rulings.md`, R49 and R70; `open-decisions-proposals.md`, E54 |
 | `rendered` node | `node.*`, `input.*`, `check.*`, `item`, `pass`, `param`, `snippet.*`, the `renderer.` pipe, `run.*` | `profile.*`, `part.*`, `macro.*`, `deliverable.*` | 31 part 05 § 3.1; `macros-round.md`, M3 |
 | renderer | its piped `value` only | everything else, the `renderer.` pipe included | 31 part 05 § 3.1 |
 | deliverable | `node.*`, `input.*`, `snippet.*`, `check.*` (not its own), `profile.*`, `run.*`, the `renderer.` pipe | `item` and `pass` outside its own `for`, `part.*`, `macro.*`, `deliverable.*` | 31 part 05 § 3.1; `macros-round.md`, M3 |
@@ -445,12 +447,19 @@ own (part 01 § 12.2).
 - **A per-run choice is a required boolean input with a default,** and the macro's `if` is a
   plain read of it, `{ "var": "input.<id>.value" }` with no comparison
   (`input-kinds.md`, § The input declaration). 31 used an optional boolean read
-  as `=== true` or `!== false`.
+  as `=== true` or `!== false`. The rewriter replaces that comparison by the bare read; inside
+  an `and` only that term changes. A snippet's `if` that reads the input in the same form is
+  rewritten the same way (`open-decisions-proposals.md`, E82; part 02 § 2.4).
 - **A macro with a `classifier` is offered only when its `if` holds and the classifier answers
   `true`** (§ 13).
 - **A hand-written classifier node stays allowed:** the `if` reads `node.<id>.value.answer`.
-  Publish refuses `!== false` and a bare `!` on a `judgement`'s `answer`, and points to
-  `=== true` or `=== false`, because at 32 the answer may be `null` (`producers.md`, round 8).
+  On a `judgement`'s `answer` a rule may write four forms only: `=== true`, `=== false`,
+  `=== null` and `!== null`. Publish refuses `!== false` and a bare `!`, because at 32 the
+  answer may be `null`, and also `!== true` and a bare read (`producers.md`, round 8;
+  `design-rulings.md`, R65; part 03 § 7).
+- **The two cases differ on purpose.** A macro choice's `if` is a bare read of a required
+  boolean that is never `null`. A read of a `judgement`'s `answer` is never bare
+  (`design-rulings.md`, R65).
 
 ### 7.3 The `instruction`
 
@@ -690,9 +699,13 @@ point give these numbers.
 - **A classifier generated for a macro placed in a part, or in a folder with an `if`, is asked
   only when every `if` above it holds,** as for a macro inside a macro. A macro placed only
   inside a part whose `if` is false has no question asked (`design-rulings.md`, R17).
-- **Not ruled:** a macro placed at two places in one node, where every `if` above one placement
-  holds and an `if` above the other does not. It has one classifier (§ 13.1), and R17 does not
-  name this case.
+- **A macro placed at two places in one node, where every `if` above one placement holds and an
+  `if` above the other does not, has its one classifier called once.** The classifier is asked
+  when the macro's own `if` holds, the placing node runs, and every `if` above at least one of
+  the placements holds. It is not called when no placement can be offered. Its answer serves
+  each placement that is offered (`open-decisions-proposals.md`, E45; `gates.md`, rulings 6
+  and 15; § 13.1). Not checked: how the generated classifier's gate is written in
+  `resolve.json`; nothing was tried on a package.
 
 ### 10.2 Cycles and depth
 
@@ -870,7 +883,9 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   each item (`gates.md`, ruling 15).
 - **Where the macro is placed in a part, or sits in a folder with an `if`, the classifier is
   asked only when every `if` above it holds** (`design-rulings.md`, R17; § 10.1).
-- **A macro placed twice in one node still has one classifier** (`gates.md`, ruling 15).
+- **A macro placed twice in one node still has one classifier** (`gates.md`, ruling 15). It is
+  called once, when every `if` above at least one of the placements holds
+  (`open-decisions-proposals.md`, E45; § 10.1).
 - **Each question is its own model call.** The switch that combines classifiers is not built in
   Milestone 40 (`package-questions.md`, P3).
 - **A generated classifier fails, retries and is recorded as any agent node is**
@@ -892,15 +907,49 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   (`package-questions.md`, P7, which replaces a sentence of `gates.md`, ruling 14).
 - **`profile.*` is refused in the body.** It is sent to a model, and the clinician's details are
   never sent to one (`design-rulings.md`, R49).
-- **Not ruled:** whether the body may place a snippet with an `if`, and that it may place no
-  part and no macro. The struct has no `parts` member, and a `judgement` reply is an object,
-  where a marker has no place; no ruling states either refusal for this body.
+- **The body is an agent node's body, so it may place a snippet, with or without an `if`.** The
+  snippet's `if` is decided at that placement, as everywhere (`open-decisions-proposals.md`,
+  E43; `package-questions.md`, P7).
+- **A macro placement is refused in the body,** because the classifier's format is `judgement`,
+  an object. **A part placement is refused.** Both use the sentences a hand-written classifier
+  node would get (`open-decisions-proposals.md`, E43; 31 part 05 §§ 7.2 and 8.3). Not checked:
+  31's sentence for a macro placed by a node with an object format was not looked up by its id.
+- **Not ruled:** whether a part declared in the struct's `prompt.parts` may be placed in the
+  body. E43 gave as its reason that the struct declares no parts. R68 is later and gives the
+  struct the whole `prompt`, `parts` included (§ 13.4; § 21.2).
+- **Inside a function the body may read what a prompt inside that function may read:**
+  `param.<id>`, the function's own nodes, `item` and `pass` of loops inside it, and snippets the
+  function owns or lists in `uses`. Not tried on any package (`open-decisions-proposals.md`,
+  E54; `design-rulings.md`, R70).
+- **A read of `input.*`, of a node outside, or of `run.*` is refused at that placement,** with a
+  sentence that names the macro and the place. Not tried on any package
+  (`open-decisions-proposals.md`, E54; `design-rulings.md`, R70).
+- **The macro's `if` still may not name a `param`** (§ 7.2). Not tried on any package
+  (`open-decisions-proposals.md`, E54; `design-rulings.md`, R70).
+- **So a macro whose body reads `input.consult_draft` cannot be placed both at the top level and
+  inside a function.** The author writes two macros over one shared snippet. Not tried on any
+  package: no fixture defines a function (`open-decisions-proposals.md`, E54;
+  `design-rulings.md`, R70; part 05 § 6).
 
 ### 13.3 `question`
 
 - **It follows the rules of a classifier node's `question`** (`gates.md`, ruling 13): plain
   language, an array of lines, not blank.
 - **The engine places it after the body** (`producers.md`, round 8; `package-questions.md`, P7).
+- **The engine sends the body, then one blank line, then the question's lines,** joined as a
+  part's lines are. This is the text the three edited 31 classifiers send today, so splitting
+  the question out of the body changes no prompt. No marker sentence is ever sent to a
+  classifier, so the two never meet (`open-decisions-proposals.md`, E41; `macros-round.md`,
+  M13; § 11.2). This is text a model sees: the join and the place after the body have not been
+  tried on a model (N2). Not decided: whether trailing blank lines of a body are trimmed before
+  the join.
+
+  ```text
+  {{ input.consult_draft.content }}
+
+  Does the draft book a follow-up visit?
+  ```
+
 - **A macro keeps one question** (`gates.md`, ruling 16; the option of several was withdrawn on
   2026-12-21).
 - **It may place package text and any kept leaf:** a snippet, the `item` of a loop over a snippet
@@ -914,14 +963,38 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
 - **A labelled choice's title is placed as `{{ input.<id>.value.title }}`** (`names.md`, H32).
 - **`item` in a macro's question:** it is allowed, and publish then refuses any placement of that
   macro outside a loop over a snippet folder (`macros-round.md`, M15).
+- **Inside a function, a loop over a parameter is a loop over a snippet folder when every call
+  passes that parameter a snippet folder.** Publish checks it at each call. Such a macro may
+  then be placed inside the loop, and publish refuses a call that passes the parameter data.
+  Not tried on any package; the refusal's sentence is not written
+  (`open-decisions-proposals.md`, E53; `design-rulings.md`, R70; part 05 § 6).
+- **`{{ item.title }}` may be placed in a question,** wherever a question may place `item`:
+  inside a loop over a snippet folder. There it is the file's own `title`, or the loop's `title`
+  and the position: package text, never patient data, and kept for life with the rendered
+  question. M15's refusal covers it as it covers any `item` read
+  (`open-decisions-proposals.md`, E42; `names.md`, H30; `design-rulings.md`, R33). Not checked:
+  the wider reading, by which `item.title` in a loop over data is package text too; round 8 and
+  M15 name only the folder loop, and the proposal keeps to them.
 - **A question that places only snippet values is rendered in full at publish.** `resolve.json`
   holds the question's template and its reads; the record holds it as rendered
   (`producers.md`, round 8), and keeps the rendered question for life
   (`design-rulings.md`, R33).
 - **The guard for a value that can be `null` sits in the macro's own `if`,** which gates its
   classifier. Publish refuses the question otherwise (`design-rulings.md`, R18).
-- **Not ruled:** how a snippet placement is spelled inside a question, which the macros round
-  marked "not re-read"; and whether a snippet placed in a question may have an `if`.
+- **A snippet is placed in a question as everywhere:** `{{ snippet.<id>.content }}`, and
+  `{{ snippet.<folder>.<id>.content }}` for a folder item; the bare form is refused
+  (`open-decisions-proposals.md`, E44; `macros-round.md`, M2 and M9).
+- **A snippet placed in a question must have `"if": null`,** and may itself place only what a
+  question may place. Publish refuses the question otherwise (`open-decisions-proposals.md`,
+  E44; `macros-round.md`, M20). For example:
+
+  ```json
+  { "question": ["Does the note cover {{ snippet.review_topic.content }}?"] }
+  ```
+
+- **Not checked:** whether the block form `{{~ … }}` is allowed in a question line; whether
+  M20's other two conditions (no `{{ … }}` in the snippet's body, the format `plaintext`)
+  should apply to a question as well.
 
 ### 13.4 `producer`, `format`, `using` and the settings
 
@@ -936,16 +1009,26 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   (`design-rulings.md`, R20).
 - **`using` names the agent that answers.** Neither the placing node's `using` nor a package
   default is used (`package-questions.md`, P2).
-- **`onInvalid`, `onFailure` and `expect` are written as on an agent node**
-  (`package-questions.md`, P2).
+- **The struct has what a hand-written classifier node has:** the eight members of P2, and
+  `onEmpty` and the whole `prompt` (`format`, `parts`, `markers`) (`design-rulings.md`, R68;
+  `open-decisions-proposals.md`, E40; part 01 § 12.1).
+- **`onInvalid`, `onEmpty`, `onFailure` and `expect` are written as on an agent node,** each by
+  the author. `expect` has `reproducible` and `reads` (`package-questions.md`, P2;
+  `open-decisions-proposals.md`, E40; `design-rulings.md`, R68).
+- **`prompt.markers` never acts on a classifier,** as on a hand-written one: no marker is ever
+  offered there (§ 11.2). The author still writes the member (`design-rulings.md`, R68;
+  `open-decisions-proposals.md`, E40).
+- **The migration writes the values that keep 31:** `onEmpty` from the node's `failIfEmpty`
+  (`null` becomes `accept`), `"reads": {}`, `prompt.format` `plaintext`, the node's `ordered`,
+  and `"parts": null` (`open-decisions-proposals.md`, E40; `design-rulings.md`, R68).
+- **These are settings of a call that a model answers.** The generated classifier has not been
+  tried on a model (N2). Not checked: all 9 `judgement` nodes in the fixtures have
+  `"failIfEmpty": null` and `"ordered": false`, so no fixture has a sentence to carry over. A
+  judgement is empty only when `answer` is `null` and `reason` is blank
+  (`package-questions.md`, P32); that case was not tried (`open-decisions-proposals.md`, E40).
 - **`expect.reproducible` names every leaf of the classifier's format,** each with `true` or
   `false`. A list is one leaf, so `evidence` is named once. A bare `true` or `false` is not
   written on an object format (`design-rulings.md`, R2).
-- **Not ruled, as part 01 § 20.1 lists:** whether the struct has `onEmpty`; whether its `expect`
-  has `reads`; and the `prompt.format` and `prompt.markers` of the generated node, which M10
-  requires "on every agent node". P2 names `onInvalid`, `onFailure` and `expect` and does not
-  name `onEmpty`.
-  Waits on E40 (`open-decisions-proposals.md`).
 
 ### 13.5 One text under several questions
 
@@ -973,17 +1056,22 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
     "producer": "quoted",
     "format": { "$ref": "judgement", "x-evidence": "quoted" },
     "using": "judgement_strict",
+    "prompt": { "format": "plaintext", "parts": null,
+                "markers": { "ordered": false, "sentence": true } },
     "body": ["{{ input.consult_draft.content }}"],
     "question": ["Does the note ask the patient to come back for a review?"],
     "onInvalid": { "action": "retry", "sentence": true },
+    "onEmpty": { "action": "accept", "sentence": false },
     "onFailure": { "action": "retry", "sentence": true },
-    "expect": { "reproducible": { "answer": false, "reason": false, "evidence": false } }
+    "expect": { "reproducible": { "answer": false, "reason": false, "evidence": false },
+                "reads": {} }
   }
 }
 ```
 
 The body is as in § 8.4. `expect.reproducible` names each leaf of the `judgement`; the list
-`evidence` is one leaf (`design-rulings.md`, R2).
+`evidence` is one leaf (`design-rulings.md`, R2). `prompt` and `onEmpty` are written as on a
+hand-written classifier node; `markers` has no effect here (`design-rulings.md`, R68).
 
 What happens, for `nodes/draft_plan.md`, which places the macro:
 
@@ -1002,7 +1090,7 @@ What happens, for `nodes/draft_plan.md`, which places the macro:
 ### 13.7 Example: `item` in a question, and one text under two questions
 
 A macro whose question places `item`, `macros/section_reminder.md`. The classifier's two
-template members:
+template members, a fragment of the struct; its other members are as in § 13.6:
 
 ```json
 {
@@ -1131,8 +1219,10 @@ text. The migration writes such a node by rule, so no document changes
   hard-break rule (`formats.md`, #1546). 31 never warned a prompt or a part.
 - **A block Markdown read stands alone on its line,** and one with text beside it is refused in
   a Markdown body (31 part 05 § 2.6, with 32's format name).
-- **Not ruled:** whether that refusal also applies to a Markdown prompt. 31 says "a prompt and a
-  part are not judged"; `formats.md` names only the warning and the hard-break rule.
+- **That refusal does not apply to a prompt or a part,** whatever `prompt.format` is: a prompt
+  and a part are not judged, as at 31. On a Markdown prompt the member turns on the
+  single-line-ending warning and the hard-break rule, and nothing else
+  (`open-decisions-proposals.md`, E48; 31 part 05 § 2.6; `formats.md`, #1546).
 
 ### 16.4 Not settled for line endings
 
@@ -1140,7 +1230,10 @@ text. The migration writes such a node by rule, so no document changes
   `instruction` with `\n` (31 part 05 §§ 7.1 and 8.1). The line-ending ruling names the part's
   join and a `\n` written in a rule's literal as needing "a rule in the switch's plan"
   (`quick-rulings.md`, #1465). It does not name `instruction`, `question` or `classifier.body`.
-- **A lone `\r` in a package file:** refused, as at 31, or converted (part 01 § 1.1).
+- **Settled: a lone `\r` in a package file is refused,** as at 31, at import and at publish.
+  Only `\n` and `\r\n` are normalised, now to `\r\n`. A lone `\r` is converted in a model's
+  reply, a typed input and an extracted document, never in a package file
+  (`open-decisions-proposals.md`, E19; part 01 § 1.1).
 - **Not checked in the notes:** how the dialect's `~` marker, and the dropping of a macro body's
   one final line ending, behave on `\r\n` text. 31's rules were written for text stored with
   `\n` (31 part 05 § 2.6).
@@ -1157,9 +1250,9 @@ text. The migration writes such a node by rule, so no document changes
 | each placing node | an `agent` node with a text format that suits the macro's format | 31 part 05 § 8.3 |
 | the chains | no cycle; nesting at most 15 | `placements.md`, "What may nest" |
 | `prompt.markers` | present on every agent node; `sentence` is `true` or a string; a string holds only plain text and plain snippets, and no `profile.*` | `macros-round.md`, M10, M19 and M20; `design-rulings.md`, R49 |
-| each `classifier` | the body at each place the macro is placed; the question's rules; `item` only for a macro placed inside loops over a snippet folder; no `profile.*` in the body or the question | `package-questions.md`, P7; `macros-round.md`, M15; `design-rulings.md`, R49 |
+| each `classifier` | every member of part 01 § 12.1 is written, `onEmpty` and `prompt` included (`design-rulings.md`, R68); the body at each place the macro is placed; the question's rules; `item` only for a macro placed inside loops over a snippet folder; no `profile.*` in the body or the question | `package-questions.md`, P7; `macros-round.md`, M15; `design-rulings.md`, R49 |
 | a classifier node's `question`, written by hand | no `profile.*`, as in a macro's `question` | `design-rulings.md`, R64 |
-| a `judgement`'s `answer` in a condition | `!== false` and a bare `!` are refused | `producers.md`, round 8 |
+| a `judgement`'s `answer` in a rule | only `=== true`, `=== false`, `=== null` and `!== null`; `!== false`, a bare `!`, `!== true` and a bare read are refused | `producers.md`, round 8; `design-rulings.md`, R65 |
 
 The publish report lists every node whose `markers.sentence` is the author's own, and prints
 each such sentence in full (`macros-round.md`, M12 and M20).
@@ -1214,8 +1307,12 @@ The rewriter's steps for this topic; part 09 has the whole migration:
 | `prompt.format` is `plaintext` on every agent node | `formats.md`, #1546 |
 | the 30-to-31 migration's wording on how to write a marker is removed from each instruction where it is found; wording an author changed is left; each file is reported | `macros-round.md`, M16 |
 | a hand-wired classifier that only its macro's `if` reads is moved into the macro's `classifier` struct with its body unchanged; the `question` is a hand edit | `gates.md`, ruling 14; `migration-round.md`, A2 |
+| the moved classifier's settings keep 31: `onEmpty` from the node's `failIfEmpty` (`null` becomes `accept`), `"reads": {}`, `prompt.format` `plaintext`, the node's `ordered`, and `"parts": null` | `open-decisions-proposals.md`, E40; `design-rulings.md`, R68 |
+| before that hand edit the rewriter writes `"question": []` and leaves the body as it was, with the question still on its last line; publish refuses the empty question, and the notice names the file and the member | `open-decisions-proposals.md`, E80 |
+| where a macro's `if` reads more than one hand-wired classifier, none is moved: each stays a node, the macro keeps `"classifier": null` and every read, and one notice names the macro and the classifiers | `open-decisions-proposals.md`, E46 |
 | `"classifier": null` on every other macro | `migration-round.md`, A11 |
-| a per-run choice becomes a required boolean with a default; `!== false` on a judgement's answer becomes `=== true` | `migration-round.md`, A11 and A12 |
+| a per-run choice becomes a required boolean with a default, and its macro's `if` the bare read | `migration-round.md`, A11; `open-decisions-proposals.md`, E82 |
+| on a judgement's answer, `!== false` and a bare read become `=== true`; a bare `!` and `!== true` become `=== false` | `migration-round.md`, A12; `design-rulings.md`, R65 |
 | a stubbed reply in a test holds the numbered marker | `migration-round.md`, A13 |
 
 In the fixtures with their hand edits applied, 22 of 39 macro files carry the repeated wording,
@@ -1243,9 +1340,11 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
 | How to write a marker | in each macro's `instruction`, by the author | once for each prompt, from `prompt.markers.sentence`, at the end of the prompt | `macros-round.md`, M4, M10 and M11 |
 | The `instruction` | says only where | says what the text is and where it goes | `macros-round.md`, M6 |
 | "In order" | the order of the macros' placements | the order of the offered numbered placements | `macros-round.md`, M14 |
-| A macro's classifier | a hand-written `judgement` node read by the macro's `if` | also the `classifier` struct, from which publish generates the node | `gates.md`, ruling 15; `package-questions.md`, P2 |
-| A classifier's question | inside its prompt | the `question` member, placed after the body | `producers.md`, round 8 |
-| `judgement`'s `answer` | `true` or `false` | `true`, `false` or `null`; `!== false` is refused in a condition | `producers.md`, round 8 |
+| A macro's classifier | a hand-written `judgement` node read by the macro's `if` | also the `classifier` struct, from which publish generates the node; the struct has what a hand-written classifier node has, `onEmpty` and `prompt` included | `gates.md`, ruling 15; `package-questions.md`, P2; `design-rulings.md`, R68 |
+| A classifier's question | inside its prompt, on its last line | the `question` member, sent after the body and one blank line, which is the same text | `producers.md`, round 8; `open-decisions-proposals.md`, E41 |
+| A macro placed twice in one node | not possible: a macro is placed at most once | allowed; its one generated classifier is called once, when every `if` above at least one placement holds | `placements.md`; `open-decisions-proposals.md`, E45 |
+| Reserved ids | 31's list | also `title`, `instruction` and `text`, in singular and plural | `open-decisions-proposals.md`, E21; part 01 § 18.1 |
+| `judgement`'s `answer` | `true` or `false` | `true`, `false` or `null`; a rule may write `=== true`, `=== false`, `=== null` and `!== null` only | `producers.md`, round 8; `design-rulings.md`, R65 |
 | A per-run macro choice | an optional boolean, read as `=== true` or `!== false` | a required boolean with a default, read plainly | `input-kinds.md`, § The input declaration |
 | A snippet folder item's header | the item's fields | `{ title, value }` | `names.md`, H21 |
 | A renderer's accepted format | `input` | `accepts` | `names.md`, H5 |
@@ -1276,35 +1375,49 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
    says about a marker written without its number (§ 12.3).
 6. **How a part's placements appear in the record** (§ 5.2).
 7. **The refusal sentences** for a bare `macro.<id>` and a bare `part.<id>` (§ 17).
-8. **A classifier's `body`:** whether it may place a snippet with an `if`, and the refusal of a
-   part or a macro in it (§ 13.2).
-9. **A question:** how a snippet placement is spelled in it, and whether a placed snippet may
-   have an `if` (§ 13.3).
-10. **The generated classifier:** its id and row key (slice 4's plan); its `prompt.format` and
-    `prompt.markers`; `onEmpty`; `expect.reads` (§ 13.4; part 01 § 20.1).
+8. **Answered:** a classifier's `body` may place a snippet, with or without an `if`; a macro and
+   a part are refused in it (`open-decisions-proposals.md`, E43; § 13.2).
+9. **Answered:** a snippet is placed in a question as `{{ snippet.<id>.content }}`, and it must
+   have `"if": null` (`open-decisions-proposals.md`, E44; § 13.3).
+10. **The generated classifier:** its id and row key (slice 4's plan). **Ruled:** the struct
+    has `onEmpty`, `expect.reads` and the whole `prompt` (`design-rulings.md`, R68;
+    `open-decisions-proposals.md`, E40; § 13.4). Still not ruled: whether a part declared in
+    its `prompt.parts` may be placed in its `body` (§ 13.2).
 11. **Round 8's conditions for combining, checked against macros with different `if`s,** left to
     slice 4's plan for the day the switch exists (`gates.md`, ruling 17).
 12. **The locale in templates.** **Ruled:** a template may read `run.locale`, and only a
     template's formatting built-ins follow the locale (`design-rulings.md`, R55; § 2.6). Left to
-    the plan: the list of built-ins that follow it, the patterns and case mapping with it. Not
-    ruled: the manifest member's name (§ 2.6).
+    the plan: the list of built-ins that follow it, the patterns and case mapping with it.
+    **Answered:** the manifest member is `locale` (`open-decisions-proposals.md`, E2; § 2.6).
 13. **The join of array members** (`text`, `instruction`, `question`, `classifier.body`) and a
     `\n` literal in a rule, at 32 (§ 16.4).
-14. **A lone `\r` in a package file** (§ 16.4).
-15. **The block-read refusal on a Markdown prompt** (§ 16.3).
-16. **Reserved ids:** whether `title`, `instruction` and `text` join them, now that paths read
-    those members (part 01 § 18.1).
+14. **Answered:** a lone `\r` in a package file is refused, as at 31
+    (`open-decisions-proposals.md`, E19; § 16.4).
+15. **Answered:** the block-read refusal does not apply to a prompt or a part, whatever
+    `prompt.format` is (`open-decisions-proposals.md`, E48; § 16.3).
+16. **Answered:** `title`, `instruction` and `text` are reserved ids, in singular and plural, and
+    the rewriter renames an id that becomes reserved (`open-decisions-proposals.md`, E21;
+    part 01 § 18.1).
 17. **The template dialect's version at 32.** 31 records it in `lock.json`
     (31 part 05 § 2). The scaffold keeps 31's dialect ids (`plan-01-scaffold.md`, D6); no ruling
     says what the numbered marker, the named placement forms and the locale do to that version.
-18. **A generated classifier's call when its macro is placed twice in one node** and the `if`s
-    above only one of the placements hold (§ 10.1).
+18. **Answered:** a generated classifier whose macro is placed twice in one node is called once,
+    when every `if` above at least one of the placements holds (`open-decisions-proposals.md`,
+    E45; § 10.1).
 
 ### 21.2 Places where two notes disagree and no later ruling settles it
 
 1. **Counts in the macros round.** `macros-round.md`, lines 53 and 54 (M4) and line 92 (M16),
    say 25 of 42 fixture macro files repeat the wording. `audit.md`, lines 221 to 223, corrects
    this to 22 of 39 with the hand edits applied. This part uses the audit's numbers (§ 19).
+
+2. **A part in a generated classifier's body.**
+   `open-decisions-proposals.md`, E43: a part placement is refused in the body, "because the
+   struct declares no parts".
+   `design-rulings.md`, R68: the struct has "the whole `prompt` (`format`, `parts`, `markers`)".
+   R68 is later, so the struct has `prompt.parts`. Neither says whether a part declared there
+   may be placed in the body. This part keeps E43's refusal and lists the question as not ruled
+   (§ 13.2).
 
 No disagreement was found between the notes and `01-files-and-members.md` on this topic.
 
@@ -1316,7 +1429,12 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
 - **An author's `sentence` cannot be checked at publish** against what the engine checks; the
   publish report is the only guard (`macros-round.md`, M10 and M12).
 - **The `classifier` struct and the quoted classifier** have not been tried on a model
-  (`package-questions.md`, round B).
+  (`package-questions.md`, round B). Its settings under R68 were not tried either: no fixture
+  has a `failIfEmpty` sentence or an ordered `judgement` node to carry over
+  (`open-decisions-proposals.md`, E40).
+- **A generated classifier inside a function, and a loop over a parameter as a loop over a
+  snippet folder** (`open-decisions-proposals.md`, E53 and E54; `design-rulings.md`, R70): not
+  tried on any package. No fixture defines a function or has a `call`.
 - **The marker measurement used one closed-weight model.** It is repeated when an open-weight
   model is chosen (`quick-rulings.md`, #1465; `package-questions.md`, P29).
 - **The dialect's white-space rules on `\r\n` text** are not recorded as tested (§ 16.4).

@@ -25,7 +25,9 @@ every node shares in part 01 § 6. This part adds the behaviour.
   the body (`names.md`, ruling 6 and G5; rule unchanged from 31 part 04 § 1).
 - **`format` is written and checked** against the format that `returns` gives the node (31 part 04
   § 1). At 32 a `format` member holds a name or a named format narrowed, never an inline schema,
-  so a loop's "list of X" is a format file (`formats.md`, #1426).
+  so a loop's "list of X" is a format file (`formats.md`, #1426). A check loop names the
+  package's one file for a list of `check_result`, with the fixed name `check_results`; the
+  name awaits the owner's word (`open-decisions-proposals.md`, E64; part 07 § 1.4).
 - **The formatter writes `expect.reproducible` and `dependsOn`** on a flow node; the author writes
   neither (`names.md`, G15; `producers.md`, round 11). The three flags still cross levels as at
   31: into a loop's items from its source, out through `returns`, and through a call's arguments
@@ -56,7 +58,7 @@ sources:
 | a list in a visible node's value | `"node.plan.value.sections"` | the loop's `title` and the position |
 | a list field of the outer item | `"item.value.paragraphs"` | the loop's `title` and the position |
 | a loop's `.items` | `"node.sections.items"` | each element's `title`, the production item's name (`design-rulings.md`, R22) |
-| inside a function, a parameter's list | `"param.sections.value"` | by what each call passes (`package-questions.md`, P46) |
+| inside a function, a parameter's list | `"param.sections.value"` | by what each call passes (`package-questions.md`, P46); it is a loop over a snippet folder when every call passes that parameter one (§ 6) |
 
 - **The source must be typed as a list** (31 part 04 § 2.2).
 - **Item ids are unchanged:** 1-based for data, the file's stem for a snippet folder item (31 part
@@ -113,7 +115,7 @@ Inside the body:
 | `item.id` | the item's id | unchanged from 31 (part 04 § 2.6) |
 | `item.value` | the element: a row, a folder item's `value` struct, an element of a node's list | 31 part 04 § 2.6; `names.md`, H21 |
 | `item.content` | a snippet folder item's body; no other item has it | unchanged from 31 (part 04 § 2.6) |
-| `item.title` | the item's name (section 3) | `names.md`, H23 |
+| `item.title` | the item's name (section 3); in a rule a `string` that is never `null` | `names.md`, H23; `open-decisions-proposals.md`, E25 |
 | `item.parent` | the enclosing loop's item; refused in an outermost loop | unchanged from 31 (part 04 § 2.6) |
 
 - **`item.value.<field>` reads a folder item's fields** as before, because the fields now sit
@@ -166,8 +168,12 @@ Each element of `.items` (31 part 04 § 2.6, with one member renamed):
   (`design-rulings.md`, R1; `names.md`, H16). The migration writes that node, so no document
   changes (§ 8). Not checked: whether documents outside the fixtures rely on the automatic
   heading (`design-rulings.md`, "Not checked").
-- **Not ruled:** what `.stopped` reads on a loop skipped by its own `if`. Ruling 3 names
-  `.value`, `.items` and `.content` only.
+- **`.stopped`, `.passes` and `.history` read `null` on a flow node skipped by its own `if`,**
+  as `.value`, `.items` and `.content` do. `.state` is `skipped` and says why. `.passes` is not
+  0 and `.stopped` is not `"check"`: those are the answers of a `while` that ran its check and
+  made no pass, which is a different thing (`open-decisions-proposals.md`, E50; `gates.md`,
+  ruling 3; § 4). Not checked: what the 31 engine gives for these members on a loop in an
+  untaken branch.
 
 ### 2.6 Example
 
@@ -240,8 +246,9 @@ element's `title` (`design-rulings.md`, R22).
 - **A snippet folder passed into a function keeps its files' names.** A loop over a function's
   parameter names its items by the files' own `title` when the parameter is passed a snippet
   folder, as it would outside the function. Publish knows at each call what is passed. A
-  parameter that is passed data gives numbered items (`package-questions.md`, P46). Not checked:
-  whether any fixture passes a folder this way (`package-questions.md`, P46).
+  parameter that is passed data gives numbered items (`package-questions.md`, P46). Counted: no
+  fixture defines a function, so none passes a folder this way
+  (`open-decisions-proposals.md`, E52).
 - **The other reads of a name stay refused for now:** `snippet.<folder>.<item>.title`,
   `input.<id>.title` and `node.<id>.title` (`names.md`, H33 and H34).
 - **31's remaining naming rules have no ruling against them:** a name is trimmed and cut to 120
@@ -311,6 +318,9 @@ Members: part 01 § 8.2.
 - **Read from outside:** `.value` and `.content` are the last pass's `returns`; `.passes` is the
   count; `.stopped` is `"check"`, `"until"` or `"bound"`; `.history` is every pass. A `while`'s
   `format` is exactly the format of its `returns` (31 part 04 § 3.4).
+- **A `while` skipped by its own `if` reads `null` for all of these:** `.value`, `.content`,
+  `.passes`, `.stopped` and `.history`. Zero passes under `checkFirst: true` is a different
+  thing, with `.passes` 0 and `.stopped` `"check"` (`open-decisions-proposals.md`, E50; § 2.5).
 - **A body node that is neither returned nor read is still refused** (31 part 04 § 10.1).
 - **A node read only by a `while`, in its body or in its condition, is needed whenever the
   `while` itself is needed.** Publish derives no finer gate, because it cannot know how many
@@ -357,9 +367,25 @@ Members: part 01 §§ 8.3 and 8.4.
 ### 5.3 Format, state and the record
 
 - **The format of an `if` or `case` is the union of what its bodies return,** and one format when
-  every body returns the same (31 part 04 § 5.3). **Not ruled:** how a union is written at 32,
-  where a `format` member holds a name or a narrowed name and never an inline `anyOf`
-  (`formats.md`, #1426).
+  every body returns the same (31 part 04 § 5.3).
+- **A union is written as a format file.** The author writes `formats/<id>.json` with `anyOf` at
+  its root, one branch for each format a body returns, and the flow node's `format` names it.
+  When every body returns one format, the node names that format and no file is needed
+  (`open-decisions-proposals.md`, E57; `formats.md`, #1426). The dialect allows a root `anyOf`
+  for a format no model is sent (part 01 § 14.1).
+- **The rewriter makes the file for a 31 node with an inline union,** names it from the node's
+  id, and writes a notice (`open-decisions-proposals.md`, E57; `design-rulings.md`, R28). Not
+  counted: how many fixture `if` or `case` nodes have bodies of different formats. The dialect
+  id in the example below is E5's.
+
+  ```json
+  {
+    "$schema": "urn:consultologist:spec:32:dialect",
+    "title": "Note or class",
+    "anyOf": [ { "$ref": "plaintext" }, { "$ref": "classification" } ]
+  }
+  ```
+
 - **The decision is recorded** in the job's `decisions` list, with the printed condition or the
   subject and the branch taken (31 part 04 § 5.3).
 - **A gate uses which branch is taken,** not only whether one is (§ 7.3).
@@ -391,8 +417,8 @@ What 32 keeps (31 part 04 § 7):
   definitions through `uses`.
 - **A function may hold every node kind a package's `nodes/` may hold,** and calls of other
   functions. Recursion, deliverables and checks are refused (§ 7.5). The kinds 32 adds, `detect`
-  and `retrieve`, are node kinds like the others (`producers.md`, rounds 3 and 4); no ruling
-  speaks of them inside a function.
+  and `retrieve`, are node kinds like the others (`producers.md`, rounds 3 and 4), and are
+  allowed inside a function (below).
 - **`body.returns` names one node that always has a value,** and one format. An `if` with no
   `else`, a `case` with an empty branch, or a node that may be skipped is refused there (§ 7.6).
 - **A `call` is a header only.** `with` names every parameter and only those. Each argument is a
@@ -407,16 +433,73 @@ What 32 keeps (31 part 04 § 7):
 - **A macro's `if` is evaluated where the macro is placed,** in the function's sealed scope
   (§ 7.10).
 
-Two points follow from 32's rulings and are not ruled on their own:
+The owner accepted five proposals on functions as written (`design-rulings.md`, R70). **Each
+statement in the five groups below is not tried on any package:** no fixture defines a function
+(every `functions/index.json` has `"items": []`) and none has a `call`.
 
-- **A generated classifier inside a function.** Publish checks a macro's classifier body "at
-  each place the macro is placed, as it does a snippet's" (`package-questions.md`, P7). Read with
-  the sealed scope, a body that reads `input.*` could not be placed inside a function. No ruling
-  says so, and no fixture defines a function (`formats.md`, "Facts found first"; counted before
-  the audit's recount).
-- **Gates across a call.** No ruling says how publish derives the gate of a node inside a
-  function, where one function may be called from several places with different needs, or how
-  a `call` node counts as a reader of what its arguments name. Listed in the last section.
+**Passing a whole snippet folder**
+(`open-decisions-proposals.md`, E52; `design-rulings.md`, R70):
+
+- **The argument is the folder's reference, written as a loop's `in` writes it:**
+  `"standards": "snippet.standards"`. 31's list of argument forms has `snippet.<folder>.<item>`
+  and not the folder; this adds `snippet.<folder>`. Not tried on any package.
+- **The parameter declares a named list format whose element is the folder's `format`.** Not
+  tried on any package.
+- **Inside, the loop runs over `param.<id>.value`.** `item.value.<field>` and `item.title` are
+  read as in any loop. Not tried on any package.
+- **`item.content` and `item.id` may be read there.** Publish then refuses every call that
+  passes that parameter anything other than a snippet folder. Not tried on any package. The
+  other answer was to refuse `item.content` inside a function, because the parameter's format
+  types only the value; it was not taken.
+
+**A loop over a parameter that is passed a snippet folder**
+(`open-decisions-proposals.md`, E53; `design-rulings.md`, R70):
+
+- **It is a loop over a snippet folder, when every call passes that parameter a snippet
+  folder.** Publish checks it at each call. Not tried on any package.
+- **A macro whose question places `item` may then be placed inside such a loop,** and publish
+  refuses a call that passes the parameter data (`macros-round.md`, M15). Not tried on any
+  package. The refusal's sentence is not written.
+
+**A generated classifier's body inside a function**
+(`open-decisions-proposals.md`, E54; `design-rulings.md`, R70):
+
+- **It may read what a prompt inside that function may read:** `param.<id>`, the function's own
+  nodes, `item` and `pass` of loops inside it, and snippets the function owns or lists in
+  `uses`. Not tried on any package.
+- **A read of `input.*`, of a node outside, or of `run.*` is refused at that placement,** with a
+  sentence that names the macro and the place (`package-questions.md`, P7). Not tried on any
+  package.
+- **The macro's `if` still may not name a `param`** (31 part 03 § 4.2). Not tried on any
+  package.
+- **So a macro whose body reads `input.consult_draft` cannot be placed both at the top level
+  and inside a function.** The author writes two macros over one shared snippet. Not tried on
+  any package.
+
+**Gates across a call**
+(`open-decisions-proposals.md`, E55; `design-rulings.md`, R70):
+
+- **A `call` reads everything its `with` names,** so each of those is needed whenever the call
+  is needed. No finer gate is derived from what the function does with a parameter. Not tried
+  on any package.
+- **Inside the function, gates are derived as at the top level,** from the readers inside it,
+  with `body.returns` needed whenever the call runs. Not tried on any package.
+- **The call's own gate comes from the call's readers and its `if`.** Not tried on any package.
+- **One function called from two places gets the same inner gates;** only the two calls' gates
+  differ. Not tried on any package.
+- **Not checked:** #1527 (a function's inner edges in `resolve.json`'s graph) was moved to
+  Milestone 42 as "No reader in 32 needs them" (`quick-rulings.md`). Where an inner node's gate
+  is kept in `resolve.json` may need those edges. #1547's body was not read for this.
+
+**`detect` and `retrieve` nodes inside a function**
+(`open-decisions-proposals.md`, E56; `design-rulings.md`, R70):
+
+- **They are allowed.** Each argument in their `with` follows the sealed scope, as a `call`'s
+  does (`design-rulings.md`, R4). Not tried on any package.
+- **`using` names a catalogue entry, which needs no listing in `uses`.** Not tried on any
+  package.
+- **Not checked:** `producers.md`, rounds 3 and 4, were searched for the word "function" and
+  not read in full; no line there speaks of a function's body.
 
 ### Example: a loop over a parameter
 
@@ -444,10 +527,21 @@ A fictional function `draft_all` takes a parameter `standards`. Its loop,
 - **A call that passes the snippet folder of section 3** gives items named "History", "Section 2"
   and "Plan", as the same loop would outside the function (`package-questions.md`, P46).
 - **A call that passes a list from an input** gives "Section 1", "Section 2" and so on.
-- **Not ruled:** how a `call` passes a whole snippet folder. 31's list of argument forms has
-  `snippet.<folder>.<item>`, one item, and not the folder (31 part 04 § 7.7); P46 does not give
-  the spelling, the format the parameter declares, or whether `item.content` is readable in such
-  a loop.
+- **The call passes the folder as `"standards": "snippet.standards"`,** and the parameter
+  declares a named list format, here `standard_sections`, whose element is the folder's
+  `format`. Not tried on any package (`open-decisions-proposals.md`, E52; `design-rulings.md`,
+  R70).
+
+The two fragments, as the call's `with` and the function's `inputs` write them:
+
+```json
+{ "with": { "standards": "snippet.standards", "draft": "input.consult_draft.content" } }
+```
+
+```json
+{ "inputs": { "standards": { "title": "The standards", "description": null,
+                             "format": "standard_sections" } } }
+```
 
 ## 7. The gate model
 
@@ -520,9 +614,33 @@ At 31 a node with no `if` runs on every job, even when everything that reads it 
 - **Where the per-item condition reads `item.id` or `item.content`, publish refuses,** and
   `alwaysRun` is the way out (`design-rulings.md`, R15). A `some` rule cannot name either: a list
   operation's `item` has `.value` only (`producers.md`, round 6). R15 does not name `item.title`;
-  by its "only", a condition that reads it gets no derived gate either.
-- **Not ruled:** a reader inside a loop that is itself inside a loop, where the inner list is a
-  node's output for each outer item.
+  by its "only", a condition that reads it, or any other member of `item`, gets no derived gate
+  either (`open-decisions-proposals.md`, E60).
+- **A reader inside nested loops, where the inner list is a field of the outer item:** publish
+  derives a `some` inside a `some` (`design-rulings.md`, R69). In the inner rule the outer item
+  is `item.parent` (`producers.md`, round 6; § 2.4).
+- **A reader inside nested loops, where the inner list is made by a node inside the outer
+  loop:** publish derives the coarser gate. The node outside is needed whenever the outer loop
+  has at least one item (`design-rulings.md`, R69).
+- **For nested loops publish refuses nothing and asks for no `alwaysRun`.** This narrows ruling
+  9 of `gates.md` for nested loops only, after P5's coarser gate for a `while`
+  (`design-rulings.md`, R69; § 7.5).
+- **Neither fixture that nests loops has the case today** (`design-rulings.md`, R69). In both,
+  `composer-sources` and `example-nested-note`, the inner list is made inside the outer loop,
+  and no node inside the inner loop reads a node outside both loops
+  (`open-decisions-proposals.md`, E58, "Not checked").
+
+A gate for a reader in a loop over `item.value.paragraphs`, itself inside a loop over
+`input.sections.value`, whose per-item condition is that the paragraph's `kind` is `narrative`:
+
+```json
+{ "some": [ { "var": "input.sections.value" },
+            { "some": [ { "var": "item.value.paragraphs" },
+                        { "===": [ { "var": "item.value.kind" }, "narrative" ] } ] } ] }
+```
+
+Where `paragraphs` came instead from a node inside the outer loop, the gate is the coarser one,
+that the outer list has at least one item. Its stored form is not ruled.
 
 ### 7.5 A node read only by a `while`
 
@@ -534,14 +652,24 @@ a list.
 
 - **Publish refuses the package where it cannot derive a gate.** The sentence names the node,
   the reader and the reason, and suggests a fix (#1547, § 3).
-- **The rulings name one such case, a reader inside a loop whose per-item condition reads
-  anything but `item.value` and values outside the loop** (`design-rulings.md`, R15; § 7.4).
-  Ruling 9 named a read of a node inside the loop (`gates.md`, ruling 9); R15 widens that, and
-  names `item.id` and `item.content`.
+- **The list of such cases is closed, and `alwaysRun` is refused outside it**
+  (`open-decisions-proposals.md`, E60, with R53's case below):
+  1. a reader inside a loop whose per-item condition reads anything other than `item.value` and
+     values outside the loop: a node inside the loop, `item.id`, `item.content`, `item.title`
+     or any other member of `item` (`design-rulings.md`, R15; `gates.md`, ruling 9; § 7.4);
+  2. a gate over the size bound (`open-decisions-proposals.md`, E59; § 7.7).
+- **A node read only by a `while` is not a case:** its gate is the `while`'s need (§ 7.5).
+- **A reader inside nested loops is not a case.** Publish derives a `some` inside a `some`, or
+  the coarser gate over the outer list; it refuses nothing and asks for no `alwaysRun`
+  (`design-rulings.md`, R69; § 7.4). Case 1 still holds for the per-item condition itself.
+- **A node inside a function is not a case.** Gates are derived inside a function as at the top
+  level. Not tried on any package (`open-decisions-proposals.md`, E55; `design-rulings.md`,
+  R70; § 6).
 - **`alwaysRun` is the author's way out.** The author writes `"alwaysRun": { "reason": "…" }` on
   the node (`names.md`, ruling 12). It means the author accepts possible unused calls. The node's
   own `if` still applies (#1547, § 3).
-- **The reason is required** (`gates.md`, ruling 10).
+- **The reason is required** (`gates.md`, ruling 10). It is one string, never `null`, never `""`
+  and never only spaces (`open-decisions-proposals.md`, E39; part 01 § 6.3).
 - **A node that nothing reads is refused at publish, unless it carries `alwaysRun` with its
   reason.** It then runs on every job, as at 31, whenever its own `if` holds
   (`design-rulings.md`, R53). This is a node no deliverable, check, node or condition reads at
@@ -570,10 +698,15 @@ a list.
 - **One gate may hold at most 1,000 expression nodes.** This is the existing bound on one rule
   (`bounds.json`, `expressionNodes`), not a new number (`gates.md`, ruling 8).
 - **Publish refuses a gate over the bound and never shortens one** (`gates.md`, ruling 8).
-- **Not ruled:** whether `alwaysRun` is allowed on a node whose gate is over the bound. Ruling 10
-  allows it "only where publish cannot derive a gate", and R53 adds only the node that nothing
-  reads; the migration round lists "a node with no
-  derivable gate, and a gate over the size bound" as two things (`migration-round.md`, A12).
+- **`alwaysRun` is allowed on a node whose gate is over the bound.** A gate over 1,000
+  expression nodes is a gate publish cannot derive, since it may not keep it and never shortens
+  it. Publish refuses the package, and the sentence names two ways out: make the conditions
+  smaller, or write `alwaysRun` with its reason on the node (`open-decisions-proposals.md`,
+  E59; `gates.md`, rulings 8 and 10; `design-rulings.md`, R16).
+- **Not checked:** whether any fixture's derived gate comes near the bound. The migration round
+  lists "a node with no derivable gate, and a gate over the size bound" as two things
+  (`migration-round.md`, A12), which can also be read as "the over-bound case is not a no-gate
+  case"; if the owner reads it so, the only way out is smaller conditions.
 
 ### 7.8 Where the gate is kept
 
@@ -615,6 +748,12 @@ Part 06 has the macro and its `classifier` struct (part 01 § 12.1). What bears 
 - **Publish generates one `judgement` node for each macro with a question, in each node that
   places it.** A macro placed twice in one node still has one classifier
   (`gates.md`, ruling 15).
+- **That one classifier is called once.** It is asked when the macro's own `if` holds, the
+  placing node runs, and every `if` above at least one of the placements holds. It is not
+  called when no placement can be offered. Its answer serves each placement that is offered
+  (`open-decisions-proposals.md`, E45; `gates.md`, ruling 6; `design-rulings.md`, R17). Not
+  checked: how the generated classifier's gate is written in `resolve.json`; nothing was tried
+  on a package.
 - **Its gate is the macro's `if` and the placing node's gate** (`gates.md`, ruling 15). So the
   question is not asked on a job where the macro does not apply, or where the placing node does
   not run.
@@ -636,6 +775,12 @@ Part 06 has the macro and its `classifier` struct (part 01 § 12.1). What bears 
   (`package-questions.md`, P7), so a node that body reads is needed whenever the classifier is.
 - **A question may place `item`,** and publish then refuses any placement of that macro outside
   a loop over a snippet folder (`macros-round.md`, M15).
+- **A question may place `{{ item.title }}`,** wherever it may place `item`: inside a loop over
+  a snippet folder. There it is the file's own `title`, or the loop's `title` and the position:
+  package text, never patient data, and kept for life with the rendered question. M15's refusal
+  covers it as it covers any `item` read (`open-decisions-proposals.md`, E42; `names.md`, H30;
+  `design-rulings.md`, R33). Not checked: the wider reading, by which `item.title` in a loop
+  over data is package text too; the proposal keeps to the folder loop.
 - **A guard on a question stays the author's, and sits in the macro's own `if`,** which gates
   its classifier. Where a question places a value that can be `null`, publish refuses unless
   the macro's `if` guards it (`design-rulings.md`, R18). The engine adds no guard, since a
@@ -728,8 +873,8 @@ own `if` is:
 ```
 
   `background` then runs whenever its own `if` holds. The reason is shown in `resolve.json`, the
-  publish report and, from Milestone 41, History (`design-rulings.md`, R25). Whether `reason` is one string or an array of lines is not ruled
-  (part 01 § 6.3).
+  publish report and, from Milestone 41, History (`design-rulings.md`, R25). `reason` is one
+  string (`open-decisions-proposals.md`, E39; part 01 § 6.3).
 
 ## 8. The unwrapping of a one-child `if` flow node
 
@@ -828,8 +973,12 @@ patients" is dropped, and a notice names the unwrap.
 - **Not re-checked: round 8's conditions for combining classifiers against macros with different
   `if`s.** The combining switch is not built in Milestone 40, so this waits for it
   (`gates.md`, ruling 17; `package-questions.md`, P3).
-- **Not checked: whether any fixture passes a snippet folder into a function**
-  (`package-questions.md`, P46).
+- **Counted: no fixture defines a function or has a `call`,** so none passes a snippet folder
+  into one. Every statement of E52 to E56 in § 6 is not tried on any package
+  (`design-rulings.md`, R70; `open-decisions-proposals.md`, E52).
+- **Counted: 2 of 25 fixtures have a loop inside a loop,** and neither has R69's case of a
+  reader inside both that reads a node outside both (`open-decisions-proposals.md`, E58;
+  `design-rulings.md`, R69).
 - **Counted by the audit:** 5 nodes place more than one macro (`audit.md`, corrected table), so
   without the combining switch such a node makes one call more for each macro that has a
   question.
@@ -843,11 +992,12 @@ patients" is dropped, and a notice names the unwrap.
 |---|---|---|---|
 | Every flow node | no gate of its own; an author wraps it in an `if` flow node | its own `if` | `gates.md`, ruling 1 |
 | Every node | runs whenever its own `if` holds | runs only when its own `if` holds and a reader needs it | `gates.md`, ruling 6; #1547 |
-| Every node | none | `alwaysRun`: `null` or `{ "reason" }`, only where publish cannot derive a gate or nothing reads the node | `gates.md`, ruling 10; `names.md`, ruling 12 and G17; `design-rulings.md`, R53 |
+| Every node | none | `alwaysRun`: `null` or `{ "reason" }`, the reason one string, only where publish cannot derive a gate (a gate over the size bound included) or nothing reads the node | `gates.md`, ruling 10; `names.md`, ruling 12 and G17; `design-rulings.md`, R53; `open-decisions-proposals.md`, E39, E59 and E60 |
 | A node that nothing reads | runs on every job | refused at publish, unless it carries `alwaysRun` with its reason | `design-rulings.md`, R53 |
 | `resolve.json` | the author's `if` | also the derived gate and where each part came from | #1547, § 2 |
 | The record, a skipped node | the printed condition | also `skipReason` (`own_if`, `not_needed`) and `notNeededBy` | `gates.md`, ruling 11; `names.md`, ruling 13 |
-| A skipped flow node | `skipped` only inside an untaken branch | also when its own `if` does not hold; `.value`, `.items`, `.content` read `null` | `gates.md`, ruling 3 |
+| A skipped flow node | `skipped` only inside an untaken branch | also when its own `if` does not hold; `.value`, `.items`, `.content`, `.stopped`, `.passes` and `.history` read `null` | `gates.md`, ruling 3; `open-decisions-proposals.md`, E50 |
+| The union format of an `if` or `case` | written in the node's `format` as `anyOf` | a format file with `anyOf` at its root, which the node names | `open-decisions-proposals.md`, E57 |
 | `if` flow kind | `if` is the decision | `condition` is the decision; `if` is the gate | `gates.md`, ruling 2; `names.md`, ruling 5 |
 | `case` branch | `when` | `values` | `names.md`, ruling 7 |
 | Bodies and branches | `ret` | `returns` | `names.md`, ruling 6 |
@@ -868,6 +1018,9 @@ patients" is dropped, and a notice names the unwrap.
 | Pairing two lists | refused | allowed where publish proves every match; `.items` may be paired | `quick-rulings.md`, #1485 |
 | A loop's or function's `format` | a name or an inline schema | a name, or a named format narrowed | `formats.md`, #1426 |
 | Function parameter | `label` | `title` | `names.md`, H8 |
+| A `call` argument | `snippet.<folder>.<item>`, one item, and not the folder | also the whole folder, `snippet.<folder>`; not tried on any package | `open-decisions-proposals.md`, E52; `design-rulings.md`, R70 |
+| A function's body | every node kind of 31 | also `detect` and `retrieve`; not tried on any package | `open-decisions-proposals.md`, E56; `design-rulings.md`, R70 |
+| A reader inside nested loops | none; 31 derives no gates | a `some` inside a `some`, or the coarser gate over the outer list; nothing is refused | `design-rulings.md`, R69 |
 | A macro's classifier | a hand-wired node the macro's `if` reads | may be generated by publish, gated by the macro's `if`, the placing node's gate and every `if` above the macro | `gates.md`, ruling 15; `package-questions.md`, P2; `design-rulings.md`, R17 |
 | A one-child `if` wrapper with no `else` | the way to gate one node | unwrapped by the migration | `gates.md`, ruling 4 |
 | A gate the 30-to-31 migration wrote | an ordinary `if` in the source | removed where it equals the derived gate | `gates.md`, ruling 7 |
@@ -876,27 +1029,37 @@ patients" is dropped, and a notice names the unwrap.
 
 ### 11.1 Gaps
 
-1. **`.stopped`, `.passes` and `.history` on a flow node skipped by its own `if`** (§ 2.5).
+1. **Answered:** `.stopped`, `.passes` and `.history` read `null` on a flow node skipped by its
+   own `if` (`open-decisions-proposals.md`, E50; §§ 2.5 and 4).
 2. **Ruled:** an unnamed item of a loop whose `title` is `""` is named by the loop's id, a space
    and the position, as in `sections 2` (`design-rulings.md`, R48; § 3).
 3. **The members of a loop's row in the record,** now that `maxParallel` and `itemLabel` are gone
    (§ 3).
-4. **Whether `item.title` may be placed in a classifier's question.** Round 8 allows "the `item`
-   of a loop over a snippet folder" and predates H23.
-5. **Passing a whole snippet folder into a function:** the argument's spelling, the parameter's
-   format, and `item.content` inside such a loop (§ 6).
-6. **Whether a loop over a parameter that is passed a snippet folder counts as "a loop over a
-   snippet folder"** for M15's refusal and for round 8's rule on `item` in a question.
-7. **A generated classifier's body inside a function's sealed scope** (§ 6).
-8. **Gates and functions:** how a gate is derived for a node inside a function, and how a `call`
-   counts as a reader (§ 6).
-9. **How a union format of an `if` or `case` is written** where no inline schema is allowed
-   (§ 5.3).
-10. **A reader inside nested loops,** where the inner list is made for each outer item (§ 7.4).
-11. **`alwaysRun` on a node whose gate is over the size bound** (§ 7.7).
-12. **Every case where publish cannot derive a gate.** **Corrected:** the rulings name one, a
-    per-item condition that reads anything but `item.value` and values outside the loop
-    (`design-rulings.md`, R15, which widens `gates.md`, ruling 9; § 7.6).
+4. **Answered:** `{{ item.title }}` may be placed in a classifier's question, inside a loop over
+   a snippet folder (`open-decisions-proposals.md`, E42; § 7.10).
+5. **Ruled:** a whole snippet folder is passed as `snippet.<folder>`, the parameter declares a
+   named list format, and `item.content` and `item.id` may be read in the loop; not tried on
+   any package (`open-decisions-proposals.md`, E52; `design-rulings.md`, R70; § 6).
+6. **Ruled:** a loop over a parameter is a loop over a snippet folder when every call passes
+   that parameter one; not tried on any package (`open-decisions-proposals.md`, E53;
+   `design-rulings.md`, R70; § 6).
+7. **Ruled:** a generated classifier's body inside a function reads what a prompt there may
+   read; not tried on any package (`open-decisions-proposals.md`, E54; `design-rulings.md`,
+   R70; § 6).
+8. **Ruled:** a `call` reads everything its `with` names, and gates inside a function are
+   derived as at the top level; not tried on any package (`open-decisions-proposals.md`, E55;
+   `design-rulings.md`, R70; § 6).
+9. **Answered:** the union format of an `if` or `case` is a format file with `anyOf` at its
+   root (`open-decisions-proposals.md`, E57; § 5.3).
+10. **Ruled:** a reader inside nested loops gets a `some` inside a `some`, or the coarser gate
+    where the inner list is made by a node inside the outer loop; nothing is refused
+    (`design-rulings.md`, R69; § 7.4).
+11. **Answered:** `alwaysRun` is allowed on a node whose gate is over the size bound
+    (`open-decisions-proposals.md`, E59; § 7.7).
+12. **Answered:** the list is closed: a per-item condition that reads anything but `item.value`
+    and values outside the loop, and a gate over the size bound. Item 10 (nested loops) and
+    item 8 (a node inside a function) are ruled, and neither is a case
+    (`open-decisions-proposals.md`, E60; `design-rulings.md`, R15, R69 and R70; § 7.6).
 13. **Ruled:** a node that nothing reads is refused at publish, unless it carries `alwaysRun`
     with its reason (`design-rulings.md`, R53; § 7.6).
 14. **Ruled:** a check is always a root, as a deliverable is, and carries no `alwaysRun` and no
@@ -905,8 +1068,10 @@ patients" is dropped, and a notice names the unwrap.
 15. **`resolve.json`'s members** for the gate and for where each part came from (§ 7.8).
 16. **`skipReason` and `notNeededBy`:** the shape of `notNeededBy`, their values on a row that
     ran, and the value for a node skipped for one of 31's reasons (§ 7.9).
-17. **`alwaysRun.reason`:** one string or an array of lines (part 01 § 6.3).
-18. **`detect` and `retrieve` nodes inside a function:** no ruling speaks of them (§ 6).
+17. **Answered:** `alwaysRun.reason` is one string (`open-decisions-proposals.md`, E39; § 7.6;
+    part 01 § 6.3).
+18. **Ruled:** `detect` and `retrieve` nodes are allowed inside a function; not tried on any
+    package (`open-decisions-proposals.md`, E56; `design-rulings.md`, R70; § 6).
 19. **The publish note on calls in flight.** 31 counts a `maxParallel: null` loop by its list's
     length or as unbounded (31 part 04 § 8); no ruling restates the note for a loop that always
     has a number.
@@ -934,8 +1099,17 @@ No disagreement was found between the notes and part 01 on this topic.
   read (§ 9).
 - **The generated classifier** (P2, P4, P7, P8): not tried on a model
   (`package-questions.md`, round B).
-- **P46:** not checked against the fixtures.
+- **P46 and the five proposals on functions** (`open-decisions-proposals.md`, E52 to E56;
+  `design-rulings.md`, R70): not tried on any package. No fixture defines a function or has a
+  `call`.
+- **The gate for nested loops** (`design-rulings.md`, R69): neither fixture that nests loops
+  has the case today. `producers.md` round 6 was read only through this part
+  (`open-decisions-proposals.md`, E58, "Not checked").
 - **A node that nothing reads** (`design-rulings.md`, R53): not counted in the fixtures.
+- **`alwaysRun` on a gate over the size bound** (`open-decisions-proposals.md`, E59): rests on
+  one reading of A12's words (§ 7.7).
+- **The closed list of cases with no derivable gate** (`open-decisions-proposals.md`, E60):
+  #1547's body was not read for it.
 - **A loop's `.content` with no heading** (`design-rulings.md`, R1): not checked whether documents
   outside the fixtures rely on the automatic heading.
 - **The details cited from #1547's body** (§§ 7.1, 7.3, 7.8 and 7.11) are in the issue, which

@@ -47,12 +47,17 @@ What 32 changes in the package folder:
   where it is used. An inline schema is refused on inputs and on nodes, so a one-off enum and a
   "list of X" each need a format file (`formats.md`, #1426). This changes 31's sentence that a
   package defines only object and array formats (31 part 02 § 4): an enum format is a string.
+  No other scalar format file is allowed: a package's format file is an object, an array or an
+  enum (`open-decisions-proposals.md`, E4; § 14.1).
 - **A snippet folder's item has a new header shape,** `{ title, value }` (`names.md`, H21).
 - **Every `index.json` gains `title`** (`names.md`, H18).
 - **Line endings are `\r\n` in every stored file.** 31 normalises to `\n`; 32 normalises to
-  `\r\n` at intake (`quick-rulings.md`, #1465, points 1 and 5). Whether a lone `\r` in a package
-  file is converted or refused, as 31 refuses it, is not said for package files: point 4 of that
-  ruling converts a lone `\r` in a model's reply only.
+  `\r\n` at intake (`quick-rulings.md`, #1465, points 1 and 5).
+- **A lone `\r` in a package file is refused,** as at 31, at import and at publish. Only `\n`
+  and `\r\n` are normalised, now to `\r\n`. A lone `\r` is converted in a model's reply, a
+  typed input and an extracted document, never in a package file
+  (`open-decisions-proposals.md`, E19; 31 part 01 § 2.4; `quick-rulings.md`, #1465, points 4
+  and 5). Not checked: whether any fixture or public package holds a lone `\r`.
 - **The formatter owns part of every header.** It rewrites the package's files to the one stored
   form and writes the derived members. Publish and import refuse an unformatted file and name
   the script (`producers.md`, the decisions of 2026-12-06 after round 4, and round 11;
@@ -132,8 +137,15 @@ inside a rule or template, where a hyphen reads as subtraction (`names.md`, ruli
 - **A `title` of only spaces is refused** (`names.md`, H24).
 - **Every field inside a format needs the `title` keyword,** a string that may be `""`. It is
   the name a screen shows for the field (`names.md`, H19).
+- **A field is a property of an object:** every entry of a `properties` keyword, at any depth,
+  including the properties of an object that sits in `items` or in `$defs`. An array's `items`
+  schema and a `$defs` entry are not fields and need no `title`. The root of the file needs its
+  own `title` as a file (`open-decisions-proposals.md`, E7; `names.md`, H19). Not checked:
+  whether `title` is allowed, though not required, on an `items` schema or a `$defs` entry.
 - **In catalogue and built-in formats, the format's `title` and each field's `title` are never
   `""`** (`package-questions.md`, P34).
+- **`profile.json` has a top `title` too, never `""`,** since it is a registry file
+  (`open-decisions-proposals.md`, E20; § 15).
 
 What an empty `title` shows:
 
@@ -173,27 +185,29 @@ inside a format file is JSON Schema's own: a string, sent to the model (31 part 
 | `name` | string | no | the package's name | unchanged from 31 (schema `manifest`) |
 | `version` | string, `vYYYY.MM.N` | no | the package version | unchanged from 31 (schema `manifest`) |
 | `specVersion` | integer | no | `32` | `producers.md`, round 3 ("written as 32 from here on") |
+| `locale` | string, one of the supported locales | yes: the package fixes none | the package's own locale, which wins over the account's; `null` means the account's locale applies | `open-decisions-proposals.md`, E2; `input-kinds.md`, § The locale |
 | `derivedFrom` | string | yes | the `name@version` this package was copied from | unchanged from 31 (schema `manifest`) |
 | `title` | string, may be `""` | no | the display title; `""` shows the ref | `names.md`, H15, H18 and H24 |
 | `description` | array of strings | yes | for people only | unchanged from 31 (part 01 § 2.3) |
 | `tags` | array of strings | no | `[]` when none | unchanged from 31 (schema `manifest`) |
 | `inputs` | object keyed by input id | no | the inputs in Create page order; `{}` when none | unchanged from 31; each input's shape is § 5 |
 
-**Not ruled:** the name and type of the manifest member that fixes the package's locale. A
-package may fix its own locale in the manifest, and it wins over the account's; the supported
-locales are `en-CA` and `fr-CA` at first (`input-kinds.md`, § The locale). The migration writes
-`en-CA` (`migration-round.md`, A11). Whether the member may be `null` (no locale fixed) is not
-said either.
+**The member that fixes the package's locale is `locale`.** It holds one of the supported
+locales as a string, or `null`. A package may fix its own locale in the manifest, and it wins
+over the account's; the supported locales are `en-CA` and `fr-CA` at first (`input-kinds.md`,
+§ The locale). `null` means "the package fixes none", and the account's locale applies; a job on
+an account with no locale is then refused at its start, as ruled. The migration writes `"en-CA"`
+(`open-decisions-proposals.md`, E2; `migration-round.md`, A11; `names.md`, ruling 27).
 
 **The value is a language tag in its standard's own spelling,** `en-CA` with its hyphen and its
-capitals, not a snake_case value under the case rule of § 2. This reading is the agent's
-(2026-12-22), not a ruling: no ruling names the locale among the values the case rule leaves
-alone.
+capitals, not a snake_case value under the case rule of § 2. E2 keeps the rulings' own spelling,
+as media types keep theirs, and lists it as not checked against the case rule (`names.md`,
+ruling 24): no ruling names the locale among the values the case rule leaves alone.
 
 **What the locale reaches is ruled.** A rule and a template may read `run.locale`, a closed
 choice of the supported locales. Only a template's formatting built-ins follow the locale; a
 rule's `cat` still writes a number in the invariant form (`design-rulings.md`, R55; part 03
-§§ 3.1 and 8; part 06 § 2.6). R55 does not name the manifest member.
+§§ 3.1 and 8; part 06 § 2.6).
 
 The switch that combines classifiers (round 8's provisional `combineClassifiers`) is not built
 in Milestone 40, so the manifest has no such member (`package-questions.md`, P3).
@@ -203,6 +217,7 @@ in Milestone 40, so the manifest has no such member (`package-questions.md`, P3)
   "name": "example-follow-up-note",
   "version": "v2027.01.1",
   "specVersion": 32,
+  "locale": "en-CA",
   "derivedFrom": null,
   "title": "Follow-up note demo",
   "description": ["A made-up package that drafts a short follow-up note.",
@@ -237,8 +252,6 @@ in Milestone 40, so the manifest has no such member (`package-questions.md`, P3)
 }
 ```
 
-The example leaves out the locale member, whose name is not ruled.
-
 ## 5. An input
 
 Each input is a member of the manifest's `inputs`, keyed by its id. Its members sit in two
@@ -256,7 +269,7 @@ structs beside `title`, `description` and `format` (`names.md`, H11).
 | `source.channel` | string | yes | the content channel (below) | `names.md`, H11; `input-kinds.md` (#1427: the name stays) |
 | `source.extract` | object | yes | how a file's text is extracted; `null` for no extraction | `names.md`, H11; `input-kinds.md`, § Extraction |
 | `source.extract.format` | a format name, or a named format narrowed | no | the format the extraction gives (below) | `package-questions.md`, P15 and P16; `design-rulings.md`, R3 |
-| `source.extract.ocr` | boolean | no | what the input accepts: `true` takes scans and images of text, `false` refuses a file with no text layer | `package-questions.md`, P17 |
+| `source.extract.ocr` | boolean | no | what the input accepts: `true` takes scans and images of text, `false` refuses a file with no text layer. On an `image` input it must be `true` | `package-questions.md`, P17; `open-decisions-proposals.md`, E13 |
 
 ### 5.1 `entry`
 
@@ -267,6 +280,9 @@ structs beside `title`, `description` and `format` (`names.md`, H11).
   out and has a `default` takes the default, and the record says the door applied it. Create
   and direct callers must still send every required input (`package-questions.md`, P10).
 - **A `document` or `image` input is refused a `default`** (`package-questions.md`, P19).
+- **A list of `document` or of `image` is refused a `default` too,** an empty list included, as
+  a single file input is (`open-decisions-proposals.md`, E13). Not checked: why P19 was ruled,
+  so whether an empty-list default was meant to be refused.
 - **A per-run macro choice is a required boolean with a default** (`input-kinds.md`, § The input
   declaration).
 
@@ -285,10 +301,13 @@ structs beside `title`, `description` and `format` (`names.md`, H11).
 
 ### 5.3 `source.extract`
 
-- **`extract` is always written.** `null` means the input takes typed text only, or, on a file
-  input, that the file has only `.value` (`input-kinds.md`, § Extraction;
+- **`extract` is always written.** `null` means no extraction: the input takes no document, or,
+  on a file input, the file has only `.value` (`input-kinds.md`, § Extraction;
   `package-questions.md`, "Read first" of round C).
-  Waits on E14 (`open-decisions-proposals.md`).
+- **`extract` decides one thing: whether the input takes a document.** A list of a text format
+  takes typed text and earlier runs' deliverables with or without it, as at 31, and takes
+  documents only with it (`open-decisions-proposals.md`, E14; 31 part 02 § 8.2). Not checked:
+  how Create's picker offers earlier runs today.
 - **Where the input's value is the extracted thing, `format` names the input's own format:**
   text, a list of text, a transcript, rows. An example is
   `{ "format": "transcript", "ocr": false }` on a `transcript` input
@@ -300,8 +319,12 @@ structs beside `title`, `description` and `format` (`names.md`, H11).
 - **An input may not be inline Markdown,** as at 31, so no `extract` names it either
   (31 part 02 § 8.1; `design-rulings.md`, R6).
 - **`ocr` must be `false` where no page is read** (`package-questions.md`, P15).
+- **`ocr` must be `true` on an `image` input that sets `extract`.** `false` is refused at
+  publish, since it would refuse every file (`open-decisions-proposals.md`, E13).
 - **The same member opens the spreadsheet door:** a CSV or XLSX file fills an array-of-objects
-  input (`input-kinds.md`, § The spreadsheet door).
+  input (`input-kinds.md`, § The spreadsheet door). A header matches a property's `title`, or
+  its id where the `title` is `""`; publish refuses a format on a rows input where two
+  properties would match the same header (`open-decisions-proposals.md`, E15; part 02 § 5).
 
 The manifest example in § 4 shows three inputs. A `transcript` input:
 
@@ -349,10 +372,10 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
 | `format` | a format name, or a named format narrowed | no | the value's type; never an inline schema | `formats.md`, #1426 |
 | `using` | string | no | the catalogue entry that answers the node; on `agent`, `detect` and `retrieve` only (§ 6.2) | `producers.md`, round 10; `names.md`, ruling 8 |
 | `if` | a JSON Logic condition | yes: always | the node's own gate, on every kind | `gates.md`, ruling 1; `names.md`, G9 |
-| `alwaysRun` | `{ "reason": … }` | yes | an instruction to run the node where publish cannot work out a gate, or where nothing reads the node (§ 6.3) | `names.md`, ruling 12, G14 and G17; `design-rulings.md`, R53 |
+| `alwaysRun` | `{ "reason": "…" }`, the reason one string | yes | an instruction to run the node where publish cannot work out a gate, or where nothing reads the node (§ 6.3) | `names.md`, ruling 12, G14 and G17; `design-rulings.md`, R53 |
 | `expect` | object | no | what the node is held to (§ 6.4) | `names.md`, G7 and G15 |
 | `expect.reproducible` | boolean, or on an object format an object naming every leaf | no | whether a rerun is expected to match | `names.md`, G7 and G15; `producers.md`, rounds 7 and 11; `design-rulings.md`, R2 |
-| `expect.reads` | object | no | what the node's reads may carry; `{}` for no constraint | `names.md`, G7 and G16; `package-questions.md`, P35 |
+| `expect.reads` | object; each key written holds `false` | no | what the node's reads may carry; `{}` for no constraint | `names.md`, G7 and G16; `package-questions.md`, P35; `open-decisions-proposals.md`, E32 |
 | `dependsOn` | `{ model, run, profile }` | no | the three derived flags, written by the formatter (§ 6.5) | `names.md`, G2 and G6 |
 
 ### 6.1 `producer`
@@ -368,6 +391,14 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
 - **`extracted` is recorded by the engine** on an extraction step's row. No author writes it
   (`producers.md`, round 1).
 - **`grounded` stays reserved** and is refused (`producers.md`, round 10; `names.md`, ruling 8).
+  It is the only reserved producer word.
+- **`attention` is not a word of 32.** It is refused like any value outside the producer list,
+  with no sentence of its own (`open-decisions-proposals.md`, E38; `producers.md`, opening).
+  Not checked: the code's `ReservedProducers` list.
+- **The values are a closed set with no rank.** Nothing reads their order: no rule, check or
+  engine step compares two producers, and a package cannot read a producer at all. The order is
+  only the order in which the documents and the schema list the values
+  (`open-decisions-proposals.md`, E37; `producers.md`, round 1).
 - **The producer and the format agree, both ways.** Publish refuses a `quoted` node whose
   format, as narrowed at its use, has no evidence list, and a `generated` node whose format has
   one (`producers.md`, round 2, read with round 10's rename).
@@ -383,7 +414,8 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
 - **Publish refuses a node whose `format` its named entry does not declare**
   (`producers.md`, round 10).
 - **A node on a package's own format names `custom_json`** (`producers.md`, round 10;
-  `package-questions.md`, P33).
+  `package-questions.md`, P33). Its entry says so with `"anyPackageFormat": true`
+  (`design-rulings.md`, R72; § 17.1).
 - **No node has a `model` member** (`producers.md`, round 10).
 
 ### 6.3 `if` and `alwaysRun`
@@ -393,9 +425,23 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
   (`gates.md`, ruling 2; `names.md`, ruling 5).
 - **`alwaysRun` holds `null` or `{ "reason": "…" }`** (`names.md`, ruling 12). The reason is
   required (`gates.md`, ruling 10).
-  **Not ruled:** whether `reason` is one string or an array of lines.
+- **`reason` is one string.** It is never `null`, never `""` and never only spaces
+  (`open-decisions-proposals.md`, E39; `names.md`, ruling 12 and H24). No length limit is
+  ruled; `description`, the other text for people on a node, is an array of lines capped at 500
+  code points, so the two differ in form.
 - **It is allowed in two places:** where publish cannot derive a gate (`gates.md`, ruling 10),
   and on a node that nothing reads (`design-rulings.md`, R53). It is refused anywhere else.
+- **The cases where publish cannot derive a gate are a closed list:** a reader inside a loop
+  whose per-item condition reads anything other than `item.value` and values outside the loop,
+  and a gate over the size bound of 1,000 expression nodes
+  (`open-decisions-proposals.md`, E59 and E60; `design-rulings.md`, R15; part 05 §§ 7.6 and
+  7.7).
+- **A reader inside nested loops is not a case.** Publish derives a `some` inside a `some`, or
+  the coarser gate over the outer list. It refuses nothing and asks for no `alwaysRun`
+  (`design-rulings.md`, R69; part 05 § 7.4).
+- **A node inside a function is not a case.** Gates are derived inside a function as at the top
+  level. Not tried on any package (`open-decisions-proposals.md`, E55; `design-rulings.md`,
+  R70; part 05 § 6).
 - **A node that nothing reads is refused at publish, unless it carries `alwaysRun` with its
   reason.** It then runs on every job, as at 31. This widens ruling 10 of `gates.md`
   (`design-rulings.md`, R53; part 05 § 7.6). Not counted: how many fixture nodes nothing reads.
@@ -443,9 +489,15 @@ is written:
   (`names.md`, G7; `package-questions.md`, P35).
 - **`{}` constrains nothing.** The migration writes it everywhere (`migration-round.md`, A11).
 - **Every node kind may write it,** flow kinds included (`names.md`, G16).
-- **Not ruled:** the values a key may hold. The one example in the notes is `false`
-  ("`"requires": { "modelDerived": false }`", `producers.md`, round 11); nothing says whether
-  `true` is legal or what it would mean.
+- **A key holds `false` and nothing else.** `"model": false` means no read may carry that flag.
+  A key that is absent constrains nothing. `true` and `null` are refused at publish. This holds
+  on a node, a check and a deliverable alike (`open-decisions-proposals.md`, E32;
+  `producers.md`, round 11). The refusal sentence is a draft for the sentence review. Not
+  checked: whether the owner wants `true` to mean "must carry"; no note mentions it.
+
+```json
+{ "expect": { "reads": { "model": false } } }
+```
 
 ### 6.5 `dependsOn`
 
@@ -506,6 +558,16 @@ empty when every member is `null`, blank text or an empty list. A boolean, numbe
 never empty (`package-questions.md`, P32). The same rule holds for an object-format deliverable,
 whose `onEmpty` then acts (`design-rulings.md`, R24).
 
+- **A value that is `null` as a whole is empty,** on every kind that carries `onEmpty`, and not
+  invalid. So `accept` keeps the `null`, `fail` fails the node with the sentence, and `retry` on
+  an `agent` node asks once more (`design-rulings.md`, R67; `open-decisions-proposals.md`, E33).
+- **`null` is not validated against the format** (`quick-rulings.md`, #1593;
+  `design-rulings.md`, R67).
+- **Inside a rule an absent list stays distinct from an empty one** (`quick-rulings.md`, #1533;
+  part 03 § 5.3). For `onEmpty` the two are treated alike. Not read: what the 31 engine does
+  with a `null` reply. The migration writes `accept` on `computed` and `call` nodes, so no
+  migrated package changes (`open-decisions-proposals.md`, E33, "Not checked").
+
 ### 7.2 `agent`
 
 Its body is its prompt, and is required (31 part 01 § 4).
@@ -546,11 +608,21 @@ A classifier:
   from the one `evidence` member (`producers.md`, round 8; `design-rulings.md`, R12).
 - **`question` is an array of lines,** as a part's text is. It stays flat on the node, outside
   `prompt`. Empty or white space is refused (`producers.md`, round 8; `names.md`, G18).
-- **The engine places the question after the body** (`producers.md`, round 8).
+- **The engine places the question after the body** (`producers.md`, round 8). It sends the
+  body, then one blank line, then the question's lines, joined as a part's lines are. No marker
+  sentence is ever sent to a classifier, so the two never meet (`open-decisions-proposals.md`,
+  E41; `macros-round.md`, M13). The join and the place after the body have not been tried on a
+  model (N2). Not decided: whether trailing blank lines of a body are trimmed before the join.
 - **A question may place package text and any kept leaf:** a snippet, the `item` of a loop over
   a snippet folder, a closed input, a closed node output, and a number or date leaf marked
   `"x-patientData": false`. Simple placements only (`producers.md`, round 8;
   `package-questions.md`, P9).
+- **`{{ item.title }}` may be placed in a question,** wherever a question may place `item`:
+  inside a loop over a snippet folder (`open-decisions-proposals.md`, E42; `names.md`, H30).
+- **A snippet is placed in a question as everywhere:** `{{ snippet.<id>.content }}`, and
+  `{{ snippet.<folder>.<id>.content }}` for a folder item; the bare form is refused. A snippet
+  placed in a question must have `"if": null`, and may itself place only what a question may
+  place. Publish refuses the question otherwise (`open-decisions-proposals.md`, E44).
 
 A drafting node, `nodes/draft_plan.md`. Its header:
 
@@ -696,6 +768,11 @@ Its body must be empty (31 part 04 § 7.7).
 | `with` | object keyed by parameter id; each value a reference string or the literal `null` | no | the arguments, one for every parameter; `{}` for none | unchanged from 31 (part 04 § 7.7) |
 | `onEmpty` | struct | no | § 7.1; `accept` or `fail`, never `null` | `names.md`, ruling 27 |
 
+- **An argument may name a whole snippet folder,** written as a loop's `in` writes it:
+  `"standards": "snippet.standards"`. 31's argument forms have one folder item and not the
+  folder. Not tried on any package (`open-decisions-proposals.md`, E52; `design-rulings.md`,
+  R70; § 9).
+
 ```json
 {
   "kind": "call",
@@ -730,11 +807,17 @@ prompt (`producers.md`, round 3) and no body (`design-rulings.md`, R4).
 - **`expect.reproducible` is the author's** (`producers.md`, round 11; `package-questions.md`,
   P27).
 - **The text the node reads is an argument in `with`,** under the name the detector's entry
-  declares. The node has no member of its own for it (`design-rulings.md`, R4).
+  declares. The node has no member of its own for it (`design-rulings.md`, R4). That name is
+  `text` on every detector (`design-rulings.md`, R73; § 17.2).
 - **Each value in `with` is a reference string or the literal `null`,** as on a `call`
   (`design-rulings.md`, R4).
 - **The health detector's entry is `health_text` and its format `health_findings`**
   (`design-rulings.md`, R10).
+- **A finding's codes are `codes`,** a list of `{ system, code }`, **and its sentence number is
+  `sentence_number`,** an integer counted from 1. Enum values are the service's values in
+  snake_case (`medication_name`, `neutral_possible`). A span's `length` counts code points of
+  the stored text (`open-decisions-proposals.md`, E31; part 04 §§ 4.3 and 4.4). Not checked:
+  the service's full list of values; whether `system` values are rewritten too.
 - **Its output is model-derived,** so `dependsOn.model` is always `true`
   (`design-rulings.md`, R11).
 
@@ -756,7 +839,8 @@ prompt (`producers.md`, round 3) and no body (`design-rulings.md`, R4).
 }
 ```
 
-The example takes the `health_text` entry to declare one argument, named `text`. The findings
+The `health_text` entry declares one argument, named `text`, as every detector's entry does
+(`design-rulings.md`, R73; § 17.2). The findings
 format is an object of two lists, `findings` and `relations`, and a list is one leaf, so
 `expect.reproducible` names those two (§ 6.4; `design-rulings.md`, R2).
 
@@ -812,7 +896,12 @@ always `computed` and no `using`. At 32 each also takes an `if` of its own and m
 is a root, as a check is, and carries no `alwaysRun` (`design-rulings.md`, R63; § 10). A flow
 node skipped by its own `if` has the
 state `skipped`, and its `.value`, `.items` and `.content` read `null` (`gates.md`, ruling 3).
+Its `.stopped`, `.passes` and `.history` read `null` too (`open-decisions-proposals.md`, E50;
+part 05 § 2.5).
 `format` is written and checked against the format its `returns` gives it (31 part 01 § 5.1).
+Where the bodies of an `if` or a `case` return different formats, `format` names a format file
+with `anyOf` at its root, one branch for each format a body returns
+(`open-decisions-proposals.md`, E57; § 14.1; part 05 § 5.3).
 
 A body is always a struct, `{ nodes, returns }` (`names.md`, G5):
 
@@ -976,6 +1065,28 @@ slice 6's plan").
 A parameter keeps 31's three members; it has no `entry` or `source` struct, since H11 regroups a
 package input's `required` and `channel`, which a parameter never had.
 
+The owner accepted five proposals on functions (`design-rulings.md`, R70). Each statement below
+is **not tried on any package:** no fixture defines a function or has a `call`. Part 05 § 6
+states them in full.
+
+- **A parameter that takes a whole snippet folder declares a named list format** whose element
+  is the folder's `format`. The call passes the folder's reference. Inside, a loop runs over
+  `param.<id>.value`. Not tried on any package (`open-decisions-proposals.md`, E52;
+  `design-rulings.md`, R70).
+- **A loop over such a parameter is a loop over a snippet folder,** when every call passes that
+  parameter a snippet folder. Publish checks it at each call. Not tried on any package
+  (`open-decisions-proposals.md`, E53; `design-rulings.md`, R70).
+- **A generated classifier's body inside a function reads what a prompt there may read.** A
+  read of `input.*`, of a node outside, or of `run.*` is refused at that placement. Not tried
+  on any package (`open-decisions-proposals.md`, E54; `design-rulings.md`, R70; part 06
+  § 13.2).
+- **A `call` reads everything its `with` names,** and gates inside a function are derived as at
+  the top level. Not tried on any package (`open-decisions-proposals.md`, E55;
+  `design-rulings.md`, R70; part 05 § 7).
+- **`detect` and `retrieve` nodes are allowed inside a function.** Each argument in their
+  `with` follows the sealed scope, and `using` needs no listing in `uses`. Not tried on any
+  package (`open-decisions-proposals.md`, E56; `design-rulings.md`, R70).
+
 ```json
 {
   "title": "Draft one section",
@@ -1022,6 +1133,23 @@ so both are kept for life (`design-rulings.md`, R32).
 - **A check loop is a root too, and carries no `alwaysRun`.** It has the members of its flow
   kind (§ 8) without that one: `alwaysRun` is not written, and not written as `null`. This is
   an exception to G17, which gives every flow node the member (`design-rulings.md`, R63).
+- **A check loop's `format` names a format file of the package, a list of `check_result`.** No
+  built-in list is added. The file is one for a package, and every check loop of the package
+  names it. Its fixed name is `check_results`; the name awaits the owner's word
+  (`open-decisions-proposals.md`, E64; `formats.md`, #1426; part 07 § 1.4).
+
+`formats/check_results.json`:
+
+```json
+{
+  "$schema": "urn:consultologist:spec:32:dialect",
+  "title": "Check results",
+  "type": "array",
+  "items": { "$ref": "check_result" }
+}
+```
+
+A check:
 
 ```json
 {
@@ -1130,7 +1258,9 @@ not sent (`package-questions.md`, P39).
 | `instruction` | array of strings, at least one | no | where the text goes, written by the author; it holds the macro's own marker exactly once. No default | unchanged from 31 (part 05 § 8.4); `macros-round.md`, M5, M6 and M8 |
 | `classifier` | object | yes: the macro has no question | the settings of the classifier that publish generates for the macro (below) | `package-questions.md`, P2 |
 
-The `classifier` struct (`package-questions.md`, P2, P7 and P8):
+The `classifier` struct has what a hand-written classifier node has: the eight members of P2,
+and `onEmpty` and the whole `prompt` (`package-questions.md`, P2, P7 and P8;
+`open-decisions-proposals.md`, E40; `design-rulings.md`, R68):
 
 | Member | Type | Null | Meaning | Ruling |
 |---|---|---|---|---|
@@ -1139,28 +1269,56 @@ The `classifier` struct (`package-questions.md`, P2, P7 and P8):
 | `using` | string | no | the agent that answers the classifier. Neither the placing node's `using` nor a package default is used | `package-questions.md`, P2 |
 | `body` | array of strings | no | the classifier's body, written as a node's body is; publish checks it at each place the macro is placed | `package-questions.md`, P7 |
 | `question` | array of strings | no | the macro's question; the engine places it after the body. It follows round 8's rules for a question | `package-questions.md`, P2 and P7; `gates.md`, ruling 13 |
+| `prompt` | `{ format, parts, markers }` | no | the whole struct of an agent node (§ 7.2). `markers` never acts on a classifier, as on a hand-written one | `design-rulings.md`, R68; `open-decisions-proposals.md`, E40 |
 | `onInvalid` | `{ action, sentence }` | no | as on an agent node (§ 7.1) | `package-questions.md`, P2 |
+| `onEmpty` | `{ action, sentence }` | no | as on an agent node (§ 7.1) | `design-rulings.md`, R68; `open-decisions-proposals.md`, E40 |
 | `onFailure` | `{ action, sentence }` | no | as on an agent node (§ 7.1) | `package-questions.md`, P2 |
-| `expect` | `{ reproducible }` | no | as on a node: `reproducible` names the three leaves `answer`, `reason` and `evidence` | `package-questions.md`, P2; `design-rulings.md`, R2 |
+| `expect` | `{ reproducible, reads }` | no | as on a node: `reproducible` names the three leaves `answer`, `reason` and `evidence`; `reads` is as in § 6.4 | `package-questions.md`, P2; `design-rulings.md`, R2 and R68; `open-decisions-proposals.md`, E40 |
 
 - **Publish generates one `judgement` node for each macro with a question, in each node that
   places it.** A macro placed twice in one node still has one classifier (`gates.md`,
   ruling 15).
+- **That one classifier is called once.** It is asked when the macro's own `if` holds, the
+  placing node runs, and every `if` above at least one of the placements holds. It is not
+  called when no placement can be offered. Its answer serves each placement that is offered
+  (`open-decisions-proposals.md`, E45; `design-rulings.md`, R17).
 - **A macro keeps one question** (`gates.md`, ruling 16, withdrawn option).
-- **A question may place `item`,** and publish then refuses any placement of that macro outside
-  a loop over a snippet folder (`macros-round.md`, M15).
+- **The engine sends the body, one blank line, then the question,** as for a classifier node
+  (`open-decisions-proposals.md`, E41; § 7.2).
+- **A question may place `item`,** `{{ item.title }}` included, and publish then refuses any
+  placement of that macro outside a loop over a snippet folder (`macros-round.md`, M15;
+  `open-decisions-proposals.md`, E42).
+- **A snippet is placed in a question as `{{ snippet.<id>.content }}`,** and it must have
+  `"if": null` (`open-decisions-proposals.md`, E44; § 7.2).
+- **The `body` may place a snippet, with or without an `if`.** A macro placement and a part
+  placement are refused in it (`open-decisions-proposals.md`, E43; part 06 § 13.2).
 - **An answer of `null` leaves the macro unoffered** (`package-questions.md`, "Following from
   these").
+- **A rule reads a `judgement`'s `answer` in four forms only:** `=== true`, `=== false`,
+  `=== null` and `!== null`. Publish refuses `!== false`, a bare `!`, `!== true` and a bare
+  read. A macro choice's `if`, as in the example below, is a bare read of a required boolean
+  that is never `null`; the two cases differ on purpose (`design-rulings.md`, R65; part 03
+  § 7).
 - **The sentence on how to write a marker is not written in the instruction.** It is the node's
   (`macros-round.md`, M4 and M7).
 - **The struct has no `if`.** The macro's own `if` gates its classifier, so the guard for a
   value that can be `null` in the question sits there. Publish refuses the question otherwise
   (`design-rulings.md`, R18).
 
-The notes do not settle three things about the struct; each is in the last section: whether it
-has `onEmpty`; whether its `expect` has `reads`; and the prompt format of the generated
-classifier.
-Waits on E40 (`open-decisions-proposals.md`).
+- **Each setting is written by the author.** The author writes `prompt.markers` although it
+  has no effect on a classifier (`open-decisions-proposals.md`, E40; `design-rulings.md`, R68;
+  part 06 § 11.2).
+- **The migration writes the values that keep 31:** `onEmpty` from the node's `failIfEmpty`
+  (`null` becomes `accept`), `"reads": {}`, `"format": "plaintext"` in `prompt`, the node's
+  `ordered`, and `"parts": null` (`open-decisions-proposals.md`, E40; `design-rulings.md`,
+  R68).
+- **Not ruled:** whether a part declared in the struct's `prompt.parts` may be placed in the
+  `body`. E43 refuses a part placement there because the struct declared no parts; R68 is later
+  and gives the struct `prompt.parts` (part 06 § 21.2).
+- **Not checked:** all 9 `judgement` nodes in the fixtures have `"failIfEmpty": null` and
+  `"ordered": false`, so no fixture has a sentence to carry over. A judgement is empty only
+  when `answer` is `null` and `reason` is blank (§ 7.1); that case was not tried. The generated
+  classifier has not been tried on a model (N2) (`open-decisions-proposals.md`, E40).
 
 A macro, `macros/follow_up_advice.md`. Its header:
 
@@ -1178,11 +1336,15 @@ A macro, `macros/follow_up_advice.md`. Its header:
     "producer": "quoted",
     "format": { "$ref": "judgement", "x-evidence": "quoted" },
     "using": "judgement_strict",
+    "prompt": { "format": "plaintext", "parts": null,
+                "markers": { "ordered": false, "sentence": true } },
     "body": ["{{ input.consult_draft.content }}"],
     "question": ["Does the plan ask the patient to come back for a review?"],
     "onInvalid": { "action": "retry", "sentence": true },
+    "onEmpty": { "action": "accept", "sentence": false },
     "onFailure": { "action": "retry", "sentence": true },
-    "expect": { "reproducible": { "answer": false, "reason": false, "evidence": false } }
+    "expect": { "reproducible": { "answer": false, "reason": false, "evidence": false },
+                "reads": {} }
   }
 }
 ```
@@ -1311,8 +1473,8 @@ The keywords allowed in a format file:
 
 | Keyword | Where | Rule | Ruling |
 |---|---|---|---|
-| `$schema` | required at the file's root | the dialect's id (below) | unchanged from 31 (part 02 § 3.1) |
-| `title` | required at the file's root and on every field | a string; may be `""` in a package's format, never `""` in a catalogue or built-in format | `names.md`, H18 and H19; `package-questions.md`, P34 |
+| `$schema` | required at the file's root | the dialect's id, `urn:consultologist:spec:32:dialect` (below) | 31 part 02 § 3.1; `open-decisions-proposals.md`, E5 |
+| `title` | required at the file's root and on every field, which is every property of an object at any depth (§ 3.1) | a string; may be `""` in a package's format, never `""` in a catalogue or built-in format | `names.md`, H18 and H19; `package-questions.md`, P34; `open-decisions-proposals.md`, E7 |
 | `description` | anywhere | for people and the model | unchanged from 31 (part 02 § 5.1) |
 | `type` | anywhere | one type, or one type plus `"null"` | unchanged from 31 (part 02 § 3.1) |
 | `properties`, `required` | on an object | `required` lists every declared property | unchanged from 31 (part 02 § 3.3) |
@@ -1320,7 +1482,7 @@ The keywords allowed in a format file:
 | `items` | on an array | one schema | unchanged from 31 (part 02 § 3.1) |
 | `enum` | on a string, an integer or a number | the plain enum; values snake_case | unchanged from 31 (part 02 § 9) |
 | `oneOf`, `const` | on a string, in the labelled-enum form only | every branch is `{ "const": …, "title": … }` | unchanged from 31 (part 02 § 9) |
-| `anyOf` | unions and nullable references | not at the root of a format sent to a model | unchanged from 31 (part 02 § 3.3) |
+| `anyOf` | unions and nullable references | not at the root of a format sent to a model; at the root of the file that holds the union format of an `if` or a `case` | 31 part 02 § 3.3; `open-decisions-proposals.md`, E57 |
 | `$ref` | anywhere | a bare format id, or `#/$defs/<name>`; beside it only `title`, `description` and the keywords of the closed list below | 31 part 02 § 3.1; `input-kinds.md`, § Text formats |
 | `$defs` | at the file's root | sub-definitions used inside the file | unchanged from 31 (part 02 § 3.1) |
 | `format` | only `"date"`, beside `"type": "string"` | the built-in `date` | unchanged from 31 (part 02 § 3.1) |
@@ -1336,10 +1498,14 @@ replaced by `x-layout` (`input-kinds.md`, § Text formats).
 | Keyword | Beside a reference to | Values | Kind | Ruling |
 |---|---|---|---|---|
 | `x-layout` | `markdown` | `"block"` or `"inline"`; required, with no default. A bare `markdown` is refused | distinguishing: the values must match exactly | `input-kinds.md`, § Text formats |
-| `properties.media_type.enum` | `document`, `image` | a subset of the catalogue format's media types | restricting: the narrower type fits where the wider is expected | `input-kinds.md`, § The file model; `design-rulings.md`, R8 |
+| `properties.media_type.enum` | `document`, `image` | a subset of the catalogue format's media types (below) | restricting: the narrower type fits where the wider is expected | `input-kinds.md`, § The file model; `design-rulings.md`, R8; `open-decisions-proposals.md`, E11 |
 | `x-evidence` | a format with a member that is the `evidence` list or `null` | `"none"` or `"quoted"`; required at each use of such a format | restricting | `producers.md`, round 2 |
 | `x-patientData` | a number or date leaf | `false` only | a mark, not a new type: a marked number fits wherever a number is expected, and the reverse | `patient-data.md`, ruling 9; `package-questions.md`, P44 |
 
+- **A type string shows `"x-evidence": "none"` as `{no evidence}`:** `judgement {no evidence}`.
+  Every other keyword value is shown as written, as in `finding {quoted}`. `x-patientData` is
+  not shown in a type string. The stored value stays `none`; renaming it was offered and not
+  taken (`design-rulings.md`, R66; part 02 § 1.4).
 - **`x-patientData` is written on a leaf in a format file, or in the narrowing where a named
   format is used,** and nowhere else. It is refused on a boolean, enum or constant, on a plain
   `string` and every text format, and on the built-in `number` and `date` themselves
@@ -1350,6 +1516,15 @@ replaced by `x-layout` (`input-kinds.md`, § Text formats).
 - **The mark is in `formatHash` and not in `typeHash`** (`design-rulings.md`, R31).
 - **The new catalogue formats' fields follow the case rule:** `media_type` in `document` and
   `image`, `start_ms` and `end_ms` in `transcript` (`design-rulings.md`, R8).
+- **The catalogue's media types** are `application/pdf` and
+  `application/vnd.openxmlformats-officedocument.wordprocessingml.document` for `document`, and
+  `image/jpeg` and `image/png` for `image`. TIFF is not an `image` value
+  (`open-decisions-proposals.md`, E11; part 02 § 2.3).
+- **A file's value is the closed object `{ media_type, size, sha256 }`,** and nothing more
+  (`open-decisions-proposals.md`, E12; § 18.1).
+- **A package's format file is an object, an array or an enum** (plain or labelled, nullable or
+  not). Any other scalar file, such as a nullable number or a bare `string`, is refused, with
+  31's sentence (`open-decisions-proposals.md`, E4; 31 part 02 § 4; part 02 § 1.2).
 - **`x-` keywords are stripped from the format sent to a model** (`input-kinds.md`, § Text
   formats).
 - **The same narrowing form is what a `format` member holds** on a node, an input, a snippet, a
@@ -1359,17 +1534,19 @@ replaced by `x-layout` (`input-kinds.md`, § Text formats).
 - **Field names follow the id pattern, with no reserved names;** `title` is allowed as a field
   name (31 part 02 § 5.3; `names.md`, H17).
 
-**Not ruled:** the dialect's id at 32. The scaffold keeps 31's ids
-("Dialect and built-in format ids stay `urn:consultologist:spec:31:…`", `plan-01-scaffold.md`,
-D6), and the session log says this holds "until a plan changes the record or the dialect". 32
-changes the dialect (`x-layout`, `x-evidence`, `x-patientData`, a required `title`), and no
-ruling gives the new id. The examples below write 31's id.
+**The dialect's id at 32 is `urn:consultologist:spec:32:dialect`.** The rewriter rewrites every
+format file's `$schema` to it, by rule, with no notice. The step lands in the first plan that
+changes the dialect, not in the scaffold, which keeps 31's ids until then ("Dialect and built-in
+format ids stay `urn:consultologist:spec:31:…`", `plan-01-scaffold.md`, D6). The built-in format
+ids move to `spec:32` in the same step (`open-decisions-proposals.md`, E5). Not checked: which
+plan is the first to change the dialect; the proposal takes it to be the renames plan, where
+`title` becomes required.
 
 An object format, `formats/standard_section.json`:
 
 ```json
 {
-  "$schema": "urn:consultologist:spec:31:dialect",
+  "$schema": "urn:consultologist:spec:32:dialect",
   "title": "Section standard",
   "type": "object",
   "description": "What one section of the note is called and which standard it follows.",
@@ -1388,13 +1565,28 @@ An enum that was inline at 31 is a file at 32, `formats/visit_kind.json`:
 
 ```json
 {
-  "$schema": "urn:consultologist:spec:31:dialect",
+  "$schema": "urn:consultologist:spec:32:dialect",
   "title": "Kind of visit",
   "type": "string",
   "oneOf": [
     { "const": "new_patient", "title": "New patient" },
     { "const": "follow_up", "title": "Follow-up" }
   ]
+}
+```
+
+The union format of an `if` or a `case` whose bodies return different formats is a file too,
+with `anyOf` at its root and one branch for each format a body returns. When every body returns
+one format, the node names that format and no file is needed. The rewriter makes the file for a
+31 node with an inline union, names it from the node's id, and writes a notice
+(`open-decisions-proposals.md`, E57; `design-rulings.md`, R28). Not counted: how many fixture
+`if` or `case` nodes have bodies of different formats. `formats/note_or_class.json`:
+
+```json
+{
+  "$schema": "urn:consultologist:spec:32:dialect",
+  "title": "Note or class",
+  "anyOf": [ { "$ref": "plaintext" }, { "$ref": "classification" } ]
 }
 ```
 
@@ -1506,18 +1698,22 @@ of an extraction sits when the same input is also read as `.value`; the stub for
 | Member | Type | Null | Meaning | Ruling |
 |---|---|---|---|---|
 | `specVersion` | integer | no | `32` | 31 schema `profile`, with 32's number |
+| `title` | string, never `""` | no | the file's display name; never empty, since it is a registry file | `open-decisions-proposals.md`, E20; `names.md`, H15 and H18; `package-questions.md`, P34 |
 | `fields` | object with exactly `name`, `credentials`, `organisation`, `signature`, `closing` | no | the closed profile list | unchanged from 31 (schema `profile`) |
 | `fields.<name>.format` | `string`, `plaintext` or `{ "$ref": "markdown", "x-layout": "block" }` | no | the field's format | 31 schema `profile`; `input-kinds.md`, § Text formats |
 | `fields.<name>.title` | string | no | the field's name | `names.md`, H8 and H18 |
 | `fields.<name>.preview` | string | no | the fictional value the Editor previews it with | unchanged from 31 (schema `profile`) |
 | `previewTimeZone` | string | no | the time zone the Editor previews `run.date` in | unchanged from 31 (schema `profile`) |
 
-**Not ruled:** whether `profile.json` also carries a `title` at its top. H18 lists "the profile"
-among the files that need one; at 31 its only `label`s are on the fields.
+**`profile.json` carries a required `title` at its top,** a string, and never `""`. H18 lists
+"the profile" among the files that need one; at 31 its only `label`s are on the fields
+(`open-decisions-proposals.md`, E20). Not checked: H18's "the profile" could mean only the
+fields' labels. Nothing shows this title on a screen yet.
 
 ```json
 {
   "specVersion": 32,
+  "title": "Profile",
   "fields": {
     "name": { "format": "string", "title": "Name", "preview": "Dr A. Sample" },
     "credentials": { "format": "string", "title": "Credentials", "preview": "MD" },
@@ -1555,13 +1751,37 @@ members and are in §§ 11.2, 12.2 and 13.2.
 
 ## 17. The catalogue entries
 
-A node names an entry with `using`; the node's `kind` picks the file. The notes rule what each
-entry holds and, for most members, not what the member is called. The tables give a name only
-where a ruling or the 31 schema gives one.
+A node names an entry with `using`; the node's `kind` picks the file. The member tables and the
+four examples below are those of `open-decisions-proposals.md`, E29, as the owner accepted them
+(`design-rulings.md`, R71 to R76). Every key is camelCase, every name and value we choose is
+snake_case, and every member is written (`open-decisions-proposals.md`, E29).
 
-The `retry` struct is the one fully ruled shape. It is written on every entry that `using` can
-name: an agent, a detector and a service. A `models.json` entry carries none
-(`names.md`, G25, H6, H14 and H35).
+**The file is the same for all four kinds** (`open-decisions-proposals.md`, E29;
+`design-rulings.md`, R71):
+
+| Member | Type | Null | Meaning |
+|---|---|---|---|
+| `version` | string | no | the catalogue release |
+| `current` | object: each name to its one current version, an integer | no | the version publish pins for a name |
+| `agents`, `detectors`, `services` or `models` | object keyed by name and then by version | no | the kind's entries; versions are integers written as keys (`producers.md`, rounds 3 and 5) |
+
+- **`current` sits beside the entries, not inside one.** A release marks the current version by
+  writing it there. So an old version's entry and its hash never change when a new one becomes
+  current (`design-rulings.md`, R71).
+- **All four files have `current`.** A service and a model have one current version too: `using`
+  and an agent's `model` hold a name only, and publish must pick one version to pin
+  (`open-decisions-proposals.md`, E29; `design-rulings.md`, R71; `producers.md`, round 11).
+
+**Every entry of every kind has `title` and `description`,** flat
+(`open-decisions-proposals.md`, E29; `design-rulings.md`, R71):
+
+| Member | Type | Null | Meaning |
+|---|---|---|---|
+| `title` | string, never `""` | no | the name shown; the failure sentences take it from the entry |
+| `description` | array of lines | yes | the author's note |
+
+**The `retry` struct** is written on every entry that `using` can name: an agent, a detector
+and a service. A `models.json` entry carries none (`names.md`, G25, H6, H14 and H35).
 
 | Member | Type | Null | Meaning | Ruling |
 |---|---|---|---|---|
@@ -1574,25 +1794,39 @@ name: an agent, a detector and a service. A `models.json` entry carries none
   package when it is published again (`names.md`, G25 and G28).
 - **Every entry starts with `null` for both** (`names.md`, G27).
 
-Each file is keyed by name and then by version, the shape `agents.json` has at 31; versions are
-integers written as keys (`producers.md`, rounds 3 and 5). Each catalogue release marks exactly
-one current version of each agent and detector (`producers.md`, round 11).
+**A catalogue entry writes a format exactly as a node does:** a name, or a named format
+narrowed where it is used (`formats.md`, #1426; `design-rulings.md`, R76). Round 3's bare
+`{ "$ref": … }` is replaced (`design-rulings.md`, R76).
+
+**The catalogue's own publish makes three checks** (`open-decisions-proposals.md`, E29;
+`design-rulings.md`, R72 and R74): an argument with `"sentIn": "address"` must not be `string`
+or a text format (`design-rulings.md`, R21); `logsQueries` must be `false`; and a `formats`
+item that needs `x-evidence` or `x-layout` must carry it.
 
 ### 17.1 An agent
 
-| What the entry holds | Member name | Ruling |
-|---|---|---|
-| the keywords its provider's strict mode rejects | `strictRejects` | unchanged from 31 (schema `agents`) |
-| the formats it writes; `custom_json` declares any package format, for the `generated` and `quoted` producers | **Not ruled** | `producers.md`, round 10 |
-| the model entry it names, by id only | **Not ruled** | `producers.md`, round 11 |
-| the hash of the definition it was released with | **Not ruled** | `design-rulings.md`, R57 |
-| how the agent uses the model, beyond what its definition file keeps: decoding settings, a seed | **Not ruled** | `producers.md`, round 11 |
-| its retry numbers | `retry` | `names.md`, H14 |
+An agent entry has seven members of its own, beside `title` and `description`
+(`open-decisions-proposals.md`, E29; `design-rulings.md`, R72):
 
+| Member | Type | Null | Meaning |
+|---|---|---|---|
+| `producers` | array of `generated`, `quoted` | no | the producers it serves |
+| `formats` | array; each item a format name or a narrowed reference | no; may be `[]` | the catalogue and built-in formats it writes, as a node's `format` writes them (`producers.md`, round 10; `design-rulings.md`, R76) |
+| `anyPackageFormat` | boolean | no | `true`: the agent also writes any format a package defines, as `custom_json` does |
+| `model` | a `models.json` name | no | the model entry, by name only (`producers.md`, round 11) |
+| `definitionHash` | string | no | the hash of the agent's definition file that this version was released with (`design-rulings.md`, R57) |
+| `strictRejects` | array of keywords | no; may be `[]` | the keywords its provider's strict mode rejects; unchanged from 31 (schema `agents`) |
+| `retry` | the struct above | no | its retry numbers (`names.md`, H14) |
+
+- **`anyPackageFormat` is the proposal's `packageFormats`, renamed** (`design-rulings.md`, R72).
 - **An agent's instructions, schema mode and reasoning effort stay in its definition file.**
   They are not members of the entry. The entry holds what publish reads, and the hash of the
   definition it was released with (`design-rulings.md`, R57). Round 11 of `producers.md` listed
   the three among what an entry holds; R57 is the later ruling.
+- **Its decoding settings and its seed stay in the definition file too.** The entry has no
+  member for them, and `definitionHash` covers them (`producers.md`, round 11;
+  `open-decisions-proposals.md`, E29). Not said: where publish then reads them for its note on a
+  node that expects to repeat.
 - **The catalogue starts with 31's five agents under snake_case names:** `test_json`,
   `judgement`, `classification`, `concept_extraction` and `custom_json`
   (`design-rulings.md`, R56).
@@ -1602,14 +1836,24 @@ one current version of each agent and detector (`producers.md`, round 11).
   (`producers.md`, round 9).
 - **Not ruled:** whether `test_json` is renamed. It was offered and not ruled
   (`design-rulings.md`, R56).
+- **Not ruled:** whether an entry may still say it has tools before that slice. E29 leaves it
+  out (`open-decisions-proposals.md`, E29, "Not checked").
 
 ```json
 {
   "version": "v2027.01.1",
+  "current": { "note_writer": 3 },
   "agents": {
-    "custom_json": {
+    "note_writer": {
       "3": {
-        "strictRejects": [],
+        "title": "Note writer",
+        "description": null,
+        "producers": ["generated"],
+        "formats": ["plaintext", { "$ref": "markdown", "x-layout": "block" }],
+        "anyPackageFormat": false,
+        "model": "drafting_model",
+        "definitionHash": "sha256:0000",
+        "strictRejects": ["format"],
         "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } }
       }
     }
@@ -1617,34 +1861,54 @@ one current version of each agent and detector (`producers.md`, round 11).
 }
 ```
 
-The example holds only the members whose names are known. The other members of the table are
-left out because their names are not ruled, not because they are optional.
+The agent `note_writer`, the model name and the hash are invented for the example
+(`open-decisions-proposals.md`, E29, "Not checked").
 
 ### 17.2 A detector
 
-| What the entry holds | Member name | Ruling |
-|---|---|---|
-| the service it calls and its API version | `service`, `apiVersion` in round 3's example, which is not marked as final | `producers.md`, round 3 |
-| the one format it returns, as a `$ref` to a catalogue format | `format` in round 3's example | `producers.md`, round 3 |
-| what it was measured on, the score and the known misses; required | `limits` | `producers.md`, round 3 ("`limits` is a required member") |
-| the time allowed for a polled job | **Not ruled** | `producers.md`, round 4 |
-| what its arguments are, for the node's `with`, the text it reads among them | **Not ruled** | `names.md`, G20; `design-rulings.md`, R4 |
-| the model entry it names, which holds the service's pinned model version | **Not ruled** | `producers.md`, round 11 |
-| its retry numbers | `retry` | `names.md`, H14 |
+A detector entry has eight members of its own, beside `title` and `description`
+(`open-decisions-proposals.md`, E29; `design-rulings.md`, R73):
 
-No service address is in the catalogue; the engine's configuration holds it
-(`producers.md`, round 3).
+| Member | Type | Null | Meaning |
+|---|---|---|---|
+| `service` | string | no | the service it calls, by name; no address (`producers.md`, round 3) |
+| `apiVersion` | string | no | the service's API version |
+| `model` | a `models.json` name | no | the model entry, which holds the pinned model version (`producers.md`, round 11) |
+| `inputs` | object keyed by argument; each `{ title, description, format }` | no | what a node's `with` is checked against, shaped as a function's `inputs` (§ 9; `names.md`, G20; `design-rulings.md`, R4) |
+| `format` | a format name | no | the one catalogue format it returns, written as a node writes it (`design-rulings.md`, R76) |
+| `limits` | array of lines, at least one | no | what it was measured on, the score and the known misses (`producers.md`, round 3: "`limits` is a required member") |
+| `timeoutSeconds` | integer, 1 or more | yes: it is not called as a job | the time allowed for a polled job (`producers.md`, round 4) |
+| `retry` | the struct above | no | its retry numbers (`names.md`, H14) |
+
+- **No service address is in the catalogue;** the engine's configuration holds it
+  (`producers.md`, round 3).
+- **The one argument is named `text` on every detector.** An entry declares exactly one
+  argument, and it is the text the detector reads. Its format is `string`, which every text
+  format fits (`open-decisions-proposals.md`, E29; `design-rulings.md`, R73).
+- **The entry names a model entry and carries no `modelVersion`.** Round 11 replaces round 3
+  here. A new model version from the service is a new version of the model entry, not of the
+  detector's entry (`design-rulings.md`, R73; § 17.4).
+- **A package is still published again before it runs on the new model**
+  (`package-questions.md`, P25; `design-rulings.md`, R73).
+- **Not ruled:** a detector's size limit for `too_long`. E29 leaves it out
+  (`open-decisions-proposals.md`, E29, "Not checked").
 
 ```json
 {
   "version": "v2027.01.1",
+  "current": { "health_text": 1 },
   "detectors": {
     "health_text": {
       "1": {
+        "title": "Health text detector",
+        "description": null,
         "service": "azure_language_healthcare",
         "apiVersion": "2023-04-01",
-        "format": { "$ref": "health_findings" },
+        "model": "health_text_model",
+        "inputs": { "text": { "title": "Text", "description": null, "format": "string" } },
+        "format": "health_findings",
         "limits": ["Measured on eight fictional notes; misses a hedge far from the drug name."],
+        "timeoutSeconds": 120,
         "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } }
       }
     }
@@ -1652,71 +1916,120 @@ No service address is in the catalogue; the engine's configuration holds it
 }
 ```
 
-The names `service`, `apiVersion`, `format` and `limits`, and the wrapper members
-`version` and `detectors`, follow round 3's example and `agents.json`'s 31 shape. Only `limits`
-and `retry` are named by a ruling.
-
-- **The pinned model version is not in the detector's entry.** Round 3's example wrote
-  `modelVersion` there. Round 11 is later: the health text service gets a model entry "with its
-  pinned model version", and the detector's entry names that model entry
-  (`producers.md`, round 11; § 17.4).
-- **Not ruled:** whether a new model version from the service is still a new version of the
-  detector's entry, as round 3 said, or of the model entry alone.
+The `120` seconds is invented and not checked (`open-decisions-proposals.md`, E29,
+"Not checked").
 
 ### 17.3 A service
 
-| What the entry holds | Member name | Ruling |
-|---|---|---|
-| the path, the method and the reply's expected content type, for each request it makes. An entry may state more than one request; the shape of that is not ruled (part 10, E29) | **Not ruled** | `producers.md`, round 4 ("how a service is called"); `design-rulings.md`, R39 |
-| its declared input format, which types the node's `with` | **Not ruled** | `producers.md`, round 4 |
-| the one format it returns | **Not ruled** | `producers.md`, rounds 4 and 5 |
-| how a request carries the entry's edition. The edition is not an argument of the node's `with` | **Not ruled** | `package-questions.md`, P24, which settles round 4's "an argument the request pins" |
-| the edition itself, pinned through `lock.json` at publish | **Not ruled** | `package-questions.md`, P24 |
-| a required statement that the service does not log queries | **Not ruled** | `producers.md`, round 4 |
-| its retry numbers | `retry` | `names.md`, H14 |
+A service entry has six members of its own, beside `title` and `description`
+(`open-decisions-proposals.md`, E29; `design-rulings.md`, R74):
 
+| Member | Type | Null | Meaning |
+|---|---|---|---|
+| `requests` | array, at least one, of `{ method, path, contentType }` | no | each request it makes, in order; `contentType` is the reply's expected type; `path` may hold `{edition}` (`producers.md`, round 4; `design-rulings.md`, R39) |
+| `inputs` | object keyed by argument; each `{ title, description, format, sentIn }` | no | as a detector's, plus `sentIn`: `body` or `address`; it types the node's `with` (`producers.md`, round 4) |
+| `format` | a format name | no | the one catalogue format it returns, written as a node writes it (`producers.md`, rounds 4 and 5; `design-rulings.md`, R76) |
+| `edition` | string | yes: the service has no editions | the pinned edition, held by the entry and pinned through `lock.json` at publish (`package-questions.md`, P24) |
+| `logsQueries` | boolean, only `false` | no | the required statement that the service logs no queries (`producers.md`, round 4) |
+| `retry` | the struct above | no | its retry numbers (`names.md`, H14) |
+
+- **`requests` states the routes only.** How one reply feeds the next request is engine code
+  for each entry; no declarative form is ruled (`design-rulings.md`, R74).
+- **The edition is not an argument of the node's `with`.** The entry holds it, and a request's
+  `path` carries it as `{edition}` (`package-questions.md`, P24; `open-decisions-proposals.md`,
+  E29).
 - **A new edition is a new version of one entry.** No package is edited, and a published package
   keeps the edition it was published with. Two editions needed side by side are two entries
   (`package-questions.md`, P24).
 - **A service names no model entry:** it has no model (`producers.md`, round 11).
 - **An argument that can hold patient text is sent in the request body, never in the address.**
-  A service entry may only use a route that takes it there (`producers.md`, round 4;
-  `design-rulings.md`, R21). The SNOMED service has such a search route, and a search by term
-  there is two requests (`design-rulings.md`, R39; part 04 § 5.3).
+  The catalogue's own check refuses `"sentIn": "address"` for a text argument
+  (`producers.md`, round 4; `design-rulings.md`, R21 and R74). The SNOMED service has a search
+  route that takes the term in the body, and a search by term there is two requests
+  (`design-rulings.md`, R39; part 04 § 5.3).
 
 ```json
 {
   "version": "v2027.01.1",
+  "current": { "snomed_search": 1 },
   "services": {
     "snomed_search": {
       "1": {
-        "retry": { "error": { "attempts": 3 }, "capacity": { "waitMinutes": 0 } }
+        "title": "SNOMED CT search",
+        "description": null,
+        "requests": [
+          { "method": "POST", "path": "/MAIN/{edition}/concepts/search",
+            "contentType": "application/json" },
+          { "method": "GET", "path": "/browser/MAIN/{edition}/concepts",
+            "contentType": "application/json" }
+        ],
+        "inputs": {
+          "term": { "title": "Term", "description": null, "format": "string",
+                    "sentIn": "body" }
+        },
+        "format": "concept_list",
+        "edition": "2025-11-30",
+        "logsQueries": false,
+        "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } }
       }
     }
   }
 }
 ```
 
-The example holds `retry` alone, the only member of a service entry whose name is ruled. The
-wrapper members `version` and `services` follow `agents.json`'s 31 shape.
+The two paths are invented and not checked (`open-decisions-proposals.md`, E29,
+"Not checked").
 
 ### 17.4 A model entry
 
-| What the entry holds | Member name | Ruling |
-|---|---|---|
-| whether the weights are open or closed | **Not ruled** | `producers.md`, round 11 |
-| the weights' hash and source | **Not ruled** | `producers.md`, round 11 |
-| the quantisation | **Not ruled** | `producers.md`, round 11 |
-| the inference software and its version | **Not ruled** | `producers.md`, round 11 |
-| for the health text service: a mark of closed weight and its pinned model version | **Not ruled** | `producers.md`, round 11 |
+A model entry has three members of its own, beside `title` and `description`
+(`open-decisions-proposals.md`, E29; `design-rulings.md`, R75):
 
+| Member | Type | Null | Meaning |
+|---|---|---|---|
+| `identity` | `{ name, version }`, both strings | no | the publisher's own name and version of the model |
+| `weights` | `{ open, hash, source, quantisation }` | `open` is a boolean, never `null`; the other three may be `null` | open or closed weight; the released files' hash, where they came from, and the quantisation |
+| `software` | `{ name, version }` | both may be `null` | the inference software and its version |
+
+- **For a closed-weight model `open` is `false`,** and the hash, the source, the quantisation
+  and the software are `null`, meaning not known (`design-rulings.md`, R75). The health text
+  service's model entry is one such: `identity.version` holds its pinned model version
+  (`producers.md`, round 11; `design-rulings.md`, R73).
 - **It carries no `retry`** (`names.md`, H35).
 - **A definition names the model's id only.** The entry's version is fixed for a package at
   publish, through `lock.json` (`producers.md`, round 11).
 - **A hosted model's identity is declared, not verified** (`producers.md`, round 11).
 
-No JSON example is given: no member of a `models.json` entry has a ruled name, so any example
-would be invented.
+```json
+{
+  "version": "v2027.01.1",
+  "current": { "drafting_model": 2, "health_text_model": 1 },
+  "models": {
+    "drafting_model": {
+      "2": {
+        "title": "Drafting model",
+        "description": null,
+        "identity": { "name": "example-open-model", "version": "2026-10-01" },
+        "weights": { "open": true, "hash": "sha256:0000", "source": "example.org/models",
+                     "quantisation": "q8" },
+        "software": { "name": "example-server", "version": "1.4.0" }
+      }
+    },
+    "health_text_model": {
+      "1": {
+        "title": "Text Analytics for health",
+        "description": null,
+        "identity": { "name": "text_analytics_for_health", "version": "2023-12-01" },
+        "weights": { "open": false, "hash": null, "source": null, "quantisation": null },
+        "software": { "name": null, "version": null }
+      }
+    }
+  }
+}
+```
+
+The model names, `q8` and the hash are invented and not checked
+(`open-decisions-proposals.md`, E29, "Not checked").
 
 ## 18. Read paths and placement forms
 
@@ -1728,7 +2041,7 @@ would be invented.
 | `input.<id>.content`, `node.<id>.content`, `snippet.<id>.content` | the text of a text format | unchanged from 31 (part 02 § 2.1) |
 | `input.<id>.value.title`, `node.<id>.value.title`, `item.value.kind.title` | a labelled enum's chosen title | `names.md`, H32 |
 | `item.value.title` | the author's own field named `title` on an object | `names.md`, H17; 31 part 02 § 5.3 |
-| `item.title` | the item's own name, inside a loop | `names.md`, H23 |
+| `item.title` | the item's own name, inside a loop; in a rule a `string` that is never `null` | `names.md`, H23; `open-decisions-proposals.md`, E25 |
 | `input.<id>.title`, `node.<id>.title` | refused at publish for now | `names.md`, H33 |
 | `snippet.<folder>.<item>.title` | refused at publish for now | `names.md`, H34 |
 
@@ -1745,11 +2058,29 @@ a path; the one exception is `item.title` (`names.md`, H33 and H23).
   (`input-kinds.md`, § Extraction).
 - **In a prompt, `.value` of a file sends the file as a message part, and `.content` sends its
   text** (`input-kinds.md`, § The file model).
+- **Anywhere else, `.value` of a file is the closed object `{ media_type, size, sha256 }`.** A
+  rule or a template reads its members as it reads any object's
+  (`input.referral_letter.value.media_type`). A `rendered` node and a deliverable never hold
+  the file's bytes or its text (`open-decisions-proposals.md`, E12; part 02 § 2.3).
+- **`.stopped`, `.passes` and `.history` of a flow node skipped by its own `if` read `null`,**
+  as its `.value`, `.items` and `.content` do (`open-decisions-proposals.md`, E50; § 8).
 
-**Not ruled:** whether `title`, `instruction` and `text` join the reserved ids. 31 reserves
-`value` and `content` because they are members a reference reads (31 part 01 § 6). At 32 a path
-also reads `.title`, `.instruction` and `.text`, and a macro in a folder could be named
-`instruction` (`macro.<folder>.instruction`).
+**`title`, `instruction` and `text` are reserved ids,** in singular and plural, as every reserved
+word is. 31 reserves `value` and `content` because they are members a reference reads (31 part 01
+§ 6). At 32 a path also reads `.title`, `.instruction` and `.text`, and a macro in a folder
+could be named `instruction` (`macro.<folder>.instruction`). The six ids added to 31's list:
+
+```json
+["title", "titles", "instruction", "instructions", "text", "texts"]
+```
+
+- **The rewriter renames an id that becomes reserved,** rewrites every reference, and writes a
+  notice for each, as 31's migration did (`open-decisions-proposals.md`, E21).
+- **A field of a format named `title` or `text` stays allowed** (`names.md`, H17;
+  `open-decisions-proposals.md`, E21).
+- **Not counted:** how many ids in the fixtures or live packages are one of the six. 31's list
+  does not hold every member a path reads (`stopped` and `history` are not on it), so the rule
+  is not applied uniformly at 31.
 
 ### 18.2 Placements
 
@@ -1803,7 +2134,12 @@ member.
 | Catalogue format `concept_list` | `isSnomedConcept`, `isActive` | `is_snomed_concept`, `is_active` | `names.md`, ruling 23 |
 | Manifest | `"specVersion": 31` | `"specVersion": 32` | `producers.md`, round 3 |
 | Manifest | `title`: string or `null` | `title`: string, may be `""` | `names.md`, H15 and H24 |
-| Manifest | no locale | a locale member (name not ruled) | `input-kinds.md`, § The locale |
+| Manifest | no locale | `locale`: one of the supported locales, or `null` | `input-kinds.md`, § The locale; `open-decisions-proposals.md`, E2 |
+| Format files | `$schema` is `urn:consultologist:spec:31:dialect` | `urn:consultologist:spec:32:dialect`, written by the rewriter | `open-decisions-proposals.md`, E5 |
+| `if`, `case` whose bodies return different formats | the union written in the node's `format` | a format file with `anyOf` at its root, named by the node | `open-decisions-proposals.md`, E57 |
+| A check loop's `format` | the inline list of `check_result` | the package's format file `check_results` | `open-decisions-proposals.md`, E64 |
+| `profile.json` | no display name at its top | `title`, required, never `""` | `open-decisions-proposals.md`, E20 |
+| Reserved ids | 31's list | also `title`, `titles`, `instruction`, `instructions`, `text`, `texts` | `open-decisions-proposals.md`, E21 |
 | Input | `required` | `entry.required` | `names.md`, H11 |
 | Input | none | `entry.default` | `input-kinds.md`; `names.md`, H11 |
 | Input | `channel` | `source.channel` | `names.md`, H11 |
@@ -1819,7 +2155,7 @@ member.
 | Agents catalogue | five agents | the same five under snake_case names: `test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json` | `design-rulings.md`, R56 |
 | `agent` node | bound through `bindings.json` | `using` | `producers.md`, round 10 |
 | Node kinds | `agent`, `computed`, `rendered`, `call`, `for`, `while`, `if`, `case` | also `detect` and `retrieve` | `producers.md`, rounds 3 and 4 |
-| `producer` values | `generated`, `computed` | also `quoted`, `detected`, `retrieved`; `grounded` reserved | `producers.md`, rounds 3, 4 and 10 |
+| `producer` values | `generated`, `computed` | also `quoted`, `detected`, `retrieved`; `grounded` reserved; `attention` no longer a reserved word, and still refused | `producers.md`, rounds 3, 4 and 10; `open-decisions-proposals.md`, E38 |
 | `agent` node | `"onInvalid": "retry"` or `"fail"` | `"onInvalid": { "action", "sentence" }` | `names.md`, ruling 25 |
 | `agent` node | `failIfEmpty`: a sentence or `null` | `onEmpty { action, sentence }` with `accept`, `retry`, `fail` | `names.md`, rulings 21 and 25 |
 | `computed`, `call` nodes | none | `onEmpty` with `accept` or `fail` | `names.md`, ruling 27 |
@@ -1843,11 +2179,15 @@ member.
 | Deliverable | `whenEmpty`: `release`, `hold` or `fail` | `onEmpty { action, sentence }` | `names.md`, rulings 21 and 25 |
 | Object-format deliverable | never empty | empty when every member is `null`, blank text or an empty list; `onEmpty` then acts | `package-questions.md`, P32; `design-rulings.md`, R24 |
 | Deliverables folder | `delivery`, `bundle` | `delivery { kinds, bundle }` | `names.md`, H4 |
-| Macro | none | `classifier` | `package-questions.md`, P2 |
+| Macro | none | `classifier`, with what a hand-written classifier node has, `onEmpty` and `prompt` included | `package-questions.md`, P2; `design-rulings.md`, R68 |
+| `call` argument | a reference to an input, a node, a parameter or one folder item | also a whole snippet folder, `snippet.<folder>`; not tried on any package | `open-decisions-proposals.md`, E52; `design-rulings.md`, R70 |
+| A value that is `null` as a whole | not said | empty, on every kind that carries `onEmpty`; not validated against the format | `design-rulings.md`, R67 |
 | Snippet folder item | the header is the item's fields | `{ title, value }` | `names.md`, H21 |
 | Renderer | `input` | `accepts` | `names.md`, H5 |
 | Profile field | `label` | `title` | `names.md`, H8 |
 | Built-in `judgement` | `{ answer: boolean, reason }` | `{ answer: boolean or null, reason, evidence }` | `producers.md`, rounds 2 and 8 |
+| A rule on a `judgement`'s `answer` | any form | `=== true`, `=== false`, `=== null` and `!== null` only | `producers.md`, round 8; `design-rulings.md`, R65 |
+| A type string | braces for a list of values | also braces for a narrowing; `"x-evidence": "none"` is shown as `{no evidence}` | `input-kinds.md`, § Text formats; `design-rulings.md`, R66 |
 | Placement of a macro's instruction | `{{ macro.<id> }}` | `{{ macro.<id>.instruction }}` | `macros-round.md`, M2 |
 | Placement of a part | `{{ part.<id> }}` | `{{ part.<id>.text }}` | `macros-round.md`, M9 |
 | A part or a macro in one template | placed exactly once | placed any number of times | `placements.md` |
@@ -1858,6 +2198,8 @@ member.
 | Stored files | `\n` | `\r\n` | `quick-rulings.md`, #1465 |
 | Catalogue | `bindings.json` (`agentName`, `agentVersion`) | removed | `producers.md`, round 10 |
 | Catalogue | none | `detectors.json`, `services.json`, `models.json` | `producers.md`, rounds 3, 4 and 11 |
+| Catalogue file | the version that only `bindings.json` named | `current`, in all four files: each name to its one current version | `open-decisions-proposals.md`, E29; `design-rulings.md`, R71 |
+| `agents.json` entry | one member, `strictRejects` | nine: `title`, `description`, `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`. Instructions, schema mode, reasoning effort, decoding settings and the seed stay in the definition file, as at 31 | `open-decisions-proposals.md`, E29; `design-rulings.md`, R57 and R72 |
 | Catalogue entry (agent, detector, service) | none | `retry { error { attempts }, capacity { waitMinutes } }` | `names.md`, H14 |
 | Catalogue entry names | hyphenated (`custom-json`) | snake_case (`custom_json`) | `package-questions.md`, P33 |
 | `resolve.json` (compiled, not authored) | `ret`, `nodes` | `returnsKey`, `children` | `names.md`, ruling 6 |
@@ -1866,38 +2208,42 @@ member.
 
 ### 20.1 Members and shapes the notes do not settle
 
-1. **The manifest's locale member:** its name, its type and whether it may be `null` (§ 4).
-   What the locale reaches is ruled (`design-rulings.md`, R55; § 4).
-2. **`alwaysRun.reason`:** one string or an array of lines (§ 6.3).
-3. **`expect.reads`:** the values a key may hold, beyond the `false` of the one example (§ 6.4).
+1. **Answered:** the manifest's locale member is `locale`, one of the supported locales as a
+   string, or `null` (`open-decisions-proposals.md`, E2; § 4). What the locale reaches is ruled
+   (`design-rulings.md`, R55; § 4).
+2. **Answered:** `alwaysRun.reason` is one string, never `null`, `""` or only spaces
+   (`open-decisions-proposals.md`, E39; § 6.3).
+3. **Answered:** a key of `expect.reads` holds `false` and nothing else
+   (`open-decisions-proposals.md`, E32; § 6.4).
 4. **Ruled:** a check is always a root and carries no `alwaysRun` and no `onEmpty`
    (`design-rulings.md`, R47; § 10). A check loop is a root too and carries no `alwaysRun`
    (`design-rulings.md`, R63; §§ 8 and 10).
-5. **A macro's `classifier` struct:** whether it has `onEmpty`, which every agent node has;
-   whether its `expect` has `reads`; and the prompt format and marker settings of the generated
-   classifier, which M10 requires "on every agent node" (§ 12.1).
+5. **Ruled:** a macro's `classifier` struct has what a hand-written classifier node has:
+   `onEmpty`, `expect.reads` and the whole `prompt` beside P2's eight members
+   (`design-rulings.md`, R68; `open-decisions-proposals.md`, E40; § 12.1). Still not ruled:
+   whether a part declared in its `prompt.parts` may be placed in its `body` (§ 12.1).
 6. **The generated classifier's id and row key,** left to slice 4's plan (`gates.md`,
    ruling 15), and so its stub key in a test (§ 14.3).
 7. **A test file:** where an extraction's pinned text sits when the input is also read as
    `.value`; and the stub for a `detect` or `retrieve` node, which makes a call a test cannot
    make (§ 14.3). **Ruled:** a test's `run` gains `locale`, required (`design-rulings.md`, R55;
    § 14.3).
-8. **The dialect's id at 32** (§ 14.1).
+8. **Answered:** the dialect's id at 32 is `urn:consultologist:spec:32:dialect`, and the
+   rewriter writes it (`open-decisions-proposals.md`, E5; § 14.1).
 9. **The registry file of keywords beside a `$ref`:** its name and its members (§ 1.3).
-10. **`profile.json`:** whether it carries a `title` at its top (§ 15).
-11. **Reserved ids:** whether `title`, `instruction` and `text` join them (§ 18.1).
-12. **Catalogue entries:** the member names of everything but `strictRejects`, `limits` and
-    `retry`, the name of a detector's text argument included; how a release marks the one
-    current version; whether an entry carries a `title`; and whether a service, like an agent
-    and a detector, has one current version (§ 17). **Ruled, in part:** an agent's
-    instructions, schema mode and reasoning effort stay in its definition file, and the entry
-    holds the definition's hash (`design-rulings.md`, R57; § 17.1); the catalogue starts with
-    31's five agents (R56; § 17.1). The member names stay not ruled.
-    **Corrected:** a detector's entry does not hold the pinned model version, which sits in the
-    model entry (`producers.md`, round 11; § 17.2); a service's entry may state more than one
-    request (`design-rulings.md`, R39; § 17.3); and the edition is no argument of a node's
-    `with` (`package-questions.md`, P24; § 17.3).
-13. **A lone `\r` in a package file:** refused, as at 31, or converted (§ 1.1).
+10. **Answered:** `profile.json` carries a required top `title`, never `""`
+    (`open-decisions-proposals.md`, E20; § 15).
+11. **Answered:** `title`, `instruction` and `text` are reserved ids, in singular and plural,
+    and the rewriter renames an id that becomes reserved (`open-decisions-proposals.md`, E21;
+    § 18.1).
+12. **Ruled:** the catalogue files and the members of all four kinds of entry are those of
+    E29's tables, with `packageFormats` renamed `anyPackageFormat`, no `modelVersion` on a
+    detector, and a format written as a node writes it (`open-decisions-proposals.md`, E29;
+    `design-rulings.md`, R71 to R76; § 17). Still not ruled: a detector's size limit for
+    `too_long`, and whether an agent entry may say it has tools before the slice that drops
+    `concept_extraction` (§§ 17.1 and 17.2).
+13. **Answered:** a lone `\r` in a package file is refused, as at 31
+    (`open-decisions-proposals.md`, E19; § 1.1).
 14. **What a `while` does when it reaches `stop.max`,** left to slice 6's plan (§ 8.2).
 15. **The four hyphenated values outside authored files,** left to slice 6's plan (§ 2).
 
@@ -1920,5 +2266,12 @@ None. The five that stood here are ruled (`design-rulings.md`, R2, R3, R4, R6 an
 - **`source.extract.ocr` and the file kinds beyond the kinds table:** whether anyone uses them,
   and whether the Markdown service takes TIFF, were not checked (`package-questions.md`, P18).
 - **The catalogue change that removes `bindings.json`** was looked at a second time and stands
-  (`producers.md`, round 11); the member names of the entries that replace it were never listed
-  (`names.md`, "Not re-read: the full member list of a 32 catalogue entry").
+  (`producers.md`, round 11). The member names of the entries that replace it are E29's
+  (`design-rulings.md`, R71 to R76; § 17). Not read for them: the 31 `agents` JSON schema and
+  `AgentBindings.cs`. Invented and not checked in § 17's examples: `120` seconds, the two
+  paths, `q8`, `sha256:0000` and the model names (`open-decisions-proposals.md`, E29,
+  "Not checked").
+- **The five statements on functions** (§§ 7.5 and 9) are not tried on any package: no fixture
+  defines a function or has a `call` (`design-rulings.md`, R70).
+- **A `null` value as empty** (`design-rulings.md`, R67; § 7.1): what the 31 engine does with a
+  `null` reply was not read.
