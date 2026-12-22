@@ -355,6 +355,35 @@ to `517b5c80`. Nothing is posted on GitHub about the design, R1 to R40 or the tw
 - **Waiting on `factoryctl` 0.3.0:** the runbook, the `index.md` of `package-format-v32/`, the
   revision of the scaffold plan.
 
+**The 95 open decisions were then sorted (2026-12-21 and 22), on the owner's question.**
+The agent's sorting: 19 the owner's to rule (group A), 57 that follow from rules already set
+(group B), 19 a plan's matter (group C). The owner agreed that the agent proposes an answer
+for each of the 57 in one file, to accept as a batch or strike singly, and that group A is a
+grilling round.
+
+- **The 57 proposals are written** (`open-decisions-proposals.md`), by four writers. One, E61,
+  does not follow and moves to group A (now 20). The writers found 17 places where the design
+  disagrees with a note or with itself; the file lists them, and none is corrected. The agent
+  has not read each proposal itself. None is ruled.
+- **Group A, first round, is ruled (2026-12-22):** R41 to R48 in `design-rulings.md`, on what
+  a clinician or a recipient sees (E70, E71, E72, E74, E67, E65, E63, E51), each as
+  recommended. The design's parts are not yet changed for them; they are changed in one pass
+  when group A is ruled.
+- **Group A, second round, is put to the owner and not answered** (nine questions, in the
+  conversation only, with these recommendations): E47 `profile.*` refused in a classifier's
+  body, a question and a marker sentence; E28 an input is model-derived when it accepts OCR
+  or is a transcript; E34 one shared second try for a bad reply; E36 `detect` and `retrieve`
+  calls count against the job's 500; E61 a node nothing reads is refused unless it carries
+  `alwaysRun`; E17 an attachment matches an input id by its name before the extension, case
+  ignored, and one unmatched file refuses the whole message; E3 `run.locale` readable as a
+  closed choice, `cat` invariant, a test's `run` gains `locale`; E30 32 starts with 31's five
+  agents in snake_case and drops `concept_extraction` when the four nodes are replaced; E29
+  an agent's instructions stay in its definition file and the entry holds the hash.
+- **Group A, still to ask (third round):** E66, E93, E94, E95.
+- **The 57 proposals wait for the owner's reading:** accept as a batch, or strike singly.
+- **Where the session stopped, third save (2026-12-22):** the proposals file, R41 to R48 and
+  this entry are committed and pushed in the commit after `cba1eeb0`. Nothing is posted.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

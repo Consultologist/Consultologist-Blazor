@@ -196,3 +196,39 @@ operation before it is typed.
   once with a known type. The result is a `number`, never an `integer`. A wider `reduce`
   (text, a list, an object) is not in 32; no issue is opened for it. Part 03 (§§ 2, 4.4, 14,
   15) and part 10 (N22) are changed to match. Not run: anything; no fixture uses `reduce`.
+
+## The owner's decisions among the 95 open entries (group A)
+
+The 95 decisions of part 10 § 1 were sorted on 2026-12-21 (`open-decisions-proposals.md`):
+20 are the owner's to rule, and are asked in rounds here. **The design's parts are not yet
+changed for R41 to R48;** they are changed in one pass when the group is ruled.
+
+### First round: what a clinician or a recipient sees (2026-12-22), each as recommended
+
+- **R41 (E70). A release's delivery that fails is treated as any delivery:** three tries in
+  the 15-minute window, the operator alert, and History's line to copy the note. There is no
+  second Release button. Copy is enabled by the release in any case.
+- **R42 (E71). A release is final.** A released deliverable shows no Release button, and a
+  release cannot be withdrawn. A second send is done by Copy.
+- **R43 (E72). A blocked deliverable in a job that failed cannot be released.** A failed job
+  gives nothing out, as at 31. Its text can be read in History for seven days, with copy
+  prevented.
+- **R44 (E74). The message after a release is an ordinary delivery message,** as for any
+  released document. It says nothing of the earlier "no document could be sent" message or
+  of the release, by the review round's ruling 12 (no mark).
+- **R45 (E67). The `email` kind alone always sends the link-only message. PDFs are attached
+  only when the folder lists `pdf`.** This changes 31, where the code attached protected PDFs
+  whenever the account had a document password. The migration adds `pdf` to a folder that
+  lists `email` without it, to keep 31's behaviour (A11). Counted after the ruling: every delivery list in
+  the 25 fixtures is `["pdf"]` (read in `migrated/`, hand edits not laid over), so the step
+  changes none of them.
+- **R46 (E65). A deliverable's `onEmpty.sentence` is recorded on the deliverable's row and
+  shown beside its state, for `hold` and for `fail`,** in addition to the state and, for
+  `fail`, the job's failure naming the deliverable. It is the author's fixed text and is kept
+  for life. History shows it from Milestone 41 (R25); in Milestone 40 it is in the downloaded
+  record.
+- **R47 (E63). A check is always a root, as a deliverable is.** It runs unless its own `if`
+  says no. It carries no `alwaysRun` and no `onEmpty`. What a check reads is needed whenever
+  the check's `if` holds, so an agent node read only by a check runs, as at 31.
+- **R48 (E51). An unnamed item of a loop whose `title` is `""` is named by the loop's id, a
+  space and the position** (`sections 2`), the form 31 uses with a label.
