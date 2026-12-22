@@ -851,8 +851,8 @@ and the edition are not checked values:
   read-only mode is not used: read in its source at 10.9.1, that mode refuses
   `POST /{branch}/concepts/search`. The owner arranges the rule now, apart from Milestone 40,
   and checks it; the slice that builds `retrieve` starts with a gate that both `POST` routes
-  answer through it (R125, R126). Whether the server requires a key to read it is #1617, in
-  Milestone 44 (R127). The agent sends that host only read requests.
+  answer through it (R125, R126). Whether the server requires a key to read it is #1617, a
+  decision in Milestone 43, built at whichever version comes next (R127). The agent sends that host only read requests.
 
 ### 5.4 The record and failures
 

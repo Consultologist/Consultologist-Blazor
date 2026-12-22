@@ -674,6 +674,9 @@ server).
 - **Owed by the agent:** the one write-method request for R126, when the owner asks for it.
 - **#1617 has no label, by the owner's choice:** it does not need XML; it is in Milestone 44
   because that is when the server's contract can change. This reason is not on the issue.
+- **#1617 was then moved to Milestone 43,** on the owner's word, as a decision only, with a
+  note on the issue giving the reason and why it has no label. The building waits for the
+  next format version. Committed and pushed.
 
 ## Session 17 (2026-12-18)
 

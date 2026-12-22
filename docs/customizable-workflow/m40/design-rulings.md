@@ -726,3 +726,6 @@ follow-on "R83's proxy must pass two `POST` routes" below: R124 says so.
   Milestone 44,** as #1617, opened on the owner's word. The engine's side would be one secret
   setting sent as a header, and the MCP app would need the key too. Not checked: whether the
   SNOMED CT licence requires access control, which should be read before it is ruled.
+  **Moved to Milestone 43 on the owner's word the same day,** as a decision only: its answer
+  does not depend on XML, and Milestone 44 may not start. The building is left for whichever
+  format version comes next. It has no label, by the owner's choice.
