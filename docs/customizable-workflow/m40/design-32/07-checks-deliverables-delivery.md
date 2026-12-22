@@ -49,8 +49,9 @@ A check takes the same two structs as every node (`names.md`, H2). Part 01 § 10
   publish refuses the package when any read could carry a flag the member names
   (`producers.md`, round 11; `names.md`, G16). Its keys are `model`, `run` and `profile`
   (`package-questions.md`, P35). `{}` constrains nothing, and the migration writes `{}` on every
-  check (`migration-round.md`, A11). The rule is the same as on a deliverable; § 2.6 has it in
-  full.
+  check (`migration-round.md`, A11). A key holds `false` and nothing else, on a node, a check
+  and a deliverable alike (`open-decisions-proposals.md`, E32). The rule is the same as on a deliverable; § 2.6 has
+  it in full.
 - **Publish refuses a check whose derived member is wrong or missing** and names the formatter
   as the fix (`producers.md`, round 11; `package-questions.md`, P42).
 - **A gate check's `if` may still not read a value that can be `null`,** so a gate is never
@@ -138,11 +139,21 @@ What 32 changes:
 
 - **The loop's `format` names a format file.** A "list of X" needs a format file with no
   exception (`formats.md`, #1426). The ruling speaks of inputs and nodes; a check loop is a flow
-  node with a `format` member, so it follows the same rule. **Not ruled:** whether the registry
-  gains a built-in format for a list of `check_result`, or each package writes its own file.
+  node with a `format` member, so it follows the same rule.
+- **The list of `check_result` is a file in each package that has a check loop.** No built-in
+  format is added. The rewriter makes the file once for a package and names it by rule, and
+  every check loop of the package names it (`open-decisions-proposals.md`, E64; `formats.md`, #1426;
+  `design-rulings.md`, R28). § 1.6 shows the file.
+- **The file has the fixed name `check_results`.** This was added when the proposal was
+  accepted, and the name awaits the owner's word (`open-decisions-proposals.md`, E64). **Not counted:** how
+  many fixture packages have a check loop.
 - **A check loop skipped by its own `if` reads as any skipped flow node:** state `skipped`, and
   its `.value` and `.items` read `null` (`gates.md`, ruling 3). An `all_pass` over it then
   fails (§ 1.3).
+- **Its `.stopped`, `.passes` and `.history` read `null` too,** as on any flow node skipped by
+  its own `if`. `.passes` is not 0 and `.stopped` is not `"check"`: those are the answers of a
+  `while` that ran its check and made no pass (`open-decisions-proposals.md`, E50; `gates.md`, ruling 3).
+  **Not checked:** what the 31 engine gives for the three on a loop in an untaken branch.
 - **A check loop is a root too:** it runs unless its own `if` says no, and so does each check
   in its body (`design-rulings.md`, R47 and R63).
 - **A check loop carries no `alwaysRun`,** as a check carries none. It is not written, and
@@ -175,14 +186,15 @@ A made-up package, `example-checked-sections`, drafts each planned section in th
 
 ```json
 {
-  "$schema": "urn:consultologist:spec:31:dialect",
+  "$schema": "urn:consultologist:spec:32:dialect",
   "title": "Check results",
   "type": "array",
   "items": { "$ref": "check_result" }
 }
 ```
 
-The dialect's id at 32 is not ruled; the example writes 31's, as part 01 § 14.1 does.
+The dialect's id at 32 is `urn:consultologist:spec:32:dialect` (`open-decisions-proposals.md`, E5). The
+file is the one of § 1.4, under its fixed name `check_results` (`open-decisions-proposals.md`, E64).
 
 `checks/part_coverage/index.json`, the check loop:
 
@@ -306,6 +318,14 @@ automatic step is escaping (31 part 06 § 6.4). The table is 31's, with 32's for
   (`quick-rulings.md`, #1465, point 1).
 - **A labelled choice's title is read after `.value`:** `{{ input.visit_kind.value.title }}`.
   31's `input.<id>.title` is refused (`names.md`, H32 and H33).
+- **A `.value` read of a file gives the file's value and nothing more:** the closed object
+  `{ media_type, size, sha256 }`. A template reads its members as it reads any object's, as in
+  `{{ input.referral_letter.value.media_type }}`. A deliverable never holds the file's bytes or
+  its text; the text is `.content`, and only where `source.extract` is set. Only a prompt turns
+  `.value` into the file itself (`open-decisions-proposals.md`, E12; `input-kinds.md`, § The file model;
+  `design-rulings.md`, R8). Part 02 has the file model. **Not checked:** what 31 does when a
+  template prints a whole object with no renderer; the same rule would apply to
+  `{{ input.x.value }}` of a file here.
 - **The publish warning for fixed text written for every item of `.items`** is unchanged
   (31 part 06 § 6.2).
 
@@ -404,11 +424,16 @@ A deliverable's `expect` holds `reads` alone, since a deliverable has no `reprod
   (`migration-round.md`, A11).
 - **It is the guard that refuses.** A member the formatter rewrites cannot stop a publish; this
   one can (`producers.md`, round 11).
-- **Not ruled:** the values a key may hold. The one example in the notes is `false`
-  (part 01 § 6.4).
+- **A key holds `false` and nothing else.** `"model": false` means no read may carry that
+  flag. A key that is absent constrains nothing. `true` and `null` are refused at publish. This
+  holds on a node, a check and a deliverable alike (`open-decisions-proposals.md`, E32; `producers.md`,
+  round 11; part 01 § 6.4). **Not checked:** whether the owner wants `true` to mean "must
+  carry"; no note mentions it.
 
-What the author sees: a refusal at publish that names the read. **Not ruled:** the refusal
-sentence.
+What the author sees: a refusal at publish that names the read. The draft sentence, which goes
+to the sentence review, is: *"\<Subject\> expects no model-derived read, and reads \<path\>,
+which is model-derived."* The other two keys say "run-dependent" and "profile-carrying"
+(`open-decisions-proposals.md`, E32).
 
 A fictional use: a consent text that must hold no model output. Its header:
 
@@ -625,7 +650,18 @@ Also unchanged:
 - **The account's time zone is an account setting, not a profile field** (31 part 06 § 10.7).
   The locale is an account setting too, unless the package fixes its own (part 01 § 4).
 
-**Not ruled:** whether `profile.json` carries a `title` at its top (part 01 § 15).
+**`profile.json` carries a `title` at its top.** It is required, a string, and never `""`,
+since `profile.json` is a registry file (`open-decisions-proposals.md`, E20; `names.md`, H15 and H18;
+`package-questions.md`, P34). At 31 only the fields have a `label`. A fragment, with the
+`fields` object cut short; it keeps its five members:
+
+```json
+{ "specVersion": 32, "title": "Profile", "fields": { }, "previewTimeZone": "America/Toronto" }
+```
+
+**Not checked:** H18's "the profile" could mean only the fields' names, which the note before
+it lists under "files with a `label` today". Nothing shows this title on a screen yet. Part 01
+§ 15 has the file.
 
 **`profile.*` is refused in a classifier's `body`, a macro's `question` and a marker
 `sentence`,** the author's `prompt.markers.sentence` (`design-rulings.md`, R49). They are new
@@ -668,6 +704,11 @@ macro's `question` (`design-rulings.md`, R64). The table above has the row.
 - **PDFs are made at send time and never stored** (`review-delivery.md`, "Read in the code").
 - **Each PDF carries the job id in its footer** (`review-delivery.md`, ruling 14). Its place
   and wording are left to slice 5's plan.
+- **A 31 job's PDF carries it too.** PDFs are made in shared code at send time, and the ruling
+  says "each PDF". The job id is not patient data. P38's limit to 32 jobs covers the recorded
+  copy, the log and release only (`open-decisions-proposals.md`, E68; `review-delivery.md`, rulings 5
+  and 14; `package-questions.md`, P38). **Not checked:** whether a test pins the layout of a 31
+  PDF. The code that renders a PDF takes the spec version, so it could branch; it should not.
 - **The engine stops saving sent messages to Sent Items** (`review-delivery.md`, ruling 5). At
   31 the service mailbox keeps every sent message with its attachments, outside the seven-day
   rule. The change is in shared code, so it applies to 31 jobs too. **Not checked:** what the
@@ -713,6 +754,12 @@ say on every blocked deliverable (`review-delivery.md`, ruling 3).
   required (`review-delivery.md`, ruling 3).
 - **The reason is free text.** Its text is dropped after seven days and its hash is kept
   (`review-delivery.md`, ruling 3).
+- **A reason that is empty or holds only white space is refused,** at the door and on the
+  screen (`open-decisions-proposals.md`, E69; `review-delivery.md`, ruling 3; `names.md`, H24).
+- **The reason has no length limit of its own.** The request's size limit is the only bound
+  until slice 5's plan names a number (`open-decisions-proposals.md`, E69). **Not checked:** whether the Api
+  has a request size limit that would bound the reason, and whether the reason is trimmed before
+  it is hashed, which belongs with the log's hashes.
 - **A check that could not run:** the deliverable is released the same way, and the screen
   says the check did not run. The log entry says which of the two it was, a failed check or a
   check that did not run, so a stronger warning can be added later
@@ -738,8 +785,13 @@ say on every blocked deliverable (`review-delivery.md`, ruling 3).
   (`package-questions.md`, P39).
 - **A deliverable in a bundle is sent alone,** to its destinations. The bundle is not sent
   again (`package-questions.md`, P40).
-  How "sent alone" is formed where the bundle is `zip`:
-  Waits on E73 (`open-decisions-proposals.md`).
+- **Where the folder's bundle is `zip`, "sent alone" is a plain attachment:** the one
+  password-protected PDF, named for the deliverable, with no archive. Nothing of the bundle's
+  form is repeated (`open-decisions-proposals.md`, E73; `package-questions.md`, P40). E73 does not say
+  what is sent where § 5.2 gives the link-only message. **Not checked:** the other reading.
+  31's code puts a bundle's PDFs in one archive named for the folder and the job, also when
+  only one document was released, so an archive of one would carry the same file name as the
+  archive already sent.
 - **A release's delivery that fails is treated as any delivery:** three tries in the 15-minute
   window, the operator alert, and History's line to copy the note (§ 5.1). There is no second
   Release button. Copy is enabled by the release in any case (`design-rulings.md`, R41).
@@ -776,8 +828,8 @@ Two days later the clinician who owns the job opens it in History, reads the che
 types the reason "Sections 4 and 6 do not apply to this visit" and presses Release.
 
 1. The engine checks that the signed-in user is of the job's owning account, that the reason
-   is there, that the job did not fail (`design-rulings.md`, R43), and that the blocked text
-   still exists.
+   is there and is not only white space (`open-decisions-proposals.md`, E69), that the job did not fail
+   (`design-rulings.md`, R43), and that the blocked text still exists.
 2. It appends a `release` entry to the job's `events`. The entry says that the check failed
    (and not that it could not run), and holds the hash of the reason.
 3. It sends `note` to the root folder's destinations, here one `pdf` destination, and appends
@@ -794,8 +846,8 @@ hashes stay for the life of the record.
 
 On day eight no release is possible: the blocked text no longer exists.
 
-The gaps in this flow are listed in § 13.1: what an entry's members are called, and what the
-reason must hold.
+The gaps in this flow are listed in § 13.1: what an entry's members are called, and the number
+that bounds the reason's length.
 
 ## 7. Copy
 
@@ -814,7 +866,10 @@ At 31 Copy note runs in the browser only and makes no call to the Api
 - **A manual copy of the whole text is a `copy`.** Ruling 17 makes a partial copy only of "a
   manual copy of part of the text"; the log shows the button and a manual select-and-copy
   alike, and a copy holds the hash of the copied text (`review-delivery.md`, rulings 6, 16
-  and 17).
+  and 17; `open-decisions-proposals.md`, E75). For the whole text that hash is not a small-value hash.
+  **Not checked:** how the page tells a whole selection from a part, and whether a manual copy
+  of the whole text hashes the same as the Copy button's text. Both wait on the choice below
+  between the plain-text projection and the Markdown.
 - **The hash of a selection is handled as patient data.** A selection can be one word, so its
   hash can be reversed by trying values (`review-delivery.md`, ruling 17; `patient-data.md`,
   ruling 13).
@@ -907,8 +962,9 @@ or in a `delivery` entry of `events` for a release), and the members' names.
   (`package-questions.md`, P38).
 - **A 31 job's blocked deliverable stays withheld,** and its Copy stays unrecorded
   (`package-questions.md`, P38).
-- **One change is in shared code and so reaches 31 jobs too:** the engine stops saving sent
-  messages to Sent Items (`review-delivery.md`, ruling 5).
+- **Two changes are in shared code and so reach 31 jobs too:** the engine stops saving sent
+  messages to Sent Items (`review-delivery.md`, ruling 5), and every PDF carries the job id in
+  its footer (`review-delivery.md`, ruling 14; `open-decisions-proposals.md`, E68; § 5.2).
 
 The Web work of Milestone 40 is the smallest that lets a release be tried on dev: the Release
 button, Copy, the log and the hashes (`review-delivery.md`, rulings 9 and 15;
@@ -969,7 +1025,7 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 | Check loop | `parallel` (boolean), `maxParallel` | `parallel`, an integer from 1 to 15 | `names.md`, G13 |
 | Check loop | no gate of its own | `if`, and no `alwaysRun`: an exception to G17, which gives every flow node the member | `gates.md`, ruling 1; `design-rulings.md`, R63 |
 | Check loop | `"itemLabel": "label"` | removed; each check item is named by its `.items` element's `title` | `names.md`, H16; `design-rulings.md`, R22 |
-| Check loop | an inline list format | a named format | `formats.md`, #1426 |
+| Check loop | an inline list format, `{ "type": "array", "items": { "$ref": "check_result" } }` | a named format: the file `check_results` in each package that has a check loop, with no built-in | `formats.md`, #1426; `open-decisions-proposals.md`, E64 |
 | An element of `.items` | `label` | `title` | `names.md`, H23 |
 | `all_pass` on an empty or `null` list | fails; to be revisited in #1461 | fails; settled, and no "not judged" outcome | `quick-rulings.md`, #1461; `package-questions.md`, P6 |
 | Deliverable | `label` | `title` | `names.md`, H8 |
@@ -985,13 +1041,14 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 | A held or failed deliverable's sentence | none; *held: empty*, or the job's failure naming the deliverable | `onEmpty.sentence` also recorded on the deliverable's row and shown beside its state, kept for life | `design-rulings.md`, R46 |
 | `profile.*` in a classifier's `body`, a macro's `question`, a marker `sentence`, and the `question` of a classifier node written by hand | no such places | refused | `design-rulings.md`, R49 and R64 |
 | Profile field | `label` | `title` | `names.md`, H8 |
+| `profile.json` | no `title` at its top | a required top `title`, never `""` | `names.md`, H15 and H18; `open-decisions-proposals.md`, E20 |
 | Profile `signature`, `closing` | `markdown_block` | `{ "$ref": "markdown", "x-layout": "block" }` | `input-kinds.md`, § Text formats |
 | A blocked deliverable | withheld; never delivered | the clinician may release it within seven days, with a required reason; the release is final, and none is possible in a job that failed | `review-delivery.md`, rulings 2, 3 and 11; `design-rulings.md`, R42 and R43 |
 | A blocked deliverable as a previous-run input | not offered | offered from its release on | `package-questions.md`, P41 |
 | Copy | in the browser only; not recorded | recorded through the Api as event kinds of their own, `copy` and `copy_partial`; not listed among a deliverable's deliveries; only the job's owning account may copy | `review-delivery.md`, rulings 6 and 17; `design-rulings.md`, R23 and R37 |
 | After the seal | nothing is recorded | `events`, a chained log beside the sealed record | `review-delivery.md`, ruling 7; `names.md`, ruling 17; `design-rulings.md`, R26 |
 | Hashes of what is delivered | the composed text | also the plain-text projection, each attachment and the message body | `review-delivery.md`, ruling 4 |
-| A PDF's footer | no job id | the job id | `review-delivery.md`, ruling 14 |
+| A PDF's footer | no job id | the job id; for 31 jobs too | `review-delivery.md`, ruling 14; `open-decisions-proposals.md`, E68 |
 | Sent Items | every sent message is saved | not saved; for 31 jobs too | `review-delivery.md`, ruling 5 |
 | Line endings of composed and delivered text | `\n` | `\r\n` | `quick-rulings.md`, #1465 |
 | "Download record" | the record | the sealed record and its log together | `package-questions.md`, P45; `design-rulings.md`, R26 |
@@ -1007,11 +1064,14 @@ Checks:
    (`design-rulings.md`, R63; § 1.4).
 2. **Ruled:** a check is always a root, with no derived gate, and runs unless its own `if` says
    no (`design-rulings.md`, R47; § 1.1).
-3. **A list of `check_result`:** a built-in format, or a file in each package (§ 1.4).
+3. **Answered:** a list of `check_result` is a file in each package that has a check loop,
+   under the fixed name `check_results`; the name awaits the owner's word
+   (`open-decisions-proposals.md`, E64; § 1.4).
 
 Deliverables:
 
-4. **`expect.reads`:** the values a key may hold, and the refusal sentence (§ 2.6).
+4. **Answered:** a key of `expect.reads` holds `false` and nothing else; the refusal sentence
+   is drafted and goes to the sentence review (`open-decisions-proposals.md`, E32; § 2.6).
 5. **Ruled:** a deliverable's `onEmpty.sentence` is recorded on its row and shown beside its
    state, for `hold` and for `fail` (`design-rulings.md`, R46; § 2.5).
 6. **The engine's fixed sentence for an empty value:** its wording goes to #1483
@@ -1026,33 +1086,35 @@ Delivery folders and channels:
 
 The profile:
 
-9. **`profile.json`'s own `title`** (part 01 § 15).
+9. **Answered:** `profile.json` has a required top `title`, never `""`
+   (`open-decisions-proposals.md`, E20; § 4).
 10. **Ruled:** `profile.*` is refused in a classifier's `body`, a macro's `question` and a
     marker `sentence` (`design-rulings.md`, R49; § 4), and in the `question` of a classifier
     node written by hand (`design-rulings.md`, R64; § 4).
 
 Delivery, release, copy and the log:
 
-11. **The job id in the PDF footer:** its place and wording, left to slice 5's plan; and
-    whether a 31 job's PDF carries it, since PDFs are made in shared code and P38 names only
-    the copy, the log and release.
-12. **The reason for a release:** whether a reason of only spaces is refused, and any limit on
-    its length.
+11. **The job id in the PDF footer:** its place and wording, left to slice 5's plan.
+    **Answered:** a 31 job's PDF carries it too (`open-decisions-proposals.md`, E68; § 5.2).
+12. **Answered:** a release reason that is empty or only white space is refused; it has no
+    length limit of its own until slice 5's plan names a number
+    (`open-decisions-proposals.md`, E69; § 6.1).
 13. **Ruled:** a release's delivery that fails is treated as any delivery, and there is no
     second Release button (`design-rulings.md`, R41; § 6.2).
 14. **Ruled:** a release is final; it cannot be made again or withdrawn
     (`design-rulings.md`, R42; § 6.1).
 15. **Ruled:** a blocked deliverable in a job that failed cannot be released
     (`design-rulings.md`, R43; § 6.1).
-16. **A released deliverable from a bundle:** how "sent alone" is formed where the folder's
-    bundle is `zip` (as a plain attachment, or an archive of one).
+16. **Answered:** a released deliverable from a `zip` bundle is sent as a plain attachment,
+    with no archive (`open-decisions-proposals.md`, E73; § 6.2).
 17. **Ruled:** the message after a release is an ordinary delivery message
     (`design-rulings.md`, R44; § 6.2).
 18. **What an email sender is told** when their deliverable is blocked, and after a release
     (slice 5's plan).
 19. **Copy:** whether it copies the plain-text projection or the Markdown (slice 5's plan).
     **Corrected:** a manual copy of the whole text is a `copy`; only a copy of part of the text
-    is a `copy_partial` (`review-delivery.md`, rulings 6, 16 and 17; §§ 7 and 8).
+    is a `copy_partial` (`review-delivery.md`, rulings 6, 16 and 17;
+    `open-decisions-proposals.md`, E75; §§ 7 and 8).
 20. **The log:** its storage, its order under two events at once, and its storage version
     (slice 5's plan); each entry's member names; what a `delivery` entry holds.
 21. **The hashed stages:** what the plain-text projection is (slice 5's plan); where each hash

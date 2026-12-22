@@ -415,6 +415,37 @@ by one corrector; `open-decisions-proposals.md` marks each. This pass is the com
 - **New, not edited:** part 09 § 6.3 still says the notes do not show what a macro's `if`
   becomes.
 
+**The 56 proposals were then settled (2026-12-22).** The agent read all of them and brought
+the owner the ones it doubted.
+
+- **45 accepted as a batch** (two with an addition, E15 and E64); listed in
+  `design-rulings.md`, "The 56 proposed answers".
+- **R65 to R70:** E1 (four forms only on a judgement's answer), E8 (`judgement {no
+  evidence}`), E33 (`null` as a whole is empty), E40 (a macro's `classifier` has `onEmpty` and
+  the whole `prompt`), E58 (a coarser gate for nested loops, not a refusal), E52 to E56 (the
+  five on functions, marked not tried).
+- **R71 to R76:** E29, the four catalogue entry kinds, with `packageFormats` renamed
+  `anyPackageFormat` and round 11 replacing round 3's `modelVersion`.
+- **Of part 10's 95 decisions, 19 are left, each a plan's matter.**
+
+**Where the session stopped, fourth save (2026-12-22).** The proposals' statuses, R65 to
+R76, part 10's marks and parts 04, 07, 08 and 09 are in the commit after `daf390d6`. Parts
+01, 02, 03, 05 and 06 follow in a later commit, when their reviser has reported. Nothing is
+posted.
+
+- **Running when saved:** one reviser writing the 45 accepted answers into parts 01, 02, 03,
+  05 and 06 (parts 04, 07, 08 and 09 are done). Its work may be half-made in those files; do
+  not commit them before it reports.
+- **Next, without asking:** one more pass to state R65 to R76 in the parts; make E73 say it
+  covers only the case where a PDF is sent (R45); check every JSON example parses.
+- **Then, proposed and not ruled:** one complete fictional package written at 32; trying the
+  marker sentence and the quoted classifier on fictional notes; the milestone's size; an
+  independent review of the design.
+- **Waiting for the owner from before:** the SNOMED server's write routes; whether an issue
+  is opened for a wider `reduce`; #1485's pairing operation; the `max` for
+  `example-nested-note`; the 63 clinician sentences; the name `check_results` (E64); whether
+  `test_json` is renamed.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

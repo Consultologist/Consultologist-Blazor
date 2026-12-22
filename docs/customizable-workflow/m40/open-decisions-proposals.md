@@ -15,6 +15,21 @@ posted.** The 20 of group A are ruled since (`design-rulings.md`, R41 to R64). E
 of the design and the rulings cited. No writer read every notes file; nothing was run, and
 nothing here was tried on a model.
 
+## What became of the proposals (2026-12-22)
+
+The agent read all 56 proposals and brought the owner the ones it doubted. The owner agreed:
+
+| Outcome | Count | Entries |
+|---|---|---|
+| Accepted as written | 43 | every entry below marked accepted, apart from the next row |
+| Accepted with an addition | 2 | E15, E64 |
+| Put to the owner as questions, and ruled since | 11 | E1, E8, E33, E40, E58 and E52 to E56 (R65 to R70); E29 (R71 to R76) |
+| Ruled apart from the batch | 1 | E61 (R53) |
+
+The agent first told the owner "47 as written"; that count was wrong, since E52 to E56 are
+five entries. Each block below carries its status. The accepted ones enter the design's parts
+in one pass.
+
 ## The basis of each proposal
 
 Each proposal names its basis: `follows directly` (a ruling in force states it), `nearest
@@ -166,6 +181,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E1. Which forms are refused on a `judgement` answer, beyond `!== false`
 
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R65).
+
 - **Proposed:** On a `judgement`'s `answer`, publish accepts four forms only: `=== true`,
   `=== false`, `=== null` and `!== null`. It refuses every other read of the answer in a rule:
   `!== false`, a bare `!`, `!== true`, and a bare read (alone as a condition, or as an operand of
@@ -193,6 +210,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E2. The name, type and nullability of the manifest's locale member
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** The member is `locale`. It holds one of the supported locales as a string, or
   `null`. `null` means "the package fixes none", and the account's locale applies; a job on an
   account with no locale is then refused at its start, as ruled. The migration writes `"en-CA"`.
@@ -213,6 +232,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E4. Whether a package may define a scalar format other than an enum file
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** No. A package's format file is an object, an array, or an enum (plain or
   labelled, nullable or not). Any other scalar file, such as a nullable number or a bare
   `string`, is refused, with 31's sentence. A nullable number is written as a leaf inside an
@@ -227,6 +248,8 @@ The decision and the start of each answer; the full text, with its rule and what
   needs the word "enum" added; that is the sentence review's.
 
 ### E5. The id of the format dialect at 32, and whether the rewriter rewrites `$schema`
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** The id is `urn:consultologist:spec:32:dialect`. The rewriter rewrites every
   format file's `$schema` to it, by rule, with no notice. The step lands in the first plan that
@@ -249,6 +272,8 @@ The decision and the start of each answer; the full text, with its rule and what
   registering one dialect id in Corvus (its line 284) would fall away; not tested.
 
 ### E7. What counts as a "field" for the required `title`
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** A field is a property of an object: every entry of a `properties` keyword,
   at any depth, including properties of an object that sits in `items` or in `$defs`. An array's
@@ -275,6 +300,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E8. How `x-evidence` and `x-patientData` are shown in a type string
 
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R66, with the wording `judgement {no evidence}`).
+
 - **Proposed:** `x-evidence` is shown in braces by its value, as every keyword on the closed
   list is: `finding {quoted}`, `judgement {none}`. `x-patientData` is not shown in the type
   string. It is not a type; it is shown where the kept reason is shown, as "claimed".
@@ -292,6 +319,8 @@ The decision and the start of each answer; the full text, with its rule and what
   is `judgement {no evidence}`, which breaks "the value as written". Not asked of anyone.
 
 ### E9. The stored type of the `evidence` format's `source`, and how a read is spelled in it
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22. The spelling with `.content` is already in the design (corrected 2026-12-22).
 
 - **Proposed:** In the registry's `evidence` file, `source` is a plain `string`. The engine
   sends the model that string narrowed to an `enum` of the node's reads that have text, and
@@ -316,6 +345,8 @@ The decision and the start of each answer; the full text, with its rule and what
   in 02 § 1.6 and 04 § 2.3 write `"input.consult_draft"` and would change.
 
 ### E10. The rules of `transcript_text`: name, `null`, a turn with no speaker, where it is allowed, versioning
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** The name stays `transcript_text`. On a `null` transcript it gives `null`; on an empty
   list of turns it gives `""`. A turn whose `speaker` is `null` is written as its text alone, with no
@@ -342,6 +373,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E11. The exact media-type strings of `document` and `image`, and TIFF as an `image` value
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** The catalogue's lists are the registered names of the four kinds the notes name.
   TIFF is not an `image` value. It is taken only as a scan for extraction, on a text input with
   `ocr: true`, where the value is the extracted text and no file value exists.
@@ -364,6 +397,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E12. What a `rendered` node, a deliverable or a rule gets from a `.value` read of a file
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** The file's value: the closed object `{ media_type, size, sha256 }`, and nothing
   more. A rule or a template reads its members as it reads any object's
   (`input.referral_letter.value.media_type`). Only a prompt turns `.value` into the file
@@ -380,6 +415,8 @@ The decision and the start of each answer; the full text, with its rule and what
   rule would apply to `{{ input.x.value }}` of a file outside a prompt.
 
 ### E13. `ocr` on an `image` input, and a `default` on a list of `document` or `image`
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** On an `image` input that sets `extract`, `ocr` must be `true`; `false` is refused
   at publish, since it would refuse every file. A list of `document` or of `image` is refused a
@@ -402,6 +439,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E14. Whether a text input with `"extract": null` still takes an earlier run's deliverable
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** Yes. `extract` decides one thing: whether the input takes a document.
   A list of a text format takes typed text and earlier runs' deliverables with or without it,
   as at 31, and takes documents only with it. An earlier run's deliverable is text already and
@@ -417,6 +456,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E15. How the spreadsheet door matches a column to a property whose `title` is `""`
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22. **Added on acceptance:** publish refuses a format on a rows input where two properties would match the same header (two equal `title`s, or one's `title` equal to another's id).
+
 - **Proposed:** A property whose `title` is `""` is matched by its id, the property's name in the
   format. The header cell must equal the id exactly, after trimming. This is the name Create shows
   for that field, so the header a clinician copies from the screen matches.
@@ -430,6 +471,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E19. Whether a lone `\r` in a package file is refused or converted
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** Refused, as at 31, at import and at publish. Only `\n` and `\r\n` are normalised,
   now to `\r\n`. A lone `\r` is converted in a model's reply, a typed input and an extracted
   document, never in a package file.
@@ -442,6 +485,8 @@ The decision and the start of each answer; the full text, with its rule and what
 - **Not checked:** whether any fixture or public package holds a lone `\r`.
 
 ### E20. Whether `profile.json` carries a `title` at its top
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** Yes. `profile.json` has a required top `title`, a string, and never `""`, since
   it is a registry file.
@@ -462,6 +507,8 @@ The decision and the start of each answer; the full text, with its rule and what
   before it lists under "files with a `label` today". Nothing shows this title on a screen yet.
 
 ### E21. Whether `title`, `instruction` and `text` join the reserved ids, and whether the rewriter renames
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** Yes, all three, in singular and plural, as every reserved word is. The rewriter
   renames an id that becomes reserved, rewrites every reference, and writes a notice for each,
@@ -486,6 +533,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E22. The operands, the typing and the `null` answer of `missing_some`
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** Two operands, both written as literals: a whole number of at least 1, then one array
   of literal path strings. It gives a `list<string>`: empty when at least that many of the paths
   have a value, the missing paths otherwise. A path is missing when its value is `null`, absent or
@@ -509,6 +558,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E23. What `reduce` gives on a `null` list, and `merge` with one `null` operand among several
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** `reduce` on a `null` list gives `null`. `reduce` on an empty list gives the starting
   value. `merge` gives `null` when any operand is `null`. In both, unknown stays unknown. R40's
   limits are on the start, the accumulator and the rule's result; the answer on a `null` list is a
@@ -526,6 +577,8 @@ The decision and the start of each answer; the full text, with its rule and what
   `null`. Nothing was run; no fixture uses `reduce`.
 
 ### E24. Whether a rule may read a member of what `first` or `last` gives
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** No. A path starts at a root, so `var` cannot read into an operation's result, and 32
   adds no new form for it. One member of the last element is written with `map` before `last`. The
@@ -548,6 +601,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E25. Whether `item.title` in a rule types as data or as text
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** Data: a `string` that is never `null`. So `===`, `!==` and `in` accept it, and the
   text operations that take a `string` do too. Publish does not check a compared literal against a
   list of titles, since position names are mixed with file titles.
@@ -560,6 +615,8 @@ The decision and the start of each answer; the full text, with its rule and what
 - **Not checked:** nothing.
 
 ### E29. The members of an agent, a detector, a service and a model catalogue entry
+
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R71 to R76): accepted as below, with the first draft's `packageFormats` renamed `anyPackageFormat`, and a format written as a node writes it.
 
 - **Proposed:** One shape for all four files, then the members of each kind. Every key is
   camelCase; every name and value we choose is snake_case; every member is written.
@@ -592,7 +649,7 @@ The decision and the start of each answer; the full text, with its rule and what
   |---|---|---|---|---|
   | agent | `producers` | array of `generated`, `quoted` | no | the producers it serves |
   | agent | `formats` | array; each item a format name or a narrowed reference | no; `[]` | the catalogue and built-in formats it writes, as a node's `format` writes them |
-  | agent | `packageFormats` | boolean | no | `true`: it writes any package format (`custom_json`) |
+  | agent | `anyPackageFormat` | boolean | no | `true`: it writes any package format (`custom_json`) |
   | agent | `model` | a `models.json` name | no | the model entry, by name only |
   | agent | `definitionHash` | string | no | the hash of the agent's definition file that this version was released with (R57) |
   | agent | `strictRejects` | array of keywords | no; `[]` | unchanged from 31 |
@@ -634,7 +691,7 @@ The decision and the start of each answer; the full text, with its rule and what
           "description": null,
           "producers": ["generated"],
           "formats": ["plaintext", { "$ref": "markdown", "x-layout": "block" }],
-          "packageFormats": false,
+          "anyPackageFormat": false,
           "model": "drafting_model",
           "definitionHash": "sha256:0000",
           "strictRejects": ["format"],
@@ -771,6 +828,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E31. The findings format's members
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** A finding's codes are `codes`, a list of `{ system, code }`. Its sentence number
   is `sentence_number`, an integer counted from 1; not `sentence`, which means words told to a
   person or a model. Enum values are the service's values rewritten in snake_case by one fixed
@@ -802,6 +861,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E32. The values a key of `expect.reads` may hold, and the refusal sentence
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** A key holds `false` and nothing else. `"model": false` means no read may carry
   that flag. A key that is absent constrains nothing. `true` and `null` are refused at publish.
   This holds on a node, a check and a deliverable alike. Draft sentence, for the sentence
@@ -824,6 +885,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E33. Whether a value that is `null` as a whole is empty for `onEmpty`
 
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R67).
+
 - **Proposed:** Yes. A value that is `null` as a whole is empty, on every kind that carries
   `onEmpty`. So `accept` keeps the `null`, `fail` fails the node with the sentence, and `retry` on an
   `agent` node asks once more. `null` is still not validated against the format.
@@ -840,6 +903,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E35. Whether a 3xx answer to an `agent` call is `redirected` or, as at 31, has no kind and ends the job
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** As at 31. A 3xx answer to an `agent` call has no kind: the attempt fails with an
   error naming only the status, and the job ends with A06-010. `redirected` stays a kind of `detect`
   and `retrieve` nodes only, and the node's `onFailure` does not apply to a 3xx on an agent call.
@@ -855,6 +920,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E37. What reads the order of the producer values
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** Nothing reads it. The six values are a closed set with no rank. No rule, check or
   engine step compares two producers, and a package cannot read a producer at all. The order is
   only the order in which the documents and the schema list the values.
@@ -867,6 +934,8 @@ The decision and the start of each answer; the full text, with its rule and what
   order.
 
 ### E38. Whether `attention` stays a reserved producer word
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** No. `attention` is not a word of 32. It is refused like any value outside the
   producer list, with no sentence of its own. `grounded` is the only reserved producer word.
@@ -881,6 +950,8 @@ The decision and the start of each answer; the full text, with its rule and what
   the same kind of question and is not in this entry.
 
 ### E39. Whether `alwaysRun.reason` is one string or an array of lines
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** One string. It is never `null`, never `""` and never only spaces.
   ```json
@@ -897,6 +968,8 @@ The decision and the start of each answer; the full text, with its rule and what
   differ in form.
 
 ### E40. The settings of the classifier a macro generates
+
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R68).
 
 - **Proposed:** The `classifier` struct carries the same settings as a hand-written classifier
   node, each written by the author: `onEmpty`, `expect.reads` and `prompt`. The migration writes
@@ -941,6 +1014,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E41. How a classifier's question is joined to the body, and its place relative to the marker sentence
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22. That a classifier gets no marker sentence is already in the design (M13).
+
 - **Proposed:** The engine sends the body, then one blank line, then the question's lines, joined
   as a part's lines are (K50). This is the text the three edited 31 classifiers send today, so
   splitting the question out of the body changes no prompt. No marker sentence is ever sent to a
@@ -968,6 +1043,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E42. Whether `item.title` may be placed in a classifier's question
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** Yes, as `{{ item.title }}`, wherever a question may place `item` today: inside a
   loop over a snippet folder. There it is the file's own `title`, or the loop's `title` and the
   position: package text, never patient data, and kept for life with the rendered question. M15's
@@ -983,6 +1060,8 @@ The decision and the start of each answer; the full text, with its rule and what
   loop, and this proposal keeps to them.
 
 ### E43. Whether a classifier's `body` may place a snippet with an `if`, and the refusal of a part or a macro in it
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** The body is an agent node's body, so it may place a snippet, with or without an
   `if`; the snippet's `if` is decided at that placement, as everywhere. A macro placement is
@@ -1001,6 +1080,8 @@ The decision and the start of each answer; the full text, with its rule and what
   looked up by its id.
 
 ### E44. How a snippet placement is spelled in a question, and whether a placed snippet may have an `if`
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** It is spelled as everywhere: `{{ snippet.<id>.content }}`, and
   `{{ snippet.<folder>.<id>.content }}` for a folder item; the bare form is refused. A snippet
@@ -1026,6 +1107,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E45. Whether a generated classifier is called when its macro is placed twice in one node and the `if`s above only one placement hold
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** Yes, it is called once. The one classifier is asked when the macro's own `if` holds,
   the placing node runs, and every `if` above at least one of the placements holds. It is not
   called when no placement can be offered. Its answer serves each placement that is offered.
@@ -1039,6 +1122,8 @@ The decision and the start of each answer; the full text, with its rule and what
   was tried on a package.
 
 ### E46. A macro whose `if` reads more than one hand-wired classifier
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** The rewriter moves none of them. Each classifier stays a node and gets its
   `question` by step 47; the macro keeps `"classifier": null` and its `if` keeps every read. The
@@ -1057,6 +1142,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E48. Whether the block-read refusal applies on a Markdown prompt
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** No. A prompt and a part are not judged, as at 31, whatever `prompt.format` is.
   On a Markdown prompt the member turns on the single-line-ending warning and the hard-break
   rule, and nothing else.
@@ -1070,6 +1157,8 @@ The decision and the start of each answer; the full text, with its rule and what
 - **Not checked:** nothing.
 
 ### E50. What `.stopped`, `.passes` and `.history` give on a flow node skipped by its own `if`
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** All three read `null`, as `.value`, `.items` and `.content` do. `.state` is
   `skipped` and says why. `.passes` is not 0 and `.stopped` is not `"check"`: those are the answers
@@ -1086,6 +1175,8 @@ The decision and the start of each answer; the full text, with its rule and what
   untaken branch.
 
 ### E52. How a whole snippet folder is passed into a function
+
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R70).
 
 - **Proposed:** The argument is the folder's reference, written as a loop's `in` writes it. The
   parameter declares a named list format whose element is the folder's `format`. Inside, the loop
@@ -1116,6 +1207,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E53. Whether a loop over a parameter that is passed a snippet folder is "a loop over a snippet folder"
 
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R70).
+
 - **Proposed:** Yes, when every call passes that parameter a snippet folder. Publish checks it at
   each call. A macro whose question places `item` may then be placed inside such a loop, and
   publish refuses a call that passes the parameter data.
@@ -1127,6 +1220,8 @@ The decision and the start of each answer; the full text, with its rule and what
 - **Not checked:** 0 of 25 fixtures define a function. The refusal's sentence is not written.
 
 ### E54. What a generated classifier's body may read inside a function
+
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R70).
 
 - **Proposed:** What a prompt inside that function may read: `param.<id>`, the function's own
   nodes, `item` and `pass` of loops inside it, and snippets the function owns or lists in `uses`.
@@ -1143,6 +1238,8 @@ The decision and the start of each answer; the full text, with its rule and what
   writes two macros over one shared snippet. Whether the body may read `profile.*` is E47.
 
 ### E55. How a gate is derived inside a function, and how a `call` counts as a reader
+
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R70).
 
 - **Proposed:** A `call` reads everything its `with` names, so each of those is needed whenever
   the call is needed. No finer gate is derived from what the function does with a parameter.
@@ -1163,6 +1260,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E56. Whether `detect` and `retrieve` nodes are allowed inside a function
 
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R70).
+
 - **Proposed:** Yes. Each argument in their `with` follows the sealed scope, as a `call`'s does.
   `using` names a catalogue entry, which needs no listing in `uses`.
 - **Rule:** 31 part 04 § 7.5, "Allowed: every kind a package's `nodes/` may hold";
@@ -1174,6 +1273,8 @@ The decision and the start of each answer; the full text, with its rule and what
   read in full; no line there speaks of a function's body. 0 of 25 fixtures define a function.
 
 ### E57. How the union format of an `if` or `case` is written with no inline schema
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** As a format file. The author writes `formats/<id>.json` with `anyOf` at its
   root, one branch for each format a body returns, and the flow node's `format` names it. When
@@ -1200,6 +1301,8 @@ The decision and the start of each answer; the full text, with its rule and what
   The dialect id in the example is E5's proposal.
 
 ### E58. The gate for a reader inside nested loops
+
+- **Status:** ruled by the owner, 2026-12-22 (`design-rulings.md`, R69: the coarser gate, not the refusal proposed below).
 
 - **Proposed:** Where the inner list is a field of the outer item, publish writes a `some` inside
   a `some`, and the inner rule reads the outer item as `item.parent`. Where the inner list is the
@@ -1229,6 +1332,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E59. Whether `alwaysRun` is allowed on a node whose gate is over the size bound
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** Yes. A gate over 1,000 expression nodes is a gate publish cannot derive, since it
   may not keep it and never shortens it. Publish refuses the package, and the sentence names two
   ways out: make the conditions smaller, or write `alwaysRun` with its reason on the node.
@@ -1245,6 +1350,8 @@ The decision and the start of each answer; the full text, with its rule and what
   if the owner reads it so, the only way out is smaller conditions.
 
 ### E60. Every case where publish cannot derive a gate
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22. **Updated:** R53 adds a third case where `alwaysRun` is allowed: a node that nothing reads (`design-rulings.md`, R53). R63 takes it off check loops.
 
 - **Proposed:** The list is closed, and `alwaysRun` is refused outside it:
   1. a reader inside a loop whose per-item condition reads anything other than `item.value` and
@@ -1268,6 +1375,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E61. What publish does with a node that nothing reads
 
+- **Status:** ruled by the owner, `design-rulings.md`, R53: refused unless the node carries `alwaysRun`.
+
 - **Does not follow:** two rulings on like cases point opposite ways, and 31 ran such a node on
   every job, so the answer changes what the record holds and what the author pays. A declared
   part that is never placed "is still refused" (`placements.md`, "Placed more than once"); an
@@ -1287,6 +1396,8 @@ The decision and the start of each answer; the full text, with its rule and what
   as a reader for this purpose, which waits on E63.
 
 ### E64. Whether a list of `check_result` is a built-in format or a file in each package
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22. **Added on acceptance:** the file has the fixed name `check_results`; the name awaits the owner's word.
 
 - **Proposed:** A file in each package that has a check loop. No built-in is added. The rewriter
   makes the file once for a package, names it by rule, and every check loop of the package names
@@ -1309,6 +1420,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E68. Whether a 31 job's PDF carries the job id in its footer
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** Yes. Every PDF the engine makes carries the job id in its footer, a 31 job's
   included. PDFs are made in shared code at send time, and the ruling says "each PDF". The job id
   is not patient data. P38's limit to 32 jobs covers the recorded copy, the log and release only.
@@ -1321,6 +1434,8 @@ The decision and the start of each answer; the full text, with its rule and what
   spec version, so the code could branch, and this proposal says it should not.
 
 ### E69. Whether a release reason of only spaces is refused, and any limit on its length
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** A reason that is empty or holds only white space is refused, at the door and on
   the screen. No length limit of its own follows from any ruling; the request's size limit is
@@ -1336,6 +1451,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E73. How "sent alone" is formed for a released deliverable where the folder's bundle is `zip`
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** A plain attachment: the one password-protected PDF, named for the deliverable, with
   no archive. "The bundle is not sent again", so nothing of the bundle's form is repeated.
 - **Rule:** `package-questions.md`, P40: "A blocked deliverable in a bundle that is released later
@@ -1350,6 +1467,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E75. Whether a manual copy of the whole text is a `copy` or a `copy_partial`
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22. It was already ruled by the review round (rulings 6, 16, 17), and the design is corrected.
+
 - **Proposed:** A `copy`. `copy_partial` is only a copy of part of the text. The entry holds the
   hash of the copied text, which for the whole text is not a small-value hash.
 - **Rule:** `review-delivery.md`, ruling 17: "A manual copy of part of the text is recorded as a
@@ -1362,6 +1481,8 @@ The decision and the start of each answer; the full text, with its rule and what
   projection or the Markdown).
 
 ### E80. What the rewriter writes in `question` before the hand edit
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** An empty list, and the body is left as it was, with the question still on its
   last line. Publish refuses the empty question, and the notice names the file and the member.
@@ -1386,6 +1507,8 @@ The decision and the start of each answer; the full text, with its rule and what
   the schema accepts `[]` on read is for the plan.
 
 ### E82. The rule a macro's `if` becomes in step 32, and how a macro choice is told from another optional boolean
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22. The bare read is already in the design's examples (corrected 2026-12-22).
 
 - **Proposed:** The comparison is replaced by the bare read; inside an `and` only that term
   changes. An input is a macro choice when it is an optional `boolean`, a macro's or macro
@@ -1413,6 +1536,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E83. Whether the rewriter writes `email_body` on any input
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** Yes. It writes `"channel": "email_body"` on the input whose id is `consult_draft`
   when that input is a text input and its channel is `null`. Where it is not a text input, or
   holds another channel, it writes no channel and a notice that the package no longer takes an
@@ -1436,6 +1561,8 @@ The decision and the start of each answer; the full text, with its rule and what
 
 ### E84. Two loops over one snippet folder whose `itemLabel`s name different fields
 
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
+
 - **Proposed:** A hand edit. The rewriter copies neither field, writes `"title": ""` on each item
   of that folder, and writes a notice that names the folder, the two loops and the two fields.
   Each loop's heading node (step 29a) reads `item.value.<the field that loop named>`, so no
@@ -1455,6 +1582,8 @@ The decision and the start of each answer; the full text, with its rule and what
   has it.
 
 ### E92. What the agent records after reading the run on dev, and who reads its record
+
+- **Status:** accepted by the owner as part of the batch, 2026-12-22.
 
 - **Proposed:** For each package, one entry in the migration's report: the package and version,
   the job id of the run on dev, the date, one of 31's three words (`close enough`,

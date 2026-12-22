@@ -57,7 +57,12 @@ Part 01 § 6.1 says where each value is written. This table says what each one p
 
 - **The order above is the notes' own:** `computed`, `retrieved`, `extracted`, `detected`,
   `quoted`, `generated`, with `retrieved` "placed second" (`producers.md`, round 4, read with
-  round 10's rename). **Not ruled:** what reads the order.
+  round 10's rename).
+- **Nothing reads the order.** The six values are a closed set with no rank. No rule, check or
+  engine step compares two producers, and a package cannot read a producer at all. The order
+  is only the order in which the documents and the schema list the values
+  (`open-decisions-proposals.md`, E37; `producers.md`, rounds 1 and 4). Not checked: whether History's planned grouping
+  of rows, in Milestone 41, means to use the order.
 - **On an `agent` node the producer is a choice,** and it cannot be read from the agent's name.
   `producer` says how the value was made; `using` says who made it (`producers.md`, round 10).
 - **Everywhere else the producer follows from the kind.** The formatter writes it, and publish
@@ -66,6 +71,11 @@ Part 01 § 6.1 says where each value is written. This table says what each one p
 - **`grounded` is reserved and refused.** It is kept for a later check that a quote supports
   the answer, which is not designed or measured (`producers.md`, round 10; `names.md`,
   ruling 8).
+- **`attention` is not a word of 32.** It is refused like any value outside the producer list,
+  with no sentence of its own. `grounded` is the only reserved producer word
+  (`open-decisions-proposals.md`, E38; `producers.md`, the opening and round 10). Not checked: the code's
+  `ReservedProducers` list was not opened. Whether `extracted`, which the engine writes and no
+  author may write, is called "reserved" at 32 is not answered by E38.
 - **A package cannot read a producer.** It is in the record (`producers.md`, round 1). History
   shows it from Milestone 41; until then it is in the downloaded record
   (`design-rulings.md`, R25).
@@ -131,8 +141,13 @@ History, or to an author's own check or node (`producers.md`, rounds 2 and 10).
   returned is `quoted`, with the same promise (`producers.md`, round 4).
 - **A read is spelled as `resolve.json`'s `reads` list spells it, suffix included:**
   `"input.consult_draft.content"` (`producers.md`, round 9; 31 part 07, the `reads` row). Round
-  2's example wrote `"input.consult_draft"`; round 9 is later. Not checked: how the `reads` list
-  is written at 32.
+  2's example wrote `"input.consult_draft"`; round 9 is later, and the bare form is never
+  written (`open-decisions-proposals.md`, E9). Not checked: how the `reads` list is written at 32.
+- **In the registry's `evidence` file, `source` is a plain `string`.** One registry file cannot
+  hold a list that differs for each node. The engine sends the model that string narrowed to
+  an `enum` of the node's reads that have text, and refuses any other reply as invalid
+  (`open-decisions-proposals.md`, E9; `producers.md`, round 9; `package-questions.md`, P43). Not checked: whether a
+  read of `item.…` or of `.items` may be a source.
 
 **How a quote is checked.**
 
@@ -204,7 +219,7 @@ The fictional draft says "Start the new tablet at 2.5 mg daily." The first reply
    the draft says "2.5 mg".
 2. It finds the nearest passage and records the quote as not found, with where it differs.
 3. The reply is invalid. `onInvalid` is `retry`, so the engine asks once more. Its message is
-   fixed text that names the failed quote and its source, `input.consult_draft`, and holds
+   fixed text that names the failed quote and its source, `input.consult_draft.content`, and holds
    neither the quote nor the passage (`design-rulings.md`, R20).
 4. The second reply quotes "Start the new tablet at 2.5 mg daily". It is found once. The row
    records the match's offset and length, and the node completes as `quoted`.
@@ -475,8 +490,8 @@ file is part 02's. What a detector's value holds
 | `findings` | a list; each finding has the text found, its category, its assertions and its place in the input |
 | a finding's `span` | a reference to the registry format `span`, `{ text, offset, length }`, counted in Unicode code points |
 | `certainty`, `conditionality`, `association`, `temporality` | the four assertions, each an enum. The engine writes in the defaults the service leaves out, so every finding carries all four |
-| a finding's codes | every code the service returns, as a list of `{ system, code }`, both plain strings |
-| a finding's sentence number | added by the engine, by one fixed, versioned rule that treats a single line break as a space |
+| a finding's `codes` | every code the service returns, as a list of `{ system, code }`, both plain strings |
+| a finding's `sentence_number` | an integer counted from 1, added by the engine, by one fixed, versioned rule that treats a single line break as a space |
 | `relations` | a list beside `findings`; relations tie, for example, a dosage to its medication |
 
 - **The offsets sit in the value,** unlike a `quoted` node's: the detector reports them and no
@@ -489,10 +504,27 @@ file is part 02's. What a detector's value holds
   written list (`producers.md`, round 6).
 - **A `computed` node after the `detect` node keeps the code systems an author wants**
   (`producers.md`, round 3).
-- **Not ruled:** the names of the members that hold a finding's codes and its sentence number;
-  and the spelling of the enum values the format takes from the service (the measurement shows the
-  service's own `MedicationName` and `neutralPossible`, and the case rule asks for snake_case
-  values).
+- **A finding's codes are `codes`, and its sentence number is `sentence_number`.** The name is
+  not `sentence`, which means words told to a person or a model
+  (`open-decisions-proposals.md`, E31; `names.md`, ruling 25).
+- **The enum values are the service's values rewritten in snake_case by one fixed rule:**
+  `medication_name`, `neutral_possible`, `positive`, `current`. The measurement shows the
+  service's own `MedicationName` and `neutralPossible`
+  (`open-decisions-proposals.md`, E31; `names.md`, ruling 24; `design-rulings.md`, R8).
+- **Not checked:** the service's full list of categories and assertion values, so the
+  rewriting rule was not run over them. Whether `system` values are rewritten too; round 6
+  calls them plain strings, so they may stay as the service writes them, and the `rxnorm` of
+  the example below is the proposal's own spelling. Whether relations carry the same members
+  (`open-decisions-proposals.md`, E31).
+
+One finding, as an example (`open-decisions-proposals.md`, E31; its span crosses a line ending, § 4.4):
+
+```json
+{ "span": { "text": "letrozole\r\n2.5 mg", "offset": 13, "length": 17 },
+  "category": "medication_name", "certainty": "neutral_possible",
+  "conditionality": "none", "association": "subject", "temporality": "current",
+  "codes": [ { "system": "rxnorm", "code": "72965" } ], "sentence_number": 2 }
+```
 
 ### 4.4 Line endings and offsets
 
@@ -512,8 +544,11 @@ The detector is sent `Plan:\nStart letrozole.` and reports "letrozole" at offset
 One line ending comes before it, and each line ending is one code point longer in the stored
 text. The engine writes the span as `{ "text": "letrozole", "offset": 13, "length": 9 }`.
 
-**Not ruled:** the `length` of a span that crosses a line ending. P20 speaks of "each offset"
-only.
+**A span's `length` counts code points of the stored text.** So a span that crosses a line
+ending is one longer, for each line ending in it, than the service reported, and `text` is
+exactly those stored characters. In the example of § 4.3 the service reported a length of 16
+for "letrozole", one line ending and "2.5 mg"; the stored span is 17 long
+(`open-decisions-proposals.md`, E31; `package-questions.md`, P20).
 
 ### 4.5 Failures
 
@@ -756,6 +791,27 @@ Part 01 § 7.2 gives the member's shape and what it may place. In behaviour:
   `"x-patientData": false` (`producers.md`, round 8; `package-questions.md`, P9).
 - **Simple placements only:** no `if`, no loop and no renderer pipe. A free-text input and an
   open node output are refused (`producers.md`, round 8).
+- **A snippet is placed as everywhere:** `{{ snippet.<id>.content }}`, and
+  `{{ snippet.<folder>.<id>.content }}` for a folder item. The bare form is refused. A snippet
+  placed in a question must have `"if": null`, and may itself place only what a question may
+  place. Publish refuses the question otherwise
+  (`open-decisions-proposals.md`, E44; `macros-round.md`, M2, M9 and M20). For example:
+
+  ```json
+  { "question": ["Does the note cover {{ snippet.review_topic.content }}?"] }
+  ```
+
+  Not checked: whether the block form `{{~ … }}` is allowed in a question line; whether M20's
+  other two conditions (no `{{ … }}` in the snippet's body, format `plaintext`) should apply
+  to a question as well.
+- **`{{ item.title }}` may be placed wherever a question may place `item`:** inside a loop over
+  a snippet folder. There it is the file's own `title`, or the loop's `title` and the
+  position: package text, never patient data, and kept for life with the rendered question.
+  M15's refusal covers it as any `item` read: a macro whose question places `item.title` may
+  be placed only inside a loop over a snippet folder
+  (`open-decisions-proposals.md`, E42; `producers.md`, round 8; `names.md`, H30; `macros-round.md`, M15). Not
+  checked: the wider reading, by which `item.title` in a loop over data is package text too;
+  round 8 and M15 name only the folder loop, and this keeps to them.
 - **`profile.*` is refused in the `question` of a classifier node written by hand,** as in a
   macro's `question` (`design-rulings.md`, R64 and R49).
 - **A value that can be `null` needs a guard in the node's own `if`.** Publish refuses the
@@ -779,7 +835,19 @@ Part 01 § 7.2 gives the member's shape and what it may place. In behaviour:
   a run where no marker is offered (`macros-round.md`, M13). A classifier's format is an object
   (`producers.md`, round 8), and a macro is placed only by a node with a text format
   (31 part 05 § 8.3), so a classifier's prompt never offers a marker (part 06 § 11.2).
-- **Not ruled:** how the question is joined to the body.
+- **The engine sends the body, then one blank line, then the question's lines,** joined as a
+  part's lines are. This is the text the three edited 31 classifiers send today, so splitting
+  the question out of the body changes no prompt
+  (`open-decisions-proposals.md`, E41; `producers.md`, round 8; `migration-round.md`, A2):
+
+  ```text
+  {{ input.consult_draft.content }}
+
+  Does the draft book a follow-up visit?
+  ```
+
+  This is text a model sees. The join and the place after the body have not been tried on a
+  model. Not decided: whether trailing blank lines of a body are trimmed before the join.
 - **Not measured:** the question before the body against after it. It is to be added to #1598
   as a measurement, in a later milestone (`producers.md`, round 8).
 
@@ -808,6 +876,20 @@ never sent to a model holds for them (`design-rulings.md`, R49). **It is refused
 `question` of a classifier node written by hand,** as in a macro's `question`
 (`design-rulings.md`, R64; § 7.3).
 Its gate is part 05's and the macro file is part 06's.
+
+- **The `body` is an agent node's body, so it may place a snippet, with or without an `if`.**
+  The snippet's `if` is decided at that placement, as everywhere. A macro placement is
+  refused, because the classifier's format is `judgement`, an object. A part placement is
+  refused, because the struct declares no parts. Both use the sentences a hand-written
+  classifier node would get (`open-decisions-proposals.md`, E43; `package-questions.md`, P7; 31 part 05
+  §§ 6.3, 7.2 and 8.3). Not checked: 31's sentence for a macro placed by a node with an object
+  format was not looked up by its id.
+- **A macro placed twice in one node has one classifier, and it is called once.** It is asked
+  when the macro's own `if` holds, the placing node runs, and every `if` above at least one of
+  the placements holds. It is not called when no placement can be offered. Its answer serves
+  each placement that is offered (`open-decisions-proposals.md`, E45; `gates.md`, rulings 6 and 15;
+  `design-rulings.md`, R17). Not checked: how the generated classifier's gate is written in
+  `resolve.json`; nothing was tried on a package.
 
 ### 7.7 An example
 
@@ -842,7 +924,7 @@ catalogue starts with `judgement`, and which producers it declares is not ruled
 (§ 3.3). `expect.reproducible` names every leaf of
 `judgement`, as on any object format (`design-rulings.md`, R2).
 
-The engine sends the body, then the question. Three replies and what follows:
+The engine sends the body, then one blank line, then the question (§ 7.4). Three replies and what follows:
 
 | Reply | What the engine does |
 |---|---|
@@ -980,8 +1062,13 @@ has no fixed seed, publish adds its note and still publishes.
   accepts OCR or is a transcript (§ 9) (`design-rulings.md`, R50).
 - **`{}` constrains nothing,** and the migration writes it everywhere
   (`migration-round.md`, A11).
-- **Not ruled:** the values a key may hold beyond the `false` of the notes' one example
-  (part 01 § 6.4).
+- **A key holds `false` and nothing else.** `"model": false` means no read may carry that
+  flag. A key that is absent constrains nothing. `true` and `null` are refused at publish.
+  This holds on a node, a check and a deliverable alike
+  (`open-decisions-proposals.md`, E32; `producers.md`, round 11).
+- **The refusal's draft sentence, for the sentence review:** *"\<Subject\> expects no
+  model-derived read, and reads \<path\>, which is model-derived."*, with "run-dependent" and
+  "profile-carrying" for the other two keys (`open-decisions-proposals.md`, E32).
 
 An example: a check that must not depend on a model's output.
 
@@ -1189,8 +1276,12 @@ are written in snake_case (`names.md`, G21).
 - **For an `agent` node the clinician's sentences are 31's** (31 part 09 § 3.4). For `detect`
   and `retrieve` nodes there is one new set for each kind, naming the detector or the service
   (`producers.md`, round 4).
-- **Not ruled:** whether a 3xx answer to an `agent` call is `redirected` or, as at 31, has no
-  kind and ends the job (31 part 09 § 3.4; `reconciliation.md`, point 15).
+- **A 3xx answer to an `agent` call has no kind, as at 31.** The attempt fails with an error
+  naming only the status, and the job ends with A06-010. `redirected` stays a kind of `detect`
+  and `retrieve` nodes only, and the node's `onFailure` does not apply to a 3xx on an agent
+  call (`open-decisions-proposals.md`, E35; 31 part 09 § 3.4; `reconciliation.md`, point 15). Not checked: a
+  3xx on a `detect` or `retrieve` call that points to an allowed host; round 4 names only a
+  redirect off the allowed hosts.
 
 ### 11.2 Attempts and waits
 
@@ -1265,7 +1356,7 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 |---|---|---|---|
 | Leaf kinds | `agent`, `computed`, `rendered`, `call` | also `detect` and `retrieve` | `producers.md`, rounds 3 and 4 |
 | `producer` values in use | `generated`, `computed` | also `quoted`, `detected`, `retrieved`; `extracted` on an extraction row | `producers.md`, rounds 1 to 4 and 10 |
-| Reserved producer words | `grounded`, `extracted`, `attention` | `grounded` only is said to stay reserved | `producers.md`, round 10 |
+| Reserved producer words | `grounded`, `extracted`, `attention` | `grounded` is the only reserved producer word; `attention` leaves the list and is still refused, as any value outside the producer list | `producers.md`, round 10; `open-decisions-proposals.md`, E38 |
 | `producer` on an `agent` node | always `generated`, checked against the kind | the author's choice of `generated` or `quoted`, checked against the format | `producers.md`, rounds 2 and 11 |
 | Quotes in a reply | no format carries quotes | the `evidence` list, `x-evidence`, and a check of every quote on every run | `producers.md`, round 2 |
 | `judgement` | `{ answer: boolean, reason }`; the agent answers `false` when unsure | `{ answer: boolean \| null, reason, evidence }`; `null` when the text does not settle it | `producers.md`, rounds 2 and 8 |
@@ -1280,7 +1371,7 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 | The deployment's model differs from the pinned one | not checked | the job is refused at its start | `package-questions.md`, P25 |
 | Tools a model calls | two agents carry the SNOMED tool | removed; retrieval is a `retrieve` node | `producers.md`, round 9 |
 | The four `concept_list` nodes | one agent node each, with the tool | `detect`, `retrieve`, `agent` and `computed` nodes | `producers.md`, round 9 |
-| A classifier's question | in the prompt's body; publish checks that the prompt asks a question | the `question` member, placed after the body by the engine | `producers.md`, round 8 |
+| A classifier's question | in the prompt's body; publish checks that the prompt asks a question | the `question` member, placed by the engine after the body and one blank line; the text sent does not change | `producers.md`, round 8; `open-decisions-proposals.md`, E41 |
 | `reproducible` | a flat member, checked against a derived value; always `false` on an agent | `expect.reproducible`; an expectation the author writes on `agent` and `detect` nodes; on an object format an object naming every leaf, a nested leaf by its path, a list as one leaf | `producers.md`, rounds 7 and 11; `names.md`, G7; `design-rulings.md`, R2 |
 | The rerun comparison | none (`null` for every job) | restored, built on `expect.reproducible` | `producers.md`, rounds 7 and 11 |
 | A guard on reads | none | `expect.reads` | `producers.md`, round 11; `names.md`, G7 |
@@ -1302,9 +1393,12 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 
 ### 13.1 Gaps
 
-1. **The order of the producer values:** what reads it (§ 2.1).
+1. **Answered:** nothing reads the order of the producer values; they are a closed set with no
+   rank (`open-decisions-proposals.md`, E37; § 2.1).
 2. **Corrected:** a `source` spells a read as `resolve.json`'s `reads` list does, suffix
-   included (`producers.md`, round 9; § 2.3).
+   included (`producers.md`, round 9; § 2.3). **Answered:** its stored type is a plain
+   `string`, sent to the model narrowed to an `enum` of the node's reads that have text
+   (`open-decisions-proposals.md`, E9; § 2.3).
 3. **The record's `binding` object** on an agent, detector or service row, after `bindings.json`
    was removed. Slice 5's (§ 3.2).
 4. **Ruled:** `agents/v32/` starts with 31's five agents under snake_case names, and
@@ -1316,25 +1410,28 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
    (`design-rulings.md`, R57; § 3.3). The decoding settings and the seed sit there too, by round 11.
    **Catalogue entries:** nearly every member's name; how a release marks the current version;
    whether a service has one current version (§ 3.4; part 01 § 20.1, item 12).
-6. **The findings format:** the names of the codes list and the sentence number, the spelling
-   of the enum values taken from the service, and the `length` of a span that crosses a line
-   ending (§§ 4.3 and 4.4).
+6. **Answered:** the findings format's members are `codes` and `sentence_number`, its enum
+   values are the service's in snake_case, and a span's `length` counts code points of the
+   stored text (`open-decisions-proposals.md`, E31; §§ 4.3 and 4.4).
 7. **A `retrieve` row:** the member that holds the query (§ 5.4).
-8. **The question in the prompt:** how it is joined to the body (§ 7.4). **Corrected:** a
-   classifier's prompt never gets the marker sentence, so the two never meet
-   (`macros-round.md`, M13; § 7.4).
-9. **`expect.reproducible`:** the publish note's shape; the seed (§ 8.1). **`expect.reads`:**
-   the values a key may hold (§ 8.2).
+8. **Answered:** the engine sends the body, one blank line, then the question's lines
+   (`open-decisions-proposals.md`, E41; § 7.4). **Corrected:** a classifier's prompt never gets the marker
+   sentence, so the two never meet (`macros-round.md`, M13; § 7.4).
+9. **`expect.reproducible`:** the publish note's shape; the seed (§ 8.1). **Answered:** a key
+   of `expect.reads` holds `false` and nothing else; `true` and `null` are refused
+   (`open-decisions-proposals.md`, E32; § 8.2).
 10. **`onEmpty`:** whether a value that is `null` as a whole is empty (§ 10.3).
 11. **Ruled:** a node makes at most two calls for a reply's content; `onInvalid` and `onEmpty`
     share one second try (`design-rulings.md`, R51; § 10.1).
-12. **A 3xx answer to an `agent` call** (§ 11.1).
+12. **Answered:** a 3xx answer to an `agent` call has no kind, as at 31, and ends the job with
+    A06-010 (`open-decisions-proposals.md`, E35; § 11.1).
 13. **Ruled:** `detect` and `retrieve` calls count against the job's one limit of 500 calls
     (`design-rulings.md`, R52; § 11.4).
 14. **In-package tests:** the stub for a `detect` or `retrieve` node
     (`reconciliation.md`, point 23; part 01 § 20.1, item 7).
-15. **Whether `attention` stays a reserved producer word.** Round 10 names only `grounded` as
-    reserved; the opening of `producers.md` says `detected` "replaces `attention`".
+15. **Answered:** `attention` is not a word of 32 and is refused like any value outside the
+    producer list; `grounded` is the only reserved producer word
+    (`open-decisions-proposals.md`, E38; § 2.1).
 16. **A new model version from a detector's service:** a new version of the detector's entry,
     as round 3 said, or of the model entry alone, where round 11 puts the pinned model version
     (§ 3.3).
@@ -1360,8 +1457,8 @@ and a `detect` node's text (R4; § 4.2).
 - **The replacement of the four concept nodes** was measured on the stand-in with loose and
   tight prompts; the rate on the model clients will use is not measured, and no rate is set
   (§ 6).
-- **The classifier rulings P1 to P9,** `answer: null` and the question's place were not tried
-  on a model (§§ 7.4 and 7.9).
+- **The classifier rulings P1 to P9,** `answer: null`, the question's place and its join to the
+  body were not tried on a model (§§ 7.4 and 7.9).
 - **`expect.reproducible` on an agent node** has no agent definition with a fixed seed or
   decoding settings behind it today, and no open-weight model is chosen (§§ 3.5 and 8.1).
 - **Extraction as `true` by rule** waits on the converter slice's check over days (§ 8.1).

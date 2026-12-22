@@ -325,3 +325,78 @@ is among the 57 proposals.
 definition file, by round 11's words; R57 did not repeat them. **Follows from R55:** `locale`
 is required in every test's `run`, which ends 31's `"run": {}`; the migration writes `en-CA`
 there.
+
+## The 56 proposed answers (2026-12-22)
+
+The agent read all 56 proposals of `open-decisions-proposals.md` and brought the owner those
+it doubted. **The owner accepted the other 45 as a batch:** E2, E4, E5, E7, E9 to E15, E19 to
+E25, E31, E32, E35, E37 to E39, E41 to E46, E48, E50, E57, E59, E60, E64, E68, E69, E73, E75,
+E80, E82 to E84 and E92. Each is cited by its entry number and that file; they take no
+R-number. Two were accepted with an addition: E15 (publish refuses two properties that would
+match one header) and E64 (the file's fixed name `check_results`, the name still to be
+confirmed).
+
+**Not accepted yet, and put to the owner:** E1 (the bare read), E8 (a wording), E33, E40,
+E58, E52 to E56 (functions, tried on no package), and E29 in a round of its own.
+
+### The proposals the agent doubted (2026-12-22), each as recommended
+
+- **R65 (E1). On a `judgement`'s `answer` a rule may write four forms only:** `=== true`,
+  `=== false`, `=== null`, `!== null`. Refused: `!== false` and a bare `!` (round 8), and
+  also `!== true` and a bare read. The rewriter writes `=== false` for a bare `!` and for
+  `!== true`, and `=== true` for a bare read. A macro choice's `if` is a bare read of a
+  required boolean that is never `null`; the two cases differ on purpose.
+- **R66 (E8). A type string shows `"x-evidence": "none"` as `{no evidence}`:**
+  `judgement {no evidence}`. Every other keyword value is shown as written
+  (`finding {quoted}`). `x-patientData` is not shown in a type string. The stored value stays
+  `none`; renaming it was offered and not taken.
+- **R67 (E33). A value that is `null` as a whole is empty,** on every kind that carries
+  `onEmpty`, and not invalid. `null` is not validated against the format (#1593).
+- **R68 (E40). A macro's `classifier` struct has what a hand-written classifier node has:**
+  the eight members of P2, and `onEmpty` and the whole `prompt` (`format`, `parts`,
+  `markers`). `markers` never acts on a classifier, as on a hand-written one. The migration
+  writes the values that keep 31.
+- **R69 (E58). A gate for a reader inside nested loops:** where the inner list is a field of
+  the outer item, publish derives a `some` inside a `some`. Where the inner list is made by a
+  node inside the outer loop, publish derives the coarser gate: the node outside is needed
+  whenever the outer loop has at least one item. It refuses nothing and asks for no
+  `alwaysRun`. This narrows gates ruling 9 for nested loops only, after P5. Neither fixture
+  that nests loops has the case today.
+- **R70 (E52 to E56). The five proposals on functions are accepted** as written in
+  `open-decisions-proposals.md`, and the design marks each "not tried on any package": no
+  fixture defines a function or has a `call`.
+
+**Still open among the 56:** E29 only, in a round of its own.
+
+### E29, the catalogue entries (2026-12-22), each as recommended
+
+The full member tables and one example of each kind are in `open-decisions-proposals.md`,
+E29, which these rulings accept with one rename.
+
+- **R71. The file, the same for all four kinds:** `version`, `current` and the kind's map
+  (`agents`, `detectors`, `services`, `models`), keyed by name and then by version. `current`
+  maps each name to its one current version and sits beside the entries, so an old version's
+  entry and its hash never change. Every entry has `title` and `description`.
+- **R72. An agent entry has seven members of its own:** `producers`, `formats`,
+  `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`. The proposal's
+  `packageFormats` is renamed `anyPackageFormat`: `true` means the agent also writes any
+  format a package defines, as `custom_json` does.
+- **R73. A detector entry:** `service`, `apiVersion`, `model`, `inputs`, `format`, `limits`,
+  `timeoutSeconds`, `retry`. It names a model entry and carries no `modelVersion`: round 11
+  replaces round 3 here, and a new model version is a new version of the model entry. A
+  package is still published again before it runs on the new model (P25). The one argument
+  is named `text` on every detector.
+- **R74. A service entry:** `requests`, `inputs`, `format`, `edition`, `logsQueries`, `retry`.
+  `requests` is a list in order, each `{ method, path, contentType }`; how one reply feeds the
+  next request is engine code for each entry. An argument's `sentIn` is `body` or `address`,
+  and the catalogue's own check refuses `address` for a text argument (R21). `logsQueries`
+  may only be `false`.
+- **R75. A model entry:** `identity { name, version }`, `weights { open, hash, source,
+  quantisation }`, `software { name, version }`. For a closed-weight model `open` is `false`
+  and the hash, source, quantisation and software are `null`, meaning not known.
+- **R76. A catalogue entry writes a format exactly as a node does** (#1426): a name, or a
+  named format narrowed where it is used. Round 3's bare `{ "$ref": … }` is replaced.
+
+**All 56 proposals are now settled:** 45 accepted as a batch, 10 ruled as R65 to R70, and E29
+as R71 to R76. E61 was ruled as R53. Of part 10's 95 decisions, 19 are left, each a plan's
+matter.

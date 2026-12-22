@@ -273,6 +273,11 @@ What the row records about what answered the node:
 - **`detect` and `retrieve` reuse eight failure kinds** and add one, `redirected`: a redirect
   off the allowed hosts. The record keeps the status and never the address it pointed to
   (`producers.md`, round 4, "Failures").
+- **A 3xx answer to an `agent` call has no kind, as at 31.** The attempt fails with an error
+  naming only the status, and the job ends with A06-010. `redirected` stays a kind of `detect`
+  and `retrieve` rows only (`open-decisions-proposals.md`, E35; 31 part 09 § 3.4). **Not checked:** a 3xx
+  on a `detect` or `retrieve` call that points to an allowed host; round 4 names only a redirect
+  off the allowed hosts.
 - **An invalid reply of a `detect` or `retrieve` node is recorded in `invalid`,** with the
   action `fail` and one attempt. The `reason` names the member that failed and the rule, never
   its text, because the value could hold patient text (`producers.md`, round 4, "Failures").
@@ -296,7 +301,10 @@ found that nothing that reads it needed it (part 05). The record says which.
   (`gates.md`, ruling 11; `names.md`, ruling 13).
 - **When both halves are false the row says `own_if`,** which is checked first
   (`gates.md`, ruling 11).
-- **A flow node skipped by its own `if` has the state `skipped`** (`gates.md`, ruling 3).
+- **A flow node skipped by its own `if` has the state `skipped`** (`gates.md`, ruling 3). Its
+  `.stopped`, `.passes` and `.history` read `null`, as its `.value`, `.items` and `.content` do
+  (`open-decisions-proposals.md`, E50). **Not checked:** what the 31 engine gives for the three on a loop
+  in an untaken branch.
 - **`alwaysRun` is shown** in `resolve.json`, the publish report and History
   (`gates.md`, ruling 10). History shows it from Milestone 41 (§ 11; `design-rulings.md`, R25).
 
@@ -337,6 +345,11 @@ false in this run. Only the two ruled members are shown:
 - **A classifier's rendered question is kept for the life of the record**
   (`design-rulings.md`, R33). A question may place only package text and kept leaves
   (`producers.md`, round 8; `package-questions.md`, P9).
+- **A question may place `{{ item.title }}` inside a loop over a snippet folder.** There it is
+  the file's own `title`, or the loop's `title` and the position: package text, never patient
+  data, and kept for life with the rendered question (`open-decisions-proposals.md`, E42; `names.md`, H30;
+  `design-rulings.md`, R33). **Not checked:** the wider reading, that it may be placed in a loop
+  over data too; round 8 and M15 name only the folder loop, and the proposal keeps to them.
 
 ### 5.7 Item names
 
@@ -371,6 +384,12 @@ keeps").
   position; the engine searches every text leaf of that read and records where it found the
   quote (`producers.md`, round 9). A source must be a read that has text, never a file read as
   `.value` (`package-questions.md`, P43).
+- **A read is spelled in `source` as the full path in the node's `reads` list, suffix
+  included:** `"input.consult_draft.content"`, never `"input.consult_draft"`. In the registry's
+  `evidence` file `source` is a plain `string`; the engine sends the model that string narrowed
+  to an `enum` of the node's reads that have text, and refuses any other reply as invalid
+  (`open-decisions-proposals.md`, E9; `producers.md`, round 9). **Not checked:** how the `reads` list is
+  written at 32, and whether a read of `item.…` or of `.items` may be a source.
 - **Offsets count Unicode code points in the value as stored,** before normalisation. `length`
   is the match's length in the original. Row and column are not stored
   (`producers.md`, round 2).
@@ -387,7 +406,9 @@ keeps").
 A `detect` node's offsets are different: they sit in the value, because the detector reports
 them (`producers.md`, round 3). The engine sends a detector `\n` and converts each offset back
 to the stored `\r\n` form, so every offset a rule or History reads counts in the stored text
-(`package-questions.md`, P20).
+(`package-questions.md`, P20). A span's `length` counts code points of the stored text too. So
+a span that crosses a line ending is one longer, for each line ending in it, than the service
+reported, and its `text` is exactly those stored characters (`open-decisions-proposals.md`, E31).
 
 ## 6. Placements and loops on the record
 
@@ -628,7 +649,7 @@ is hashed once (31 part 08 § 1.2).
 |---|---|---|---|
 | `release` | the clinician releases a blocked deliverable | who, when, the hash of the required reason, and which of the two blocks it was: the check failed, or the check could not run | `review-delivery.md`, rulings 3 and 10 |
 | `delivery` | a delivery after the seal: a released deliverable sent to its declared destinations | ids, times and hashes | `review-delivery.md`, rulings 7 and 11; `names.md`, ruling 17 |
-| `copy` | the Copy button | who, when, and the hash of the copied text | `review-delivery.md`, ruling 6 |
+| `copy` | the Copy button, or a manual copy of the whole text | who, when, and the hash of the copied text | `review-delivery.md`, rulings 6, 16 and 17; `open-decisions-proposals.md`, E75 |
 | `copy_partial` | a manual select-and-copy of part of the text | who, when, and the hash of the selection | `review-delivery.md`, ruling 17 |
 
 `edit` joins the kinds with in-app editing, #1616, in Milestone 41 (`names.md`, ruling 17;
@@ -650,7 +671,9 @@ is hashed once (31 part 08 § 1.2).
   kept, the contact information stays so that a document can be matched to the person
   responsible for it (`review-delivery.md`, ruling 19).
 - **The release reason is free text,** so it is dropped after seven days and its hash is kept
-  (`review-delivery.md`, ruling 3).
+  (`review-delivery.md`, ruling 3). A reason that is empty or holds only white space is refused,
+  and it has no length limit of its own until slice 5's plan names a number
+  (`open-decisions-proposals.md`, E69). **Not checked:** whether the reason is trimmed before it is hashed.
 - **The hash of a partial copy can be reversed,** since a selection can be one word. It is
   handled as patient data, like every small-value hash (`review-delivery.md`, ruling 17).
 - **A copy goes ahead when its recording fails,** with a visible warning, and the page keeps
@@ -673,7 +696,8 @@ What a release does to the record:
 - **A release sends the deliverable to its declared destinations at once and enables Copy**
   (`review-delivery.md`, ruling 11). An `emr` or `zip` destination stays recorded as not sent
   (`package-questions.md`, P39). A blocked deliverable in a bundle is sent alone
-  (`package-questions.md`, P40).
+  (`package-questions.md`, P40), as a plain attachment with no archive
+  (`open-decisions-proposals.md`, E73; part 07 § 6.2).
 - **The sealed row does not change.** The deliverable's row stays as it was sealed, and the
   release and its deliveries are entries in `events` (`review-delivery.md`, ruling 7).
 - **A release does not change how long the text is kept:** seven days from the job, with its
@@ -863,10 +887,10 @@ Both stay evidence written at publish, never authored, and the record pins their
 | `keptBecause` | `closed_type` (kept by its type) or `author_claim` (the author's mark) | `names.md`, ruling 15 |
 | the placement list | every placement of every node with its number and its source chain | `placements.md`, "Numbers" |
 | a classifier's question | its template and its reads | `producers.md`, round 8 |
-| `alwaysRun` | shown as written | `gates.md`, ruling 10 |
+| `alwaysRun` | shown as written: `null`, or `{ "reason": "…" }` with the reason one string | `gates.md`, ruling 10; `open-decisions-proposals.md`, E39 |
 | `requires.kinds` | gains `detect` and `retrieve` | `producers.md`, decided 2026-12-06 |
 | `requires.detectors`, `requires.services` | shaped like `requires.agents`: name to exact version, `{}` for none | `producers.md`, decided 2026-12-06 |
-| `requires.operations` | lists `first` and `last` when used | `producers.md`, decided 2026-12-06 |
+| `requires.operations` | lists `first` and `last` when used, and `transcript_text` when used; `missing_some` is standard JSON Logic and is not listed | `producers.md`, decided 2026-12-06; `open-decisions-proposals.md`, E10 and E22 |
 
 - **The leaf labels are written only in `resolve.json`.** The record does not store them
   (`producers.md`, round 7). The member is named `leaves` in round 7, and "the name is the
@@ -922,6 +946,8 @@ A `for` node's entry, the same way:
 - **The registry file of keywords that may sit beside a `$ref`** (`input-kinds.md`, § Text
   formats).
 - **ICU data for the supported locales** (`input-kinds.md`, § The locale).
+- **The version of `transcript_text`,** `1.0.0`. It is a custom operation, so it has a version
+  and is pinned as 31's custom operations are (`open-decisions-proposals.md`, E10; 31 part 03 § 5.2).
 - **A job is refused at its start when the deployment serves another model version than the
   package pinned,** with a sentence saying the package must be published again
   (`package-questions.md`, P25).
@@ -954,6 +980,7 @@ A `for` node's entry, the same way:
 | macro rows for each placement, `skipReason`, the extraction row | yes | no | §§ 4 to 6 |
 | the reply's hash no longer logged | yes | yes: the change is in shared code | `patient-data.md`, ruling 14 |
 | sent messages no longer saved to Sent Items | yes | yes: the change is in shared code | `review-delivery.md`, ruling 5 |
+| the job id in a PDF's footer | yes | yes: PDFs are made in shared code | `review-delivery.md`, ruling 14; `open-decisions-proposals.md`, E68 |
 
 Until ruling 5 is built, the service mailbox keeps every sent message with its attachments,
 outside the seven-day rule. **Not checked:** what the mailbox holds now, and whether anyone
@@ -974,7 +1001,7 @@ relies on it to trace a sent message (`review-delivery.md`, "Not checked").
 | A row's `kind` | eight kinds | also `detect`, `retrieve` | `producers.md`, rounds 3 and 4 |
 | What answered an agent node | the agent's name, version and binding | also the model entry's name and version, the service's report, the declared mark; `binding` not ruled | `producers.md`, rounds 10 and 11 |
 | Retry numbers | in the header's `limits` only | also on each node's row, as in force | `names.md`, G26 |
-| Failure kinds | ten | `redirected` added for `detect` and `retrieve` | `producers.md`, round 4 |
+| Failure kinds | ten | `redirected` added for `detect` and `retrieve`; a 3xx on an `agent` call still has no kind | `producers.md`, round 4; `open-decisions-proposals.md`, E35 |
 | A skipped node | `stateReason` and its decision | also `skipReason` (`own_if`, `not_needed`) and `notNeededBy` | `gates.md`, ruling 11; `names.md`, ruling 13 |
 | A macro row's id | `<row key>/macro:<macro id>`, one row for each macro | `<row key>/macro:<macro id>:<n>`, one row for each placement, unplaced ones included | `placements.md`, "The record" |
 | An item's name | kept only when drawn from package text; else dropped after seven days | always package text or a position; always kept | `names.md`, H30 |
@@ -994,7 +1021,7 @@ relies on it to trace a sent message (`review-delivery.md`, "Not checked").
 | `resolve.json` | derived `ret`, `nodes` | `returnsKey`, `children` | `names.md`, ruling 6 |
 | `resolve.json` | none | `generatedFrom`, the leaf labels with `keptBecause`, the placement list | `names.md`, rulings 14 and 15; `placements.md` |
 | `resolve.json`, `lock.json` | `via` on a binding | dropped | `producers.md`, round 10 |
-| `requires` | `kinds`, `agents`, hyphenated `features` | also `detect`, `retrieve`, `detectors`, `services`; `features` renamed | `producers.md`, decided 2026-12-06; `names.md`, ruling 24 |
+| `requires` | `kinds`, `agents`, hyphenated `features` | also `detect`, `retrieve`, `detectors`, `services`; `features` renamed; `operations` also lists `first`, `last` and `transcript_text` when used | `producers.md`, decided 2026-12-06; `names.md`, ruling 24 |
 | `lock.json` | the agents catalogue's version | also each agent's, detector's and model entry's version, and a service's edition | `producers.md`, round 11; `package-questions.md`, P24 |
 
 ## 15. Not ruled, and left to the plans
