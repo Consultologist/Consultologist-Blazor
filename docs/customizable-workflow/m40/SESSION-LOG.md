@@ -540,6 +540,25 @@ yet due" could be solved, and ruled each as recommended.
 - The design's parts state R83 to R97. Checked: every JSON example in the parts
   parses. This is the commit after `f775c148`.
 
+**Where the session stopped, eighth save (2026-12-22).** Committed and pushed up to
+`c99ee653`. No agent is running. Nothing is posted on GitHub about the design, R1 to R97, the
+proposals, the sentences or the checks.
+
+- **No design question waits for the owner.**
+- **For the owner to read when the owner chooses:** `clinician-sentences.md`, one sitting;
+  start with the five changes that rest on wording rules alone and the five retirements.
+- **For the owner, on how to proceed (proposed, none ruled, none started):** one complete
+  fictional package written at 32; a read of the whole design by readers who wrote none of
+  it; trials on a model of the marker sentence and a quoted classifier; the milestone's size;
+  whether to post the design and the rulings.
+- **Owed by the agent:** another run of the extraction check on each later day
+  (`cd /home/factory/Projects/M40/scratch-extract && python3 -I run.py && python3 -I
+  compare.py`); a read of `clinician-sentences.md`; the check on an agent's deployed name
+  before the renames plan (R82); the `max` for `example-nested-note` (R80); the facts not
+  counted beside R51, R53, R60 and R62; the note that `names.md` and `audit.md` say 382
+  sentences where the list has 412.
+- **The owner's to arrange:** the check of the SNOMED server's write routes (R83).
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
