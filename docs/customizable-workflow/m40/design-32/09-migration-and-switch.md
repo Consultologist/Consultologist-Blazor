@@ -35,6 +35,10 @@ migration follows (`package-format-v31/10-migration-and-tools.md`). Nothing here
   not ask the owner about each. The exception is where a ruling already says the owner decides:
   the 63 clinician sentences of the sentence review (`migration-round.md`, A10; `names.md`,
   ruling 19).
+- **The agent drafts the 63 clinician sentences, and the owner rules them in one sitting.** The
+  drafts are in `clinician-sentences.md`, in the folder above, each with its 31 wording beside
+  it. They are drafts; none is ruled. The owner rules them when the owner chooses. A sentence
+  that a later slice changes is redrafted then (`design-rulings.md`, R85 and R87).
 - **The author can change any of it afterwards.** The rulings say so for a chosen format name
   (`formats.md`, #1426) and for an unwrapped `if` (`gates.md`, ruling 4).
 
@@ -1038,7 +1042,9 @@ slice and refused in production until the last (`producers.md`, round 10; `triag
 - **Slice 6 no longer holds the renames.** It "keeps the migration's last steps and the
   production switch" (`triage.md`, the change of 2026-12-21).
 - **The sentence review runs once, in slice 6 after the renames,** and covers the sentences
-  slices 1 to 5 add (`names.md`, ruling 19).
+  slices 1 to 5 add (`names.md`, ruling 19). That is the review of the author sentences. The
+  63 clinician sentences are drafted already, in `clinician-sentences.md`, and the owner rules
+  them in one sitting (§ 1.1; `design-rulings.md`, R86 and R87).
 - **The formatter is built in slice 2** (`package-questions.md`, P42).
 - **The switch that combines classifiers is not built** (`package-questions.md`, P3).
 - **"The migration's last steps" in slice 6 are the three packages rewritten by hand**
@@ -1058,7 +1064,8 @@ slice and refused in production until the last (`producers.md`, round 10; `triag
   So at a model swap every package in use is republished before it runs
   (`package-questions.md`, P25).
 - **The swap is expected.** 32 goes to production on today's closed-weight stand-in, and the
-  open-weight models are chosen later (`package-questions.md`, P29).
+  open-weight models are chosen later (`package-questions.md`, P29). Milestone 43 owns the
+  choice. The test a model must pass is not ruled (`design-rulings.md`, R88).
 - **The other doors of 31 are not rebuilt for 32:** migrating a package, listing outstanding
   hand edits, restoring pins (`migration-round.md`, A9).
 - **Its route is under `Operator/`** (`design-rulings.md`, R59). The Functions host reserves a
@@ -1122,13 +1129,19 @@ refused.
 
 | Step | What happens | From |
 |---|---|---|
-| 1 | The content repositories release, before the engine, with anything else outside the engine that reads the format | `migration-round.md`, A19; 31 part 10 § 1.6, index step 1; `design-rulings.md`, R60 |
+| 1 | The content repositories release, before the engine, with anything else outside the engine that reads the format. Each content release is a separate pull request, and the owner approves each one before it merges | `migration-round.md`, A19; 31 part 10 § 1.6, index step 1; `design-rulings.md`, R60 and "Four points on timing" |
 | 2 | A drain, so no job spans two builds | `migration-round.md`, A19; 31 part 10 § 1.6 |
 | 3 | The engine is deployed with 32 on | `migration-round.md`, A19 |
 | 4 | The public packages are migrated and published. The pins to each move in the same step | `migration-round.md`, A19; `design-rulings.md`, R60 |
 
+- **The owner's approval of each content release is part of step 1.** It is a step of the
+  switch, not an open question and not something owed (`design-rulings.md`, "Four points on
+  timing").
 - **32 goes to production on the closed-weight stand-in,** without waiting for the open-weight
-  models (`package-questions.md`, P29).
+  models (`package-questions.md`, P29). Milestone 43 owns the choice of those models. **Not
+  ruled:** the test a model must pass. The agent's draft (open-weight, runnable where patient
+  data may go, acceptable notes on the fictional fixtures against the stand-in's) has no
+  measure for "acceptable" (`design-rulings.md`, R88).
 - **The record's storage version, 13, is fixed at the switch** (`package-questions.md`, P37;
   `design-rulings.md`, R27).
 - **Go or no-go is the owner's word,** after an agent has read one run on dev of each migrated
@@ -1384,7 +1397,7 @@ No disagreement was found between the notes and part 01 on this topic.
 | How many sentences name a renamed member (found since: about 34 of 382, by word match) | slice 6's plan | `names.md`; `audit.md`, fact 5 |
 | What a `while` does when it reaches its `max` | slice 6's plan | `names.md`, "Left to slice 6's plan" |
 | What outside the engine reads the format | slice 6's plan | `design-rulings.md`, R60 |
-| Which milestone owns the choice of model | not decided | `package-questions.md`, P29 |
+| The choice of the open-weight models | Milestone 43. The test a model must pass is not ruled | `package-questions.md`, P29; `design-rulings.md`, R88 |
 
 The three items that `names.md` leaves "to slice 6's plan" were written when the renames were
 in slice 6. No ruling says whether they move to the renames plan with A16.

@@ -738,7 +738,8 @@ A template may then read `input.referral_letter.content`, and `.value` still sen
   confidence carries over (`producers.md`, round 1).
 - **An extraction is `reproducible: true` by rule.** If the converter slice's check over days
   shows the document service varies under one version, the owner is asked again
-  (`package-questions.md`, P27).
+  (`package-questions.md`, P27). The check started on 2026-12-22 and its later days are still
+  to run (`design-rulings.md`, R89; § 8.3).
 - **A package cannot read the producer of an extraction** in this version (`producers.md`,
   round 1).
 - **An input is model-derived when it accepts OCR (`"ocr": true`) or is a transcript,** which
@@ -992,7 +993,9 @@ Not measured or not checked; each is a check for the converter slice unless mark
 
 - **The prices,** on the pricing page for the engine's region.
 - **Whether the output holds over days** or across a service update. The output is hashed, and
-  the `reproducible: true` of an extraction rests on it (`package-questions.md`, P27).
+  the `reproducible: true` of an extraction rests on it (`package-questions.md`, P27). The
+  check over days started on 2026-12-22; day one gave identical results in two runs, and later
+  days are still to run (`design-rulings.md`, R89; § 8.3). A service update is not covered.
 - **Heading levels on scans.** A level 3 came back as 5.
 - **What `processingLocation: geography` means** for a Canada Central resource.
 - **The matching by position** of § 3.3, and how often the service's text differs from a text
@@ -1206,7 +1209,7 @@ by name, then by position (`package-questions.md`, "Read first" of round C). At 
 |---|---|---|
 | the body | it fills the one input whose `source.channel` is `email_body`. A package with none takes no body, and the body is dropped | `package-questions.md`, P13 |
 | an attachment whose name matches an input | it fills that input | `package-questions.md`, P14; `design-rulings.md`, R54 |
-| an attachment that matches no input | the whole message is refused, and the sender is told which file | `package-questions.md`, P14; `design-rulings.md`, R54 |
+| an attachment that matches no input | the whole message is refused, and the sender is told the count and each file's kind, never its name | `package-questions.md`, P14; `design-rulings.md`, R54 and R96 |
 | a required input left out, with a `default` | it takes the default, and the record says the door applied it | `package-questions.md`, P10 |
 | a required input left out, with no `default` | the job is refused at its start, and the sender is told | `package-questions.md`, P10 |
 
@@ -1214,7 +1217,13 @@ by name, then by position (`package-questions.md`, "Read first" of round C). At 
   ignored, and nothing else is changed (`design-rulings.md`, R54). So `Referral_Letter.PDF`
   fills `referral_letter`, and `referral letter.pdf` matches no input.
 - **One file that matches no input refuses the whole message,** not only that file. The sender
-  is told which file (`design-rulings.md`, R54).
+  is told which attachment by its kind and the count (`design-rulings.md`, R54 and R96).
+- **The answer never writes a file's name,** in the reply or in the record: the name is the
+  sender's text and can hold a patient's name. It always says how many attachments matched no
+  input and each one's kind ("a PDF", "an image"), and lists the input names the package
+  accepts. It adds the attachment's position ("the second one") only if slice 1's plan finds
+  that the mail service gives attachments in the sender's order (`design-rulings.md`, R96).
+  **Not checked:** that order.
 - **Every input kind is matched the same way:** a text, `document`, `image`, `transcript` or
   rows input (`design-rulings.md`, R54).
 - **The rule that the body fills the input named `consult_draft` is removed**
@@ -1288,7 +1297,7 @@ no input's id, so the whole message is refused and no job starts. The sender is 
 | A per-run macro choice | an optional boolean, read as `=== true` or `!== false` | a required boolean with a default | `input-kinds.md`, § The input declaration |
 | The locale | invariant only | `run.locale`, and `locale` in the manifest | `input-kinds.md`, § The locale; `open-decisions-proposals.md`, E2 |
 | An email's body | fills the input named `consult_draft` | fills the input whose channel is `email_body`; the rewriter writes that channel on a text input `consult_draft` | `package-questions.md`, P12 and P13; `open-decisions-proposals.md`, E83 |
-| An unnamed attachment | fills the first free input | refuses the whole message, and the sender is told which file | `package-questions.md`, P14; `design-rulings.md`, R54 |
+| An unnamed attachment | fills the first free input | refuses the whole message, and the sender is told the count and each file's kind, never its name | `package-questions.md`, P14; `design-rulings.md`, R54 and R96 |
 | Matching an attachment to an input | by name, then by position | the file's name before its extension equals the input's id, with case ignored | `design-rulings.md`, R54 |
 | A required input left out of an email | the job is refused | it takes its `default` if it has one | `package-questions.md`, P10 |
 | A form-filled input's origin | `typed` | `form_response` | `package-questions.md`, P36 |
@@ -1347,7 +1356,15 @@ No disagreement with part 01 was found for this topic.
   processing location, real Word files and real scans.
 - **Characters from the text layer** (P23): the matching by position is not measured, and the
   ruling says what follows if it fails.
-- **Extraction as `reproducible: true`** (P27): rests on the check over days.
+- **Extraction as `reproducible: true`** (P27): rests on the check over days, which is not
+  finished. The check started on 2026-12-22, outside the repository
+  (`design-rulings.md`, R89). Day one: two fictional files (a PDF with a text layer and a PNG
+  of drawn letters), each with `prebuilt-read` and with `prebuilt-layout` and Markdown output,
+  at api-version `2024-11-30`. Two runs twenty seconds apart gave the same four results. That
+  is one day and says nothing yet about variation over days; later days are still to run, on
+  the days a session is open. **Not checked:** that the Document Intelligence resource used
+  (the one in Canada Central) is the one the engine uses; a scanned page from a real scanner;
+  a DOCX (`design-rulings.md`, "R89, day one").
 - **The four extra file kinds** (P18): whether anyone uses them; whether the service takes TIFF.
 - **Unnamed attachments refused** (P14; `design-rulings.md`, R54): how often they are sent was
   not counted.

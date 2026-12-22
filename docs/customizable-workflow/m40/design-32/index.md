@@ -107,6 +107,9 @@ the milestone GitHub holds each in.
 - **R77 to R85 followed the same day:** six points left over (stated in the parts), and three
   on how things are settled later: the SNOMED server's write routes (R83), the pairing
   operation's own round (R84) and the 63 clinician sentences (R85).
+- **R86 to R95 followed, also that day:** four points on timing (R86 to R89), under which the
+  extraction check over days started, and the pairing round, which ruled the operations `pair`
+  and `join` (R90 to R95).
 - **Part 10 now holds 215 open entries:** 95 decisions for the owner (one of them a
   contradiction, none on patient data), 58 left to a slice's plan, 50 to measure or check, 7
   owed by an earlier ruling, and 5 disagreements between the parts or with part 01, one of

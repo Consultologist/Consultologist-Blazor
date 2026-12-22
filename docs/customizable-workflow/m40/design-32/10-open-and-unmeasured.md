@@ -38,7 +38,9 @@ accepted as a batch and 11 were ruled (R65 to R76); each row says which. Ninetee
 plan's matter, and they are all that is left of the 95: E6, E16, E18, E26, E27, E49, E62, E76
 to E79, E81 and E85 to E91. N17 and N22 were checked, and R39
 and R40 followed. Six points left over were ruled after that, R77 to R82: the rows of E1, E40,
-E43 and E64 and entries W1 to W3 of § 4 say what each changes. The counts in § 7 are those of
+E43 and E64 and entries W1 to W3 of § 4 say what each changes. R86 to R95 followed the same
+day: W1 is closed by the pairing round, W3 is drafted, W5 is ruled in part, and N12 is started.
+The counts in § 7 are those of
 the register as first written.
 
 These are the questions a builder would otherwise have to guess, where the guess changes what an
@@ -241,6 +243,7 @@ milestone (§ 2.10).
 | Id | Left to the plan | Where |
 |---|---|---|
 | K1 | Which slice builds the narrowing mechanism: #1545 is listed in slice 2, and slice 1 uses it for the `media_type` lists and `extract.format`. Settled when the converter plan is written (`triage.md`). | 02 § 8.4 |
+| K1a | Whether the mail service gives attachments in the sender's order. If it does, the refusal for an unmatched attachment says the position; if not, never (`design-rulings.md`, R96). | 02 § 6.3 |
 | K2 | The refusal sentences for audio, email, DICOM and archives; for a transcript file on a text input; for an unnamed attachment; and for each file limit (`input-kinds.md`). | 02 § 8.4 |
 | K3 | The Create page's widgets for files, how an agent declares the media types it accepts, and the limits' numbers, with their place in the header (`input-kinds.md`, § Open). | 02 § 8.4, 08 § 15.4; body 02 §§ 2.2 and 2.8 |
 | K4 | The number of the new `effectiveInputHash` definition (`input-kinds.md`, § The converter). | 02 § 8.4, 08 § 15.4 |
@@ -266,7 +269,8 @@ The check of the SNOMED search route was done on 2026-12-21 (N17; `design-ruling
 |---|---|---|
 | K13 | The checker, the printer's parser, the conformance vectors and `plainConverts` for the new operations; a conformance vector for each new `null` row (`producers.md`, round 6, "Left for the plan"). | 03 § 15.4 |
 
-The pairing operation is also slice 3's, after the owner is asked; it is W1. The type-check test
+The pairing operations, `pair` and `join`, are also slice 3's. They are ruled (W1; R90 to R95), so
+the owner is not asked again before the plan. The type-check test
 for `reduce` was done on 2026-12-21 and `reduce` is ruled in, limited to a number (N22; R40).
 
 ### 2.4 Slice 4: gates (#1608)
@@ -381,7 +385,7 @@ new rulings, and each names its ruling: N17 (R21), N22 (R13), N25 (R1), N26 (R8)
 | Id | What rests on it | What would settle it | Where |
 |---|---|---|---|
 | N11 | The converter: its prices, its output over days, heading levels on scans, the processing location, and real Word files and real scans. | The converter slice's measurements on the document service. | 02 § 8.3; body 02 § 3.4 |
-| N12 | An extraction is `reproducible: true` by rule (P27). The rule rests on a check over days that the converter slice has not yet made. | That check; if the service varies under one version, W4 follows. | 02 § 8.3, 04 § 13.3, 08 § 15.3 |
+| N12 | **Started 2026-12-22 (R89):** day one, two fictional files (a PDF with a text layer, a PNG of pixels), `prebuilt-read` and `prebuilt-layout` with Markdown, api-version `2024-11-30`: two runs twenty seconds apart gave the same four hashes. Scripts and results are in `/home/factory/Projects/M40/scratch-extract/`, outside the repository. Later days are still to run. Not checked: that the resource used is the one the engine uses. An extraction is `reproducible: true` by rule (P27). The rule rests on a check over days that the converter slice has not yet made. | That check; if the service varies under one version, W4 follows. | 02 § 8.3, 04 § 13.3, 08 § 15.3 |
 | N13 | Characters taken from a PDF's text layer (P22 and P23): the matching by position is not measured, how often the texts differ is not measured, and the one measured file is not on the planning machine. The ruling says what follows if it fails. | A measurement on PDFs with a text layer. | 02 § 8.3, 08 § 15.3 |
 | N14 | The four extra file kinds and `source.extract.ocr` (P18): whether anyone uses them, and whether the Markdown service takes TIFF, were not checked. | A count of use, and one TIFF sent to the service. | 01 § 20.3, 02 § 8.3 |
 | N15 | The health text detector did not pass its bar, and is built on the owner's ruling. Not checked: its price and limits on a paid tier, and Canada Central (`producers.md`, "Still to do"). | The three checks on the paid service. | 04 § 13.3 |
@@ -437,12 +441,12 @@ A ruling says the owner is asked, or decides, at a later point. Nothing here is 
 
 | Id | What is owed | When | Where |
 |---|---|---|---|
-| W1 | **How it is settled is ruled (`design-rulings.md`, R84: a small round of its own just before slice 3's plan; the agent's starting position is two operations).** The pairing operation (#1485): its name, its typing, and whether pairing by position and joining by key are one operation or two. With it: what the paired element looks like to a rule, how the join's member is named, its sentence for an unmatched item, and whether it is listed in `requires.operations`. **Still owed 2026-12-22:** not ruled, by its own timing (`design-rulings.md`, "Six points left over"). | In a round before slice 3's plan is written (`quick-rulings.md`, #1485). | 03 § 15.1 (1), 03 § 15.4; body 03 § 9.4 |
+| W1 | **Closed 2026-12-22 (R90 to R95):** the pairing round was held (R86 changed R84's timing to now). Two operations: `pair`, by position, for two lists from one source with every item kept, and `join`, for two snippet folders by a named field. The author names the two members of each element; the result is a list of objects matched against the format the node names. Exactly two lists. A `join`'s field is named once and must be a closed type in both folders' formats. Publish refuses what it cannot prove, and the sentences go to the sentence review. Both are versioned and listed in `requires.operations`. Not checked: whether the rule library accepts a list of name-and-list pairs as an operand; nothing was run. Was: the pairing operation (#1485), its name, its typing, and whether pairing by position and joining by key are one operation or two. | Done. | 03 § 15.1 (1), 03 § 15.4; body 03 § 9.4 |
 | W2 | **Closed 2026-12-22 (R80):** the agent chooses the `max` that `example-nested-note` needs and reports it. It starts from 8 on the `sections` loop and 6 on `paragraphs`, takes the largest values that publish, and writes them in the notice. Nothing returns to the owner (`design-rulings.md`, R80). Was: the one `max` that `example-nested-note` needs, which was ruled as not guessed (`migration-round.md`, A21; 31 part 10 § 1.4, A10-081). | Done. | body 09 §§ 3 and 4.11 |
-| W3 | **How it is settled is ruled (`design-rulings.md`, R85: the agent drafts each wording and the owner rules them in one sitting, in slice 6).** The 63 clinician sentences of the sentence review, which the owner decides and the migrating agent does not (`migration-round.md`, A10; `names.md`, ruling 19). **Still owed 2026-12-22:** the agent drafts each wording, and the owner rules them in slice 6 (`design-rulings.md`, "Six points left over"). | In slice 6, with K46. | body 09 § 1.1 |
+| W3 | **Drafted 2026-12-22 (`design-rulings.md`, R87, which changed R85's timing only):** the agent drafted the 63 clinician sentences in `clinician-sentences.md`, in the folder above, each with its 31 wording beside it. They are drafts; none is ruled. The owner rules them in one sitting, when the owner chooses. A sentence that a later slice changes is redrafted then. The review of the author sentences stays in slice 6 (K46). The 63 are the clinician sentences of the sentence review, which the owner decides and the migrating agent does not (`migration-round.md`, A10; `names.md`, ruling 19). **Still owed:** the owner's ruling of the drafts. | When the owner chooses; one sitting. | body 09 §§ 1.1 and 9.3 |
 | W4 | Whether an extraction stays `reproducible: true` by rule, if the converter slice's check over days shows that the document service varies under one version: "the owner is asked again" (`package-questions.md`, P27). | After N12, and only if it fails. | body 02 § 2.6, 04 § 8.1, 08 § 4 |
-| W5 | The choice of the open-weight models. 32 goes to production on the closed-weight stand-in and the models "are chosen later" (`package-questions.md`, P29); part 09 lists which milestone owns the choice as "not decided". | Not decided. | 09 § 14.4; body 09 §§ 10.1 and 11.2 |
-| W6 | The owner's approval of each content release, which is a separate pull request, at the switch (31 part 10 § 1.6, kept where no ruling changes it). | At the switch. | body 09 § 11.2 |
+| W5 | **Ruled in part (`design-rulings.md`, R88): Milestone 43 owns the choice of the open-weight models.** 32 goes to production on the closed-weight stand-in and the models "are chosen later" (`package-questions.md`, P29). **Still owed:** the test a model must pass is not ruled. The agent's draft (open-weight, runnable where patient data may go, acceptable notes on the fictional fixtures against the stand-in's) has no measure for "acceptable". | In Milestone 43. | 09 § 14.4; body 09 §§ 10.1 and 11.2 |
+| W6 | **Not an open question (2026-12-22):** it is a step of the switch, by the owner's standing rule that nothing merges without the owner's word. Kept here only so the number stays. The owner's approval of each content release, which is a separate pull request, at the switch (31 part 10 § 1.6, kept where no ruling changes it). | At the switch. | body 09 § 11.2 |
 | W7 | **Closed 2026-12-21:** the SNOMED service has a route that takes the term in the request's body, so nothing returns to the owner (`design-rulings.md`, R39). | Done. | 04 § 5.3 |
 
 ## 5. Disagreements with the reference part, and between parts
@@ -627,6 +631,6 @@ converter, then slices 2 to 6.
 | 5 | E29, the catalogue entries' members | Slice 2 writes `agents/v32/`, the detector and the service entries and the startup check over them; almost no member name is ruled, and every `using` resolves against them. |
 | 6 | N17, the SNOMED search route | **Done 2026-12-21:** the route exists and the lookup is two requests (R39). It no longer blocks slice 2's plan. |
 | 7 | N22, the type-check test for `reduce` | **Done 2026-12-21:** `reduce` is in 32 limited to a number (R40). It no longer blocks slice 3's plan. |
-| 8 | W1, the pairing operation | A ruling says slice 3's plan is not written until the owner is asked. |
+| 8 | W1, the pairing operation | **Closed 2026-12-22:** the pairing round ruled `pair` and `join` (R90 to R95). It no longer blocks slice 3's plan. |
 | 9 | E40, the generated classifier's settings | Slice 4 generates a real agent node from each macro's `classifier`, and three required members of that node have no source. |
 | 10 | N1, the numbered marker on a model | The placements plan, first in slice 5, and five rulings of the macros round rest on a marker form that no model has been shown. |

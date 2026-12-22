@@ -1001,8 +1001,8 @@ input's default (`package-questions.md`, P10 to P14). For this part:
   why: a required input that was not supplied, a file that matches no input, a missing profile
   field or time zone (`package-questions.md`, "Read first" of round C, and P14; 31 part 06
   §§ 10.4 and 10.7).
-- **One file that matches no input refuses the whole message,** and the sender is told which
-  file. A file fills the input whose id equals the file's name before its extension, with case
+- **One file that matches no input refuses the whole message,** and the sender is told the
+  count and each file's kind, never a file's name (`design-rulings.md`, R96). A file fills the input whose id equals the file's name before its extension, with case
   ignored and nothing else changed, and every input kind is matched the same way
   (`design-rulings.md`, R54). So no job starts and nothing is delivered. Part 02 has the
   matching. **Not counted:** how often senders attach unnamed files today.

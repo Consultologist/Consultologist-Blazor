@@ -803,6 +803,12 @@ and the edition are not checked values:
 - **Checked on 2026-12-21** on Snowstorm 10.9.1: the first request, once, with a fictional
   term. **Not tried:** the second request with five ids, the language filter on the body
   route, and the time two requests take (§ 13.3).
+- **The write routes seen on the SNOMED server are checked by whoever runs the server, not by
+  the agent.** The server is then put in Snowstorm's read-only mode, or behind a proxy that
+  passes only `GET` and the one `POST` search. The read-only setting is from the agent's
+  memory and is not checked in Snowstorm's documentation. The agent tests nothing on that
+  host, and nothing in Milestone 40's plans does this; it is the owner's to arrange
+  (`design-rulings.md`, R83).
 
 ### 5.4 The record and failures
 
@@ -1229,9 +1235,10 @@ nothing. It is a check for later runs, not a promise that every run is the same
 - **A `retrieve` node fails its expectation only when the arguments and the edition are both
   the same and the reply differs.** The same arguments with a new edition is recorded as a
   change of edition (`producers.md`, round 4).
-- **Extraction rests on a check not yet made.** If the converter slice's check over days shows
-  the document service varies under one version, the owner is asked again
-  (`package-questions.md`, P27).
+- **Extraction rests on a check that is started and not finished.** If the check over days
+  shows the document service varies under one version, the owner is asked again
+  (`package-questions.md`, P27). It started on 2026-12-22 and its later days are still to run
+  (`design-rulings.md`, R89; § 13.3).
 
 **Per leaf on an object format.**
 
@@ -1715,7 +1722,15 @@ and a `detect` node's text (R4; § 4.2).
   body were not tried on a model (§§ 7.4 and 7.9).
 - **`expect.reproducible` on an agent node** has no agent definition with a fixed seed or
   decoding settings behind it today, and no open-weight model is chosen (§§ 3.5 and 8.1).
-- **Extraction as `true` by rule** waits on the converter slice's check over days (§ 8.1).
+- **Extraction as `true` by rule** waits on the check over days (§ 8.1), which is not
+  finished. The check started on 2026-12-22, outside the repository
+  (`design-rulings.md`, R89). Day one: two fictional files (a PDF with a text layer and a PNG
+  of drawn letters), each with `prebuilt-read` and with `prebuilt-layout` and Markdown output,
+  at api-version `2024-11-30`. Two runs twenty seconds apart gave the same four results. That
+  is one day and says nothing yet about variation over days; later days are still to run, on
+  the days a session is open. **Not checked:** that the Document Intelligence resource used
+  (the one in Canada Central) is the one the engine uses; a scanned page from a real scanner;
+  a DOCX (`design-rulings.md`, "R89, day one").
 - **A hosted model's identity** is declared and not verified (§ 3.5).
 - **P25's cost,** publishing every package in use again at a model swap, was accepted and not
   sized; how many packages are in production was not checked (`migration-round.md`, "Not

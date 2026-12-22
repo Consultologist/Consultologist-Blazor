@@ -434,3 +434,98 @@ matter.
   as ruling the operation's names or typing, which the round still settles with examples.
 - **R85. The 63 clinician sentences: nothing now.** In slice 6 the agent drafts a wording for
   each, and the owner rules them in one sitting.
+
+### Four points on timing (2026-12-22), each as recommended
+
+- **R86. The pairing round is held now,** not before slice 3's plan. The agent prepares one
+  example for each allowed case first. This changes R84's timing only.
+- **R87. The agent drafts the 63 clinician sentences now,** into one file in this folder, each
+  with its 31 wording beside it. The owner rules them in one sitting when the owner chooses.
+  A sentence that a later slice changes is redrafted then. This changes R85's timing only.
+- **R88. Milestone 43 owns the choice of the open-weight models.** The test a model must pass
+  is not ruled: the agent's draft (open-weight, runnable where patient data may go, acceptable
+  notes on the fictional fixtures against the stand-in's) has no measure for "acceptable".
+- **R89. The check of whether the document service varies under one version starts now.** A
+  throwaway script outside the repository sends the same few fictional documents, stores each
+  result's hash, and is run again on later days. Only fictional documents are sent, and the
+  agent creates nothing in Azure. It runs on the days a session is open.
+
+**The owner's approval of each content release is not an open question.** It is a step of
+the switch, and is listed there (part 09), not among what is owed.
+
+**R89, day one (2026-12-22).** The check ran twice, twenty seconds apart, on two fictional
+files the agent made with no library (a PDF with a text layer and a PNG of drawn letters),
+each with `prebuilt-read` and with `prebuilt-layout` and Markdown output, at api-version
+`2024-11-30`. All four results were the same in both runs. That is one day and says nothing
+yet about variation over days. Scripts (`make_docs.py`, `run.py`, `compare.py`) and
+`results.jsonl` are in `/home/factory/Projects/M40/scratch-extract/`. **Not checked:** that
+the Document Intelligence resource used (the one in Canada Central) is the one the engine
+uses; a scanned page from a real scanner; a DOCX.
+
+### The pairing round (#1485; 2026-12-22), each as recommended
+
+What #1485 ruled stands (`quick-rulings.md`): pairing only where publish can prove every item
+has its match; no run-time check; a `null` list gives `null`. No fixture pairs lists, so the
+examples are made up.
+
+```json
+{ "pair": [ [ "draft",  { "var": "node.draft_sections.items" } ],
+            [ "review", { "var": "node.review_sections.items" } ] ] }
+```
+
+```json
+{ "join": [ [ "standard",    { "var": "snippet.standards" } ],
+            [ "explanation", { "var": "snippet.explanations" } ],
+            "code" ] }
+```
+
+(The `join` example above is corrected by R97, below: the folders are plain strings.)
+
+- **R90. Two operations:** `pair` (by position, two lists from one source with every item
+  kept) and `join` (two snippet folders, by a named field).
+- **R91. The author names the two members of each element,** as a literal string before each
+  list. The result is a list of objects with those two members, and the names must match the
+  properties of the format the node names; publish checks it. A reader writes
+  `item.value.draft` and `item.value.review`.
+- **R92. Exactly two lists,** in both operations.
+- **R93. A `join`'s field is named once,** as the third operand, and must exist under that name
+  in both folders' formats as a closed type, not free text. Publish reads both folders and
+  refuses a key that is missing from one folder or repeated in one.
+- **R94. Publish refuses** a `pair` whose lists it cannot prove come from one source with
+  every item kept, and a `join` with an unmatched or repeated key. Each sentence names the
+  node and the two lists, and for a `join` the key and the folder it is missing from. The
+  wording goes to the sentence review.
+- **R95. Both operations are versioned and listed in `requires.operations` when used,** as
+  `first`, `last` and `transcript_text` are.
+
+**Not checked:** whether the rule library accepts a list of name-and-list pairs as an operand
+of one of our own operations. If it does not, the stored form stays and the formatter
+rewrites it, as it does `item.value`. Nothing was run. W1 is closed by this round.
+
+### The refusal for an unmatched attachment (2026-12-22), as recommended
+
+- **R96. The answer to an email with an attachment that matches no input never writes the
+  file's name,** in the reply or in the record: a file's name is the sender's text and can
+  hold a patient's name. The sentence always says the count of unmatched attachments and each
+  one's kind ("a PDF", "an image"), and lists the input names the package accepts. It also
+  says the attachment's position ("the second one") if slice 1's plan finds that the mail
+  service gives attachments in the sender's order; if not, the position is left out for good.
+  This narrows R54's "is told which file". The owner asked whether position and count could
+  both be had; the engine cannot tell at run time when the order is wrong, so the count is
+  always said and the position is added only once checked. Not checked: the order.
+
+**Read by the agent as answered:** the owner wrote "Q1: Yes" after two questions were open;
+the agent took it as this one, which was numbered Q1. The owner then answered the other.
+
+- **R97. A `join` names its two folders as plain reference strings,** as a loop's `in` writes
+  one, and not as a `var` read. A rule still never reads `snippet.*`; publish resolves the
+  two names. The example under R90 was the agent's and was wrong; it reads:
+
+```json
+{ "join": [ [ "standard",    "snippet.standards" ],
+            [ "explanation", "snippet.explanations" ],
+            "code" ] }
+```
+
+**Left to slice 3's plan:** the types the two named members may have; whether a `pair` or a
+`join` may stand directly in a condition; the two operations' version numbers.

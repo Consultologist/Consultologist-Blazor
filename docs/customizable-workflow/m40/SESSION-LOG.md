@@ -517,6 +517,29 @@ posted on GitHub about the design, R1 to R85, the proposals or the two checks.
   slice 6 (R85). **The owner's to arrange:** the check of the SNOMED server (R83).
 - **Not done:** the agent has not read the design's revised parts through.
 
+**After the seventh save (2026-12-22), R86 to R97.** The owner asked how the five items "not
+yet due" could be solved, and ruled each as recommended.
+
+- **R86 and R90 to R95, R97: the pairing round is held.** Two operations, `pair` and `join`;
+  the author names the two members; exactly two lists; a `join`'s field named once; both
+  versioned. A `join` names its folders as plain strings (R97), after a reviser found that
+  the agent's example read `snippet.*` in a rule. W1 is closed.
+- **R87: the 63 clinician sentences are drafted** in `clinician-sentences.md`: 49 unchanged,
+  9 changed, 5 retired, and 43 new ones 32 needs. None is ruled. The writer found the
+  sentence list has 412 rows, not 382 (346 authors, 63 clinicians, 3 operators). The agent
+  has not read the file through.
+- **R88: Milestone 43 owns the choice of open-weight models.** The test is not ruled.
+- **R89: the extraction check is started.** Day one: two fictional files, two models each,
+  two runs twenty seconds apart, all the same. Scripts and results in
+  `/home/factory/Projects/M40/scratch-extract/` (`run.py`, then `compare.py`). **Run it
+  again on each later day a session is open.** Not checked: that the resource used is the
+  engine's; a real scan; a DOCX.
+- **R96: the refusal for an unmatched attachment never writes the file's name;** it says the
+  count and each file's kind, and the position only if slice 1's plan finds the order
+  reliable (K1a). This narrows R54.
+- The design's parts state R83 to R97. Checked: every JSON example in the parts
+  parses. This is the commit after `f775c148`.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

@@ -188,9 +188,10 @@ node. The step has its own record row, tied to the input (`input-kinds.md`, § E
   holds; if that matching proves unreliable, P22 is what remains. **Not measured:** how often
   the two texts differ, and whether the measured PDF's text layer held the right character
   (`package-questions.md`, "Read for the owner's question on P17").
-- **`true` by rule rests on a check not yet made.** If the converter slice's check over days
+- **`true` by rule rests on a check that is started and not finished.** If the check over days
   shows the document service varies under one version, the owner is asked again about
-  extraction (`package-questions.md`, P27).
+  extraction (`package-questions.md`, P27). It started on 2026-12-22 and its later days are
+  still to run (`design-rulings.md`, R89; § 15.3).
 - **Not ruled:** the row's key, its section in the record document, and every member name.
 
 **Example.** A fictional two-page PDF with a text layer fills `consult_draft`, whose `extract`
@@ -1096,8 +1097,15 @@ relies on it to trace a sent message (`review-delivery.md`, "Not checked").
 
 ### 15.3 Rulings that rest on something not measured or not checked
 
-- **`true` by rule on an extraction** rests on a check over days that the converter slice has
-  not yet made (`package-questions.md`, P27).
+- **`true` by rule on an extraction** rests on a check over days that is not finished
+  (`package-questions.md`, P27). The check started on 2026-12-22, outside the repository
+  (`design-rulings.md`, R89). Day one: two fictional files (a PDF with a text layer and a PNG
+  of drawn letters), each with `prebuilt-read` and with `prebuilt-layout` and Markdown output,
+  at api-version `2024-11-30`. Two runs twenty seconds apart gave the same four results. That
+  is one day and says nothing yet about variation over days; later days are still to run, on
+  the days a session is open. **Not checked:** that the Document Intelligence resource used
+  (the one in Canada Central) is the one the engine uses; a scanned page from a real scanner;
+  a DOCX (`design-rulings.md`, "R89, day one").
 - **The count of characters that differ from a PDF's text layer:** how often the texts differ
   is not measured, and the one measured file is not on the planning machine
   (`package-questions.md`, P22 and P23).
