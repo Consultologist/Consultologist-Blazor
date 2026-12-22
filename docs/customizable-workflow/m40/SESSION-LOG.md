@@ -501,6 +501,22 @@ then read-only mode or a proxy), R84 (the pairing operation gets its own round b
 question waits for the owner. Checked: every JSON example in the parts parses. This is the
 commit after `ba3e4529`.
 
+**Where the session stopped, seventh save (2026-12-22).** Committed and pushed up to
+`26617894`, and this paragraph in the commit after it. No agent is running. Nothing is
+posted on GitHub about the design, R1 to R85, the proposals or the two checks.
+
+- **No design question waits for the owner.**
+- **For the owner, on how to proceed (proposed, none ruled, none started):** one complete
+  fictional package written at 32; a read of the whole design by readers who wrote none of
+  it; trials on a model of the marker sentence and a quoted classifier, on fictional notes;
+  the milestone's size; whether to post the design and the rulings.
+- **Owed by the agent:** before the renames plan, whether an agent's catalogue name must
+  equal the name it is published under (R82); the `max` for `example-nested-note` when its
+  hand rewrite is done (R80); the facts listed as not counted beside R51, R53, R60 and R62.
+- **By their own timing:** the pairing round before slice 3's plan (R84); the 63 sentences in
+  slice 6 (R85). **The owner's to arrange:** the check of the SNOMED server (R83).
+- **Not done:** the agent has not read the design's revised parts through.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
