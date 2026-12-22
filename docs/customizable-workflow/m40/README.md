@@ -135,6 +135,11 @@ rulings change some of what the design says. So:
 - **Grill, then plan.** Settle decisions with the owner in rounds (the `mattpocock-skills:grilling`
   skill), each question with a recommended answer. Facts are found, never asked. Plan mode before
   writing a plan; plans with `superpowers:writing-plans`.
+- **Read the source before the question** (adopted 2026-12-22). Before any ruling that rests on what
+  31 or an outside service does, the agent reads the code or the service's own documentation or
+  source, and says in the question what it read and what it did not check. Eleven rulings were
+  reversed or changed for want of this (among them R45, R77, R83, R101); the round of R121 to R127 in
+  `design-rulings.md` is what it looks like.
 - **Small commits grouped by concern,** several per pull request.
 - **Signed with the owner's key for the machine you are on.** The owner plans on more than one machine,
   and each has its own key:

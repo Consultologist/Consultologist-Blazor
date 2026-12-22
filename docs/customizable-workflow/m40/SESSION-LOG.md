@@ -692,6 +692,10 @@ server).
   itself; the SNOMED CT licence; whether a later Snowstorm answers a posted FHIR expand.
 - **Everything else owed is as the tenth and eleventh saves list it.**
 
+**Adopted by the owner afterwards (2026-12-22):** before any ruling that rests on what 31 or an
+outside service does, the agent reads the source and says so in the question. It is written in
+`README.md`, "How the owner works". Committed and pushed.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
