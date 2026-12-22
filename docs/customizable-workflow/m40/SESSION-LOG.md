@@ -658,6 +658,23 @@ session's design work: only #1485's move to Milestone 44.
   (R45, R77) rested on a fact about 31 it had not read.
 - **Everything else is as the tenth save lists it.**
 
+**Twelfth save (2026-12-22): the mailbox and the SNOMED server are ruled, R121 to R127.**
+Committed and pushed. Posted on the owner's word: #1617 in Milestone 44 (a key on the SNOMED
+server).
+
+- **The mailbox:** a one-day tag, since Exchange applies tags about weekly (R121, changing
+  R101); single item recovery off and the deleted-item period zero (R122);
+  `docs/CONFIGURATION.md` corrected later on `main` on the owner's word (R123). The commands
+  the agent gave are from memory and not checked against documentation.
+- **The SNOMED server:** a rule in front of it, not read-only mode, which would refuse the
+  term search (R124, read in Snowstorm's source at 10.9.1); done now, apart from Milestone 40
+  (R125); the owner checks it with a request the agent writes (R126).
+- **The FHIR way was checked and does not work on 10.9.1:** `POST /fhir/ValueSet/$expand`
+  answers 404 for every body tried.
+- **Owed by the agent:** the one write-method request for R126, when the owner asks for it.
+- **#1617 has no label, by the owner's choice:** it does not need XML; it is in Milestone 44
+  because that is when the server's contract can change. This reason is not on the issue.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

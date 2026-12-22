@@ -846,14 +846,13 @@ and the edition are not checked values:
   term. The second request's route was read in the server's route list and not called.
   **Not tried:** the second request with five ids, the language filter on the body route, and
   the time two requests take (§ 13.3).
-- **The write routes seen on the SNOMED server are checked by whoever runs the server, not by
-  the agent.** The server is then put in Snowstorm's read-only mode, or behind a proxy that
-  passes only `GET` and the one `POST` search. The read-only setting is from the agent's
-  memory and is not checked in Snowstorm's documentation. With R104 the second request is a
-  `POST` too, so a proxy that passes one `POST` would stop it; neither R83 nor R104 says so,
-  and it is for whoever arranges the proxy. The agent tests nothing on that
-  host, and nothing in Milestone 40's plans does this; it is the owner's to arrange
-  (`design-rulings.md`, R83).
+- **The SNOMED server goes behind a rule that passes every `GET` and the two `POST` routes
+  above, and refuses everything else** (`design-rulings.md`, R124, narrowing R83). Snowstorm's
+  read-only mode is not used: read in its source at 10.9.1, that mode refuses
+  `POST /{branch}/concepts/search`. The owner arranges the rule now, apart from Milestone 40,
+  and checks it; the slice that builds `retrieve` starts with a gate that both `POST` routes
+  answer through it (R125, R126). Whether the server requires a key to read it is #1617, in
+  Milestone 44 (R127). The agent sends that host only read requests.
 
 ### 5.4 The record and failures
 

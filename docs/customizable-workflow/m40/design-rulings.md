@@ -675,3 +675,54 @@ plan). Of the review's 70 distinct findings: 36 corrected, 28 ruled, 5 checks (o
   `document` or `image` (R112 against R3); whether `with` may still hold a literal `null`
   (R114); the class of the `evidence` leaf in the record's list of leaves (R119); and two
   sentences for the sentence review.
+
+## The mailbox and the SNOMED server (2026-12-22), each as recommended
+
+Both are the owner's to arrange and neither is engine work. Facts were looked up first; they
+changed what R101 and R83 had assumed.
+
+- **R121. The intake mailbox's tag is set to one day, not seven** (R101 is changed in this).
+  Exchange applies tags to a mailbox about once in seven days, so a one-day tag means one to
+  eight days in the folders, and a seven-day tag would mean seven to fourteen. Read in
+  Microsoft's documentation ("How retention age is calculated in Exchange Online"). Read in
+  `EmailIntakeProcessor.cs`: the engine never re-reads `Processed` or `Rejected`, and a
+  queued message waits two hours at most by default. Not checked: the mailbox itself.
+- **R122. Single item recovery is turned off on that mailbox and its deleted-item period is
+  set to zero.** Otherwise a "permanently deleted" message stays recoverable by an
+  administrator for 14 more days by default (Microsoft's documentation, "Recoverable Items
+  folder in Exchange Online"). Not checked: whether it is on for this mailbox, and whether a
+  hold is on it, which would keep everything whatever the tag says. The owner's first
+  command shows both.
+- **R123. `docs/CONFIGURATION.md` is corrected in a separate change on `main`, on the owner's
+  word,** after the commands have run and no hold was shown. It says 30 days today.
+- **R124. The SNOMED server goes behind a rule, not into read-only mode** (R83 is narrowed in
+  this). The rule passes every `GET`, `POST /{branch}/concepts/search` and
+  `POST /browser/{branch}/concepts/bulk-load`, and refuses everything else. Read in
+  Snowstorm's source at tag 10.9.1 (`SecurityAndUriConfig.java`, `ConceptController.java`):
+  read-only mode refuses every `POST` but FHIR, two utility routes and, with
+  `snowstorm.rest-api.readonly.allowReadOnlyPostEndpoints`, `bulk-load`; it refuses the term
+  search. Measured: the server is 10.9.1 and answers without credentials. Inferred: it is
+  not in read-only mode, since its route list shows 84 write-method routes, which that mode
+  hides. Not tested: whether a write route acts for a stranger.
+- **R125. It is done now, apart from Milestone 40.** The slice that builds `retrieve` starts
+  with a gate: both `POST` routes answer through the rule.
+- **R126. The owner checks it.** After the rule is in place the owner runs one write-method
+  request the agent writes, which must be refused; the agent then repeats the two read-only
+  requests with fictional values. Before the rule is added, the routes the MCP app uses on
+  the same server are read, or it may stop working; its source is not on this machine.
+
+**The FHIR way, checked on the owner's word (2026-12-22), not taken.** In read-only mode
+Snowstorm lets every `POST` under `/fhir` through and guards FHIR writes itself (read in
+`FHIRValueSetProvider.java` and `FHIRCodeSystemProvider.java` at 10.9.1; the concept-map and
+bundle providers not read). On the running server `GET /fhir/ValueSet/$expand` answers, and
+`POST /fhir/CodeSystem/$lookup` answers, but `POST /fhir/ValueSet/$expand` answers 404
+"HAPI-0436: Resource null is not known" for every body tried (five), and a form post is
+refused. So the term cannot be sent in the body by that route on 10.9.1. Snowstorm's newest
+source handles the posted body differently; whether a later version answers is not checked.
+One `GET` expand asking for designations did not answer in 40 seconds. This removes the
+follow-on "R83's proxy must pass two `POST` routes" below: R124 says so.
+
+- **R127. Whether the SNOMED server requires a key to read it is out of Milestone 40 and in
+  Milestone 44,** as #1617, opened on the owner's word. The engine's side would be one secret
+  setting sent as a header, and the MCP app would need the key too. Not checked: whether the
+  SNOMED CT licence requires access control, which should be read before it is ruled.
