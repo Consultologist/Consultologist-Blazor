@@ -396,6 +396,25 @@ grilling round.
 - **Where the session stopped, third save (2026-12-22):** the proposals file, R41 to R48 and
   this entry are committed and pushed in the commit after `cba1eeb0`. Nothing is posted.
 
+**The 17 listed disagreements were then worked through, on the owner's word (2026-12-22),**
+by one corrector; `open-decisions-proposals.md` marks each. This pass is the commit after `2f145519`.
+
+- **Corrected, a ruling decides it (7):** `source` reads end in `.content` (round 9); a
+  service entry may state more than one request (R39); the edition is not an argument (P24);
+  part 05's cases with no derivable gate (R15); a macro choice's `if` is a bare read of a
+  required boolean (`input-kinds.md`, "plain reads"; the examples wrote `=== true`); a
+  classifier gets no marker sentence (M13); a manual copy of the whole text is a `copy`
+  (review round, rulings 6, 16, 17).
+- **Corrected in part (1):** `modelVersion` is off the detector entry (round 11). Round 3's
+  "a new model version is a new detector version" is not clearly withdrawn, and is listed as
+  not ruled. Parts 04 § 4 and 08 § 5.2 still record a detector row's model version.
+- **Not corrected (1):** the `$ref` form on a catalogue entry; #1426 does not decide it. It
+  stays with E29.
+- **Wait on a proposal (4):** E14, E40, E73, E23. **Noted as facts (4):** beside E2, E21, E55,
+  E83 in part 10.
+- **New, not edited:** part 09 § 6.3 still says the notes do not show what a macro's `if`
+  becomes.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

@@ -443,7 +443,8 @@ own (part 01 § 12.2).
 - **When a folder and a macro both have an `if`, both must hold,** and the record shows which was
   false (31 part 05 § 8.1).
 - **A per-run choice is a required boolean input with a default,** and the macro's `if` is a
-  plain read of it (`input-kinds.md`, § The input declaration). 31 used an optional boolean read
+  plain read of it, `{ "var": "input.<id>.value" }` with no comparison
+  (`input-kinds.md`, § The input declaration). 31 used an optional boolean read
   as `=== true` or `!== false`.
 - **A macro with a `classifier` is offered only when its `if` holds and the classifier answers
   `true`** (§ 13).
@@ -553,7 +554,7 @@ own (part 01 § 12.2).
 {
   "title": "Follow-up advice",
   "description": null,
-  "if": { "===": [ { "var": "input.include_follow_up.value" }, true ] },
+  "if": { "var": "input.include_follow_up.value" },
   "format": "plaintext",
   "instruction": [
     "A fixed paragraph of follow-up advice goes at the end of the plan.",
@@ -730,10 +731,10 @@ point give these numbers.
   author does not place it (`macros-round.md`, M11).
 - **It is left out in a run where no marker is offered** (`macros-round.md`, M13).
 - **It is added once for each prompt,** not once for each macro (`macros-round.md`, M4).
-- **It follows that a classifier never gets it.** A classifier's format is an object
-  (`producers.md`, round 8), and a macro is placed only by a node with a text format
-  (31 part 05 § 8.3), so no marker is ever offered there. The question placed after the body
-  and the sentence never meet.
+- **It follows that a classifier never gets it** (`macros-round.md`, M13). A classifier's
+  format is an object (`producers.md`, round 8), and a macro is placed only by a node with a
+  text format (31 part 05 § 8.3), so no marker is ever offered there. The question placed after
+  the body and the sentence never meet (part 04 § 7.4).
 - **Not ruled:** the engine's two sentences, word for word; whether the order sentence is sent
   when exactly one placement is offered; and how `resolve.json` and the record show the sentence
   (`macros-round.md`, "Left to that plan").
@@ -942,7 +943,9 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   written on an object format (`design-rulings.md`, R2).
 - **Not ruled, as part 01 § 20.1 lists:** whether the struct has `onEmpty`; whether its `expect`
   has `reads`; and the `prompt.format` and `prompt.markers` of the generated node, which M10
-  requires "on every agent node".
+  requires "on every agent node". P2 names `onInvalid`, `onFailure` and `expect` and does not
+  name `onEmpty`.
+  Waits on E40 (`open-decisions-proposals.md`).
 
 ### 13.5 One text under several questions
 
@@ -959,7 +962,7 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
 {
   "title": "Follow-up advice",
   "description": null,
-  "if": { "===": [ { "var": "input.include_follow_up.value" }, true ] },
+  "if": { "var": "input.include_follow_up.value" },
   "format": "plaintext",
   "instruction": [
     "A fixed paragraph of follow-up advice goes at the end of the plan.",

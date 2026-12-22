@@ -39,38 +39,60 @@ owner's principles). Counted by the main part of each answer:
 ## Found against the design while writing these
 
 The writers found these places where the design's parts disagree with a note or with each
-other. None is corrected yet.
+other. Each is marked with what was done about it on 2026-12-22.
 
 1. Parts 01 § 17.2 and 04 § 3.3 keep round 3's `modelVersion` on a detector entry; round 11
    puts the pinned model version in the model entry.
+   **Corrected in part.** `modelVersion` is off the detector's entry (`producers.md`, round 11).
+   Not corrected: round 3's "a new model version is a new detector version", which round 11 does
+   not clearly withdraw; it is listed as not ruled (04 § 13.1 (16)).
 2. Parts 02 § 1.6 and 04 § 2.3 write `"source": "input.consult_draft"`; `resolve.json` lists
    the read as `input.consult_draft.content`.
+   **Corrected.** (`producers.md`, round 9; 31 part 07, the `reads` row.)
 3. A service entry holds "the path, the method", one of each; R39 makes the SNOMED search two
    requests.
+   **Corrected.** An entry may state more than one request (R39); the shape waits on E29.
 4. Part 01 § 17.3 still lists "which argument is the edition"; P24 removed it from `with`.
+   **Corrected.** (`package-questions.md`, P24.)
 5. Part 01 § 17.2 writes `"format": { "$ref": … }`, which differs from #1426's name form.
+   **Not corrected:** #1426 rules on the `format` member of inputs and nodes and itself writes
+   a reference as `{ "$ref": … }`; round 3 says a detector's `format` "is a `$ref`" in the
+   owner's wording. No ruling says a catalogue entry writes the bare name. It stays with E29.
 6. `en-CA` has a hyphen, against the case rule for values.
+   **Noted as a fact.**
 7. Part 02 § 2.6 says `"extract": null` means "typed text only"; the note it cites says only
    "no extraction", and 31 lets a text list take earlier runs' deliverables.
+   **Waits on E14.**
 8. Part 05 § 7.6 says the rulings name two cases with no derivable gate; R15 makes the first
    wider.
+   **Corrected.** (`design-rulings.md`, R15; R53 and R63 were already stated in § 7.6.)
 9. 31's reserved-id list does not hold every member a path reads (`stopped`, `history`).
+   **Noted as a fact.**
 10. Part 06 § 7.2 says a macro choice's `if` is "a plain read"; three examples write
     `=== true`.
+    **Corrected.** The examples write the plain read (`input-kinds.md`, § The input
+    declaration). The rewriter's rule stays with E82.
 11. Part 06 § 11.2 says a classifier never gets the marker sentence; part 04 § 7.4 and E41 list
     it as not ruled.
+    **Corrected.** (`macros-round.md`, M13.)
 12. P2 names "the `on…` structs" on a macro's `classifier`, and omits `onEmpty`.
+    **Waits on E40.**
 13. #1527 (a function's inner edges, moved to Milestone 42) may be needed by gates inside
     functions.
+    **Noted as a fact.**
 14. `test/general`'s `consult_draft` is a list; P13 says `email_body` sits "only on a text
     input".
+    **Noted as a fact.**
 15. Part 07 § 8's table already says a manual copy of the whole text is a `copy`; § 13.1 lists
     it as open.
+    **Corrected.** (`review-delivery.md`, rulings 6, 16 and 17.)
 16. Today's code zips a bundle even when one document was released
     (`src/Consultologist.Api/V31/DeliveryChannels.cs`); the proposal for E73 follows P40's
     words instead.
+    **Waits on E73.**
 17. R40 as ruled puts "never `null`" on the rule's result. Whether `reduce` over a `null` list
     gives `null` (as proposed in E23) or is refused is not said.
+    **Waits on E23.**
 
 **Counted in the fixtures by one writer** (25 fixtures, hand edits laid over): none defines a
 function or has a `call`; 2 have nested loops, neither in E58's case; none has E46's or E84's

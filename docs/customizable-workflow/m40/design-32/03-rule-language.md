@@ -523,7 +523,9 @@ Round 6 restates the empty-list answer for `all`, `some` and `none` only.
 - **Each new operation's `null` row becomes a conformance vector** (`producers.md`, round 6,
   "Left for the plan"; 31 part 03 § 6.3).
 - **Not ruled:** `reduce` on a `null` list, and `merge` where one operand of several is `null`.
-  Round 6 lists neither case.
+  Round 6 lists neither case. R40 puts "never `null`" on the result of `reduce` and does not
+  speak of a `null` list.
+  Waits on E23 (`open-decisions-proposals.md`).
 
 ### 5.3 An absent list against an empty one, and `blank`
 

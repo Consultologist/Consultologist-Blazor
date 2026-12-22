@@ -233,7 +233,9 @@ Line endings in stored text are `\r\n` at 32, and the engine sends `\n` to a mod
   (`producers.md`, round 2).
 - **A `source` names one of the node's reads as `resolve.json` lists them, with no list
   position.** It is sent to the model as a closed list to choose from; the engine searches every
-  text leaf of that read for the quote (`producers.md`, round 9).
+  text leaf of that read for the quote (`producers.md`, round 9). `resolve.json` lists a read as
+  its full path, suffix included: `"input.consult_draft.content"` (31 part 07, the `reads` row).
+  Not checked: how the `reads` list is written at 32.
 - **A source must be a read that has text.** A quoted node may not give, as a quote's source, a
   file it read as `.value` (`package-questions.md`, P43).
 - **No keyword sits beside the `evidence` reference itself** in this version
@@ -273,7 +275,9 @@ The second writes `"producer": "quoted"` and
 ```json
 {
   "summary": "The plan continues the present tablets.",
-  "evidence": [ { "source": "input.consult_draft", "quote": "continue the present tablets" } ]
+  "evidence": [
+    { "source": "input.consult_draft.content", "quote": "continue the present tablets" }
+  ]
 }
 ```
 
@@ -535,8 +539,8 @@ template that reads `input.referral_letter.content` is refused at publish, becau
 
 A worked example. `include_follow_up` in part 01 § 4 is `"format": "boolean"` with
 `"entry": { "required": true, "default": false }`. On Create the clinician sees the choice set to
-"no" and may change it. The macro's `if` reads `{ "===": [ { "var":
-"input.include_follow_up.value" }, true ] }`. If the clinician leaves it, the job records `false`
+"no" and may change it. The macro's `if` is the plain read
+`{ "var": "input.include_follow_up.value" }`. If the clinician leaves it, the job records `false`
 and the header says the value equals the default. A direct caller that leaves the input out is
 refused at the start, since it is required. An email that leaves it out runs with `false`, and
 the record says the door applied the default.
@@ -570,8 +574,10 @@ Part 01 § 5.2 has the table of values. The behaviour:
 Extraction is explicit: a member of the input, not a node kind, and not something the engine does
 unasked (`input-kinds.md`, § Extraction).
 
-- **`extract` is always written.** `null` means no extraction: the input takes typed text only,
-  or, on a file input, the file has only `.value` (`input-kinds.md`, § Extraction).
+- **`extract` is always written.** `null` means no extraction. A file input with
+  `"extract": null` has only `.value` (`input-kinds.md`, § Extraction).
+  What a text input with `"extract": null` takes, beyond typed text:
+  Waits on E14 (`open-decisions-proposals.md`).
 - **Where the input's value is the extracted thing, `format` names the input's own format:**
   text, a transcript, rows (`package-questions.md`, P15; `design-rulings.md`, R3). For a list
   input it names the element's format (`package-questions.md`, P16).

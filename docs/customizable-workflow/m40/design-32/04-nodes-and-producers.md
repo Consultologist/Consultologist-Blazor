@@ -129,8 +129,10 @@ History, or to an author's own check or node (`producers.md`, rounds 2 and 10).
   read as `.value` (`package-questions.md`, P43).
 - **A read may be a retrieved value.** An agent node that quotes what a `retrieve` node
   returned is `quoted`, with the same promise (`producers.md`, round 4).
-- **Not ruled:** how a read is spelled in a `source`. Round 2's example writes
-  `"input.consult_draft"`; round 9 says only "as `resolve.json` lists them".
+- **A read is spelled as `resolve.json`'s `reads` list spells it, suffix included:**
+  `"input.consult_draft.content"` (`producers.md`, round 9; 31 part 07, the `reads` row). Round
+  2's example wrote `"input.consult_draft"`; round 9 is later. Not checked: how the `reads` list
+  is written at 32.
 
 **How a quote is checked.**
 
@@ -193,7 +195,7 @@ The fictional draft says "Start the new tablet at 2.5 mg daily." The first reply
 {
   "summary": "The plan starts a new tablet.",
   "evidence": [
-    { "source": "input.consult_draft", "quote": "Start the new tablet at 25 mg daily" }
+    { "source": "input.consult_draft.content", "quote": "Start the new tablet at 25 mg daily" }
   ]
 }
 ```
@@ -297,8 +299,8 @@ that are not ruled. In behaviour:
 | File | An entry is | What one version fixes | Ruling |
 |---|---|---|---|
 | `agents.json` | an attested agent | what publish reads (the formats it writes, the model entry it names), and the hash of the definition it was released with | `producers.md`, rounds 10 and 11; `design-rulings.md`, R57 |
-| `detectors.json` | an attested detector | the service, its API version, its pinned model version, the one format it returns, its `limits`, the time allowed for a polled job, the model entry it names | `producers.md`, rounds 3, 4 and 11 |
-| `services.json` | an attested service | the path, the method, the reply's expected content type, the input format, the one format it returns, the edition, a statement that it does not log queries | `producers.md`, round 4; `package-questions.md`, P24 |
+| `detectors.json` | an attested detector | the service, its API version, the one format it returns, its `limits`, the time allowed for a polled job, the model entry it names, which holds the pinned model version | `producers.md`, rounds 3, 4 and 11 |
+| `services.json` | an attested service | the path, the method and the reply's expected content type of each request it makes (one or more; `design-rulings.md`, R39), the input format, the one format it returns, the edition, a statement that it does not log queries | `producers.md`, round 4; `package-questions.md`, P24 |
 | `models.json` | a model | what identifies it and how it is run: open or closed weight, the weights' hash and source, the quantisation, the inference software and its version | `producers.md`, round 11 |
 
 - **An agent, a detector and a service entry each carry a `retry` struct** (§ 11.3). A model
@@ -308,8 +310,12 @@ that are not ruled. In behaviour:
   service's address for agents (`producers.md`, round 3).
 - **A detector's `limits` is required.** It says what the detector was measured on, the score
   and the known misses. The Editor shows it, in Milestone 41 (`producers.md`, round 3).
-- **A new model version from a detector's service is a new version of the detector's entry**
-  (`producers.md`, round 3).
+- **A detector's pinned model version sits in the model entry it names,** not in the detector's
+  entry. Round 3's example wrote `modelVersion` on the detector; round 11 is later and gives the
+  health text service a model entry "with its pinned model version" (`producers.md`, round 11).
+- **Not ruled:** whether a new model version from a detector's service is still a new version
+  of the detector's entry, as round 3 said, or of the model entry alone. Round 11 has
+  `lock.json` pin each of the two versions and does not say.
 - **An agent's instructions, schema mode and reasoning effort stay in its definition file.**
   The catalogue entry holds what publish reads, and the hash of the definition it was released
   with (`design-rulings.md`, R57). The name of the member that holds the hash is not ruled
@@ -574,6 +580,9 @@ Part 01 § 7.7 gives the members. In behaviour:
 
 - **By a plain HTTP request.** The entry holds the path, the method and the reply's expected
   content type. There is no tool-call style. Milestone 40 builds plain HTTP only.
+- **An entry may state more than one request.** A search by term on the SNOMED service is two
+  (`design-rulings.md`, R39; § 5.3). The shape of an entry with more than one request is not
+  ruled (part 10, E29).
 - **Only to an allowed host.** A package can call services hosted under `.consultologist.ai`.
   The engine allows only `https` hosts on its configured list.
 - **The engine follows no redirect off the list.** Such an answer is the failure kind
@@ -766,9 +775,11 @@ Part 01 § 7.2 gives the member's shape and what it may place. In behaviour:
   (`producers.md`, round 8).
 - **The rendered question is kept for life** (`design-rulings.md`, R33). Part 08 has what is
   kept.
-- **Not ruled:** how the question is joined to the body, and where it sits relative to the
-  marker sentence, which the engine also places "at the end of the node's prompt"
-  (`macros-round.md`, M11).
+- **The question and the marker sentence never meet.** The sentence is left out of a prompt in
+  a run where no marker is offered (`macros-round.md`, M13). A classifier's format is an object
+  (`producers.md`, round 8), and a macro is placed only by a node with a text format
+  (31 part 05 § 8.3), so a classifier's prompt never offers a marker (part 06 § 11.2).
+- **Not ruled:** how the question is joined to the body.
 - **Not measured:** the question before the body against after it. It is to be added to #1598
   as a measurement, in a later milestone (`producers.md`, round 8).
 
@@ -1292,7 +1303,8 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 ### 13.1 Gaps
 
 1. **The order of the producer values:** what reads it (§ 2.1).
-2. **A `source` in an evidence entry:** how a read is spelled (§ 2.3).
+2. **Corrected:** a `source` spells a read as `resolve.json`'s `reads` list does, suffix
+   included (`producers.md`, round 9; § 2.3).
 3. **The record's `binding` object** on an agent, detector or service row, after `bindings.json`
    was removed. Slice 5's (§ 3.2).
 4. **Ruled:** `agents/v32/` starts with 31's five agents under snake_case names, and
@@ -1308,8 +1320,9 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
    of the enum values taken from the service, and the `length` of a span that crosses a line
    ending (§§ 4.3 and 4.4).
 7. **A `retrieve` row:** the member that holds the query (§ 5.4).
-8. **The question in the prompt:** how it is joined to the body, and its place relative to the
-   marker sentence (§ 7.4).
+8. **The question in the prompt:** how it is joined to the body (§ 7.4). **Corrected:** a
+   classifier's prompt never gets the marker sentence, so the two never meet
+   (`macros-round.md`, M13; § 7.4).
 9. **`expect.reproducible`:** the publish note's shape; the seed (§ 8.1). **`expect.reads`:**
    the values a key may hold (§ 8.2).
 10. **`onEmpty`:** whether a value that is `null` as a whole is empty (§ 10.3).
@@ -1322,6 +1335,9 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
     (`reconciliation.md`, point 23; part 01 § 20.1, item 7).
 15. **Whether `attention` stays a reserved producer word.** Round 10 names only `grounded` as
     reserved; the opening of `producers.md` says `detected` "replaces `attention`".
+16. **A new model version from a detector's service:** a new version of the detector's entry,
+    as round 3 said, or of the model entry alone, where round 11 puts the pinned model version
+    (§ 3.3).
 
 ### 13.2 Places where two notes disagree and no later ruling settles it
 

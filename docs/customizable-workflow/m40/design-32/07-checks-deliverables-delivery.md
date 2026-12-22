@@ -738,6 +738,8 @@ say on every blocked deliverable (`review-delivery.md`, ruling 3).
   (`package-questions.md`, P39).
 - **A deliverable in a bundle is sent alone,** to its destinations. The bundle is not sent
   again (`package-questions.md`, P40).
+  How "sent alone" is formed where the bundle is `zip`:
+  Waits on E73 (`open-decisions-proposals.md`).
 - **A release's delivery that fails is treated as any delivery:** three tries in the 15-minute
   window, the operator alert, and History's line to copy the note (§ 5.1). There is no second
   Release button. Copy is enabled by the release in any case (`design-rulings.md`, R41).
@@ -809,6 +811,10 @@ At 31 Copy note runs in the browser only and makes no call to the Api
 - **A manual copy of part of the text is recorded as a partial copy,** with who, when and the
   hash of the selection. Its entry's kind is `copy_partial`, an event kind of its own too
   (`review-delivery.md`, ruling 17; `names.md`, ruling 17; `design-rulings.md`, R23).
+- **A manual copy of the whole text is a `copy`.** Ruling 17 makes a partial copy only of "a
+  manual copy of part of the text"; the log shows the button and a manual select-and-copy
+  alike, and a copy holds the hash of the copied text (`review-delivery.md`, rulings 6, 16
+  and 17).
 - **The hash of a selection is handled as patient data.** A selection can be one word, so its
   hash can be reversed by trying values (`review-delivery.md`, ruling 17; `patient-data.md`,
   ruling 13).
@@ -855,7 +861,7 @@ The kinds of entry (`names.md`, ruling 17):
 |---|---|---|
 | `release` | a clinician releases a blocked deliverable | the hash of the reason; whether the check failed or could not run (`review-delivery.md`, rulings 3 and 10) |
 | `delivery` | a deliverable is delivered after the seal, as a release does | not said beyond the common members |
-| `copy` | the Copy button, or a manual copy of the whole text | who, when, the hash of the copied text (`review-delivery.md`, ruling 6) |
+| `copy` | the Copy button, or a manual copy of the whole text | who, when, the hash of the copied text (`review-delivery.md`, rulings 6, 16 and 17) |
 | `copy_partial` | a manual copy of part of the text | who, when, the hash of the selection (`review-delivery.md`, ruling 17) |
 
 `edit` joins the kinds with in-app editing, #1616, in Milestone 41 (`names.md`, ruling 17).
@@ -1044,8 +1050,9 @@ Delivery, release, copy and the log:
     (`design-rulings.md`, R44; § 6.2).
 18. **What an email sender is told** when their deliverable is blocked, and after a release
     (slice 5's plan).
-19. **Copy:** whether it copies the plain-text projection or the Markdown (slice 5's plan);
-    and whether a manual copy of the whole text is a `copy` or a `copy_partial`.
+19. **Copy:** whether it copies the plain-text projection or the Markdown (slice 5's plan).
+    **Corrected:** a manual copy of the whole text is a `copy`; only a copy of part of the text
+    is a `copy_partial` (`review-delivery.md`, rulings 6, 16 and 17; §§ 7 and 8).
 20. **The log:** its storage, its order under two events at once, and its storage version
     (slice 5's plan); each entry's member names; what a `delivery` entry holds.
 21. **The hashed stages:** what the plain-text projection is (slice 5's plan); where each hash

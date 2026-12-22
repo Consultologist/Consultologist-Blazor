@@ -185,6 +185,11 @@ locales are `en-CA` and `fr-CA` at first (`input-kinds.md`, § The locale). The 
 `en-CA` (`migration-round.md`, A11). Whether the member may be `null` (no locale fixed) is not
 said either.
 
+**The value is a language tag in its standard's own spelling,** `en-CA` with its hyphen and its
+capitals, not a snake_case value under the case rule of § 2. This reading is the agent's
+(2026-12-22), not a ruling: no ruling names the locale among the values the case rule leaves
+alone.
+
 **What the locale reaches is ruled.** A rule and a template may read `run.locale`, a closed
 choice of the supported locales. Only a template's formatting built-ins follow the locale; a
 rule's `cat` still writes a number in the invariant form (`design-rulings.md`, R55; part 03
@@ -283,6 +288,7 @@ structs beside `title`, `description` and `format` (`names.md`, H11).
 - **`extract` is always written.** `null` means the input takes typed text only, or, on a file
   input, that the file has only `.value` (`input-kinds.md`, § Extraction;
   `package-questions.md`, "Read first" of round C).
+  Waits on E14 (`open-decisions-proposals.md`).
 - **Where the input's value is the extracted thing, `format` names the input's own format:**
   text, a list of text, a transcript, rows. An example is
   `{ "format": "transcript", "ocr": false }` on a `transcript` input
@@ -1154,6 +1160,7 @@ The `classifier` struct (`package-questions.md`, P2, P7 and P8):
 The notes do not settle three things about the struct; each is in the last section: whether it
 has `onEmpty`; whether its `expect` has `reads`; and the prompt format of the generated
 classifier.
+Waits on E40 (`open-decisions-proposals.md`).
 
 A macro, `macros/follow_up_advice.md`. Its header:
 
@@ -1161,7 +1168,7 @@ A macro, `macros/follow_up_advice.md`. Its header:
 {
   "title": "Follow-up advice",
   "description": null,
-  "if": { "===": [ { "var": "input.include_follow_up.value" }, true ] },
+  "if": { "var": "input.include_follow_up.value" },
   "format": "plaintext",
   "instruction": [
     "Place the following marker, alone on its own line, at the end of the plan:",
@@ -1617,12 +1624,12 @@ left out because their names are not ruled, not because they are optional.
 
 | What the entry holds | Member name | Ruling |
 |---|---|---|
-| the service it calls, its API version and its pinned model version | `service`, `apiVersion`, `modelVersion` in round 3's example, which is not marked as final | `producers.md`, round 3 |
+| the service it calls and its API version | `service`, `apiVersion` in round 3's example, which is not marked as final | `producers.md`, round 3 |
 | the one format it returns, as a `$ref` to a catalogue format | `format` in round 3's example | `producers.md`, round 3 |
 | what it was measured on, the score and the known misses; required | `limits` | `producers.md`, round 3 ("`limits` is a required member") |
 | the time allowed for a polled job | **Not ruled** | `producers.md`, round 4 |
 | what its arguments are, for the node's `with`, the text it reads among them | **Not ruled** | `names.md`, G20; `design-rulings.md`, R4 |
-| the model entry it names | **Not ruled** | `producers.md`, round 11 |
+| the model entry it names, which holds the service's pinned model version | **Not ruled** | `producers.md`, round 11 |
 | its retry numbers | `retry` | `names.md`, H14 |
 
 No service address is in the catalogue; the engine's configuration holds it
@@ -1636,7 +1643,6 @@ No service address is in the catalogue; the engine's configuration holds it
       "1": {
         "service": "azure_language_healthcare",
         "apiVersion": "2023-04-01",
-        "modelVersion": "2023-12-01",
         "format": { "$ref": "health_findings" },
         "limits": ["Measured on eight fictional notes; misses a hedge far from the drug name."],
         "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } }
@@ -1646,18 +1652,25 @@ No service address is in the catalogue; the engine's configuration holds it
 }
 ```
 
-The names `service`, `apiVersion`, `modelVersion`, `format` and `limits`, and the wrapper members
+The names `service`, `apiVersion`, `format` and `limits`, and the wrapper members
 `version` and `detectors`, follow round 3's example and `agents.json`'s 31 shape. Only `limits`
 and `retry` are named by a ruling.
+
+- **The pinned model version is not in the detector's entry.** Round 3's example wrote
+  `modelVersion` there. Round 11 is later: the health text service gets a model entry "with its
+  pinned model version", and the detector's entry names that model entry
+  (`producers.md`, round 11; § 17.4).
+- **Not ruled:** whether a new model version from the service is still a new version of the
+  detector's entry, as round 3 said, or of the model entry alone.
 
 ### 17.3 A service
 
 | What the entry holds | Member name | Ruling |
 |---|---|---|
-| the path, the method and the reply's expected content type | **Not ruled** | `producers.md`, round 4 ("how a service is called") |
+| the path, the method and the reply's expected content type, for each request it makes. An entry may state more than one request; the shape of that is not ruled (part 10, E29) | **Not ruled** | `producers.md`, round 4 ("how a service is called"); `design-rulings.md`, R39 |
 | its declared input format, which types the node's `with` | **Not ruled** | `producers.md`, round 4 |
 | the one format it returns | **Not ruled** | `producers.md`, rounds 4 and 5 |
-| which argument is the edition, and how the edition is read | **Not ruled** | `producers.md`, round 4 |
+| how a request carries the entry's edition. The edition is not an argument of the node's `with` | **Not ruled** | `package-questions.md`, P24, which settles round 4's "an argument the request pins" |
 | the edition itself, pinned through `lock.json` at publish | **Not ruled** | `package-questions.md`, P24 |
 | a required statement that the service does not log queries | **Not ruled** | `producers.md`, round 4 |
 | its retry numbers | `retry` | `names.md`, H14 |
@@ -1880,6 +1893,10 @@ member.
     instructions, schema mode and reasoning effort stay in its definition file, and the entry
     holds the definition's hash (`design-rulings.md`, R57; § 17.1); the catalogue starts with
     31's five agents (R56; § 17.1). The member names stay not ruled.
+    **Corrected:** a detector's entry does not hold the pinned model version, which sits in the
+    model entry (`producers.md`, round 11; § 17.2); a service's entry may state more than one
+    request (`design-rulings.md`, R39; § 17.3); and the edition is no argument of a node's
+    `with` (`package-questions.md`, P24; § 17.3).
 13. **A lone `\r` in a package file:** refused, as at 31, or converted (§ 1.1).
 14. **What a `while` does when it reaches `stop.max`,** left to slice 6's plan (§ 8.2).
 15. **The four hyphenated values outside authored files,** left to slice 6's plan (§ 2).

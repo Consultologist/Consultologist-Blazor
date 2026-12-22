@@ -534,9 +534,10 @@ a list.
 
 - **Publish refuses the package where it cannot derive a gate.** The sentence names the node,
   the reader and the reason, and suggests a fix (#1547, § 3).
-- **The rulings name two such cases,** both of a reader inside a loop: its per-item condition
-  reads a node inside the loop (`gates.md`, ruling 9), or reads `item.id` or `item.content`
-  (`design-rulings.md`, R15).
+- **The rulings name one such case, a reader inside a loop whose per-item condition reads
+  anything but `item.value` and values outside the loop** (`design-rulings.md`, R15; § 7.4).
+  Ruling 9 named a read of a node inside the loop (`gates.md`, ruling 9); R15 widens that, and
+  names `item.id` and `item.content`.
 - **`alwaysRun` is the author's way out.** The author writes `"alwaysRun": { "reason": "…" }` on
   the node (`names.md`, ruling 12). It means the author accepts possible unused calls. The node's
   own `if` still applies (#1547, § 3).
@@ -893,7 +894,9 @@ patients" is dropped, and a notice names the unwrap.
    (§ 5.3).
 10. **A reader inside nested loops,** where the inner list is made for each outer item (§ 7.4).
 11. **`alwaysRun` on a node whose gate is over the size bound** (§ 7.7).
-12. **Every case where publish cannot derive a gate.** The rulings name two (§ 7.6).
+12. **Every case where publish cannot derive a gate.** **Corrected:** the rulings name one, a
+    per-item condition that reads anything but `item.value` and values outside the loop
+    (`design-rulings.md`, R15, which widens `gates.md`, ruling 9; § 7.6).
 13. **Ruled:** a node that nothing reads is refused at publish, unless it carries `alwaysRun`
     with its reason (`design-rulings.md`, R53; § 7.6).
 14. **Ruled:** a check is always a root, as a deliverable is, and carries no `alwaysRun` and no
