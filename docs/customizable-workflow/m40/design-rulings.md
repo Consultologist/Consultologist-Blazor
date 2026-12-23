@@ -695,6 +695,19 @@ changed what R101 and R83 had assumed.
   command shows both.
 - **R123. `docs/CONFIGURATION.md` is corrected in a separate change on `main`, on the owner's
   word,** after the commands have run and no hold was shown. It says 30 days today.
+- **R121 and R122 are done (2026-12-23, about 00:50 UTC), by the owner's report; the agent
+  measured none of it.** On `consults@consultologist.ai`: the policy was `Consults Intake
+  Retention`, with no litigation hold, no in-place hold and no retention hold. Its one tag,
+  used by no other policy, was renamed from `Consults Intake 30-Day Delete` to `Consults
+  Intake 1-Day Delete` and set to 1 day, `PermanentlyDelete`. `SingleItemRecoveryEnabled`
+  went from True to False and `RetainDeletedItemsFor` from 14 days to 0. **Exchange Online
+  accepted 0,** which the agent had not been able to confirm. Exchange warned that the
+  recovery change can take up to 240 minutes. The assistant was started, and a read-back
+  confirmed every value. At 01:20 UTC the Inbox held 5 items, all more than 10 days old by
+  the message trace, and Recoverable Items › Purges held 3; `Processed`, `Queued` and
+  `Rejected` were empty. Sent Items was not reported. **To confirm on 2026-12-24:** Inbox
+  and Purges at 0. R123, the correction of `docs/CONFIGURATION.md` (the tag's new name and
+  1 day), is now due and waits for the owner's word.
 - **R124. The SNOMED server goes behind a rule, not into read-only mode** (R83 is narrowed in
   this). The rule passes every `GET`, `POST /{branch}/concepts/search` and
   `POST /browser/{branch}/concepts/bulk-load`, and refuses everything else. Read in

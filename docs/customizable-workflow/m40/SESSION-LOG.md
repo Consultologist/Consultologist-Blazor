@@ -696,6 +696,17 @@ server).
 outside service does, the agent reads the source and says so in the question. It is written in
 `README.md`, "How the owner works". Committed and pushed.
 
+**The mailbox is done (2026-12-23), by the owner's report.** R121 and R122 were carried out
+on `consults@consultologist.ai`; the values are in `design-rulings.md`. The tag is now named
+`Consults Intake 1-Day Delete`. Exchange accepted a deleted-item period of 0. Committed and
+pushed.
+
+- **To confirm on 2026-12-24:** the Inbox and Purges at 0.
+- **Now due, on the owner's word:** R123, correcting `docs/CONFIGURATION.md` on `main`.
+- **Raised in the report and not the agent's:** `Operators__AlertAddress` "never consults@",
+  and creating and testing `support@consultologist.ai`. The agent knows nothing of either.
+- **Still the owner's:** the SNOMED rule (R124), after the MCP app's routes are read.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
