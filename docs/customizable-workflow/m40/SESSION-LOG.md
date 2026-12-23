@@ -707,6 +707,17 @@ pushed.
   and creating and testing `support@consultologist.ai`. The agent knows nothing of either.
 - **Still the owner's:** the SNOMED rule (R124), after the MCP app's routes are read.
 
+**Where the session stopped, fourteenth save (2026-12-23).** Committed and pushed up to
+`a36b7a4c`, and this paragraph in the commit after it. No agent is running. Nothing is posted
+beyond #1485's move and #1617.
+
+- **The owner asked for the mailbox commands again;** the agent then checked each command and
+  parameter name in Microsoft's documentation and gave the address in full.
+- **Open, in order:** the check on 2026-12-24 (Inbox, Purges and Sent Items empty); R123 on
+  the owner's word, as a branch from `main` with one commit and a pull request; the SNOMED
+  rule and its check (R124 to R126).
+- **Everything else owed is as the tenth, eleventh and thirteenth saves list it.**
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
