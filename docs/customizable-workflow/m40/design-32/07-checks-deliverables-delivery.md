@@ -728,16 +728,19 @@ macro's `question` (`design-rulings.md`, R64). The table above has the row.
   and 14; `package-questions.md`, P38). **Not checked:** whether a test pins the layout of a 31
   PDF. The code that renders a PDF takes the spec version, so it could branch; it should not.
 - **The engine stops saving sent messages to Sent Items** (`review-delivery.md`, ruling 5). At
-  31 the service mailbox keeps every sent message with its attachments, past the seven-day
-  rule: for 30 days, by the mailbox's retention policy (`docs/CONFIGURATION.md`). The change
+  31 the service mailbox keeps every sent message with its attachments: for one to eight
+  days since 2026-12-23, by the mailbox's retention policy, and for 30 days before
+  (`docs/CONFIGURATION.md`; `design-rulings.md`, R121). The change
   is in shared code, so it applies to 31 jobs too. **Not checked:** whether anyone relies on
   Sent Items to trace a sent message (`review-delivery.md`, "Not checked").
-- **The intake mailbox's retention policy is shortened to seven days.** Today the mailbox
-  keeps every folder for 30 days by its retention policy: the inbox, the accepted messages,
-  the refused ones and Sent Items (read in `docs/CONFIGURATION.md`). The owner arranges the
-  change, as with R83; there is no engine work. It covers refused messages too. This is about
-  the product as it runs today, not only 32 (`design-rulings.md`, R101). **Not checked:** the
-  mailbox itself, and whether anyone relies on the 30 days to trace a message.
+- **The intake mailbox's retention tag is one day, done on 2026-12-23.** The policy covers
+  every folder: the inbox, the accepted messages, the refused ones and Sent Items. It was 30
+  days. R101 ruled seven; R121 made it one, since Exchange applies tags about once in seven
+  days, so a message stays one to eight days. Single item recovery is off and the
+  deleted-item period is 0, so deletion is final (R122). The owner did it; there was no
+  engine work. This is about the product as it runs today, not only 32 (`design-rulings.md`,
+  R101, R121 to R123; `docs/CONFIGURATION.md`). The mailbox was read by the owner, not the
+  agent; the count in Sent Items was not reported.
 - **"Sent" means Microsoft Graph accepted the request.** No delivery status is read back
   (`review-delivery.md`, "To state in the design").
 - **A job whose every deliverable is blocked or held still sends one link-only message,**
@@ -1052,11 +1055,10 @@ input's default (`package-questions.md`, P10 to P14). For this part:
   § 5.2 (31 part 06 § 8).
 - **The message that came in stays in the mailbox, with its body and every attachment,
   accepted or refused.** A body the package drops and a file that matched no input are still
-  there. Today that is for 30 days, by the mailbox's retention policy on every folder
-  (`docs/CONFIGURATION.md`). The policy is shortened to seven days. The owner arranges it, as
-  with R83; there is no engine work, and it is about the product as it runs today, not only
-  32 (`design-rulings.md`, R101; § 5.2). **Not checked:** the mailbox itself, and whether
-  anyone relies on the 30 days to trace a message.
+  there. That is for one to eight days since 2026-12-23, by the mailbox's retention policy on
+  every folder (`docs/CONFIGURATION.md`); it was 30 days. The owner did it, with no engine
+  work, and it is about the product as it runs today, not only 32 (`design-rulings.md`, R101,
+  R121 and R122; § 5.2).
 - **Not ruled:** what an email sender is told when their deliverable is blocked, and after a
   release. Both are left to slice 5's plan (`review-delivery.md`, "Left to slice 5's plan").
   What is ruled is the delivery message a release causes: it is an ordinary one
@@ -1103,7 +1105,7 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 | Hashes of what is delivered | the composed text | also the plain-text projection, each attachment and the message body | `review-delivery.md`, ruling 4 |
 | A PDF's footer | no job id | the job id; for 31 jobs too | `review-delivery.md`, ruling 14; `open-decisions-proposals.md`, E68 |
 | Sent Items | every sent message is saved | not saved; for 31 jobs too | `review-delivery.md`, ruling 5 |
-| The intake mailbox's retention policy | 30 days, on every folder (`docs/CONFIGURATION.md`) | seven days, arranged by the owner with no engine work; for the product as it runs today too | `design-rulings.md`, R101 |
+| The intake mailbox's retention policy | 30 days, on every folder, until 2026-12-23 | a one-day tag, so one to eight days, with deletion final; done by the owner on 2026-12-23 with no engine work; for the product as it runs today too | `design-rulings.md`, R101, R121, R122 |
 | Line endings of composed and delivered text | `\n` | `\r\n` | `quick-rulings.md`, #1465 |
 | "Download record" | the record | the sealed record and its log together | `package-questions.md`, P45; `design-rulings.md`, R26 |
 
@@ -1206,10 +1208,10 @@ Delivery, release, copy and the log:
 - **Stopping the save to Sent Items** was ruled without checking whether anyone relies on it
   to trace a sent message. Copies are still made there until slice 5 is built
   (`review-delivery.md`, "Not checked"). What the mailbox holds is read in
-  `docs/CONFIGURATION.md`: every folder, Sent Items among them, for 30 days.
-- **Shortening the intake mailbox's retention policy to seven days** (`design-rulings.md`,
-  R101) rests on `docs/CONFIGURATION.md`. Not checked: the mailbox itself, and whether anyone
-  relies on the 30 days to trace a message.
+  `docs/CONFIGURATION.md`: every folder, Sent Items among them, for one to eight days.
+- **The intake mailbox's shorter retention** (`design-rulings.md`, R101, R121, R122) is done
+  and was read back by the owner on 2026-12-23, not by the agent. Not reported: the count in
+  Sent Items.
 - **Keeping a check's `message` for life** (`design-rulings.md`, R106) rests on publish
   refusing one built from data. Not checked: whether 31 already refuses that.
 - **Keeping a closed account's email in its log entries** was ruled without reading what

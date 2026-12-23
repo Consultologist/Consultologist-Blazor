@@ -766,6 +766,21 @@ measured none of it. Committed and pushed. The check set for 2026-12-24 is no lo
 branch `docs/intake-mailbox-retention` was left on the remote. `m40-planning` does not have
 the change until `main` is next brought into it. Committed and pushed.
 
+**The two leftovers are done (2026-12-23), at the owner's request.** Committed and pushed.
+
+- **`main` is merged into `m40-planning`** with a signed merge commit, `794c1130`, pushed.
+  `main` was two commits ahead, both #1618's, so this branch's `docs/CONFIGURATION.md` now
+  says one day and nothing else came in. A merge, not a rebase, since the branch is pushed.
+- **The branch `docs/intake-mailbox-retention` is gone.** GitHub had deleted it on the remote
+  at the merge; the agent had wrongly said it was still there. The local copy is deleted.
+- **The design still said 30 days, and seven as the plan, in nine places** (parts 02, 07, 08
+  and 10). The owner asked whether the report's "update your docs" was done; a search of the
+  whole repository found these. They now say one to eight days since 2026-12-23. Left as
+  written, being records of their day: R101's own text, and `design-review/5-patient-data.md`.
+- **Open, the owner's:** the SNOMED rule (R124), after the MCP app's routes are read; then
+  the agent's request and reads (R126). Everything else owed is as the tenth, eleventh and
+  thirteenth saves list it.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

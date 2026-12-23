@@ -1089,12 +1089,12 @@ past the seven-day rule. **Not checked:** whether anyone relies on it to trace a
 (`review-delivery.md`, "Not checked").
 
 **The intake mailbox is outside the record, and holds patient text too.** Every message that
-comes in stays there with its body and attachments, accepted or refused. Today the mailbox's
-retention policy keeps every folder for 30 days, Sent Items among them (read in
-`docs/CONFIGURATION.md`). The policy is shortened to seven days. The owner arranges it, as with
-R83, and there is no engine work. It covers refused messages too, and it is about the product
-as it runs today, not only 32 jobs (`design-rulings.md`, R101). **Not checked:** the mailbox
-itself, and whether anyone relies on the 30 days to trace a message.
+comes in stays there with its body and attachments, accepted or refused. Since 2026-12-23 the
+mailbox's retention policy keeps every folder for one to eight days, Sent Items among them
+(`docs/CONFIGURATION.md`): a one-day tag, applied by Exchange about once in seven days, with
+deletion final. It was 30 days. The owner did it, with no engine work. It covers refused
+messages too, and it is about the product as it runs today, not only 32 jobs
+(`design-rulings.md`, R101, R121 and R122). The mailbox was read by the owner, not the agent.
 
 ## 14. Changes from 31
 
@@ -1241,8 +1241,8 @@ itself, and whether anyone relies on the 30 days to trace a message.
 - **Byte-for-byte PDFs** are not measured; the unencrypted PDF has no hash for that reason and
   because it is never sent (`review-delivery.md`, ruling 4).
 - **The service mailbox's Sent Items** were not checked (`review-delivery.md`, "Not checked").
-  The mailbox's 30-day policy is read in `docs/CONFIGURATION.md`, not in the mailbox, and
-  whether anyone relies on the 30 days was not asked (`design-rulings.md`, R101; § 13).
+  The mailbox's policy, one day since 2026-12-23, was read back by the owner and not by the
+  agent; the count in Sent Items was not reported (`design-rulings.md`, R101, R121; § 13).
 - **The rerun comparison on the models clients will use** is not measured. The stand-in gave
   the same 16 classifier answers on two runs of eight fictional notes, on one model
   (`producers.md`, round 11; `quick-rulings.md`, #1465).

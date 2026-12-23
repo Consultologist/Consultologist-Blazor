@@ -1301,10 +1301,10 @@ by name, then by position (`package-questions.md`, "Read first" of round C). At 
   input id from a package that can change (`package-questions.md`, P13).
 - **A dropped body and a refused file are not kept by the engine, and are still in the
   mailbox.** The message stays in the intake mailbox with its body and every attachment,
-  accepted or refused: for 30 days today, by the mailbox's retention policy on every folder
-  (`docs/CONFIGURATION.md`). The policy is shortened to seven days; the owner arranges it,
-  with no engine work (`design-rulings.md`, R101; part 07 §§ 5.2 and 11). **Not checked:** the
-  mailbox itself, and whether anyone relies on the 30 days to trace a message.
+  accepted or refused: for one to eight days, by the mailbox's retention policy on every
+  folder (`docs/CONFIGURATION.md`). It was 30 days until 2026-12-23, when the owner set the
+  tag to one day and made deletion final, with no engine work (`design-rulings.md`, R101,
+  R121 and R122; part 07 §§ 5.2 and 11). The mailbox was read by the owner, not the agent.
 - **Email sends no macro choices,** so each one takes its default under P10
   (`package-questions.md`, "Read first" of round C, and P10).
 
