@@ -750,6 +750,22 @@ measured none of it. Committed and pushed. The check set for 2026-12-24 is no lo
   only. It corrects the mailbox paragraph and adds where production sends operator alerts.
   Not merged; merging is the owner's.
 
+**Where the session stopped, fifteenth save (2026-12-23).** Committed and pushed up to
+`e6e0c615`, and this paragraph in the commit after it. No agent is running.
+
+- **Posted from this session:** #1485's move to Milestone 44; #1617 (opened, moved to
+  Milestone 43 with a note); pull request #1618. Nothing of the design or R1 to R127.
+- **#1618 was open then;** it is merged, as the paragraph below says.
+- **The mailbox is closed:** R121 to R123 are done.
+- **Open, the owner's:** the SNOMED rule (R124), after the MCP app's routes are read; then
+  the agent writes the request that must be refused and repeats the two reads (R126).
+- **Everything else owed is as the tenth, eleventh and thirteenth saves list it.**
+
+**#1618 is merged (2026-12-23), on the owner's word,** with a merge commit (`59e4ba53` on
+`main`); all its checks had passed. The mailbox item is closed: R121 to R123 are done. The
+branch `docs/intake-mailbox-retention` was left on the remote. `m40-planning` does not have
+the change until `main` is next brought into it. Committed and pushed.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
