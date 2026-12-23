@@ -840,6 +840,108 @@ follow-on "R83's proxy must pass two `POST` routes" below: R124 says so.
     not; Snowstorm's read-only mode with FHIR would have been a workable other way. Not
     measured: whether the FHIR search gives the same matches and order as
     `POST /{branch}/concepts/search`.
+- **The three follow-ups on the SNOMED server, done by the owner's other agent on 2026-12-23**
+  (its report; this agent measured none of it). Nothing about the logs was changed.
+  - **The note on the server is corrected** for `POST $expand`.
+  - **A consult ran through the rule:** a dev smoke at 20:07 to 20:12 UTC made 60 lookups
+    through nginx, all 200, none 403.
+  - **The deployed MCP app is the commit this agent read,** `0137d0f4`, release v2026.09.1.
+  - **The MCP app's log goes only to one Application Insights component, kept 90 days.** The
+    line `search_concepts: term=…` is not in it: only the host's "Executing" and "Executed"
+    lines are, 4,123 of each since 2026-09-25. The likely cause is the default filter, not a
+    choice. Two warning lines of 2026-10-18 match `search_concepts` or `term=`; they were
+    counted, not read. Readers: the owner, and the engine's managed identity, which holds
+    Contributor and Reader on the whole subscription.
+  - **Read by this agent in the app's source after the report:** the warning comes from
+    `SnowstormFunctions.cs:304`, which writes the full address and Snowstorm's answer when
+    Snowstorm answers a failure; line 297 writes the address as an error when Snowstorm is
+    unreachable. The address holds the search term. So a term reaches the log whenever a
+    lookup fails. The same lines exist for `ecl_query` and the others.
+  - **Not checked, and it may matter more:** `Program.cs` turns on Application Insights for
+    the worker, which by this agent's memory records each outgoing HTTP call with its full
+    address in the `dependencies` table. If so, every search term is kept there for 90 days.
+    The report looked at the log lines, not at that table.
+  - **Checked by the other agent the same day, and it is so (its report, count only, no term
+    read):** the `dependencies` table holds 4,122 records with `term=` in `data`, from
+    2026-09-25 to 2026-12-23, against 4,123 term searches. So every term search since
+    September is kept for 90 days. The other calls (441, 187 and 65) carry no query string.
+  - **Read in Microsoft's documentation:** `data` is "HTTP URL with all query parameters";
+    a Delete Data API and a Purge API remove records from a table and cannot be undone; a
+    transformation at ingestion can store addresses without query strings.
+  - **Read in the app's source:** `search_concepts` and `ecl_query` both build a `GET` with
+    the term or the expression in the address (`SnowstormFunctions.cs:38`, `:193`).
+  - **Not checked:** how many of the 4,122 came from real referrals and how many from dev
+    runs; whether the component is workspace-based, which the deletion and the
+    transformation need.
+  - **Ruled the same day:** R130 to R132, below.
+- **R130. Search terms sent to the SNOMED server are clinical text and stay out of logs**
+  (ruled 2026-12-23), as #245 ruled for the engine's own telemetry. They are words an agent
+  picked from a job's text.
+- **R131. It is fixed in the MCP app, now and apart from Milestone 40, by the owner's other
+  agent.** The app sends the term search and the expression query by
+  `POST /MAIN/concepts/search`, with the term or expression in the body, and its own log line
+  drops the term. Stripping query strings at ingestion is not the fix: it would leave the
+  nginx log as it is. Not measured: that the `POST` search gives the app the same matches as
+  its `GET`; the other agent checks that before deploying.
+- **R132. The records already kept are deleted once the fix is deployed:** the 4,122
+  `dependencies` records and the two warning lines of 2026-10-18, by the other agent, with a
+  count before and after. The deletion cannot be undone. The server's nginx log is left to
+  age out, 14 days after the fix.
+- **R131's comparison stopped the fix, and the cause is found (2026-12-23).** The other agent
+  compared the app's `GET` with a `POST` carrying `activeFilter: true` and found different
+  concepts (asthma 455 against 253), so it stopped as told. Nothing is committed, deployed
+  or deleted.
+  - **Cause, read in Snowstorm's source at 10.9.1:** the `POST` route calls the same method
+    as the `GET`, with the same parameters. The `GET`'s parameter is named `activeFilter`.
+    The app sends `active=true`, a name Snowstorm does not have, so it is ignored.
+  - **So the app as it runs today returns inactive concepts** to the model for a search
+    with no semantic tag, and the model cannot tell: the app passes on only id and two names
+    (`SnowstormFunctions.cs`, `FetchConcepts`). For "asthma" the first concept returned is
+    inactive. A search with a tag goes through an expression, which matches active concepts
+    only.
+  - **Measured by this agent, on "asthma", "heart attack" and "fracture femur", limit 10:**
+    the app's `GET` and a `POST` with no `activeFilter` give the same bytes (455, 16 and
+    289 concepts). A `GET` with `activeFilter=true` and a `POST` with `activeFilter: true`
+    give the same bytes too (253, 11 and 205). With a term and the disorder expression, the
+    app's `GET` and a `POST` with no `activeFilter` give the same bytes, 13 concepts, in 1.5
+    and 1.4 seconds.
+  - **Not reproduced:** the other agent's time-out of over 60 seconds, which was with
+    `activeFilter: true` beside the expression. Not measured by this agent.
+  - **What follows:** R131 can be done as ruled, with no change in what the model receives,
+    by leaving `activeFilter` out of the body. Whether the app should also start filtering
+    out inactive concepts is a separate change to what consults receive, put to the owner.
+  - **The 32 design is not touched by this:** its lookup sends `activeFilter: true` (R39's
+    measured request).
+- **R131's fix is released, 2026-12-23 21:10 UTC:** `v2026.12.1`, commit `ff2fefaa`.
+  - **Measured by this agent:** the app's `/api/Public/Terminology` reports that commit and
+    release.
+  - **Read in the released source:** `search_concepts` and `ecl_query` send
+    `POST …/concepts/search` with `termFilter`, `eclFilter` and `limit`, and no
+    `activeFilter`; the log lines carry lengths; the two failure lines carry the fixed
+    address and a byte count, no term and no reply body.
+  - **Still a `GET` with `ecl=` in the address:** `get_terminology_info`, for its counts.
+    The expressions are fixed concept numbers written in the code, not text from a job. So a
+    check for "no new `ecl=`" will find these, and they are harmless.
+  - **Verified by the other agent on dev (its report):** a smoke consult made 61 `POST`s to
+    `/MAIN/concepts/search`, all 200; 0 of 75 new `dependencies` records and 0 of 76 new
+    nginx lines carry `term=` or `ecl=`.
+- **R132's deletion is submitted, 2026-12-23, and not yet complete** (the other agent's
+  report). Two purges are pending; Azure runs them in the background, hours to days.
+  - **`AppDependencies`:** 4,123 records, named `GET /snowstorm/snomed-ct/MAIN/concepts`,
+    before 21:12:17 UTC. The filter is the request's name because the purge refuses a
+    "contains" filter; checked first to match the same set and nothing else.
+  - **`AppTraces`:** 22 warnings of 2026-10-18, not 2. The earlier "2" was the severity.
+  - **The data sits in a Log Analytics workspace,** not in the component, so the purge ran
+    on the workspace, limited to this component. No other component there held such records.
+  - **The nginx log's old lines age out by 2027-01-06.**
+  - **Owed:** the counts after the purges complete, expected 0 and 0.
+- **R133. The MCP app filters out inactive concepts, as its own change and release after
+  R131's** (ruled 2026-12-23), by the owner's other agent, apart from Milestone 40. It sends
+  `activeFilter: true`. One fictional consult is read on dev before and after. The two
+  changes are kept apart so each effect can be told. Not checked: whether anything later in
+  a 31 job catches an inactive code; and the other agent's time-out with `activeFilter:
+  true` beside an expression is not reproduced or explained, so it is measured again before
+  this change ships.
 - **R127. Whether the SNOMED server requires a key to read it is out of Milestone 40 and in
   Milestone 44,** as #1617, opened on the owner's word. The engine's side would be one secret
   setting sent as a header, and the MCP app would need the key too. Not checked: whether the

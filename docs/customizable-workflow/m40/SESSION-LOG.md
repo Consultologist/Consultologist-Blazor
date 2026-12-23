@@ -836,6 +836,30 @@ R126). The owner confirmed the second on asking.
 - **Posted of all this:** #1485's move, #1617 and pull request #1618. Nothing else of the
   design or R1 to R129.
 
+**The three SNOMED follow-ups are done (2026-12-23), by the other agent's report.** The note on the server is corrected; a dev smoke made 60 lookups through the
+rule, all 200; the deployed MCP app is the commit read. The app's term line is not in its
+log (kept 90 days), by the default filter and not by choice. Read by the agent after: a
+failed lookup does write the address, term included.
+
+- **Checked by the other agent, and it does:** the `dependencies` table of that Application
+  Insights component holds 4,122 records with the term in the address, since 2026-09-25,
+  kept 90 days.
+- **Ruled (R130 to R132):** search terms are clinical text and stay out of logs; the MCP
+  app sends them in a body, fixed now by the other agent, apart from Milestone 40; the
+  records already kept are deleted once the fix is deployed, and the nginx log ages out.
+- **The fix stopped at its comparison, and the cause is found:** the app sends `active=true`,
+  a name Snowstorm ignores, so today's searches without a tag return inactive concepts. A
+  `POST` with no `activeFilter` gives the same bytes as today's `GET` (measured, four cases).
+- **R131's fix is released** as `v2026.12.1` (`ff2fefaa`), deployed; the agent read the
+  released source and it is as ruled.
+- **Verified on dev by the other agent:** 61 searches by `POST`, all 200, and no term in new
+  `dependencies` records or nginx lines.
+- **R132's deletion is submitted and pending:** 4,123 dependency records and 22 warning
+  traces (not 2). Owed: the counts after, expected 0 and 0.
+- **Open, the other agent's:** R133's change, which it holds until the purges complete.
+- **Ruled (R133):** the app then filters out inactive concepts, as its own change and
+  release after R131's, with one fictional consult read on dev before and after.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
