@@ -669,7 +669,7 @@ server).
 - **The SNOMED server:** a rule in front of it, not read-only mode, which would refuse the
   term search (R124, read in Snowstorm's source at 10.9.1); done now, apart from Milestone 40
   (R125); the owner checks it with a request the agent writes (R126).
-- **The FHIR way was checked and does not work on 10.9.1:** `POST /fhir/ValueSet/$expand`
+- **The FHIR way was checked and does not work on 10.9.1 (corrected on 2026-12-23, above: it works with the value set in the body):** `POST /fhir/ValueSet/$expand`
   answers 404 for every body tried.
 - **Owed by the agent:** the one write-method request for R126, when the owner asks for it.
 - **#1617 has no label, by the owner's choice:** it does not need XML; it is in Milestone 44
@@ -804,9 +804,12 @@ the design uses, a `GET` search and `GET /version` answer 200. R124 to R126 are 
 facts are in `design-rulings.md` beside R126.
 
 - **Follows from the rule:** Snowstorm's FHIR `POST` routes are refused too.
-  On the owner's word the agent wrote one more line, passing five FHIR read operations by
-  `POST`, and gave it to the owner. At 20:13 UTC it was not on the server yet. **Open:** it is added on the
-  server, then the agent checks it.
+  On the owner's word one more line passes five FHIR read operations by `POST`; it is on
+  the server since 20:28 UTC and the agent measured `$lookup` at 200 at 20:30 UTC. FHIR
+  writes stay refused (by the other agent's report).
+- **A finding of 2026-12-22 is corrected:** `POST ValueSet/$expand` answers 404 only when the
+  value set is named by `url`, through a fault in Snowstorm 10.9.1's code. With the value set
+  given in the body it answers 200 (measured). No ruling changes.
 - **Not done:** a consult run through the engine after the rule.
 - **Raised, not ruled:** search terms sit in the server's nginx access log for 14 days (by
   the report), and in the MCP app's own log, whose keeping is not checked.

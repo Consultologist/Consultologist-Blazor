@@ -736,7 +736,7 @@ changed what R101 and R83 had assumed.
   requests with fictional values. Before the rule is added, the routes the MCP app uses on
   the same server are read, or it may stop working; its source is not on this machine.
 
-**The FHIR way, checked on the owner's word (2026-12-22), not taken.** In read-only mode
+**The FHIR way, checked on the owner's word (2026-12-22), not taken.** *(Corrected on 2026-12-23, below: a body with the value set inline answers 200.)* In read-only mode
 Snowstorm lets every `POST` under `/fhir` through and guards FHIR writes itself (read in
 `FHIRValueSetProvider.java` and `FHIRCodeSystemProvider.java` at 10.9.1; the concept-map and
 bundle providers not read). On the running server `GET /fhir/ValueSet/$expand` answers, and
@@ -805,6 +805,41 @@ follow-on "R83's proxy must pass two `POST` routes" below: R124 says so.
     `ValueSet/$expand` answer 200.
   - **Still true:** `POST /fhir/ValueSet/$expand` answered 404 on 2026-12-22 before any
     rule, so the line restores `$lookup` and the like, not a term search by FHIR `POST`.
+- **The FHIR line is on the server since 2026-12-23, 20:28 UTC,** added by the owner's other
+  agent and checked by this agent at 20:30 UTC.
+  - **The line as added is wider than the one the agent wrote** (by the report): it also
+    passes the form with an id in the address and the `snomed-ct/` prefix. The five
+    operations are the same.
+  - **Measured by this agent:** `POST /fhir/CodeSystem/$lookup` answers 200, through both
+    prefixes. `POST /fhir/ValueSet/$expand` answers 404, from Snowstorm and not from nginx,
+    as it did before any rule. The first rule's checks are unchanged: the util `POST` and
+    `DELETE /version` 403; the term search, `bulk-load` and a `GET` search 200.
+  - **By the report, not sent by this agent because they are writes if they get through:**
+    a FHIR create, update and delete, and `POST ConceptMap/$closure`, answer 403.
+    `$validate-code` and `$subsumes` by `POST` answer 200.
+  - **Part 04 § 5.3 of the design is corrected:** it said the FHIR `POST` routes are refused.
+- **Correction of the FHIR check of 2026-12-22, found 2026-12-23: `POST /fhir/ValueSet/$expand`
+  does work on 10.9.1, with the value set given in the body.** The finding above ("404 for
+  every body tried") is true of the five bodies and wrong as a conclusion.
+  - **The cause of the 404 is a fault in Snowstorm 10.9.1's code, not a setting.** Read in
+    its source: a posted `url` is read with `toString()`, which for a URI gives
+    `UriType[http://…]` and not the address, so no value set is found and the server
+    answers "Resource null is not known". The master branch reads the value properly. Not
+    run: a later version.
+  - **Measured:** `url` as `valueUri` answers 404; `url` as `valueString` answers 400 (the
+    type is refused); **a `valueSet` parameter holding a value set that includes
+    `http://snomed.info/sct`, with `filter` "asthma", answers 200** with 244 matches, in 1.9
+    seconds. An expand saves nothing (read in the source).
+  - **Confirmed by the owner's other agent the same day (its report, not measured by this
+    agent):** each body form answers the same when sent straight to Snowstorm on the server
+    as through nginx, so the rule is not the cause. `url` in the address with the other
+    parameters in the body answers 404 too. A value set in the body with an expression
+    filter (`constraint`) expands.
+  - **What this changes:** nothing ruled. R124's rule is in place and works. It does mean a
+    term search by FHIR `POST` is possible on this version, which the note above said it was
+    not; Snowstorm's read-only mode with FHIR would have been a workable other way. Not
+    measured: whether the FHIR search gives the same matches and order as
+    `POST /{branch}/concepts/search`.
 - **R127. Whether the SNOMED server requires a key to read it is out of Milestone 40 and in
   Milestone 44,** as #1617, opened on the owner's word. The engine's side would be one secret
   setting sent as a header, and the MCP app would need the key too. Not checked: whether the

@@ -851,7 +851,8 @@ and the edition are not checked values:
   read-only mode is not used: read in its source at 10.9.1, that mode refuses
   `POST /{branch}/concepts/search`. **The rule is in place since 2026-12-23,** in the server's
   nginx, apart from Milestone 40: measured that day, both `POST` routes answer 200 through it
-  and four requests off the list answer 403. It refuses Snowstorm's FHIR `POST` routes too.
+  and four requests off the list answer 403. It also passes five FHIR read operations by `POST` (`$lookup`, `$expand`, `$validate-code`,
+  `$subsumes`, `$translate`) and refuses FHIR writes; the design uses none of them.
   The slice that builds `retrieve` still starts with a gate that both `POST` routes answer
   through it (R125, R126). Whether the server requires a key to read it is #1617, a
   decision in Milestone 43, built at whichever version comes next (R127). The agent sends that host only read requests.
