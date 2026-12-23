@@ -804,6 +804,9 @@ the design uses, a `GET` search and `GET /version` answer 200. R124 to R126 are 
 facts are in `design-rulings.md` beside R126.
 
 - **Follows from the rule:** Snowstorm's FHIR `POST` routes are refused too.
+  On the owner's word the agent wrote one more line, passing five FHIR read operations by
+  `POST`, and gave it to the owner. At 20:13 UTC it was not on the server yet. **Open:** it is added on the
+  server, then the agent checks it.
 - **Not done:** a consult run through the engine after the rule.
 - **Raised, not ruled:** search terms sit in the server's nginx access log for 14 days (by
   the report), and in the MCP app's own log, whose keeping is not checked.

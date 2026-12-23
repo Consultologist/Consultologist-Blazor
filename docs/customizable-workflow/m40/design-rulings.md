@@ -791,6 +791,20 @@ follow-on "R83's proxy must pass two `POST` routes" below: R124 says so.
     checked. Not ruled.
   - **Not done:** a consult run through the engine after the rule. The MCP app sends only
     `GET` and a `GET` search answers 200, so none is expected to fail.
+- **Allowing the FHIR read operations by `POST`, on the owner's word of 2026-12-23.** One
+  line for the server's list, given to the owner to pass on; not yet reported as added.
+  - **Read first, in Snowstorm's source at 10.9.1, every FHIR provider:** the operations
+    `$lookup`, `$validate-code`, `$subsumes`, `$expand` and `$translate` are marked
+    idempotent and write nothing. **One operation writes:**
+    `$upload-external-code-system` on `CodeSystem`. So the line names the five operations
+    and does not pass every address with a `$`. Plain `POST` on `ValueSet` and
+    `StructureDefinition` creates a resource and stays refused.
+  - **The line passes the type form only** (`/fhir/CodeSystem/$lookup`), not the form with an
+    id (`/fhir/CodeSystem/{id}/$lookup`).
+  - **Measured after the rule:** by `GET`, `/fhir/metadata`, `CodeSystem/$lookup` and
+    `ValueSet/$expand` answer 200.
+  - **Still true:** `POST /fhir/ValueSet/$expand` answered 404 on 2026-12-22 before any
+    rule, so the line restores `$lookup` and the like, not a term search by FHIR `POST`.
 - **R127. Whether the SNOMED server requires a key to read it is out of Milestone 40 and in
   Milestone 44,** as #1617, opened on the owner's word. The engine's side would be one secret
   setting sent as a header, and the MCP app would need the key too. Not checked: whether the
