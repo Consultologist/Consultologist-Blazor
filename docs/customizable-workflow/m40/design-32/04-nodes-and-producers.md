@@ -858,8 +858,12 @@ and the edition are not checked values:
   and four requests off the list answer 403. It also passes five FHIR read operations by `POST` (`$lookup`, `$expand`, `$validate-code`,
   `$subsumes`, `$translate`) and refuses FHIR writes; the design uses none of them.
   The slice that builds `retrieve` still starts with a gate that both `POST` routes answer
-  through it (R125, R126). Whether the server requires a key to read it is #1617, a
-  decision in Milestone 43, built at whichever version comes next (R127). The agent sends that host only read requests.
+  through it (R125, R126). **Ruled 2026-12-23:** reading the server needs a key (#1617,
+  moved up from Milestone 43). The rule in front of the server refuses a request without it,
+  the MCP app sends it, and at 32 the engine sends it from a secret setting; the service's
+  catalogue entry says a key is needed, never the key. The work on the server and the app
+  is apart from Milestone 40 and was not done when this was written (R154, which changes
+  R127 in this). The agent sends that host only read requests.
 
 ### 5.4 The record and failures
 

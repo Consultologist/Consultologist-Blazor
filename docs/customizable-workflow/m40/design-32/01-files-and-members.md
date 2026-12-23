@@ -97,7 +97,15 @@ change:
   entry names its base format, its keyword, its kind and its allowed values, and for a keyword
   of ours the text for each value. The file is versioned with the spec, pinned in `lock.json`
   and covered by the format's hash (`input-kinds.md`, § Text formats).
-  **Not ruled:** the file's name and its member names.
+  **Ruled:** the file is `keywords.json`, and an entry's members are `format`, `keyword`,
+  `kind`, `values` and `descriptions`. `kind` is `distinguishing` or `restricting`;
+  `descriptions` holds one text for each value of a keyword of ours and is absent on a
+  standard keyword (`design-rulings.md`, R151):
+
+  ```json
+  { "format": "markdown", "keyword": "x-layout", "kind": "distinguishing",
+    "values": ["block", "inline"], "descriptions": { "block": "...", "inline": "..." } }
+  ```
 
 ## 2. The case rule
 
@@ -2284,7 +2292,8 @@ member.
    § 14.3).
 8. **Answered:** the dialect's id at 32 is `urn:consultologist:spec:32:dialect`, and the
    rewriter writes it (`open-decisions-proposals.md`, E5; § 14.1).
-9. **The registry file of keywords beside a `$ref`:** its name and its members (§ 1.3).
+9. **Ruled:** the registry file of keywords beside a `$ref` is `keywords.json`, with members
+   `format`, `keyword`, `kind`, `values` and `descriptions` (`design-rulings.md`, R151; § 1.3).
 10. **Answered:** `profile.json` carries a required top `title`, never `""`
     (`open-decisions-proposals.md`, E20; § 15).
 11. **Answered:** `title`, `instruction` and `text` are reserved ids, in singular and plural,

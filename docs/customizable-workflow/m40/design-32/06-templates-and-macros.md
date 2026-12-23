@@ -1426,8 +1426,9 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
     the rewriter renames an id that becomes reserved (`open-decisions-proposals.md`, E21;
     part 01 § 18.1).
 17. **The template dialect's version at 32.** 31 records it in `lock.json`
-    (31 part 05 § 2). The scaffold keeps 31's dialect ids (`plan-01-scaffold.md`, D6); no ruling
-    says what the numbered marker, the named placement forms and the locale do to that version.
+    (31 part 05 § 2). The scaffold keeps 31's dialect ids (`plan-01-scaffold.md`, D6).
+    **Ruled:** the template dialect gets a new major version of its own at 32, recorded in
+    `lock.json`, set in the first plan that changes the dialect (`design-rulings.md`, R148).
 18. **Answered:** a generated classifier whose macro is placed twice in one node is called once,
     when every `if` above at least one of the placements holds (`open-decisions-proposals.md`,
     E45; § 10.1).

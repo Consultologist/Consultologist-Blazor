@@ -64,6 +64,9 @@ version's publish record (31 part 10 § 1.5). **Not ruled:** where the 32 report
   copy of 31's (`plan-01-scaffold.md`, Task 4).
 - **A notice that needs an edit keeps 31's form,** "Hand edit needed in \<file\>, \<member\>:
   \<reason\>." (31 part 10 § 1.4; no ruling changes it).
+- **The report is kept as at 31:** attached to the migrated version's publish record, holding
+  notices, hand edits and renames. Each fixture keeps `hand-edits/` and `options.json` beside
+  it, and a public package keeps its own in its repository (`design-rulings.md`, R145).
 - **The wording of each notice is left to the plans** (`migration-round.md`, "Left to the
   plans").
 - **The script's exit codes are 31's:** 0 when the package migrated cleanly, 1 when hand edits
@@ -197,9 +200,9 @@ How to read the tables:
 | 5 | The manifest's locale is written as `en-CA`, since the 30-to-31 migration wrote English month names. The member is `locale`: `"locale": "en-CA"` | Mechanical | not ruled | slice 1 (#1452) | `migration-round.md`, A11; `open-decisions-proposals.md`, E2 |
 | 5a | An id that becomes reserved at 32 is renamed, and every reference to it is rewritten, as 31's migration did. The new reserved ids are `title`, `instruction` and `text`, each in singular and plural. A field of a format named `title` or `text` stays as it is | Mechanical | a notice for each rename | not ruled (§ 14.1) | `open-decisions-proposals.md`, E21; 31 part 01 § 6 |
 
-**Not ruled:** whether the rewriter itself writes `\r\n` in the files it returns. The ruling
-says intake normalises to `\r\n` and that typed inputs and extracted documents are converted on
-arrival (`quick-rulings.md`, #1465, points 1 and 5). No ruling names a rewriter step.
+**The rewriter itself writes `\r\n` in every file it returns,** so a migrated folder on disk is
+in the stored form and hashes the same before and after upload. 31's migration wrote its own
+stored form, `\n`, the same way (`design-rulings.md`, R142; `quick-rulings.md`, #1465).
 
 - **Why step 5a:** at 32 a path reads `.title`, `.instruction` and `.text`, so an id of one of
   those names could not be told from the member. The six ids join 31's reserved list
@@ -243,7 +246,7 @@ caveats in § 9.2. The 32 shapes are in part 01 § 19.
 | 24 | a renderer's `input` | `accepts` | `names.md`, H5 |
 | 25 | a read of `isSnomedConcept` or `isActive` in `concept_list` | `is_snomed_concept`, `is_active`, with one notice for each package | `names.md`, rulings 18 and 23 |
 | 26 | a read of a labelled choice's title, `input.<id>.title` or `node.<id>.title` | `input.<id>.value.title`, `node.<id>.value.title`. No fixture has the old read | `names.md`, H32 |
-| 27 | a read of `label` on an element of a loop's `.items` | `title` | `names.md`, H23, read with ruling 3 |
+| 27 | a read of `label` on an element of a loop's `.items` | `title` | `names.md`, H23, read with ruling 3; `design-rulings.md`, R143 |
 
 Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (§ 14.1).
 
@@ -325,7 +328,7 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
 | 33b | An input that is not text, and that step 34 does not change, gets `"extract": null` | Mechanical | not ruled | slice 1 | `migration-round.md`, A11 |
 | 33c | A text input with `channel: image` gets `"extract": { "format": <its own format>, "ocr": true }`, and its `channel` becomes `null`. The channel value `image` does not exist at 32 (part 01 § 5.2) | Mechanical | not ruled | slice 1 | `input-kinds.md`, § Extraction; `design-rulings.md`, R5 |
 | 33d | The input whose id is `consult_draft` gets `"channel": "email_body"`, when it is a text input and its channel is `null`. Where it is not a text input, or holds another channel, no channel is written. The channel tested is the 31 package's, before step 33c or step 34 writes `null` | Mechanical | where no channel is written, a notice that the package no longer takes an email's body | not ruled; steps 33a to 33c are slice 1's | `open-decisions-proposals.md`, E83; `migration-round.md`, A11; `package-questions.md`, P13 |
-| 34 | An input with `channel: transcript` becomes a `transcript` input, with `"extract": { "format": "transcript", "ocr": false }` and `"channel": null`. A `computed` node is added that flattens it, and the package's reads are pointed at that node | Mechanical | not ruled | slice 1 (#1432) | `input-kinds.md`, § Transcripts; `design-rulings.md`, R5 |
+| 34 | An input with `channel: transcript` becomes a `transcript` input, with `"extract": { "format": "transcript", "ocr": false }` and `"channel": null`. A `computed` node is added that flattens it, and the package's reads are pointed at that node | Mechanical | a notice naming the node, `<input id>_text`; a hand edit if that id is taken | slice 1 (#1432) | `input-kinds.md`, § Transcripts; `design-rulings.md`, R5 and R150 |
 | 35 | Each distinct inline format in a package becomes one format file, and each `format` member names it. The rewriter names each file by rule, from the id of the input or node that holds the format; a name already taken gets a suffix | Mechanical | each name, as a notice | slice 2 (#1426) | `formats.md`, #1426; `design-rulings.md`, R28 |
 | 35a | A 31 `if` or `case` node whose `format` is an inline union gets a format file, `formats/<id>.json`, with `anyOf` at its root and one branch for each format a body returns. The node's `format` names it. The rewriter names the file from the node's id | Mechanical | a notice | not ruled; step 35 is slice 2's | `open-decisions-proposals.md`, E57; `formats.md`, #1426; `design-rulings.md`, R28 |
 | 35b | In a package that has a check loop, the inline list of `check_result` becomes one format file, made once for the package and named by rule. Every check loop of the package names it. The fixed name is `check_results` | Mechanical | as step 35 | not ruled; step 35 is slice 2's | `open-decisions-proposals.md`, E64; `formats.md`, #1426; `design-rulings.md`, R28 and R81 |
@@ -586,7 +589,7 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
 |---|---|---|---|---|---|
 | 54 | An `if` flow node with exactly one child and no `else` is unwrapped. The child moves up one level and keeps its id. Its `if` becomes the wrapper's decision, joined by `and` with any `if` it had. Every read of the wrapper, or of the child's old path, is rewritten to the child's new path. The wrapper's title and description are dropped | Mechanical | a notice naming each unwrap | slice 4 (#1592) | `gates.md`, ruling 4 and "The unwrap, in detail"; `migration-round.md`, A18 |
 | 55 | Where the unwrapped child's id clashes with a sibling, the agent chooses a new id | Hand edit | the choice, in the notice | slice 4 | `gates.md`, "The unwrap, in detail"; `migration-round.md`, A1 |
-| 56 | A node's `if` is removed only when it equals, in canonical form, the gate publish derives for that node at 32. Every other `if` stays as the author's own | Mechanical | a notice for each one removed or left | slice 4 (#1547) | `gates.md`, ruling 7 |
+| 56 | A node's `if` is removed only when it equals, in canonical form, the gate publish derives for that node at 32. Every other `if` stays as the author's own | Mechanical | one notice for every `if` on a node, removed or left | slice 4 (#1547) | `gates.md`, ruling 7; `design-rulings.md`, R144 |
 
 - **An `if` flow node with an `else`, or with several children, stays** (`gates.md`, "The
   unwrap, in detail").
@@ -672,7 +675,7 @@ covers them, and no ruling says which side of it each falls on (§ 14.1):
 
 | # | Step | Kind | Reports | Built in | Ruling |
 |---|---|---|---|---|---|
-| 60 | The one stored test of each package, `tests/migration_snapshot.json`, is made again at 32. It is made from a package that publishes, after its hand edits, and not inside `Migrate(files)` (see below) | Regenerated, after the hand edits | not ruled | not ruled which plan first (§ 14.1) | `migration-round.md`, A13 and A20 |
+| 60 | The one stored test of each package, `tests/migration_snapshot.json`, is made again at 32. It is made from a package that publishes, after its hand edits, and not inside `Migrate(files)` (see below) | Regenerated, after the hand edits | not ruled | first in the line-endings plan, then each plan that changes results on purpose (R153) | `migration-round.md`, A13 and A20 |
 | 60a | Every test's `run` gets `"locale": "en-CA"` | Mechanical | not ruled | not ruled (§ 14.1) | `design-rulings.md`, R55 and the note on R55 under R64 |
 
 - **Step 60 is not a step the rewriter's function can do.** The snapshot is the result of a
@@ -686,9 +689,9 @@ covers them, and no ruling says which side of it each falls on (§ 14.1):
   keeps that order: the hand edits first, then the snapshot.
 - **The code that makes the stubs and writes the file is in the copy.** At 31 it is
   `Harness/OfflineStubs.cs`, `OfflineRun.cs` and `SnapshotTest.cs`. The scaffold leaves out
-  five other files of `Harness/` and not these (`plan-01-scaffold.md`, D1). **Not ruled:**
-  which function or script calls it at 32. 31's caller is part of the 30-to-31 migration,
-  which is not copied (§ 14.1, item 16).
+  five other files of `Harness/` and not these (`plan-01-scaffold.md`, D1). **Ruled:** a script
+  of its own calls it at 32, since 31's caller is part of the 30-to-31 migration, which is
+  not copied (`design-rulings.md`, R153).
 - **Not ruled:** a test an author wrote, in a package migrated on request (§ 2). Only steps 28
   and 60a touch it. Nothing moves the keys of its `outputs` when step 51 removes a node or
   step 54 moves one, and nothing numbers the markers in its stubs. A13 says the rewriter
@@ -1321,6 +1324,8 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
   production with the public packages migrated and every other owner has been told, with a
   date (`design-rulings.md`, R30). It is done before any UI work. Part of it is engine work
   (`triage.md`, "Moved to Milestone 41").
+- **The MCP app stays as it is through Milestone 40,** since 31's agents call it; whether it
+  is retired is decided with #1450 (`design-rulings.md`, R141).
 - **Until then 31 keeps running,** from its frozen code, and a package left at 31 keeps its
   version and its pin (`migration-round.md`, A8 and A9).
 - **An account package that was not migrated stops when 31 is retired, and its owner is told**
@@ -1387,11 +1392,15 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
 1. **Where the migration's report is kept at 32,** and what it holds beyond notices, hand
    edits and renames. 31's report also held `options`, counts and compared texts; 32 compares
    nothing (§ 1.2).
+   **Ruled:** as at 31, attached to the migrated version's publish record
+   (`design-rulings.md`, R145).
 2. **Where a package's hand edits and the agent's choices are stored** for the fixtures and the
    public packages. 31 kept `hand-edits/` and `options.json` beside each package; A10 says only
    "records it in the notice". **Ruled:** publish reads only the package, never the notices;
    a hand edit whose rewriter output is valid is tracked by the migration's report alone
    (`design-rulings.md`, R120; § 1.1).
+   **Ruled:** as at 31, `hand-edits/` and `options.json` beside each package
+   (`design-rulings.md`, R145).
 3. **Answered:** the rewriter writes `"question": []` and leaves the body as it was
    (`open-decisions-proposals.md`, E80; step 47b).
 4. **Ruled:** the `classifier` struct has `onEmpty` and the whole `prompt`, and the migration
@@ -1402,6 +1411,8 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
 6. **Which notice step 56 writes for which `if`:** "a notice for each one it removes or
    leaves" (`gates.md`, ruling 7) does not say whether every `if` in the package is meant or
    only the gates the 30-to-31 migration wrote, which the source does not mark.
+   **Ruled:** one notice for every `if` on a node, saying removed or left
+   (`design-rulings.md`, R144).
 7. **Answered:** the comparison is replaced by the bare read, and a macro choice is an optional
    `boolean` that a macro's `if` reads and that every read tests in one form
    (`open-decisions-proposals.md`, E82; steps 32, 32a and 32b).
@@ -1410,6 +1421,9 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
 9. **The id and shape of the `computed` node step 34 adds** (`input-kinds.md`), and who
    writes its derived members in slice 1, before the formatter of slice 2 (§ 5).
    **Answered:** the name `transcript_text` stays (`open-decisions-proposals.md`, E10; § 4.4).
+   **Ruled:** the node's id is the input's id with `_text`, its value is `transcript_text`
+   of the input's value, with a notice naming it and a hand edit if the id is taken
+   (`design-rulings.md`, R150).
 10. **Ruled:** the 32 catalogue starts with 31's five agents under snake_case names, so step 39
     writes each 31 agent's name in snake_case (`design-rulings.md`, R56; § 4.5).
 11. **Ruled:** the rewriter writes `=== false` for a bare `!` and for `!== true` on a
@@ -1417,6 +1431,7 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
     and 57b). Still with no side chosen: a `\n` literal in a rule. It, with how a part's
     lines are joined, "need a rule in the switch's plan" (`quick-rulings.md`, #1465).
 12. **Whether the rewriter writes `\r\n`,** or leaves it to intake (§ 4.1).
+    **Ruled:** the rewriter writes it (`design-rulings.md`, R142).
 13. **Answered:** the rewriter rewrites every format file's `$schema` to
     `urn:consultologist:spec:32:dialect`, with no notice (`open-decisions-proposals.md`, E5; step 37a).
 14. **Answered:** two loops over one snippet folder whose `itemLabel`s name different fields
@@ -1428,6 +1443,10 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
     packages, which have none, get one (§ 4.10). Also which function or script makes it at
     32, since it is made after the hand edits and not by `Migrate(files)`, and what migrates
     a test an author wrote (§ 4.10).
+    **Ruled:** first regenerated in the line-endings plan; regenerated by each later plan
+    that changes results on purpose; the three hand-rewritten packages get one in slice 6;
+    made by a script of its own; an author's test gets a hand-edit notice
+    (`design-rulings.md`, R153).
 17. **Ruled:** step 62 is among the migration's last steps, in slice 6
     (`design-rulings.md`, R60; §§ 4.11 and 9.3). **Ruled:** the agent chooses the `max` that
     `example-nested-note` needs and reports it (`design-rulings.md`, R80; §§ 3 and 4.11).
@@ -1445,6 +1464,8 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
     from a list an operator reads from the store (`design-rulings.md`, R61; §§ 2 and 12).
 22. **Step 27 as a step of its own:** no ruling names the rewrite of a read of an `.items`
     element's `label`.
+    **Ruled:** it is a step of its own, reported in the renames line
+    (`design-rulings.md`, R143).
 23. **Which steps are pure renames** for the identity check (§ 9.2).
 24. **The heading node of step 29a.** **Ruled:** it is a `rendered` node after the loop that
     reads the loop's `.items`; the loop and its `returns` are unchanged, so the loop's

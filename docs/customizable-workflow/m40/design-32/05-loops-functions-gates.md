@@ -1144,8 +1144,9 @@ patients" is dropped, and a notice names the unwrap.
 18. **Ruled:** `detect` and `retrieve` nodes are allowed inside a function; not tried on any
     package (`open-decisions-proposals.md`, E56; `design-rulings.md`, R70; § 6).
 19. **The publish note on calls in flight.** 31 counts a `maxParallel: null` loop by its list's
-    length or as unbounded (31 part 04 § 8); no ruling restates the note for a loop that always
-    has a number.
+    length or as unbounded (31 part 04 § 8). **Ruled:** at 32 publish multiplies the
+    `parallel` numbers down each nesting path, as 31 did with caps, and 31's sentence for a
+    loop with no cap leaves 32 (`design-rulings.md`, R149).
 20. **Ruled:** a gate over a loop on a snippet folder is expanded at publish into one condition
     for each item, joined by `or`, and counted against the size bound; the exact form is
     slice 4's plan (`design-rulings.md`, R115; § 7.4).

@@ -891,16 +891,25 @@ hash, same engine version. The account's signature block changed between the two
 | `node.note`, a `rendered` node that reads `node.urgency` | `true` | `cannot_compare`: different reads |
 | `node.closing_block`, a `rendered` node whose value carries profile text | `true` | `cannot_compare`: the profile changed |
 
+**Ruled on 2026-12-23** (`design-rulings.md`, R155 to R159):
+
+- **The `reason` enum has seven values:** `package_version`, `input_hash`, `engine_version`,
+  `reads`, `profile`, `edition` and `service_version`. `edition` is a `retrieve` whose
+  edition changed, and `service_version` an extraction under a new service version (§ 10.3).
+- **Outcomes are stored on each row of the new job,** written when the node finishes, so the
+  seal covers them. The earlier job's hashes are kept for life and are read then.
+- **The job's verdict** is `differs` if any counted node differs; otherwise `cannot_compare`
+  if any counted node could not be compared; otherwise `matches`. It is `null` when the job
+  is not a rerun.
+- **A node or leaf whose `expect.reproducible` is `false` gets an outcome,** recorded and
+  shown, and it never counts in the verdict.
+- **The member naming the earlier job is `rerunOfJobId`,** in the start request and the
+  record's header. The clinician's door is Create's; its screen is Milestone 41's work.
+
+In the example above, the verdict is `differs`, because of `node.urgency`.
+
 **Not ruled, for the comparison:**
 
-- **The values of the `reason` enum.** Round 11 gives the reasons in words and says "the exact
-  names can change in the names round"; the names round kept the three outcomes
-  (`names.md`, ruling 16) and named no reason.
-- **Where the outcomes are stored,** and when they are computed: on the new job's rows before
-  its seal, or beside the record.
-- **How the job's verdict is derived** from its nodes' outcomes.
-- **Whether a node or leaf whose `expect.reproducible` is `false` gets an outcome.**
-- **The member that names the earlier job,** and the door the clinician uses to start a rerun.
 - **The seed's value and who sets it** (`producers.md`, round 11, "Left to the plan").
 - **History's line for the comparison's context** (`producers.md`, round 11, "Left to the
   plan").
@@ -1177,9 +1186,9 @@ messages too, and it is about the product as it runs today, not only 32 jobs
 20. **The log:** its storage, its order under two events at once, its storage version, an
     entry's members and the bytes its hash covers, and what `AccountClosure` does today
     (§ 9.3).
-21. **The comparison:** the `reason` values, where and when outcomes are stored, how the
-    verdict is derived, a leaf expected `false`, the member naming the earlier job and the
-    door, the seed, History's line (§ 10).
+21. **The comparison. Ruled:** the `reason` values, where and when outcomes are stored, how
+    the verdict is derived, a leaf expected `false`, and the member naming the earlier job
+    (`design-rulings.md`, R155 to R159; § 10). Still open: the seed and History's line.
 22. **History's rows and order for the new kinds** (§ 11).
 23. **`resolve.json` and `lock.json`:** the `models` list, the `bindings` member, the placement
     list's shape, the name and shape of `leaves`, a generated entry's key, `documentVersion`

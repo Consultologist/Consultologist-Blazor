@@ -1063,7 +1063,8 @@ list operations nest, beyond the two bounds above.
     § 3.1).
 15. **The printed form of the new operations beyond the function form:** `first`, `last`,
     `reduce`, `merge`, `missing_some` and `transcript_text` follow "every other
-    operation" by 31's rule (31 part 03 § 8); no ruling restates it for them.
+    operation" by 31's rule (31 part 03 § 8). **Ruled:** each prints as `name(a, b)`
+    (`design-rulings.md`, R147).
 
 ### 15.2 Places where two notes disagree and no later ruling settles it
 

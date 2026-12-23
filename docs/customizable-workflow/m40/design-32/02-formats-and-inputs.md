@@ -156,7 +156,9 @@ values, is in part 01 § 14.1. The behaviour:
 - **One registry file holds the closed list:** for each entry its base format, its keyword, its
   kind and its allowed values, and for a keyword of ours the text for each value. A standard
   keyword such as the `media_type` list has no text. The file is versioned with the spec, pinned
-  in `lock.json` and covered by the format's hash (`input-kinds.md`, § Text formats).
+  in `lock.json` and covered by the format's hash (`input-kinds.md`, § Text formats). The file
+  is `keywords.json`, with members `format`, `keyword`, `kind`, `values` and `descriptions`
+  (`design-rulings.md`, R151; part 01 § 1.3).
 - **People see the narrowing in braces:** `markdown {block}`, `list<markdown {inline}>`,
   `document {application/pdf}` (`input-kinds.md`, § Text formats). 31's other type strings are
   kept (31 part 02 § 2.4).
@@ -1247,9 +1249,11 @@ and does not write `high` (`design-rulings.md`, R113).
   declaration).
 - **The default is served on `WorkflowPackages/Current`,** so a satellite can prefill
   (`input-kinds.md`, § The input declaration).
-  **Not ruled:** every other change to that response at 32. At 31 it carries `Label`,
-  `Required`, `ExpectedContent`, `Format` and `Channel` (31 part 02 § 12); no ruling says how
-  `title`, `entry`, `source.extract` or a narrowed format reach it.
+- **The response changes by addition only at 32,** as at 31, since it is the only contract of
+  the Copilot agent and the Zoom app (31 part 02 § 12). `Label` is filled from `title`,
+  `Format` carries the narrowed format, and new members for the default, `entry` and
+  `extract` are named as the manifest names them. Slice 1's plan lists them
+  (`design-rulings.md`, R152).
 
 ### 6.3 Email
 
@@ -1390,8 +1394,8 @@ refused (`design-rulings.md`, R111).
 1. **Answered:** a package may define an enum file and no other scalar format
    (`open-decisions-proposals.md`, E4; § 1.2).
 2. **Answered, in part:** the dialect's id at 32 is `urn:consultologist:spec:32:dialect`
-   (`open-decisions-proposals.md`, E5; § 1.3). Still not ruled: the registry file of the closed
-   list, its name and member names (part 01 § 1.3). Also not said: what the registry's
+   (`open-decisions-proposals.md`, E5; § 1.3). **Ruled:** the registry file of the closed
+   list is `keywords.json` (`design-rulings.md`, R151; part 01 § 1.3). Also not said: what the registry's
    `markdown` format file itself holds, since "there is no bare `markdown` whose own description
    could be sent".
 3. **Answered:** a field is a property of an object, at any depth; an array's `items` schema and
@@ -1413,7 +1417,8 @@ refused (`design-rulings.md`, R111).
     deliverable (`open-decisions-proposals.md`, E14; §§ 2.6 and 2.8).
 11. **Answered:** a property whose `title` is `""` is matched by its id, and publish refuses two
     properties that would match one header (`open-decisions-proposals.md`, E15; § 5).
-12. **`WorkflowPackages/Current` at 32,** beyond serving the default (§ 6.2).
+12. **Ruled:** `WorkflowPackages/Current` changes by addition only at 32; slice 1's plan lists
+    the new members (`design-rulings.md`, R152; § 6.2).
 13. **Ruled:** a file fills the input whose id equals the file's name before its extension, with
     case ignored; one file that matches no input refuses the whole message; every input kind is
     matched the same way (`design-rulings.md`, R54; § 6.3).

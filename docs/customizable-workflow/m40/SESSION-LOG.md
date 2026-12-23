@@ -901,6 +901,10 @@ seven `reason` values, outcomes on the new job's rows, the verdict's derivation,
 for a leaf expected `false` that does not count, and `rerunOfJobId`. A message on R154 for
 the other agent was given to the owner to forward.
 
+**R141 to R159 are written into the design's parts** (2026-12-23, on the owner's word): parts
+01, 02, 03, 04, 05, 06, 08 and 09, each beside the passage that said "not ruled". R146, on
+posting, has no place in the design.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
