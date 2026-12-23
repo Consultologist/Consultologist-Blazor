@@ -1016,4 +1016,77 @@ a sentence, a hand edit no file answers; `example-nested-note`: 120,814 steps ag
   the rewriter follows no snippet to find who places a macro. This settles the two fixture
   macros R118's words left open (`house_style` in `example-macros` and in
   `example-macros-warnings`). So of the nine: six move and three stay.
+- **R80's values, measured with 31's publisher on 2026-12-23,** on a scratch copy of the
+  fixture with `max` written on its two `for` loops (`sections`, then `paragraphs`): 8 and 6
+  publish; 30 and 30 publish; 60 and 60 are refused at 11,054 steps; 70 and 70 at 14,994.
+  The three refusals (with 120,814 for no `max`, where a list's bound is 200) fit
+  `3 × sections × paragraphs + 4 × sections + 14`, so 8 and 6 come to 190 steps of 10,000,
+  and the largest equal pair that fits is 57 and 57. The formula is fitted, not read in the
+  code. **"The largest values that publish" has many answers,** since two numbers are
+  chosen; put to the owner. Not measured: 32's own count of steps, which the rewritten
+  package may change.
+- **R136. `example-nested-note` gets `max` 8 on its `sections` loop and 6 on `paragraphs`**
+  (ruled 2026-12-23). This changes R80's "takes the largest values that publish" to these
+  values: an example's limits are small and readable. They are written in the notice, and
+  checked once more when the package is rewritten at 32, whose count of steps is not
+  measured. If they do not publish at 32, it returns to the owner.
+- **R136 changed the same day: the values are 16 and 16,** on the owner's word, not 8 and 6.
+  Measured with 31's publisher: 16 and 16 publish. By the fitted formula they come to about
+  850 steps of 10,000. Everything else in R136 stands. The `max` is package content, a
+  member of each loop node in the package's own files; the limit of 10,000 is an engine
+  limit (`RunLimits.JobInstances` at 31).
+- **What the 32 design says of these limits, re-read on the owner's word (2026-12-23).**
+  - **At 32 the number is `stop.max`, not `max`:** a `for` has `stop { until, max }`, and
+    `stop.max` is always written, an integer of at least 1 or `null` (part 05 § 2.3;
+    `names.md`, G12 and ruling 20). So R136's values are `"stop": { "until": null, "max": 16 }`
+    on each of the two loops.
+  - **Items past `stop.max` are not run and are recorded,** as at 31: state `not_run`, reason
+    "not run: beyond max …", and the loop's `.stopped` is `"bound"` (part 05 § 2.3).
+  - **200 items for one loop is an engine setting** (part 05 § 2.1). **The job's 500 calls
+    count `detect` and `retrieve` calls too** (part 04 § 11.4; R52).
+  - **The header's `limits` keeps 31's ten,** with the file limits added (part 08 § 3.1). The
+    limit of 10,000 instances is one of the ten.
+  - **A gap:** the design nowhere states the limit of 10,000 instances by name, nor that
+    publish works out the worst case and refuses above it. Both come only through "keeps
+    31's ten" and through part 09's mention of the 120,814 steps. Nothing says how a
+    `detect` or `retrieve` node, a macro's generated classifier or an extraction counts
+    toward the instances. Not ruled; it is why R136 is checked again at 32.
+  - **The agent's earlier pointer was wrong:** it named part 05 § 11.4 for the limits. That
+    section is "Left to a slice's plan". The limits are in part 05 §§ 2.1 and 2.3, part 04
+    § 11.4 and part 08 § 3.1.
+- **How 31 counts a job's size, read for the gap above (2026-12-23).**
+  - **At publish** (`PublishNotes.cs`): instances are 1 for every node; a `for` is its bound
+    times (1 for the item and its body); a `while` its passes and its passes times its body;
+    an `if` or `case` its largest branch; a function call its body; each deliverable 1.
+    Calls are nodes of kind `agent` only, multiplied through the loops around them. Minutes
+    are the calls, one minute for each round of the ceiling. This gives exactly the formula
+    fitted for `example-nested-note`.
+  - **At the run** (`PlanRunner.cs`): an instance is opened for a node, check or deliverable
+    instance, a loop item, a pass and a call's body, and the job fails past the limit. An
+    agent call is counted once when it is sent; a repair or a retry is part of its call.
+    A render takes no call.
+  - **Read in the design:** publish generates one `judgement` node for each macro with a
+    question, in each node that places it, and it is called once (part 05 § 7.10). Each
+    extraction has its own row (part 08 § 4).
+  - **Four questions are put to the owner** on how 32 counts.
+
+### How 32 counts a job's size (ruled 2026-12-23), each as recommended
+
+- **R137. 31's three estimates carry over to 32 as they are.** Publish refuses a package whose
+  worst case passes the instance limit, and writes a note when its worst case passes the
+  calls limit or the minutes limit. The limits stay engine settings, recorded in the job's
+  header.
+- **R138. Publish counts every call the run counts.** The calls estimate and the minutes
+  estimate count `agent`, `detect` and `retrieve` nodes and each generated classifier,
+  multiplied through the loops around them. A generated classifier's call counts against
+  the job's limit at the run too.
+- **R139. Each request of a `retrieve` is one call against the job's limit,** at the run and
+  at publish. A second request is a new request, not a retry. So the SNOMED lookup of R39 is
+  two calls for one term. Not measured: how many terms the four concept nodes propose.
+- **R140. Whatever has a row of its own is one instance** against the instance limit. So an
+  extraction is one, and a generated classifier is one, as a `detect` or `retrieve` node
+  already is.
+
+These close the gap found on re-reading the limits. R136's values are still checked when
+`example-nested-note` is rewritten at 32.
 

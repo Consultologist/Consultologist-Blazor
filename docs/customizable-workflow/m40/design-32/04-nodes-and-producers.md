@@ -1649,6 +1649,9 @@ agent, detector and service entry.
 - **`detect` and `retrieve` calls count against the job's one limit of 500 calls,** with every
   agent call. There is no second limit. The limit's new name is the plan's; at 31 it is
   `jobAgentCalls` (`design-rulings.md`, R52).
+- **Each request of a `retrieve` is one call,** so a service with two requests takes two for
+  one use. A generated classifier's call counts too. Publish's estimate of calls counts the
+  same things (`design-rulings.md`, R138 and R139; part 05 § 2.1).
 - **Not measured:** how many calls the four concept nodes make once rewritten, with two
   requests for each term (§§ 5.3 and 6; `design-rulings.md`, R52, R39 and R104).
 - **Retries are not compared on a rerun** (§ 8.1).

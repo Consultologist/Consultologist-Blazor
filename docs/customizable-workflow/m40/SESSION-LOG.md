@@ -870,6 +870,14 @@ failed lookup does write the address, term included.
   name and the catalogue names keep underscores. Ruled on the second: R135, a classifier stays a node
   when its macro's marker sits in a snippet; six of the nine move and three stay. Still open:
   R60 (needs the production store) and R80.
+- **R80 is measured and closed by R136:** `example-nested-note` gets 16 and 16 (first 8 and
+  6, changed by the owner the same day), about 850 steps of 10,000 with 31's publisher; checked once more at 32.
+  **R60 is the last of the seven,** waiting on a count from the production store.
+- **The 32 design's limits were re-read on the owner's word, and a gap was ruled** (R137 to
+  R140): 31's three publish estimates carry over; publish counts every call the run counts;
+  each request of a `retrieve` is one call; whatever has a row is one instance. Written into
+  the design's part 05 § 2.1 and part 04 § 11.4. R136's values are 16 and 16, written as
+  `stop.max`.
 - **Ruled (R133):** the app then filters out inactive concepts, as its own change and
   release after R131's, with one fictional consult read on dev before and after.
 

@@ -156,7 +156,11 @@ The fixtures are the 25 packages under `tests/Fixtures/ByteEquivalence/` (`audit
   from 8 on the `sections` loop and 6 on `paragraphs`, takes the largest values that publish,
   and writes them in the notice. This changes A21, which said the `max` is not guessed. Read
   in the fixture: up to 120,814 steps could run against the limit of 10,000
-  (`design-rulings.md`, R80; 31 part 10 § 1.4, A10-081).
+  (`design-rulings.md`, R80; 31 part 10 § 1.4, A10-081). **Changed on 2026-12-23: the values
+  are 16 and 16,** not the largest that publish. Measured with 31's publisher: they publish,
+  at about 850 steps by a fitted formula. At 32 each is written as the loop's `stop.max` (part 05
+  § 2.3). They are checked once more when the package is rewritten at 32
+  (`design-rulings.md`, R136).
 - **The fixtures are raised to "32 so far" at every slice** (`migration-round.md`, A15).
 
 Counts of what the steps reach, from `audit.md`'s corrected table (with hand edits applied): 448
@@ -713,7 +717,8 @@ covers them, and no ruling says which side of it each falls on (§ 14.1):
 - **In step 62 the agent chooses the `max` of `example-nested-note`'s loops.** It starts from
   8 on the `sections` loop and 6 on `paragraphs`, takes the largest values that publish, and
   writes them in the notice. The owner is not asked first; A21's "not guessed" is changed
-  (`design-rulings.md`, R80; § 3).
+  (`design-rulings.md`, R80; § 3). **Since 2026-12-23 the values are 16 and 16**
+  (`design-rulings.md`, R136).
 - **Once the four nodes are replaced, `test_json` (31's `test-json`, renamed `text_writer`
   after the check of R82) loses its tool** as a new
   agent version, and the catalogue refuses any agent definition with tools
@@ -1530,8 +1535,9 @@ No disagreement was found between the notes and part 01 on this topic.
 21. **Step 39 (R82):** not checked: whether the catalogue name of an agent must equal the name
     it is published under in the model service. The rename of `test_json` to `text_writer`
     waits on it (§ 9.2).
-22. **Step 62 (R80):** the `max` values of `example-nested-note` are not yet chosen. The
-    120,814 steps against the limit of 10,000 were read in the fixture; nothing was published.
+22. **Step 62 (R80, R136):** the `max` values of `example-nested-note` are 16 and 16, chosen
+    on 2026-12-23 and measured to publish with 31's publisher (about 850 steps of 10,000). Not measured:
+    32's count of steps on the rewritten package.
 
 ### 14.4 Left to a plan by the notes
 

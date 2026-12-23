@@ -68,6 +68,16 @@ sources:
   the loop's row says which reference was `null` (31 part 04 § 2.4).
 - **At most 200 items run in one loop instance.** This is an engine setting, checked at run time
   (31 part 04 § 2.4).
+- **Publish works out a package's worst case, as at 31.** It refuses a package whose worst
+  case passes the instance limit (10,000 at 31), and writes a note when the worst case
+  passes the calls limit or the minutes limit. A loop counts as its bound: the smallest of
+  its `stop.max`, its list's known length and the 200 items. The limits are engine settings,
+  recorded in the job's header (`design-rulings.md`, R137; part 08 § 3.1).
+- **Whatever has a row of its own is one instance:** a node, a loop item, a pass, a
+  deliverable, a check, and also an extraction and a generated classifier
+  (`design-rulings.md`, R140). **The calls counted at publish are the calls counted at the
+  run:** `agent`, `detect` and `retrieve` nodes and each generated classifier; each request
+  of a `retrieve` is one call (`design-rulings.md`, R138 and R139; part 04 § 11.4).
 
 ### 2.2 `parallel`
 
