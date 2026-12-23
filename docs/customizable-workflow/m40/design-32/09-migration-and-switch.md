@@ -1248,6 +1248,11 @@ refused.
 ### 10.2 No rollback script
 
 - **There is no rollback script and no restore door** (`migration-round.md`, A9).
+- **The switch records the pins it moves.** Before the first, it writes a record of every
+  account pinned to an exact version of a public package: account id, package, old version,
+  new version. Going back for those is setting each pin from the record, by a script slice
+  6's plan writes. For an account on `latest` or with no pin, going back is setting
+  `WorkflowPackages__Default` to the exact 31 version (`design-rulings.md`, R161).
 - **Going back is setting a pin,** since 31 keeps running (`migration-round.md`, A9). 31's
   code is frozen and stays as built (`plan-01-scaffold.md`, the freeze).
 - **A 32 record made while 32 is on dev need not stay valid.** The record's one storage version

@@ -905,6 +905,17 @@ the other agent was given to the owner to forward.
 01, 02, 03, 04, 05, 06, 08 and 09, each beside the passage that said "not ruled". R146, on
 posting, has no place in the design.
 
+**The four checks owed from the review are made** (2026-12-23; `design-rulings.md`, last
+section). What each Azure service keeps is read (nothing, 24 hours, 24 hours, and 24 hours
+with a 48-hour input log). The five deployed agent names are read and R134 answers that
+finding. The old pins and the refused job's file are confirmed as gaps. Three questions were
+put to the owner.
+
+**Those three questions are ruled (R160 to R162),** each as recommended, and written into
+parts 04, 08 and 09: 24 hours at a service is acceptable with `loggingOptOut` and a delete
+after each result; the switch records the pins it moves; a refused job's file is deleted at
+the refusal, with a daily sweep behind it.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

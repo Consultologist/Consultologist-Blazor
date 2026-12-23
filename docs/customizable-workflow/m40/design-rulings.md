@@ -1190,3 +1190,65 @@ list for slice 5's plan), E18 and E26 (waiting on building).
 
 The seed and History's line stay K11 and K33. **Left of the plan matters:** E76 (a list for
 slice 5's plan), E18 and E26 (waiting on building).
+
+### The four checks owed from the review, made 2026-12-23
+
+Facts only; three questions go to the owner from them.
+
+- **N21a (5-F6, R105): what each Azure service keeps of what it is sent.** Read in
+  Microsoft's "Data, privacy, and security" page for each service, not measured.
+
+  | Service | Used for | Keeps |
+  |---|---|---|
+  | Speech, fast transcription | speech-to-text | Nothing after the response ("no data trace"). Read in code: the engine uses `Azure.AI.Speech.Transcription`, the fast route (`AzureSpeechToText.cs`) |
+  | Document Intelligence | OCR, `prebuilt-read` | The input and the result for 24 hours after the analysis completes, in the resource's region. `Delete Analyze Result` removes both sooner |
+  | Content Understanding | the converter to Markdown | The result for up to 24 hours; `Delete Result` removes it sooner. The page states two things about the input: kept up to 24 hours, and kept only while processing |
+  | Language, Text Analytics for health | the detector | The result for 24 hours (the call is asynchronous). The Language service also logs input text for 48 hours for troubleshooting unless the request sets `loggingOptOut` |
+
+  Not checked: whether `loggingOptOut` already defaults to true for the health feature;
+  whether the engine calls `Delete Analyze Result` today; whether the Content Understanding
+  analyzer the converter uses calls an Azure OpenAI model, which has its own retention
+  page, not read.
+- **N45a (1-F8): the deployed names of all five agents.** Read in
+  `agents/v31/bindings.json`: `test-json` (version 48), `judgement`, `classification`,
+  `concept-extraction` and `custom-json` (version 1 each). The engine has no map: the
+  binding's name goes unchanged to the model service (`RunAgentNodeV31Activity.cs:81`),
+  which allows letters, digits and hyphens only. So none of the five snake_case catalogue
+  names can be a deployed name, and R134's member answers the finding for all five. No
+  question.
+- **N45b (3-F13): whether old pins are saved at the switch.** Read in 31's code: its bulk
+  publish saved every pin before the first publish (`pins-before-publish.json`,
+  `BulkPublishScript.cs`), and `Operator/RestorePin` set one back, for account packages
+  only. Neither is copied to 32 (A9; the scaffold's D1). Read in
+  `WorkflowPackagePinResolver.cs`: an account's pin is the account setting
+  `consult.workflowPackage`; with none, the app setting `WorkflowPackages__Default`; with
+  none, `general@latest`. A pin may name `latest`. So three kinds of account follow a
+  public package: one pinned to an exact version, which the switch must move; one pinned to
+  `latest`; and one with no pin. The last two move with the package's latest pointer and
+  have no pin to save. The finding stands: nothing in the 32 design records the pins the
+  switch moves. Not checked: how many accounts are of each kind (the count asked for R60).
+- **N45c (5-F18): a file whose job is refused at its start.** Read in
+  `V31JobStarter.cs`: every start check runs first, and the inputs are written only after
+  none refuses (lines 190 to 225), "before anything is held". 31 has no file values, so no
+  bytes exist to keep. At 32 a file's bytes must arrive before the checks can read its
+  media type and size, and the design says only that bytes are dropped seven days after
+  completion (part 08 § 7.5). The finding stands: a refused job's file has no stated end.
+
+### Three rulings from those checks (2026-12-23), each as recommended
+
+- **R160. A service that keeps patient text for up to 24 hours is acceptable under R105,
+  on three conditions the engine meets itself.** It sets `loggingOptOut` on every detector
+  request, written out and never left to a default. It calls the delete operation on
+  Document Intelligence and on Content Understanding as soon as it has read each result. A
+  failed delete is logged with no patient text, and the service's own 24-hour expiry is the
+  fallback. Speech keeps nothing. Still not checked: the four points listed under N21a
+  above; slices 1 and 2 check them before they build.
+- **R161. The switch records the pins it moves.** Before it moves the first pin it writes a
+  record of every account pinned to an exact version of a public package: account id,
+  package, old version, new version. Going back for those is setting each pin from the
+  record, by a script slice 6's plan writes; there is still no restore door (A9). For an
+  account on `latest` or with no pin, going back is setting `WorkflowPackages__Default` to
+  the exact 31 version.
+- **R162. A file whose job is refused at its start is deleted in the request that refuses
+  the job.** A daily sweep deletes any file bytes more than 24 hours old that belong to no
+  started job, for the case where that delete fails.

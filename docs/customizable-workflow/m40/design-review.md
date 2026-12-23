@@ -134,10 +134,10 @@ structs of part 01; none uses a removed name (reviewer 4, by script and by readi
 | Finding | Severity | What it says | Also found by | Checked by the agent |
 |---|---|---|---|---|
 | 1-F6 | medium | The check that extraction's `reproducible: true` rests on does not call the service the Markdown route uses |  | confirmed: the Markdown route is Content Understanding |
-| 1-F8 | medium | All five agents are renamed to snake_case, but the check on deployed names is made for one |  |  |
-| 3-F13 | medium | "Going back is setting a pin", but the switch moves every account's pin and nothing saves the old ones |  |  |
-| 4-F6 | low | Part 10 lists E88 and E91 as open; part 09 says both are ruled |  |  |
-| 5-F18 | low | A file sent for a job that is refused at its start has no stated retention |  |  |
+| 1-F8 | medium | All five agents are renamed to snake_case, but the check on deployed names is made for one |  | confirmed; answered by R134 |
+| 3-F13 | medium | "Going back is setting a pin", but the switch moves every account's pin and nothing saves the old ones |  | confirmed: 31 saved them, 32 does not |
+| 4-F6 | low | Part 10 lists E88 and E91 as open; part 09 says both are ruled |  | confirmed; both rows marked |
+| 5-F18 | low | A file sent for a job that is refused at its start has no stated retention |  | confirmed: 31 holds nothing of a refused start |
 
 ## Left to a slice's plan
 

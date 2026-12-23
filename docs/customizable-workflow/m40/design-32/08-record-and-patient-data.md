@@ -598,6 +598,9 @@ a row (31 part 08 § 1.1).
 
 - **A check's `message` is in the left column as an exception to the leaf rule** (§ 7.2;
   `design-rulings.md`, R106).
+- **A file whose job is refused at its start is deleted in the request that refuses the
+  job.** A daily sweep deletes any file bytes more than 24 hours old that belong to no
+  started job (`design-rulings.md`, R162). 31 held nothing of a refused start.
 - **The release reason's text is stored with the job's text.** The same sweep removes it,
   seven days after the job. The clock is the job's and not the release's, in line with R35.
   So a reason written on day six is removed a day later. The entry in `events` holds the

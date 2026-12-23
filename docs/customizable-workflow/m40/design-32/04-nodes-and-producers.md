@@ -376,8 +376,13 @@ one rename). In behaviour:
   needs to answer.** A detector is one: it is sent the node's whole text. No member is added
   to a detector's entry for this until the facts are in. The agent owes them, from each
   service's own documentation, before the plans of slices 1 and 2
-  (`design-rulings.md`, R105; § 4.2; part 08 § 8). **Not checked:** what each Azure service
-  keeps by default.
+  (`design-rulings.md`, R105; § 4.2; part 08 § 8). **Read 2026-12-23:** Speech keeps nothing;
+  Document Intelligence and Content Understanding keep up to 24 hours and have a delete
+  operation; the Language service keeps the result 24 hours and logs input text 48 hours
+  unless `loggingOptOut` is set. **Ruled:** that is acceptable when the engine sets
+  `loggingOptOut` on every detector request, calls the delete operation as soon as it has
+  read each result, and logs a failed delete with no patient text
+  (`design-rulings.md`, R160).
 - **For a closed-weight model `weights.open` is `false`,** and the hash, the source, the
   quantisation and the software are `null`, meaning not known (`design-rulings.md`, R75).
 - **An agent's instructions, schema mode and reasoning effort stay in its definition file.**
