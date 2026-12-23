@@ -706,8 +706,9 @@ changed what R101 and R83 had assumed.
   confirmed every value. At 01:20 UTC the Inbox held 5 items, all more than 10 days old by
   the message trace, and Recoverable Items › Purges held 3; `Processed`, `Queued` and
   `Rejected` were empty. Sent Items was not reported. **To confirm on 2026-12-24:** Inbox
-  and Purges at 0. R123, the correction of `docs/CONFIGURATION.md` (the tag's new name and
-  1 day), is now due and waits for the owner's word.
+  and Purges at 0. **Confirmed the same day, 15:23 to 16:03 UTC, by the owner's report:**
+  Recoverable Items at 0 in every subfolder and no mail in the Inbox. R123, the correction
+  of `docs/CONFIGURATION.md`, is pull request #1618 into `main`, not merged.
 - **R124. The SNOMED server goes behind a rule, not into read-only mode** (R83 is narrowed in
   this). The rule passes every `GET`, `POST /{branch}/concepts/search` and
   `POST /browser/{branch}/concepts/bulk-load`, and refuses everything else. Read in

@@ -732,6 +732,24 @@ Neither is Milestone 40's and the agent measured neither. Committed and pushed.
   for `support@` be recorded too. That file does not mention `support@` (searched), so it
   would be a new line beside `Operators__AlertAddress`.
 
+**A third report from the owner (2026-12-23): the mailbox change is confirmed.** The agent
+measured none of it. Committed and pushed. The check set for 2026-12-24 is no longer owed.
+
+- **Confirmed 15:23 to 16:03 UTC:** every setting reads back as changed, with no holds; every
+  subfolder of Recoverable Items is at 0; the Inbox holds no mail (`VisibleItemsInFolder` 0);
+  no mail arrived in the two days before. A full crawl of the assistant was run at 15:25.
+- **The Inbox still holds 5 hidden folder-associated items,** about 40 KB: view settings,
+  rule data and the assistant's own state, not mail. Retention never applies to them and
+  Exchange recreates them. The owner tried to delete them and could not without a Windows
+  machine; they are left in place. **To check for leftover mail, read `VisibleItemsInFolder`,
+  not `ItemsInFolder`.**
+- **Not in any of the three reports:** the count in Sent Items.
+- **`support@`:** a re-check confirmed that no one has Send As.
+- **R123 is done as pull request #1618 into `main`,** on the owner's word: branch
+  `docs/intake-mailbox-retention`, one signed commit (`89b49f17`), `docs/CONFIGURATION.md`
+  only. It corrects the mailbox paragraph and adds where production sends operator alerts.
+  Not merged; merging is the owner's.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
