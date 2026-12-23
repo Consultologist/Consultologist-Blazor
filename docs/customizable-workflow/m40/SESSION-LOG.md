@@ -781,6 +781,21 @@ the change until `main` is next brought into it. Committed and pushed.
   the agent's request and reads (R126). Everything else owed is as the tenth, eleventh and
   thirteenth saves list it.
 
+**A fourth report from the owner (2026-12-23, 18:46 UTC), on the mailbox's leftovers.** The
+agent measured none of it. Committed and pushed.
+
+- **Every folder of the intake mailbox holds no visible item:** Sent Items, Deleted Items,
+  Drafts, Junk, Outbox, Archive, `Processed`, `Queued`, `Rejected` and all of Recoverable
+  Items. Hidden items only: Inbox 5, Calendar 3, the top folder 1, the Recipient Cache 1.
+- **Sent Items at 0 shows the tag removing a sent copy:** the weekly summary of 21 December
+  was sent from this mailbox and its copy is gone.
+- **No organisation-wide retention policy or hold:** `Get-OrganizationConfig` shows
+  `InPlaceHolds` empty and `ElcProcessingDisabled` False.
+- **Open, the other agent's:** after the next real referral, check that it is gone within
+  about eight days.
+- **Ruled the same day:** nothing replaces Sent Items for tracing, which nobody used (R128);
+  `support@` stays without a retention rule for now, recorded as open (R129).
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

@@ -740,7 +740,8 @@ macro's `question` (`design-rulings.md`, R64). The table above has the row.
   deleted-item period is 0, so deletion is final (R122). The owner did it; there was no
   engine work. This is about the product as it runs today, not only 32 (`design-rulings.md`,
   R101, R121 to R123; `docs/CONFIGURATION.md`). The mailbox was read by the owner, not the
-  agent; the count in Sent Items was not reported.
+  agent. On 2026-12-23 at 18:46 UTC every folder, Sent Items among them, held no visible
+  item, and the organisation has no retention policy or hold of its own.
 - **"Sent" means Microsoft Graph accepted the request.** No delivery status is read back
   (`review-delivery.md`, "To state in the design").
 - **A job whose every deliverable is blocked or held still sends one link-only message,**
@@ -1210,8 +1211,8 @@ Delivery, release, copy and the log:
   (`review-delivery.md`, "Not checked"). What the mailbox holds is read in
   `docs/CONFIGURATION.md`: every folder, Sent Items among them, for one to eight days.
 - **The intake mailbox's shorter retention** (`design-rulings.md`, R101, R121, R122) is done
-  and was read back by the owner on 2026-12-23, not by the agent. Not reported: the count in
-  Sent Items.
+  and was read back by the owner on 2026-12-23, not by the agent: every folder held no
+  visible item. Not yet seen: a received referral being deleted, since none has arrived.
 - **Keeping a check's `message` for life** (`design-rulings.md`, R106) rests on publish
   refusing one built from data. Not checked: whether 31 already refuses that.
 - **Keeping a closed account's email in its log entries** was ruled without reading what

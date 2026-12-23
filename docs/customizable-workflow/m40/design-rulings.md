@@ -705,10 +705,21 @@ changed what R101 and R83 had assumed.
   recovery change can take up to 240 minutes. The assistant was started, and a read-back
   confirmed every value. At 01:20 UTC the Inbox held 5 items, all more than 10 days old by
   the message trace, and Recoverable Items › Purges held 3; `Processed`, `Queued` and
-  `Rejected` were empty. Sent Items was not reported. **To confirm on 2026-12-24:** Inbox
+  `Rejected` were empty. Sent Items was not reported then; at 18:46 UTC the same day every
+  folder of the mailbox, Sent Items among them, held no visible item, and
+  `Get-OrganizationConfig` showed no organisation-wide hold. **To confirm on 2026-12-24:** Inbox
   and Purges at 0. **Confirmed the same day, 15:23 to 16:03 UTC, by the owner's report:**
   Recoverable Items at 0 in every subfolder and no mail in the Inbox. R123, the correction
   of `docs/CONFIGURATION.md`, is pull request #1618 into `main`, not merged.
+- **R128. Nothing replaces Sent Items for tracing a sent message** (2026-12-23). The owner
+  says nobody used it for that. Read in the code: each delivery is recorded on the job and
+  operator alerts are logged. Not checked: whether a reply to an email sender (queued,
+  refused) is recorded anywhere but the log.
+- **R129. `support@consultologist.ai` stays without a retention rule for now,** and the
+  question is recorded as open (2026-12-23). It is a working mailbox that people read back
+  through, and no patient text is known to have arrived there; the agent has read nothing in
+  it. If it is settled later, the agent's starting position is a longer tag, such as 90
+  days, and telling clinicians not to send patient details to it.
 - **R124. The SNOMED server goes behind a rule, not into read-only mode** (R83 is narrowed in
   this). The rule passes every `GET`, `POST /{branch}/concepts/search` and
   `POST /browser/{branch}/concepts/bulk-load`, and refuses everything else. Read in

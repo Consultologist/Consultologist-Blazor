@@ -32,7 +32,7 @@ Read [`SESSION-LOG.md`](SESSION-LOG.md) (newest session first) for where things 
 | [`audit.md`](audit.md) | The audit of 2026-12-21: what was found open |
 | [`package-questions.md`](package-questions.md) | P1 to P45, answering the audit's questions on the package |
 | [`migration-round.md`](migration-round.md) | A1 to A21: the migration and the production switch |
-| [`design-rulings.md`](design-rulings.md) | R1 to R127: the rulings on the design's entries that could not wait, on the two checks that followed, on the 20 open decisions that were the owner's to rule, and on the proposals the agent doubted; it also records the 45 proposals accepted as a batch, and the rulings on the intake mailbox and the SNOMED server |
+| [`design-rulings.md`](design-rulings.md) | R1 to R129: the rulings on the design's entries that could not wait, on the two checks that followed, on the 20 open decisions that were the owner's to rule, and on the proposals the agent doubted; it also records the 45 proposals accepted as a batch, and the rulings on the intake mailbox and the SNOMED server |
 | [`open-decisions-proposals.md`](open-decisions-proposals.md) | Proposed answers to 57 of the design's 95 open decisions, with the sorting of all 95. Proposals only, none ruled |
 | [`clinician-sentences.md`](clinician-sentences.md) | The agent's drafts of the 63 clinician sentences for 32, and 43 new ones. Drafts only, none ruled |
 | [`design-review.md`](design-review.md), [`design-review/`](design-review/) | An independent read of the design by five reviewers, 2026-12-22: 70 distinct findings, sorted, and the five full reports. Findings only; the design is not changed for them |

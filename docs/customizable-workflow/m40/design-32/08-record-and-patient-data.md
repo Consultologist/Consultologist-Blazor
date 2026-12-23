@@ -1242,7 +1242,9 @@ messages too, and it is about the product as it runs today, not only 32 jobs
   because it is never sent (`review-delivery.md`, ruling 4).
 - **The service mailbox's Sent Items** were not checked (`review-delivery.md`, "Not checked").
   The mailbox's policy, one day since 2026-12-23, was read back by the owner and not by the
-  agent; the count in Sent Items was not reported (`design-rulings.md`, R101, R121; § 13).
+  agent: every folder, Sent Items among them, held no visible item (`design-rulings.md`,
+  R101, R121; § 13). With one day of retention, Sent Items can no longer be used to trace a
+  sent message; the owner says nobody did, and nothing replaces it (R128).
 - **The rerun comparison on the models clients will use** is not measured. The stand-in gave
   the same 16 classifier answers on two runs of eight fictional notes, on one model
   (`producers.md`, round 11; `quick-rulings.md`, #1465).
