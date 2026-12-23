@@ -881,6 +881,26 @@ failed lookup does write the address, term included.
 - **Ruled (R133):** the app then filters out inactive concepts, as its own change and
   release after R131's, with one fictional consult read on dev before and after.
 
+**Six more rulings on 2026-12-23 (R141 to R146),** each as recommended, after the owner asked
+what could be answered now (`design-rulings.md`, last section): the MCP app stays through
+Milestone 40; the rewriter writes `\r\n`; the `label` rewrite is its own step; step 56
+writes a notice for every `if`; the report and hand edits are kept as at 31; nothing is
+posted until a fictional package is written at 32. Found on the way: the macro round is held,
+not open, and E88 and E91 were already ruled; both rows are marked in part 10. Next round,
+after reading: E6, E16, E27, E49, E62, E76, E77, E87, E90 and #1617.
+
+**Eight more rulings the same day (R147 to R154),** each as recommended: the printed form of
+the new operations, the template dialect's version, the note on calls in flight, the
+transcript node's id, `keywords.json` and its members, `WorkflowPackages/Current` by addition
+only, the snapshot's rules, and a key on the SNOMED server, done now instead of in
+Milestone 43 (#1617). The key is the other agent's work and is not done. Left of the plan
+matters: E77, E76, E18, E26.
+
+**The rerun comparison's five open points are ruled (R155 to R159),** each as recommended:
+seven `reason` values, outcomes on the new job's rows, the verdict's derivation, an outcome
+for a leaf expected `false` that does not count, and `rerunOfJobId`. A message on R154 for
+the other agent was given to the owner to forward.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

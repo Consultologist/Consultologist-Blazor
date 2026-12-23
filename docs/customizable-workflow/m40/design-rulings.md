@@ -1090,3 +1090,103 @@ a sentence, a hand edit no file answers; `example-nested-note`: 120,814 steps ag
 These close the gap found on re-reading the limits. R136's values are still checked when
 `example-nested-note` is rewritten at 32.
 
+### Six decisions ruled on 2026-12-23, each as recommended
+
+The owner asked what could be answered now. Found first: the macro round is not open (held
+2026-12-21, M1 to M20), and two of the nineteen decisions left to plans were already ruled
+(E88 by R56 and R82, E91 by R60).
+
+- **R141. The MCP app stays as it is through Milestone 40,** and whether it is retired is
+  decided with #1450 in Milestone 41. Read: 31 runs from frozen code until #1450 and its
+  agents call the app (part 09 § 12); at 32 `retrieve` nodes call the server and an agent
+  with tools is refused (round 9). Not checked: whether the owner uses the connector to the
+  app in their own account.
+- **R142. The rewriter writes `\r\n` itself** (E89), so a migrated folder on disk is in the
+  stored form and hashes the same before and after upload. Read: 31's migration wrote its
+  own stored form, `\n`, in every file (`V31/Migration/Migrated.cs:338`); `\r\n` is the one
+  form at 32 (`quick-rulings.md`, #1465).
+- **R143. The rewrite of a read of `label` on an element of a loop's `.items` is a step of
+  its own** (E85; step 27), mechanical, reported in the renames line with its count
+  (`names.md`, H23 and ruling 3).
+- **R144. Step 56 writes one notice for every `if` on a node, saying removed or left**
+  (E81). The rewriter cannot tell an author's `if` from one the 30-to-31 migration wrote.
+  Measured on the scratch copy of the fixtures: 56 of 163 nodes in 24 packages carry an
+  `if` (40 `rendered`, 10 `agent`, 6 flow nodes), at most 8 in one package.
+- **R145. The migration's report and the hand edits are kept as at 31** (E78, E79). The
+  report is attached to the migrated version's publish record and holds notices, hand edits
+  and renames. Each fixture keeps `hand-edits/` and `options.json` beside it, and a public
+  package keeps its own in its repository. Read in the design's text (part 09 § 14.1), not
+  in 31's code.
+- **R146. The design and the rulings are not posted yet.** They are posted after one
+  complete fictional package is written at 32, which may change some rulings.
+
+**Still for a later round, not read yet:** E6, E16, E27, E49, E62, E76, E77, E87, E90, and
+#1617 (the SNOMED CT licence). **Waiting on building:** E18 (the converter library's
+output) and E26 (the cost of a list operation is not measured).
+
+### Eight more decisions ruled on 2026-12-23, each as recommended
+
+- **R147. The new operations print as `name(a, b)`** (E27): `first`, `last`, `reduce`,
+  `merge`, `missing_some` and `transcript_text`, by 31's rule for every other operation
+  (31 part 03 § 8, read).
+- **R148. The template dialect gets a new major version of its own at 32** (E49), recorded
+  in `lock.json`, set in the first plan that changes the dialect. The scaffold keeps 31's
+  until then. It follows E5, which did the same for the format dialect's id.
+- **R149. The note on calls in flight multiplies the `parallel` numbers down each nesting
+  path** (E62), as 31 did with caps, and 31's sentence for a loop with no cap leaves 32,
+  since every loop states its number (`PublishNotes.cs`, read; part 05).
+- **R150. The `computed` node that step 34 adds has the input's id with `_text`** (E87),
+  and its value is `transcript_text` of the input's value. The step writes a notice naming
+  the node, and a hand edit if that id is taken. Measured: no fixture has a transcript
+  input, so nothing exercises the step.
+- **R151. The keyword registry file is `keywords.json`** (E6), and an entry's members are
+  `format`, `keyword`, `kind`, `values` and `descriptions`. `kind` is `distinguishing` or
+  `restricting`. `descriptions` holds one text for each value of a keyword of ours and is
+  absent on a standard keyword.
+- **R152. `WorkflowPackages/Current` changes by addition only at 32** (E16), as at 31.
+  `Label` is filled from `title`, `Format` carries the narrowed format, and new members for
+  the default, `entry` and `extract` are named as the manifest names them. Slice 1's plan
+  lists them. Read: it is the only contract of the Copilot agent and the Zoom app
+  (31 part 02 § 12).
+- **R153. The snapshot's rules** (E90). It is first regenerated in the line-endings plan,
+  which changes every hash. Each later plan that changes results on purpose regenerates it,
+  and its pull request shows the difference. The three hand-rewritten packages get one when
+  they first publish, in slice 6. A script of its own makes it from the copied code, and a
+  test an author wrote gets a hand-edit notice.
+- **R154. Reading the SNOMED server needs a key, and it is done now** (#1617, moved up from
+  Milestone 43). The rule in front of the server refuses a request without the key, and the
+  MCP app sends it. The other agent does the work, as with R131. At 32 the engine sends the
+  key from a secret setting, and the service's catalogue entry says a key is needed, never
+  the key. Read, through a subagent, in the National Library of Medicine's copy of the
+  SNOMED CT Affiliate License Agreement (undated): clause 2.7 asks for "reasonable measures
+  to ensure that the International Release ... cannot be accessed or downloaded from the
+  Licensee's systems except by authorised users", and clause 2.2.4 allows a system open to
+  the public only if its users "are not able to extract any substantial portion of SNOMED
+  CT". Measured earlier: the server answers any `GET` without credentials. Not read: the
+  Canadian national licence terms and the fee appendix. The agent's reading, not legal
+  advice. Not done yet; #1617 itself is not edited or commented.
+
+**Still open of the plan matters:** E77 (the rerun comparison, a round of its own), E76 (a
+list for slice 5's plan), E18 and E26 (waiting on building).
+
+### The rerun comparison's open points (E77), ruled 2026-12-23, each as recommended
+
+- **R155. The `reason` enum has seven values:** `package_version`, `input_hash`,
+  `engine_version`, `reads`, `profile`, `edition` and `service_version`. The first five name
+  the reasons round 11 gave in words. `edition` is a `retrieve` whose edition changed, and
+  `service_version` an extraction under a new service version (part 08 § 10.3); those two
+  names are the agent's.
+- **R156. Outcomes are stored on each row of the new job,** written when the node finishes,
+  so the seal covers them. The earlier job's hashes are kept for life and are read then.
+- **R157. The job's verdict:** `differs` if any counted node differs; otherwise
+  `cannot_compare` if any counted node could not be compared; otherwise `matches`. `null`
+  when the job is not a rerun.
+- **R158. A node or leaf whose `expect.reproducible` is `false` gets an outcome,** recorded
+  and shown, and it never counts in the verdict.
+- **R159. The member naming the earlier job is `rerunOfJobId`,** in the start request and
+  the record's header. The clinician's door is Create's; its screen is Milestone 41's work.
+  Measured: the name is in the engine's code (8 uses), beside `SourceJobId` (33). Not
+  checked: which name the records of versions up to 30 store.
+
+The seed and History's line stay K11 and K33. **Left of the plan matters:** E76 (a list for
+slice 5's plan), E18 and E26 (waiting on building).
