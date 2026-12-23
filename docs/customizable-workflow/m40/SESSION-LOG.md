@@ -718,6 +718,20 @@ beyond #1485's move and #1617.
   rule and its check (R124 to R126).
 - **Everything else owed is as the tenth, eleventh and thirteenth saves list it.**
 
+**A second report from the owner (2026-12-23), on the two matters the first one raised.**
+Neither is Milestone 40's and the agent measured neither. Committed and pushed.
+
+- **`Operators__AlertAddress` is set on production to `support@consultologist.ai`,** not the
+  intake mailbox. `OperatorWeeklySummarySchedule` is `0 0 13 * * 1`. The weekly summaries
+  arrived there on 7, 14 and 21 December.
+- **`support@consultologist.ai` is a shared mailbox, created 2026-11-30,** that accepts
+  outside senders; an outside test on 2026-12-22 arrived. Two people have Full Access and
+  Send on Behalf, and no one has Send As, by design: every reply names the person who
+  answered. Send As is not to be granted.
+- **For R123's change to `docs/CONFIGURATION.md`:** the report asks that the on-behalf rule
+  for `support@` be recorded too. That file does not mention `support@` (searched), so it
+  would be a new line beside `Operators__AlertAddress`.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
