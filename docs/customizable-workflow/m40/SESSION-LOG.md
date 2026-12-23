@@ -814,6 +814,28 @@ facts are in `design-rulings.md` beside R126.
 - **Raised, not ruled:** search terms sit in the server's nginx access log for 14 days (by
   the report), and in the MCP app's own log, whose keeping is not checked.
 
+**Sixteenth save (2026-12-23).** Committed and pushed before it:
+`9f7afa23`, `d8657e36`, `398ada8c`. **The two items the owner had to arrange are both
+finished:** the intake mailbox (R121 to R123, R128, R129) and the SNOMED server (R124 to
+R126). The owner confirmed the second on asking.
+
+- **Beside the SNOMED item, not part of it:** no consult run through the engine since the
+  rule; that the deployed MCP app is the commit read (`0137d0f4`) is not checked; search
+  terms in logs is raised and not ruled; whether the other agent corrects its note on the
+  server is the owner's to say there.
+- **The other agent's:** after the next real referral, check it is gone from the intake
+  mailbox within about eight days.
+- **Still owed by the agent, from earlier saves:** the extraction check on later days; the
+  four checks from the review; the uncounted facts beside R51, R53, R60, R62, R80, R82 and
+  R118; a read-through of the revised design parts and `clinician-sentences.md`; the
+  sentence count corrected from 382 to 412.
+- **The agent's proposal for what comes next, not ordered by the owner:** one complete
+  fictional package at 32, the two model trials, then the milestone's size.
+- **Waiting on `factoryctl` 0.3.0:** the runbook, `index.md` at `package-format-v32`, and the
+  scaffold plan's revision.
+- **Posted of all this:** #1485's move, #1617 and pull request #1618. Nothing else of the
+  design or R1 to R129.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
