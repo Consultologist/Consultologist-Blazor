@@ -796,6 +796,18 @@ agent measured none of it. Committed and pushed.
 - **Ruled the same day:** nothing replaces Sent Items for tracing, which nobody used (R128);
   `support@` stays without a retention rule for now, recorded as open (R129).
 
+**The SNOMED rule is in place (2026-12-23, about 20:04 UTC).** The
+agent read the MCP app's source (only `GET`), found nginx in front of the server, and wrote
+the rule; the owner's other agent added it on the server, to two locations, with one pattern
+widened. The agent then measured: four requests off the list answer 403, and the two lookups
+the design uses, a `GET` search and `GET /version` answer 200. R124 to R126 are done; the
+facts are in `design-rulings.md` beside R126.
+
+- **Follows from the rule:** Snowstorm's FHIR `POST` routes are refused too.
+- **Not done:** a consult run through the engine after the rule.
+- **Raised, not ruled:** search terms sit in the server's nginx access log for 14 days (by
+  the report), and in the MCP app's own log, whose keeping is not checked.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

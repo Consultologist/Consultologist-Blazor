@@ -747,6 +747,50 @@ source handles the posted body differently; whether a later version answers is n
 One `GET` expand asking for designations did not answer in 40 seconds. This removes the
 follow-on "R83's proxy must pass two `POST` routes" below: R124 says so.
 
+- **Facts for R124 and R126, found 2026-12-23.**
+  - **The MCP app sends the server only `GET`.** Read in its source, `SnowstormFunctions.cs`
+    and `TerminologyInfo.cs` at commit `0137d0f4` (2026-09-13): `/MAIN/concepts` with `term`
+    or `ecl`, `/MAIN/concepts/{id}`, `/browser/MAIN/concepts/{id}`, `/MAIN/descriptions` and
+    `/codesystems`. The rule does not stop it. Not checked: that the deployed app is that
+    commit.
+  - **The server is fronted by nginx 1.24.0 on Ubuntu,** by its response headers. It is not
+    the machine the agent works on, so its configuration is not read and the rule the agent
+    wrote is from memory of nginx and not tried.
+  - **The page at the server's root** (154 KB of HTML, dated 2025-12-22) is not read. If it
+    is a SNOMED browser it may send a `POST` the rule refuses.
+  - **The check that needs no write:** `POST /util/ecl-string-to-model` is a read-only route
+    that is not on the rule's list. It answers 200 today (measured). After the rule it must
+    answer 403. A `DELETE` on `/version`, which has no such route, must answer 403 too.
+    Neither can change anything, so the agent may send both.
+  - **Found beside this, about the product as it runs today:** the MCP app writes the search
+    term in the address of its `GET` and in its own log line (`search_concepts: term=…`).
+    The terms come from an agent reading a job's text. Not checked: where that log is kept
+    and for how long, and what the server's nginx logs keep. Not ruled.
+- **R124 to R126 done, 2026-12-23 about 20:04 UTC.** The rule is on the server, added by the
+  owner's other agent, and the agent's check passed at 20:06 UTC.
+  - **What is on the server (by the other agent's report, not read by this agent):** a list
+    in `/etc/nginx/conf.d/snowstorm-allowed-methods.conf`, and the refusing line at the start
+    of two locations, `/snowstorm/snomed-ct/` and `/snowstorm/`. The `bulk-load` pattern was
+    widened to take the `snomed-ct/` path. A copy of the old site file is kept on the server;
+    restoring it, deleting the new file and reloading undoes the rule.
+  - **Measured by this agent after the rule, all with fictional values:**
+    `POST /util/ecl-string-to-model`, `DELETE /version`, `PUT /version` and
+    `POST /fhir/CodeSystem/$lookup` answer **403** from nginx. `POST /MAIN/concepts/search`,
+    the same under `snomed-ct/`, `POST /browser/MAIN/concepts/bulk-load`, the same under
+    `snomed-ct/`, `GET /version` and a `GET` term search answer **200**.
+  - **So Snowstorm's FHIR `POST` routes are now refused too.** The `$lookup` that answered 200
+    on 2026-12-22 answers 403. Nothing the design uses sends one; a later use of FHIR by
+    `POST` would need the list widened.
+  - **By the report, not measured by this agent:** Snowstorm's port listens on localhost only
+    and the firewall refuses it from outside, so the rule cannot be gone around. In 14 days
+    of logs the only `POST`s were the agent's nine FHIR tries of 2026-12-22. The browser page
+    at the root still answers 200; its own `POST`, if it sends one, is not in the logs.
+  - **The side finding, part answered by the report:** nginx keeps the full address of every
+    request, search terms included, in its access log, rotated daily and kept 14 days,
+    readable by root and the `adm` group. Where the MCP app keeps its own log is not
+    checked. Not ruled.
+  - **Not done:** a consult run through the engine after the rule. The MCP app sends only
+    `GET` and a `GET` search answers 200, so none is expected to fail.
 - **R127. Whether the SNOMED server requires a key to read it is out of Milestone 40 and in
   Milestone 44,** as #1617, opened on the owner's word. The engine's side would be one secret
   setting sent as a header, and the MCP app would need the key too. Not checked: whether the
