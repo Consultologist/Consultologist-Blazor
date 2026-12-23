@@ -411,11 +411,24 @@ Posture, in brief:
   backscatter. Accepted messages move to `Inbox/Processed`.
 - **PHI at rest**: the mailbox holds referral emails, so an Exchange
   retention policy is applied (#201, 2026-07-25): the "Consults Intake
-  Retention" policy with a default 30-day **permanently-delete** tag,
-  covering every folder (Inbox, Processed, Rejected, Sent). The job
-  record is the canonical copy of accepted drafts; mailbox copies exist
-  only for a debugging window. Managed via ExchangeOnlineManagement
-  PowerShell (`Get-Mailbox consults@… | fl RetentionPolicy` to verify).
+  Retention" policy with one default **permanently-delete** tag,
+  "Consults Intake 1-Day Delete", covering every folder (Inbox,
+  Processed, Rejected, Sent). The tag's age is **1 day** since
+  2026-12-23; it was 30 days before. Exchange applies tags to a mailbox
+  about once in seven days, so a message stays **one to eight days**.
+  Single item recovery is **off** on this mailbox and its deleted-item
+  period is **0**, so a deleted message leaves no copy an administrator
+  can recover; with the defaults (on, 14 days) it would stay 14 days
+  longer. The mailbox must carry no litigation, in-place or retention
+  hold: a hold keeps everything whatever the tag says. The job record
+  is the canonical copy of accepted drafts; mailbox copies exist only
+  for a short debugging window. Managed via ExchangeOnlineManagement
+  PowerShell. To verify:
+  `Get-Mailbox consults@… | fl RetentionPolicy,SingleItemRecoveryEnabled,RetainDeletedItemsFor,LitigationHoldEnabled,InPlaceHolds,RetentionHoldEnabled`.
+  To check a folder for leftover mail, read `VisibleItemsInFolder` from
+  `Get-MailboxFolderStatistics`, not `ItemsInFolder`: the Inbox keeps a
+  few hidden items of its own (view settings, rule data, the retention
+  assistant's state) that are not mail and that retention never removes.
 - **Exactly-once**: a claim row (`EmailIntakeProcessed`, keyed by
   internetMessageId) is written atomically BEFORE the job starts — a
   message can never start two jobs; a crash between claim and start drops
@@ -470,7 +483,7 @@ settings are retired — delete them from the Function App.
 | `Terminology__InfoUrl` | The terminology server's attestation endpoint (`https://mcp.snomed.consultologist.ai/api/Public/Terminology`, #403). Read once per cache window; the edition and the server build it reports are stamped on every job record. Unset: nothing is recorded | unset (nothing recorded) | no |
 | `Terminology__CacheMinutes` | How long one answer serves; an outage keeps the last answer | 60 | no |
 | `Operators__AppUserIds` | Comma/space-separated AppUserIds allowed to call operator surfaces (`GET /api/Operator/PinHealth`, #384; `GET /api/Operator/Usage` and the /operators panel, #553; `POST /api/Operator/Accounts/{id}/Close` — the one mutating surface, #559, Disabled accounts only). Not a role: an ordinary account, listed here. Matched exactly | nobody | no |
-| `Operators__AlertAddress` | #1505 (specVersion 31, part 09 § 3.9, D14): the address operator alerts and the weekly summary are mailed to, from the intake mailbox (`EmailIntake__MailboxAddress`). Alerts: a failed 31 job (a time-out and an engine fault included), a job's 429 waits passing 5 minutes in all, a job reaching 80% of its `ConsultGeneration__JobMinutes`, a delivery marked `failed`, and (#1508) a refused 31 publish (the package's name and the number of refusals). Each mail holds the kind, the job's id, a row key and a count, never text; a `job-failed` the model service ended also holds that failure's kind, its HTTP status and a link to the kind's section of [`docs/model-service-errors.md`](model-service-errors.md) (#1556 ruling 3). Unset, or the mailbox unset: each alert is only logged (`Operator alert. Kind=…`, a warning) | unset (logged only) | no |
+| `Operators__AlertAddress` | #1505 (specVersion 31, part 09 § 3.9, D14): the address operator alerts and the weekly summary are mailed to, from the intake mailbox (`EmailIntake__MailboxAddress`). Alerts: a failed 31 job (a time-out and an engine fault included), a job's 429 waits passing 5 minutes in all, a job reaching 80% of its `ConsultGeneration__JobMinutes`, a delivery marked `failed`, and (#1508) a refused 31 publish (the package's name and the number of refusals). Each mail holds the kind, the job's id, a row key and a count, never text; a `job-failed` the model service ended also holds that failure's kind, its HTTP status and a link to the kind's section of [`docs/model-service-errors.md`](model-service-errors.md) (#1556 ruling 3). Unset, or the mailbox unset: each alert is only logged (`Operator alert. Kind=…`, a warning). Production sends to the shared mailbox `support@consultologist.ai`, never to the intake mailbox. A person answering from that mailbox sends **on behalf of** it, so the reply names who answered; Send As is granted to no one | unset (logged only) | no |
 | `OperatorWeeklySummarySchedule` | #1505 (D14): NCRONTAB for the operator's weekly summary, e.g. `0 0 7 * * 1` (Mondays 07:00 UTC): the week's jobs (from the job index, every account), failures, p50 and p90 duration; the largest record sealed in the week (#1508: bytes and rows, from the job index; `none` for no sealed 31 job, `not measured` for a record sealed before sizes were written) and the outstanding migration hand edits (#1507). Flat name — a `%…%` binding cannot resolve a `__` key. Unset: the function is disabled. Mailed as alerts are | unset (off) | no |
 | `AgentAttestation__ManifestDirectory` | Directory holding the attested agent YAMLs and `output-contracts.json` (replaces the former `AgentAttestation__ManifestPath`) | `agents/` under the app base directory (populated at build from the `external/consultologist-agents` submodule) | no |
 
