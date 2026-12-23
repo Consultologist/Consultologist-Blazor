@@ -241,7 +241,8 @@ operation, so `item.parent` names nothing.
 
 ## 4. The operation set
 
-Every designed operation goes into 32, the unused ones included, on one test: each must
+Every operation designed by round 10 goes into 32, the unused ones included (`pair` and
+`join`, designed later, left 32 by R116; § 9), on one test: each must
 type-check under the existing rules with no special case (`producers.md`, round 10). An operation
 that is not in this section is refused at publish, and again at run time by the evaluator
 (31 part 03 §§ 5.1 and 9).
@@ -493,8 +494,8 @@ and that is not a transcript, keeps `false`: its text layer is copied, not recog
 author's `expect.reads: { "model": false }` on this node would refuse the
 package (`design-rulings.md`, R50). Not checked: what 31 records for an input with
 `channel: image`. A text input the migration wrote has `"ocr": true`, so a rule that reads it
-directly has `true` as well, until the author writes `"ocr": false` on the input and its
-extraction gives `plaintext` (`design-rulings.md`, R62 and R110; § 3.1).
+directly has `true` as well, until the author writes `"ocr": false` on an input whose own
+format is `plaintext` (`design-rulings.md`, R62 and R110; § 3.1).
 
 **`pair` and `join` are not operations of 32.** The pairing round ruled them, and they left 32
 again: pairing stays refused, as at 31 (`design-rulings.md`, R116; § 9).
@@ -655,7 +656,7 @@ list (31 part 03 § 5.1).
   expected, and the reverse (`package-questions.md`, P44).
 - **A member a rule filters by must be data.** In the detector's findings format the members a
   rule tests with `===` are enums or plain strings, and a finding's `text` is a text format
-  (`producers.md`, round 6). The format itself is part 02's.
+  (`producers.md`, round 6). The format itself is in part 04 § 4.3.
 - **The checker, the printer's parser, the conformance vectors and `plainConverts` all learn the
   new operations** (`producers.md`, round 6, "Left for the plan").
 
@@ -1126,4 +1127,4 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
   (`!== false`, a bare `!`, `!== true`, a bare read; `design-rulings.md`, R65), and
   the hand edit for a gate over the size bound (`migration-round.md`, A12); the rewrite of a
   31 `.title` read (`names.md`, H32); the `computed` node that flattens a transcript
-  (`input-kinds.md`, § Transcripts). Each slice adds its own steps (`migration-round.md`, A15).
+  (`input-kinds.md`, § Transcripts; its id and value are ruled, `design-rulings.md`, R150). Each slice adds its own steps (`migration-round.md`, A15).

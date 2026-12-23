@@ -100,8 +100,9 @@ The rest of this part is what 32 changes.
 - **The list of extraction steps leaves the header.** Each extraction has its own row (§ 4)
   (`input-kinds.md`, § Extraction).
 - **A run fact the package reads is recorded once,** as at 31 (31 part 08 § 8.1). 32 adds the
-  account locale as the run fact `run.locale` (`input-kinds.md`, § The locale). No ruling says
-  how `runFacts` writes it.
+  account locale as the run fact `run.locale` (`input-kinds.md`, § The locale). `runFacts` writes it
+  as a string member, `"locale": "en-CA"`, present only when the package reads it
+  (`design-rulings.md`, R165).
 
 ### 3.2 An input's origin
 
@@ -304,7 +305,9 @@ What the row records about what answered the node:
 - **`detect` and `retrieve` calls count against the job's one limit of 500 calls,** with every
   agent call. There is no second limit. The limit's new name is the plan's; at 31 it is
   `jobAgentCalls` (`design-rulings.md`, R52; part 04 § 11.4). This settles
-  `reconciliation.md`, point 19.
+  `reconciliation.md`, point 19. Each request of a `retrieve` is one call, and a generated
+  classifier's call counts too; an extraction and a generated classifier are each one
+  instance, having a row of their own (`design-rulings.md`, R138 to R140; part 05 § 2.1).
 - **Not ruled:** the names of the two retry numbers on the row; and how the row shows an
   `onEmpty` retry or an `onFailure` of `fail` (part 01 § 7.1).
 
@@ -596,6 +599,8 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
 Rows marked (31) are 31 part 08 § 11, unchanged. The sweep deletes text blobs and never rewrites
 a row (31 part 08 § 1.1).
 
+- **A deliverable's `onEmpty.sentence` is kept for life too,** on the deliverable's row: it
+  is the author's fixed text (`design-rulings.md`, R46).
 - **A check's `message` is in the left column as an exception to the leaf rule** (§ 7.2;
   `design-rulings.md`, R106).
 - **A file whose job is refused at its start is deleted in the request that refuses the
@@ -765,13 +770,16 @@ is hashed once (31 part 08 § 1.2).
   else's job answers 404, as a job that does not exist does
   (`src/Consultologist.Api/V31/RecordRoutes.cs`). The downloaded record is the canonical
   document built from the rows, and retained text is never in a row (§ 1.1; 31 part 08
-  § 1.1). **Not ruled:** that the log, which is new at 32, is read and downloaded under the
-  same rule. No note names who may read it.
+  § 1.1). **Ruled:** the log, which is new at 32, is read and downloaded under the
+  same rule, and is part of the downloaded record (`design-rulings.md`, R166).
 - **To be revisited after the move to XML:** #1615, in Milestone 44
   (`review-delivery.md`, ruling 7).
 
 What a release does to the record:
 
+- **A release is final, and a blocked deliverable in a job that failed cannot be released,**
+  so the log holds at most one release for a deliverable and none for a failed job
+  (`design-rulings.md`, R42 and R43; part 07 § 6).
 - **Only the signed-in user of the job's owning account may release** (`review-delivery.md`,
   ruling 2).
 - **A release is possible only while the blocked text exists,** which is seven days. `held` and
@@ -1031,8 +1039,9 @@ Both stay evidence written at publish, never authored, and the record pins their
 ```
 
 `evidence` is a list of quotes, and it is one leaf (`design-rulings.md`, R119). A list of
-objects is not kept (`design-rulings.md`, R34). **Not ruled:** the class written for a list of
-objects; `open` is shown here because its elements hold text.
+objects is not kept (`design-rulings.md`, R34). **Ruled:** a list of objects is `open` when any
+member of its element is open, and `exact` only when every member is exact
+(`design-rulings.md`, R167).
 
 A `for` node's entry, the same way:
 
@@ -1054,6 +1063,9 @@ A `for` node's entry, the same way:
 
 ### 12.4 What `lock.json` pins
 
+- **The template dialect's version and the keyword registry.** The dialect has a version of
+  its own at 32, and `keywords.json` is versioned with the spec and pinned here
+  (`design-rulings.md`, R148 and R151; part 06 § 2; part 01 § 1.3).
 - **The version of each agent and detector a node names with `using`.** `using` holds only the
   name (`producers.md`, round 11). The version pinned is the one the catalogue's `current` map
   names at publish (`design-rulings.md`, R71).
@@ -1219,6 +1231,12 @@ messages too, and it is about the product as it runs today, not only 32 jobs
     (`design-rulings.md`, R105 and R160; § 8).
 29. **Ruled:** `pair` and `join` leave 32 and are never in `requires.operations`
     (`design-rulings.md`, R116; § 12.2).
+30. **Ruled:** `runFacts` writes `run.locale` as a string member, present only when read
+    (`design-rulings.md`, R165; § 3.1).
+31. **Ruled:** the log is read and downloaded by the job's owning account only
+    (`design-rulings.md`, R166; § 9).
+32. **Ruled:** a list of objects is `open` when any member of its element is open
+    (`design-rulings.md`, R167; § 12.3).
 
 ### 15.2 Places where two notes disagree and no later ruling settles it
 

@@ -5,7 +5,10 @@ The wording, at specVersion 32, of the sentences a clinician reads: each of 31's
 of 2026-12-22 (`design-rulings.md`, R87); the owner rules on each in one sitting (`names.md`,
 ruling 19). A sentence that a later slice changes is redrafted then (R87). Nothing here is built.
 
-**State: drafts by the agent, none ruled by the owner.**
+**State: drafts by the agent, none ruled by the owner.** Read through on 2026-12-23 against
+`design-rulings.md` R1 to R164: no draft contradicts a ruling; three rows were added for
+rulings made after the drafts (R111, and R155 to R159), and two stale statements about counts
+were corrected.
 
 ## How the 63 were identified
 
@@ -17,8 +20,9 @@ ruling 19). A sentence that a later slice changes is redrafted then (R87). Nothi
   the same 49 that `external/consultologist-package-format/v31/sentences.json` marks
   `clinician`. 14 are the build's area sentences (ids `A…`), which the file says "are not rows
   of `sentences.json` and are not counted above".
-- **So `names.md` (near line 49) is right on 63 and wrong on the rest.** It says "382 in
-  `refusal-sentences.md`: 316 for authors, 63 for clinicians, 3 for operators". Counted today:
+- **`names.md` (near line 49) said "382 in `refusal-sentences.md`: 316 for authors, 63 for
+  clinicians, 3 for operators", right on 63 and wrong on the rest. It was corrected on
+  2026-12-23 to the count below.** Counted when this file was written:
   the file has 412 rows, 382 with an `S` id and 30 with an `A` id. Of the 382, 333 are for
   authors and 49 for clinicians, and none for operators. Of the 30, 13 are for authors, 14 for
   clinicians and 3 for operators. In all: 346 author, 63 clinician, 3 operator.
@@ -44,7 +48,7 @@ ruling 19). A sentence that a later slice changes is redrafted then (R87). Nothi
 | proposed unchanged | 49 |
 | proposed changed | 9 |
 | proposed retired | 5 |
-| **New sentences proposed** | **44 rows** (a row that covers several limits or cases holds one draft for each) |
+| **New sentences proposed** | **47 rows** (a row that covers several limits or cases holds one draft for each; one row reuses S09-017 and adds no sentence). 44 were drafted on 2026-12-22 and 3 added on 2026-12-23 |
 
 Of the 9 changes, 4 follow a rename or a ruling (S06-032, A12-006, S06-037, S09-015) and 5
 follow rule 4 or rule 7 alone (S07-017, S04-002, S08-002, S04-077, S06-006).
@@ -56,7 +60,9 @@ follow rule 4 or rule 7 alone (S07-017, S04-002, S08-002, S04-077, S06-006).
 - **"(the same)"** means the 32 wording is the 31 wording, letter for letter.
 - **A placeholder keeps its meaning.** Where only a placeholder's name changes (`<field label>`
   to `<field title>`), the row says so.
-- **What was read for this file:** `design-rulings.md` R1 to R89 in full; part 07 of the 32
+- **What was read for this file:** `design-rulings.md` R1 to R89 in full when it was
+  drafted, R96, R107 and R113 for the redrafts, and R90 to R164 at the read-through of
+  2026-12-23; part 07 of the 32
   design in full; `CONVENTIONS.md` and `index.md`; of parts 02, 03, 04, 05, 08, 09 and 10 the
   sections cited; of `names.md` the count, rulings 1 to 23 and the first line of H8, H20 and
   H24. The other notes files were not opened, so a ruling of theirs is cited only as a part of
@@ -214,6 +220,7 @@ passage that makes the sentence necessary; none of the wordings is in the design
 | Id | Where the clinician sees it | The proposed 32 wording | Why |
 |---|---|---|---|
 | new | the answer to an email with an attachment that matches no input | *"\<n\> of your \<total\> attachments doesn't match anything this workflow takes (\<kind\>, such as "a PDF"), so nothing was run. Name each file after what it is for (\<input ids\>) and send the message again."* Redrafted after R96: no file name; the position ("the second one") is added only if slice 1's plan finds the order reliable | one file that matches no input refuses the whole message (`design-rulings.md`, R54). The answer never writes a file's name, which is the sender's text and can hold a patient's name: it says the count of unmatched attachments and each one's kind, and lists the input names the package accepts (`design-rulings.md`, R96, which narrows R54's "is told which file"; `design-32/02-formats-and-inputs.md` § 6.3). See Not sure 5 |
+| new (added 2026-12-23) | the answer to an email with two files for an input that takes one | *"Two of your attachments are for \<input title\>, which takes one file, so nothing was run. Send one of them and send the message again."* | two files for one single input refuse the message (`design-rulings.md`, R111). The sentence names the input by its `title`, which is package text, and no file name (R96; rule 2). Part 02 listed "what the sender is told" here as open |
 | new | the answer to an email that leaves out a required input with no default | *"This workflow needs \<input title\>, and the message didn't include it. Add it and send the message again."* | the job is refused at its start and the sender is told (`design-32/02-formats-and-inputs.md` § 6.3). No clinician sentence of 31 says this; whether an author sentence of 31 is reused was not checked |
 
 ### During the run
@@ -264,6 +271,8 @@ passage that makes the sentence necessary; none of the wordings is in the design
 | new | the log, a delivery after a release | *"sent to \<destination\> on \<date and time\>"* | a `delivery` entry (`design-32/07-checks-deliverables-delivery.md` § 8). Not ruled: what the entry holds |
 | new | the log, a copy | *"copied by \<account email\> on \<date and time\>"*; *"part copied by \<account email\> on \<date and time\>"* | the kinds `copy` and `copy_partial` (`design-rulings.md`, R23) |
 | new | beside the hashes | *"To check a file you received, compare its SHA-256 with the one shown here."* | Milestone 40 shows the hashes, and a holder compares with any SHA-256 tool (`design-32/07-checks-deliverables-delivery.md` § 9) |
+| new (added 2026-12-23) | History, on a job started as a rerun: the verdict | *"This rerun matches the earlier job."*; *"This rerun differs from the earlier job."*; *"This rerun could not be compared with the earlier job."* | the verdict is `matches`, `differs` or `cannot_compare`, and nothing is said when the job is not a rerun (`design-rulings.md`, R157). Not ruled: that History shows the verdict in Milestone 40; History's line for the comparison is left to the plan (part 10, K33) |
+| new (added 2026-12-23) | the same, beside a step that could not be compared: the reason | *"not compared: the workflow's version is not the same"*; *"not compared: the inputs are not the same"*; *"not compared: the engine's version is not the same"*; *"not compared: this step read something different"*; *"not compared: your profile changed between the two jobs"*; *"not compared: the terminology's edition changed"*; *"not compared: the service that reads documents changed version"* | one for each value of the `reason` enum, in its order: `package_version`, `input_hash`, `engine_version`, `reads`, `profile`, `edition`, `service_version` (`design-rulings.md`, R155). A step expected to differ still shows its outcome and does not count in the verdict (R158); no sentence is drafted for saying so |
 | new | the record, on an input that an email left out and that took its default | *"the default was used: the message didn't include it"* | the record says the door applied the default (`design-32/02-formats-and-inputs.md` § 6.3). Not ruled: that History shows this in Milestone 40 |
 
 ## Not sure

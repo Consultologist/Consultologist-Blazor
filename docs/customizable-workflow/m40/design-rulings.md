@@ -1272,3 +1272,57 @@ Facts only; three questions go to the owner from them.
   `date`, with `values` of `false` only and no `descriptions`. R151 is amended in this.
   Read: P44 says the keyword "is only a mark, not a new type", fitting both ways, which is
   neither `distinguishing` nor `restricting`. Found by the read-through of part 01.
+
+### Six points the read-through found unlisted (ruled 2026-12-23), each as recommended
+
+- **R165. `runFacts` writes the locale as a string member,** `"locale": "en-CA"`, present
+  only when the package reads `run.locale`, by 31's rule for every other fact (31 part 08
+  § 8.1, read).
+- **R166. The log is read and downloaded by the job's owning account only,** under the
+  record's rule: another account's request answers 404. The log is part of the downloaded
+  record.
+- **R167. A list of objects has class `open` when any member of its element is open,** and
+  `exact` only when every member is exact. So a list of quotes is `open`. Not read for it:
+  `producers.md`, round 7, where the classes were first defined.
+- **R168. No placeholder is written for a struct that a later plan fills.** Each plan's
+  reader requires exactly the members built so far, and the later plan's rewriter step adds
+  its member when the fixtures are raised. So after the renames plan `entry` holds
+  `required` alone and `prompt` holds `parts` and `ordered`.
+- **R169. Step 40 is built in slice 3,** with the per-leaf record that reads it, and reports
+  one line with the count of nodes changed.
+- **R170. The bulk publish door is `POST Operator/RepublishPackages`,** with `write` as on
+  31's `RestorePin`: absent or `false` answers a preview and changes nothing. The shape of
+  its answer and of each entry is left to slice 6's plan.
+
+### 31's republish path, read 2026-12-23
+
+A fact, not a ruling. R59 said 31's code for its republish path was not read. Read now:
+31's design names the path in one bullet (31 part 10 § 1.7, "Library break points"): the
+affected versions are republished, their pins moved and their owners told. 31's code holds
+only what comes before it: `scripts/rerender-workflow-packages-v31.cs`, which re-renders
+the published corpus offline under a build's library and lists each difference, and
+`V31/EngineBreakPoints.cs`, whose list is empty ("None yet"). A search of `src` and
+`scripts` for code that republishes found none. So no break point has been added, the path
+was never needed, and the door of R59 and R170 is new code at 32; the re-render script is
+the part that exists. **Checked the same day:** the scaffold plan does not copy it. Of 31's four scripts
+(`bulk-publish-v31.cs`, `check-workflow-package-v31.cs`, `rerender-workflow-packages-v31.cs`,
+`restore-pins-v31.cs`), `plan-01-scaffold.md` makes a 32 form of one,
+`check-workflow-package-v32.cs` (Task 10). The bulk publish and the pin restore are left
+out by A9. The re-render script is named nowhere in the plan, so no plan yet makes the
+check that must run before a library upgrade can add a break point at 32.
+
+- **R171. The scaffold plan makes the 32 form of the re-render script** (ruled 2026-12-23,
+  as recommended): `rerender-workflow-packages-v32.cs`, copied from 31's by the plan's
+  renaming rule, beside the check script in Task 10. It is added when the plan is revised
+  before use. So the check exists from the first day a 32 package can be published on dev,
+  and a library upgrade during the slices can be checked for 32.
+- **R172. The scaffold's renaming rule gains two rules** (ruled 2026-12-23, as recommended).
+  The whole token `v31` becomes `v32` in every copied file; it leaves `v31Branch` alone,
+  and the names of the two scripts that are not copied are changed back by hand. A bare
+  `V31` becomes `V32` wherever it is a whole word; the keep list stands. A number written
+  as `31` is still changed only by hand. Measured in what the scaffold copies: 141 lines
+  hold `v31` as a whole token (117 of them in 26 test files), nearly all a contract folder,
+  a script's file name or an activity's name, and 66 lines hold a bare `V31` outside a
+  namespace line. The rule as first written reached none, so copied tests would have read
+  31's files and passed. Not checked: each line one by one; they were sorted by shape.
+  Tasks 5, 7 and 10 of `plan-01-scaffold.md` are rewritten for it.

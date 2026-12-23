@@ -261,8 +261,8 @@ renames line (`design-rulings.md`, R143).
 - **Three structs are filled by more than one plan.** After the renames plan `prompt` holds
   `parts` and `ordered`; slice 2 adds `format` (step 44); slice 5 replaces `ordered` with
   `markers` (step 45). After the renames plan `entry` holds `required` alone (step 21);
-  slice 1 adds `"default": null` (step 31). Not ruled: whether the 32 reader between those
-  plans accepts the partly filled struct, or the renames plan writes a placeholder.
+  slice 1 adds `"default": null` (step 31). **Ruled:** no placeholder is written. Each
+  plan's reader requires exactly the members built so far (`design-rulings.md`, R168).
 
 ### 4.3 `title` everywhere
 
@@ -437,7 +437,7 @@ renames line (`design-rulings.md`, R143).
 |---|---|---|---|---|---|
 | 38 | Every flow node gets `"if": null`; every node gets `"alwaysRun": null`. A check and a check loop get no `alwaysRun` (`design-rulings.md`, R47 and R63) | Mechanical | not ruled | slice 4 (#1592, #1547) | `migration-round.md`, A11 |
 | 39 | Every agent node gets `using`, from the 31 bindings, with no approval step: each format has exactly one agent there. The name written is the 31 agent's name in snake_case (`judgement`, `classification`, `concept_extraction`, `custom_json`), and `text_writer` for 31's `test-json`; R82's check is answered by R134 | Mechanical | not ruled | slice 2 (#1586) | `producers.md`, round 10; `design-rulings.md`, R29, R56 and R82 |
-| 40 | `expect.reproducible` takes its per-leaf form on an object format: an object that names every leaf, a nested leaf by its path, a list as one leaf. On an agent node, a classifier included: the node's 31 value on every leaf. On a `computed` or `rendered` node, a check included: every leaf `true` | Mechanical | not ruled | not ruled between slice 2 (#1466) and slice 3 (the per-leaf record) | `migration-round.md`, A11; `producers.md`, round 7; `design-rulings.md`, R2 |
+| 40 | `expect.reproducible` takes its per-leaf form on an object format: an object that names every leaf, a nested leaf by its path, a list as one leaf. On an agent node, a classifier included: the node's 31 value on every leaf. On a `computed` or `rendered` node, a check included: every leaf `true` | Mechanical | one line with the count of nodes changed | slice 3, with the per-leaf record (R169) | `migration-round.md`, A11; `producers.md`, round 7; `design-rulings.md`, R2 |
 | 41 | `"reads": {}` is written in `expect` on every node, check and deliverable. A deliverable's `expect` holds `reads` alone | Mechanical | not ruled | slice 2 (#1478) | `migration-round.md`, A11; `names.md`, G16 |
 | 42 | Every `computed` and `call` node gets `"onEmpty": { "action": "accept", "sentence": false }`. A check gets none: it is a `computed` leaf that carries no `onEmpty` (part 07 § 1.2) | Mechanical | not ruled | slice 3 (#1593) | `migration-round.md`, A11; `design-rulings.md`, R47 |
 | 43 | Every agent node gets `"onFailure": { "action": "retry", "sentence": true }` | Mechanical | not ruled | the renames plan (the names round, #1595) | `names.md`, G22 |
@@ -615,7 +615,7 @@ exists, and otherwise leaves a hand edit with a notice** (`migration-round.md`, 
 | 57a | a bare `!` on a `judgement`'s answer, or `!== true` on it, which 32 refuses | writes `=== false`; exact, since at 31 the answer is never `null` | Mechanical | not ruled; step 57 is slice 3's | `design-rulings.md`, R65; `migration-round.md`, A12 |
 | 57b | a bare read of a `judgement`'s answer, alone as a condition or as an operand of `and`, `or` or `!`, which 32 refuses | writes `=== true`; exact, since at 31 the answer is never `null` | Mechanical | not ruled; step 57 is slice 3's | `design-rulings.md`, R65; `open-decisions-proposals.md`, E1 |
 | 58 | a node for which publish can derive no gate | leaves it, with a notice. The agent may then write `alwaysRun` with its reason, recorded in the notice | Hand edit | slice 4 | `migration-round.md`, A12; `design-rulings.md`, R16 |
-| 58a | a node that nothing reads, which 32 refuses unless it carries `alwaysRun` with its reason | leaves it, with a notice. The agent may then write `alwaysRun` with its reason, recorded in the notice | Hand edit | not ruled; step 58 is slice 4's | `design-rulings.md`, R53 and R16; `migration-round.md`, A12 |
+| 58a | a node that nothing reads, which 32 refuses unless it carries `alwaysRun` with its reason | leaves it, with a notice. The agent may then write `alwaysRun` with its reason, recorded in the notice. Inside a `while` body `alwaysRun` is not accepted (R117); 31 already refuses such a node, so no migrated package has one | Hand edit | not ruled; step 58 is slice 4's | `design-rulings.md`, R53 and R16; `migration-round.md`, A12 |
 | 59 | a derived gate over the bound of 1,000 expression nodes | leaves it, with a notice. The agent then makes the conditions smaller, or writes `alwaysRun` with its reason on the node, recorded in the notice | Hand edit | slice 4 | `migration-round.md`, A12; `gates.md`, ruling 8; `open-decisions-proposals.md`, E59; `design-rulings.md`, R16 |
 
 - **Steps 57, 57a and 57b leave four forms on a `judgement`'s answer:** `=== true`,
@@ -1031,7 +1031,8 @@ The 31 node had `"failIfEmpty": null` and `"ordered": false`, so step 51a wrote 
 
 The instruction also lost the 30-to-31 migration's sentence on how to write the marker
 (step 49). `judgement` stands for the 32 catalogue entry that 31's binding for the format
-leads to; the 31 bindings were not read for this example (`design-rulings.md`, R56).
+leads to; the 31 bindings were read on 2026-12-23 and name the agent `judgement` for that format
+(`design-rulings.md`, R56 and "The four checks").
 `expect.reproducible` names every leaf of the format, as on any object format, a classifier
 included (`design-rulings.md`, R2; step 40). Publish now generates one `judgement` node in the
 node that places the macro, `node.draft_plan` (part 01 § 12.1). It is asked the same text the
@@ -1186,8 +1187,8 @@ slice and refused in production until the last (`producers.md`, round 10; `triag
   51a, 53a, 57a, 57b and 58a. Steps 33a, 33b and 33c are slice 1's by their own rows.
 - **Lettered and other steps that no row places in a slice:** step 5a, step 29b and step 60a
   (not ruled); step 29a (not ruled; it reads `itemLabel`, which the renames plan
-  removes); step 37a (the first plan that changes the dialect, not the scaffold); step 40 (not
-  ruled between slices 2 and 3); step 60 (first in the line-endings plan, R153).
+  removes); step 37a (the first plan that changes the dialect, not the scaffold); step 40 (slice 3,
+  R169); step 60 (first in the line-endings plan, R153).
 - **Built before the slices:** steps 1 to 3 in the scaffold, and steps 4, 6 to 30 (29a and 29b
   excepted) and 43 in the renames plan (§§ 4.1 to 4.3 and 4.5).
 - **Slice 6 no longer holds the renames.** It "keeps the migration's last steps and the
@@ -1238,9 +1239,15 @@ What the door does (`design-rulings.md`, R59):
 - **It sends nothing to account owners.** The owner tells them (§ 2; `design-rulings.md`, R61).
 
 31's own republish path for a library break point republished the affected versions, moved
-their pins and told the owners (31 part 10 § 1.7). **Not read:** 31's code for that path
-(`design-rulings.md`, R59). R59 rules what the run's answer and each entry hold. It does not
-give their shape, or the route's name under `Operator/`.
+their pins and told the owners (31 part 10 § 1.7). **Read on 2026-12-23:** 31 built no such path.
+Its code holds the check that comes before one, `scripts/rerender-workflow-packages-v31.cs`,
+which re-renders the published corpus offline and lists differences, and an empty list of
+break points (`V31/EngineBreakPoints.cs`, "None yet"). Nothing in 31 republishes a version
+or moves a pin for a break point. So the door of R59 is new code
+(`design-rulings.md`, R59 and "31's republish path"). The scaffold makes the 32 form of the
+re-render script (`design-rulings.md`, R171). R59 rules what the run's answer and each entry hold. **Ruled since:** the route is
+`POST Operator/RepublishPackages`, with `write` absent or `false` answering a preview; the
+shape of the answer and of each entry is slice 6's plan (`design-rulings.md`, R170).
 
 An example. A model swap leaves three 32 packages in use: two public and one account's own.
 The owner starts the door. Two publish as new versions and their pins move. The third fails
@@ -1307,7 +1314,8 @@ refused.
   (`design-rulings.md`, R60).
 - **Pins to a public package move with it.** When a public package is published at 32, the
   operator pin, the production pin and every account pinned to it move to the 32 version in
-  the same step (`design-rulings.md`, R60). Not checked: whether any account is pinned to a
+  the same step (`design-rulings.md`, R60). Before the first pin moves, the switch writes a record
+  of every pin it will move (§ 10.2; `design-rulings.md`, R161). Not checked: whether any account is pinned to a
   public package today.
 - **An account's own package is not touched** (§ 2; `design-rulings.md`, R30 and R60).
 - **What outside the engine reads the format is listed by slice 6's plan,** and each is
@@ -1500,6 +1508,12 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
     (`design-rulings.md`, R118; § 4.7). Counted 2026-12-23: of 9 fixture macros, six
     move and three stay (R135).
 29. **Step 55:** what the rewriter writes before the agent chooses the new id (§ 4.8).
+30. **Ruled:** no placeholder for a struct that a later plan fills; each plan's reader
+    requires exactly the members built so far (`design-rulings.md`, R168; § 4.2).
+31. **Ruled:** step 40 is built in slice 3 and reports one line with its count
+    (`design-rulings.md`, R169; § 4.5).
+32. **Ruled:** the bulk publish door is `POST Operator/RepublishPackages`, with a preview
+    when `write` is absent; the shapes are slice 6's plan (`design-rulings.md`, R170; § 10.1).
 
 ### 14.2 Places where two notes disagree
 
@@ -1549,7 +1563,8 @@ No disagreement was found between the notes and part 01 on this topic.
     that would now be held or failed (`design-rulings.md`, "Not checked").
 12. **Withdrawn** with step 47a (`design-rulings.md`, R98; § 4.5).
 13. **Step 58a (R53):** counted on 2026-12-23: no fixture node is read by nothing.
-14. **The bulk publish door (R59):** 31's code for its republish path was not read.
+14. **The bulk publish door (R59):** read on 2026-12-23: 31 built the re-render check and
+    no republish path, so the door is new code (§ 10.1).
 15. **The switch (R60):** not checked: whether any account is pinned to a public package today.
 16. **Step 33a and the model flag (R62):** counted on 2026-12-23: no `computed` node in the
     fixtures reads a text input directly (§ 4.4).

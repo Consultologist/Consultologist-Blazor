@@ -649,9 +649,9 @@ template that reads `input.referral_letter.content` is refused at publish, becau
   `=== true`, or every read is `!== false`. The comparison is replaced by the bare read; inside
   an `and` only that term changes. A snippet's `if` that reads it in the same form is rewritten
   the same way. Any other optional boolean stays optional with `"default": null`, with a notice
-  where a macro reads it in another form (`open-decisions-proposals.md`, E82; part 09). Not
-  checked: whether 32's checker accepts a bare boolean read as a condition, beyond part 03 § 1
-  ("must type as a boolean").
+  where a macro reads it in another form (`open-decisions-proposals.md`, E82; part 09). R65
+  rules that a bare read of a required boolean is a condition (part 03 § 7); no 32 checker
+  exists yet to try it on.
 
 A worked example. `include_follow_up` in part 01 § 4 is `"format": "boolean"` with
 `"entry": { "required": true, "default": false }`. On Create the clinician sees the choice set to
@@ -689,7 +689,8 @@ Part 01 § 5.2 has the table of values. The behaviour:
   (`input-kinds.md`, § Transcripts and § Extraction).
 - **The migration writes `"channel": null` on both.** An input it makes a `transcript` input
   gets `"extract": { "format": "transcript", "ocr": false }`. A text input that had
-  `channel: image` gets the input's own format with `"ocr": true` (`design-rulings.md`, R5).
+  `channel: image` gets the input's own format with `"ocr": true`, or its element's format where
+  the input is a list (`design-rulings.md`, R5 and R112).
   The steps are part 09's.
 
 ### 2.6 `source.extract`
@@ -845,8 +846,9 @@ a document, a scan or an earlier run's deliverable. Each file has its own extrac
 `earlier_notes` accepts OCR, so it is model-derived, and a node that reads it has
 `dependsOn.model` as `true`. `consult_draft` is model-derived too, although its `ocr` is
 `false`: its extraction gives Markdown, and the document service gives a PDF's structure
-(`design-rulings.md`, R110). With `"format": "plaintext"` in its `extract` and `"ocr": false`
-it would not be (`design-rulings.md`, R50).
+(`design-rulings.md`, R110). Were the input itself `plaintext`, with `"ocr": false`,
+it would not be: `extract.format` names the input's own format, so a Markdown input cannot
+write a `plaintext` extract (`design-rulings.md`, R50 and R112).
 
 ### 2.7 The file kinds beyond the kinds table
 

@@ -935,6 +935,47 @@ Three of the 95 decisions are left: E18, E26 and E76.
 **R164 (2026-12-23), as recommended:** `kind` in `keywords.json` gains `mark`, for
 `x-patientData`, which changes no type. It amends R151 and is written into parts 01 and 02.
 
+**`clinician-sentences.md` is read through** (2026-12-23), by the agent, against R1 to R164.
+No draft contradicts a ruling. Three rows are added for rulings made after the drafts: two
+files for one single input (R111), and the rerun's verdict and its seven reasons (R155 to
+R157). Two statements about counts are corrected: the file's note on `names.md`, and the
+README's "43 new", which was 44 rows and is now 47. Still drafts only, ruled in slice 6.
+
+**Six points the read-through found unlisted are ruled (R165 to R170),** each as recommended,
+and written into parts 08 and 09: the locale in `runFacts`, who reads the log, the class of
+a list of objects, no placeholder between plans, step 40 in slice 3, and
+`Operator/RepublishPackages`.
+
+**The passages the readers were unsure of are tightened** (2026-12-23): eight loose wordings
+in parts 02, 03 and 09, and four rulings that part 08 did not carry (R42 and R43, R46, R138
+to R140, R148 with R151). The last one, "Not read: 31's code for its republish
+path", was then read on the owner's asking: 31 built the re-render check and no republish
+path, so R59's door is new code (`design-rulings.md`, "31's republish path").
+
+**R171 (2026-12-23), as recommended:** the scaffold plan also makes
+`rerender-workflow-packages-v32.cs`. Found by checking the plan: of 31's four scripts it
+copied one and named the re-render script nowhere. The plan's list of revisions owed has
+the line.
+
+**Task 10 of the scaffold plan is rewritten for R171** (2026-12-23, on the owner's word): the
+script among its files, the three tests of 31's script kept in Task 7's copy with a fourth
+on the stamp it reads, a run over one published 32 version, and a line in Verification.
+Read for it: 31's tests of the script are in `tests/V31Publish/ScriptsTests.cs`, which Task 7
+copies. **The agent first said the copied tests would fail for want of the file; that was
+wrong.** The renaming rule never changes a lowercase `v31` inside a string, so the copied
+tests would have passed while reading 31's scripts. Fixed in the plan: Task 7 copies that
+file in part and searches the whole copy for `v31`; Task 10 adds the script tests by hand
+with a test that the 32 scripts name no 31 target. Also read: the script compares a stamp
+with `PublishedStamp.SpecVersion` (line 225), which becomes 32 by the namespace rename. The rest of the plan's
+list of revisions owed is unchanged.
+
+**Counted for the scaffold's renaming rule** (2026-12-23): the nine test folders and the one
+test file Task 7 copies hold 117 lines with a lowercase `v31`, in 26 files. Nearly all name
+a contract folder (`"v31"`, `v31/conformance/...`, `agents/v31`), a script, or an activity
+(`deliver-v31`). The two V31 source folders hold about 35 more. The rule as written reaches
+none of them. **Ruled, R172:** the rule gains the whole token `v31` and the bare
+word `V31`; Tasks 5, 7 and 10 are rewritten for it.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

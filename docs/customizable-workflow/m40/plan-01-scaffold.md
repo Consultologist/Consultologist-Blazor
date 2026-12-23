@@ -18,6 +18,11 @@
 >   2026-12-16 on how the build is run (`SESSION-LOG.md`, session 15).
 > - **The raise from 31 to 32 becomes a rewriter that grows with each slice**
 >   (`migration-round.md`, A1 and A15); Task 10's function is its first form.
+> - **Task 10 also makes `scripts/rerender-workflow-packages-v32.cs`,** copied from 31's by
+>   the renaming rule (`design-rulings.md`, R171). **This one is written into Tasks 7 and 10
+>   and the Verification section below** (2026-12-23), with two additions to the renaming rule (R172) and a search in Task 7 that checks
+>   them; the other points of this list
+>   still wait for the revision.
 > - **Tasks 7 and 11 raise the packages under `migrated/`, which is the 30-to-31 migration's
 >   raw output.** Twelve packages need `hand-edits/` laid over them to publish, and three
 >   (`example-macros`, `example-macros-warnings`, `example-nested-note`) do not publish at 31
@@ -49,7 +54,7 @@ The owner ruled the shape on 2026-12-13:
 - **Nothing is merged, tagged, released or deployed by the builder.** The pull request targets `m40-build`.
 - **No 32 version is published to a public registry** while 32 is a preview (dev and production share the public registries, `docs/CONFIGURATION.md:33`).
 - **Fictional inputs only** in every test and fixture.
-- **Never a blanket `31`→`32` or `V31`→`V32` replace.** Only the renaming rule in Task 5.
+- **Never a blanket `31`→`32` replace, and never `V31`→`V32` inside a longer name.** Only the renaming rule in Task 5, whose rules 2a and 2b change the whole words `V31` and `v31` and nothing else.
 - Every task ends with `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` green.
 - Commit subjects: `Docs|Api|PackageFormat|Tests|Web (M40 scaffold): …`.
 
@@ -147,14 +152,16 @@ The owner ruled the shape on 2026-12-13:
 **The renaming rule (copied files only, in this order):**
 1. Namespaces `Consultologist.PackageFormat.V31` → `.V32`.
 2. Identifiers by whole word: `\b(I?)V31(?=[A-Z])` → `$1V32`, and a trailing `V31` on a type name → `V32`; file names likewise.
+2a. A bare `V31` as a whole word, `\bV31\b` → `V32`: a qualifier such as `V31.Templates.BodyComposer`, an enum member, and the word in a comment or a message ("V31 record sealed."). 66 lines in what is copied (`design-rulings.md`, R172).
+2b. The whole token `v31`, `\bv31\b` → `v32`, in strings, paths and comments: a contract folder (`"v31"`, `v31/conformance/…`, `agents/v31`), a script's file name (`-v31.cs`) and a Durable activity's name (`deliver-v31`, by D3). 141 lines in what is copied. It does not match `v31Branch`. By hand afterwards: `bulk-publish-v31.cs` and `restore-pins-v31.cs` are changed back wherever a copied file names them, since those scripts are not copied (`design-rulings.md`, R172).
 3. **Keep, never rename** (shared names): `RecordV31Header`, `RecordV31Progress`, `RecordV31Rows`, `RecordV31Seal`, `ConsultGenerationV31Header|Progress|Rows|Tokens|Seal`, `ConsultV31ProgressState`, `V31Progress`, `ConsultMarkdown.Pipeline31`, `Extensions31`, `EffectiveInputHashVersionAt31`, `NodeHashVersionAt31`, `WorkflowOutputHashVersionAt31`, `DeclaredInput31`.
-4. Literals by hand: `ResolveCompiler.cs:37` `SpecVersion = 32`; `PublishedStamp.cs:21` → 32; `SourceParser.cs:159` `number == 32`; `PublishedTypeRegistry.cs:20` `"package-format/v32"`.
+4. Literals by hand (a number written as `31` is never changed by a rule): `ResolveCompiler.cs:37` `SpecVersion = 32`; `PublishedStamp.cs:21` → 32; `SourceParser.cs:159` `number == 32`; `PublishedTypeRegistry.cs:20` `"package-format/v32"`.
 5. The D7 sentences say 32.
 6. Not changed: `FormatDialect.DialectId`, `PlanFormats.TextIds`, the date `9999-12-31` in `JsonLogicFunctions.cs:71`.
 
 - [ ] **Step 1:** Copy and apply the rule.
 - [ ] **Step 2:** `dotnet build Consultologist.sln`. Expected: success.
-- [ ] **Step 3:** The inverse-rename check: in a scratch directory apply the inverse of rules 1–2 to the V32 tree and `diff -r` it against V31. Expected: the only differing lines are those of rules 4–5, and the only missing files are D1's. Paste the diff into the pull request.
+- [ ] **Step 3:** The inverse-rename check: in a scratch directory apply the inverse of rules 1, 2, 2a and 2b to the V32 tree and `diff -r` it against V31. Expected: the only differing lines are those of rules 4–5 and the two script names 2b changes back, and the only missing files are D1's. Paste the diff into the pull request.
 - [ ] **Step 4:** `--filter "FullyQualifiedName~V31FrozenTests"` passes. Commit.
 
 ### Task 6: Copy the Api and admit 32 as preview
@@ -180,10 +187,12 @@ The owner ruled the shape on 2026-12-13:
 **Files:**
 - Create: `tests/V32Source`, `V32Types`, `V32Logic`, `V32Resolve`, `V32Templates`, `V32Run`, `V32Engine`, `V32Publish`, `V32Diagram` with their goldens and fixtures; `tests/V32BuiltInRenderersTests.cs` (namespaces `Consultologist.Api.Tests.V32<Area>`)
 - Not copied: `tests/V31Migration/` and any file that references D1's types; list each in the pull request.
+- `tests/V32Publish/ScriptsTests.cs` is copied in part: the tests of the publish pipeline come over (31's lines 62 to 123, and 179). The tests that read a script's file (31's lines 151 to 259) are left for Task 10, which makes the 32 scripts. The bulk publish tests (31's line 291 to the end) are not copied: `BulkPublishScript` is shared code that 31's tests already cover, and 32 has no bulk publish script (`migration-round.md`, A9).
 
 - [ ] **Step 1:** Copy by the same rule. Where a test built its package by migrating a 30 one, a new helper `tests/V32Scaffold/Raised.cs` (`Raised.From31(string fixtureName)`) raises the 31 fixture under `tests/Fixtures/ByteEquivalence/migrated/` instead (uses Task 10's function; until then the helper reads the 31 files and rewrites `specVersion` itself, and Task 10 replaces that body).
 - [ ] **Step 2:** Regenerate V32 goldens with `GOLDEN_UPDATE_V32=1` and read the diff against V31's goldens: expected differences are only the version number and the two hashes. Export conformance with `CONFORMANCE_EXPORT_V32` into the package-format checkout, push, re-pin.
-- [ ] **Step 3:** `--filter "FullyQualifiedName~Tests.V32"` green; the count of `FullyQualifiedName~Tests.V31` tests is unchanged from before this task. Commit.
+- [ ] **Step 3:** Check that nothing was missed: `grep -rn -i "v31" tests/V32* tests/V32BuiltInRenderersTests.cs`. Rules 2a and 2b change the whole words; a copied test that still named a 31 file, folder or script would read it and pass. Expected: only the keep list's names (rule 3), `v31Branch`, and any line listed in the pull request with the reason it is meant to name 31. The same search over `src/Consultologist.PackageFormat/V32` and `src/Consultologist.Api/V32` is run in Tasks 5 and 6.
+- [ ] **Step 4:** `--filter "FullyQualifiedName~Tests.V32"` green; the count of `FullyQualifiedName~Tests.V31` tests is unchanged from before this task. Commit.
 
 ### Task 8: Package doors
 
@@ -205,10 +214,12 @@ The owner ruled the shape on 2026-12-13:
 - [ ] **Step 2:** Implement by D8. Left as they are: `ConsultGenerationState.cs` ladders (`:46`, `:353`), `ConsultMarkdown.For`, `ConsultDocumentPdf`, `AccountClosure`, the 31-only operator doors.
 - [ ] **Step 3:** Run the class, `DurablePayloadReplayTests`, then the full suite. Commit.
 
-### Task 10: The 31→32 raise and its scripts
+### Task 10: The 31→32 raise, and the check and re-render scripts
 
 **Files:**
 - Create: `src/Consultologist.PackageFormat/WorkflowPackageMigration31To32.cs`, `src/Consultologist.PackageFormat/Migration32Script.cs`, `scripts/check-workflow-package-v32.cs` (from `-v31.cs`, V32 namespaces, the `v32` contract folder)
+- Create: `scripts/rerender-workflow-packages-v32.cs` (from `-v31.cs` by Task 5's renaming rule. `PublishedStamp.SpecVersion`, which the script compares a stamp's `specVersion` with at 31's line 225, is V32's 32 with no edit of that line. Rules 2a and 2b change the contract folder `"v31"` at line 64, the enum member `StampKind.V31`, and the file name in the usage line. By hand, since no rule changes a number: the header and the four messages that say "31" say 32). No new behaviour (`design-rulings.md`, R171)
+- Not copied: `scripts/bulk-publish-v31.cs`, `scripts/restore-pins-v31.cs` (D1; `migration-round.md`, A9)
 - Modify: `scripts/migrate-workflow-package.cs` (a `to == 32` block beside `:123`)
 - Test: `tests/V32Scaffold/Migration31To32Tests.cs`
 
@@ -227,8 +238,9 @@ The owner ruled the shape on 2026-12-13:
   `Migrate` rewrites only `manifest.json`'s `specVersion`; drops `resolve.json`, `lock.json`, `publish.json`; leaves every other file's bytes; refuses a manifest that `WorkflowPackageManifestJson.TryReadSpecVersion` does not read as 31 (a package below 31 is told to run `--to 31` first). `Report` fits `v32/schemas/migration-report.schema.json`: `oldVersion`, `newVersion`, no hand edits, one notice.
 
 - [ ] **Step 1:** Tests `OnlyTheManifestChanges`, `ANon31Package_IsRefused`, `A32Package_IsRefusedAsAlreadyThere`, `TheReport_FitsItsSchema`, and script tests beside `tests/V32Publish/ScriptsTests.cs`. Run: fail.
-- [ ] **Step 2:** Implement; replace the temporary body of `Raised.From31` (Task 7).
-- [ ] **Step 3:** Run the class and `FullyQualifiedName~Tests.V32`. Commit.
+- [ ] **Step 2:** Add to `tests/V32Publish/ScriptsTests.cs` the tests Task 7 left out, 31's lines 151 to 259, each `Script("…-v31.cs")` naming the `-v32` file by rule 2b: the four `TheCheckScript_…` tests, `TheRerenderScript_ListsItsUsage_ItsExits_AndComparesBothHashes`, `TheRerenderScript_WalksNestedNames_ToEveryFolderWithAStamp`, and both `[InlineData]` rows of `TheScripts_SkipLinks_FilesAndFolders_AndSaySo`. Add `The32Scripts_NameNo31Target`: neither 32 script's text holds `"v31"`, `V31` or `-v31.cs`. Run: fail, since neither file exists.
+- [ ] **Step 3:** Implement; replace the temporary body of `Raised.From31` (Task 7).
+- [ ] **Step 4:** Run the class, `FullyQualifiedName~Tests.V32Publish.ScriptsTests` and `FullyQualifiedName~Tests.V32`. Then publish one raised fixture into a scratch folder laid out as `<name>/<version>/` and run `dotnet run -v q --file scripts/rerender-workflow-packages-v32.cs -- <that folder>`. Expected: exit 0, no difference. Commit.
 
 ### Task 11: The proof that 32 behaves as 31
 
@@ -273,7 +285,7 @@ The owner ruled the shape on 2026-12-13:
 
 1. `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` are green; `.github/scripts/run-e2e.sh` is green.
 2. `V31FrozenTests`, `IdenticalTo31Tests` and the inverse-rename diff show 31 untouched and 32 identical apart from the three listed members.
-3. `dotnet run -v q --file scripts/migrate-workflow-package.cs -- --to 32 <a 31 folder>` then `dotnet run -v q --file scripts/check-workflow-package-v32.cs -- <the raised folder>` exits 0.
+3. `dotnet run -v q --file scripts/migrate-workflow-package.cs -- --to 32 <a 31 folder>` then `dotnet run -v q --file scripts/check-workflow-package-v32.cs -- <the raised folder>` exits 0. `scripts/rerender-workflow-packages-v32.cs` over a folder holding one published 32 version exits 0.
 4. On dev, after the owner's deploy with `WorkflowPackages__PreviewSpecVersions=32`: upload the raised fictional package, run it with fictional inputs, and compare its record with the same package's 31 run. A host without the setting answers S09-001 to the same upload.
 
 ## Not verified while planning (the builder reports, and stops where noted)
