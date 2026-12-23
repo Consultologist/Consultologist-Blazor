@@ -15,14 +15,17 @@ entries most likely to block a build plan.
 
 **The 215 and the 95 count the register as first written, not what is open now.** Since then 76
 of the 95 decisions are settled: 20 ruled as R41 to R61, 45 answered as a batch and 11 ruled as
-R65 to R76 (`design-rulings.md`; § 1). Nineteen are left, each a plan's matter, and none of the
-95 waits on the owner. Each settled row says so at its start.
+R65 to R76 (`design-rulings.md`; § 1). Nineteen were left then, each a plan's matter. **On 2026-12-23 the owner ruled thirteen of
+them** (R142 to R145, R147 to R153 and R155 to R159), and two were found already ruled (E88
+by R56 and R82, E91 by R60). E86, ruled in part by R99, was closed by R163. Three are left: E18 and E26 wait on
+building, and E76 is a list for slice 5's plan. None of the 95 waits on the owner. Each settled row says so.
 
 **An independent review was made on 2026-12-22** (`design-review.md`, in the folder above, with
 its five files in `design-review/`). Of its 70 distinct findings, 36 were corrected in the
 parts, 28 were ruled as R98 to R120 (three of them left to slice 5's plan: K29, K33b and K33c),
-5 are checks and 1 is a plan's matter. Of the 5 checks one is done (1-F6). The other four are
-not done, and each is an entry of § 3: what each Azure service keeps of the text it is sent
+5 are checks and 1 is a plan's matter. All 5 checks are done: 1-F6 on 2026-12-22 and the other four on 2026-12-23, with R160 to
+R162 ruled from them (`design-rulings.md`, "The four checks"). Each of the four is an entry
+of § 3: what each Azure service keeps of the text it is sent
 (R105; N21a), the deployed names of all five agents (1-F8; N45a), whether the old pins are
 saved at the switch (3-F13; N45b), and what intake does with a file whose job is refused
 (5-F18; N45c). The lettered entries were added after the register was counted, so the counts
@@ -51,9 +54,9 @@ How to read an entry:
 **Since this register was written (2026-12-22):** the 95 entries below were sorted into three
 groups (`open-decisions-proposals.md`). The 20 that were the owner's to rule are ruled, R41 to
 R61, and each row below says so; E29 is ruled in part. Of the other 56, 45 proposed answers were
-accepted as a batch and 11 were ruled (R65 to R76); each row says which. Nineteen are a
-plan's matter, and they are all that is left of the 95: E6, E16, E18, E26, E27, E49, E62, E76
-to E79, E81 and E85 to E91. N17 and N22 were checked, and R39
+accepted as a batch and 11 were ruled (R65 to R76); each row says which. Nineteen were a
+plan's matter: E6, E16, E18, E26, E27, E49, E62, E76 to E79, E81 and E85 to E91. Since
+2026-12-23 only E18, E26 and E76 are left of the 95 (R141 to R163). N17 and N22 were checked, and R39
 and R40 followed. Six points left over were ruled after that, R77 to R82: the rows of E1, E40,
 E43 and E64 and entries W1 to W3 of § 4 say what each changes. R86 to R95 followed the same
 day: W1 is closed by the pairing round, W3 is drafted, W5 is ruled in part, and N12 is started.
@@ -245,7 +248,7 @@ version's number is ruled (R27), and so is the place of its log (R26).
 | E83 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide whether the rewriter writes `email_body` on any input. | At 31 an email's body fills the input named `consult_draft`; P12 and P13 remove that rule, so without the channel a migrated package takes no body. Fact (2026-12-22): in the fixture `test/general` the input `consult_draft` is a list, and P13 puts `email_body` "only on a text input". | 09 § 14.1 (8) |
 | E84 | **Answered 2026-12-22: the proposal in `open-decisions-proposals.md` was accepted by the owner.** Decide what step 29 does with two loops over one snippet folder whose `itemLabel`s name different fields. | One `title` for each folder item cannot serve both loops. | 09 § 14.1 (14) |
 | E85 | Decide whether the rewrite of a read of an `.items` element's `label` (step 27) is a step of its own. | No ruling names it; without it a migrated rule reads a member that no longer exists. May be a plan matter. **Ruled:** a step of its own, reported in the renames line (`design-rulings.md`, R143). | 09 § 14.1 (22) |
-| E86 | **Ruled in part 2026-12-22 (`design-rulings.md`, R99):** the node is a `rendered` node after the loop that writes each heading and each item's text from the loop's `.items`; every reader of the loop's `.content` is pointed at it; the loop, its `returns` and its `format` are unchanged. Not tried on a package. Still to decide for the heading node of step 29a: its id, its `if` where the loop has one, what the step reports, and which plan builds it. Also who writes its derived members if it is built before the formatter (09 § 5). | R1 gives the rule. The node is what keeps every delivered heading unchanged, and the author finds a node they did not write. May be a plan matter. | 09 § 14.1 (24); body 09 §§ 4.3 and 6.2 |
+| E86 | **Ruled in part 2026-12-22 (`design-rulings.md`, R99):** the node is a `rendered` node after the loop that writes each heading and each item's text from the loop's `.items`; every reader of the loop's `.content` is pointed at it; the loop, its `returns` and its `format` are unchanged. Not tried on a package. Still to decide for the heading node of step 29a: its id, its `if` where the loop has one, what the step reports, and which plan builds it. Also who writes its derived members if it is built before the formatter (09 § 5). | R1 gives the rule. The node is what keeps every delivered heading unchanged, and the author finds a node they did not write. May be a plan matter. **The rest ruled 2026-12-23** (`design-rulings.md`, R163). | 09 § 14.1 (24); body 09 §§ 4.3 and 6.2 |
 | E87 | Decide the id and the shape of the `computed` node step 34 adds. | The author finds a node they did not write, and the package's reads are pointed at it. May be a plan matter. **Ruled 2026-12-23** (`design-rulings.md`, R150). | 09 § 14.1 (9) |
 | E88 | Decide the map from 31's bindings to 32's catalogue entry names, for step 39. | The entries are written fresh with snake_case names (P33); the notes give examples only. It waits on E29. May be a plan matter. **Ruled (found settled on 2026-12-23):** each 31 agent's name in snake_case, and `text_writer` for 31's `test-json` (`design-rulings.md`, R56 and R82; part 09 § 4.5, step 39). | 09 § 14.1 (10) |
 | E89 | Decide whether the rewriter writes `\r\n`, or leaves it to intake. | It decides whether a migrated folder on disk is in the stored form. May be a plan matter. **Ruled:** the rewriter writes `\r\n` itself (`design-rulings.md`, R142). | 09 § 14.1 (12); body 09 § 4.1 |

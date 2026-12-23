@@ -470,7 +470,8 @@ Date: {{ node.visit_date_text.content }}
 
 If `node.visit_date_text` is a `computed` node that reads only a date input, its
 `dependsOn.model` is `false` and the package publishes. The input's kind matters: an input that
-accepts OCR (`"ocr": true`) or is a transcript is model-derived, and a node that reads it gets
+accepts OCR (`"ocr": true`), is a transcript, or whose extraction gives Markdown (R110) is
+model-derived, and a node that reads it gets
 `"model": true` (`design-rulings.md`, R50; part 01 § 6.5). Every text input of a migrated
 package is such an input (part 09, step 33a). If an author later makes that node read an agent node's
 output, the formatter writes `"model": true` on it, and publish refuses the deliverable.
@@ -485,13 +486,14 @@ A deliverable ends in one of five states. 32 keeps 31's five and their order of 
 | `skipped` | the header `if` did not hold | goes on | nothing |
 | `failed` | composed empty with `onEmpty.action` `fail`, or the render failed | fails, naming the deliverable | nothing to release |
 | `held` | composed empty with `onEmpty.action` `hold` | goes on | nothing to release |
-| `blocked` | its gate check returned `pass: false`, or could not run | goes on | the clinician may release it for seven days (§ 6) |
+| `blocked` | its gate check returned `pass: false`, or could not run | goes on | the clinician may release it for seven days, except in a job that failed (§ 6; R43) |
 | `released` | composed, and its check passed, was skipped by its own `if`, or is `null` | goes on | a delivery result for each destination (§ 5) |
 
 - **`blocked` is a state; "not sent" is a delivery result** (31 part 06 § 7).
 - **A blocked deliverable is kept.** Its row holds its composed hash, and its text is kept for
   seven days (31 part 08 § 10; `review-delivery.md`, "Read in the code").
-- **What 32 changes: every block can be released by the clinician** (§ 6). At 31 a blocked
+- **What 32 changes: a block can be released by the clinician,** except in a job that
+  failed (§ 6; `design-rulings.md`, R43). At 31 a blocked
   deliverable is never delivered.
 - **A test names a state** in `expect.deliverables` (part 01 § 14.3).
 
@@ -731,8 +733,8 @@ macro's `question` (`design-rulings.md`, R64). The table above has the row.
   31 the service mailbox keeps every sent message with its attachments: for one to eight
   days since 2026-12-23, by the mailbox's retention policy, and for 30 days before
   (`docs/CONFIGURATION.md`; `design-rulings.md`, R121). The change
-  is in shared code, so it applies to 31 jobs too. **Not checked:** whether anyone relies on
-  Sent Items to trace a sent message (`review-delivery.md`, "Not checked").
+  is in shared code, so it applies to 31 jobs too. **Ruled:** nothing replaces Sent Items for tracing a
+  sent message; the owner says nobody used it for that (`design-rulings.md`, R128).
 - **The intake mailbox's retention tag is one day, done on 2026-12-23.** The policy covers
   every folder: the inbox, the accepted messages, the refused ones and Sent Items. It was 30
   days. R101 ruled seven; R121 made it one, since Exchange applies tags about once in seven
@@ -771,7 +773,8 @@ The same job on an account with no document password sends the link-only message
 ## 6. The release of a blocked deliverable
 
 At 31 a blocked deliverable is withheld and never delivered. At 32 the clinician has the final
-say on every blocked deliverable (`review-delivery.md`, ruling 3).
+say on every blocked deliverable, except in a job that failed (`review-delivery.md`,
+ruling 3; `design-rulings.md`, R43).
 
 ### 6.1 The rules
 
@@ -1049,8 +1052,9 @@ input's default (`package-questions.md`, P10 to P14). For this part:
   §§ 10.4 and 10.7).
 - **One file that matches no input refuses the whole message,** and the sender is told the
   count and each file's kind, never a file's name (`design-rulings.md`, R96). A file fills the input whose id equals the file's name before its extension, with case
-  ignored and nothing else changed, and every input kind is matched the same way
-  (`design-rulings.md`, R54). So no job starts and nothing is delivered. Part 02 has the
+  ignored, and every input kind is matched the same way. Numbered files fill a list input
+  in order, a file named after an input wins over the email's body, and two files for one
+  single input refuse the message (`design-rulings.md`, R54 and R111). So no job starts and nothing is delivered. Part 02 has the
   matching. **Not counted:** how often senders attach unnamed files today.
 - **A job whose every deliverable is blocked or held still sends the link-only message** of
   § 5.2 (31 part 06 § 8).
@@ -1206,8 +1210,9 @@ Delivery, release, copy and the log:
   Whether two renders of one PDF give the same bytes was not measured, so a holder can check
   the file that was sent, and nobody can yet re-make it (`review-delivery.md`, "Not
   measured").
-- **Stopping the save to Sent Items** was ruled without checking whether anyone relies on it
-  to trace a sent message. Copies are still made there until slice 5 is built
+- **Stopping the save to Sent Items:** nobody used it to trace a sent message, by the owner's
+  word (R128). Not checked: whether a reply to an email sender is recorded anywhere but the
+  log. Copies are still made there until slice 5 is built
   (`review-delivery.md`, "Not checked"). What the mailbox holds is read in
   `docs/CONFIGURATION.md`: every folder, Sent Items among them, for one to eight days.
 - **The intake mailbox's shorter retention** (`design-rulings.md`, R101, R121, R122) is done

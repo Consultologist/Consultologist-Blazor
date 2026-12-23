@@ -916,6 +916,22 @@ parts 04, 08 and 09: 24 hours at a service is acceptable with `loggingOptOut` an
 after each result; the switch records the pins it moves; a refused job's file is deleted at
 the refusal, with a daily sweep behind it.
 
+**The revised design parts were read through** (2026-12-23). Five readers each read one or
+two parts against R1 to R162; the agent checked each finding against the text before changing
+it. About 110 stale passages are corrected in parts 01 to 09, `index.md`, `CONVENTIONS.md`
+and part 10's opening: counts made on 2026-12-23 that parts still called "not counted", R82's
+check (answered by R134), the services' retention (R160), the `bulk-load` route (called, not
+only read), R89's correction, R110's limit on the `ocr: false` way out, and today's rulings
+where an older passage still said "not ruled". **Left as found:** three "not ruled" body
+items of part 08 and three of part 09 that their last sections do not list again; nine
+passages the readers marked unsure; and places where a ruling is stated in one part and
+only absent, not contradicted, in another. Also found: four of the 95 decisions are left,
+not three, since E86 is ruled in part. `clinician-sentences.md` is not read through yet.
+
+**E86 is closed by R163** (2026-12-23), as recommended: the heading node is `<loop id>_text`,
+carries the loop's `if`, is reported by one notice each, and is built in the renames plan.
+Three of the 95 decisions are left: E18, E26 and E76.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

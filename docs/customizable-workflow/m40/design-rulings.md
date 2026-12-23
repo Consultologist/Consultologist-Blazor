@@ -1252,3 +1252,14 @@ Facts only; three questions go to the owner from them.
 - **R162. A file whose job is refused at its start is deleted in the request that refuses
   the job.** A daily sweep deletes any file bytes more than 24 hours old that belong to no
   started job, for the case where that delete fails.
+
+### The rest of E86, the heading node of step 29a (ruled 2026-12-23), as recommended
+
+- **R163. The heading node's id, `if`, report and plan.** Its id is the loop's id with
+  `_text`, with a hand edit if that id is taken. It carries the loop's own `if`, copied; a
+  loop inside another loop gets its node beside it, inside the same body. The step writes
+  one notice for each node added, naming it and the number of reads moved to it. It is
+  built in the renames plan, since it must run before `itemLabel` is removed, and the
+  rewriter writes the node's derived members itself. Measured on the scratch copy of the
+  fixtures, by a text match: 40 loops in 24 packages, every one with its `.content` read,
+  none with an `if`, two inside another loop. This closes E86, which R99 ruled in part.

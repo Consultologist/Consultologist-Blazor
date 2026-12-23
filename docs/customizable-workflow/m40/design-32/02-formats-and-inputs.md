@@ -580,6 +580,9 @@ The refusal sentences for audio, email, DICOM and archives are not written yet
   uploaded, and the spec states which hidden content is not removed: tracked changes, comments
   and properties (`input-kinds.md`, § The file model).
 - **Retention.** File bytes are stored with the job's retained text and deleted after 7 days.
+  A file whose job is refused at its start is deleted in the request that refuses it, with a
+  daily sweep behind that (`design-rulings.md`, R162; part 08 § 7.5). What the converter, the
+  OCR service and speech-to-text keep of a file is in part 04 § 3.3 (R160).
   They are never in telemetry. The hash is kept permanently (`input-kinds.md`, § The file model).
 - **No 31 package changes meaning** (`input-kinds.md`, § The file model).
 
@@ -702,7 +705,8 @@ unasked (`input-kinds.md`, § Extraction).
 - **`format` names the input's own format, except that a list input names its element's
   format, and a transcript names itself** (`design-rulings.md`, R112; `package-questions.md`,
   P15 and P16). A transcript is a list of turns and still writes `"format": "transcript"`. A
-  rows input is a list input: `lab_rows` writes `"format": "lab_row"` (§ 5).
+  rows input is a list input: the input `lab_results`, of format `lab_rows`, writes
+  `"format": "lab_row"` (§ 5).
 - **Where the input's value is the file itself, `format` names the text format its `.content`
   is given in:** `plaintext` or block Markdown on a `document`, `plaintext` only on an `image`
   (`input-kinds.md`, § Extraction; `design-rulings.md`, R3).
@@ -724,7 +728,7 @@ What it means for each kind of input:
 | block Markdown | `{ "$ref": "markdown", "x-layout": "block" }` | `true` or `false` | Markdown from the converter (§ 3). A `.content` read of it stands alone on its line | `input-kinds.md`, § Extraction |
 | a list of a text format | the element's format | `true` or `false` | each element is typed text, a document or an earlier run's deliverable, in the order sent | `package-questions.md`, P16; `input-kinds.md`, § Arrays and limits |
 | `transcript` | `transcript`: it names itself, though its value is a list | `false` | the turns (§ 4) | `package-questions.md`, P15; `design-rulings.md`, R112 |
-| a list of rows | the element's format, one row's: `lab_row` for the input `lab_rows` | `false`, since no page is read | the rows of a CSV or XLSX file (§ 5) | `design-rulings.md`, R112; `input-kinds.md`, § The spreadsheet door |
+| a list of rows | the element's format, one row's: `lab_row` for the input `lab_results`, whose format is `lab_rows` | `false`, since no page is read | the rows of a CSV or XLSX file (§ 5) | `design-rulings.md`, R112; `input-kinds.md`, § The spreadsheet door |
 | `document` | `plaintext`, or `{ "$ref": "markdown", "x-layout": "block" }` | `true` or `false` | the file's text as `.content`, beside `.value` | `input-kinds.md`, § Extraction; `design-rulings.md`, R3 |
 | `image` | `plaintext` | `true`; `false` is refused at publish | its OCR text as `.content`, beside `.value` | `input-kinds.md`, § Extraction; `design-rulings.md`, R3; `open-decisions-proposals.md`, E13 |
 
@@ -786,8 +790,7 @@ A template may then read `input.referral_letter.content`, and `.value` still sen
   input (`design-rulings.md`, R62); where its extraction gives Markdown the input stays
   model-derived all the same (`design-rulings.md`, R110). Agent nodes are model-derived
   already; choices, numbers and dates are not text inputs (`design-rulings.md`, R62). R110
-  changes no fixture: every migrated text input is model-derived already. Not counted: how many `computed` nodes in the fixtures
-  read a text input directly.
+  changes no fixture: every migrated text input is model-derived already. No `computed` node in the fixtures reads a text input directly. Counted 2026-12-23: none in the 22 fixtures that publish at 31; the three that do not publish were not counted (`design-rulings.md`, "The facts left uncounted").
 - **Typed inputs and extracted documents are converted to `\r\n` on arrival**
   (`quick-rulings.md`, #1465, point 5). The line endings of extracted documents were not measured.
   A lone `\r` in them is converted; in a package file it is refused, as at 31
@@ -1461,7 +1464,11 @@ No disagreement with part 01 was found for this topic.
   is one day and says nothing yet about variation over days; later days are still to run, on
   the days a session is open. **Not checked:** that the Document Intelligence resource used
   (the one in Canada Central) is the one the engine uses; a scanned page from a real scanner;
-  a DOCX (`design-rulings.md`, "R89, day one").
+  a DOCX (`design-rulings.md`, "R89, day one"). **Corrected the same day:** the design's
+  Markdown route is Content Understanding, so the check gained a second part,
+  `prebuilt-layout` at API `2025-11-01`; two runs nine seconds apart gave the same
+  structured result for both files. Not checked for it: the processing location the call
+  used (`design-rulings.md`, "R89, corrected the same day").
 - **The four extra file kinds** (P18): whether anyone uses them; whether the service takes TIFF.
 - **Unnamed attachments refused** (P14; `design-rulings.md`, R54): how often they are sent was
   not counted.
@@ -1469,8 +1476,8 @@ No disagreement with part 01 was found for this topic.
   with `channel: image` was not checked.
 - **The email door's two kept rules** (`design-rulings.md`, R111): read by the reviewer in the
   intake code; the agent did not open it.
-- **Every migrated text input is model-derived** (`design-rulings.md`, R62; § 2.6): how many
-  `computed` nodes in the fixtures read a text input directly was not counted.
+- **Every migrated text input is model-derived** (`design-rulings.md`, R62; § 2.6): counted on
+  2026-12-23: no `computed` node in the 22 fixtures that publish reads a text input directly.
 - **The join and the inline wording** (#1522): one model, the closed-weight stand-in, and one
   task.
 - **The choice of libse:** the engine's fixtures and three more files.

@@ -653,10 +653,15 @@ claim on `standard_year`.
 - **Every outside service that is sent patient text must be known to keep it no longer than it
   needs to answer.** The design states what each one keeps, from the service's own
   documentation: the detector, the converter, the OCR service and speech-to-text. One that
-  keeps more comes back to the owner. The agent owes the facts before the plans of slices 1
-  and 2, and no member is added to a detector's entry until then
-  (`design-rulings.md`, R105; part 04 §§ 3.3, 4.2 and 5.4). **Not checked:** what each Azure
-  service keeps by default. So this part states no fact for any of the four yet.
+  keeps more comes back to the owner (`design-rulings.md`, R105; part 04 §§ 3.3, 4.2 and 5.4).
+  **Read 2026-12-23** in Microsoft's page for each, not measured: Speech's fast
+  transcription keeps nothing; Document Intelligence keeps the file and the result for 24
+  hours and Content Understanding the result for up to 24 hours, each with a delete
+  operation; the Language service keeps a result for 24 hours and logs input text for 48
+  hours unless `loggingOptOut` is set. **Ruled:** that is acceptable when the engine sets
+  `loggingOptOut` on every detector request, calls the delete operation as soon as it has
+  read each result, and logs a failed delete with no patient text
+  (`design-rulings.md`, R160).
 - **File bytes are never in telemetry** (`input-kinds.md`, § The file model).
 - **Kept from 31:** no clinical text in telemetry; the engine's own activities log the package's
   `resolveHash` and no output hash; peak concurrency goes to telemetry only
@@ -850,6 +855,8 @@ The reasons for `cannot_compare` that the rulings give:
 | a different engine version | `producers.md`, rounds 7 and 11 |
 | different reads: what the node read is not the same | `producers.md`, round 11 |
 | a profile that changed between the two jobs, for the nodes that read it | `producers.md`, round 11 |
+| a `retrieve` whose edition changed (`edition`) | `design-rulings.md`, R155; § 10.3 |
+| an extraction under a new service version (`service_version`) | `design-rulings.md`, R155; § 10.3 |
 
 Two reasons round 11 listed have fallen away: "the earlier value gone after seven days" and "a
 number or date leaf with no hash of its own". The whole-output hash stays for life, and a
@@ -1097,8 +1104,9 @@ A `for` node's entry, the same way:
 | the job id in a PDF's footer | yes | yes: PDFs are made in shared code | `review-delivery.md`, ruling 14; `open-decisions-proposals.md`, E68 |
 
 Until ruling 5 is built, the service mailbox keeps every sent message with its attachments,
-past the seven-day rule. **Not checked:** whether anyone relies on it to trace a sent message
-(`review-delivery.md`, "Not checked").
+past the seven-day rule. **Since 2026-12-23** the mailbox's one-day tag covers Sent Items
+too, and nothing replaces it for tracing: the owner says nobody used it for that
+(`design-rulings.md`, R121, R122 and R128).
 
 **The intake mailbox is outside the record, and holds patient text too.** Every message that
 comes in stays there with its body and attachments, accepted or refused. Since 2026-12-23 the
@@ -1136,7 +1144,7 @@ messages too, and it is about the product as it runs today, not only 32 jobs
 | Telemetry | the length and SHA-256 of every prompt and every reply | the reply's hash is no longer logged; for a 32 job the prompt's hash is not sent either, only its length | `patient-data.md`, ruling 14; `design-rulings.md`, R108 |
 | A check's `message` | kept for life (`failWith` sentences) | kept for life, as an exception to the leaf rule; publish refuses one built from data. Not checked: whether 31 already refuses that | `design-rulings.md`, R106 |
 | A value sent to an outside service | no `detect` or `retrieve` node | in the request's body only; nothing from a job is written in an address | `design-rulings.md`, R104 |
-| What an outside service keeps | not stated | each service sent patient text must be known to keep it no longer than it needs to answer; the facts are owed before the plans of slices 1 and 2 | `design-rulings.md`, R105 |
+| What an outside service keeps | not stated | each service sent patient text must be known to keep it no longer than it needs to answer; up to 24 hours is acceptable when the engine sets `loggingOptOut`, deletes each result once read, and logs a failed delete | `design-rulings.md`, R105 and R160 |
 | The release reason's text | no release | stored with the job's text, removed seven days after the job, readable by the job's owning account | `design-rulings.md`, R107 |
 | A blocked deliverable | never delivered; "a later release" left to Milestone 40 | releasable by the clinician; the release is an `events` entry | `review-delivery.md`, ruling 3 |
 | Delivered bytes | not hashed | the plain-text projection and the bytes sent are hashed | `review-delivery.md`, ruling 4 |
@@ -1206,9 +1214,9 @@ messages too, and it is about the product as it runs today, not only 32 jobs
     (`design-rulings.md`, R108; § 8).
 27. **Ruled:** every argument of a `detect` or `retrieve` node goes in the request's body
     (`design-rulings.md`, R104; § 8).
-28. **What each outside service keeps of the patient text it is sent.** The rule is ruled; the
-    facts are a check the agent owes before the plans of slices 1 and 2
-    (`design-rulings.md`, R105; § 8).
+28. **What each outside service keeps of the patient text it is sent.** The rule is ruled, and
+    the facts were read on 2026-12-23 and ruled acceptable on three conditions
+    (`design-rulings.md`, R105 and R160; § 8).
 29. **Ruled:** `pair` and `join` leave 32 and are never in `requires.operations`
     (`design-rulings.md`, R116; § 12.2).
 
@@ -1233,7 +1241,11 @@ messages too, and it is about the product as it runs today, not only 32 jobs
   is one day and says nothing yet about variation over days; later days are still to run, on
   the days a session is open. **Not checked:** that the Document Intelligence resource used
   (the one in Canada Central) is the one the engine uses; a scanned page from a real scanner;
-  a DOCX (`design-rulings.md`, "R89, day one").
+  a DOCX (`design-rulings.md`, "R89, day one"). **Corrected the same day:** the design's
+  Markdown route is Content Understanding, so the check gained a second part,
+  `prebuilt-layout` at API `2025-11-01`; two runs nine seconds apart gave the same
+  structured result for both files. Not checked for it: the processing location the call
+  used (`design-rulings.md`, "R89, corrected the same day").
 - **The count of characters that differ from a PDF's text layer:** how often the texts differ
   is not measured, and the one measured file is not on the planning machine
   (`package-questions.md`, P22 and P23).
@@ -1247,7 +1259,8 @@ messages too, and it is about the product as it runs today, not only 32 jobs
 - **R104:** the SNOMED lookup's second route was read in the server's route list and not
   called; whether the engine's telemetry records the query string of outgoing requests today
   was not checked (§ 8; part 04 § 5.3).
-- **R105:** what each Azure service keeps by default was not checked (§ 8).
+- **R105 and R160:** what each Azure service keeps was read in Microsoft's pages, not
+  measured; four points under it are still unchecked (part 04 § 13.3; § 8).
 - **R106:** whether 31 already refuses a check `message` built from data was not checked
   (§ 7.2).
 - **Byte-for-byte PDFs** are not measured; the unencrypted PDF has no hash for that reason and

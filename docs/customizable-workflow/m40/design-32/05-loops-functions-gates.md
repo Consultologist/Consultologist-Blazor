@@ -1035,8 +1035,9 @@ patients" is dropped, and a notice names the unwrap.
   (`gates.md`, "Read and counted"; `audit.md`, "What the 25 fixture packages are"). `audit.md`'s
   corrected table does not hold them, so they are not repeated here.
 - **Not read: the live packages** (`gates.md`, "Read and counted").
-- **Not counted: how many fixture nodes nothing reads,** which R53 refuses without `alwaysRun`
-  (`design-rulings.md`, R53).
+- **Counted 2026-12-23: no fixture node is read by nothing,** of the 184 nodes in the 22
+  fixtures that publish at 31; the three that do not publish were not counted
+  (`design-rulings.md`, R53 and "The facts left uncounted").
 - **Not tried on a model: any of round B,** which holds the classifier rulings P2, P4, P7 and P8
   that § 7.10 uses (`package-questions.md`, round B).
 - **Not re-checked: round 8's conditions for combining classifiers against macros with different
@@ -1184,7 +1185,8 @@ No disagreement was found between the notes and part 01 on this topic.
 - **The gate for nested loops** (`design-rulings.md`, R69): neither fixture that nests loops
   has the case today. `producers.md` round 6 was read only through this part
   (`open-decisions-proposals.md`, E58, "Not checked").
-- **A node that nothing reads** (`design-rulings.md`, R53): not counted in the fixtures.
+- **A node that nothing reads** (`design-rulings.md`, R53): counted on 2026-12-23, none in the
+  22 fixtures that publish at 31.
 - **`alwaysRun` on a gate over the size bound** (`open-decisions-proposals.md`, E59): rests on
   one reading of A12's words (§ 7.7).
 - **The closed list of cases with no derivable gate** (`open-decisions-proposals.md`, E60):

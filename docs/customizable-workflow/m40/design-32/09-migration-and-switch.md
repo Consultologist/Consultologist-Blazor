@@ -49,8 +49,8 @@ migration follows (`package-format-v31/10-migration-and-tools.md`). Nothing here
 
 What the author sees: the migrated package as a folder, and a report with the notices and the
 hand edits. A job's record holds nothing of the migration. At 31 the report was attached to the
-version's publish record (31 part 10 § 1.5). **Not ruled:** where the 32 report is kept
-(§ 14.1).
+version's publish record (31 part 10 § 1.5). **Ruled:** the 32 report is kept the same
+way (`design-rulings.md`, R145; § 1.2).
 
 ### 1.2 The report
 
@@ -248,7 +248,8 @@ caveats in § 9.2. The 32 shapes are in part 01 § 19.
 | 26 | a read of a labelled choice's title, `input.<id>.title` or `node.<id>.title` | `input.<id>.value.title`, `node.<id>.value.title`. No fixture has the old read | `names.md`, H32 |
 | 27 | a read of `label` on an element of a loop's `.items` | `title` | `names.md`, H23, read with ruling 3; `design-rulings.md`, R143 |
 
-Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (§ 14.1).
+Step 27 follows from H23 and ruling 3, and is ruled a step of its own, reported in the
+renames line (`design-rulings.md`, R143).
 
 - **Step 15 writes `prompt.ordered`, and step 45 owns the move into `markers`.** The names
   round put the three prompt members in one struct, `prompt: { format, parts, ordered }`
@@ -269,7 +270,7 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
 |---|---|---|---|---|---|
 | 28 | `"title": ""` is written wherever a title is now required and none existed: every `index.json`, every format file and each field in it (a field is a property of an object, at any depth; an array's `items` schema and a `$defs` entry need none: `open-decisions-proposals.md`, E7), every test file, and a folder item with no named field (step 29) | Mechanical | not ruled | the renames plan | `names.md`, H15, H18, H19 and H22 |
 | 29 | A snippet folder item's header becomes `{ "title": …, "value": { … } }`: its fields move under `value` (part 01 § 13.3). The field that a loop's `itemLabel` named is copied into the item's `title`, and the field stays in place under `value` | Mechanical | not ruled | the renames plan | `names.md`, H21 and H22 |
-| 29a | For each loop whose `.content` is read, one `rendered` node is added after the loop. The loop, its body and its `returns` are left alone. The node's body goes over the loop's `.items` and writes, for each item, `## ` and the heading, a blank line, then the item's text (the element's `content`). The heading is the element's `item.value.<field>`, where `<field>` is the field the loop's `itemLabel` named. Where `itemLabel` named none, or the item is a folder's, the heading is the element's `title`. Every reader of the loop's `.content` is pointed at the new node's `.content`. Not tried on a package | Mechanical | not ruled | not ruled; it reads `itemLabel`, which step 30 removes in the renames plan (§ 14.1) | `design-rulings.md`, R1 and R99 |
+| 29a | For each loop whose `.content` is read, one `rendered` node is added after the loop. The loop, its body and its `returns` are left alone. The node's body goes over the loop's `.items` and writes, for each item, `## ` and the heading, a blank line, then the item's text (the element's `content`). The heading is the element's `item.value.<field>`, where `<field>` is the field the loop's `itemLabel` named. Where `itemLabel` named none, or the item is a folder's, the heading is the element's `title`. Every reader of the loop's `.content` is pointed at the new node's `.content`. Not tried on a package The node's id is the loop's id with `_text` (a hand edit if taken), and it carries the loop's own `if` | Mechanical | one notice for each node added, naming it and the number of reads moved to it | the renames plan, before step 30 removes `itemLabel` | `design-rulings.md`, R1, R99 and R163 |
 | 29b | Where two loops over one snippet folder have `itemLabel`s that name different fields, step 29 copies neither field. The rewriter writes `"title": ""` on each item of that folder. Each loop's heading node (step 29a) reads the element's `item.value.<the field that loop named>`, not its `title`, so each heading is the one step 29a writes for that field. The agent then chooses each item's `title` and records the choice | Hand edit | a notice that names the folder, the two loops and the two fields | not ruled (§ 14.1) | `open-decisions-proposals.md`, E84; `names.md`, H22; `design-rulings.md`, R1 |
 | 30 | `itemLabel` is removed from every loop, after steps 29, 29a and 29b have read it | Mechanical | each loop over data whose `itemLabel` named a field is listed, saying its items are now numbered | the renames plan | `names.md`, H16 and H31 |
 
@@ -372,9 +373,11 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
 - **Step 33a makes every migrated text input model-derived.** It writes `"ocr": true`, and an
   input that accepts OCR is model-derived (`design-rulings.md`, R50). So a `computed` node
   that reads such an input directly is recorded `dependsOn.model: true` (step 46). An author
-  who wants `false` writes `"ocr": false` on that input. Agent nodes are model-derived
-  already; choices, numbers and dates are not text inputs (`design-rulings.md`, R62). Not
-  counted: how many `computed` nodes in the fixtures read a text input directly.
+  who wants `false` writes `"ocr": false` on that input; where the extraction gives
+  Markdown, the input stays model-derived whatever `ocr` says (R110). Agent nodes are model-derived
+  already; choices, numbers and dates are not text inputs (`design-rulings.md`, R62).
+  Counted 2026-12-23: no `computed` node in the 22 fixtures that publish reads a text input
+  directly.
 - **Step 34's text may differ from 31's.** The library that reads the files decodes entities
   early, and the flattened text is pinned by new goldens (`input-kinds.md`, § Transcripts).
   `transcript_text` writes `\r\n` between turns, as every stored text
@@ -433,7 +436,7 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
 | # | Step | Kind | Reports | Built in | Ruling |
 |---|---|---|---|---|---|
 | 38 | Every flow node gets `"if": null`; every node gets `"alwaysRun": null`. A check and a check loop get no `alwaysRun` (`design-rulings.md`, R47 and R63) | Mechanical | not ruled | slice 4 (#1592, #1547) | `migration-round.md`, A11 |
-| 39 | Every agent node gets `using`, from the 31 bindings, with no approval step: each format has exactly one agent there. The name written is the 31 agent's name in snake_case (`judgement`, `classification`, `concept_extraction`, `custom_json`), and `text_writer` for 31's `test-json`, after the one check of R82 | Mechanical | not ruled | slice 2 (#1586) | `producers.md`, round 10; `design-rulings.md`, R29, R56 and R82 |
+| 39 | Every agent node gets `using`, from the 31 bindings, with no approval step: each format has exactly one agent there. The name written is the 31 agent's name in snake_case (`judgement`, `classification`, `concept_extraction`, `custom_json`), and `text_writer` for 31's `test-json`; R82's check is answered by R134 | Mechanical | not ruled | slice 2 (#1586) | `producers.md`, round 10; `design-rulings.md`, R29, R56 and R82 |
 | 40 | `expect.reproducible` takes its per-leaf form on an object format: an object that names every leaf, a nested leaf by its path, a list as one leaf. On an agent node, a classifier included: the node's 31 value on every leaf. On a `computed` or `rendered` node, a check included: every leaf `true` | Mechanical | not ruled | not ruled between slice 2 (#1466) and slice 3 (the per-leaf record) | `migration-round.md`, A11; `producers.md`, round 7; `design-rulings.md`, R2 |
 | 41 | `"reads": {}` is written in `expect` on every node, check and deliverable. A deliverable's `expect` holds `reads` alone | Mechanical | not ruled | slice 2 (#1478) | `migration-round.md`, A11; `names.md`, G16 |
 | 42 | Every `computed` and `call` node gets `"onEmpty": { "action": "accept", "sentence": false }`. A check gets none: it is a `computed` leaf that carries no `onEmpty` (part 07 § 1.2) | Mechanical | not ruled | slice 3 (#1593) | `migration-round.md`, A11; `design-rulings.md`, R47 |
@@ -455,13 +458,12 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
   | `concept-extraction` | `concept_extraction` |
   | `custom-json` | `custom_json` |
 
-  The 31 spellings are as part 04 § 12 gives them; the 31 catalogue was not read for this
-  table.
-- **The agent `test_json` is renamed `text_writer`, in the renames plan,** after one check:
-  whether the catalogue name must equal the name the agent is published under in the model
-  service. If it must, the rename reaches a deployed name and waits for the owner, and step 39
-  writes `test_json` until then (`design-rulings.md`, R82). **Not checked:** whether the two
-  names must be equal.
+  The 31 spellings are as part 04 § 12 gives them; the 31 bindings were read on
+  2026-12-23 and hold these five names (`design-rulings.md`, "The four checks").
+- **The agent `test_json` is renamed `text_writer`, in the renames plan.** R82's check is
+  made: the catalogue name need not equal the deployed name, since each entry holds its
+  deployed name in a member of its own, so step 39 writes `text_writer`
+  (`design-rulings.md`, R82 and R134).
 - **Publish checks each `using` that step 39 writes against the 32 entry's own members.** The
   entry must list the node's producer in `producers`, and the node's format in `formats`, or
   carry `"anyPackageFormat": true` for a package's own format, as `custom_json` does
@@ -471,9 +473,9 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
 - **Step 46 writes `dependsOn.model: true` on a `computed` node that reads a migrated text
   input directly.** Step 33a wrote `"ocr": true` on every text input, so each is model-derived
   (`design-rulings.md`, R50 and R62; § 4.4). The author's way out is `"ocr": false` on the
-  input. An agent node is model-derived already, and a choice, a number or a date is not a
-  text input, so nothing changes for them (`design-rulings.md`, R62). Not counted: how many
-  `computed` nodes in the fixtures read a text input directly.
+  input, except where the extraction gives Markdown (R110). An agent node is model-derived already, and a choice, a number or a date is not a
+  text input, so nothing changes for them (`design-rulings.md`, R62). Counted 2026-12-23: none in the
+  22 fixtures that publish.
 - **Step 47a is withdrawn.** It added `pdf` to a folder listing `email` without it. 31's
   `email` kind already sends a link-only message and never reads the document password; only
   `pdf` attaches (read in `src/Consultologist.Api/V31/DeliveryChannels.cs`). So a folder's
@@ -576,8 +578,9 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
 - **After step 53a the agent may split the macro into one for each placing node,** each with
   its own `classifier` and a shared snippet, and records that choice. A hand-written
   classifier node read by a macro's `if` stays allowed (`open-decisions-proposals.md`, E46;
-  `migration-round.md`, A10). Not checked: 0 of 25 fixtures have the case. 8 macros read a
-  `judgement` node's answer and each reads exactly one. At 31 the case was itself a hand edit
+  `migration-round.md`, A10). Not checked: 0 of 25 fixtures have the case. 9 macros read a
+  `judgement` node's answer and each reads exactly one (counted again on 2026-12-23; the
+  earlier count was 8). At 31 the case was itself a hand edit
   (A10-078), so a published 31 package has it only where the editor chose a condition.
 - **The answers may still change.** At 32 `answer` may be `null`, which leaves the macro
   unoffered, and the question is placed after the body (`producers.md`, round 8;
@@ -659,8 +662,8 @@ exists, and otherwise leaves a hand edit with a notice** (`migration-round.md`, 
 
 - **Step 58a keeps what 31 did.** A node with `alwaysRun` runs on every job, as every node
   nothing reads did at 31. R53 widens gates ruling 10, which allowed `alwaysRun` only where no
-  gate can be derived (`design-rulings.md`, R53). Not counted: how many fixture nodes nothing
-  reads.
+  gate can be derived (`design-rulings.md`, R53). Counted 2026-12-23: none of the 184 nodes in
+  the 22 fixtures that publish, so step 58a acts on no fixture.
 
 Other rules a migrated package can break, with no step of their own. A12's general rule
 covers them, and no ruling says which side of it each falls on (§ 14.1):
@@ -692,7 +695,8 @@ covers them, and no ruling says which side of it each falls on (§ 14.1):
   five other files of `Harness/` and not these (`plan-01-scaffold.md`, D1). **Ruled:** a script
   of its own calls it at 32, since 31's caller is part of the 30-to-31 migration, which is
   not copied (`design-rulings.md`, R153).
-- **Not ruled:** a test an author wrote, in a package migrated on request (§ 2). Only steps 28
+- **Ruled:** a test an author wrote gets a hand-edit notice (`design-rulings.md`, R153). The
+  rest of this bullet is why: such a test sits in a package migrated on request (§ 2). Only steps 28
   and 60a touch it. Nothing moves the keys of its `outputs` when step 51 removes a node or
   step 54 moves one, and nothing numbers the markers in its stubs. A13 says the rewriter
   migrates test files; A20 reads A13 as the snapshot only. No fixture has such a test.
@@ -713,7 +717,7 @@ covers them, and no ruling says which side of it each falls on (§ 14.1):
 | # | Work | Who | When | Ruling |
 |---|---|---|---|---|
 | 61 | The four concept nodes (`extract_patient_concepts`, `identify_problem`, `create_typical_trajectory`, `create_patient_trajectory`, in `general`, `test/general`, `example-two-documents` and `example-v12-constructs`) are rewritten as `detect`, `retrieve` and `computed` nodes | an agent, as content work | slice 2, after `retrieve` and `detect` | `migration-round.md`, A14; `producers.md`, round 9; `triage.md` |
-| 62 | `example-macros`, `example-macros-warnings` and `example-nested-note` are rewritten for 32 | an agent, as content work; the agent chooses `example-nested-note`'s `max` and reports it in the notice | slice 6, among the migration's last steps | `migration-round.md`, A21; `design-rulings.md`, R60 and R80 |
+| 62 | `example-macros`, `example-macros-warnings` and `example-nested-note` are rewritten for 32 | an agent, as content work; `example-nested-note`'s `max` values are 16 and 16 (R136), reported in the notice | slice 6, among the migration's last steps | `migration-round.md`, A21; `design-rulings.md`, R60 and R80 |
 
 - **Step 61 is reviewed by reading one run on dev, with no match rate set**
   (`migration-round.md`, A14).
@@ -722,8 +726,8 @@ covers them, and no ruling says which side of it each falls on (§ 14.1):
   writes them in the notice. The owner is not asked first; A21's "not guessed" is changed
   (`design-rulings.md`, R80; § 3). **Since 2026-12-23 the values are 16 and 16**
   (`design-rulings.md`, R136).
-- **Once the four nodes are replaced, `test_json` (31's `test-json`, renamed `text_writer`
-  after the check of R82) loses its tool** as a new
+- **Once the four nodes are replaced, `test_json` (31's `test-json`, renamed `text_writer`)
+  loses its tool** as a new
   agent version, and the catalogue refuses any agent definition with tools
   (`producers.md`, round 9).
 - **The `concept_extraction` agent is dropped from the catalogue in the slice that does
@@ -817,7 +821,7 @@ and the body places `{{~ macro.follow_up_advice.instruction }}`. The steps were 
 18, 36, 38, 39, 41, 43 to 45 and 48. `text_writer` is the name step 39 writes for
 `test-json`, the agent 31 binds to `markdown_block`
 (`external/consultologist-agents/agents/v31/bindings.json`; step 39's map). The rename from
-`test_json` waits on the one check of R82 (`design-rulings.md`, R56 and R82). No hand edit was
+`test_json` no longer waits: R82's check is answered (`design-rulings.md`, R56, R82 and R134). No hand edit was
 needed, so the script exits 0.
 
 ### 6.2 A loop and its folder items
@@ -1092,8 +1096,8 @@ migration's report (`open-decisions-proposals.md`, E92):
   compares nothing.
 - **Not checked:** 31's review belonged to A3 and A4, which are replaced, so its three words
   are borrowed and not in force. What makes an entry `ask the owner` has no rule at 32; 31's
-  four cases needed a comparison with the old version. Where the report is kept is not ruled
-  (§ 14.1, items 1 and 2).
+  four cases needed a comparison with the old version. The report is kept as at 31
+  (`design-rulings.md`, R145; § 14.1, items 1 and 2).
 
 ## 8. The scaffold
 
@@ -1153,10 +1157,8 @@ This replaces `triage.md`'s "renames go last so they happen once" (`migration-ro
   (`migration-round.md`, "Left to the plans"). Not checked: the size of the plan.
 - **The check must come before the line-ending switch,** which ends it
   (`migration-round.md`, A17).
-- **The renames plan renames the agent `test_json` to `text_writer`,** after one check: whether
-  the catalogue name must equal the name the agent is published under in the model service. If
-  it must, the rename reaches a deployed name and waits for the owner (`design-rulings.md`,
-  R82; step 39). **Not checked:** whether the two names must be equal.
+- **The renames plan renames the agent `test_json` to `text_writer`.** R82's check is made
+  and the rename stands (`design-rulings.md`, R82 and R134; step 39).
 - **Not ruled:** which steps of §§ 4.2 and 4.3 are pure renames. Some of what the names rounds
   ruled changes behaviour: item naming (step 30), an added heading node (step 29a), a required `title` (step 28), a new
   `onFailure` (step 43), and a `parallel` that turns "uncapped" into 15 (step 10). The planning
@@ -1185,7 +1187,7 @@ slice and refused in production until the last (`producers.md`, round 10; `triag
 - **Lettered and other steps that no row places in a slice:** step 5a, step 29b and step 60a
   (not ruled); step 29a (not ruled; it reads `itemLabel`, which the renames plan
   removes); step 37a (the first plan that changes the dialect, not the scaffold); step 40 (not
-  ruled between slices 2 and 3); step 60 (not ruled which plan first).
+  ruled between slices 2 and 3); step 60 (first in the line-endings plan, R153).
 - **Built before the slices:** steps 1 to 3 in the scaffold, and steps 4, 6 to 30 (29a and 29b
   excepted) and 43 in the renames plan (§§ 4.1 to 4.3 and 4.5).
 - **Slice 6 no longer holds the renames.** It "keeps the migration's last steps and the
@@ -1247,7 +1249,7 @@ refused.
 
 ### 10.2 No rollback script
 
-- **There is no rollback script and no restore door** (`migration-round.md`, A9).
+- **There is no rollback script of 31's kind and no restore door** (`migration-round.md`, A9).
 - **The switch records the pins it moves.** Before the first, it writes a record of every
   account pinned to an exact version of a public package: account id, package, old version,
   new version. Going back for those is setting each pin from the record, by a script slice
@@ -1356,7 +1358,7 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
 | The snapshot test | written by the migration from the migrated run | regenerated at 32; guards later slices | `migration-round.md`, A20 |
 | Operator doors | `MigratePackage`, `RestorePin`, `OutstandingHandEdits` | a bulk publish door only | `migration-round.md`, A9 |
 | Publishing in bulk | the republish path for a library break point republished the affected versions, moved their pins and told the owners (31 part 10 § 1.7; its code not read) | a door under `Operator/` that the owner starts by hand; it takes every 32 package in use, publishes each as a new version, moves its pin, lists each failure and tells no owner | `design-rulings.md`, R59 |
-| Rollback | a restore script over an operator door, rehearsed on dev | setting a pin; no script | `migration-round.md`, A9 |
+| Rollback | a restore script over an operator door, rehearsed on dev | setting a pin from the record the switch writes, by a script of slice 6's plan; no restore door | `migration-round.md`, A9; `design-rulings.md`, R161 |
 | The weekly operator summary | built | left out of the V32 copy | `plan-01-scaffold.md`, D1 |
 | When renames are built | with the rest | straight after the scaffold, before the line-ending switch | `migration-round.md`, A16 and A17 |
 | Items of a loop over data | named from a field through `itemLabel` | numbered; the report lists each such loop. A loop over another loop's `.items` is named by each element's `title` | `names.md`, H30 and H31; `design-rulings.md`, R22 |
@@ -1365,9 +1367,9 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
 | An input the migration makes a `transcript` input | a text input with `channel: transcript` | `"extract": { "format": "transcript", "ocr": false }`, `channel: null` | `design-rulings.md`, R5 |
 | A hand edit for a node with no derivable gate | no such case | the agent may write `alwaysRun` with its reason; the rewriter never does | `design-rulings.md`, R16 |
 | A node that nothing reads | runs on every job | refused at publish unless it carries `alwaysRun` with its reason; the agent may write it in a hand edit, and the node then runs on every job | `design-rulings.md`, R53 |
-| A `computed` node that reads a text input directly | the flag as 31 worked it out; not checked for an input with `channel: image` | `dependsOn.model: true`, since the rewriter writes `"ocr": true` on every text input; the author's way out is `"ocr": false` | `design-rulings.md`, R50 and R62 |
+| A `computed` node that reads a text input directly | the flag as 31 worked it out; not checked for an input with `channel: image` | `dependsOn.model: true`, since the rewriter writes `"ocr": true` on every text input; the author's way out is `"ocr": false`, except for a Markdown input | `design-rulings.md`, R50, R62 and R110 |
 | A test's `run` | may be `{}` | holds `locale`, required; the rewriter writes `"locale": "en-CA"` | `design-rulings.md`, R55 and the note on it |
-| The agent an agent node names | chosen by the bindings; hyphenated agent names | `using` holds the 31 agent's name in snake_case | `design-rulings.md`, R56 |
+| The agent an agent node names | chosen by the bindings; hyphenated agent names | `using` holds the 31 agent's name in snake_case, and `text_writer` for `test-json` | `design-rulings.md`, R56, R82 and R134 |
 | A test on a `judgement`'s answer | any form | the rewriter leaves four: it writes `=== true` for `!== false` and for a bare read, and `=== false` for a bare `!` and for `!== true` | `migration-round.md`, A12; `design-rulings.md`, R65 |
 | The settings of a classifier moved into a macro | on the classifier node: `failIfEmpty`, `ordered` | in the macro's `classifier` struct: `onEmpty` and `prompt`, written with the values that keep 31 | `design-rulings.md`, R68 |
 | A classifier's question | a hand edit on the prompt's last line (A10-077); the migration left an empty last line in the body | a hand edit in the `question` member, on the node or in the macro's `classifier`; the rewriter first writes `"question": []` and leaves the body as it was | `migration-round.md`, A2; `open-decisions-proposals.md`, E80 |
@@ -1430,7 +1432,8 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
    of the input's value, with a notice naming it and a hand edit if the id is taken
    (`design-rulings.md`, R150).
 10. **Ruled:** the 32 catalogue starts with 31's five agents under snake_case names, so step 39
-    writes each 31 agent's name in snake_case (`design-rulings.md`, R56; § 4.5).
+    writes each 31 agent's name in snake_case, and `text_writer` for `test-json`
+    (`design-rulings.md`, R56, R82 and R134; § 4.5).
 11. **Ruled:** the rewriter writes `=== false` for a bare `!` and for `!== true` on a
     `judgement`'s answer, and `=== true` for a bare read (`design-rulings.md`, R65; steps 57a
     and 57b). Still with no side chosen: a `\n` literal in a rule. It, with how a part's
@@ -1453,8 +1456,9 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
     made by a script of its own; an author's test gets a hand-edit notice
     (`design-rulings.md`, R153).
 17. **Ruled:** step 62 is among the migration's last steps, in slice 6
-    (`design-rulings.md`, R60; §§ 4.11 and 9.3). **Ruled:** the agent chooses the `max` that
-    `example-nested-note` needs and reports it (`design-rulings.md`, R80; §§ 3 and 4.11).
+    (`design-rulings.md`, R60; §§ 4.11 and 9.3). **Ruled:** the `max` values of
+    `example-nested-note` are 16 and 16, as `stop.max`, checked again at 32
+    (`design-rulings.md`, R80 and R136; §§ 3 and 4.11).
 18. **Answered:** one entry for each package in the migration's report; the owner reads the
     `ask the owner` entries and the next slice's agent the rest
     (`open-decisions-proposals.md`, E92; § 7).
@@ -1474,9 +1478,10 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
 23. **Which steps are pure renames** for the identity check (§ 9.2).
 24. **The heading node of step 29a.** **Ruled:** it is a `rendered` node after the loop that
     reads the loop's `.items`; the loop and its `returns` are unchanged, so the loop's
-    `format` is too (`design-rulings.md`, R99; § 4.3). Still not ruled: the node's id, its
-    `if` where the loop has one, what the step reports, and which plan builds it. Also who
-    writes its derived members if it is built before the formatter (§ 5).
+    `format` is too (`design-rulings.md`, R99; § 4.3). **Ruled:** its id is the loop's id
+    with `_text`, it carries the loop's `if`, the step writes one notice for each node, and
+    it is built in the renames plan, where the rewriter writes its derived members
+    (`design-rulings.md`, R163).
 25. **Steps 58a and 60a:** which plan builds each, and what each reports
     (`design-rulings.md`, R53 and R55; §§ 4.9 and 4.10). Step 47a is withdrawn
     (`design-rulings.md`, R98).
@@ -1492,7 +1497,8 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
     (`design-rulings.md`, R72; § 4.5).
 28. **Ruled:** step 51 moves a classifier only when the node's `if` is `null` and it sits
     beside the one node that places the macro; otherwise it stays a node, with a notice
-    (`design-rulings.md`, R118; § 4.7). Not counted: how many of the 8 fixture macros qualify.
+    (`design-rulings.md`, R118; § 4.7). Counted 2026-12-23: of 9 fixture macros, six
+    move and three stay (R135).
 29. **Step 55:** what the rewriter writes before the agent chooses the new id (§ 4.8).
 
 ### 14.2 Places where two notes disagree
@@ -1542,11 +1548,11 @@ No disagreement was found between the notes and part 01 on this topic.
 11. **R24** was not checked against the packages: whether any has an object-format deliverable
     that would now be held or failed (`design-rulings.md`, "Not checked").
 12. **Withdrawn** with step 47a (`design-rulings.md`, R98; § 4.5).
-13. **Step 58a (R53):** not counted: how many fixture nodes nothing reads.
+13. **Step 58a (R53):** counted on 2026-12-23: no fixture node is read by nothing.
 14. **The bulk publish door (R59):** 31's code for its republish path was not read.
 15. **The switch (R60):** not checked: whether any account is pinned to a public package today.
-16. **Step 33a and the model flag (R62):** not counted: how many `computed` nodes in the
-    fixtures read a text input directly, and so are recorded `dependsOn.model: true` (§ 4.4).
+16. **Step 33a and the model flag (R62):** counted on 2026-12-23: no `computed` node in the
+    fixtures reads a text input directly (§ 4.4).
 17. **Step 60a (the note on R55):** rests on `audit.md`'s finding that no package has a test an
     author wrote. The live packages were not read.
 18. **The steps added from the accepted proposals** rest on counts of the fixtures only, each
@@ -1558,9 +1564,8 @@ No disagreement was found between the notes and part 01 on this topic.
 20. **Step 51a (R68):** every `judgement` node in the fixtures has `"failIfEmpty": null` and
     `"ordered": false`, so no fixture carries a sentence over. The generated classifier was
     not tried on a model.
-21. **Step 39 (R82):** not checked: whether the catalogue name of an agent must equal the name
-    it is published under in the model service. The rename of `test_json` to `text_writer`
-    waits on it (§ 9.2).
+21. **Step 39 (R82):** checked on 2026-12-23. The catalogue name cannot be the deployed
+    name, each entry holds its deployed name, and the rename stands (R134; § 9.2).
 22. **Step 62 (R80, R136):** the `max` values of `example-nested-note` are 16 and 16, chosen
     on 2026-12-23 and measured to publish with 31's publisher (about 850 steps of 10,000). Not measured:
     32's count of steps on the rewritten package.

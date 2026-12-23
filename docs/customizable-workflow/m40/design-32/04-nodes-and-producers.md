@@ -37,7 +37,7 @@ are new (`producers.md`, rounds 3 and 4).
 - **A classifier is not a kind.** It is an `agent` node with a `question` (§ 7)
   (`names.md`, "The kinds 32 adds").
 - **The four concept nodes of the public packages are not kinds either.** Each is replaced by
-  `detect`, `retrieve` and `computed` nodes (§ 6) (`names.md`, "The kinds 32 adds").
+  `detect`, `retrieve`, `agent` and `computed` nodes (§ 6) (`names.md`, "The kinds 32 adds").
 - **Flow nodes and checks are always `computed`** and name no entry (part 01 § 6.1). A `call`
   or flow node is `computed` even when its body holds an agent node; what spreads from that node
   is `dependsOn.model` (31 part 02 § 1.3).
@@ -338,9 +338,9 @@ one rename). In behaviour:
 
 | Kind | Members | Ruling |
 |---|---|---|
-| agent | `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry` | `design-rulings.md`, R72 |
+| agent | `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`, and an eighth holding the deployed name, whose own name is the plan's | `design-rulings.md`, R72 and R134 |
 | detector | `service`, `apiVersion`, `model`, `inputs`, `format`, `limits`, `timeoutSeconds`, `retry` | `design-rulings.md`, R73 |
-| service | `requests`, `inputs`, `format`, `edition`, `logsQueries`, `retry` | `design-rulings.md`, R74 and R104 |
+| service | `requests`, `inputs`, `format`, `edition`, `logsQueries`, `retry`; the SNOMED service's entry also says a key is needed, in a member the plan names | `design-rulings.md`, R74, R104 and R154 |
 | model | `identity { name, version }`, `weights { open, hash, source, quantisation }`, `software { name, version }` | `design-rulings.md`, R75 |
 
 - **`anyPackageFormat` is a boolean.** `true` means the agent also writes any format a package
@@ -609,10 +609,12 @@ Part 01 § 7.6 gives the members. In behaviour:
   node is. Nothing from a job is written in an address (`design-rulings.md`, R104; § 5.3).
 - **The detector's service must be known to keep the text no longer than it needs to answer.**
   The design states what it keeps, from the service's own documentation. One that keeps more
-  comes back to the owner. The facts are a check the agent owes before the plans of slices 1
-  and 2, and no member is added to a detector's entry until then
-  (`design-rulings.md`, R105; § 3.3). **Not checked:** what Azure's health service keeps by
-  default, for a polled job's text and its result.
+  comes back to the owner. (`design-rulings.md`, R105; § 3.3). **Read 2026-12-23,** in Microsoft's page, not measured:
+  the health service keeps a polled job's result for 24 hours, and the Language service logs
+  input text for 48 hours unless the request sets `loggingOptOut`. **Ruled:** that is
+  acceptable, and the engine sets `loggingOptOut` on every detector request, written out
+  (`design-rulings.md`, R160). Not checked: whether that is already the default for the health
+  feature.
 - **It has no body** (`design-rulings.md`, R4).
 - **Its format is a catalogue format** (§ 3.1).
 - **It carries `onEmpty` and `onFailure` and no `onInvalid`** (§ 10).
@@ -852,7 +854,8 @@ and the edition are not checked values:
   `conceptIds` in the address. The one-request route of round 9
   (`GET /browser/{branch}/descriptions`) takes the term only in the address and is not used.
 - **Checked on 2026-12-21** on Snowstorm 10.9.1: the first request, once, with a fictional
-  term. The second request's route was read in the server's route list and not called.
+  term. The second request's route was called once on 2026-12-23, on branch `MAIN`, and answered
+  200 (`design-rulings.md`, the note on R124 to R126).
   **Not tried:** the second request with five ids, the language filter on the body route, and
   the time two requests take (§ 13.3).
 - **The SNOMED server goes behind a rule that passes every `GET` and the two `POST` routes
@@ -880,9 +883,8 @@ and the edition are not checked values:
 - **The wider rule covers a service too:** every outside service that is sent patient text
   must be known to keep it no longer than it needs to answer. The design states what each one
   keeps, from the service's own documentation; one that keeps more comes back to the owner.
-  The facts are a check the agent owes before the plans of slices 1 and 2
-  (`design-rulings.md`, R105; §§ 3.3 and 4.2; part 08 § 8). **Not checked:** what each
-  service keeps by default.
+  The facts were read on 2026-12-23 and ruled acceptable on three conditions
+  (`design-rulings.md`, R105 and R160; §§ 3.3 and 4.2; part 08 § 8).
 - **No query reaches an address,** so none reaches a log of addresses or the engine's record
   of outgoing requests (`design-rulings.md`, R104; § 5.3).
 - **The source's edition is on the record,** beside the reply's hash (`producers.md`, round 4).
@@ -926,7 +928,7 @@ call (`producers.md`, round 9, "Facts found first").
 - **No record of tool calls is built in the meantime** (`producers.md`, round 9).
 - **`test_json` (31's `test-json`) loses its tool at 32,** as a new agent version
   (`producers.md`, round 9; `design-rulings.md`, R56). The renames plan renames it
-  `text_writer`, after one check (`design-rulings.md`, R82; § 3.3).
+  `text_writer`; R82's check is made and answered (`design-rulings.md`, R82 and R134; § 3.3).
 - **A node whose agent has a tool is refused `expect.reproducible: true` on any leaf,** until
   the catalogue refuses such agents altogether (`producers.md`, round 9;
   `package-questions.md`, P28).
@@ -1459,7 +1461,10 @@ round 4.) Each struct is always written where the kind has it, and nothing in it
   (`design-rulings.md`, R51).
 - **The catalogue's `retry` for errors and capacity is separate** (§ 11). A call that failed
   and was tried again is not a second try for content (`design-rulings.md`, R51).
-- **Not read:** what 31's code does in this mix (`design-rulings.md`, R51).
+- **Read 2026-12-23** in `PlanRunner.Agents.cs`: 31 asks again once after an invalid reply
+  and never after an empty one, so it makes at most two calls. R51 keeps that limit; only
+  the second try after an empty reply is new (`design-rulings.md`, R51 and "The facts left
+  uncounted").
 
 ### 10.2 `onInvalid`
 
@@ -1703,9 +1708,9 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 | `bindings.json`, `via` | present | removed | `producers.md`, rounds 10 and 11 |
 | Catalogue files | `agents.json`, `bindings.json` | `agents.json`, `detectors.json`, `services.json`, `models.json` | `producers.md`, rounds 3, 4 and 11 |
 | A catalogue file's top members | `version` and `agents`; the current version was named only by `bindings.json` | `version`, `current` and the kind's map; `current` names each name's one current version | `design-rulings.md`, R71 |
-| An `agents.json` entry | one member, `strictRejects` | `title`, `description`, `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry` | `design-rulings.md`, R71 and R72 |
+| An `agents.json` entry | one member, `strictRejects` | `title`, `description`, `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`, and the deployed name | `design-rulings.md`, R71, R72 and R134 |
 | A format in a catalogue entry | no entry names a format | written as a node writes it: a name, or a named format narrowed where it is used | `design-rulings.md`, R76 |
-| The agents in the catalogue | five, with hyphenated names such as `test-json`, `concept-extraction` and `custom-json` | the same five to start, in snake_case: `test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json`; `concept_extraction` is dropped when the four concept nodes are replaced; `test_json` is renamed `text_writer` in the renames plan, after one check that is not yet made | `design-rulings.md`, R56 and R82 |
+| The agents in the catalogue | five, with hyphenated names such as `test-json`, `concept-extraction` and `custom-json` | the same five to start, in snake_case: `test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json`; `concept_extraction` is dropped when the four concept nodes are replaced; `test_json` is renamed `text_writer` in the renames plan; each entry holds its deployed name | `design-rulings.md`, R56, R82 and R134 |
 | An agent's instructions, schema mode and reasoning effort | in the agent's definition file | unchanged; the catalogue entry also holds the hash of the definition it was released with | `design-rulings.md`, R57 |
 | An agent's version | named in `bindings.json` | one current version for each release, pinned in `lock.json` | `producers.md`, round 11 |
 | The model | a name inside the agent definition; not recorded | a `models.json` entry, pinned at publish; on the row | `producers.md`, round 11 |
@@ -1720,8 +1725,8 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 | A model-derived input | not checked: what 31 records for an input with `channel: image` | an input that accepts OCR, is a transcript, or whose extraction gives Markdown is model-derived, worked out at publish | `design-rulings.md`, R50 and R110 |
 | Where a job's value is sent to an outside service | no `detect` or `retrieve` node | always in the request's body, never in the address; a service that can only be asked through its address cannot be used | `design-rulings.md`, R104 |
 | A `null` argument of a `detect` or `retrieve` node | no such node | publish refuses an argument that can be `null`, unless the node's own `if` guards it | `design-rulings.md`, R114 |
-| What an outside service keeps of patient text | not stated | each must be known to keep it no longer than it needs to answer; the facts are owed before the plans of slices 1 and 2 | `design-rulings.md`, R105 |
-| Calls for one reply's content | not read: what 31's code does when one reply is invalid and the next is empty | at most two: `onInvalid` and `onEmpty` share one second try | `design-rulings.md`, R51 |
+| What an outside service keeps of patient text | not stated | each must be known to keep it no longer than it needs to answer; up to 24 hours is acceptable when the engine sets `loggingOptOut`, deletes each result once read, and logs a failed delete | `design-rulings.md`, R105 and R160 |
+| Calls for one reply's content | at most two: an invalid reply is asked again once, an empty one never | at most two: `onInvalid` and `onEmpty` share one second try | `design-rulings.md`, R51 |
 | The job's limit of 500 calls | counts agent calls (`jobAgentCalls`) | counts `detect` and `retrieve` calls too; its new name is the plan's | `design-rulings.md`, R52 |
 | `profile.*` where text is sent to a model | the clinician's details are never sent to a model | the same rule refuses it in a classifier's `body`, a macro's `question` and a marker `sentence`, which are new places, and in the `question` of a classifier node written by hand | `design-rulings.md`, R49 and R64 |
 | The three flags | `modelDerived`, `runDependent`, `profileCarrying`, written by the author and checked | `dependsOn { model, run, profile }`, written by the formatter and checked | `names.md`, G6; `producers.md`, round 11 |
@@ -1749,8 +1754,8 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 4. **Ruled:** `agents/v32/` starts with 31's five agents under snake_case names, and
    `concept_extraction` is dropped in the slice that replaces the four concept nodes
    (`design-rulings.md`, R56; §§ 3.3 and 6). Still open: which formats and producers each
-   declares. **Ruled:** `test_json` is renamed `text_writer` in the renames plan, after one
-   check (`design-rulings.md`, R82; § 3.3).
+   declares. **Ruled:** `test_json` is renamed `text_writer` in the renames plan; the
+   check is made (`design-rulings.md`, R82 and R134; § 3.3).
 5. **Ruled in part:** an agent's instructions, schema mode and reasoning effort stay in its
    definition file, and the entry holds what publish reads and the definition's hash
    (`design-rulings.md`, R57; § 3.3). The decoding settings and the seed sit there too, by round 11.
@@ -1787,8 +1792,8 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 17. **Ruled:** publish refuses an argument of a `detect` or `retrieve` node that can be `null`,
     unless the node's own `if` guards it (`design-rulings.md`, R114; §§ 4.2 and 5.1).
 18. **What each outside service keeps of the patient text it is sent.** Ruled as a rule; the
-    facts are a check the agent owes before the plans of slices 1 and 2, and a detector's
-    entry gains no member until then (`design-rulings.md`, R105; §§ 3.3, 4.2 and 5.4).
+    facts were read on 2026-12-23 and ruled acceptable on three conditions
+    (`design-rulings.md`, R105 and R160; §§ 3.3, 4.2 and 5.4).
 
 ### 13.2 Places where two notes disagree and no later ruling settles it
 
@@ -1807,10 +1812,13 @@ and a `detect` node's text (R4; § 4.2).
 - **Sending a detector `\n` and converting offsets back** (P20) was not tried on the service.
 - **A search by term in the request's body** (R21) was checked on 2026-12-21: the SNOMED
   service has such a route, and the lookup is two requests (R39; § 5.3). The second request
-  is now `POST /browser/{branch}/concepts/bulk-load`, read in the server's route list and not
-  called (R104). Not tried: the second request with five ids, the language filter on the body
+  is now `POST /browser/{branch}/concepts/bulk-load`, called once on branch `MAIN` on
+  2026-12-23, answering 200 (R104; the note on R124 to R126). Not tried: the second request with five ids, the language filter on the body
   route, the time two requests take.
-- **R105:** not checked: what each Azure service keeps by default of the text it is sent
+- **R105 and R160:** what each Azure service keeps was read in Microsoft's pages, not
+  measured. Not checked: whether `loggingOptOut` is already the default for the health
+  feature; whether the engine calls a delete operation today; whether the converter's
+  analyzer calls an Azure OpenAI model; what Content Understanding does with the input file
   (§§ 3.3, 4.2 and 5.4). **R110:** no fixture was changed for it (§ 9).
 - **The replacement of the four concept nodes** was measured on the stand-in with loose and
   tight prompts; the rate on the model clients will use is not measured, and no rate is set
@@ -1827,14 +1835,18 @@ and a `detect` node's text (R4; § 4.2).
   is one day and says nothing yet about variation over days; later days are still to run, on
   the days a session is open. **Not checked:** that the Document Intelligence resource used
   (the one in Canada Central) is the one the engine uses; a scanned page from a real scanner;
-  a DOCX (`design-rulings.md`, "R89, day one").
+  a DOCX (`design-rulings.md`, "R89, day one"). **Corrected the same day:** the design's
+  Markdown route is Content Understanding, so the check gained a second part,
+  `prebuilt-layout` at API `2025-11-01`; two runs nine seconds apart gave the same
+  structured result for both files. Not checked for it: the processing location the call
+  used (`design-rulings.md`, "R89, corrected the same day").
 - **A hosted model's identity** is declared and not verified (§ 3.5).
 - **P25's cost,** publishing every package in use again at a model swap, was accepted and not
   sized; how many packages are in production was not checked (`migration-round.md`, "Not
   checked").
 - **R50 to R52** each carry one thing not done: what 31 records for an input with
   `channel: image` was not checked (§ 9); what 31's code does when one reply is invalid and the
-  next is empty was not read (§ 10.1); the calls the four rewritten concept nodes make were not
+  next is empty was read on 2026-12-23 (§ 10.1); the calls the four rewritten concept nodes make were not
   measured (§ 11.4).
 - **The removal of `bindings.json`** was looked at a second time and stands
   (`names.md`, "Not re-read"). The member names of the entries that replace it are ruled since
@@ -1846,9 +1858,9 @@ and a `detect` node's text (R4; § 4.2).
   bare read of an answer (§ 7.2).
 - **R67 and R68:** what the 31 engine does with a `null` reply was not read (§ 10.3); a
   generated classifier's `onEmpty` on an empty judgement was not tried (§ 7.6).
-- **R82:** not checked: whether the catalogue name of an agent must equal the name it is
-  published under in the model service. The rename of `test_json` to `text_writer` waits on
-  it (§ 3.3).
+- **R82:** checked on 2026-12-23. The catalogue name cannot be the deployed name, each
+  entry holds its deployed name, and the rename of `test_json` to `text_writer` no longer
+  waits (R134; § 3.3).
 
 ### 13.4 Left to a slice's plan
 

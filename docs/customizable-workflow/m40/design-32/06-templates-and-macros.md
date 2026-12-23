@@ -39,7 +39,8 @@ node has no prompt (`producers.md`, round 3). A `detect` or a `retrieve` node ha
 
 ## 2. The dialect, as kept from 31
 
-No ruling of the Milestone 40 rounds changes the template dialect itself. What follows is 31's,
+No ruling of the Milestone 40 rounds changes the template dialect's statements or its list
+of built-ins. Its formatting follows the locale (R55), and its version is new at 32 (R148). What follows is 31's,
 stated briefly; the full text is 31 part 05 § 2. Anything not listed as allowed is refused at
 publish, with a sentence (31 part 05 § 2).
 
@@ -1331,7 +1332,7 @@ The rewriter's steps for this topic; part 09 has the whole migration:
 | `"markers": { "ordered": <the node's value today>, "sentence": true }` on every agent node | `macros-round.md`, M17 |
 | `prompt.format` is `plaintext` on every agent node | `formats.md`, #1546 |
 | the 30-to-31 migration's wording on how to write a marker is removed from each instruction where it is found; wording an author changed is left; each file is reported | `macros-round.md`, M16 |
-| a hand-wired classifier that only its macro's `if` reads is moved into the macro's `classifier` struct with its body unchanged; the `question` is a hand edit. The move keeps the macro's meaning only where the `if` read the answer as `=== true`, alone or as a term of an `and`: a generated classifier offers its macro on `true` only, and only when the macro's own `if` holds (§ 13.1). A read as `=== false`, or inside an `or`, would change which runs offer the macro; part 09 § 4.7, step 51, has the step and what it does then. **The move is made only when the node's own `if` is `null` and the node sits beside the one node that places the macro.** Otherwise it stays a node, with a notice. So no moved node has an `if` to carry, and the one call does not become one for each item or each placing node. Not counted: how many of the 8 fixture macros qualify | `gates.md`, ruling 14; `migration-round.md`, A2; `design-rulings.md`, R118; part 01 § 12.1 |
+| a hand-wired classifier that only its macro's `if` reads is moved into the macro's `classifier` struct with its body unchanged; the `question` is a hand edit. The move keeps the macro's meaning only where the `if` read the answer as `=== true`, alone or as a term of an `and`: a generated classifier offers its macro on `true` only, and only when the macro's own `if` holds (§ 13.1). A read as `=== false`, or inside an `or`, would change which runs offer the macro; part 09 § 4.7, step 51, has the step and what it does then. **The move is made only when the node's own `if` is `null` and the node sits beside the one node that places the macro.** Otherwise it stays a node, with a notice. So no moved node has an `if` to carry, and the one call does not become one for each item or each placing node. Counted 2026-12-23: of the 9 fixture macros, six move and three stay; a classifier also stays where the macro's marker sits in a snippet (R135) | `gates.md`, ruling 14; `migration-round.md`, A2; `design-rulings.md`, R118; part 01 § 12.1 |
 | the moved classifier's settings keep 31: `onEmpty` from the node's `failIfEmpty` (`null` becomes `accept`), `"reads": {}`, `prompt.format` `plaintext`, the node's `ordered`, and the node's own `parts`, carried over | `open-decisions-proposals.md`, E40; `design-rulings.md`, R68 and R103 |
 | before that hand edit the rewriter writes `"question": []` and leaves the body as it was, with the question still on its last line; publish refuses the empty question, and the notice names the file and the member | `open-decisions-proposals.md`, E80 |
 | where a macro's `if` reads more than one hand-wired classifier, none is moved: each stays a node, the macro keeps `"classifier": null` and every read, and one notice names the macro and the classifiers | `open-decisions-proposals.md`, E46 |
@@ -1379,7 +1380,7 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
 | Culture | invariant for everything | a locale for a template's formatting built-ins; the rest invariant | `input-kinds.md`, § The locale; `design-rulings.md`, R55 |
 | Run facts a template reads | no locale | also `run.locale`, a closed choice of the supported locales | `design-rulings.md`, R55 |
 | A classifier's `body`, a macro's `question`, a marker `sentence`, and the `question` of a classifier node written by hand | not sites at 31; `profile.*` is never sent to a model | `profile.*` refused in all four | `design-rulings.md`, R49 and R64 |
-| The dialect's statements and built-ins | 31 part 05 § 2 | unchanged | no ruling |
+| The dialect's statements and built-ins | 31 part 05 § 2 | unchanged; the dialect's version is new at 32 | `design-rulings.md`, R148 |
 | A body `if` | recorded facts only | unchanged | `gates.md`, ruling 18 |
 | The reply | never rendered; markers replaced literally | unchanged | 31 part 05 § 8.6 |
 | A loop's `.content` | `## <item name>` over each item's text | no heading; a node writes it, and the migration adds a `rendered` node after the loop | `design-rulings.md`, R1 and R99 |
@@ -1434,7 +1435,8 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
     E45; § 10.1).
 19. **Ruled:** the migration moves a hand-wired classifier into a macro only when the node's
     `if` is `null` and it sits beside the one node that places the macro; otherwise it stays a
-    node, with a notice (`design-rulings.md`, R118; § 19).
+    node, with a notice. It also stays where the macro's marker sits in a snippet. Of the 9
+    fixture macros, six move and three stay (`design-rulings.md`, R118 and R135; § 19).
 
 ### 21.2 Places where two notes disagree and no later ruling settles it
 
@@ -1467,8 +1469,8 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
 - **A generated classifier inside a function, and a loop over a parameter as a loop over a
   snippet folder** (`open-decisions-proposals.md`, E53 and E54; `design-rulings.md`, R70): not
   tried on any package. No fixture defines a function or has a `call`.
-- **The moved classifier** (`design-rulings.md`, R118; § 19): how many of the 8 fixture macros
-  qualify was not counted.
+- **The moved classifier** (`design-rulings.md`, R118; § 19): counted on 2026-12-23: of the 9
+  fixture macros, six move and three stay (R135).
 - **The marker measurement used one closed-weight model.** It is repeated when an open-weight
   model is chosen (`quick-rulings.md`, #1465; `package-questions.md`, P29).
 - **The dialect's white-space rules on `\r\n` text** are not recorded as tested (§ 16.4).

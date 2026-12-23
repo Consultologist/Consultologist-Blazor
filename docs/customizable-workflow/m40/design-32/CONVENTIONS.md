@@ -21,17 +21,17 @@ record of how each decision was made; these documents say what the decisions add
   `package-questions.md` P1 to P46, `migration-round.md` A1 to A21 (12-21);
   `design-rulings.md` R1 to R40 (12-21); then, all on 12-22, `design-rulings.md` R41 to R64,
   the 45 proposals of `open-decisions-proposals.md` that the owner accepted as a batch (cited
-  by entry number, as E57, with no R-number), and `design-rulings.md` R65 to R120. Dated
+  by entry number, as E57, with no R-number), and `design-rulings.md` R65 to R120; then R121 to R163 (12-22 and 12-23). Dated
   pointers beside older passages ("Amended", "Changed later") say where a later ruling changed
   them.
-- **The rulings of `design-rulings.md` run from R1 to R120,** and a later one overrides an
+- **The rulings of `design-rulings.md` run from R1 to R163,** and a later one overrides an
   earlier one there too. R77 is withdrawn (R103), so R68 stands whole. R80 changes
   `migration-round.md` A21. R86 and R87 change the timing of R84 and R85. R96 narrows R54, and
   R111 amends it. R98 withdraws the migration step R45 led to. R99 replaces R1's node for the
   migration. R100 corrects R20's "on the row". R104 changes R21, R39 and R74. R110 widens R50.
   R116 takes `pair` and `join` out of 32: R90 to R97 are kept as a starting design and are not
   in force, and #1485's placing in slice 3 (`quick-rulings.md`) is reversed.
-- **What is open.** Of part 10's 95 decisions, 76 are settled and 19 are left, each to a
+- **What is open.** Of part 10's 95 decisions, 92 are settled and three are left (E18, E26 and E76), where it was 76 and 19 on 2026-12-22, each to a
   slice's plan. None of the 95 waits on the owner.
 - **An independent review was made on 2026-12-22** (`../design-review.md`): 81 findings, 70
   distinct. 36 are corrected, where the sources decide. 28 are ruled by the owner (R98 to

@@ -147,8 +147,8 @@ H23). This table is the one list; part 05 § 2.4 and part 07 § 1.4 follow it.
   writes `"ocr": false` on that input (`design-rulings.md`, R62); where its extraction gives
   Markdown the input stays model-derived all the same (`design-rulings.md`, R110). Agent nodes
   are model-derived already; choices, numbers and dates are not text inputs
-  (`design-rulings.md`, R62). R110 changes no fixture. Not counted: how many `computed`
-  nodes in the fixtures read a text input directly.
+  (`design-rulings.md`, R62). R110 changes no fixture. No `computed` node in the fixtures
+  reads a text input directly. Counted 2026-12-23: none in the 22 fixtures that publish at 31; the three that do not publish were not counted (`design-rulings.md`, "The facts left uncounted").
 - **A rule may read `run.locale`.** It is a closed choice of the supported locales, `en-CA` and
   `fr-CA` at first (`design-rulings.md`, R55; `input-kinds.md`, § The locale). No operation of a
   rule follows the locale (§ 8).
@@ -797,8 +797,8 @@ no use left that could be written.
   round" and R97. They are not in force at 32 (`design-rulings.md`, R116).
 - **This reverses the placing of #1485 in slice 3** (`quick-rulings.md`, #1485;
   `design-rulings.md`, R116).
-- **#1485 moves to Milestone 44** on GitHub when the owner gives the word to post. Nothing is
-  changed there yet (`design-rulings.md`, R116).
+- **#1485 was moved to Milestone 44** on GitHub, with a note, on the owner's word
+  (2026-12-22; `design-rulings.md`, R116).
 
 ### 9.4 The two operations: not in 32
 
@@ -1024,8 +1024,8 @@ list operations nest, beyond the two bounds above.
 ### 15.1 Gaps
 
 1. **Ruled:** `pair` and `join` leave 32, and pairing stays refused, as at 31. R90 to R97 are
-   kept in `design-rulings.md` as the starting design, and #1485 moves to Milestone 44 when
-   the owner gives the word (`design-rulings.md`, R116; § 9).
+   kept in `design-rulings.md` as the starting design, and #1485 was moved to Milestone 44 on
+   2026-12-22 (`design-rulings.md`, R116; § 9).
 2. **A `\n` literal in a rule** under the line-ending switch: refused, rewritten or left; its
    meaning in each operation; and the migration's step. Left to the line-ending plan (§ 10).
 3. **Answered:** the name stays `transcript_text`; `null` on a `null` transcript; a turn with no
@@ -1059,8 +1059,9 @@ list operations nest, beyond the two bounds above.
     or its extraction gives Markdown, and so is a rule that reads it (`design-rulings.md`, R50
     and R110; §§ 3.1 and 4.5). Every migrated
     text input has `"ocr": true`, so a `computed` node that reads one directly is recorded
-    `dependsOn.model: true`; the author's way out is `"ocr": false` (`design-rulings.md`, R62;
-    § 3.1).
+    `dependsOn.model: true`; the author's way out is `"ocr": false`, except where the extraction
+    gives Markdown: that input stays model-derived whatever `ocr` says
+    (`design-rulings.md`, R62 and R110; § 3.1).
 15. **The printed form of the new operations beyond the function form:** `first`, `last`,
     `reduce`, `merge`, `missing_some` and `transcript_text` follow "every other
     operation" by 31's rule (31 part 03 § 8). **Ruled:** each prints as `name(a, b)`
@@ -1097,8 +1098,8 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
   (`package-questions.md`, round B).
 - **A model-derived input** (`design-rulings.md`, R50 and R110): what 31 records for an input with
   `channel: image` was not checked.
-- **Every migrated text input is model-derived** (`design-rulings.md`, R62; § 3.1): how many
-  `computed` nodes in the fixtures read a text input directly was not counted.
+- **Every migrated text input is model-derived** (`design-rulings.md`, R62; § 3.1): counted on
+  2026-12-23: no `computed` node in the 22 fixtures that publish reads a text input directly.
 - **The live packages were not read** for any count behind these rulings (`names.md`, "Read and
   counted"; `gates.md`, "Read and counted").
 

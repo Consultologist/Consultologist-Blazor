@@ -457,7 +457,9 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
   R70; part 05 § 6).
 - **A node that nothing reads is refused at publish, unless it carries `alwaysRun` with its
   reason.** It then runs on every job, as at 31. This widens ruling 10 of `gates.md`
-  (`design-rulings.md`, R53; part 05 § 7.6). Not counted: how many fixture nodes nothing reads.
+  (`design-rulings.md`, R53; part 05 § 7.6). Counted 2026-12-23: none of the 184
+  nodes in the 22 fixtures that publish at 31, so the rule stops no fixture (`design-rulings.md`,
+  "The facts left uncounted").
 - **Inside a `while` body this way out is closed.** A body node that is neither returned nor
   read is refused there as at 31, and `alwaysRun` is not accepted there
   (`design-rulings.md`, R117; part 05 §§ 4 and 7.6).
@@ -556,8 +558,9 @@ struct is `null` (`names.md`, rulings 25, 27 and 29).
   sentence if the second reply is empty too (`names.md`, ruling 26 and G19).
 - **A node makes at most two calls for a reply's content.** `onInvalid` and `onEmpty` share one
   second try: an invalid reply followed by an empty one fails the node. The catalogue's `retry`
-  for errors and capacity (§ 17) is separate (`design-rulings.md`, R51). Not read: what 31's
-  code does in this mix.
+  for errors and capacity (§ 17) is separate (`design-rulings.md`, R51). Read 2026-12-23 in
+  `PlanRunner.Agents.cs`: 31 already fails an invalid reply followed by an empty one, and
+  makes at most two calls; only the second try after an empty reply is new at 32.
 - **`retry` in `onFailure` follows the engine's rules** for the failure kinds that can pass on a
   second try; the others still fail at once. `fail` fails the node on the first failed call
   (`names.md`, G22).
@@ -1351,8 +1354,10 @@ and `onEmpty` and the whole `prompt` (`package-questions.md`, P2, P7 and P8;
 - **The migration moves a hand-wired classifier into this struct only when the node's own `if`
   is `null` and the node sits beside the one node that places the macro.** Otherwise the
   classifier stays a node, with a notice. So a moved classifier never had an `if` that the
-  struct cannot hold. Not counted: how many of the 8 fixture macros qualify
-  (`design-rulings.md`, R118; part 06 § 19; part 09 § 4.7).
+  struct cannot hold. Counted 2026-12-23: of the 9 fixture macros with a
+  hand-wired classifier, six move and three stay. One of the three has a classifier with
+  an `if`; the other two place their marker through a snippet, and the rewriter follows no
+  snippet (`design-rulings.md`, R118 and R135; part 06 § 19; part 09 § 4.7).
 
 - **Each setting is written by the author.** The author writes `prompt.markers` although it
   has no effect on a classifier (`open-decisions-proposals.md`, E40; `design-rulings.md`, R68;
@@ -1859,8 +1864,11 @@ the address, is gone: no argument is sent there (`design-rulings.md`, R104; § 1
 
 ### 17.1 An agent
 
-An agent entry has seven members of its own, beside `title` and `description`
-(`open-decisions-proposals.md`, E29; `design-rulings.md`, R72):
+An agent entry has eight members of its own, beside `title` and `description`
+(`open-decisions-proposals.md`, E29; `design-rulings.md`, R72 and R134). Seven are in the table; the example below shows those seven only.
+The eighth holds the name the agent is deployed under in the model service; it is written
+for every agent, an entry without it is refused, and its own name is left to the plan
+(`design-rulings.md`, R134):
 
 | Member | Type | Null | Meaning |
 |---|---|---|---|
@@ -1888,10 +1896,10 @@ An agent entry has seven members of its own, beside `title` and `description`
 - **`concept_extraction` is dropped in the slice that replaces the four concept nodes**
   (`design-rulings.md`, R56). From then the catalogue refuses any agent definition with tools
   (`producers.md`, round 9).
-- **The agent `test_json` is renamed `text_writer`, in the renames plan,** after one check:
-  whether the catalogue name must equal the name the agent is published under in the model
-  service. If it must, the rename reaches a deployed name and waits for the owner
-  (`design-rulings.md`, R82). **Not checked:** whether the two names must be equal.
+- **The agent `test_json` is renamed `text_writer`, in the renames plan.** R82's check is
+  made: the catalogue name need not equal the deployed name, since the entry holds the
+  deployed name in a member of its own. The model service allows no underscore in a name,
+  so no snake_case catalogue name could be one (`design-rulings.md`, R82 and R134).
 - **Not ruled:** whether an entry may still say it has tools before that slice. E29 leaves it
   out (`open-decisions-proposals.md`, E29, "Not checked").
 
@@ -1978,7 +1986,9 @@ The `120` seconds is invented and not checked (`open-decisions-proposals.md`, E2
 ### 17.3 A service
 
 A service entry has six members of its own, beside `title` and `description`
-(`open-decisions-proposals.md`, E29; `design-rulings.md`, R74):
+(`open-decisions-proposals.md`, E29; `design-rulings.md`, R74). **Since R154** the SNOMED
+service's entry also says that a key is needed, and never holds the key; that member's name
+and type are left to the plan, and the table and the example below do not show it:
 
 | Member | Type | Null | Meaning |
 |---|---|---|---|
@@ -2007,7 +2017,8 @@ A service entry has six members of its own, beside `title` and `description`
 - **A SNOMED search by term is two requests, both `POST`.** The first takes the term in the
   body. The second is `POST /browser/{branch}/concepts/bulk-load`, with the ids in the body, in
   place of the `GET` with `conceptIds` in the address (`design-rulings.md`, R39 as changed by
-  R104; part 04 § 5.3). The second route was read in the server's route list and not called.
+  R104; part 04 § 5.3). The second route was called on 2026-12-23 on branch `MAIN` and answered 200
+  (`design-rulings.md`, the note on R124 to R126); not with five ids, and not on a dated branch.
 
 ```json
 {
@@ -2037,9 +2048,10 @@ A service entry has six members of its own, beside `title` and `description`
 }
 ```
 
-The first path is invented and not checked (`open-decisions-proposals.md`, E29, "Not
-checked"). The second is the route R104 names, with `MAIN/{edition}` written for its branch;
-it was read in the server's route list and not called (`design-rulings.md`, R104).
+The first path is the route R39 measured, sent to `MAIN/2025-11-30`; its `{edition}` form
+is the example's own. The second is the route R104 names, with `MAIN/{edition}` written for
+its branch; it was called on branch `MAIN` on 2026-12-23 and answered 200, not on a dated
+branch (`design-rulings.md`, R39, R104 and the note on R124 to R126).
 
 ### 17.4 A model entry
 
@@ -2213,7 +2225,7 @@ member.
 | Every node | none | `alwaysRun`; a check and a check loop carry none | `names.md`, ruling 12 and G17; `design-rulings.md`, R47 and R63 |
 | A node that nothing reads | runs on every job | refused at publish, unless it carries `alwaysRun` with its reason | `design-rulings.md`, R53 |
 | Test file | `run`: exactly the run facts the package reads; may be `{}` | also `run.locale`, required, so `run` is never `{}`; the migration writes `"locale": "en-CA"` | `design-rulings.md`, R55 and the note on it |
-| Agents catalogue | five agents | the same five under snake_case names: `test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json`; `test_json` is then renamed `text_writer` in the renames plan, after one check that is not yet made | `design-rulings.md`, R56 and R82 |
+| Agents catalogue | five agents | the same five under snake_case names: `test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json`; `test_json` is then renamed `text_writer` in the renames plan. Each entry also holds its deployed name | `design-rulings.md`, R56, R82 and R134 |
 | `agent` node | bound through `bindings.json` | `using` | `producers.md`, round 10 |
 | Node kinds | `agent`, `computed`, `rendered`, `call`, `for`, `while`, `if`, `case` | also `detect` and `retrieve` | `producers.md`, rounds 3 and 4 |
 | `producer` values | `generated`, `computed` | also `quoted`, `detected`, `retrieved`; `grounded` reserved; `attention` no longer a reserved word, and still refused | `producers.md`, rounds 3, 4 and 10; `open-decisions-proposals.md`, E38 |
@@ -2260,7 +2272,7 @@ member.
 | Catalogue | `bindings.json` (`agentName`, `agentVersion`) | removed | `producers.md`, round 10 |
 | Catalogue | none | `detectors.json`, `services.json`, `models.json` | `producers.md`, rounds 3, 4 and 11 |
 | Catalogue file | the version that only `bindings.json` named | `current`, in all four files: each name to its one current version | `open-decisions-proposals.md`, E29; `design-rulings.md`, R71 |
-| `agents.json` entry | one member, `strictRejects` | nine: `title`, `description`, `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`. Instructions, schema mode, reasoning effort, decoding settings and the seed stay in the definition file, as at 31 | `open-decisions-proposals.md`, E29; `design-rulings.md`, R57 and R72 |
+| `agents.json` entry | one member, `strictRejects` | ten: `title`, `description`, `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`, and the deployed name (R134; its member name is the plan's). Instructions, schema mode, reasoning effort, decoding settings and the seed stay in the definition file, as at 31 | `open-decisions-proposals.md`, E29; `design-rulings.md`, R57 and R72 |
 | Catalogue entry (agent, detector, service) | none | `retry { error { attempts }, capacity { waitMinutes } }` | `names.md`, H14 |
 | Catalogue entry names | hyphenated (`custom-json`) | snake_case (`custom_json`) | `package-questions.md`, P33 |
 | `resolve.json` (compiled, not authored) | `ret`, `nodes` | `returnsKey`, `children` | `names.md`, ruling 6 |
@@ -2302,7 +2314,8 @@ member.
 12. **Ruled:** the catalogue files and the members of all four kinds of entry are those of
     E29's tables, with `packageFormats` renamed `anyPackageFormat`, no `modelVersion` on a
     detector, and a format written as a node writes it (`open-decisions-proposals.md`, E29;
-    `design-rulings.md`, R71 to R76; § 17). Still not ruled: a detector's size limit for
+    `design-rulings.md`, R71 to R76; § 17). Since then an agent entry gains its deployed name (R134) and
+    the SNOMED service's entry says a key is needed (R154). Still not ruled: a detector's size limit for
     `too_long`, and whether an agent entry may say it has tools before the slice that drops
     `concept_extraction` (§§ 17.1 and 17.2).
 13. **Answered:** a lone `\r` in a package file is refused, as at 31
@@ -2333,15 +2346,15 @@ None. The five that stood here are ruled (`design-rulings.md`, R2, R3, R4, R6 an
 - **A service's route** (`design-rulings.md`, R21): checked on 2026-12-21. The SNOMED service has a
   search route that takes the term in the request's body, and the lookup is two requests
   (R39; part 04 § 5.3). The second request is now `POST /browser/{branch}/concepts/bulk-load`,
-  with the ids in the body. That route was read in the server's route list and not called
-  (`design-rulings.md`, R104; § 17.3).
+  with the ids in the body. That route was called on branch `MAIN` on 2026-12-23 and answered 200
+  (`design-rulings.md`, R104 and the note on R124 to R126; § 17.3).
 - **`source.extract.ocr` and the file kinds beyond the kinds table:** whether anyone uses them,
   and whether the Markdown service takes TIFF, were not checked (`package-questions.md`, P18).
 - **The catalogue change that removes `bindings.json`** was looked at a second time and stands
   (`producers.md`, round 11). The member names of the entries that replace it are E29's
   (`design-rulings.md`, R71 to R76; § 17). Not read for them: the 31 `agents` JSON schema and
-  `AgentBindings.cs`. Invented and not checked in § 17's examples: `120` seconds, the first
-  path of the service, `q8`, `sha256:0000` and the model names (`open-decisions-proposals.md`, E29,
+  `AgentBindings.cs`. Invented and not checked in § 17's examples: `120` seconds, the `{edition}`
+  form of the service's first path, `q8`, `sha256:0000` and the model names (`open-decisions-proposals.md`, E29,
   "Not checked").
 - **The five statements on functions** (§§ 7.5 and 9) are not tried on any package: no fixture
   defines a function or has a `call` (`design-rulings.md`, R70).
