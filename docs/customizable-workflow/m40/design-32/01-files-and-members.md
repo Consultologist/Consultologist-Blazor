@@ -98,7 +98,8 @@ change:
   of ours the text for each value. The file is versioned with the spec, pinned in `lock.json`
   and covered by the format's hash (`input-kinds.md`, § Text formats).
   **Ruled:** the file is `keywords.json`, and an entry's members are `format`, `keyword`,
-  `kind`, `values` and `descriptions`. `kind` is `distinguishing` or `restricting`;
+  `kind`, `values` and `descriptions`. `kind` is `distinguishing`, `restricting` or `mark`; a mark changes nothing about which
+  values fit, and `x-patientData` is the one entry of that kind (`design-rulings.md`, R164);
   `descriptions` holds one text for each value of a keyword of ours and is absent on a
   standard keyword (`design-rulings.md`, R151):
 
@@ -1554,7 +1555,7 @@ replaced by `x-layout` (`input-kinds.md`, § Text formats).
 | `x-layout` | `markdown` | `"block"` or `"inline"`; required, with no default. A bare `markdown` is refused | distinguishing: the values must match exactly | `input-kinds.md`, § Text formats |
 | `properties.media_type.enum` | `document`, `image` | a subset of the catalogue format's media types (below) | restricting: the narrower type fits where the wider is expected | `input-kinds.md`, § The file model; `design-rulings.md`, R8; `open-decisions-proposals.md`, E11 |
 | `x-evidence` | a format with a member that is the `evidence` list or `null` | `"none"` or `"quoted"`; required at each use of such a format | restricting | `producers.md`, round 2 |
-| `x-patientData` | a number or date leaf | `false` only | a mark, not a new type: a marked number fits wherever a number is expected, and the reverse | `patient-data.md`, ruling 9; `package-questions.md`, P44 |
+| `x-patientData` | a number or date leaf | `false` only | `mark`: not a new type; a marked number fits wherever a number is expected, and the reverse (`design-rulings.md`, R164) | `patient-data.md`, ruling 9; `package-questions.md`, P44 |
 
 - **A type string shows `"x-evidence": "none"` as `{no evidence}`:** `judgement {no evidence}`.
   Every other keyword value is shown as written, as in `finding {quoted}`. `x-patientData` is
@@ -2305,7 +2306,8 @@ member.
 8. **Answered:** the dialect's id at 32 is `urn:consultologist:spec:32:dialect`, and the
    rewriter writes it (`open-decisions-proposals.md`, E5; § 14.1).
 9. **Ruled:** the registry file of keywords beside a `$ref` is `keywords.json`, with members
-   `format`, `keyword`, `kind`, `values` and `descriptions` (`design-rulings.md`, R151; § 1.3).
+   `format`, `keyword`, `kind`, `values` and `descriptions`; `kind` has three values
+   (`design-rulings.md`, R151 and R164; § 1.3).
 10. **Answered:** `profile.json` carries a required top `title`, never `""`
     (`open-decisions-proposals.md`, E20; § 15).
 11. **Answered:** `title`, `instruction` and `text` are reserved ids, in singular and plural,

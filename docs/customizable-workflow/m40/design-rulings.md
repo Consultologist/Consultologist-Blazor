@@ -1263,3 +1263,12 @@ Facts only; three questions go to the owner from them.
   rewriter writes the node's derived members itself. Measured on the scratch copy of the
   fixtures, by a text match: 40 loops in 24 packages, every one with its `.content` read,
   none with an `if`, two inside another loop. This closes E86, which R99 ruled in part.
+
+### A third kind of keyword (ruled 2026-12-23), as recommended
+
+- **R164. `kind` in `keywords.json` gains a third value, `mark`.** A mark changes nothing
+  about which values fit, in either direction, and publish checks only that its value is
+  one the entry allows. `x-patientData` is the one entry of this kind, on `number` and on
+  `date`, with `values` of `false` only and no `descriptions`. R151 is amended in this.
+  Read: P44 says the keyword "is only a mark, not a new type", fitting both ways, which is
+  neither `distinguishing` nor `restricting`. Found by the read-through of part 01.

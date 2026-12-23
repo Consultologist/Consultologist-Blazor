@@ -932,6 +932,9 @@ not three, since E86 is ruled in part. `clinician-sentences.md` is not read thro
 carries the loop's `if`, is reported by one notice each, and is built in the renames plan.
 Three of the 95 decisions are left: E18, E26 and E76.
 
+**R164 (2026-12-23), as recommended:** `kind` in `keywords.json` gains `mark`, for
+`x-patientData`, which changes no type. It amends R151 and is written into parts 01 and 02.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

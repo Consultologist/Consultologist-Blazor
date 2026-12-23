@@ -140,12 +140,14 @@ values, is in part 01 § 14.1. The behaviour:
 - **The list is closed and checked at publish.** A keyword beside a `$ref` that is not on the
   list is refused. Others are added one at a time, each with a check that it only narrows
   (`input-kinds.md`, § Text formats).
-- **Each entry is one of two kinds** (`input-kinds.md`, § Text formats):
+- **Each entry is one of three kinds** (`input-kinds.md`, § Text formats, which gave two;
+  `design-rulings.md`, R164, which added `mark`):
 
   | Kind | Meaning | Entries |
   |---|---|---|
   | distinguishing | the values make different types, so they must match exactly | `x-layout` |
   | restricting | the value makes a narrower type, which fits wherever the wider one is expected and not the reverse | the `media_type` list; `x-evidence` (`producers.md`, round 2) |
+  | mark | the value changes nothing about which values fit, in either direction | `"x-patientData": false` (`design-rulings.md`, R164) |
 
 - **`"x-patientData": false` is neither.** It is only a mark: a marked number fits wherever a
   number is expected, and the reverse (`package-questions.md`, P44).
