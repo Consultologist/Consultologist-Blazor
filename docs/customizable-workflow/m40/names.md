@@ -46,8 +46,9 @@ placed as `{{ macro.x.instruction }}` and `{{ part.x.text }}`.
 - **Nearby names at 31:** `onInvalid` on an agent node (`retry` or `fail`), `whenEmpty` on a
   deliverable (`release`, `hold` or `fail`), `failIfEmpty` on an agent node (a sentence, or
   `null` for "an empty value does not fail").
-- **Sentences:** 382 in `refusal-sentences.md`: 316 for authors, 63 for clinicians, 3 for
-  operators. 31's code is frozen, so a change of wording lands in 32 only.
+- **Sentences:** 412 in `refusal-sentences.md`: 346 for authors, 63 for clinicians, 3 for
+  operators (corrected 2026-12-23; this line said 382 and 316, which left out the 30 rows
+  with an `A` id; counted again that day: 382 `S` rows and 30 `A` rows). 31's code is frozen, so a change of wording lands in 32 only.
 
 Not checked: how many sentences name a renamed member; what a `while` does when it reaches its
 `max`.
@@ -81,7 +82,7 @@ Not checked: how many sentences name a renamed member; what a `while` does when 
     `copy` and `copy_partial`; `edit` joins them with #1616.
 18. **The migration rewrites reads of the two catalogue fields,** with one notice for each
     package.
-19. **The sentence review (#1483):** the agent checks all 382 against the seven rules and
+19. **The sentence review (#1483):** the agent checks all 412 (382 said here before the correction above) against the seven rules and
     proposes changes in a table. The owner rules on each of the 63 clinician sentences and, for
     author sentences, on the ones proposed for change. It runs once, in slice 6 after the
     renames, and covers the sentences slices 1 to 5 add. The rows never said (S05-052, S05-032,

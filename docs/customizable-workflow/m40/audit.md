@@ -245,7 +245,13 @@ the 31 design, the contract repository's `sentences.json` and GitHub.
    snippet folder.
 5. **34 of the 382 sentences name a renamed or regrouped member** (`label` 9, `ret` 7,
    `maxParallel` 6, `itemLabel` 4, the three flags 4 each, `reproducible` 2, `whenEmpty` 1,
-   `ambient-note` 1), found by word match, so approximate.
+   `ambient-note` 1), found by word match, so approximate. **Corrected 2026-12-23:** the
+   list has 412 rows, 382 with an `S` id and 30 with an `A` id (`clinician-sentences.md`).
+   A recount that day, by whole word in the sentence column only, gave `label` 8 and 1,
+   `ret` 6 and 0, `maxParallel` 6 and 0, `itemLabel` 3 and 0, `reproducible` 2 and 0,
+   `whenEmpty` 1 and 1, `ambient-note` 1 and 0 (`S` rows, then `A` rows); the three flags
+   were not recounted. So "about 34" stands as approximate, over 412 rows, and the exact
+   list is slice 6's plan.
 6. **The six issues with notes from the names round all have them** (#1478, #1546, #1474,
    #1466, #1593, #1609, each posted 2026-12-18).
 7. **What the in-package tests cover.** No package has a test an author wrote. Thirteen hold

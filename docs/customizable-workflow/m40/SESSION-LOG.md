@@ -857,6 +857,19 @@ failed lookup does write the address, term included.
 - **R132's deletion is submitted and pending:** 4,123 dependency records and 22 warning
   traces (not 2). Owed: the counts after, expected 0 and 0.
 - **Open, the other agent's:** R133's change, which it holds until the purges complete.
+- **Done while the purges are pending:** the sentence count is corrected from 382 to 412 in
+  `names.md`, `audit.md` and the design's parts 09 and 10 (counted again: 382 `S` rows, 30
+  `A` rows).
+- **The uncounted facts beside seven rulings are found, on the owner's word** (the last
+  section of `design-rulings.md`). No fixture node is read by nothing
+  (R53); no `computed` node reads a text input (R62); 31 never asks again after an empty
+  reply (R51); six of nine hand-wired classifiers move, two are undecided (R118). **One
+  finding reaches two rulings:** the model service allows no underscore in an agent's name,
+  so the snake_case catalogue names of R56 and R82 cannot be deployed names. Two questions
+  are put to the owner. Ruled on the first: R134, the entry gains a member for the deployed
+  name and the catalogue names keep underscores. Ruled on the second: R135, a classifier stays a node
+  when its macro's marker sits in a snippet; six of the nine move and three stay. Still open:
+  R60 (needs the production store) and R80.
 - **Ruled (R133):** the app then filters out inactive concepts, as its own change and
   release after R131's, with one fictional consult read on dev before and after.
 

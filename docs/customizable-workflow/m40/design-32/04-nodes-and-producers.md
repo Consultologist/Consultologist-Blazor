@@ -401,7 +401,11 @@ one rename). In behaviour:
 - **The agent `test_json` is renamed `text_writer`, in the renames plan,** after one check:
   whether the catalogue name must equal the name the agent is published under in the model
   service. If it must, the rename reaches a deployed name and waits for the owner
-  (`design-rulings.md`, R82). **Not checked:** whether the two names must be equal.
+  (`design-rulings.md`, R82). **Checked and ruled on 2026-12-23:** at 31 the catalogue name
+  is passed to the model service as the deployed name, and the service allows no underscore
+  in a name. So at 32 an agent's entry gains an eighth member holding its deployed name,
+  written out for every agent and refused when missing; the catalogue names keep their
+  underscores (`design-rulings.md`, R134).
 - **Not ruled:** which formats and producers each agent declares. Round 5 left "the `grounded`
   rows the 32 catalogue needs" to the plan, and round 10 says only what `custom_json` declares.
   R72 names the members that hold them, not their values.

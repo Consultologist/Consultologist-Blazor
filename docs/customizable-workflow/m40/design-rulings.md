@@ -949,3 +949,71 @@ follow-on "R83's proxy must pass two `POST` routes" below: R124 says so.
   **Moved to Milestone 43 on the owner's word the same day,** as a decision only: its answer
   does not depend on XML, and Milestone 44 may not start. The building is left for whichever
   format version comes next. It has no label, by the owner's choice.
+
+## The facts left uncounted beside seven rulings, found 2026-12-23
+
+On the owner's word. Each ruling above said "not counted", "not read" or "not checked". How
+they were found: 31's code was read; the 25 migrated fixtures
+(`tests/Fixtures/ByteEquivalence/migrated/`, with `hand-edits/` laid over them) were
+published offline with `scripts/check-workflow-package-v31.cs` into a scratch folder outside
+the repository, and each `resolve.json` was read by a throwaway script. **22 of the 25
+publish; three do not** (`example-macros` and `example-macros-warnings`: one macro's `if` is
+a sentence, a hand edit no file answers; `example-nested-note`: 120,814 steps against
+10,000). The counts from `resolve.json` cover the 22, 184 nodes.
+
+- **R51, what 31 does when one reply is invalid and the next is empty.** Read in
+  `PlanRunner.Agents.cs` (`RepliedAsync`, `OnInvalidAsync`): an invalid reply is asked again
+  once under `onInvalid: "retry"`; an empty valid reply is never asked again and fails the
+  node at once with its `failIfEmpty` sentence. So invalid then empty fails with the empty
+  sentence, and a node makes at most two calls for content. **R51 keeps 31's limit.** What
+  is new at 32 is a second try after an empty reply.
+- **R53, fixture nodes that nothing reads: none.** In the 22 packages every one of the 184
+  nodes is read by a node, a loop's `ret`, a macro's or snippet's `if`, a deliverable or a
+  check. So R53's refusal stops no fixture, and the migration writes no `alwaysRun` for
+  them. The graph's edges alone show four as unread; three are read only by a macro's `if`
+  and one only by two snippets' `if`, which the graph does not draw. Not counted: the three
+  packages that do not publish.
+- **R62, `computed` nodes that read a text input directly: none.** No node of kind
+  `computed`, `rendered`, `if`, `case` or `while` reads one. The fixtures hold one node of
+  kind `computed` in all. 13 `for` loops run over an input that is a list of text items;
+  31 already records each of those loops as model-derived. So R62 changes no fixture's
+  record. Not counted: the three packages that do not publish.
+- **R82, whether the catalogue name must equal the deployed name: at 31 it is the deployed
+  name, and at 32 it cannot be.** Read in 31's code: the binding's `agentName` and
+  `agentVersion` go unchanged into the model service's agent reference
+  (`RunAgentNodeV31Activity.cs:81`, `AgentSectionGenerator.cs:74`). Read in Microsoft's
+  documentation of the service: an agent's name holds letters, digits and hyphens only. So
+  a name with an underscore cannot be a deployed name. **This reaches R56 as well as R82:**
+  `test_json`, `concept_extraction` and `custom_json` cannot be deployed names either, and
+  R72's seven members hold none for the deployed name. Put to the owner.
+- **R118, how many hand-wired classifiers move into their macro: six of nine, and two are
+  not decided by the ruling's words.** The migrated fixtures hold nine macros gated by a
+  hand-wired `judgement` node, not eight (`gates.md` says 8; which one it left out is not
+  found).
+  - **Six qualify** (`if` is `null`, beside the one node that places the macro):
+    `follow_up` in `edge-missing-marker` and in `edge-unruled-whitespace`; `red_flags` and
+    `safety_net` in `example-macros` and in `example-macros-warnings`.
+  - **One does not:** `letrozole_prescription_text` in `test/general`; its classifier has an
+    `if` of its own. It stays a node, with a notice.
+  - **Two are not decided:** `house_style` in `example-macros` and in
+    `example-macros-warnings`. The macro is placed in a snippet (`snippets/style.md`), which
+    one node reads. Put to the owner.
+  - The four in the two packages that do not publish were read in their source files, not in
+    a `resolve.json`.
+- **R60, whether any account is pinned to a public package today: not found.** It needs a
+  read of the production store, which this agent does not make.
+- **R80, the `max` for `example-nested-note`: still owed,** when its hand rewrite is done.
+  Confirmed meanwhile: 31's publish refuses it at 120,814 steps.
+- **R134. An agent's catalogue name keeps underscores, and its entry gains a member holding
+  the name it is deployed under** (ruled 2026-12-23). The member is written out for every
+  agent and an entry without it is refused; nothing is derived from the catalogue name. It
+  is an eighth member beside R72's seven; its own name is the plan's. R56's names and R82's
+  rename stand. So R82's check is answered: the rename to `text_writer` does not have to
+  equal a deployed name. Not checked: whether a new deployed name needs a new attested
+  definition for each agent.
+- **R135. A hand-wired classifier does not move into its macro when the macro's marker sits
+  in a snippet** (ruled 2026-12-23). It stays a node, with a notice, as R118's "otherwise";
+  the rewriter follows no snippet to find who places a macro. This settles the two fixture
+  macros R118's words left open (`house_style` in `example-macros` and in
+  `example-macros-warnings`). So of the nine: six move and three stay.
+

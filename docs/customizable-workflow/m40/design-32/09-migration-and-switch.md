@@ -532,8 +532,14 @@ Step 27 follows from H23 and ruling 3; no ruling names it as a step of its own (
   once for each item inside a loop, so a classifier that sat elsewhere, or a macro that two
   nodes place, would turn one call into several. In every such case the classifier stays a
   node, with a notice, and gets its `question` by step 47, as in steps 53 and 53a. The
-  node's `if` is never joined into the macro's `if`. **Not counted:** how many of the 8
-  fixture macros qualify.
+  node's `if` is never joined into the macro's `if`. **A macro whose marker sits in a
+  snippet is such a case too:** no node places it directly, and the rewriter follows no
+  snippet (`design-rulings.md`, R135). **Counted on 2026-12-23:** the migrated fixtures
+  hold nine macros gated by a hand-wired classifier, not eight. Six move (`follow_up` in two
+  `edge-` packages; `red_flags` and `safety_net` in `example-macros` and in
+  `example-macros-warnings`). Three stay: `letrozole_prescription_text` in `test/general`,
+  whose classifier has an `if`, and `house_style` in the two example packages, placed in a
+  snippet.
 - **Why step 51a:** a macro's `classifier` struct has what a hand-written classifier node has:
   the eight members of P2, and `onEmpty` and the whole `prompt` (`format`, `parts`, `markers`).
   The migration writes the values that keep 31 (`design-rulings.md`, R68). `markers` never
@@ -1543,7 +1549,7 @@ No disagreement was found between the notes and part 01 on this topic.
 | The engine's two marker sentences, and a measurement of the numbered marker | slice 5's placements plan | `macros-round.md`, "Left to that plan" |
 | The new spelling of the four hyphenated values outside authored files, and of the record's | slice 6's plan, as written before A16 | `names.md`, "Left to slice 6's plan" |
 | The refusal sentence for each old name | slice 6's plan, as written before A16 | `names.md`, "Left to slice 6's plan" |
-| How many sentences name a renamed member (found since: about 34 of 382, by word match) | slice 6's plan | `names.md`; `audit.md`, fact 5 |
+| How many sentences name a renamed member (found since: about 34 of 412, by word match) | slice 6's plan | `names.md`; `audit.md`, fact 5 |
 | What a `while` does when it reaches its `max` | slice 6's plan | `names.md`, "Left to slice 6's plan" |
 | What outside the engine reads the format | slice 6's plan | `design-rulings.md`, R60 |
 | The choice of the open-weight models | Milestone 43. The test a model must pass is not ruled | `package-questions.md`, P29; `design-rulings.md`, R88 |
