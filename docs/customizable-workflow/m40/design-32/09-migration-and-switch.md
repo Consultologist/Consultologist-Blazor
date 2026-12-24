@@ -758,7 +758,7 @@ each package's reading list (`design-rulings.md`, R201; § 7).
 | Every stored hash changes with the line-ending switch | `quick-rulings.md`, #1465 |
 | A blocked deliverable becomes releasable by the clinician | `review-delivery.md`, ruling 3 |
 | An email's body fills only an input whose channel is `email_body`; an unnamed attachment is refused. Step 33d writes that channel on `consult_draft` where it can | `package-questions.md`, P12 to P14; `open-decisions-proposals.md`, E83 |
-| A job is refused at its start when the deployment serves another model version than the package pinned | `package-questions.md`, P25 |
+| A job is refused at its start when the deployment serves another model version than the package pinned, or another edition of a service | `package-questions.md`, P25; `design-rulings.md`, R224 |
 | A document bound for Markdown goes through the converter | `input-kinds.md`, § The converter |
 | An object-format deliverable can be empty, when every member is `null`, blank text or an empty list, and its `onEmpty` then acts. At 31 it was never empty, and `whenEmpty` had no effect on it | `package-questions.md`, P32; `design-rulings.md`, R24 |
 
@@ -1254,7 +1254,9 @@ slice and refused in production until the last (`producers.md`, round 10; `triag
 - **Why it is needed:** a job is refused at its start when the deployment serves another model
   version than the package pinned, with a sentence saying the package must be published again.
   So at a model swap every package in use is republished before it runs
-  (`package-questions.md`, P25).
+  (`package-questions.md`, P25). **Ruled 2026-12-24:** the same holds for a service's
+  edition, and the door is run at each move to a new SNOMED edition, at least twice a year,
+  to keep within the licence's 180 days (`design-rulings.md`, R224; part 04 § 3.5).
 - **The swap is expected.** 32 goes to production on today's closed-weight stand-in, and the
   open-weight models are chosen later (`package-questions.md`, P29). Milestone 43 owns the
   choice. The test a model must pass is not ruled (`design-rulings.md`, R88).

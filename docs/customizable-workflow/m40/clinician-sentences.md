@@ -48,7 +48,7 @@ were corrected.
 | proposed unchanged | 49 |
 | proposed changed | 9 |
 | proposed retired | 5 |
-| **New sentences proposed** | **47 rows** (a row that covers several limits or cases holds one draft for each; one row reuses S09-017 and adds no sentence). 44 were drafted on 2026-12-22 and 3 added on 2026-12-23 |
+| **New sentences proposed** | **48 rows** (a row that covers several limits or cases holds one draft for each; one row reuses S09-017 and adds no sentence). 44 were drafted on 2026-12-22, 3 added on 2026-12-23 and 1 on 2026-12-24 (the refusal for another edition, R224) |
 
 Of the 9 changes, 4 follow a rename or a ruling (S06-032, A12-006, S06-037, S09-015) and 5
 follow rule 4 or rule 7 alone (S07-017, S04-002, S08-002, S04-077, S06-006).
@@ -199,6 +199,7 @@ passage that makes the sentence necessary; none of the wordings is in the design
 |---|---|---|---|
 | new | Create, and the answer to an email, when the workflow formats by locale and the account has none | *"Set your language and region in your account settings before running this workflow."* | a job is refused at its start when no locale is set, as for the time zone (`design-32/02-formats-and-inputs.md` § 2.9; `design-rulings.md`, R55). Modelled on S06-008 |
 | new | the refusal at job start, when the engine serves another model version than the workflow was published with | *"This workflow (\<package\>@\<version\>) was published for another version of the model than this engine runs. Publish a new version of the workflow to run it on this engine."* | a job is refused at its start, "with a sentence saying the package must be published again" (`design-32/04-nodes-and-producers.md` § 3.5). Modelled on S07-003 |
+| new (added 2026-12-24) | the refusal at job start, when the engine serves another edition of a service than the workflow was published with | *"This workflow (\<package\>@\<version\>) was published for another edition of \<service title\> than this engine uses. Publish a new version of the workflow to run it on this engine."* | a job is refused at its start when its package pinned another edition than the deployment serves (`design-rulings.md`, R224; `design-32/04-nodes-and-producers.md` § 3.5). The service is named by its catalogue entry's `title`. Modelled on S07-003 and on the row above |
 
 ### Inputs and files
 

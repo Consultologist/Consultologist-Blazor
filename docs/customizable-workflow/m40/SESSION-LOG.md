@@ -1165,6 +1165,55 @@ all 401, and a made-up key 401. The planning agent can no longer read the server
 (the owner, through the other agent, and confirmed the same day): the browser page has a switch, off by
 default; on, every request needs the key or a sign-in.
 
+**Loose ends closed** (2026-12-24, on the owner's word; `design-rulings.md`, "Loose ends
+closed"). #1617 is commented and closed. The extraction check's third day gave the same
+hashes on both services, with `processingLocation=geography` on the converter's. The
+contract repository does not refuse an unreleased version, so R216 stands; two lines for
+the scaffold's revision are noted. A service entry has no place for a fixed argument, so
+R221's `activeFilter` needs a ruling on where it is written. The key vault role is kept;
+the Help page's words go to the other agent; the time-out of 23 December is closed as
+likely IPv6.
+
+**The Canadian licence terms are read** (2026-12-24, through a subagent; a reading, not
+legal advice). They repeat clauses 2.7 and 2.2.4, so R154's reading stands. New from them:
+use in Canada only, a yearly statement, sub-licences with a register and a notice, and an
+upgrade to each new release within 180 days, which bears on P24's pinned edition. Three
+points are put to the owner and not ruled.
+
+**R223** (2026-12-24): a request in a service entry gains `body`, the fixed members of that
+request's body; the SNOMED entry writes `activeFilter: true` and the limit of five there.
+
+**R224** (2026-12-24): the licence's 180 days. Both SNOMED agreements ask for an upgrade to
+a new release within 180 days. P24 stands; the deployment's settings say which edition it
+serves, a job whose package pinned another is refused at its start, and the owner runs the
+bulk publish door at each move, at least twice a year. The days are the owner's to keep.
+
+**R224's unchecked points are checked** (2026-12-24). The server holds the International
+Edition of 2025-11-30, imported 2025-12-21 (read from the MCP app's public endpoint). The
+International Edition is released monthly and the Canadian quarterly. **So the server is
+about thirteen months behind, and on the agent's reading past the licence's 180 days.**
+Put to the owner; loading a release is the other agent's work. A package is not a
+"Licensee Product" by the agreement's definition, so the duty falls on the server.
+
+**R225** (2026-12-24): the server is brought up to date now, by the other agent: a fictional
+consult on dev, the import of the current International release, a second consult, and the
+counts of what changed. Waiting on its report of the new version and date.
+
+**R224's three open points are closed** (2026-12-24). The refusal's sentence is drafted in
+`clinician-sentences.md` (48 new rows now); new sentences have no ids until built. The
+setting's name is `Services__<entry name>__Edition`, with no default (R226).
+The edition and its cadence were checked, which led to R225.
+
+**R225's task is with the other agent** (2026-12-24, sent by the owner). Owed to the notes
+when it reports: the new version and import date, the two consults' numbers, the list of
+code systems, and the date for the next move.
+
+**The server's update is put off one month** (2026-12-24; `design-rulings.md`, R227). The
+other agent surveyed and imported nothing: one code system, the International Edition of
+20251130, and no Canadian Edition. Its plan for the import is recorded. The owner updates
+the server around **2027-01-24**, after looking at how everything works together. Held
+state: "edition held at 2025-11-30". **For the next session: remind the owner of this date.**
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

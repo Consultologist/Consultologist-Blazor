@@ -499,7 +499,10 @@ The `services.json` example is in § 5.2. Part 01 § 17 has the `models.json` on
   (`design-rulings.md`, R74; `open-decisions-proposals.md`, E29). A node
   never writes it. A new edition is a new version of one entry, no package is edited, and a
   published package keeps the edition it was published with. Two editions needed side by side
-  are two entries (`package-questions.md`, P24).
+  are two entries (`package-questions.md`, P24). **Ruled 2026-12-24:** a package moves to a new
+  edition by being published again and its pin moved, and a job whose package pinned an
+  edition the deployment no longer serves is refused at its start (`design-rulings.md`, R224;
+  § 3.5).
 - **Left to the plan:** what `lock.json` and `resolve.json` show for a model, for example a
   `models` list beside `agents` (`producers.md`, round 11, "Left to the plan").
 
@@ -525,6 +528,19 @@ The `services.json` example is in § 5.2. Part 01 § 17 has the `models.json` on
   operational: at a model swap every package in use is published again before it runs
   (`package-questions.md`, P25). The bulk publish door that this needs is kept
   (`migration-round.md`, A9); it is part 09's.
+- **A service's edition is moved in the same way** (`design-rulings.md`, R224). The deployment's
+  settings say which edition of each service it serves, and a job is refused at its start when
+  its package pinned another, with a sentence saying the package must be published again. When
+  a new edition is loaded on the server, a new version of the service's entry is released, the
+  setting is moved, and the owner runs the bulk publish door. The reason is the licence: both
+  SNOMED agreements ask for an upgrade to a new release within 180 days of its notice (clause
+  6.2 of each; the agent's reading, not legal advice). A release may be skipped for a later
+  one, so this is needed at least twice a year. The 180 days are the owner's to keep, in the
+  operator's runbook; the engine does not count days. The setting is
+  `Services__<entry name>__Edition`, as in `Services__snomed_search__Edition`, holding the
+  entry's `edition` string, with no default: an engine without it refuses the job at its
+  start (`design-rulings.md`, R226). The refusal's sentence is drafted in
+  `../clinician-sentences.md`.
 - **A hosted model's identity is declared, not verified.** The entry's hash is the hash of the
   publisher's released files, and the record says the identity was declared. Each row also keeps
   what the service reported about the model. Checking by behaviour is #1613, in a later
@@ -814,9 +830,10 @@ and the edition are not checked values:
         "description": null,
         "requests": [
           { "method": "POST", "path": "/MAIN/{edition}/concepts/search",
-            "contentType": "application/json" },
+            "contentType": "application/json",
+            "body": { "activeFilter": true, "limit": 5 } },
           { "method": "POST", "path": "/browser/MAIN/{edition}/concepts/bulk-load",
-            "contentType": "application/json" }
+            "contentType": "application/json", "body": {} }
         ],
         "inputs": {
           "term": { "title": "Term", "description": null, "format": "string" }
@@ -854,8 +871,8 @@ and the edition are not checked values:
   description of those concepts. It replaces R39's `GET /browser/{branch}/concepts` with
   `conceptIds` in the address. The one-request route of round 9
   (`GET /browser/{branch}/descriptions`) takes the term only in the address and is not used.
-  **Ruled 2026-12-24:** the first request sends `activeFilter: true`, written in the service's
-  catalogue entry. Measured twice on 2026-12-24: without it, 5 to 8 of the top 10 results of a
+  **Ruled 2026-12-24:** the first request sends `activeFilter: true`, written in the `body` of
+  that request in the service's catalogue entry (R223). Measured twice on 2026-12-24: without it, 5 to 8 of the top 10 results of a
   search by term are retired concepts, and with it none (`design-rulings.md`, R221).
 - **Checked on 2026-12-21** on Snowstorm 10.9.1: the first request, once, with a fictional
   term. The second request's route was called once on 2026-12-23, on branch `MAIN`, and answered

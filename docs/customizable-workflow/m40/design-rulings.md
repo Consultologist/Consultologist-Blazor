@@ -2007,3 +2007,213 @@ agent, which reads neither the server's log nor Azure's.
   is an authorised user in the sense of the licence's clause 2.7, on the agent's reading.
   Each switch is logged on the server. The other agent tested it with a sign-in it then
   deleted.
+
+## Loose ends closed, 2026-12-24
+
+On the owner's word ("go ahead with 1 to 5; 6 to 10 as recommended"). Facts and small
+decisions; one new question came out of them and is not ruled here.
+
+- **How a service entry writes a fixed argument (for R221).** Read in part 01 § 17.3: it
+  has no place for one. An entry's `requests` are `{ method, path, contentType }` only, and
+  "how one reply feeds the next request is engine code for each entry; no declarative form
+  is ruled" (R74). The "top five" of the lookup is not in the entry either. So R221's
+  "written in its catalogue entry" has nowhere to be written yet. This goes back to the
+  owner as a question.
+- **Whether the contract repository refuses an unreleased version (for R216).** It does
+  not. Its validation asks only that `version` has the form `vYYYY.MM.N`, and warns when
+  the version is already published ("bump the version before merging"); the publish script
+  runs on `main` only and refuses a version already published. So an unreleased version on
+  a build branch is the state it expects, and R216 stands. Two lines for the scaffold's
+  revision: 31's own preview check (`scripts/check-v31.py`) held `version` unchanged from
+  `main` and required the `preview` block to be four empty lists, and
+  `tests/V31ContractsTests.cs` asserts the same of `preview`; a check for 32 copied from
+  them must drop both, since R203 puts 32's numbers in `preview` and R216 changes
+  `version`. At 31 the preview numbers were appended to the main lists on the build branch
+  and `preview` stayed empty; R203 does it the other way, which keeps the scaffold's test
+  that 31's last storage version is 12.
+- **The extraction check, third day** (R89; 2026-12-24, about 23:00 UTC, 2.9 days after
+  the first). The same two fictional files on both services: Document Intelligence
+  `prebuilt-read` and `prebuilt-layout` (API 2024-11-30) and Content Understanding
+  `prebuilt-layout` (API 2025-11-01), the last now sent with `processingLocation=geography`
+  (R204). Every result has the hash it had on 2026-12-22: six file-and-model pairs, three
+  runs each, one distinct result each, and for Content Understanding the same structured
+  result too. So `geography` changed nothing in the output. Still owed: later days.
+- **`node.<id>.title` at 31** (for step 26 and the renames plan): publish accepts the read
+  and types it, and the run has no code for it, so it reads `null`; only `input.<id>.title`
+  gives a title. No fixture has either read. Under the freeze 31 is not changed. Step 26's
+  rewrite therefore has no 31 behaviour to preserve for a node's title, and the identity
+  check cannot show one; the renames plan says so.
+- **The key vault role** that lets the owner's account rotate the key is kept (the owner).
+- **#1617 is closed** (the owner's word): one comment says what was decided and done, and
+  that the engine's side is built in Milestone 40's slice for `retrieve`.
+- **The Help page's "as plain text"** goes to the other agent as a small fix on `main`:
+  the three words are dropped. It is code, so not the planning agent's.
+- **The time-out of 23 December is closed** as likely the host's IPv6 address, which did
+  not answer then; not proven. Nothing depends on it.
+- **Whether a delete removes the input file on Content Understanding is accepted as it
+  stands** (the owner). The service's own 24-hour expiry is the fallback R160 names.
+- **The Canadian licence terms, read 2026-12-24** (through a subagent, from public copies;
+  a reading of documents, not legal advice). Read in full: Canada Health Infoway's "SNOMED
+  CT Canadian National Release License Agreement" (the copy Infoway labels September 2023),
+  the SNOMED CT Affiliate License Agreement (April 2023) with its fee appendix, Infoway's
+  "SNOMED CT Agreements" page, and SNOMED International's "Guidance on Provision of
+  Publicly Available SNOMED CT Browsers and Related Services" (2012, links updated 2014,
+  from an archived copy).
+  - **Clauses 2.7 and 2.2.4 are repeated almost word for word** in the Canadian agreement,
+    extended to the Canadian National Release. Neither agreement defines "authorised users"
+    or "substantial portion", and no published list of the security measures 2.7 refers to
+    was found. So R154's reading stands, and the Canadian terms do not loosen it.
+  - **What the Canadian agreement adds:** use "in Canada only" (2.1); no fee at its
+    commencement, with a right to introduce one on 90 days' notice (7.1, 7.2, 6.3); a
+    statement at least once a year to Infoway and to SNOMED International of activities in
+    non-member territories (7.3), and notice before any use outside Canada (9.1.1, 9.1.4);
+    sub-licences to end users of a licensee's product on stated conditions, with a register
+    of them and a set notice (2.1.5, 2.5, 8.8, 8.3.1); and an upgrade to each new release
+    within 180 days (6.2). Infoway's page says the agreements are accepted again each year.
+  - **On a public browser or an open API:** the Canadian agreement has no clause of its
+    own. SNOMED International's guidance says a browser that lets terms be copied, or
+    software with an accessible API, "both permit SNOMED CT content to be extracted", and
+    offers a waiver on conditions: each user accepts a sub-licence limited to exploring the
+    terminology, each time or at an account's creation, and the provider takes "reasonable
+    steps to ensure that the API is only used by" affiliates. Infoway's page restates it.
+    This supports closing the open API and the open page (R154, R218, R219). For R222's
+    switch: a sign-in made by the owner for the owner's own people is use by the licensee's
+    "officers, employees, agents and contractors" (2.1.1), not by the public; a sign-in
+    given to anyone else would fall under the guidance's sub-licence condition.
+  - **Three points that bear on the design or the business, for the owner, none ruled:**
+    the 180 days of clause 6.2 against P24, by which a published package keeps the edition
+    it was published with; whether clinicians who receive SNOMED codes in a deliverable are
+    end users of a licensee's product, with the register and notice that follow; and the
+    yearly statement of clause 7.3. Not found: any Infoway guidance on exposing a
+    terminology server's API. Not opened: the French texts.
+
+- **R223. A request in a service entry gains `body`** (ruled 2026-12-24, as recommended):
+  an object of the fixed members of that request's body, always written and `{}` for none.
+  The engine adds the node's arguments to it. The SNOMED entry writes `activeFilter: true`
+  and the limit of five there. A change to either is then a new version of the entry,
+  pinned by `lock.json`, and not a change hidden in engine code. This gives R221 its place.
+  Not ruled: what happens when a fixed member and an argument have the same name; the
+  catalogue's own check can refuse an entry where they do.
+
+### The licence's 180 days and a package's pinned edition, ruled 2026-12-24 (R224)
+
+Read first, by the agent in the texts saved from the licence reading: clause 6.2 of the
+Canadian National Release agreement and of the affiliate licence, each for its own
+release: "Within one-hundred and eighty (180) days after [the licensor] has notified the
+Licensee of the release of a new version ..., the Licensee must upgrade the version ... in
+its own systems and in the Licensee Products to that new version", or to a later version
+released in that time. Read in the design: P24 has a published package keep the edition
+it was published with; P25 refuses a job whose package pinned another model version than
+the deployment serves; R59's door publishes every package in use again and moves its pin;
+a rerun on a new edition is reported as a change of edition. Nothing said what happens to
+a package pinned to an edition the server has moved past. A reading, not legal advice.
+
+**Not checked:** which edition the server holds, the International or the Canadian, and
+how often it is released; the two clocks run from different notices, and the agent can no
+longer read the server. Whether an old package version that no account pins is "in the
+Licensee Products"; the agent's reading is that a version nobody runs is not in use.
+
+- **R224. Packages move to a new edition by their pins, within the 180 days** (as
+  recommended).
+  1. P24 stands: a published package version never changes its edition.
+  2. The deployment's settings say which edition of each service it serves, as they say
+     which model. A job is refused at its start when its package pinned another edition,
+     with a sentence saying the package must be published again.
+  3. When a new edition is loaded on the server, a new version of the service's entry is
+     released, the deployment's setting is moved to it, and the owner runs the bulk publish
+     door so that every package in use moves with it. A release may be skipped for a later
+     one, so this is needed at least twice a year and not at every release.
+  4. The 180 days are the owner's to keep, as a dated line in the operator's runbook. The
+     engine does not count days.
+
+**What this does not settle:** the sentence of the refusal and its id (slice 6's sitting);
+the name of the setting; what a rerun does when the earlier job's edition is no longer
+served, beyond reporting the change.
+
+**The three points R224 left unchecked, checked 2026-12-24.** Facts; a reading of the
+licence, not legal advice.
+
+- **Which edition the server holds.** The International Edition, version 2025-11-30,
+  imported on 2025-12-21. Read from the MCP app's public endpoint
+  (`GET /api/Public/Terminology` on `mcp.snomed.consultologist.ai`, which needs no key),
+  which answered `"Edition": "SNOMEDCT 20251130 import."`, `"Version": "2025-11-30"`, at
+  the app's release `v2026.12.3`. `SNOMEDCT` is the International Edition's code system;
+  the Canadian Edition would be `SNOMEDCT-CA`. The endpoint names one edition. Not shown:
+  that no Canadian Edition is loaded beside it; only the other agent can list the server's
+  code systems now.
+- **How often each is released.** The International Edition monthly, on the first of each
+  month since September 2023 (snomed.org's releases page); the Canadian Edition quarterly,
+  in February, May, August and November, each reconciled with a recent International
+  release (Infoway's standards release schedule). Read through one web search each, not
+  from release notes; older pages of both bodies still give the earlier twice-yearly
+  dates.
+- **What follows for the server today.** The edition it holds is about thirteen months old,
+  and some twelve International releases have followed it. Clause 6.2 of the affiliate
+  licence gives 180 days from the notice of a new version, with the option of a later one.
+  On the agent's reading the server is past that: 180 days from the release of December
+  2025 ended about June 2026. This is put to the owner; loading a release is work on the
+  server, which is the other agent's, and at 31 it changes what a job's lookups return,
+  since a 31 package pins no edition.
+- **"Licensee Products"** is defined in the Canadian agreement's Appendix A as "products
+  distributed or licensed by the Licensee that include the National Release (or any part
+  of it) and/or any Extensions or Derivatives created by the Licensee". A package holds an
+  edition's name and no SNOMED content, so on the agent's reading a package is not such a
+  product, and clause 6.2's duty falls on "its own systems", the server. So the question of
+  an old package version that nobody pins does not arise; what must move is the edition
+  the deployment serves, which is what R224 moves.
+- **R225. The server is brought up to date now** (ruled 2026-12-24, as recommended), apart
+  from Milestone 40 and by the owner's other agent. It loads the current International
+  release, in this order: one fictional consult on dev before, the import, one after, with
+  the counts of what changed between the two. It reports the new version and the import's
+  date, and the planning agent records them. After that the server is moved at least twice
+  a year, as R224 says, and the first date goes into the operator's runbook. At 31 a
+  package pins no edition, so from the import every job's lookups return the new release's
+  concepts; that is the intended effect.
+
+**The three points R224 left open, closed 2026-12-24** (on the owner's word to do, finish
+and close them).
+
+- **The refusal's sentence and its id.** Drafted, as a row of `clinician-sentences.md`
+  beside the refusal for another model version: *"This workflow (<package>@<version>) was
+  published for another edition of <service title> than this engine uses. Publish a new
+  version of the workflow to run it on this engine."* It is modelled on S07-003 and names
+  the service by its catalogue entry's `title`. Like every new sentence of 32 it has no id
+  yet: all 48 new rows are marked "new", and ids are given when a sentence is built. The
+  owner rules its wording with the others in slice 6's sitting.
+- **The name of the setting.** Read in `docs/CONFIGURATION.md`: the engine's settings are
+  named `Section__Name` (`ConsultGeneration__JobMinutes`, `Terminology__InfoUrl`,
+  `WorkflowPackages__Default`). **R226 (ruled 2026-12-24, as recommended):** the setting is
+  `Services__<entry name>__Edition`, as in `Services__snomed_search__Edition`, holding the
+  same string as the entry's `edition` (`2025-11-30`). It has no default: an engine with no
+  such setting for a service a package uses refuses the job at its start, as it does for a
+  missing address. The same section would carry the service's address and the name of its
+  secret, which are not named yet and are not ruled here.
+- **Which edition the server holds, and how often it is released.** Checked the same day
+  (above): the International Edition of 2025-11-30, released monthly; the Canadian is
+  quarterly. So the first 180 days are already past, and R225 brings the server up to date
+  now. The next date is set from the import R225 makes: the other agent is asked for it.
+
+**R225: the other agent's survey, and the import put off (2026-12-24).**
+
+- **Its report** (not checked by the planning agent, beyond the version, which the public
+  endpoint showed earlier the same day). The server runs Snowstorm 10.9.1 on Elasticsearch
+  8.19.9. It holds **one code system**, `SNOMEDCT` (International) on `MAIN`, version
+  20251130, imported 2025-12-21; **no Canadian Edition is loaded**, which answers the point
+  left open under R224. The consult taken as "before" is `43761a1b` of 22:12 UTC: 54
+  searches, 1 concept looked up, none retired, no failure. Nothing is imported.
+- **Its plan for the import:** the owner downloads the current International release from
+  SNOMED International's download service, which needs the owner's licence sign-in, and
+  copies it to the server. A full snapshot of the search database is taken first as the
+  undo, which needs one restart of both services, a minute or two in which lookups fail.
+  Then an import of type `SNAPSHOT` onto `MAIN` that makes a new version of the code
+  system, run on the machine itself, so neither the read-only rule (R124) nor the key check
+  is lifted. Reads use the old content until the import commits. It is undone by restoring
+  the snapshot, or by Snowstorm's own rollback of the commit. It proposed a move every June
+  and December.
+- **R227. The import waits one month** (the owner, 2026-12-24). The server is not updated
+  now; it is updated in about a month, around 2027-01-24, after the owner has looked at
+  how everything works together. This changes R225's "now". Until then the server stays on
+  the edition of 2025-11-30, which on the agent's reading is past the licence's 180 days;
+  the owner decided this knowing it. The held state is named **"edition held at
+  2025-11-30"**. The date of the move after that is set from the import when it is made,
+  not from the other agent's June and December.

@@ -2009,15 +2009,18 @@ and type are left to the plan, and the table and the example below do not show i
 
 | Member | Type | Null | Meaning |
 |---|---|---|---|
-| `requests` | array, at least one, of `{ method, path, contentType }` | no | each request it makes, in order; `contentType` is the reply's expected type; `path` may hold `{edition}` (`producers.md`, round 4; `design-rulings.md`, R39) |
+| `requests` | array, at least one, of `{ method, path, contentType, body }` | no | each request it makes, in order; `contentType` is the reply's expected type; `path` may hold `{edition}`; `body` is an object of the fixed members of that request's body, always written and `{}` for none, to which the engine adds the node's arguments (`producers.md`, round 4; `design-rulings.md`, R39 and R223) |
 | `inputs` | object keyed by argument; each `{ title, description, format }` | no | as a detector's; it types the node's `with`. Every argument goes in the request's body (`producers.md`, round 4; `design-rulings.md`, R104) |
 | `format` | a format name | no | the one catalogue format it returns, written as a node writes it (`producers.md`, rounds 4 and 5; `design-rulings.md`, R76) |
 | `edition` | string | yes: the service has no editions | the pinned edition, held by the entry and pinned through `lock.json` at publish (`package-questions.md`, P24) |
 | `logsQueries` | boolean, only `false` | no | the required statement that the service logs no queries (`producers.md`, round 4) |
 | `retry` | the struct above | no | its retry numbers (`names.md`, H14) |
 
-- **`requests` states the routes only.** How one reply feeds the next request is engine code
-  for each entry; no declarative form is ruled (`design-rulings.md`, R74).
+- **`requests` states the routes and each request's fixed members.** How one reply feeds the
+  next request is engine code for each entry; no declarative form is ruled
+  (`design-rulings.md`, R74). A fixed member, such as the SNOMED search's `activeFilter: true`
+  and its limit of five, is written in the request's `body`, so a change to it is a new
+  version of the entry and not a change in engine code (`design-rulings.md`, R221 and R223).
 - **The edition is not an argument of the node's `with`.** The entry holds it, and a request's
   `path` carries it as `{edition}` (`package-questions.md`, P24; `open-decisions-proposals.md`,
   E29).
@@ -2048,9 +2051,10 @@ and type are left to the plan, and the table and the example below do not show i
         "description": null,
         "requests": [
           { "method": "POST", "path": "/MAIN/{edition}/concepts/search",
-            "contentType": "application/json" },
+            "contentType": "application/json",
+            "body": { "activeFilter": true, "limit": 5 } },
           { "method": "POST", "path": "/browser/MAIN/{edition}/concepts/bulk-load",
-            "contentType": "application/json" }
+            "contentType": "application/json", "body": {} }
         ],
         "inputs": {
           "term": { "title": "Term", "description": null, "format": "string" }
