@@ -4,7 +4,7 @@ This folder is the design of specVersion 32 of the workflow package format, as o
 documents. It was written on 2026-12-21 from the planning notes in the folder above
 (`docs/customizable-workflow/m40/`), which stay the record of how each decision was made.
 
-**State: a first draft, revised for the owner's rulings R1 to R172, and read once by
+**State: a first draft, revised for the owner's rulings R1 to R181, and read once by
 independent reviewers (2026-12-22, `../design-review.md`).** Nothing in it is built. It states
 only what the notes rule, with the ruling cited beside each statement, and says "Not ruled"
 wherever the notes are silent. Part 10 gathers every such gap. Read `CONVENTIONS.md` for the
@@ -136,7 +136,7 @@ which moves to Milestone 44 when the owner gives the word; `design-rulings.md`, 
   is model-derived (R110); the email door keeps numbered files and the rule that a named file
   wins over the body (R111); `pair` and `join` leave 32, pairing stays refused as at 31, and
   #1485 moves to Milestone 44 when the owner gives the word (R116). With them all 28 findings
-  that needed a ruling are ruled. **The rulings then ran from R1 to R120; they now run to R172.**
+  that needed a ruling are ruled. **The rulings then ran from R1 to R120; they now run to R181.**
 - **Part 10 lists 215 entries, and they are not all open.** As first counted it holds 95
   decisions (one of them a contradiction, none on patient data), 58 items left to a slice's
   plan, 50 to measure or check, 7 owed by an earlier ruling, and 5 disagreements between the

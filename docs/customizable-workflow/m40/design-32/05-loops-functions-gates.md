@@ -796,11 +796,13 @@ a list.
 - **History can say it in words,** for example "not needed: urgent_letter doesn't apply"
   (#1547, § 2). That line waits for Milestone 41; in Milestone 40 the two members are in the
   downloaded record (`design-rulings.md`, R25).
-- **Not ruled:** the shape of `notNeededBy` (a list of keys, or more); what the two members hold
-  on a row that was not skipped; and which value a node gets when it is skipped for a reason 31
-  already has: it sits in an untaken branch, in a flow node skipped by that node's own `if`, or
-  in an empty `case` branch. The record's shape is part 08's and slice 5's plan
-  (`names.md`, H1).
+- **Ruled:** `notNeededBy` is a list of the readers' rooted keys, in key order, and `null`
+  unless the row says `not_needed`. Both members are `null` on a row that was not skipped. A
+  third value, `nothing_to_run`, is for a flow node whose own choice left nothing to run: an
+  `if` whose chosen branch is empty, an empty `case` branch, a `while` whose check is false
+  before pass 1. A node in an untaken branch has no row, as at 31. The derived half is a
+  decision with the site `needed`; an `if` flow node's choice has the site `condition`
+  (`design-rulings.md`, R175; part 08 § 5.4).
 
 ### 7.10 Gates and a macro's generated classifier
 
@@ -1105,8 +1107,9 @@ patients" is dropped, and a notice names the unwrap.
    own `if` (`open-decisions-proposals.md`, E50; §§ 2.5 and 4).
 2. **Ruled:** an unnamed item of a loop whose `title` is `""` is named by the loop's id, a space
    and the position, as in `sections 2` (`design-rulings.md`, R48; § 3).
-3. **The members of a loop's row in the record,** now that `maxParallel` and `itemLabel` are gone
-   (§ 3).
+3. **Ruled:** a `for` row writes `parallel` as the one integer and keeps `count`, `stopped` and
+   `reason`; `itemNameHash` is removed, and `positionName` and the cap of 120 characters stay
+   (`design-rulings.md`, R174; part 08 § 5.7).
 4. **Answered:** `{{ item.title }}` may be placed in a classifier's question, inside a loop over
    a snippet folder (`open-decisions-proposals.md`, E42; § 7.10).
 5. **Ruled:** a whole snippet folder is passed as `snippet.<folder>`, the parameter declares a
@@ -1138,8 +1141,8 @@ patients" is dropped, and a notice names the unwrap.
     `onEmpty` (`design-rulings.md`, R47; §§ 7.3 and 7.6). A check loop is a root too and
     carries no `alwaysRun`, an exception to G17 (`design-rulings.md`, R63; §§ 1 and 7.6).
 15. **`resolve.json`'s members** for the gate and for where each part came from (§ 7.8).
-16. **`skipReason` and `notNeededBy`:** the shape of `notNeededBy`, their values on a row that
-    ran, and the value for a node skipped for one of 31's reasons (§ 7.9).
+16. **Ruled:** the shape of `notNeededBy`, `null` on a row that ran, and the third value
+    `nothing_to_run` (`design-rulings.md`, R175; § 7.9).
 17. **Answered:** `alwaysRun.reason` is one string (`open-decisions-proposals.md`, E39; § 7.6;
     part 01 § 6.3).
 18. **Ruled:** `detect` and `retrieve` nodes are allowed inside a function; not tried on any

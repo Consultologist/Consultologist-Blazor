@@ -309,9 +309,9 @@ not reviewed; it is written when the spec text is written (`producers.md`, round
 - **The migration writes `using` on every agent node from the 31 bindings,** with no approval
   step: each format has exactly one agent there (`producers.md`, round 10). Part 09 has the
   step.
-- **Not ruled:** what the record's `binding` object holds on an agent, detector or service row
-  now that there is no binding. It is slice 5's, with the record (`producers.md`, round 5,
-  amendment).
+- **Ruled:** `binding` leaves the row. `agent`, `detector` and `service` are each
+  `{ name, version }`, and the row's `format` and `producer` say what `binding` said
+  (`design-rulings.md`, R176; part 08 § 5.2).
 
 ### 3.3 The four files and what an entry holds
 
@@ -893,8 +893,9 @@ and the edition are not checked values:
   retries it. The record keeps the status but not the address it pointed to
   (`producers.md`, round 4).
 - **The clinician's sentences name the service** (`producers.md`, round 4).
-- **Not ruled:** the name of the row member that holds the query; a node row has no `reads`
-  member at 31 (`reconciliation.md`, point 16).
+- **Ruled:** the row member is `arguments: [{ param, hash }]`, the shape a call row has, on
+  `detect` and `retrieve` rows (`design-rulings.md`, R178; part 08 § 5.2). A node row has no
+  `reads` member at 31 (`reconciliation.md`, point 16).
 
 ### 5.5 An example
 
@@ -1878,6 +1879,8 @@ and a `detect` node's text (R4; § 4.2).
 - **Slice 4:** a generated classifier's id and row key (`gates.md`, ruling 15).
 - **Slice 5:** the record's member names for evidence, for a detector and a service row, for
   the model, and for the two retry numbers in force (`names.md`, H1; `producers.md`, round 2).
+  **Ruled 2026-12-24:** all four are named (`design-rulings.md`, R176 and R177; part 08
+  §§ 5.2, 5.3 and 5.8).
 - **Slice 6:** the engine's sentence for an empty value and the review of every sentence; the
   new failure sentences and their ids; the catalogue's refusal of agents with tools
   (`names.md`, rulings 19 and 29; `triage.md`).

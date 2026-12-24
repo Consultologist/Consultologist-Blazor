@@ -24,6 +24,8 @@ judgement.
 - **Each needs its source read before it is asked** (`README.md`, "Read the source before
   the question"): 31's record for the names, 31's rule for a `while` at its bound (K42),
   and so on. None is read for this sort.
+- **Ruled since, 2026-12-24:** K5 and K21 to K28, the record's names (`design-rulings.md`,
+  R173 to R181). 19 of the 28 remain.
 - **K3's other two points** stay where they are: the Create page's widgets are Milestone
   41's, and the limits' numbers wait on what the document service accepts.
 

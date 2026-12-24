@@ -1017,6 +1017,17 @@ Canada East (N15). #1547's body is copied into `gates.md`. The parts carry them 
 result was written beside the passage that said "not checked", 27 passages in parts 01 to 05
 and 07 to 09.
 
+**The record's names are ruled** (2026-12-24; `design-rulings.md`, R173 to R181). The first of
+three rounds on the 28 plan items: K5 and K21 to K28, nine questions holding 34 points, all
+ruled as recommended, after 31's record design and row code were read. Rows are regrouped
+(`title`, `dependsOn`); `binding` leaves the row; `skipReason` gains `nothing_to_run`; the
+derived gate is a decision with the site `needed`; per-leaf entries are `leaves`; three new
+origins (`file`, `email_body`, `default`); the extraction row has its key, section and
+members. Written into parts 04, 05 and 08 and marked on nine rows of part 10. Left open by
+them: the values of `pages[].read`, the new limits' names, the origin of a rerun's inputs.
+Next: round two (the single decisions) and round three (line endings and migration), each
+after its source is read.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

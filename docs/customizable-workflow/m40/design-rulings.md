@@ -1326,3 +1326,105 @@ check that must run before a library upgrade can add a break point at 32.
   namespace line. The rule as first written reached none, so copied tests would have read
   31's files and passed. Not checked: each line one by one; they were sorted by shape.
   Tasks 5, 7 and 10 of `plan-01-scaffold.md` are rewritten for it.
+
+## The record's names, ruled 2026-12-24 (R173 to R181)
+
+The first of three rounds on the register's plan items (`register-sort.md`): K5 and K21 to
+K28, which the names round had left to slice 5's plan (`names.md`, H1). All nine were ruled
+as recommended. The names are the agent's judgement unless a basis is given.
+
+**Read first, in 31:**
+
+| Fact | Where |
+|---|---|
+| A row is flat: `label`, and the flags `modelDerived`, `runDependent`, `profileCarrying` | 31 part 08 § 4; `V31/Run/RecordRows.cs` |
+| A `for` row writes `parallel` (boolean), `maxParallel`, `itemLabel`, `count`, `stopped`, `reason` | 31 part 08 § 4.4 |
+| A node in an untaken branch gets no row: only the chosen branch's nodes are opened | `V31/Run/PlanRunner.Flow.cs` |
+| Three rows are `Skipped` with no `if` of their own false: an `if` whose chosen branch is empty, a `case` arm that does nothing, a `while` whose check is false before pass 1 | the same file |
+| The site `self` is used both for a node's own `if` and for an `if` flow node's choice | 31 part 08 § 5.2 |
+| An agent row has `agent: { name, version, binding: { format, producer, via } }` | 31 part 08 § 4.1 |
+| The header's `limits` names `capacityWaitMinutes` and `serviceAttempts` | 31 part 08 § 3 |
+| Check rows and decisions have `reads: [{ path, hash }]`; call rows have `arguments: [{ param, hash }]`; a node row has neither | 31 part 08 §§ 5 to 7 |
+| The cap of 120 characters is in `WorkflowItemNames`; `bounds.json` has no bound on a title's length; `itemNameHash` is written only for a name drawn from data | `V31/Run/PlanRunner.Loops.cs`; `v31/bounds.json` |
+| The code's origin kinds are `document`, `previous-run`, `rerun`, `form-response`, `transcript`, `image`, `ambient-note`, `typed`; `transcript` and `ambient-note` are the submitter's claim, `image` is observed | `Models/ConsultGenerationRequest.cs` |
+| The OCR gate is per account, on by default at 80%, applied at job start; extraction limits are constants (10 MB, 100 pages, 256 KiB of characters, 100 MB expanded, 512 archive entries) and one setting for OCR pages | `Auth/OcrConfidenceSettings.cs`; `Documents/DocumentExtraction.cs` |
+| A deliverable site has `loop`, the nearest template loop only | 31 part 08 § 10 |
+
+**Not checked:** that a flow node skipped by its own `if` opens no body rows (only the line
+that settles it was read); whether 31's `resolve.json` holds format hashes for flow nodes;
+whether the 32 record holds a file's media type; what 31 writes as `origin` for the code's
+`rerun` kind, which 31's design does not list.
+
+- **R173. Names on every row (K21).** `label` becomes `title` on node, check and deliverable
+  rows. The flags become `dependsOn` wherever the record has them, with only the keys that
+  place had: `{ model, run, profile }` on a row, `{ model, run }` on a decision, `{ run }` on
+  a renderer sub-row. Deliverable and delivery rows keep 31's other member names; the
+  spelling of their values stays with K43.
+- **R174. Loop rows, item names and the chain of `for`s (K22).** A `for` row writes
+  `parallel` as the one integer; `maxParallel` and `itemLabel` are gone; `count`, `stopped`
+  and `reason` stay. A flow node's row writes `format` as its header wrote it, and its
+  `formatHash` and `typeHash` stay `null` as at 31. `itemName` always holds the name;
+  `itemNameHash` is removed; `positionName` stays; the cap of 120 characters stays, since
+  nothing else bounds a title. A site's `loop` becomes `loops`: a list of the same strings,
+  outermost first, `[]` for none.
+- **R175. `skipReason` and `notNeededBy` (K23).** `notNeededBy` is a list of the readers'
+  rooted keys, in key order, never empty with `not_needed`, and `null` otherwise. On a row
+  that was not skipped both members are `null`. `skipReason` gains a third value,
+  `nothing_to_run`, for the three 31 cases in the table above; a node in an untaken branch
+  has no row, as at 31, and needs no value. The derived half of a gate is a decision with
+  the site `needed`, written only when the node has a derived half and its own `if` held.
+  An `if` flow node's choice has the site `condition`; `self` means only a node's own `if`.
+- **R176. `binding` leaves the row (K24).** `agent`, `detector` and `service` are each
+  `{ name, version }`, and `null` on rows of other kinds. The row's `format` and `producer`
+  say what `binding` said. This settles the two passages of `producers.md` that disagreed
+  (lines 429 to 431, and 724 to 726).
+- **R177. The model, the service, evidence and retries (K25).** Agent and detect rows carry
+  `model: { name, version, identity, reported }`: `identity` is an enum whose only value now
+  is `declared`, and `reported` is what the service's reply named, or `null`. The edition
+  sits inside `service`: `{ name, version, edition }`. Evidence takes round 2's names as
+  written (`evidence`, `normalisation`, `quotes`, `source`, `quoteHash`, `found`, `offset`,
+  `length`, `matches`), except that `nearest` becomes `nearestHash`, since R100 moved the
+  passage off the row. The two retry numbers in force sit in a row-level
+  `limits: { capacityWaitMinutes, serviceAttempts }`, the header's own names. An `onEmpty`
+  outcome is `empty: { action, attempts }`, shaped as `invalid` is, and `null` when the
+  value was not empty. An `onFailure` of `fail` gets no new member: `retries: []` beside a
+  filled `failure` shows it.
+- **R178. A `detect` or `retrieve` node's arguments (K26)** are recorded as
+  `arguments: [{ param, hash }]`, the shape a call row has. Round 4 said a query is
+  "recorded as the node's reads"; its rule is kept (the hash for life, the text for seven
+  days, nothing in telemetry) and the word changes, because what is sent is the argument.
+- **R179. Per-leaf entries (K27).** The member is `leaves`, nested as the format nests. An
+  entry is `{ value }` for a kept leaf or `{ hash }` otherwise, never both. An input's
+  header entry, and each element of a list input, carries the same `leaves` member.
+- **R180. Origins and defaults (K28).** A file read as `.value` with no extraction has the
+  origin `file`. An email's body has the origin `email_body`. A transcript file has the
+  origin `document`, and a 32 job never writes `transcript`; the input's format and the
+  extraction row's parser say it is a transcript. The flag is `equalsDefault`: `true` or
+  `false` where R109 allows it, `null` elsewhere. "The door applied it" is an origin,
+  `default`.
+- **R181. The extraction row (K5).** Its key is `extraction.<input id>`, with `:<n>` for an
+  element of a list input. The rows sit in their own section, `extractions`, first in run
+  order. Its members: `key`, `producer`, `method` (`engine` or `service`), `converter`,
+  `parser`, `service`, `bestEffort`, `pages` (each `{ read, meanConfidence, minConfidence }`),
+  `dropped: { headers, footers, pageNumbers, pageBreaks }`, `figures`, `formulas`,
+  `textLayerDiffers`, `gateMinPercent`, `reproducible`. `kind` and `extractor` leave a 32
+  input entry; `converter`, `parser`, `ocr`, `pageCount` and the text's hash move to the
+  extraction row; the file's hash stays on the input. `gateMinPercent` is the account's
+  minimum in force, `null` when the gate is off or the engine's own code read the file; a
+  file under the minimum still refuses the job at its start, as at 31. Every limit that can
+  refuse a file is in the header's `limits`, the extraction constants included; their member
+  names are left to the slice's plan with the numbers.
+
+  ```json
+  { "key": "extraction.consult_draft", "producer": "extracted", "method": "service",
+    "converter": { "name": "…", "version": "…" }, "parser": null,
+    "service": { "name": "…", "version": "2024-11-30" }, "bestEffort": true,
+    "pages": [ { "read": "ocr", "meanConfidence": 0.97, "minConfidence": 0.81 } ],
+    "dropped": { "headers": 2, "footers": 0, "pageNumbers": 2, "pageBreaks": 1 },
+    "figures": 0, "formulas": 1, "textLayerDiffers": 3,
+    "gateMinPercent": 80, "reproducible": true }
+  ```
+
+**What these rulings do not settle:** the values of `pages[].read`; the member names of the
+new limits; where the text's hash is named on the extraction row; the origin of a rerun's
+inputs; the record's hyphenated values (K43).

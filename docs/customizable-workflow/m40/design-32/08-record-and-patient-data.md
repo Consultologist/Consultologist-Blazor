@@ -112,10 +112,13 @@ An input element records its `origin`, never a `producer` (31 part 08 § 3.1;
 | Origin at 32 | When | Ruling |
 |---|---|---|
 | `typed` | text typed or pasted, also into a `transcript` input | 31 part 08 § 3.1; `input-kinds.md`, § Transcripts |
-| `document` | an uploaded document | 31 part 08 § 3.1 |
+| `document` | an uploaded document, a transcript file included | 31 part 08 § 3.1; `design-rulings.md`, R180 |
 | `previous_run` | an earlier job's released deliverable; it holds that job's id and the deliverable's id, and starts model-derived | 31 part 08 § 3.1; `names.md`, G21 |
 | `form_response` | a form filled the input; it holds the form's id and the response's id | `quick-rulings.md`, #1542; `package-questions.md`, P36 |
-| `transcript` | 31's value for a transcript | 31 part 08 § 3.1 |
+| `transcript` | 31's value for a transcript; never written by a 32 job | 31 part 08 § 3.1; `design-rulings.md`, R180 |
+| `file` | a file read as `.value` with no extraction | `design-rulings.md`, R180 |
+| `email_body` | an email's body | `design-rulings.md`, R180 |
+| `default` | the email door applied the package's default | `design-rulings.md`, R180; `package-questions.md`, P10 |
 
 - **`form_response` has no `field` member.** A form fills an input by the input's own id
   (`quick-rulings.md`, #1542). At 31 a form-filled input is recorded `typed`.
@@ -123,11 +126,14 @@ An input element records its `origin`, never a `producer` (31 part 08 § 3.1;
   on,** and not while it is blocked (`package-questions.md`, P41). 31 offers a deliverable only
   when its row's state is `released` (31 part 08 § 3.1); at 32 the release is in the log of
   events (§ 9), since the record is never reopened.
-- **Not ruled:** the origin of a file read as `.value` with no extraction, of an email's body,
-  and of a transcript file now that `transcript` is a format and no longer a channel. Round 1
-  says only that "the input element keeps its `origin`" (`producers.md`, round 1).
-- **Not ruled:** what becomes of the header entry's `kind` (`image`, `ambient-note`, `document`,
-  `transcript`) and `extractor`. The plan says it (`reconciliation.md`, point 25).
+- **Ruled:** a file read as `.value` with no extraction has the origin `file`; an email's body
+  has `email_body`; a transcript file has `document`, and a 32 job never writes `transcript`,
+  since the input's format and the extraction row's parser say it is a transcript
+  (`design-rulings.md`, R180).
+- **Ruled:** `kind` and `extractor` leave a 32 input entry. `converter`, `parser`, `ocr`,
+  `pageCount` and the text's hash move to the extraction row (§ 4); the file's hash stays on the
+  input (`design-rulings.md`, R181). Not checked: whether the 32 record holds a file's media
+  type, which is what said an input was an image.
 
 ### 3.3 Defaults on the record
 
@@ -144,8 +150,8 @@ Two facts about a default are recorded, and they are different facts.
 - **The email door applied the default.** At the email door, a required input that is left out
   and has a default takes it, and the record says the door applied it
   (`package-questions.md`, P10). At every other door what is submitted is what is recorded.
-- **Not ruled:** the name of either member, and whether "the door applied it" is an origin or a
-  flag.
+- **Ruled:** the flag is `equalsDefault`, `true` or `false` where it is written and `null`
+  elsewhere; and "the door applied it" is an origin, `default` (`design-rulings.md`, R180).
 
 ### 3.4 An input's value
 
@@ -197,7 +203,16 @@ node. The step has its own record row, tied to the input (`input-kinds.md`, § E
   shows the document service varies under one version, the owner is asked again about
   extraction (`package-questions.md`, P27). It started on 2026-12-22 and its later days are
   still to run (`design-rulings.md`, R89; § 15.3).
-- **Not ruled:** the row's key, its section in the record document, and every member name.
+- **Ruled:** the key is `extraction.<input id>`, with `:<n>` for an element of a list input, and
+  the rows sit in their own section, `extractions`, first in run order. The members are `key`,
+  `producer`, `method` (`engine` or `service`), `converter`, `parser`, `service`, `bestEffort`,
+  `pages` (each `{ read, meanConfidence, minConfidence }`), `dropped: { headers, footers,
+  pageNumbers, pageBreaks }`, `figures`, `formulas`, `textLayerDiffers`, `gateMinPercent` and
+  `reproducible`. `gateMinPercent` is the account's minimum in force, `null` when the gate is
+  off or the engine's own code read the file; a file under the minimum still refuses the job at
+  its start, as at 31. Every limit that can refuse a file is in the header's `limits`, the
+  extraction constants included (`design-rulings.md`, R181). Left to the plan: the values of
+  `pages[].read`, the new limits' member names, and the name of the text's hash on the row.
 
 **Example.** A fictional two-page PDF with a text layer fills `consult_draft`, whose `extract`
 gives block Markdown. The row says: `extracted`; read by a service; the converter and its
@@ -227,9 +242,10 @@ A node row keeps 31's members (31 part 08 § 4) with the changes below.
 - **The patient-data mark is in `formatHash` and not in `typeHash`** (`design-rulings.md`, R31).
 - **`x-` keywords are stripped from what a model is sent, and what is stripped is recorded as
   not sent** (`input-kinds.md`, § Text formats; 31's `notSent`, 31 part 08 § 4).
-- **Not ruled:** the value on a flow node's row. The ruling says `format` is `null` "where 31
-  writes `null` for the hashes (the flow kinds)" (`input-kinds.md`, lines 323 and 324); a flow
-  node's header does write a `format` (part 01 § 8).
+- **Ruled:** a flow node's row writes `format` as its header wrote it, and its `formatHash` and
+  `typeHash` stay `null` as at 31 (`design-rulings.md`, R174). This settles `input-kinds.md`,
+  lines 323 and 324, against part 01 § 8. Not checked: whether 31's `resolve.json` holds format
+  hashes for flow nodes.
 
 ### 5.2 The producer and what answered the node
 
@@ -257,20 +273,23 @@ What the row records about what answered the node:
 - **A `retrieve` node's query is recorded as the node's reads,** under the existing rules:
   hashes kept for life, text for seven days, nothing in telemetry (`producers.md`, round 4).
   The query is sent in the request's body and never in an address (`design-rulings.md`, R104;
-  § 8). **Not ruled:** the member. A 31 node row has no `reads` member (`reconciliation.md`,
-  point 16).
+  § 8). **Ruled:** the member is `arguments: [{ param, hash }]`, the shape a call row has, on
+  `detect` and `retrieve` rows. Round 4's rule is kept and its word changes, because what is
+  sent is the argument (`design-rulings.md`, R178). A 31 node row has no `reads` member
+  (`reconciliation.md`, point 16).
 - **A detector row names the model entry and its version.** Round 3 had the row record "the
   detector and its model version". Round 11 replaces round 3 here: a new model version is a
   new version of the model entry, and the detector's entry does not change
   (`design-rulings.md`, R73; part 04 § 3.3). The model entry's `identity.version` holds the
   publisher's own version of the model (`design-rulings.md`, R75).
-- **Not ruled:** what the row's `binding` object holds. 31 writes
-  `binding: { format, producer, via }` on an agent row (31 part 08 § 4.1). Round 10 removed
-  `bindings.json` and dropped `via`; "what the row's `binding` holds after that is not ruled; it
-  is slice 5's, with the record" (`producers.md`, round 5, amended; `input-kinds.md`, § Text
-  formats, amended).
-- **Not ruled:** the names of the members for the model entry, the service's report, the
-  declared mark, the service and the edition.
+- **Ruled:** `binding` leaves the row. `agent`, `detector` and `service` are each `{ name,
+  version }`, and `null` on rows of other kinds; the row's `format` and `producer` say what
+  `binding` said (`design-rulings.md`, R176). 31 writes `binding: { format, producer, via }` on
+  an agent row (31 part 08 § 4.1).
+- **Ruled:** agent and detect rows carry `model: { name, version, identity, reported }`, where
+  `identity` is an enum whose only value now is `declared` and `reported` is what the service's
+  reply named, or `null`. The edition sits inside `service`: `{ name, version, edition }`
+  (`design-rulings.md`, R177).
 
 ### 5.3 Retries, failures and invalid replies
 
@@ -308,8 +327,11 @@ What the row records about what answered the node:
   `reconciliation.md`, point 19. Each request of a `retrieve` is one call, and a generated
   classifier's call counts too; an extraction and a generated classifier are each one
   instance, having a row of their own (`design-rulings.md`, R138 to R140; part 05 § 2.1).
-- **Not ruled:** the names of the two retry numbers on the row; and how the row shows an
-  `onEmpty` retry or an `onFailure` of `fail` (part 01 § 7.1).
+- **Ruled:** the two numbers sit in a row-level `limits: { capacityWaitMinutes, serviceAttempts
+  }`, the header's own names. An `onEmpty` outcome is `empty: { action, attempts }`, shaped as
+  `invalid` is, and `null` when the value was not empty. An `onFailure` of `fail` gets no new
+  member: `retries: []` beside a filled `failure` shows it (`design-rulings.md`, R177; part 01
+  § 7.1).
 
 ### 5.4 Why a node was skipped: `skipReason` and `notNeededBy`
 
@@ -339,13 +361,18 @@ false in this run. Only the two ruled members are shown:
 }
 ```
 
-- **Not ruled:** the shape of `notNeededBy` (the example writes an array of rooted keys as one
-  reading); what `skipReason` holds on a row that was not skipped; and what it holds on a node
-  skipped because its enclosing `if` or `case` took another branch, which is neither of the two
-  values.
-- **Not ruled:** whether a derived gate's evaluation is a decision row, and the decision site of
-  an `if` flow node's `condition` now that the same node can also have a gate under `self`
-  (31 part 08 § 5.2).
+- **Ruled:** `notNeededBy` is a list of the readers' rooted keys, in key order, never empty with
+  `not_needed` and `null` otherwise. On a row that was not skipped both members are `null`.
+  `skipReason` has a third value, `nothing_to_run`, for a flow node whose own choice left
+  nothing to run: an `if` whose chosen branch is empty, a `case` branch that is empty, and a
+  `while` whose check is false before pass 1. A node in an untaken branch has no row, as at 31,
+  and needs no value (`design-rulings.md`, R175). Read in 31's `PlanRunner.Flow.cs`: only the
+  chosen branch's nodes are opened. Not checked: that a flow node skipped by its own `if` opens
+  no body rows.
+- **Ruled:** the derived half of a gate is a decision with the site `needed`, written only when
+  the node has a derived half and its own `if` held. An `if` flow node's choice has the site
+  `condition`, and `self` means only a node's own `if` (`design-rulings.md`, R175; 31 part 08 §
+  5.2, where `self` served both).
 
 ### 5.5 A generated classifier's row
 
@@ -387,8 +414,10 @@ false in this run. Only the two ruled members are shown:
 - **Reasons still name items by position** (31 part 08 § 4).
 - **Lost:** in 7 fixture loops the rail and History show numbers where they showed drawn names
   for the first week (`names.md`, H30).
-- **Not ruled:** whether the row keeps `itemNameHash` and `positionName`, and whether 31's cap
-  of 120 characters on a name stays.
+- **Ruled:** `itemName` always holds the name; `itemNameHash` is removed; `positionName` stays;
+  and the cap of 120 characters stays, since nothing else bounds a title (`design-rulings.md`,
+  R174). Read: the cap is in 31's `WorkflowItemNames`, and `bounds.json` has no bound on a
+  title.
 
 ### 5.8 Evidence on a `quoted` node's row
 
@@ -424,9 +453,9 @@ keeps").
 - **It is never sent back to the model in a retry** (§ 5.3; `design-rulings.md`, R20).
 - **After the text is dropped, the offsets and hashes remain** (`producers.md`, round 2,
   "Lineage").
-- **Not ruled:** the member names. Round 2's example (`evidence`, `normalisation`, `quotes`,
-  `quoteHash`, `found`, `offset`, `length`, `matches`, `nearest`) is marked "illustrative and …
-  settled when the slice is planned".
+- **Ruled:** the names are round 2's as written (`evidence`, `normalisation`, `quotes`,
+  `source`, `quoteHash`, `found`, `offset`, `length`, `matches`), except that `nearest` becomes
+  `nearestHash`, since the passage is no longer on the row (`design-rulings.md`, R177; R100).
 
 A `detect` node's offsets are different: they sit in the value, because the detector reports
 them (`producers.md`, round 3). The engine sends a detector `\n` and converts each offset back
@@ -483,7 +512,8 @@ node.draft_plan/macro:follow_up_advice:2    not offered: part short_visit was no
   lineage view's job (`quick-rulings.md`, #1550).
 - **Not chosen:** deriving the chain from the package's graph when History draws the page, which
   would make the mark depend on the package still being readable.
-- **Not ruled:** the member that holds the chain and its shape.
+- **Ruled:** a site's `loop` becomes `loops`: a list of the same strings, outermost first, `[]`
+  for none (`design-rulings.md`, R174).
 
 ## 7. What is kept for life, and what is dropped after seven days
 
@@ -573,15 +603,16 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
 - **A list whose elements are a closed type has its values kept for life.** A list of objects
   or of text has its one hash and no kept value: no leaf inside it is kept on its own
   (`design-rulings.md`, R34).
-- **Not ruled:** the member names of the per-leaf entries.
+- **Ruled:** the member is `leaves`, nested as the format nests. An entry is `{ value }` for a
+  kept leaf or `{ hash }` otherwise, never both (`design-rulings.md`, R179).
 
 ### 7.4 Inputs
 
 - **An input's kept leaves stay on the input's record for life:** booleans, enums, and a number
   or date the author marked. Everything else is dropped after seven days, as at 31
   (`patient-data.md`, ruling 8).
-- **Not ruled:** how the kept values and per-leaf hashes of an input sit on its record
-  (`patient-data.md`, "Left to slice 5's plan").
+- **Ruled:** an input's header entry, and each element of a list input, carries the same
+  `leaves` member as a node's row (§ 7.3; `design-rulings.md`, R179).
 
 ### 7.5 The retention table at 32
 
@@ -1183,37 +1214,45 @@ messages too, and it is about the product as it runs today, not only 32 jobs
 
 ### 15.1 Gaps
 
-1. **The record's member names at 32.** The names round covers authored files and catalogue
-   entries; "the record is left to slice 5's plan" (`names.md`, H1). Open with it: whether a
-   row's `label` becomes `title`; whether the flags regroup as `dependsOn`; what a `for` row
-   writes for `parallel` now that it is one integer and `itemLabel` is gone.
+1. **Ruled:** `label` is `title` on node, check and deliverable rows; the flags are `dependsOn`
+   wherever the record has them, with only the keys that place had (`{ model, run, profile }` on
+   a row, `{ model, run }` on a decision, `{ run }` on a renderer sub-row); a `for` row writes
+   `parallel` as the one integer and drops `maxParallel` and `itemLabel`; deliverable and
+   delivery rows keep 31's other member names (`design-rulings.md`, R173 and R174). Still open:
+   the spelling of the record's values (item 3).
 2. **The provenance contract's changes** (§ 1.2).
 3. **The full list of the record's values that change spelling** (§ 2), left to slice 6's plan.
-4. **Origins** of a file read as `.value`, an email's body and a transcript file; the header
-   entry's `kind` and `extractor` (§ 3.2).
-5. **The two default members:** their names, and whether "the door applied it" is an origin or
-   a flag (§ 3.3). **Ruled:** the "equals the default" flag is written only for an input whose
-   value is itself kept for life (`design-rulings.md`, R109; § 3.3).
-6. **The extraction row:** its key, its section and its member names (§ 4).
-7. **`format` on a flow node's row** (§ 5.1).
-8. **The row's `binding` object,** and the member names for the model entry, the service's
-   report, the declared mark, the service and the edition (§ 5.2).
-9. **The member that holds a `retrieve` node's query** (§ 5.2).
-10. **The retry numbers on a row:** their names; how an `onEmpty` retry and an `onFailure` of
-    `fail` are shown (§ 5.3). **Ruled:** `detect` and `retrieve` calls count against the job's
-    one limit of 500 calls; only the limit's new name is left, to the plan
-    (`design-rulings.md`, R52; § 5.3).
-11. **`skipReason` and `notNeededBy`:** the shape of `notNeededBy`; the value on a row that
-    was not skipped; the value for a node in an untaken branch; whether a derived gate is a
-    decision; the decision site of an `if` flow node's `condition` (§ 5.4).
+4. **Ruled:** the origins `file`, `email_body` and `document`; `kind` and `extractor` leave the
+   input entry (`design-rulings.md`, R180 and R181; § 3.2).
+5. **Ruled:** `equalsDefault`, written only for an input whose value is itself kept for life,
+   and the origin `default` for a default the email door applied (`design-rulings.md`, R109 and
+   R180; § 3.3).
+6. **Ruled:** the extraction row's key, section and members (`design-rulings.md`, R181; § 4).
+   Left to the plan: the values of `pages[].read`, the new limits' names, the name of the text's
+   hash.
+7. **Ruled:** a flow node's row writes `format`, with the two hashes `null`
+   (`design-rulings.md`, R174; § 5.1).
+8. **Ruled:** `binding` leaves the row; `model` and `service` are named (`design-rulings.md`,
+   R176 and R177; § 5.2).
+9. **Ruled:** a `detect` or `retrieve` node's arguments are `arguments: [{ param, hash }]`
+   (`design-rulings.md`, R178; § 5.2).
+10. **Ruled:** the row's `limits` and `empty` members (`design-rulings.md`, R177; § 5.3); and
+    `detect` and `retrieve` calls count against the job's one limit of 500 calls, with only the
+    limit's new name left to the plan (`design-rulings.md`, R52).
+11. **Ruled:** the shape of `notNeededBy`, `null` on a row that was not skipped, the third value
+    `nothing_to_run`, and the sites `needed` and `condition` (`design-rulings.md`, R175; §
+    5.4).
 12. **A generated classifier's id and row key,** and a macro row's `classifier` member for it
     (§ 5.5), left to slice 4's plan.
-13. **`itemNameHash`, `positionName` and the cap of 120 characters** (§ 5.7).
-14. **The evidence entry's member names** (§ 5.8).
+13. **Ruled:** `itemNameHash` is removed; `positionName` and the cap of 120 characters stay
+    (`design-rulings.md`, R174; § 5.7).
+14. **Ruled:** the evidence entry's names, with `nearestHash` (`design-rulings.md`, R177; §
+    5.8).
 15. **A part's placements in `units`,** and how the record shows the marker sentence (§ 6.1).
-16. **The member that holds the full chain of `for`s** (§ 6.2).
-17. **Per-leaf entries:** their member names (§ 7.3).
-18. **How an input's kept values and per-leaf hashes sit on its record** (§ 7.4).
+16. **Ruled:** `loops` holds the full chain of `for`s (`design-rulings.md`, R174; § 6.2).
+17. **Ruled:** the per-leaf member is `leaves` (`design-rulings.md`, R179; § 7.3).
+18. **Ruled:** an input's entry carries the same `leaves` member (`design-rulings.md`, R179; §
+    7.4).
 19. **Where the stage hashes sit,** and what the plain-text projection is (§ 9.2).
 20. **The log:** its storage, its order under two events at once, its storage version, an
     entry's members and the bytes its hash covers, and what `AccountClosure` does today
@@ -1249,7 +1288,9 @@ messages too, and it is about the product as it runs today, not only 32 jobs
 
 ### 15.2 Places where two notes disagree and no later ruling settles it
 
-1. **The `detector` and `service` members of a row.**
+1. **Settled by R176:** `binding` leaves the row, and `agent`, `detector` and `service` are
+   each `{ name, version }` (`design-rulings.md`, R176). The two passages were:
+   **The `detector` and `service` members of a row.**
    `producers.md`, lines 429 to 431: "The record needs no rename. A node row already has
    `"agent": { "name", "version", "binding" }` … A `detect` node's row has a `detector` member
    of the same shape."
