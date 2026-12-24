@@ -85,6 +85,10 @@ detector and one image to each document service. The production store was not re
 - **N31:** one fixture node, `follow_up` in `example-problem-list`, is read only by a node
   gated for each item inside a loop. The gates round counted none. Whether the rules already
   ruled for a per-item reader cover it was not re-read.
+  **Re-read 2026-12-24 and ruled:** they do. The node is read by a decision, which is a use
+  (`gates.md`, ruling 5), and the reader has no gate of its own; the label "gated for each
+  item" was wrong. The case led to R202, which lets a folder loop's condition read `item.id`
+  (`design-rulings.md`, R202). N41 is ruled as R201.
 - **N43:** closing an account must also delete the 32 log, which is new storage that today's
   closure does not know. A line for slice 5's plan.
 - **N15:** the detector the trials used is in Canada East, and no page states the health

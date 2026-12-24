@@ -1258,6 +1258,9 @@ Delivery, release, copy and the log:
   lighter proof of the migration is "the package publishes at 32, and an agent reads one run on
   dev", and it does not compare a 32 package with its 31 version (`audit.md`, round A, item 3;
   `migration-round.md`, A7 and A20).
+  **Ruled 2026-12-24:** a release is proved once, in the engine's own suite and once on dev on
+  one named fixture, in a run that blocks a deliverable on purpose, releases it and reads what
+  is delivered (`design-rulings.md`, R201).
 - **An object-format deliverable that can be empty** (§ 2.5) was ruled without checking whether
   any package has one that the ruling would now hold or fail (`design-rulings.md`, R24 and "Not
   checked").

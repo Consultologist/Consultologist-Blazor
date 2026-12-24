@@ -1585,3 +1585,49 @@ wording and not tried.
 
 **What these rulings do not settle:** the number of the new migration step and its
 sentence; the name map itself; which plan makes `run.locale` required.
+
+## The migration's reading list, and `item.id` in a folder loop, ruled 2026-12-24 (R201 and R202)
+
+The two questions left of the register that were the owner's: N41, and the case the 16
+checks raised under N31. Both were ruled as recommended.
+
+**Read first:**
+
+| Fact | Where |
+|---|---|
+| A migrated package is proved by two things: it publishes at 32, and an agent reads one run of it on dev. There is no comparison with 31 | `migration-round.md`, A7 and A20 |
+| Twelve changes to what a model receives or a document holds have no stated check | `audit.md`, round A, item 3 |
+| Seven changes come from the engine at 32 and have no rewriter step | part 09 § 4.12 |
+| The agent's entry for a package has no list of what to look for, and "what makes an entry `ask the owner` has no rule at 32" | part 09 § 7; `open-decisions-proposals.md`, E92 |
+| In `example-problem-list` the top-level agent node `follow_up` is read in one place: the decision of the `if` flow node `applies`, inside a loop over the snippet folder `sections`. The decision also reads `item.id`. `applies` has no gate of its own, so the count's label "gated for each item" was wrong | the fixture with its hand edits |
+| The migration unwraps `applies`; its one child `section_draft` gets the decision as its own `if`. `section_draft` reads no node outside the loop | `gates.md`, ruling 4; the fixture |
+| "A read by a condition is a use" | `gates.md`, ruling 5 |
+| Publish refuses a per-item condition that reads `item.id` (R15), and expands a gate over a snippet folder loop into one condition for each item (R115) | this file |
+
+**Not checked:** how many packages have a gate check that could block; whether one run on
+dev reaches every line of the list, since a run takes one branch.
+
+- **R201. How each change with no migration step is checked (N41).** A7 stands, and no
+  comparison with 31 is added. A change that is the same for every package is proved once,
+  in the engine's own suite and once on dev on one named fixture, and not again for each
+  package: a blocked deliverable can be released; a job is refused when the model version
+  differs; an email's body fills only an `email_body` input; every hash changes with the
+  line endings. For a release, that one run blocks a deliverable on purpose, releases it
+  and reads what is delivered. A change that depends on what the package holds is a line on
+  a fixed reading list: numbered markers and the marker sentence; generated classifiers;
+  `judgement`'s `evidence` and `null`; derived gates; the concept nodes; transcript
+  reading; the converter; item names and the added heading node; an object-format
+  deliverable that can now be empty. For each package's run the agent writes, for each
+  line, `seen`, `not_in_this_package` or `wrong`. A line marked `wrong` that a hand edit
+  cannot put right makes the entry `ask the owner`.
+- **R202. The `follow_up` case, and `item.id` in a folder loop.** No new rule is needed for
+  `follow_up`: ruling 5 of `gates.md` covers it, before and after the unwrap. It is needed
+  whenever the loop has an item, the folder has two, and it runs on every job, as at 31.
+  Publish does not look inside a condition for a finer gate. In a loop over a snippet
+  folder a per-item condition may read `item.id`: publish writes each item's id into the
+  expanded gate as a constant. R15's refusal of `item.id` then holds only for a loop over
+  data. `item.content` stays refused in both, since a body can place values.
+
+**What these rulings do not settle:** which fixture the once-on-dev run uses; the name of
+the member that holds the list in the report's entry; whether `item.title` and a folder
+item's `item.value` fields, which are also known at publish, may be read the same way.

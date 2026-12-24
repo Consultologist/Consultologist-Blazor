@@ -622,6 +622,10 @@ At 31 a node with no `if` runs on every job, even when everything that reads it 
 - **A read by a condition is a use.** A node read by a node's `if`, a flow node's decision or a
   deliverable's `if` is needed whenever the thing deciding could still run. The condition it
   feeds cannot gate it; the conditions above it can (`gates.md`, ruling 5).
+  **Ruled 2026-12-24:** publish does not look inside a condition for a finer gate. The fixture
+  `example-problem-list` has the case: its node `follow_up` is read only by a decision inside a
+  folder loop, is needed whenever the loop has an item, and runs on every job, as at 31
+  (`design-rulings.md`, R202).
 - **A check is always a root, as a deliverable is.** It runs unless its own `if` says no, and
   it has no derived gate. What a check reads is needed whenever the check's `if` holds, so an
   agent node read only by a check runs, as at 31 (`design-rulings.md`, R47; part 01 § 10).
@@ -666,6 +670,10 @@ At 31 a node with no `if` runs on every job, even when everything that reads it 
   operation's `item` has `.value` only (`producers.md`, round 6). R15 does not name `item.title`;
   by its "only", a condition that reads it, or any other member of `item`, gets no derived gate
   either (`open-decisions-proposals.md`, E60).
+  **Ruled 2026-12-24:** in a loop over a snippet folder a per-item condition may read `item.id`,
+  and publish writes each item's id into the expanded gate as a constant. The refusal of
+  `item.id` holds only for a loop over data; `item.content` stays refused in both
+  (`design-rulings.md`, R202).
 - **A reader inside nested loops, where the inner list is a field of the outer item:** publish
   derives a `some` inside a `some` (`design-rulings.md`, R69). In the inner rule the outer item
   is `item.parent` (`producers.md`, round 6; § 2.4).

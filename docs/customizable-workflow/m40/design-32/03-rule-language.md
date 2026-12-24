@@ -53,6 +53,10 @@ The sites at 32. The member shapes are in part 01, in the section named.
   into one condition for each item, joined by `or`, and the whole counts against the size
   bound. A rule still never reads a snippet. The exact form is slice 4's plan
   (`design-rulings.md`, R115; part 05 § 7.4). The gate model is part 05's.
+  **Ruled 2026-12-24:** in a loop over a snippet folder a per-item condition may read `item.id`,
+  and publish writes each item's id into the expanded gate as a constant. The refusal of
+  `item.id` holds only for a loop over data; `item.content` stays refused in both
+  (`design-rulings.md`, R202).
 - **A body `if` in a template is not a rule of this language.** It tests recorded facts and
   whether a nullable object is there, as at 31 (`gates.md`, ruling 18).
 

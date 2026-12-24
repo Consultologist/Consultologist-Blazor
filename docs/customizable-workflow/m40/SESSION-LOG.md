@@ -1050,6 +1050,14 @@ items that could be put to the owner are now ruled** (R173 to R200). Left of the
 N41, the `follow_up` per-item case, and what waits on a model, the production store or
 building (`register-sort.md`).
 
+**N41 and the `follow_up` case are ruled** (2026-12-24; `design-rulings.md`, R201 and R202).
+A change with no migration step is checked once for all packages, or as a line of a fixed
+reading list that the agent marks for each package's run; a `wrong` line that no hand edit
+mends makes the entry `ask the owner`. `follow_up` needed no new rule, and the count's label
+for it was wrong; the case showed R15 and R115 meeting, and a folder loop's condition may now
+read `item.id`. **Nothing of the register is left for the owner to rule today.** What is
+left waits on a model trial, the production store, or building.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

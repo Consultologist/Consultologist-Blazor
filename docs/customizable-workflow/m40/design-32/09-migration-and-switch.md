@@ -637,6 +637,10 @@ exists, and otherwise leaves a hand edit with a notice** (`migration-round.md`, 
   other member of `item`. Publish derives a `some` gate only when the per-item condition reads
   `item.value` and values outside the loop. Any other is refused, and `alwaysRun` is the way
   out (`design-rulings.md`, R15; `open-decisions-proposals.md`, E60).
+  **Ruled 2026-12-24:** in a loop over a snippet folder a per-item condition may read `item.id`,
+  and publish writes each item's id into the expanded gate as a constant. The refusal of
+  `item.id` holds only for a loop over data; `item.content` stays refused in both
+  (`design-rulings.md`, R202).
 - **A reader inside nested loops is not a case of step 58.** Where the inner list is a field of
   the outer item, publish derives a `some` inside a `some`. Where the inner list is made by a
   node inside the outer loop, publish derives the coarser gate: the node outside is needed
@@ -741,6 +745,8 @@ covers them, and no ruling says which side of it each falls on (§ 14.1):
 
 These follow from the engine at 32, not from the rewriter. They are why no comparison with 31 is
 asked for (§ 7).
+**Ruled 2026-12-24:** each row is checked as R201 says: once for all packages, or as a line of
+each package's reading list (`design-rulings.md`, R201); § 7.
 
 | What changes | Ruling |
 |---|---|
@@ -1077,6 +1083,15 @@ gate, so it stays as the author's own, and the notice says it was left.
   of it on dev,** with fictional inputs (`migration-round.md`, A7 and A20).
 - **There is no comparison with 31 and no comparison harness.** The proof does not show that a
   32 package writes the same document as its 31 version (`migration-round.md`, A7).
+  **Ruled 2026-12-24:** A7 stands. A change that is the same for every package (a releasable
+  block, the refusal on another model version, the `email_body` channel, the hashes after the
+  line-ending switch) is proved once, in the engine's own suite and once on dev on one named
+  fixture. A change that depends on what the package holds is a line on a fixed reading list,
+  and for each package's run the agent writes `seen`, `not_in_this_package` or `wrong` for each
+  line: numbered markers and the marker sentence; generated classifiers; `judgement`'s
+  `evidence` and `null`; derived gates; the concept nodes; transcript reading; the converter;
+  item names and the added heading node; an object-format deliverable that can now be empty
+  (`design-rulings.md`, R201).
 - **The snapshot is regenerated at 32 and then guards later slices:** it shows that a later
   slice does not change a result unnoticed. It proves nothing about 31 (`migration-round.md`,
   A20; `audit.md`, "What these facts change").
@@ -1103,6 +1118,8 @@ migration's report (`open-decisions-proposals.md`, E92):
   are borrowed and not in force. What makes an entry `ask the owner` has no rule at 32; 31's
   four cases needed a comparison with the old version. The report is kept as at 31
   (`design-rulings.md`, R145; § 14.1, items 1 and 2).
+  **Ruled 2026-12-24:** a line of the reading list marked `wrong` that a hand edit cannot put
+  right makes the entry `ask the owner` (`design-rulings.md`, R201).
 
 ## 8. The scaffold
 
