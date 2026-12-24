@@ -1039,6 +1039,17 @@ Milestone 43. The note under R181 is corrected: the record does hold a file's me
 Written beside 32 passages in parts 01 to 09 and marked on fifteen rows of part 10. Four of
 the 28 plan items remain, for round three: K48, K49, K50 and K53.
 
+**Line endings and the migration's checks are ruled** (2026-12-24; `design-rulings.md`, R197
+to R200). The third round: K48, K49, K50 and K53, four questions holding 14 points, all
+ruled as recommended, after the agent read 31's joins and counted the fixtures' literals.
+The renames plan has two stages, each with its own proof; a literal holds `\r\n` only, in a
+rule and in a template; every array of lines and a loop's `.content` are joined with
+`\r\n`; each fixture holds its one snapshot. Found on the way: 31 joins a `description` and
+a loop's items too, and two fixture bodies write `\n` in a template literal. **All 28 plan
+items that could be put to the owner are now ruled** (R173 to R200). Left of the register:
+N41, the `follow_up` per-item case, and what waits on a model, the production store or
+building (`register-sort.md`).
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

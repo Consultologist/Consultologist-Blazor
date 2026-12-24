@@ -835,10 +835,21 @@ for the line-ending plan:
 - what it then means as an operand of `cat`, as the needle of `in`, as the operand of
   `starts_with` and `ends_with`, and inside a `matches` pattern or a `has_word` word;
 - what the migration does with a 31 rule that holds one.
+  **Ruled 2026-12-24:** a literal in a rule holds `\r\n` and no lone `\n` or `\r`; the formatter
+  rewrites a lone one and publish refuses an unformatted file. A literal then has no special
+  meaning in any operation: `cat`, `in`, `starts_with`, `ends_with` and `has_word` stay ordinal.
+  In a `matches` pattern a line break is written as `\r\n`, and publish refuses a lone `\n` or
+  `\r` there, escaped or not; the formatter does not rewrite a pattern. The same rule holds for
+  a string literal in a template. The migration rewrites each `\n` in a rule's or a template's
+  literal to `\r\n`, as a mechanical step in the line-endings plan, and a pattern it cannot
+  rewrite exactly is a hand edit with a notice (`design-rulings.md`, R198). Counted: no fixture
+  rule holds one; two fixture bodies write one in a template literal.
 
 Not stated in the notes, and following from two kept rules: `size` counts code points
 (31 part 03 § 5.2), so the `size` of a text with line breaks is larger at 32 than at 31 by one for
 each break. No ruling speaks of it.
+**Ruled 2026-12-24:** this is accepted. The migration's report lists every rule that takes
+`size` of a text, with no edit (`design-rulings.md`, R199).
 
 ## 11. The formatter
 
@@ -1034,6 +1045,7 @@ list operations nest, beyond the two bounds above.
    2026-12-22 (`design-rulings.md`, R116; § 9).
 2. **A `\n` literal in a rule** under the line-ending switch: refused, rewritten or left; its
    meaning in each operation; and the migration's step. Left to the line-ending plan (§ 10).
+   **Ruled 2026-12-24:** `design-rulings.md`, R198; § 10.
 3. **Answered:** the name stays `transcript_text`; `null` on a `null` transcript; a turn with no
    speaker is its text alone; allowed wherever a `plaintext` operand is accepted; versioned and
    listed in `requires.operations` (`open-decisions-proposals.md`, E10; § 4.5).

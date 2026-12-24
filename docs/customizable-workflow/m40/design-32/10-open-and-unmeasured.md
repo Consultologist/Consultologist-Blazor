@@ -370,14 +370,14 @@ Whether K42, K43 and K44 move to the renames plan is Y3.
 | Id | Left to the plan | Where |
 |---|---|---|
 | K47 | The plan for the renames and regroupings, and the name map its identity check uses (`migration-round.md`, "Left to the plans"). Under R29, #1474 is built with the renames. | 09 § 14.4; body 09 § 9.2 |
-| K48 | Which steps are pure renames, and so inside the identity check. Some of what the names rounds ruled changes behaviour: item naming (step 30), an added heading node (step 29a), a required `title` (step 28), a new `onFailure` (step 43), and a `parallel` that turns "uncapped" into 15 (step 10). No ruling splits the two; the planning agent's note that "the plan must split the two" is not a ruling. | 09 § 14.1 (23); body 09 § 9.2 |
+| K48 | **Ruled 2026-12-24** (`design-rulings.md`, R197). Which steps are pure renames, and so inside the identity check. Some of what the names rounds ruled changes behaviour: item naming (step 30), an added heading node (step 29a), a required `title` (step 28), a new `onFailure` (step 43), and a `parallel` that turns "uncapped" into 15 (step 10). No ruling splits the two; the planning agent's note that "the plan must split the two" is not a ruling. | 09 § 14.1 (23); body 09 § 9.2 |
 
 ### 2.9 The line-ending plan
 
 | Id | Left to the plan | Where |
 |---|---|---|
-| K49 | A `\n` literal in a rule under the line-ending switch: refused, rewritten or left; its meaning in each operation; and the migration's step (`quick-rulings.md`, #1465). | 03 § 15.1 (2), 03 § 15.4, 06 § 21.1 (13), 06 § 21.4, 09 § 14.1 (11), 09 § 14.4; body 03 § 10, 09 § 4.9 |
-| K50 | The join of a part's lines, and of the other array members (`text`, `instruction`, `question`, `classifier.body`), at 32. | 03 § 15.4, 06 § 21.1 (13), 06 § 21.4, 09 § 14.4; body 06 §§ 5.1 and 16.4 |
+| K49 | **Ruled 2026-12-24** (`design-rulings.md`, R198 and R199). A `\n` literal in a rule under the line-ending switch: refused, rewritten or left; its meaning in each operation; and the migration's step (`quick-rulings.md`, #1465). | 03 § 15.1 (2), 03 § 15.4, 06 § 21.1 (13), 06 § 21.4, 09 § 14.1 (11), 09 § 14.4; body 03 § 10, 09 § 4.9 |
+| K50 | **Ruled 2026-12-24** (`design-rulings.md`, R199). The join of a part's lines, and of the other array members (`text`, `instruction`, `question`, `classifier.body`), at 32. | 03 § 15.4, 06 § 21.1 (13), 06 § 21.4, 09 § 14.4; body 06 §§ 5.1 and 16.4 |
 | K51 | The three hash definitions after the switch. | 08 § 15.4, 09 § 14.4 |
 
 ### 2.10 Every slice's plan, the spec text, and later milestones
@@ -385,7 +385,7 @@ Whether K42, K43 and K44 move to the renames plan is Y3.
 | Id | Left to | What | Where |
 |---|---|---|---|
 | K52 | each slice's plan | The wording of each notice, and the exact order of the rewriter's steps beyond A18 (`migration-round.md`, "Left to the plans"). | 09 § 14.4 |
-| K53 | the plans | Which in-package tests the fixtures hold. | 09 § 14.4 |
+| K53 | the plans | **Ruled 2026-12-24** (`design-rulings.md`, R200). Which in-package tests the fixtures hold. | 09 § 14.4 |
 | K54 | each slice's plan **Since ruled:** the `!== false` rewrite (R65) and the transcript node (R150). | The rewriter's steps each slice adds (`migration-round.md`, A15): the rewrite of `!== false` on a judgement's answer and the hand edit for a gate over the size bound (A12); the rewrite of a 31 `.title` read (`names.md`, H32); the `computed` node that flattens a transcript (`input-kinds.md`, § Transcripts). | 03 § 15.4 |
 | K55 | the slices' plans | **Ruled 2026-12-24** (`design-rulings.md`, R196). The stub for a `detect` or `retrieve` node in an in-package test, which makes a call a test cannot make, and the stub keys of the new kinds (`reconciliation.md`, point 23). | 01 § 20.1 (7), 04 § 13.1 (14), 08 § 15.4 |
 | K56 | the writing of the spec text | The reviewed sentence for a `detect` or `retrieve` node on a package's own format (`package-questions.md`, "Left where earlier rulings put them"). | 04 § 13.4 |

@@ -243,6 +243,10 @@ conditional text is a snippet with an `if` (31 part 05 § 7).
 - **Parts are allowed on `agent` nodes only** (31 part 05 § 7.1).
 - **Not ruled:** what joins a part's lines at 32. 31 joins them with `\n`, and the line-ending
   ruling says this "needs a rule in the switch's plan" (`quick-rulings.md`, #1465).
+  **Ruled 2026-12-24:** every array of lines is joined with `\r\n`: a part's `text`, a macro's
+  `instruction`, `question` and `classifier.body`, a template body, and a `description`. A
+  loop's `.content` joins its items with `\r\n\r\n`. One line of such an array holds no line
+  break, and publish refuses one (`design-rulings.md`, R199).
 
 ### 5.2 Placing a part
 
@@ -1262,6 +1266,11 @@ loop's side is part 05's.
   `instruction` with `\n` (31 part 05 §§ 7.1 and 8.1). The line-ending ruling names the part's
   join and a `\n` written in a rule's literal as needing "a rule in the switch's plan"
   (`quick-rulings.md`, #1465). It does not name `instruction`, `question` or `classifier.body`.
+  **Ruled 2026-12-24:** every array of lines is joined with `\r\n`: a part's `text`, a macro's
+  `instruction`, `question` and `classifier.body`, a template body, and a `description`. A
+  loop's `.content` joins its items with `\r\n\r\n`. One line of such an array holds no line
+  break, and publish refuses one (`design-rulings.md`, R199). Read in 31: it also joins a
+  `description` with `\n` and a loop's items with `\n\n`, which the notes did not name.
 - **Settled: a lone `\r` in a package file is refused,** as at 31, at import and at publish.
   Only `\n` and `\r\n` are normalised, now to `\r\n`. A lone `\r` is converted in a model's
   reply, a typed input and an extracted document, never in a package file
@@ -1425,6 +1434,7 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
     **Answered:** the manifest member is `locale` (`open-decisions-proposals.md`, E2; § 2.6).
 13. **The join of array members** (`text`, `instruction`, `question`, `classifier.body`) and a
     `\n` literal in a rule, at 32 (§ 16.4).
+    **Ruled 2026-12-24:** `design-rulings.md`, R198 and R199; §§ 5.1 and 16.4.
 14. **Answered:** a lone `\r` in a package file is refused, as at 31
     (`open-decisions-proposals.md`, E19; § 16.4).
 15. **Answered:** the block-read refusal does not apply to a prompt or a part, whatever

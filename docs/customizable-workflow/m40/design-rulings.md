@@ -1527,3 +1527,61 @@ the Markdown.
 - **R196. Stubs for `detect` and `retrieve` (K55).** A test stubs them as it stubs an agent
   node, under the row key in `outputs`, with the value the node would return. One with no
   stub fails the test with S07-008's sentence, and a test never calls a service.
+
+## Line endings and the migration's checks, ruled 2026-12-24 (R197 to R200)
+
+The third of three rounds on the register's plan items: K48, K49, K50 and K53. All four
+were ruled as recommended. With them, all 28 plan items that could be put to the owner are
+ruled.
+
+**Read first** (by the agent, in 31's code and design and in the 25 fixtures with their hand
+edits):
+
+| Fact | Where |
+|---|---|
+| 31 joins the lines of a part's `text`, a macro's `instruction` and a template body with `\n` | `V31/Templates/SourceTemplates.Parts.cs`, `SourceTemplates.Macros.cs`, `PackageTemplates.cs` |
+| 31 joins a manifest's `description` with `\n` in `resolve.json`, and a loop's `.content` joins its items with `\n\n`. The notes named neither | `V31/ResolveCompiler.cs`, line 97; `V31/Run/PlanRunner.Loops.cs`, line 616 |
+| No fixture rule holds a `\n` in a literal | counted |
+| Two fixture bodies write a `\n` in a template literal, `array.join "\n\n---\n\n"`, both in `test/general`. The notes named only a rule's literal | counted |
+| `starts_with`, `ends_with` and `in` are ordinal. `matches` turns `.` into `[^\n\r]`; a pattern has no anchors and is checked at publish | 31 part 03 §§ 5.2 and 5.3 |
+| Steps 6 to 25 only rename or regroup. Step 10 writes 15 for an uncapped loop, step 28 adds `"title": ""`, step 43 writes the `onFailure` that 31's engine already followed | part 09 §§ 4.2, 4.3 and 4.5 |
+| Steps 27, 29, 29a, 29b and 30 change what a run produces: item names, and one added node for each loop whose `.content` is read | part 09 § 4.3; `names.md`, H30 |
+| 13 of the 25 fixtures hold one test, the migration's snapshot; 12 hold none; no fixture has a test an author wrote | counted for round two; `migration-round.md`, A20 |
+
+**Not checked:** why 12 fixtures have no snapshot when 22 publish; whether 31 refuses a line
+break inside one line of an array member; how many fixture rules take `size` of a text;
+what 31's per-job ceiling makes of an uncapped loop; step 26, placed in stage 1 by its
+wording and not tried.
+
+- **R197. The renames plan has two stages (K48),** in this order, and both end before the
+  line-ending switch. Stage 1 holds the pure renames: steps 6 to 26, 28 and 43. It is proved
+  by 31's and 32's results being identical under the name map. Step 10 is in it, since it
+  changes speed and no result; the map carries `true` with no maximum as 15. Stage 2 holds
+  the steps that change what a run produces: 27, 29, 29a, 29b and 30. It is proved by the
+  results being identical except a closed list: `itemName` on the rows of loops whose names
+  were drawn from data, every value that read such a name, and the rows of the heading
+  nodes that step 29a adds. Any other difference fails the check.
+- **R198. A `\n` in a literal (K49).** A literal in a rule holds `\r\n` and no lone `\n` or
+  `\r`. The formatter rewrites a lone one, and publish refuses an unformatted file, as P42
+  has it for every other stored form. A literal then has no special meaning in any
+  operation: `cat`, `in`, `starts_with`, `ends_with` and `has_word` stay ordinal. In a
+  `matches` pattern a line break is written as `\r\n`, and publish refuses a lone `\n` or
+  `\r` there, escaped or not; the formatter does not rewrite a pattern. The same rule holds
+  for a string literal in a template. The migration rewrites each `\n` in a rule's or a
+  template's literal to `\r\n`, as a mechanical step in the line-endings plan; a pattern it
+  cannot rewrite exactly is a hand edit with a notice.
+- **R199. `size`, and the joins (K49 and K50).** `size` of a text counts each line break as
+  two at 32. This is accepted, and the migration's report lists every rule that takes `size`
+  of a text, with no edit. Every array of lines is joined with `\r\n`: a part's `text`, a
+  macro's `instruction`, `question` and `classifier.body`, a template body, and a
+  `description`. A loop's `.content` joins its items with `\r\n\r\n`. One line of such an
+  array holds no line break, and publish refuses one.
+- **R200. The fixtures' tests (K53).** Each fixture that publishes at 32 holds exactly one
+  test, its regenerated snapshot, and a fixture that does not publish holds none. No other
+  in-package test is written, as A20 ruled. What a snapshot cannot reach (a `while`,
+  `detect`, `retrieve`, a generated classifier) is tested in the engine's own suite. Step
+  60a, which writes `"locale": "en-CA"` in a test's `run`, is built in the plan that makes
+  `run.locale` required.
+
+**What these rulings do not settle:** the number of the new migration step and its
+sentence; the name map itself; which plan makes `run.locale` required.

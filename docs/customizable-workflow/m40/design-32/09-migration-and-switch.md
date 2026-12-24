@@ -669,6 +669,10 @@ Other rules a migrated package can break, with no step of their own. A12's gener
 covers them, and no ruling says which side of it each falls on (§ 14.1):
 
 - **A `\n` literal in a rule** (`audit.md`, round A, point 7; `quick-rulings.md`, #1465).
+  **Ruled 2026-12-24:** the rewriter writes `\r\n` for each `\n` in a rule's or a template's
+  literal, as a mechanical step in the line-endings plan; a `matches` pattern it cannot rewrite
+  exactly is a hand edit with a notice. The report also lists every rule that takes `size` of a
+  text (`design-rulings.md`, R198 and R199).
 - **Date formatting on an account with no locale** (`audit.md`, the same point). Step 5 answers
   it for a migrated package, whose manifest fixes `en-CA`.
 - **The file kinds accepted today** (`audit.md`, the same point). They are ruled since as P18,
@@ -679,7 +683,7 @@ covers them, and no ruling says which side of it each falls on (§ 14.1):
 | # | Step | Kind | Reports | Built in | Ruling |
 |---|---|---|---|---|---|
 | 60 | The one stored test of each package, `tests/migration_snapshot.json`, is made again at 32. It is made from a package that publishes, after its hand edits, and not inside `Migrate(files)` (see below) | Regenerated, after the hand edits | not ruled | first in the line-endings plan, then each plan that changes results on purpose (R153) | `migration-round.md`, A13 and A20 |
-| 60a | Every test's `run` gets `"locale": "en-CA"` | Mechanical | not ruled | not ruled (§ 14.1) | `design-rulings.md`, R55 and the note on R55 under R64 |
+| 60a | Every test's `run` gets `"locale": "en-CA"` | Mechanical | not ruled | the plan that makes `run.locale` required (`design-rulings.md`, R200) | `design-rulings.md`, R55 and the note on R55 under R64 |
 
 - **Step 60 is not a step the rewriter's function can do.** The snapshot is the result of a
   stubbed run: `outputs` generated from each node's format, and `expect` holding the hash of
@@ -1166,6 +1170,12 @@ This replaces `triage.md`'s "renames go last so they happen once" (`migration-ro
   agent's own note says "the identity check covers only the pure renames. The plan must split
   the two" (`SESSION-LOG.md`, the agent's concerns after the migration round); that note is not
   a ruling.
+  **Ruled 2026-12-24:** the renames plan has two stages, both before the line-ending switch.
+  Stage 1 holds the pure renames, steps 6 to 26, 28 and 43, proved by identical results under
+  the name map; step 10 is in it, and the map carries `true` with no maximum as 15. Stage 2
+  holds steps 27, 29, 29a, 29b and 30, proved by results identical except a closed list:
+  `itemName` on the rows of loops whose names were drawn from data, every value that read such a
+  name, and the rows of the heading nodes step 29a adds (`design-rulings.md`, R197).
 
 ### 9.3 The six slices as they now stand
 
@@ -1484,6 +1494,7 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
     **Ruled:** it is a step of its own, reported in the renames line
     (`design-rulings.md`, R143).
 23. **Which steps are pure renames** for the identity check (§ 9.2).
+    **Ruled 2026-12-24:** `design-rulings.md`, R197; § 9.2.
 24. **The heading node of step 29a.** **Ruled:** it is a `rendered` node after the loop that
     reads the loop's `.items`; the loop and its `returns` are unchanged, so the loop's
     `format` is too (`design-rulings.md`, R99; § 4.3). **Ruled:** its id is the loop's id
@@ -1602,7 +1613,7 @@ No disagreement was found between the notes and part 01 on this topic.
 |---|---|---|
 | The plan for the renames; the name map of the identity check | the renames plan | `migration-round.md`, "Left to the plans" |
 | The wording of each notice | each slice's plan | `migration-round.md`, "Left to the plans" |
-| Which in-package tests the fixtures hold | the plans | `migration-round.md`, "Left to the plans" |
+| Which in-package tests the fixtures hold. **Ruled 2026-12-24:** each fixture that publishes holds its one regenerated snapshot and nothing else (`design-rulings.md`, R200) | the plans | `migration-round.md`, "Left to the plans" |
 | The exact order of the steps beyond A18 | each slice's plan | `migration-round.md`, A18 |
 | The migration's naming notices, and one shape used by several inputs | slice 2's plan | `formats.md`, "Left to the plan" |
 | The migration that writes `using`, and the formatter's writing of the derived members | slice 2's plan | `producers.md`, round 11, "Left to the plan" |
