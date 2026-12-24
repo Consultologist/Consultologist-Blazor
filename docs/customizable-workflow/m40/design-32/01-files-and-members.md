@@ -1875,11 +1875,11 @@ the address, is gone: no argument is sent there (`design-rulings.md`, R104; § 1
 
 ### 17.1 An agent
 
-An agent entry has eight members of its own, beside `title` and `description`
-(`open-decisions-proposals.md`, E29; `design-rulings.md`, R72 and R134). Seven are in the table; the example below shows those seven only.
-The eighth holds the name the agent is deployed under in the model service; it is written
-for every agent, an entry without it is refused, and its own name is left to the plan
-(`design-rulings.md`, R134):
+An agent entry has nine members of its own, beside `title` and `description`
+(`open-decisions-proposals.md`, E29; `design-rulings.md`, R72, R134 and R183). Eight are in
+the table, and the example below shows those eight. The ninth holds the name the agent is
+deployed under in the model service; it is written for every agent, an entry without it is
+refused, and its own name is left to the plan (`design-rulings.md`, R134):
 
 | Member | Type | Null | Meaning |
 |---|---|---|---|
@@ -1890,7 +1890,11 @@ for every agent, an entry without it is refused, and its own name is left to the
 | `definitionHash` | string | no | the hash of the agent's definition file that this version was released with (`design-rulings.md`, R57) |
 | `strictRejects` | array of keywords | no; may be `[]` | the keywords its provider's strict mode rejects; unchanged from 31 (schema `agents`) |
 | `retry` | the struct above | no | its retry numbers (`names.md`, H14) |
+| `mediaTypes` | array of media types | no; `[]` for text only | the media types of a file the agent accepts as a message part. Publish refuses a file part whose media type is not listed (`design-rulings.md`, R183; part 02 § 2.3) |
 
+- **`mediaTypes` is always written.** The five starting agents write `[]`: read in 31, no
+  entry declares what an agent accepts, and no file's bytes reach a model
+  (`design-rulings.md`, R183).
 - **`anyPackageFormat` is the proposal's `packageFormats`, renamed** (`design-rulings.md`, R72).
 - **An agent's instructions, schema mode and reasoning effort stay in its definition file.**
   They are not members of the entry. The entry holds what publish reads, and the hash of the
@@ -1929,7 +1933,8 @@ for every agent, an entry without it is refused, and its own name is left to the
         "model": "drafting_model",
         "definitionHash": "sha256:0000",
         "strictRejects": ["format"],
-        "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } }
+        "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } },
+        "mediaTypes": []
       }
     }
   }

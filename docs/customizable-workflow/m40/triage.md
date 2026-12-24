@@ -39,8 +39,8 @@ same day.
 
 | # | Slice | Parent | Designed | Still to grill |
 |---|---|---|---|---|
-| 1 | Files and the converter | #1605 | #1442, #1430, #1431, #1432, #1434, #1435, #1436, #1437, #1438, #1452, #1456 (an input's `default` member, a prefill only), #1465 (`\r\n` as the one form; its own plan after the scaffold) | nothing |
-| 2 | Producers, and the nodes that name what answers them | #1606 | #1439, #1440, #1586, #1415, #1601 (`test-json` without its tool; the four concept nodes, after `retrieve` and `detect`), #1545 (one `markdown` format with a required `x-layout`); #1602, #1466, #1478 (round 11, 2026-12-17: the models catalogue, `reproducible` as an expectation, requiring what a read may carry); #1426 (a format is always named), #1546 (a prompt's format), #1522 (the join stays a newline; the inline description reworded), all from the formats round of 2026-12-17 (`formats.md`) | nothing |
+| 1 | Files and the converter | #1605 | the narrowing mechanism of #1545 (keywords beside a reference to a named format; `design-rulings.md`, R182), #1442, #1430, #1431, #1432, #1434, #1435, #1436, #1437, #1438, #1452, #1456 (an input's `default` member, a prefill only), #1465 (`\r\n` as the one form; its own plan after the scaffold) | nothing |
+| 2 | Producers, and the nodes that name what answers them | #1606 | #1439, #1440, #1586, #1415, #1601 (`test-json` without its tool; the four concept nodes, after `retrieve` and `detect`), #1545 (one `markdown` format with a required `x-layout`; its mechanism is built in slice 1, R182); #1602, #1466, #1478 (round 11, 2026-12-17: the models catalogue, `reproducible` as an expectation, requiring what a read may carry); #1426 (a format is always named), #1546 (a prompt's format), #1522 (the join stays a newline; the inline description reworded), all from the formats round of 2026-12-17 (`formats.md`) | nothing |
 | 3 | The rule language and classifiers | #1607 | the operations (rounds 5 and 10); #1416's `question`, `answer` as `boolean \| null`, the nested per-leaf record; #1471 (the operation set, round 6); #1485 (pairing lists, proved at publish; **moved to Milestone 44 on 2026-12-22**, `design-rulings.md`, R116); #1533 (an absent list stays distinct; `blank` accepts a list); #1593 (`failIfEmpty` on `computed` and `call` nodes) | nothing as a round |
 | 4 | Gates | #1608 | #1547, #1592, #1534 (the gates round, `gates.md`) | none |
 | 5 | Record, review and delivery | #1609 | #1596; #1542 (a `form` origin); #1550 (the full chain of `for`s in the record); #1457 and #1476 (placements, 2026-12-17, `placements.md`: its own plan, first in the slice); #1448 (patient data, 2026-12-17, `patient-data.md`); #1446, #1524, #1443 (the review, release and delivery round, 2026-12-18, `review-delivery.md`) | none |
@@ -52,10 +52,12 @@ regroupings are a plan of their own, built straight after the scaffold and befor
 line-ending switch, so every later slice is written once with the final names. Slice 6 keeps
 the migration's last steps and the production switch.
 
-**#1545 sits in slice 2, and slice 1 uses part of it.** Its mechanism (keywords beside a reference
-to a named format) also carries the media-type lists on `document` and `image` and an input's
-`extract.format`, which are slice 1 work (#1442). Which slice builds the mechanism is settled when
-the converter plan is written. Its decision also says the agent binding stays keyed by the base
+**#1545 sits in slice 2, and slice 1 builds its mechanism** (ruled 2026-12-24,
+`design-rulings.md`, R182). The mechanism (keywords beside a reference to a named format)
+also carries the media-type lists on `document` and `image` and an input's `extract.format`,
+which are slice 1 work (#1442), so slice 1 builds it and slice 2 adds its own keywords to it.
+Until that ruling this paragraph said the slice would be settled when the converter plan was
+written. #1545's decision also says the agent binding stays keyed by the base
 format's name; round 10 removed `bindings.json`, so that sentence is read as "the layout does not
 choose the agent".
 

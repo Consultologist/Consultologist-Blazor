@@ -1075,6 +1075,10 @@ switch; a storage 13 section written in full; each slice's plan writes its part;
 release before the switch. Two of the 95 decisions are left, E18 and E26, and both wait on
 building.
 
+**R182 and R183 are written where they were owed** (2026-12-24): `triage.md` puts the
+narrowing mechanism in slice 1, and part 01 § 17.1 lists `mediaTypes` as a member of an
+agent entry, which now has nine members of its own; part 04's table follows.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

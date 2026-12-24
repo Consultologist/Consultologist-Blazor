@@ -338,7 +338,7 @@ one rename). In behaviour:
 
 | Kind | Members | Ruling |
 |---|---|---|
-| agent | `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`, and an eighth holding the deployed name, whose own name is the plan's | `design-rulings.md`, R72 and R134 |
+| agent | `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`, `mediaTypes`, and a ninth holding the deployed name, whose own name is the plan's | `design-rulings.md`, R72, R134 and R183 |
 | detector | `service`, `apiVersion`, `model`, `inputs`, `format`, `limits`, `timeoutSeconds`, `retry` | `design-rulings.md`, R73 |
 | service | `requests`, `inputs`, `format`, `edition`, `logsQueries`, `retry`; the SNOMED service's entry also says a key is needed, in a member the plan names | `design-rulings.md`, R74, R104 and R154 |
 | model | `identity { name, version }`, `weights { open, hash, source, quantisation }`, `software { name, version }` | `design-rulings.md`, R75 |
@@ -408,9 +408,10 @@ one rename). In behaviour:
   service. If it must, the rename reaches a deployed name and waits for the owner
   (`design-rulings.md`, R82). **Checked and ruled on 2026-12-23:** at 31 the catalogue name
   is passed to the model service as the deployed name, and the service allows no underscore
-  in a name. So at 32 an agent's entry gains an eighth member holding its deployed name,
+  in a name. So at 32 an agent's entry gains a member holding its deployed name,
   written out for every agent and refused when missing; the catalogue names keep their
-  underscores (`design-rulings.md`, R134).
+  underscores (`design-rulings.md`, R134). With `mediaTypes` (`design-rulings.md`, R183) an
+  entry has nine members of its own.
 - **Not ruled:** which formats and producers each agent declares. Round 5 left "the `grounded`
   rows the 32 catalogue needs" to the plan, and round 10 says only what `custom_json` declares.
   R72 names the members that hold them, not their values.
