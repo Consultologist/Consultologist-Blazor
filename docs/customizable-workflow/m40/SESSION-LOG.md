@@ -1058,6 +1058,16 @@ for it was wrong; the case showed R15 and R115 meeting, and a folder loop's cond
 read `item.id`. **Nothing of the register is left for the owner to rule today.** What is
 left waits on a model trial, the production store, or building.
 
+**R160's four unchecked points are checked** (2026-12-24; `design-rulings.md`, the section
+after R162). Facts only. The engine deletes no service result today, and the SDK it pins
+has the call. `prebuilt-layout` calls no Azure OpenAI model as configured. Content
+Understanding keeps the input, the intermediates and the result for up to 24 hours;
+`Delete Result` answered 204 on one fictional result and the result then read 404. The
+`loggingOptOut` default is disputed between Microsoft's pages and does not matter, since
+R160 has the engine write it out. Found beside them: `processingLocation` is chosen for
+each request, a line for slice 1's plan. One fictional analysis was made and its result
+deleted; nothing else was changed on Azure.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

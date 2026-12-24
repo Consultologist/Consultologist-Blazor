@@ -1832,7 +1832,13 @@ and a `detect` node's text (R4; § 4.2).
   measured. Not checked: whether `loggingOptOut` is already the default for the health
   feature; whether the engine calls a delete operation today; whether the converter's
   analyzer calls an Azure OpenAI model; what Content Understanding does with the input file
-  (§§ 3.3, 4.2 and 5.4). **R110:** no fixture was changed for it (§ 9).
+  (§§ 3.3, 4.2 and 5.4). **Checked 2026-12-24:** the engine deletes no result today, and
+  the SDK it pins has the call; the converter's analyzer, `prebuilt-layout`, calls no Azure
+  OpenAI model as configured; Content Understanding keeps the input, the intermediates and
+  the result for up to 24 hours, and `Delete Result` answered 204 on one fictional result;
+  the `loggingOptOut` default is disputed between Microsoft's pages and does not matter,
+  since the engine writes it out (`design-rulings.md`, "R160's four unchecked points").
+  **R110:** no fixture was changed for it (§ 9).
 - **The replacement of the four concept nodes** was measured on the stand-in with loose and
   tight prompts; the rate on the model clients will use is not measured, and no rate is set
   (§ 6).

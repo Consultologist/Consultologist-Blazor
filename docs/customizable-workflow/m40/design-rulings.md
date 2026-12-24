@@ -1241,8 +1241,8 @@ Facts only; three questions go to the owner from them.
   request, written out and never left to a default. It calls the delete operation on
   Document Intelligence and on Content Understanding as soon as it has read each result. A
   failed delete is logged with no patient text, and the service's own 24-hour expiry is the
-  fallback. Speech keeps nothing. Still not checked: the four points listed under N21a
-  above; slices 1 and 2 check them before they build.
+  fallback. Speech keeps nothing. The four points listed under N21a above were checked on
+  2026-12-24 (the section after these three rulings).
 - **R161. The switch records the pins it moves.** Before it moves the first pin it writes a
   record of every account pinned to an exact version of a public package: account id,
   package, old version, new version. Going back for those is setting each pin from the
@@ -1252,6 +1252,30 @@ Facts only; three questions go to the owner from them.
 - **R162. A file whose job is refused at its start is deleted in the request that refuses
   the job.** A daily sweep deletes any file bytes more than 24 hours old that belong to no
   started job, for the case where that delete fails.
+
+
+### R160's four unchecked points, checked 2026-12-24
+
+Facts, not rulings. Read in the engine's code and in Microsoft's pages, with one fictional
+analysis on the Content Understanding resource the trials use (`prebuilt-layout`, API
+2025-11-01), whose result was then deleted.
+
+| Point | Found | How |
+|---|---|---|
+| Is `loggingOptOut` already the default for the health feature? | Not settled, and it does not matter under R160. The Language service's privacy page says "The LoggingOptOut parameter is true by default for the PII and health feature endpoints"; the REST reference read for N15 says otherwise. The default cannot be seen from outside. A request that writes `"loggingOptOut": true` on the health task was accepted (the call made for N16) | read; one earlier fictional call |
+| Does the engine delete a result today? | No. `AzureDocumentIntelligenceOcr.cs` calls `AnalyzeDocumentAsync` and nothing else. The pinned SDK, `Azure.AI.DocumentIntelligence` 1.0.0, has `DeleteAnalyzeResultAsync`, so the call needs no new package. The engine has no client for the Language service or for Content Understanding at all; both are new at 32 | read in the code and in the SDK's member list |
+| Does the converter's analyzer call an Azure OpenAI model? | No, as it is configured. `GET analyzers/prebuilt-layout` answers `"models": {}` with figure description and figure analysis off, the analysis reported only `documentPagesStandard: 1` as its usage, and it ran on a resource with no model deployment mapped. Microsoft's Java client page says the same: `prebuilt-read` and `prebuilt-layout` "do not use LLMs or embedding models". Turning on figure description would change this | measured (two reads and one fictional analysis); read |
+| What does Content Understanding do with the input file? | The page now says one thing: "Input documents, intermediate representations, and final results are written to secure Microsoft-managed storage and retained for up to 24 hours", and `Delete Result` deletes "data associated with a request" sooner. The sentence that the input is kept only while processing is from an older copy of the page, which the search index still returns. `Delete Result` answered 204, and a read of the same result then answered 404 | read; measured once |
+
+**Also read on that page:** Content Understanding stores data at rest in the resource's
+region, and for `prebuilt-read` and `prebuilt-layout` the place of processing is chosen for
+each request by `processingLocation` (a geography, a data zone, or global). What it is when
+the request leaves it out was not read. A line for slice 1's plan: the engine writes it out.
+
+**What this leaves of R160:** its three conditions stand and all three are new code. Not
+measured: that a delete removes the input file as well as the result (only the result can
+be read back); `Delete Analyze Result` on Document Intelligence, which was not called; the
+default of `processingLocation`.
 
 ### The rest of E86, the heading node of step 29a (ruled 2026-12-23), as recommended
 

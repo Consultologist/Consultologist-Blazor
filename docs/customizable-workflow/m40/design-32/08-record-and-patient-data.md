@@ -1346,7 +1346,8 @@ messages too, and it is about the product as it runs today, not only 32 jobs
   called; whether the engine's telemetry records the query string of outgoing requests today
   was not checked (§ 8; part 04 § 5.3).
 - **R105 and R160:** what each Azure service keeps was read in Microsoft's pages, not
-  measured; four points under it are still unchecked (part 04 § 13.3; § 8).
+  measured. The four points under it were checked on 2026-12-24 (part 04 § 13.3;
+  `design-rulings.md`, "R160's four unchecked points").
 - **R106:** whether 31 already refuses a check `message` built from data was not checked
   (§ 7.2).
 - **Byte-for-byte PDFs** are not measured; the unencrypted PDF has no hash for that reason and
