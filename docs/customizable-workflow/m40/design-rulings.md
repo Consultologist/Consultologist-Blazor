@@ -1004,7 +1004,8 @@ a sentence, a hand edit no file answers; `example-nested-note`: 120,814 steps ag
   - The four in the two packages that do not publish were read in their source files, not in
     a `resolve.json`.
 - **R60, whether any account is pinned to a public package today: not found.** It needs a
-  read of the production store, which this agent does not make.
+  read of the production store, which this agent does not make. **Answered 2026-12-24 by the
+  other agent's read:** yes, three of four accounts ("Two reads of production", below).
 - **R80, the `max` for `example-nested-note`: still owed,** when its hand rewrite is done.
   Confirmed meanwhile: 31's publish refuses it at 120,814 steps.
 - **R134. An agent's catalogue name keeps underscores, and its entry gains a member holding
@@ -2220,3 +2221,76 @@ and close them).
   the owner decided this knowing it. The held state is named **"edition held at
   2025-11-30"**. The date of the move after that is set from the import when it is made,
   not from the other agent's June and December.
+
+## Two reads of production by the other agent, 2026-12-24
+
+Facts from its report; the planning agent checked none of them, since it reads neither
+production's settings nor its store.
+
+- **Production's OCR endpoint** (`DocumentExtraction__OcrEndpoint`) names
+  `consult-docintel-cacentral`, the subscription's one Document Intelligence resource, in
+  Canada Central. Only the host name was read. So for the OCR route, whose place of
+  processing is the region of its resource (the note after R211), production processes in
+  Canada Central. This closes the point left unchecked there.
+- **The production store holds 182 package versions:** 83 in the private store and 99 in
+  the public registry; 11 are at 31.
+- **Accounts and pins:** 4 accounts and 3 distinct pins, all healthy by `Operator/PinHealth`:
+  `general@latest` (2 accounts), `test/general@v2026.12.1` (1), and one account's own
+  `test/general/general@v2026.12.1` (1).
+- **Gate checks:** one package version at 31 has deliverables whose header names a check,
+  the public `example-v12-constructs@v2026.12.1`, on both of its deliverables. Before 31,
+  nine manifests do: eight earlier versions of that package and one account's copy of it
+  at 12. **No account pins a package with a check.** (A 31 deliverable header always
+  carries a `check` key, usually `null`; the other agent's first count read the key and
+  not its value, and it counted again.)
+
+**What this answers in the notes:**
+
+- **R60, "whether any account is pinned to a public package today":** yes. Two accounts
+  follow `general@latest` and one is pinned to `test/general@v2026.12.1`. By R161 the
+  switch records the pins it moves; on these numbers that is one account pinned to an
+  exact version, if `test/general` is a public package, which the report does not say.
+- **N24, the packages in production with their owners and pins:** answered in count. Three
+  packages are in use. P25's cost, publishing every package in use again at a model swap
+  or a move of edition (R224), is three packages today.
+- **R201 and R214:** no package in use has a gate check, so no production job can block a
+  deliverable today, and the once-on-dev run on the fictional package is the only place a
+  release is exercised before the switch.
+- **Still not answered:** N23, N25 and N28, which need the packages' content read and not
+  counted (a deliverable that reads a loop's `.content`; a read of a choice's title); and
+  whether the three packages in use are the fixtures of the same names. R60's question was
+  never received by the other agent; it is sent again with these.
+
+**The content read of the store, the same day** (the other agent; all 418 files of the 11
+package versions at 31, read-only; counts and file names only; not checked by the planning
+agent).
+
+- **`test/general` is a public package.** So by R161 the switch records one pin: the one
+  account on `test/general@v2026.12.1`. Two accounts follow `general@latest`.
+- **The public `general` and `test/general` are the repository's fixtures.** With each
+  fixture's hand edits laid over it, the only source file that differs is `manifest.json`,
+  in its `version` (`v2026.11.3` in the fixture, `v2026.12.1` in the store). The other
+  agent recomputed the source hash, proved its code on the store's own files first, and
+  with that one value changed both fixtures hash exactly to the store's `sourceHash`. So
+  every count made on these two fixtures is a count of what two of the three packages in
+  use hold.
+- **The third package in use is an account's own copy** (`test/general/general@v2026.12.1`,
+  made from that account's `v2026.10.1`). It differs from the public `test/general` in four
+  source files: `manifest.json`, `snippets/snomed_tool_guidance.md`,
+  `snippets/standards/assessment_plan.md` and `tests/index.json`. It also holds a migration
+  report and a snapshot test, and no `LICENSE`. By R30 the switch does not touch it.
+- **Reads of a loop's `.content`:** 25 across the 11, nearly all in deliverables. Each of
+  the three packages in use has one, in `deliverables/consult.md`. So step 29a, which adds
+  a heading node for each loop whose `.content` is read, acts on every package in use.
+  The others: `example-classifier-scope` 3, `example-conditional-documents` 2,
+  `example-conditional-sections` 3, `example-prior-letters` 1, `example-problem-list` 2,
+  `example-structured-intake` 5, `example-two-documents` 2, `example-v12-constructs` 4.
+- **Reads of a choice's title: none.** The only `.title` reads are reads of a field
+  (`item.value.title` 28 times, and once through a loop variable). So step 26 acts on no
+  package in production at 31, as it acts on no fixture.
+
+**What this answers:** N23 for the packages in use (two are the fixtures by hash; the
+third is a copy that differs in two snippets); N25 (no package outside the fixtures' names
+reads a loop's `.content`, and every package in use does once); N28 (no read of a choice's
+title); and N39 for two of the public packages, now equal by hash where three had been
+compared by content. Not read: the 171 versions below 31, which 32 does not migrate.

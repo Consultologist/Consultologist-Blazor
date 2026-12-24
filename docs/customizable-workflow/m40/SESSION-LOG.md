@@ -1219,6 +1219,18 @@ merged on 2026-12-23, and a line in `design-rulings.md` that still said "not mer
 corrected. R129, the support mailbox with no retention rule, stays open as it is, by the
 owner.
 
+**Two reads of production came back from the other agent** (2026-12-24). Production's OCR
+resource is in Canada Central. The store holds 182 package versions, 11 at 31; 4 accounts
+and 3 pins; no package in use has a gate check. R60 and N24 are answered. N23, N25 and N28
+still need the packages' content read; R60's question never reached the other agent and
+is sent again with them.
+
+**The content read came back** (2026-12-24). The public `general` and `test/general` are
+the repository's fixtures by source hash, apart from the manifest's version. The third
+package in use is an account's copy that differs in four files. 25 reads of a loop's
+`.content` across the 11 versions at 31, one in each package in use; no read of a choice's
+title. N23, N25 and N28 are answered, and the switch records one pin (R161).
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

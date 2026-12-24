@@ -970,8 +970,9 @@ package keeps "extracted text, as at 30" (`input-kinds.md`, § The converter).
   Central resource and `dataZone` is refused there (`design-rulings.md`, R204).
   **Read 2026-12-24:** the OCR route has no such setting. Document Intelligence processes and
   stores in the region of its resource, by Microsoft's page, so that route's guarantee is the
-  resource's region (`design-rulings.md`, the note after R211). Not checked: the region of
-  production's OCR resource.
+  resource's region (`design-rulings.md`, the note after R211). **Read 2026-12-24 by the
+  other agent:** production's OCR endpoint is the Document Intelligence resource in Canada
+  Central (`design-rulings.md`, "Two reads of production").
 - **`plaintext` does not pay for structure** (`input-kinds.md`, § The converter).
 - **An input whose extraction gives Markdown is model-derived,** whatever its `ocr`: on the
   second row the headings, tables and reading order come from the service even though the
