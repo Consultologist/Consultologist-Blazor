@@ -1698,3 +1698,58 @@ outside the tests reads the hash version lists.
 **What this ruling does not settle:** the log's own storage version; what `provenanceRef`
 holds for a preview job on dev. The scaffold plan's D5 names the hash definitions 7, 7 and
 4 for the scaffold; that stands until the line-endings plan, as storage 12 does.
+
+## The points the rulings of 2026-12-24 left open, ruled the same day (R204 to R211)
+
+A fourth round: the small points left open by R173 to R203. All eight were ruled as
+recommended. R204 is more than a small point.
+
+**Read first:**
+
+| Fact | Where |
+|---|---|
+| Content Understanding's `processingLocation` "defaults to global": data "may be processed in any Azure data center globally" | Microsoft's client reference for the service (`AnalyzeOptionalParams`, `ProcessingLocation`) |
+| On the Canada Central resource `geography` is accepted and the analysis succeeds; `dataZone` is refused for that region; an unknown value is refused | measured: three fictional calls with `prebuilt-layout`, API 2025-11-01; the one result deleted |
+| At 31 a rerun's inputs are recorded with `origin: "document"` and `kind: "rerun"`; the earlier job's id is held in the code's origin | `Jobs/ConsultGenerationState.cs` (`OriginOf`, `DocumentMembers`); `Jobs/ConsultGenerationJobStarter.cs`, line 643 |
+| The header's ten limits are named in one style: `jobMinutes`, `loopItems`, `jobAgentCalls`, `renderSteps` | 31 part 08 § 3 |
+| A file's characters come from the PDF's own text layer or from the service; a DOCX has no pages | part 02 § 3.1 |
+| In a folder loop an item's `title` and its header's fields are package text, known at publish; its `content` is a body that can place values | part 05 § 3; `names.md`, H30 |
+| The steps for rules a 31 package can break are numbered 57 to 59 | part 09 § 4.9 |
+| The locale was ruled in the inputs round, which is slice 1; the plans run scaffold, renames, line endings, converter, the rest | `input-kinds.md`, § The locale; `migration-round.md`, A17 |
+| Two fixtures have a deliverable with a gate check: `composer-gates` and `example-v12-constructs` | counted in the fixtures with their hand edits |
+
+**Not checked:** whether Document Intelligence's `prebuilt-read` has a setting like
+`processingLocation`; what the two fixtures' gate checks test. **About the trials so far:**
+every converter trial left `processingLocation` out, so those files may have been processed
+outside Canada. They were fictional files only.
+
+- **R204. Where the converter's service processes a file.** The engine writes
+  `processingLocation=geography` on every converter request, and a request is never sent
+  without it. This is a fourth condition under R160, beside `loggingOptOut` and the two
+  deletes. `prebuilt-read` is checked for the same setting before slice 1 builds.
+- **R205. The extraction row's last names.** A page's `read` is `text_layer` or `ocr`, and a
+  DOCX writes `"pages": []`. The text's hash is `textHash`, in the `sha256:…` form the rows
+  use.
+- **R206. The limits' names in the header:** `fileBytes` (10 MB today), `jobFileBytes`
+  (20 MB), `inputFiles` (256), `filePages` (100), `fileCharacters` (256 KiB), `ocrPages` (a
+  setting, 100 by default), `archiveBytes` (100 MB), `archiveEntries` (512) and
+  `imagePixels` (no number yet). `jobAgentCalls` becomes `jobCalls`, the name R52 left to
+  the plan.
+- **R207. The origin of a rerun's inputs.** Where the engine replays the earlier job's held
+  inputs, each has the origin `rerun` with that job's id, as `previous_run` holds one. Where
+  the clinician gives the inputs again, each has its ordinary origin, and the header's
+  `rerunOfJobId` names the job.
+- **R208. A folder loop's per-item condition may read `item.title` and the fields of
+  `item.value`,** as well as `item.id` (R202). Publish writes each into the expanded gate as
+  a constant. `item.content` stays refused.
+- **R209. The migration step for literals is step 59a,** mechanical, in the line-endings
+  plan. The report's list of rules that take `size` of a text is step 59b, which edits
+  nothing. Their sentences are slice 6's.
+- **R210. The locale is a plan of its own in slice 1, after the converter.** It makes
+  `run.locale` required in a test, and step 60a is built in it.
+- **R211. The once-on-dev run, and the reading list's member.** The run that blocks and
+  releases a deliverable uses `composer-gates`. The reading list sits in the report's entry
+  as `changes`, an object from each line's id to `seen`, `not_in_this_package` or `wrong`.
+
+**Left out of this round, as a plan's own detail:** the log's storage version; what
+`provenanceRef` holds for a preview job on dev; the ids of the reading list's lines.

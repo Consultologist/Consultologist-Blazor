@@ -886,6 +886,11 @@ and the edition are not checked values:
   keeps, from the service's own documentation; one that keeps more comes back to the owner.
   The facts were read on 2026-12-23 and ruled acceptable on three conditions
   (`design-rulings.md`, R105 and R160; §§ 3.3 and 4.2; part 08 § 8).
+  **Ruled 2026-12-24:** R160 has a fourth condition: the engine writes
+  `processingLocation=geography` on every converter request, and a request is never sent without
+  it. The service's default is `global`, which lets data be processed in any Azure data centre.
+  Measured: `geography` is accepted on the Canada Central resource and `dataZone` is refused
+  there (`design-rulings.md`, R204).
 - **No query reaches an address,** so none reaches a log of addresses or the engine's record
   of outgoing requests (`design-rulings.md`, R104; § 5.3).
 - **The source's edition is on the record,** beside the reply's hash (`producers.md`, round 4).
@@ -1670,6 +1675,7 @@ agent, detector and service entry.
 - **`detect` and `retrieve` calls count against the job's one limit of 500 calls,** with every
   agent call. There is no second limit. The limit's new name is the plan's; at 31 it is
   `jobAgentCalls` (`design-rulings.md`, R52).
+  **Ruled 2026-12-24:** the limit's new name is `jobCalls` (`design-rulings.md`, R206).
 - **Each request of a `retrieve` is one call,** so a service with two requests takes two for
   one use. A generated classifier's call counts too. Publish's estimate of calls counts the
   same things (`design-rulings.md`, R138 and R139; part 05 § 2.1).

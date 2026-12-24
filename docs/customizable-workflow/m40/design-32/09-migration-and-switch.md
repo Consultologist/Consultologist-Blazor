@@ -641,6 +641,8 @@ exists, and otherwise leaves a hand edit with a notice** (`migration-round.md`, 
   and publish writes each item's id into the expanded gate as a constant. The refusal of
   `item.id` holds only for a loop over data; `item.content` stays refused in both
   (`design-rulings.md`, R202).
+  **Ruled 2026-12-24:** a folder loop's condition may also read `item.title` and the fields of
+  `item.value`, each written into the expanded gate as a constant (`design-rulings.md`, R208).
 - **A reader inside nested loops is not a case of step 58.** Where the inner list is a field of
   the outer item, publish derives a `some` inside a `some`. Where the inner list is made by a
   node inside the outer loop, publish derives the coarser gate: the node outside is needed
@@ -677,6 +679,8 @@ covers them, and no ruling says which side of it each falls on (§ 14.1):
   literal, as a mechanical step in the line-endings plan; a `matches` pattern it cannot rewrite
   exactly is a hand edit with a notice. The report also lists every rule that takes `size` of a
   text (`design-rulings.md`, R198 and R199).
+  **Ruled 2026-12-24:** the rewrite of literals is step 59a, and the report's list of rules that
+  take `size` of a text is step 59b (`design-rulings.md`, R209).
 - **Date formatting on an account with no locale** (`audit.md`, the same point). Step 5 answers
   it for a migrated package, whose manifest fixes `en-CA`.
 - **The file kinds accepted today** (`audit.md`, the same point). They are ruled since as P18,
@@ -687,7 +691,7 @@ covers them, and no ruling says which side of it each falls on (§ 14.1):
 | # | Step | Kind | Reports | Built in | Ruling |
 |---|---|---|---|---|---|
 | 60 | The one stored test of each package, `tests/migration_snapshot.json`, is made again at 32. It is made from a package that publishes, after its hand edits, and not inside `Migrate(files)` (see below) | Regenerated, after the hand edits | not ruled | first in the line-endings plan, then each plan that changes results on purpose (R153) | `migration-round.md`, A13 and A20 |
-| 60a | Every test's `run` gets `"locale": "en-CA"` | Mechanical | not ruled | the plan that makes `run.locale` required (`design-rulings.md`, R200) | `design-rulings.md`, R55 and the note on R55 under R64 |
+| 60a | Every test's `run` gets `"locale": "en-CA"` | Mechanical | not ruled | the locale's own plan in slice 1, after the converter (`design-rulings.md`, R200 and R210) | `design-rulings.md`, R55 and the note on R55 under R64 |
 
 - **Step 60 is not a step the rewriter's function can do.** The snapshot is the result of a
   stubbed run: `outputs` generated from each node's format, and `expect` holding the hash of
@@ -1092,6 +1096,9 @@ gate, so it stays as the author's own, and the notice says it was left.
   `evidence` and `null`; derived gates; the concept nodes; transcript reading; the converter;
   item names and the added heading node; an object-format deliverable that can now be empty
   (`design-rulings.md`, R201).
+  **Ruled 2026-12-24:** the once-on-dev run that blocks and releases a deliverable uses the
+  fixture `composer-gates`, and the reading list sits in the report's entry as `changes`, an
+  object from each line's id to one of the three words (`design-rulings.md`, R211).
 - **The snapshot is regenerated at 32 and then guards later slices:** it shows that a later
   slice does not change a result unnoticed. It proves nothing about 31 (`migration-round.md`,
   A20; `audit.md`, "What these facts change").

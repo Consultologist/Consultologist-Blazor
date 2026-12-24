@@ -113,6 +113,9 @@ The rest of this part is what 32 changes.
 - **File limits are recorded in the header** beside 31's ten: size, count, pages and image
   dimensions, each an engine limit set for the deployment. The numbers are set when the slice is
   planned (`input-kinds.md`, § Arrays and limits).
+  **Ruled 2026-12-24:** their names are `fileBytes`, `jobFileBytes`, `inputFiles`, `filePages`,
+  `fileCharacters`, `ocrPages`, `archiveBytes`, `archiveEntries` and `imagePixels`
+  (`design-rulings.md`, R206).
 - **The list of extraction steps leaves the header.** Each extraction has its own row (§ 4)
   (`input-kinds.md`, § Extraction).
 - **A run fact the package reads is recorded once,** as at 31 (31 part 08 § 8.1). 32 adds the
@@ -135,6 +138,7 @@ An input element records its `origin`, never a `producer` (31 part 08 § 3.1;
 | `file` | a file read as `.value` with no extraction | `design-rulings.md`, R180 |
 | `email_body` | an email's body | `design-rulings.md`, R180 |
 | `default` | the email door applied the package's default | `design-rulings.md`, R180; `package-questions.md`, P10 |
+| `rerun` | the engine replayed an earlier job's held inputs; it holds that job's id | `design-rulings.md`, R207 |
 
 - **`form_response` has no `field` member.** A form fills an input by the input's own id
   (`quick-rulings.md`, #1542). At 31 a form-filled input is recorded `typed`.
@@ -230,6 +234,8 @@ node. The step has its own record row, tied to the input (`input-kinds.md`, § E
   its start, as at 31. Every limit that can refuse a file is in the header's `limits`, the
   extraction constants included (`design-rulings.md`, R181). Left to the plan: the values of
   `pages[].read`, the new limits' member names, and the name of the text's hash on the row.
+  **Ruled 2026-12-24:** a page's `read` is `text_layer` or `ocr`, and a DOCX writes `"pages":
+  []`; the text's hash is `textHash` (`design-rulings.md`, R205).
 
 **Example.** A fictional two-page PDF with a text layer fills `consult_draft`, whose `extract`
 gives block Markdown. The row says: `extracted`; read by a service; the converter and its
@@ -344,6 +350,7 @@ What the row records about what answered the node:
   `reconciliation.md`, point 19. Each request of a `retrieve` is one call, and a generated
   classifier's call counts too; an extraction and a generated classifier are each one
   instance, having a row of their own (`design-rulings.md`, R138 to R140; part 05 § 2.1).
+  **Ruled 2026-12-24:** the limit's new name is `jobCalls` (`design-rulings.md`, R206).
 - **Ruled:** the two numbers sit in a row-level `limits: { capacityWaitMinutes, serviceAttempts
   }`, the header's own names. An `onEmpty` outcome is `empty: { action, attempts }`, shaped as
   `invalid` is, and `null` when the value was not empty. An `onFailure` of `fail` gets no new
@@ -905,6 +912,10 @@ restores the comparison, built on `expect.reproducible` (`producers.md`, round 7
   engine checks the package version and the input hash, and reports `cannot_compare` if they
   differ (`package-questions.md`, P26). So a comparison does not need the engine to have held
   the inputs (`producers.md`, round 7).
+  **Ruled 2026-12-24:** where the engine replays the earlier job's held inputs, each has the
+  origin `rerun` with that job's id; where the clinician gives them again, each has its ordinary
+  origin and the header's `rerunOfJobId` names the job (`design-rulings.md`, R207). Read in 31:
+  a rerun's inputs are recorded with `origin: "document"` and `kind: "rerun"`.
 
 ### 10.2 The outcome
 
@@ -1254,6 +1265,9 @@ messages too, and it is about the product as it runs today, not only 32 jobs
 6. **Ruled:** the extraction row's key, section and members (`design-rulings.md`, R181; § 4).
    Left to the plan: the values of `pages[].read`, the new limits' names, the name of the text's
    hash.
+   **Ruled 2026-12-24:** a page's `read` is `text_layer` or `ocr`, and a DOCX writes `"pages":
+   []`; the text's hash is `textHash`; the limits are named (`design-rulings.md`, R205 and
+   R206).
 7. **Ruled:** a flow node's row writes `format`, with the two hashes `null`
    (`design-rulings.md`, R174; § 5.1).
 8. **Ruled:** `binding` leaves the row; `model` and `service` are named (`design-rulings.md`,
@@ -1301,6 +1315,9 @@ messages too, and it is about the product as it runs today, not only 32 jobs
 28. **What each outside service keeps of the patient text it is sent.** The rule is ruled, and
     the facts were read on 2026-12-23 and ruled acceptable on three conditions
     (`design-rulings.md`, R105 and R160; § 8).
+    **Ruled 2026-12-24:** a fourth condition: the engine writes `processingLocation=geography`
+    on every converter request, since the service's default is `global` (`design-rulings.md`,
+    R204).
 29. **Ruled:** `pair` and `join` leave 32 and are never in `requires.operations`
     (`design-rulings.md`, R116; § 12.2).
 30. **Ruled:** `runFacts` writes `run.locale` as a string member, present only when read

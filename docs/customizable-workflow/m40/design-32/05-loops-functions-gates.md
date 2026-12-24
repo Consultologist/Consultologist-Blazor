@@ -674,6 +674,8 @@ At 31 a node with no `if` runs on every job, even when everything that reads it 
   and publish writes each item's id into the expanded gate as a constant. The refusal of
   `item.id` holds only for a loop over data; `item.content` stays refused in both
   (`design-rulings.md`, R202).
+  **Ruled 2026-12-24:** a folder loop's condition may also read `item.title` and the fields of
+  `item.value`, each written into the expanded gate as a constant (`design-rulings.md`, R208).
 - **A reader inside nested loops, where the inner list is a field of the outer item:** publish
   derives a `some` inside a `some` (`design-rulings.md`, R69). In the inner rule the outer item
   is `item.parent` (`producers.md`, round 6; § 2.4).

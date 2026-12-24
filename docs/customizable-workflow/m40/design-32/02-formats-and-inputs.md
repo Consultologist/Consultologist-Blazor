@@ -920,6 +920,9 @@ list it; whether anyone uses the extra kinds still needs the production store
 - **An account locale is added, as the run fact `run.locale`.** It covers formatting only: month
   and day names, and date and number formats. Comparisons, `matches` and hashing stay invariant
   (`input-kinds.md`, § The locale).
+  **Ruled 2026-12-24:** the locale is a plan of its own in slice 1, after the converter; it
+  makes `run.locale` required in a test, and step 60a is built in it (`design-rulings.md`,
+  R210).
 - **No silent default.** A package that uses locale-dependent formatting on an account with no
   locale set is refused at the start, as for the time zone (`input-kinds.md`, § The locale).
 - **A package may fix its own locale in the manifest,** and that wins over the account's
@@ -960,6 +963,10 @@ package keeps "extracted text, as at 30" (`input-kinds.md`, § The converter).
   engine escapes the text and draws merged cells itself. The result is recorded with the
   service's dated version and marked best effort. The higher price is accepted
   (`input-kinds.md`, § The converter).
+  **Ruled 2026-12-24:** the engine writes `processingLocation=geography` on every converter
+  request, and a request is never sent without it. The service's default is `global`, which lets
+  data be processed in any Azure data centre. Measured: `geography` is accepted on the Canada
+  Central resource and `dataZone` is refused there (`design-rulings.md`, R204).
 - **`plaintext` does not pay for structure** (`input-kinds.md`, § The converter).
 - **An input whose extraction gives Markdown is model-derived,** whatever its `ocr`: on the
   second row the headings, tables and reading order come from the service even though the

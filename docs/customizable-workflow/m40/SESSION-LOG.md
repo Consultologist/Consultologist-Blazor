@@ -1079,6 +1079,18 @@ building.
 narrowing mechanism in slice 1, and part 01 § 17.1 lists `mediaTypes` as a member of an
 agent entry, which now has nine members of its own; part 04's table follows.
 
+**A fourth round is ruled** (2026-12-24; `design-rulings.md`, R204 to R211): the small
+points R173 to R203 left open, eight questions, all as recommended. **R204 is not small:**
+the converter's service processes a file anywhere in the world unless the request says
+otherwise, so the engine writes `processingLocation=geography` on every request, a fourth
+condition under R160. Measured: `geography` is accepted in Canada Central. Every converter
+trial so far left it out; the files were fictional. Also ruled: the extraction row's last
+names, the limits' names and `jobCalls`, the origin `rerun`, `item.title` and `item.value`
+in a folder loop's condition, steps 59a and 59b, the locale's own plan in slice 1, and
+`composer-gates` with the `changes` member. Owed: `prebuilt-read` checked for the same
+setting before slice 1 builds. Three fictional analyses were made on Azure and the one
+result deleted.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

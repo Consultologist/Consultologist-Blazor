@@ -57,6 +57,8 @@ The sites at 32. The member shapes are in part 01, in the section named.
   and publish writes each item's id into the expanded gate as a constant. The refusal of
   `item.id` holds only for a loop over data; `item.content` stays refused in both
   (`design-rulings.md`, R202).
+  **Ruled 2026-12-24:** a folder loop's condition may also read `item.title` and the fields of
+  `item.value`, each written into the expanded gate as a constant (`design-rulings.md`, R208).
 - **A body `if` in a template is not a rule of this language.** It tests recorded facts and
   whether a nullable object is there, as at 31 (`gates.md`, ruling 18).
 
