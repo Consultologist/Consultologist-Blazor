@@ -854,6 +854,9 @@ and the edition are not checked values:
   description of those concepts. It replaces R39's `GET /browser/{branch}/concepts` with
   `conceptIds` in the address. The one-request route of round 9
   (`GET /browser/{branch}/descriptions`) takes the term only in the address and is not used.
+  **Ruled 2026-12-24:** the first request sends `activeFilter: true`, written in the service's
+  catalogue entry. Measured twice on 2026-12-24: without it, 5 to 8 of the top 10 results of a
+  search by term are retired concepts, and with it none (`design-rulings.md`, R221).
 - **Checked on 2026-12-21** on Snowstorm 10.9.1: the first request, once, with a fictional
   term. The second request's route was called once on 2026-12-23, on branch `MAIN`, and answered
   200 (`design-rulings.md`, the note on R124 to R126).
@@ -875,7 +878,9 @@ and the edition are not checked values:
   R127 in this). The agent sends that host only read requests.
   **Ruled 2026-12-24:** with the key check the public browser page on the same host is removed,
   and every path passed to Snowstorm needs the key, Swagger and the API documentation included
-  (`design-rulings.md`, R218 and R219). Not done yet: R154 waits behind R133 and R132.
+  (`design-rulings.md`, R218 and R219). **Done 2026-12-24:** the key check is on, and ten
+  requests without the key, over IPv4 and IPv6, each answered 401. The page has a switch, off
+  by default, that puts it back behind a sign-in (`design-rulings.md`, R222).
 
 ### 5.4 The record and failures
 
@@ -971,6 +976,9 @@ assemble    computed    the concept list
   by a model. A model can cause a missing code, not a wrong one.
 - **An unmatched term, and a code the server does not hold or marks inactive, is kept and
   marked,** never dropped. There is no second attempt in the first version.
+  **Ruled 2026-12-24:** the search no longer returns retired concepts (R221), so the mark for an
+  inactive code now serves the second request, which can still return a concept retired between
+  the two (`design-rulings.md`, R221).
 
 (`producers.md`, round 9.)
 

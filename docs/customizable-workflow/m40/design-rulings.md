@@ -1887,3 +1887,123 @@ The rest of the other agent's plan stands as it wrote it: the app's release, one
 on dev, the check turned on, a second consult on dev; the value for nginx in a root-only
 file outside the web root; the MCP app reading it from a setting that refers to the key
 vault; then the count over 14 days.
+
+### The other agent's report on R218, R219 and R132, and R133 started (2026-12-24)
+
+The other agent recorded R218 and R219 and reported. R154 stays queued after R133, and
+nothing on the SNOMED server is changed. None of its counts was checked by the planning
+agent, which reads neither the server's log nor Azure's.
+
+- **The browser page is not in real use** (its count of the access log, 10 to 24 December):
+  `/` was loaded by 149 addresses that named a browser, and one of them made calls to the
+  API through the page, 2 calls on 10 December. That meets R218's test, so the page is
+  removed when the key check goes on.
+- **Who reads the API:** the MCP app, the owner's machine, an address beginning `57.131`,
+  and three outside callers with 9 calls among them. **The `57.131` address is the planning
+  agent's machine,** found by asking a public service for this machine's address; its
+  requests are read-only by rule, and the 403s of 22 and 23 December and the four checks of
+  24 December are its own.
+- **R132's data is gone:** 4,123 records to 0 and 22 warnings to 0, with no `term=` left.
+  Both purges still read "pending" in Azure.
+- **R220. R133 starts now** (the owner, 2026-12-24), with the time-out measurement on the
+  SNOMED server first, as R133 asks. R132 counts as done on its two counts. R133 was ruled
+  to follow R131's release, which is out; nothing in it names R132, and a status word does
+  not hold a change whose data check has passed. The other agent reads the two counts once
+  more when Azure shows both purges "completed", and reports only if either is not 0.
+
+### R133's first step, and what it means for 32 (2026-12-24)
+
+- **The other agent's measurement** (20:40 to 20:45 UTC, generic terms it chose): the
+  time-out of 23 December did not repeat. Ten cases, each with and without `activeFilter`,
+  all answered 200. Cold, the slowest (a term with a "disorders only" expression) took
+  14.5 s without the filter and 34.0 s with it; warm, three such cases took 0.35 to 2.2 s
+  either way. A search by term alone returned 5 to 8 retired concepts in its top 10 without
+  the filter and none with it; a search with an expression returned none either way. Its
+  next step is the change as one commit and a pull request on the MCP app's repository;
+  merging and the release are each on the owner's word. The pull request is being made
+  (the owner, the same day).
+- **Reproduced by the planning agent from outside,** with eight read-only requests and the
+  same terms: `asthma` 455 matches without the filter and 253 with it, 8 and 0 retired in
+  the top 10; `heart attack` 16 and 11, 5 and 0; `fracture femur` 289 and 205, 6 and 0;
+  `asthma` with the expression `<< 64572001`, 135 and 135, 0 and 0. Not checked: the cold
+  and warm timings.
+- **Found on the way: the host's IPv6 address does not answer.** `snomed.consultologist.ai`
+  has an IPv4 and an IPv6 address. Over IPv4 a search took about 2 s. Over IPv6 the
+  connection timed out, while the same machine reached another host over IPv6 in the same
+  minute. The agent's first script waited 91 s on each request, its own limit running out
+  on IPv6 before it fell back. A client that prefers IPv6 without a quick fallback waits
+  out its own time-out. This may explain the time-out of 23 December; not shown, since the
+  agent does not know which address the MCP app or the other agent's test used. A message
+  was given to the owner to forward.
+- **R221. At 32 the SNOMED service's first request sends `activeFilter: true`,** written in
+  its catalogue entry (ruled 2026-12-24, as recommended). The lookup takes the top five
+  candidates of a search by term and then matches exactly, and without the filter five to
+  eight of the top ten are retired concepts. The rule that a code the server marks inactive
+  is kept and marked stays, for the second request, which can still return a concept
+  retired between the two.
+- **R133 is done, 2026-12-24** (the other agent's report; not checked by the planning agent,
+  which reads neither the app nor its telemetry). The change, `activeFilter: true` in the
+  search's body, was merged as `ba96b48` (pull request 6 on the MCP app's repository) and
+  released as `v2026.12.2`; the app reported that commit and release after its five-minute
+  wait. One fictional consult on dev after the change (`f73395c2`, completed in 170 s) was
+  compared with one before it (`66aa20b6`, on `v2026.12.1`): concepts looked up by number 12
+  and 3, retired among them 4 and 0, searches 61 and 38, and no failed call, warning or
+  search term in telemetry on either side. The four retired concepts the agents looked up
+  before the change were 172052002, 13111000087109, 309542002 and 271940008. It is one
+  consult on each side, so the fall in searches may be chance; that a search can no longer
+  return a retired concept is the part that holds. Not changed by it: `get_terminology_info`
+  still sends an `active=true` that the server ignores, for its counts. R133's condition is
+  met: one fictional consult read before and after, and the time-out measured first. This
+  answers part of what R133 left unchecked: a 31 job did pick retired codes from the
+  search's results. Next for the other agent is R154, with R218 and R219.
+- **R154 is started, 2026-12-24** (the owner, on the planning agent's recommendation). The
+  other agent begins with the MCP app's change on a new branch and a pull request: the
+  header sent from a setting that refers to the key vault. Merging, the release and turning
+  the check on are each on the owner's word. When the check goes on, the browser page comes
+  off the site (R218) and every path passed to Snowstorm needs the key (R219). From then
+  the planning agent, which is not given the key, can no longer read the server; its four
+  requests from outside expect a refusal. The message about the host's IPv6 address was
+  given to the owner with the reply.
+- **The host's IPv6 address answers, 2026-12-24.** The other agent added the IPv6 listen
+  lines to the SNOMED site in nginx (`[::]:443` and `[::]:80`), with a backup and its undo
+  noted on the server. **Checked by the planning agent from outside, about 21:45 UTC:** over
+  IPv4 and over IPv6, `/`, `/snowstorm/snomed-ct/version`, one search,
+  `/swagger-ui/index.html` and `/v3/api-docs` each answered 200 in under a second, and plain
+  http over IPv6 answered 301 to https. So the two families now behave alike. Whether the
+  dead address caused the time-out of 23 December is still not shown. For R219 this means
+  the four requests from outside are made over both families, eight in all.
+- **R154's preparation is done and the check is not on** (the other agent's report; only
+  the "not on" was checked, by the 200s above). The header is `X-Snowstorm-Key`. The value
+  is in a root-only file on the server, outside the web root and not loaded yet, and in a
+  key vault (`snomed-mcp-kv-649b`, Canada Central) as the secret `snowstorm-api-key`; the
+  other agent reports that the two copies have the same fingerprint and that the value was
+  never displayed. The MCP app reads it through a setting that refers to the vault, with
+  no version so that it follows a rotation, by its own identity, which may only read
+  secrets. The owner's account was given the role that can rotate the key. Pull request 7
+  on the MCP app's repository, the app sending the header, is open with its checks passing.
+  Next, each on the owner's word: merge, release `v2026.12.3`, a consult on dev, the check
+  on with R218 and R219, a second consult on dev, then the planning agent's requests.
+- **R154, R218 and R219 are done: the key check is on, 2026-12-24 about 22:11 UTC** (the
+  other agent's report). `v2026.12.3` of the MCP app, which sends the header, was deployed
+  first; a fictional consult on dev before the check (`a60dd81c`) had no failure; the check
+  was turned on; a second (`43761a1b`) completed in 155 s, and all 55 of the app's calls to
+  the server in that window answered 200. The header never reaches Snowstorm, and the
+  access log records no headers.
+  - **Checked by the planning agent from outside, about 22:20 UTC:** without the key, `/`,
+    `/snowstorm/snomed-ct/version`, `/swagger-ui/index.html`, `/v3/api-docs` and one search
+    each answered 401, over IPv4 and over IPv6, ten requests in all. A request with a
+    made-up value in the header answered 401 too. Plain http still answers 301. The
+    refusal carries no `WWW-Authenticate` header. So R219 holds as ruled: no path is open.
+  - **The planning agent can no longer read the server,** since it is not given the key. A
+    later measurement of the 32 lookup against the real server is the other agent's to
+    make.
+- **R222. The browser page has a switch, off by default** (the owner, asked of the other
+  agent directly, 2026-12-24; recorded from that agent's report and to be confirmed by the
+  owner). This changes R218, which removed the page: its files are out of the web root and
+  kept on the server, and a command puts the page back with every request then needing the
+  key or a sign-in of the owner's making; another takes it off again. It refuses to turn on
+  while no sign-in exists, and none exists now. While the page is on, a sign-in opens the
+  API's paths as well as the page, which is the one exception to R219; a signed-in person
+  is an authorised user in the sense of the licence's clause 2.7, on the agent's reading.
+  Each switch is logged on the server. The other agent tested it with a sign-in it then
+  deleted.

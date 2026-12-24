@@ -1128,6 +1128,43 @@ other agent was given to the owner to forward. Nothing is changed on the server 
 waits behind R133 and R132's purges. Owed by the agent once the check is on: four
 requests from outside, each expected to answer 401 or 404.
 
+**R133 is started** (2026-12-24, the owner; `design-rulings.md`, R220), on the other agent's
+report: R132's data is gone (4,123 to 0, 22 to 0) though Azure still shows both purges
+pending, and the browser page is not in real use (one address of 149 called the API through
+it). The `57.131` reader in the server's log is the planning agent's own machine. R154 stays
+queued after R133. Waiting on the other agent: R133's time-out measurement and release.
+
+**R133's first step is measured, and 32 follows it** (2026-12-24; `design-rulings.md`,
+R221). The other agent's time-out did not repeat; a search by term alone returned 5 to 8
+retired concepts in its top 10 without `activeFilter` and none with it. The planning agent
+reproduced the counts from outside with eight read-only requests. **R221:** at 32 the
+SNOMED service's first request sends `activeFilter: true`. Found on the way: the host's
+IPv6 address does not answer, which may explain the time-out of 23 December; a message for
+the other agent was given to the owner. The pull request for R133 is being made.
+
+**R133 is done** (2026-12-24, the other agent's report; `design-rulings.md`, the note
+after R221): merged as `ba96b48`, released as `v2026.12.2`. One fictional consult on each
+side: retired concepts looked up 4 before and 0 after. Next for the other agent is R154,
+with R218 and R219. Once the key check is on, the planning agent can no longer read the
+SNOMED server, since it is not given the key; its four checks from outside expect a refusal.
+
+**R154 is started** (2026-12-24, the owner). The other agent writes the MCP app's change
+first; merging, the release and turning the check on are each on the owner's word. Owed by
+the planning agent when the check is on: the four requests from outside. Still to check:
+how a service's catalogue entry writes a request's fixed argument, for R221.
+
+**The SNOMED host answers over IPv6, and R154 is prepared** (2026-12-24, the other agent;
+checked from outside for IPv6: ten requests, five over each family, all 200). The key check
+is not on. The header is `X-Snowstorm-Key`; the key is in a root-only file on the server
+and in a key vault; the app's change is pull request 7. The four requests owed when the
+check goes on are now eight, four over each family.
+
+**The SNOMED key check is on** (2026-12-24 about 22:11 UTC, the other agent; R154, R218
+and R219 done). Checked from outside: ten requests without the key, five over each family,
+all 401, and a made-up key 401. The planning agent can no longer read the server. **R222**
+(the owner, through the other agent, to be confirmed): the browser page has a switch, off by
+default; on, every request needs the key or a sign-in.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
