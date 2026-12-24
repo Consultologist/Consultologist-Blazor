@@ -21,10 +21,10 @@ record of how each decision was made; these documents say what the decisions add
   `package-questions.md` P1 to P46, `migration-round.md` A1 to A21 (12-21);
   `design-rulings.md` R1 to R40 (12-21); then, all on 12-22, `design-rulings.md` R41 to R64,
   the 45 proposals of `open-decisions-proposals.md` that the owner accepted as a batch (cited
-  by entry number, as E57, with no R-number), and `design-rulings.md` R65 to R120; then R121 to R172 (12-22 and 12-23), and R173 to R181 (12-24). Dated
+  by entry number, as E57, with no R-number), and `design-rulings.md` R65 to R120; then R121 to R172 (12-22 and 12-23), and R173 to R196 (12-24). Dated
   pointers beside older passages ("Amended", "Changed later") say where a later ruling changed
   them.
-- **The rulings of `design-rulings.md` run from R1 to R181,** and a later one overrides an
+- **The rulings of `design-rulings.md` run from R1 to R196,** and a later one overrides an
   earlier one there too. R77 is withdrawn (R103), so R68 stands whole. R80 changes
   `migration-round.md` A21. R86 and R87 change the timing of R84 and R85. R96 narrows R54, and
   R111 amends it. R98 withdraws the migration step R45 led to. R99 replaces R1's node for the

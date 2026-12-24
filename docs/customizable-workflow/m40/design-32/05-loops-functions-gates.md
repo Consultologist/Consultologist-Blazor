@@ -368,6 +368,9 @@ Members: part 01 § 8.2.
   § 3.2). The names round did not check this and left "what a `while` does when it reaches its
   `max`" to slice 6's plan, to be written into the one definition (`names.md`, "Left to slice
   6's plan"). It is listed in the last section.
+  **Ruled 2026-12-24:** it completes, `.stopped` reads `bound`, the row carries the reason
+  sentence, and the job goes on with the last pass, as at 31 (`design-rulings.md`, R194). Read
+  in 31's `PlanRunner.Flow.cs`: the row is `Completed` with `stopped: "bound"`.
 
 Example: part 01 § 8.2 gives `nodes/refine/index.json`, a `while` with `stop.max` 3 whose body is
 `draft_summary` and `judge`. Suppose a top-level node `house_style_notes` is read only by
@@ -856,6 +859,9 @@ Part 06 has the macro and its `classifier` struct (part 01 § 12.1). What bears 
   (`producers.md`, round 8).
 - **Not ruled:** the generated classifier's id and row key, left to slice 4's plan
   (`gates.md`, ruling 15).
+  **Ruled 2026-12-24:** its rooted key is the placing node's key, a dot, and the macro's id, as
+  in `node.draft_plan.follow_up_advice`; its row key and stub key follow as for any node
+  (`design-rulings.md`, R187).
 
 ### 7.11 What gates cannot prevent
 
@@ -1216,6 +1222,8 @@ No disagreement was found between the notes and part 01 on this topic.
 - **Slice 5** (`names.md`, H1): the record's shape, with the loop's row and the skip members.
 - **Slice 6** (`names.md`, "Left to slice 6's plan"): what a `while` does when it reaches its
   `max`; the refusal sentence for each old name; the sentences that name a renamed member.
+  **Ruled 2026-12-24:** a `while` at `stop.max` does what it does at 31 (`design-rulings.md`,
+  R194); § 4.
 - **Milestone 41:** the Editor's preview of each gate (#1558).
 - **Later milestones, by GitHub's current split** (`triage.md`): a classifier for each placement
   of one macro (#1614); body `if`s moved into headers (#1428); the combining switch's

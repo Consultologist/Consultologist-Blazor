@@ -1352,7 +1352,7 @@ as recommended. The names are the agent's judgement unless a basis is given.
 
 **Not checked:** that a flow node skipped by its own `if` opens no body rows (only the line
 that settles it was read); whether 31's `resolve.json` holds format hashes for flow nodes;
-whether the 32 record holds a file's media type; what 31 writes as `origin` for the code's
+what 31 writes as `origin` for the code's
 `rerun` kind, which 31's design does not list.
 
 - **R173. Names on every row (K21).** `label` becomes `title` on node, check and deliverable
@@ -1425,6 +1425,105 @@ whether the 32 record holds a file's media type; what 31 writes as `origin` for 
     "gateMinPercent": 80, "reproducible": true }
   ```
 
+**Corrected 2026-12-24:** the note first listed as not checked "whether the 32 record holds a
+file's media type". It does. A 32 file's value is the closed object
+`{ media_type, size, sha256 }` (part 02 § 2.3; `open-decisions-proposals.md`, E12), and
+`media_type` is an enum, so it is a kept leaf and sits in the input's `leaves` (R179). That
+says an input was an image, as `kind` did.
+
 **What these rulings do not settle:** the values of `pages[].read`; the member names of the
 new limits; where the text's hash is named on the extraction row; the origin of a rerun's
 inputs; the record's hyphenated values (K43).
+
+## The single decisions, ruled 2026-12-24 (R182 to R196)
+
+The second of three rounds on the register's plan items: K1, K3, K6, K8, K11, K14, K30 to
+K32, K33a, K34, K37, K42, K43 and K55. All fifteen were ruled as recommended.
+
+**Read first.** Three subagents read 31's code and design; the last row is the agent's own
+reading of the design.
+
+| Fact | Where |
+|---|---|
+| An agent's catalogue entry holds only `strictRejects`. Nothing declares what input an agent accepts, and no file's bytes reach a model: one text message is sent | `agents/v31/agents.json`; `Agents/AgentSectionGenerator.cs` |
+| No seed, temperature or other decoding setting is set, in a definition or in the call. The reply's model name is never read | the agent definitions; `Agents/AgentSectionGenerator.cs`; `Agents/AgentAttempt.cs` |
+| 31 has no formatter. Publish changes only line endings and writes nothing back; only the 30-to-31 migration writes derived members | `V31/SourceIntake.cs`; `V31/Migration/Migrate.Derived.cs` |
+| File limits today: 10 MB a file, 20 MB a request, 256 files an input, 100 pages, 256 KiB of text. No image dimension limit, and no count of files for a job | `Documents/DocumentExtraction.cs`; `Jobs/ConsultGenerationTransport.cs` |
+| A test's stub key is the row key. A test gives a document input only as its text. 13 of the 25 fixtures hold one test each, all the migration's snapshot | 31 part 07 § 8; `v31/schemas/test.schema.json` |
+| An id is `[a-z][a-z0-9_]*`, 64 characters at most. No id or prefix is reserved for the engine | `V31/SourceIds.cs`; `v31/bounds.json` |
+| A `while` at its bound completes: `stopped` is `bound`, the row has the reason sentence (S04-005), and the job goes on with the last pass | `V31/Run/PlanRunner.Flow.cs`; 31 part 04 § 3.2 |
+| No plain-text form of a deliverable exists; `PlainConversion.ToPlain` serves only the `plain` operation. Copy copies the composed text, which is the Markdown. No delivered bytes are hashed | `V31/PlainConversion.cs`; `Pages/Consults.razor`; `V31/Run/Delivery.cs` |
+| The PDF has no header, footer or page numbers. The job id is in the attachment's name (8 characters) and in the email's link | `Email/ConsultDocumentPdf.cs`; `V31/DeliveryChannels.cs` |
+| When one deliverable is released and another blocked, the message does not mention the blocked one. When nothing is released, one link-only message says so. When a job fails, a 31 sender is told nothing; 5 to 30 send "Your consult run did not complete" | `V31/DeliveryChannels.cs`; `V31/ConsultGenerationOrchestratorV31.cs`; `Email/SendEmailIntakeReplyActivity.cs` |
+| A folder with `email` and `pdf` sends two messages with one subject to one address. Migrated packages list `pdf` only | `V31/Run/Delivery.cs`; 31's area 10 plan, R8 |
+| A row's `status` is `Completed`, `Skipped`, `Failed`, `NotRun`, `Cancelled`; a read's `.state` is already `completed`, `not_run` and so on | `V31/Run/RecordRows.cs`; `V31/Run/RunScope.cs` |
+| A placement's ids carry the macro's id: `macro.<id>.2.content`, `<row key>/macro:<id>:<n>` | part 06 § 8.3 |
+
+**Not checked:** whether the model service accepts a seed on an agent definition; the
+publish report's present shape for a note; what reads the operator alert kinds; which
+origin kinds reach a 31 record. Found and not acted on: the Help page says Copy puts the
+text on the clipboard "as plain text", and for a Markdown deliverable the characters are
+the Markdown.
+
+- **R182. Slice 1 builds the narrowing mechanism (K1),** and slice 2 adds its own keywords
+  to it.
+- **R183. Media types and the limits (K3).** An agent entry gains `mediaTypes`, a list,
+  always written, `[]` for text only; the five starting agents write `[]`. The file limits
+  start at today's numbers: 10 MB a file, 20 MB a job, 256 files an input, 100 pages. The
+  image dimension limit has no number today and waits for the document service's own limit.
+  The Create page's widgets stay with Milestone 41.
+- **R184. A file input in a test (K6)** is always the object `{ value, content }`: `value`
+  is the made-up `{ media_type, size, sha256 }`, and `content` is the pinned text. `content`
+  is required exactly when the input has `source.extract`, and refused otherwise.
+- **R185. The formatter (K8).** The script is `format-workflow-package.cs <package-dir>
+  [--write]`; without `--write` it lists what would change. The stored form covers white
+  space, member order and the derived members, with the four rewrites; other spellings of a
+  rule are left as written. Slice 2 ships it without the rule rewrites, and slice 3 adds
+  them with the operations they rewrite.
+- **R186. The seed and the publish note (K11).** No definition sets a seed in Milestone 40;
+  its value and who sets it go to Milestone 43, with the choice of open-weight models. The
+  note is one entry for each node, `{ node, note: "not_repeatable", reasons }`, with
+  `reasons` drawn from `no_seed`, `no_decoding_settings` and `closed_weight`.
+- **R187. A generated classifier's id (K14).** Its rooted key is the placing node's key, a
+  dot, and the macro's id: `node.draft_plan.follow_up_advice`. An agent node has no
+  children, so nothing collides. Its row key and stub key follow as for any node
+  (`node.sections.draft.follow_up_advice:2`), and the macro row's `classifier` holds that
+  row key.
+- **R188. The hashed stages and Copy (K30).** The plain-text form is not hashed in Milestone
+  40, since nothing sends or copies one; this takes one stage out of ruling 4 of
+  `review-delivery.md`, for the reason that round gave for the unencrypted PDF. Copy copies
+  the composed text, as at 31, so what is copied hashes to `composedHash`. The hashes sit on
+  the delivery row as `bodyHash` and `attachments: [{ name, hash }]`, and under the same
+  names in a release's `delivery` entry in `events`.
+- **R189. The job id in the PDF (K31)** is a footer on every page, bottom left, in small
+  type: `Consultologist job <the full job id>`. Nothing else is added to the page.
+- **R190. What an email sender is told (K32).** A message that goes out while a deliverable
+  is blocked or held names it and points to History. After a release the deliverable is
+  sent as any released one is, with the ordinary message. When a 32 job fails, the sender
+  gets the message 5 to 30 already send. The wording of all three is slice 6's.
+- **R191. Publish refuses a folder that lists both `email` and `pdf` (K33a).** The `pdf`
+  message already carries the link that `email` sends.
+- **R192. Each macro's placements count from 1 (K34).**
+- **R193. An author's `sentence` (K37)** places a snippet as any template body does,
+  `{{ snippet.<id>.content }}`. The string holds no line break, and publish refuses one;
+  more lines come from a placed snippet.
+- **R194. A `while` at `stop.max` (K42) does what it does at 31:** it completes, `.stopped`
+  reads `bound`, the row carries the reason sentence, and the job goes on with the last
+  pass.
+- **R195. The spellings (K43).**
+
+  | 31 | 32 |
+  |---|---|
+  | `not-found`, `too-long`, `cut-off` | `not_found`, `too_long`, `cut_off` |
+  | `macro-folder.<id>` | `macro_folder.<id>` |
+  | `not sent`, `sent link-only` | `not_sent`, `sent_link_only` |
+  | `failed: timeout`, one string | `outcome: "failed"` and `error: "timeout"` |
+  | `Completed`, `Skipped`, `Failed`, `NotRun`, `Cancelled` | `completed`, `skipped`, `failed`, `not_run`, `cancelled` |
+  | `macro-markers`, `run-spots`, `check-loops` | `macro_markers`, `run_spots`, `check_loops` |
+  | `operator-migration` | `operator_migration` |
+
+  Sentences stay sentences (`reason`, `effect`, `stateReason`). The operator alert kinds
+  stay as they are, since they are in neither the record nor a package.
+- **R196. Stubs for `detect` and `retrieve` (K55).** A test stubs them as it stubs an agent
+  node, under the row key in `outputs`, with the value the node would return. One with no
+  stub fails the test with S07-008's sentence, and a test never calls a service.

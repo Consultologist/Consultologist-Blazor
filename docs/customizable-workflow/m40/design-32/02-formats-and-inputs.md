@@ -577,6 +577,8 @@ The refusal sentences for audio, email, DICOM and archives are not written yet
 - **Publish refuses a file part when the node's agent does not declare that media type**
   (`input-kinds.md`, § The file model). How an agent's entry declares the media types it accepts
   is left to the slice's plan (`input-kinds.md`, § Open).
+  **Ruled 2026-12-24:** an agent entry gains `mediaTypes`, a list, always written, `[]` for text
+  only; the five starting agents write `[]` (`design-rulings.md`, R183).
 - **A file's text is its `.content`,** and it exists only where `source.extract` is set. A file
   input with `"extract": null` has only `.value`, and publish refuses a `.content` read of it
   (`input-kinds.md`, § Extraction).
@@ -909,6 +911,9 @@ list it; whether anyone uses the extra kinds still needs the production store
   package cannot raise them (`input-kinds.md`, § Arrays and limits).
   **Not ruled:** the numbers. They are set when the slice is planned, from what uploads look
   like today.
+  **Ruled 2026-12-24:** the limits start at today's numbers: 10 MB a file, 20 MB a job, 256
+  files an input, 100 pages. The image dimension limit has no number today and waits for the
+  document service's own limit (`design-rulings.md`, R183).
 
 ### 2.9 The locale
 

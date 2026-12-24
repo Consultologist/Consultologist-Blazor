@@ -1349,6 +1349,11 @@ quantisation, fixed decoding settings, a fixed seed. Hardware is not pinned
   (`producers.md`, round 11, "Facts found first").
 - **Left to the plan:** the shape of the publish note; the seed's value and who sets it
   (`producers.md`, round 11, "Left to the plan").
+  **Ruled 2026-12-24:** the note is one entry for each node, `{ node, note: "not_repeatable",
+  reasons }`, with `reasons` from `no_seed`, `no_decoding_settings` and `closed_weight`. No
+  definition sets a seed in Milestone 40; its value and who sets it go to Milestone 43
+  (`design-rulings.md`, R186). Read: no definition or call sets a seed or a decoding setting
+  today.
 
 **What checks it.** A rerun that the clinician starts as a rerun of one named earlier job. The
 engine compares a node only when what it read and the engine version are the same, and reports

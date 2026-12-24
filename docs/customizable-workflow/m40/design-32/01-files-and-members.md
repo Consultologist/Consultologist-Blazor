@@ -123,6 +123,8 @@ change:
   The other four (`check-loops`, `macro-markers`, `run-spots`, `operator-migration`) are not in
   authored files; their new spellings are left to slice 6's plan (`names.md`, "Left to slice 6's
   plan").
+  **Ruled 2026-12-24:** `check_loops`, `macro_markers`, `run_spots` and `operator_migration`
+  (`design-rulings.md`, R195).
 - **The two catalogue fields that broke the id pattern are renamed:** `isSnomedConcept` and
   `isActive` in `concept_list` become `is_snomed_concept` and `is_active`, and the checker's
   exemption for registry and catalogue formats is removed (`names.md`, ruling 23).
@@ -997,6 +999,8 @@ A body is always a struct, `{ nodes, returns }` (`names.md`, G5):
 
 What a `while` does when it reaches its `max` is left to slice 6's plan (`names.md`, "Left to
 slice 6's plan").
+**Ruled 2026-12-24:** it completes, `.stopped` reads `bound`, the row carries the reason
+sentence, and the job goes on with the last pass, as at 31 (`design-rulings.md`, R194).
 
 `nodes/refine/index.json`:
 
@@ -1727,6 +1731,12 @@ The members of `expect`, each optional and unchanged from 31 (schema `test`; par
 Three things about a 32 test are not ruled; each is in the last section: where the pinned text
 of an extraction sits when the same input is also read as `.value`; the stub for a `detect` or
 `retrieve` node; and the stub key of a generated classifier.
+**Ruled 2026-12-24:** all three. A file input's test value is the object `{ value, content }`,
+with `content` required exactly when the input has `source.extract` and refused otherwise
+(`design-rulings.md`, R184). A `detect` or `retrieve` node is stubbed as an agent node is, under
+its row key in `outputs`, and a test never calls a service (`design-rulings.md`, R196). A
+generated classifier's stub key is its row key, `node.<placing node>.<macro id>` with the item
+path (`design-rulings.md`, R187).
 
 ```json
 {
@@ -2299,10 +2309,12 @@ member.
    (`design-rulings.md`, R103; § 12.1).
 6. **The generated classifier's id and row key,** left to slice 4's plan (`gates.md`,
    ruling 15), and so its stub key in a test (§ 14.3).
+   **Ruled 2026-12-24:** `design-rulings.md`, R187.
 7. **A test file:** where an extraction's pinned text sits when the input is also read as
    `.value`; and the stub for a `detect` or `retrieve` node, which makes a call a test cannot
    make (§ 14.3). **Ruled:** a test's `run` gains `locale`, required (`design-rulings.md`, R55;
    § 14.3).
+   **Ruled 2026-12-24:** `design-rulings.md`, R184 and R196.
 8. **Answered:** the dialect's id at 32 is `urn:consultologist:spec:32:dialect`, and the
    rewriter writes it (`open-decisions-proposals.md`, E5; § 14.1).
 9. **Ruled:** the registry file of keywords beside a `$ref` is `keywords.json`, with members
@@ -2323,7 +2335,10 @@ member.
 13. **Answered:** a lone `\r` in a package file is refused, as at 31
     (`open-decisions-proposals.md`, E19; § 1.1).
 14. **What a `while` does when it reaches `stop.max`,** left to slice 6's plan (§ 8.2).
+    **Ruled 2026-12-24:** as at 31 (`design-rulings.md`, R194).
 15. **The four hyphenated values outside authored files,** left to slice 6's plan (§ 2).
+    **Ruled 2026-12-24:** `check_loops`, `macro_markers`, `run_spots` and `operator_migration`
+    (`design-rulings.md`, R195).
 16. **Ruled:** a service's argument has no `sentIn`; every argument goes in the request's body,
     and a service entry may only use routes that take them there (`design-rulings.md`, R104;
     § 17.3).

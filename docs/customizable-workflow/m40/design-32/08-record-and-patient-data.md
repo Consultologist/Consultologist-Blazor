@@ -86,6 +86,11 @@ The rest of this part is what 32 changes.
   The full list of the record's hyphenated values, each with its new spelling, is left to
   slice 6's plan (`names.md`, "Left to slice 6's plan"). Whether the values that are not
   hyphenated change is not said.
+  **Ruled 2026-12-24:** `not_found`, `too_long`, `cut_off`; the site `macro_folder.<id>`;
+  `not_sent` and `sent_link_only`; an attempt's `failed: <kind>` becomes `outcome: "failed"`
+  with `error: "<kind>"`; and a status is `completed`, `skipped`, `failed`, `not_run` or
+  `cancelled`. Sentences stay sentences (`reason`, `effect`, `stateReason`), and the operator
+  alert kinds stay as they are (`design-rulings.md`, R195).
 
 ## 3. The header and the inputs
 
@@ -132,8 +137,9 @@ An input element records its `origin`, never a `producer` (31 part 08 § 3.1;
   (`design-rulings.md`, R180).
 - **Ruled:** `kind` and `extractor` leave a 32 input entry. `converter`, `parser`, `ocr`,
   `pageCount` and the text's hash move to the extraction row (§ 4); the file's hash stays on the
-  input (`design-rulings.md`, R181). Not checked: whether the 32 record holds a file's media
-  type, which is what said an input was an image.
+  input (`design-rulings.md`, R181). Read 2026-12-24: a file's value is `{ media_type, size, sha256 }`, and `media_type` is an
+  enum and so a kept leaf in the input's `leaves` (§ 7.4); that is what says an input was an
+  image.
 
 ### 3.3 Defaults on the record
 
@@ -384,6 +390,8 @@ false in this run. Only the two ruled members are shown:
 - **Inside a loop it has one row for each item** (`gates.md`, ruling 15).
 - **Not ruled:** its id and row key, left to slice 4's plan (`gates.md`, ruling 15), and so what
   a macro row's `classifier` member (31 part 08 § 4.3) holds for it.
+  **Ruled 2026-12-24:** its rooted key is the placing node's key, a dot, and the macro's id, and
+  the macro row's `classifier` holds its row key (`design-rulings.md`, R187).
 
 ### 5.6 A classifier's question
 
@@ -746,6 +754,8 @@ claim on `standard_year`.
   body.
 - **Not ruled:** what the plain-text projection is at 31, left to slice 5's plan
   (`review-delivery.md`, "Left to slice 5's plan").
+  **Ruled 2026-12-24:** 31 has none, and the plain-text form is not hashed in Milestone 40
+  (`design-rulings.md`, R188); part 07 § 9.
 
 ### 9.3 The log: `events`
 
@@ -969,6 +979,8 @@ In the example above, the verdict is `differs`, because of `node.urgency`.
 **Not ruled, for the comparison:**
 
 - **The seed's value and who sets it** (`producers.md`, round 11, "Left to the plan").
+  **Ruled 2026-12-24:** no definition sets a seed in Milestone 40; its value and who sets it go
+  to Milestone 43 (`design-rulings.md`, R186).
 - **History's line for the comparison's context** (`producers.md`, round 11, "Left to the
   plan").
 

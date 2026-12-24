@@ -1028,6 +1028,17 @@ them: the values of `pages[].read`, the new limits' names, the origin of a rerun
 Next: round two (the single decisions) and round three (line endings and migration), each
 after its source is read.
 
+**The single decisions are ruled** (2026-12-24; `design-rulings.md`, R182 to R196). The second
+round: K1, K3, K6, K8, K11, K14, K30 to K32, K33a, K34, K37, K42, K43 and K55, fifteen
+questions, all ruled as recommended. Three subagents read 31's code first (delivery and the
+PDF; the runner, the record's values, tests and ids; the catalogue, the formatter and the
+limits). Changed by them: the plain-text form is not hashed in Milestone 40 (one stage out of
+ruling 4 of `review-delivery.md`); publish refuses a folder listing both `email` and `pdf`;
+a failed 32 job tells an email sender; an agent entry gains `mediaTypes`; the seed goes to
+Milestone 43. The note under R181 is corrected: the record does hold a file's media type.
+Written beside 32 passages in parts 01 to 09 and marked on fifteen rows of part 10. Four of
+the 28 plan items remain, for round three: K48, K49, K50 and K53.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

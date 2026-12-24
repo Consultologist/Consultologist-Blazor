@@ -553,6 +553,7 @@ own (part 01 § 12.2).
 - **Not ruled:** whether the count runs over the placements of one macro (each macro starts at
   1) or over every macro placement of the node. The notes give the form
   `macro.<id>.2.content` and the row id `<row key>/macro:<macro id>:<n>` and do not say which.
+  **Ruled 2026-12-24:** each macro's placements count from 1 (`design-rulings.md`, R192).
 - **Not ruled:** the shape of `resolve.json`'s placement list (`placements.md`, "Left to the
   plan").
 
@@ -773,6 +774,9 @@ point give these numbers.
 - **Not ruled:** which placement form a snippet takes inside the string, and how a sentence of
   more than one line is written. The member is one string, not an array of lines
   (part 01 § 7.2).
+  **Ruled 2026-12-24:** a snippet is placed as in any template body, `{{ snippet.<id>.content
+  }}`; the string holds no line break, and publish refuses one, so more lines come from a placed
+  snippet (`design-rulings.md`, R193).
 
 ### 11.4 Example
 
@@ -901,6 +905,8 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   these"). An answer of `false` does too; only `true` offers it, as the hand-wired `=== true`
   that the struct replaces did (`gates.md`, ruling 14; `migration-round.md`, A12).
 - **Its id and row key are left to slice 4's plan** (`gates.md`, ruling 15).
+  **Ruled 2026-12-24:** the rooted key is the placing node's key, a dot, and the macro's id
+  (`design-rulings.md`, R187).
 
 ### 13.2 `body`
 

@@ -270,23 +270,23 @@ milestone (§ 2.10).
 
 | Id | Left to the plan | Where |
 |---|---|---|
-| K1 | Which slice builds the narrowing mechanism: #1545 is listed in slice 2, and slice 1 uses it for the `media_type` lists and `extract.format`. Settled when the converter plan is written (`triage.md`). | 02 § 8.4 |
+| K1 | **Ruled 2026-12-24** (`design-rulings.md`, R182). Which slice builds the narrowing mechanism: #1545 is listed in slice 2, and slice 1 uses it for the `media_type` lists and `extract.format`. Settled when the converter plan is written (`triage.md`). | 02 § 8.4 |
 | K1a | Whether the mail service gives attachments in the sender's order. If it does, the refusal for an unmatched attachment says the position; if not, never (`design-rulings.md`, R96). **Read 2026-12-24:** Microsoft Graph's pages say nothing about the order of a message's attachments, and the attachment has no position member. So by R96 the refusal never says the position. | 02 § 6.3 |
 | K2 | The refusal sentences for audio, email, DICOM and archives; for a transcript file on a text input; for an unnamed attachment; and for each file limit (`input-kinds.md`). **Drafted 2026-12-22** in `clinician-sentences.md`; ruled in slice 6's sitting. | 02 § 8.4 |
-| K3 | The Create page's widgets for files, how an agent declares the media types it accepts, and the limits' numbers, with their place in the header (`input-kinds.md`, § Open). | 02 § 8.4, 08 § 15.4; body 02 §§ 2.2 and 2.8 |
+| K3 | **Ruled 2026-12-24** (`design-rulings.md`, R183). The Create page's widgets for files, how an agent declares the media types it accepts, and the limits' numbers, with their place in the header (`input-kinds.md`, § Open). | 02 § 8.4, 08 § 15.4; body 02 §§ 2.2 and 2.8 |
 | K4 | The number of the new `effectiveInputHash` definition (`input-kinds.md`, § The converter). | 02 § 8.4, 08 § 15.4 |
 | K5 | **Ruled 2026-12-24** (`design-rulings.md`, R181). The extraction row: its key, its section and its member names; what happens to 31's `kind` and `extractor` on an input's header entry; how the per-account confidence gate is accounted for; and extraction limits, which are outside the header's ten (`reconciliation.md`, points 25, 26 and 28). The row ceiling is N21. | 02 § 8.4, 08 § 15.1 (4), 08 § 15.1 (6), 08 § 15.4 |
-| K6 | Where an extraction's pinned text sits in a test file when the input is also read as `.value`. | 01 § 20.1 (7), 02 § 8.4 |
+| K6 | **Ruled 2026-12-24** (`design-rulings.md`, R184). Where an extraction's pinned text sits in a test file when the input is also read as `.value`. | 01 § 20.1 (7), 02 § 8.4 |
 
 ### 2.2 Slice 2: producers, and the nodes that name what answers them (#1606)
 
 | Id | Left to the plan | Where |
 |---|---|---|
 | K7 | The publish sentences for an inline schema and for a bare `markdown`; the migration's naming notices and its handling of one shape used by several inputs; how "always named" reads with a function's formats (`formats.md`, "Left to the plan"). | 02 § 8.4, 09 § 14.4 |
-| K8 | The formatter: the script's name and arguments; the full list of what the stored form covers beyond the four rewrites and the derived members; its writing of the derived members; and which slice adds the rule rewrites, since the formatter is slice 2's and the operations are slice 3's (`package-questions.md`, P42; `producers.md`, round 11). | 03 § 15.1 (11), 03 § 15.4, 04 § 13.4, 09 § 14.4 |
+| K8 | **Ruled 2026-12-24** (`design-rulings.md`, R185). The formatter: the script's name and arguments; the full list of what the stored form covers beyond the four rewrites and the derived members; its writing of the derived members; and which slice adds the rule rewrites, since the formatter is slice 2's and the operations are slice 3's (`package-questions.md`, P42; `producers.md`, round 11). | 03 § 15.1 (11), 03 § 15.4, 04 § 13.4, 09 § 14.4 |
 | K9 | The startup check over the new catalogue files; `requires.features` and the closed `resolve.json` schema (`producers.md`, round 5). | 04 § 13.4, 08 § 15.4 |
 | K10 | `resolve.json` and `lock.json`: what they show for a model; the `models` list beside `agents`; the `bindings` member; the name and shape of `leaves`; a generated entry's key; `documentVersion` and the schema's new entries; the stand-in's model entry (`producers.md`, round 11). The placement list is K36; the `features` spellings are K43. | 04 § 13.4, 08 § 15.1 (23), 08 § 15.4; body 08 § 12 |
-| K11 | The seed's value and who sets it, and the shape of the publish note for a node with no fixed seed (`producers.md`, round 11, "Left to the plan"). | 04 § 13.1 (9), 04 § 13.4, 08 § 15.1 (21), 08 § 15.4 |
+| K11 | **Ruled 2026-12-24** (`design-rulings.md`, R186). The seed's value and who sets it, and the shape of the publish note for a node with no fixed seed (`producers.md`, round 11, "Left to the plan"). | 04 § 13.1 (9), 04 § 13.4, 08 § 15.1 (21), 08 § 15.4 |
 | K12 | The migration that writes `using` (`producers.md`, round 11, "Left to the plan"). R29 rules that the step is built in the slice that changes the format. **Ruled since:** step 39 writes `using` (`design-rulings.md`, R29, R56, R82 and R134). | 09 § 14.4 |
 
 The check of the SNOMED search route was done on 2026-12-21 (N17; `design-rulings.md`, R39).
@@ -307,7 +307,7 @@ for `reduce` was done on 2026-12-21 and `reduce` is ruled in, limited to a numbe
 
 | Id | Left to the plan | Where |
 |---|---|---|
-| K14 | The generated classifier's id and row key (`gates.md`, ruling 15), and so its stub key in a test and what a macro row's `classifier` member holds for it. | 01 § 20.1 (6), 04 § 13.4, 05 § 11.4, 06 § 21.1 (10), 06 § 21.4, 08 § 15.1 (12), 08 § 15.4, 09 § 14.4; body 05 § 7.10, 08 § 5.5 |
+| K14 | **Ruled 2026-12-24** (`design-rulings.md`, R187). The generated classifier's id and row key (`gates.md`, ruling 15), and so its stub key in a test and what a macro row's `classifier` member holds for it. | 01 § 20.1 (6), 04 § 13.4, 05 § 11.4, 06 § 21.1 (10), 06 § 21.4, 08 § 15.1 (12), 08 § 15.4, 09 § 14.4; body 05 § 7.10, 08 § 5.5 |
 | K15 | How derived gates use `some`. **Corrected 2026-12-22:** no note leaves this to a plan; the list "Left to slice 4's plan" in `gates.md` does not hold it, and the citation was wrong. The stored form of a `some` gate over a loop's `.items` and over a snippet folder is not ruled and is put to the owner (`../design-review.md`, 2-F1 and 2-F2; part 03 § 15.4). What a per-item condition may read is ruled (R15); nested loops are E58. **Ruled since:** R102 and R115 (`design-rulings.md`). | 03 § 15.4 |
 | K16 | The statement that gates cannot prevent every unused call, a check that blocks a finished deliverable among its cases. | 05 § 11.4, 07 § 13.1 (24) |
 | K17 | The other parts that change with gates: scheduling, the diagram, `requires`, the sentences, the in-package tests and the conformance cases. | 05 § 11.4, 09 § 14.4 |
@@ -330,11 +330,11 @@ The measurement of waiting for a gate is slice 4's too; it is N46.
 | K27 | **Ruled 2026-12-24** (`design-rulings.md`, R179). Per-leaf entries: their member names; how an input's kept values and per-leaf hashes sit on its record (`patient-data.md`, "Left to slice 5's plan"). Which lists are kept is ruled (R34). | 02 § 8.4, 08 § 15.1 (17), 08 § 15.1 (18), 08 § 15.4 |
 | K28 | **Ruled 2026-12-24** (`design-rulings.md`, R180). Origins of a file read as `.value`, an email's body and a transcript file; the two default members' names, and whether "the door applied it" is an origin or a flag. | 08 § 15.1 (4), 08 § 15.1 (5); body 08 §§ 3.2 and 3.3 |
 | K29 | The log: where `events` is stored and served; its order under two events at once; its storage version; each entry's member names and the bytes its hash covers; what a `delivery` entry holds (`review-delivery.md`; the review's 5-F14, left to this plan on 2026-12-22, the owner not objecting: the "hashes of the bytes sent" in part 08 § 9.3's example is not a ruling). That it sits beside the sealed record is ruled (R26). | 07 § 13.1 (20), 08 § 15.1 (20), 08 § 15.4; body 07 §§ 8 and 9, 08 § 9.3 |
-| K30 | The hashed stages: what the plain-text projection is; where each hash sits in the record and what it is called; whether Copy copies the projection or the Markdown. | 07 § 13.1 (19), 07 § 13.1 (21), 08 § 15.1 (19), 08 § 15.4 |
-| K31 | The job id in the PDF footer: its place and wording. See E68. | 07 § 13.1 (11) |
-| K32 | What an email sender is told when their deliverable is blocked, and after a release (`review-delivery.md`, "Left to slice 5's plan"). | 07 § 13.1 (18); body 07 § 11 |
+| K30 | **Ruled 2026-12-24** (`design-rulings.md`, R188). The hashed stages: what the plain-text projection is; where each hash sits in the record and what it is called; whether Copy copies the projection or the Markdown. | 07 § 13.1 (19), 07 § 13.1 (21), 08 § 15.1 (19), 08 § 15.4 |
+| K31 | **Ruled 2026-12-24** (`design-rulings.md`, R189). The job id in the PDF footer: its place and wording. See E68. | 07 § 13.1 (11) |
+| K32 | **Ruled 2026-12-24** (`design-rulings.md`, R190). What an email sender is told when their deliverable is blocked, and after a release (`review-delivery.md`, "Left to slice 5's plan"). | 07 § 13.1 (18); body 07 § 11 |
 | K33 | How History orders and draws rows of the new kinds, `detect` and `retrieve` among them, and History's line for the rerun comparison (`reconciliation.md`, point 24; `producers.md`, round 11). Under R25 both wait for Milestone 41 on the screen; the parts still list them with these plans. | 08 § 15.1 (21), 08 § 15.1 (22), 08 § 15.4; body 08 § 11 |
-| K33a | Whether a folder that lists both `email` and `pdf` sends one message or two. At 31 it is one message for each kind (`design-rulings.md`, R98). | 07 §§ 3.2, 5.2 and 13.1 (8); 01 § 11.2 |
+| K33a | **Ruled 2026-12-24** (`design-rulings.md`, R191). Whether a folder that lists both `email` and `pdf` sends one message or two. At 31 it is one message for each kind (`design-rulings.md`, R98). | 07 §§ 3.2, 5.2 and 13.1 (8); 01 § 11.2 |
 | K33b | Who hashes a copy, and what the Web sends to the Api for it. Left to this plan on 2026-12-22, the owner not objecting (`design-rulings.md`, "Left to slice 5's plan"; the review's 5-F10). | body 07 §§ 7 and 8, 08 § 9.3 |
 | K33c | Where a copy made while the job is still `delivering` is recorded. The log starts at the seal, and its first entry holds the record's hash. Left to this plan on 2026-12-22, the owner not objecting (`design-rulings.md`, "Left to slice 5's plan"; the review's 3-F6). Not checked: whether the Web shows Copy during `delivering` today, and when a failed job's record gets its `recordHash`. | body 07 §§ 5.1, 7 and 8, 08 §§ 9.1 and 9.3 |
 
@@ -342,10 +342,10 @@ The measurement of waiting for a gate is slice 4's too; it is N46.
 
 | Id | Left to the plan | Where |
 |---|---|---|
-| K34 | The scope of a placement's number: over one macro's placements, or over every macro placement of the node. | 06 § 21.1 (1), 06 § 21.4; body 06 § 8.3 |
+| K34 | **Ruled 2026-12-24** (`design-rulings.md`, R192). The scope of a placement's number: over one macro's placements, or over every macro placement of the node. | 06 § 21.1 (1), 06 § 21.4; body 06 § 8.3 |
 | K35 | The engine's two marker sentences, word for word, and whether the order sentence is sent when exactly one placement is offered (`macros-round.md`, "Left to that plan"). | 01 § 20.3, 06 § 21.1 (2), 06 § 21.4, 09 § 14.4; body 06 § 11.2 |
 | K36 | How `resolve.json` and the record show the marker sentence, and the shape of `resolve.json`'s placement list. | 06 § 21.1 (3), 06 § 21.4, 08 § 15.1 (15), 08 § 15.1 (23), 08 § 15.4 |
-| K37 | An author's `sentence`: the placement form of a snippet inside the string, and how more than one line is written. | 06 § 21.1 (4), 06 § 21.4; body 06 § 11.3 |
+| K37 | **Ruled 2026-12-24** (`design-rulings.md`, R193). An author's `sentence`: the placement form of a snippet inside the string, and how more than one line is written. | 06 § 21.1 (4), 06 § 21.4; body 06 § 11.3 |
 | K38 | The reply check's sentences for a missing or repeated numbered marker, and what the check says about a marker written without its number. | 06 § 21.1 (5), 06 § 21.4; body 06 § 12.3 |
 | K39 | How a part's placements appear in the record, in `units`. | 06 § 21.1 (6), 06 § 21.4, 08 § 15.1 (15), 08 § 15.4 |
 | K40 | The refusal sentences for a bare `macro.<id>` and a bare `part.<id>`. | 06 § 21.1 (7), 06 § 21.4 |
@@ -357,8 +357,8 @@ The measurement of the numbered marker is this plan's too; it is N1.
 
 | Id | Left to the plan | Where |
 |---|---|---|
-| K42 | What a `while` does when it reaches `stop.max`. 31 part 04 § 3.2 says "reaching the bound is a named state: *"stopped at its bound of 3; the check never stopped holding"*; the run continues with the last pass's output"; `names.md`, lines 52 and 53, says "Not checked: how many sentences name a renamed member; what a `while` does when it reaches its `max`.", and leaves it to this plan (line 510). Part 05 quotes 31 and does not state it as 32's rule. | 01 § 20.1 (14), 05 § 11.2 (1), 05 § 11.4, 09 § 14.4; body 01 § 8.2, 05 § 4 |
-| K43 | The new spelling of the four hyphenated values outside authored files, of the record's hyphenated values (the full list is not written), and of the `requires.features` values. | 01 § 20.1 (15), 08 § 15.1 (3), 08 § 15.1 (23), 08 § 15.4, 09 § 14.4; body 01 § 2, 08 § 2 |
+| K42 | **Ruled 2026-12-24** (`design-rulings.md`, R194). What a `while` does when it reaches `stop.max`. 31 part 04 § 3.2 says "reaching the bound is a named state: *"stopped at its bound of 3; the check never stopped holding"*; the run continues with the last pass's output"; `names.md`, lines 52 and 53, says "Not checked: how many sentences name a renamed member; what a `while` does when it reaches its `max`.", and leaves it to this plan (line 510). Part 05 quotes 31 and does not state it as 32's rule. | 01 § 20.1 (14), 05 § 11.2 (1), 05 § 11.4, 09 § 14.4; body 01 § 8.2, 05 § 4 |
+| K43 | **Ruled 2026-12-24** (`design-rulings.md`, R195). The new spelling of the four hyphenated values outside authored files, of the record's hyphenated values (the full list is not written), and of the `requires.features` values. | 01 § 20.1 (15), 08 § 15.1 (3), 08 § 15.1 (23), 08 § 15.4, 09 § 14.4; body 01 § 2, 08 § 2 |
 | K44 | The refusal sentence for each old name, such as `input.<id>.title`. | 03 § 15.4, 05 § 11.4, 09 § 14.4 |
 | K45 | The sentences that name a renamed member: about 34 of 412, by word match (`audit.md`, fact 5, corrected 2026-12-23 from 382). | 05 § 11.4, 09 § 14.4 |
 | K46 | The review of every sentence, once, after the renames (`names.md`, ruling 19): the engine's fixed sentence for an empty value (#1483; `names.md`, ruling 29); the new failure sentences and their ids; the catalogue's refusal of agents with tools; and the sentence for each new refusal of the rule language (a list operation's rule that is not a boolean, `item.parent` with nothing enclosing, a `merge` operand that is not a list, a `reduce` whose three types differ, `!== false` on a judgement's answer, an unformatted file). The clinician sentences in it are W3. | 03 § 15.1 (13), 04 § 13.4, 06 § 21.4, 07 § 13.1 (6) |
@@ -387,7 +387,7 @@ Whether K42, K43 and K44 move to the renames plan is Y3.
 | K52 | each slice's plan | The wording of each notice, and the exact order of the rewriter's steps beyond A18 (`migration-round.md`, "Left to the plans"). | 09 § 14.4 |
 | K53 | the plans | Which in-package tests the fixtures hold. | 09 § 14.4 |
 | K54 | each slice's plan **Since ruled:** the `!== false` rewrite (R65) and the transcript node (R150). | The rewriter's steps each slice adds (`migration-round.md`, A15): the rewrite of `!== false` on a judgement's answer and the hand edit for a gate over the size bound (A12); the rewrite of a 31 `.title` read (`names.md`, H32); the `computed` node that flattens a transcript (`input-kinds.md`, § Transcripts). | 03 § 15.4 |
-| K55 | the slices' plans | The stub for a `detect` or `retrieve` node in an in-package test, which makes a call a test cannot make, and the stub keys of the new kinds (`reconciliation.md`, point 23). | 01 § 20.1 (7), 04 § 13.1 (14), 08 § 15.4 |
+| K55 | the slices' plans | **Ruled 2026-12-24** (`design-rulings.md`, R196). The stub for a `detect` or `retrieve` node in an in-package test, which makes a call a test cannot make, and the stub keys of the new kinds (`reconciliation.md`, point 23). | 01 § 20.1 (7), 04 § 13.1 (14), 08 § 15.4 |
 | K56 | the writing of the spec text | The reviewed sentence for a `detect` or `retrieve` node on a package's own format (`package-questions.md`, "Left where earlier rulings put them"). | 04 § 13.4 |
 | K57 | Milestone 41 | The Editor's picker and its controls (`input-kinds.md`, § Text formats); the Editor's preview of each gate (#1558); in-app editing of a composed deliverable, whose whole design is #1616's. | 02 § 8.4, 05 § 11.4, 07 § 13.1 (25) |
 | K58 | later milestones, by GitHub's current split (`triage.md`) | A classifier for each placement of one macro (#1614); body `if`s moved into headers (#1428); the combining switch's measurements (#1598 to #1600). | 05 § 11.4 |

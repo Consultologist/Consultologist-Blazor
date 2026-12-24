@@ -1613,7 +1613,7 @@ No disagreement was found between the notes and part 01 on this topic.
 | The new spelling of the four hyphenated values outside authored files, and of the record's | slice 6's plan, as written before A16 | `names.md`, "Left to slice 6's plan" |
 | The refusal sentence for each old name | slice 6's plan, as written before A16 | `names.md`, "Left to slice 6's plan" |
 | How many sentences name a renamed member (found since: about 34 of 412, by word match) | slice 6's plan | `names.md`; `audit.md`, fact 5 |
-| What a `while` does when it reaches its `max` | slice 6's plan | `names.md`, "Left to slice 6's plan" |
+| What a `while` does when it reaches its `max`. **Ruled 2026-12-24:** as at 31 (`design-rulings.md`, R194) | slice 6's plan | `names.md`, "Left to slice 6's plan" |
 | What outside the engine reads the format | slice 6's plan | `design-rulings.md`, R60 |
 | The choice of the open-weight models | Milestone 43. The test a model must pass is not ruled | `package-questions.md`, P29; `design-rulings.md`, R88 |
 

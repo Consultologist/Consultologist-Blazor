@@ -583,6 +583,8 @@ The four values are unchanged from 31 (`names.md`, H4; part 01 § 11.2).
   without it is withdrawn (`design-rulings.md`, R98; part 09 § 4.5, step 47a).
 - **Left to slice 5's plan:** whether a folder that lists both `email` and `pdf` sends one
   message or two. At 31 it is one message for each kind (`design-rulings.md`, R98).
+  **Ruled 2026-12-24:** publish refuses a folder that lists both, since the `pdf` message
+  already carries the link that `email` sends (`design-rulings.md`, R191).
 - **The account's section that maps kinds to endpoints is not built in Milestone 40.** It is
   built with the `emr` and `zip` channels (`design-rulings.md`, R58;
   `package-questions.md`, P39). 31 had planned it for Milestone 40 with the two channels
@@ -719,6 +721,7 @@ macro's `question` (`design-rulings.md`, R64). The table above has the row.
   not the account has a document password, as at 31 (`design-rulings.md`, R45 and R98; § 3.2).
 - **Left to slice 5's plan:** whether a folder that lists both `email` and `pdf` sends one
   message or two. At 31 it is one for each kind (`design-rulings.md`, R98; § 3.2).
+  **Ruled 2026-12-24:** publish refuses a folder that lists both (`design-rulings.md`, R191).
 - **Attachments over the message budget are dropped whole,** and the link-only message goes
   instead (31 part 06 § 8).
 - **PDFs are made at send time and never stored** (`review-delivery.md`, "Read in the code").
@@ -936,6 +939,8 @@ recording.
 **Not ruled:** whether Copy copies the plain-text projection or the Markdown. It is left to
 slice 5's plan (`review-delivery.md`, "Left to slice 5's plan"), and it decides which text the
 `copy` entry's hash is taken over.
+**Ruled 2026-12-24:** Copy copies the composed text, as at 31, so what is copied hashes to
+`composedHash` (`design-rulings.md`, R188).
 
 ## 8. The log of events after the seal
 
@@ -994,7 +999,7 @@ stages (`review-delivery.md`, ruling 4):
 | Stage | Hashed at 32 | Note |
 |---|---|---|
 | the composed text | yes, as at 31 | the `\r\n` form, which is what is delivered (`quick-rulings.md`, #1465) |
-| the plain-text projection | yes | what the projection is at 31 is left to slice 5's plan |
+| the plain-text projection | no, in Milestone 40 | 31 has none: nothing sends or copies a plain-text form, so its hash would match nothing anyone holds (`design-rulings.md`, R188, which takes this stage out of ruling 4) |
 | each attachment, as sent | yes | for a PDF, the encrypted bytes |
 | the message body, as sent | yes | Graph builds the message, so its full bytes are not available to hash |
 | the unencrypted PDF | no | the engine never sends one, so the hash would match no file anyone holds |
@@ -1010,6 +1015,9 @@ compare it with the hash History shows for that destination.
 
 **Not ruled:** where each hash sits in the record (on the deliverable's row, on a delivery row,
 or in a `delivery` entry of `events` for a release), and the members' names.
+**Ruled 2026-12-24:** the hashes sit on the delivery row as `bodyHash` and `attachments: [{
+name, hash }]`, and under the same names in a release's `delivery` entry in `events`
+(`design-rulings.md`, R188).
 
 ## 10. What applies to which jobs, and the Web work
 
@@ -1071,6 +1079,11 @@ input's default (`package-questions.md`, P10 to P14). For this part:
   release. Both are left to slice 5's plan (`review-delivery.md`, "Left to slice 5's plan").
   What is ruled is the delivery message a release causes: it is an ordinary one
   (`design-rulings.md`, R44; § 6.2).
+  **Ruled 2026-12-24:** a message that goes out while a deliverable is blocked or held names it
+  and points to History; after a release the deliverable is sent as any released one is; and
+  when a 32 job fails the sender gets the message 5 to 30 already send. The wording is slice 6's
+  (`design-rulings.md`, R190). Read in 31: a message did not mention a blocked deliverable when
+  another was released, and a failed job told the sender nothing.
 - **A release is made in the Web by the signed-in user of the owning account**
   (`review-delivery.md`, rulings 2 and 9). No ruling gives the email door a way to release.
 
@@ -1148,6 +1161,7 @@ Delivery folders and channels:
 8. **Ruled:** the `email` kind alone always sends the link-only message, as 31 already does;
    the migration adds nothing (`design-rulings.md`, R45 and R98; § 3.2). Left to slice 5's
    plan: whether a folder listing both `email` and `pdf` sends one message or two.
+   **Ruled 2026-12-24:** publish refuses a folder that lists both (`design-rulings.md`, R191).
 
 The profile:
 
@@ -1161,6 +1175,9 @@ Delivery, release, copy and the log:
 
 11. **The job id in the PDF footer:** its place and wording, left to slice 5's plan.
     **Answered:** a 31 job's PDF carries it too (`open-decisions-proposals.md`, E68; § 5.2).
+    **Ruled 2026-12-24:** a footer on every page, bottom left, in small type, `Consultologist
+    job <the full job id>` (`design-rulings.md`, R189). Read in 31: the PDF has no header,
+    footer or page numbers today.
 12. **Answered:** a release reason that is empty or only white space is refused; it has no
     length limit of its own until slice 5's plan names a number
     (`open-decisions-proposals.md`, E69; § 6.1). **Ruled:** the reason's text is stored with
@@ -1180,14 +1197,18 @@ Delivery, release, copy and the log:
     (`design-rulings.md`, R44; § 6.2).
 18. **What an email sender is told** when their deliverable is blocked, and after a release
     (slice 5's plan).
+    **Ruled 2026-12-24:** `design-rulings.md`, R190.
 19. **Copy:** whether it copies the plain-text projection or the Markdown (slice 5's plan).
     **Corrected:** a manual copy of the whole text is a `copy`; only a copy of part of the text
     is a `copy_partial` (`review-delivery.md`, rulings 6, 16 and 17;
     `open-decisions-proposals.md`, E75; §§ 7 and 8).
+    **Ruled 2026-12-24:** Copy copies the composed text (`design-rulings.md`, R188).
 20. **The log:** its storage, its order under two events at once, and its storage version
     (slice 5's plan); each entry's member names; what a `delivery` entry holds.
 21. **The hashed stages:** what the plain-text projection is (slice 5's plan); where each hash
     sits in the record and what it is called (§ 9).
+    **Ruled 2026-12-24:** the plain-text form is not hashed in Milestone 40, and the other
+    hashes sit on the delivery row (`design-rulings.md`, R188).
 22. **The record's members for this topic:** the deliverable row's and the delivery row's
     names at 32 are slice 5's (`names.md`, H1); part 08 states what is ruled.
 23. **Account closure:** what `AccountClosure` does to records today, checked against ruling 19

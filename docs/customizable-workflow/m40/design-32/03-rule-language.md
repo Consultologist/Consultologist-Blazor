@@ -935,6 +935,11 @@ to `true`. Published without that step, the file is refused.
 - Which slice gives the formatter its rule rewrites. The formatter is slice 2's
   (`package-questions.md`, P42) and the operations it rewrites are slice 3's (`triage.md`, the
   slices table).
+  **Ruled 2026-12-24:** the script is `format-workflow-package.cs <package-dir> [--write]`, and
+  without `--write` it lists what would change. The stored form covers white space, member order
+  and the derived members, with the four rewrites; other spellings of a rule are left as
+  written. Slice 2 ships it without the rule rewrites, and slice 3 adds them
+  (`design-rulings.md`, R185). Read: 31 has no formatter.
 
 ## 12. Limits
 
