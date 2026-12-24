@@ -378,6 +378,9 @@ days. The format decides which.
 
 The ruling rests on a reading of the law that the agent recalled and did not re-read
 (`patient-data.md`, "Read and counted").
+**Read 2026-12-24** in the law's own text: 45 CFR 164.514(b)(2)(i)(C) and PHIPA s. 4(2) are as
+recalled, and PHIPA has no list of identifiers and no safe-harbour rule. The agent's reading,
+not legal advice (`../register-sort.md`, "The 16 checks").
 
 A worked example. Part 01 § 14.1 shows the mark on a leaf in a format file
 (`"standard_year": { "type": "number", "title": "Year of the standard", "x-patientData": false }`),
@@ -798,6 +801,8 @@ A template may then read `input.referral_letter.content`, and `.value` still sen
   (`quick-rulings.md`, #1465, point 5). The line endings of extracted documents were not measured.
   A lone `\r` in them is converted; in a package file it is refused, as at 31
   (`open-decisions-proposals.md`, E19; part 01 § 1.1).
+  **Measured 2026-12-24** on two fictional files: Document Intelligence and Content
+  Understanding return `\n` only (`../register-sort.md`, "The 16 checks").
 - **A package test pins the extraction.** It gives the extracted text, the rows or the turns, and
   the run uses them exactly as written. A test that supplies a file with no pinned text is
   refused, so tests never run OCR (`input-kinds.md`, § Extraction; `package-questions.md`, P21).
@@ -865,6 +870,9 @@ input, and there is still no audio input type (`design-rulings.md`, R9):
 
 Not checked: whether anyone uses them, and whether the Markdown service takes TIFF
 (`package-questions.md`, P18).
+**Checked 2026-12-24:** both document services took one fictional TIFF, and Microsoft's pages
+list it; whether anyone uses the extra kinds still needs the production store
+(`../register-sort.md`, "The 16 checks").
 
 - **A plain-text or an HTML file is never a `document` value.** P18 says a plain-text file is
   accepted "wherever `extract` is set". A `document` input sets `extract` too, but its file must
@@ -1055,6 +1063,9 @@ Not measured or not checked; each is a check for the converter slice unless mark
   are for the slice's fixtures (`layout-model.md`, "Limits of this step").
 - **The same bytes across machines or library versions** (`layout-model.md`, step one).
 - **Whether the Markdown service takes TIFF** (`package-questions.md`, P18).
+  **Checked 2026-12-24:** both document services took one fictional TIFF, and Microsoft's pages
+  list it; whether anyone uses the extra kinds still needs the production store
+  (`../register-sort.md`, "The 16 checks").
 
 ## 4. Transcripts
 
@@ -1298,6 +1309,8 @@ by name, then by position (`package-questions.md`, "Read first" of round C). At 
   accepts. It adds the attachment's position ("the second one") only if slice 1's plan finds
   that the mail service gives attachments in the sender's order (`design-rulings.md`, R96).
   **Not checked:** that order.
+  **Read 2026-12-24:** Microsoft Graph's pages say nothing on the order, so the position is
+  never said (`../register-sort.md`, "The 16 checks").
 - **Every input kind is matched the same way:** a text, `document`, `image`, `transcript` or
   rows input (`design-rulings.md`, R54). A list input also takes numbered files
   (`design-rulings.md`, R111).
@@ -1474,6 +1487,9 @@ No disagreement with part 01 was found for this topic.
   structured result for both files. Not checked for it: the processing location the call
   used (`design-rulings.md`, "R89, corrected the same day").
 - **The four extra file kinds** (P18): whether anyone uses them; whether the service takes TIFF.
+  **Checked 2026-12-24:** both document services took one fictional TIFF, and Microsoft's pages
+  list it; whether anyone uses the extra kinds still needs the production store
+  (`../register-sort.md`, "The 16 checks").
 - **Unnamed attachments refused** (P14; `design-rulings.md`, R54): how often they are sent was
   not counted.
 - **A model-derived input** (`design-rulings.md`, R50 and R110): what 31 records for an input
@@ -1486,11 +1502,18 @@ No disagreement with part 01 was found for this topic.
   task.
 - **The choice of libse:** the engine's fixtures and three more files.
 - **The patient-data mark:** the law was recalled by the agent and not re-read.
+  **Read 2026-12-24** in the law's own text: 45 CFR 164.514(b)(2)(i)(C) and PHIPA s. 4(2) are as
+  recalled, and PHIPA has no list of identifiers and no safe-harbour rule. The agent's reading,
+  not legal advice (`../register-sort.md`, "The 16 checks").
 - **Line endings of extracted documents** were not measured (`quick-rulings.md`, #1465).
+  **Measured 2026-12-24** on two fictional files: Document Intelligence and Content
+  Understanding return `\n` only (`../register-sort.md`, "The 16 checks").
 - **The read at `input.<id>.value.title`** (H32): no fixture has the old read; the live packages
   were not read.
 - **The three field names `media_type`, `start_ms` and `end_ms`** (R8): whether anything reads
   the camelCase names today was not checked (`design-rulings.md`, "Not checked").
+  **Searched 2026-12-24:** none of the three is a data field in `src`, `external` or the
+  fixtures; the production packages were not read (`../register-sort.md`, "The 16 checks").
 
 ### 8.4 Left to a slice's plan
 

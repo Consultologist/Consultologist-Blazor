@@ -1177,6 +1177,10 @@ No disagreement was found between the notes and part 01 on this topic.
 - **The cost of waiting for a gate** (`gates.md`, ruling 12): reasoned, to be measured in slice 4.
 - **The gates round's counts:** by text search, on the raw migration output, live packages not
   read (§ 9).
+  **Counted again 2026-12-24 with hand edits applied:** 26 nodes with every reader gated (was
+  27), 6 `if` flow nodes (was 5), 38 macros (was 42), 9 body `if`s outside renderers (was 13),
+  and one node read only by a per-item-gated node inside a loop (was 0): `follow_up` in
+  `example-problem-list` (`../register-sort.md`, "The 16 checks").
 - **The generated classifier** (P2, P4, P7, P8): not tried on a model
   (`package-questions.md`, round B).
 - **P46 and the five proposals on functions** (`open-decisions-proposals.md`, E52 to E56;

@@ -2352,6 +2352,9 @@ None. The five that stood here are ruled (`design-rulings.md`, R2, R3, R4, R6 an
   (`design-rulings.md`, R104 and the note on R124 to R126; § 17.3).
 - **`source.extract.ocr` and the file kinds beyond the kinds table:** whether anyone uses them,
   and whether the Markdown service takes TIFF, were not checked (`package-questions.md`, P18).
+  **Checked 2026-12-24:** both document services took one fictional TIFF, and Microsoft's pages
+  list it; whether anyone uses the extra kinds still needs the production store
+  (`../register-sort.md`, "The 16 checks").
 - **The catalogue change that removes `bindings.json`** was looked at a second time and stands
   (`producers.md`, round 11). The member names of the entries that replace it are E29's
   (`design-rulings.md`, R71 to R76; § 17). Not read for them: the 31 `agents` JSON schema and

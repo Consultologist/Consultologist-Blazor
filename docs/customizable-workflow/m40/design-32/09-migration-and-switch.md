@@ -1534,6 +1534,9 @@ No disagreement was found between the notes and part 01 on this topic.
    `{ "type": "array", "items": { "$ref": "markdown_block" } }`. So "always named" reaches
    every such loop, and the cost stated in `formats.md` was counted on inputs only. Not done:
    the count with hand edits applied; a count of distinct shapes.
+   **Counted 2026-12-24 with hand edits applied:** 40 of 215 node and check headers hold an
+   inline `format`, each a `for` node's list, in two shapes: a list of `markdown_block` (38) and
+   a list of `plaintext` (2) (`../register-sort.md`, "The 16 checks").
 2. **"No-one is depending on these specific packages"** is the ground for A7 to A10. The
    packages in production and who owns them were not checked (`migration-round.md`, "Not
    checked").
@@ -1546,6 +1549,9 @@ No disagreement was found between the notes and part 01 on this topic.
    measurement, of 2026-12-13, used the stand-in, and the match rate on the model clients will
    use was not checked (`producers.md`, round 9).
 5. **The fixtures' tags** were not checked against the latest public packages (`audit.md`).
+   **Compared 2026-12-24:** ten public packages have a later tag, v2026.12.1, their 31 form; the
+   three compared equal the fixtures with hand edits, apart from the manifest's version and
+   `dag.mmd` (`../register-sort.md`, "The 16 checks").
 6. **The live packages were never read.** Every count is of the fixtures (`audit.md`, "How it
    was done").
 7. **The whole set of steps has not been walked through on one package**
@@ -1556,11 +1562,16 @@ No disagreement was found between the notes and part 01 on this topic.
    function (`package-questions.md`, P46). `formats.md` found that no fixture defines a
    function. The rulings on functions (`design-rulings.md`, R70) were tried on no package for
    the same reason.
+   **Searched 2026-12-24:** no fixture defines a function or has a `call`
+   (`../register-sort.md`, "The 16 checks").
 10. **Step 29a (R1)** rests on a count of the fixtures. Not checked: whether documents outside
     the fixtures rely on a loop's automatic heading (`design-rulings.md`, "Not checked"). The
     node after the loop (`design-rulings.md`, R99) was not tried on a package.
 11. **R24** was not checked against the packages: whether any has an object-format deliverable
     that would now be held or failed (`design-rulings.md`, "Not checked").
+    **Searched 2026-12-24:** all 63 fixture deliverables are on a text format, so the rule
+    reaches no fixture; the production packages were not read (`../register-sort.md`, "The 16
+    checks").
 12. **Withdrawn** with step 47a (`design-rulings.md`, R98; § 4.5).
 13. **Step 58a (R53):** counted on 2026-12-23: no fixture node is read by nothing.
 14. **The bulk publish door (R59):** read on 2026-12-23: 31 built the re-render check and

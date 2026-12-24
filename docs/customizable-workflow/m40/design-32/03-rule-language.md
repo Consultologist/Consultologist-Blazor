@@ -1093,6 +1093,8 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
   `some` and `last` only (`producers.md`, "The rule language", 2026-12-06).
 - **The `null` rules:** how many conditions compare an optional value was not counted
   (`quick-rulings.md`, #1453).
+  **Counted 2026-12-24,** by a text match: 30 of the fixtures' 134 written conditions read an
+  optional input, in 10 packages (`../register-sort.md`, "The 16 checks").
 - **The line-ending switch:** measured on one model, the closed-weight stand-in; the line endings
   of extracted documents were not measured (`quick-rulings.md`, #1465).
 - **The classifier rulings, the `null` answer among them:** not tried on a model

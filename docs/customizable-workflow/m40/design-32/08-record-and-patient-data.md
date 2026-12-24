@@ -543,6 +543,9 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
 - **The law was recalled by the agent and not re-read.** The ground for "a number or date cannot
   be derived as safe" is the agent's memory of HIPAA's Safe Harbor list and Ontario's PHIPA
   (`patient-data.md`, "Read and counted").
+  **Read 2026-12-24** in the law's own text: 45 CFR 164.514(b)(2)(i)(C) and PHIPA s. 4(2) are as
+  recalled, and PHIPA has no list of identifiers and no safe-harbour rule. The agent's reading,
+  not legal advice (`../register-sort.md`, "The 16 checks").
 
 ### 7.3 Hashes
 
@@ -675,6 +678,9 @@ claim on `standard_year`.
   script or query in the repository does. One test pins the line's form, and
   `docs/CONFIGURATION.md` describes it; both change with the code (`patient-data.md`, "Left to
   slice 5's plan").
+  **Searched 2026-12-24:** no saved query, query pack query, workbook or alert rule in the
+  subscription names a hash; a query kept on a person's own machine was not checked
+  (`../register-sort.md`, "The 16 checks").
 
 ## 9. The seal, and the log of events after it
 
@@ -828,6 +834,9 @@ days (`design-rulings.md`, R107). Entries 1 to 3 stay, with the reason's hash in
   K33c).
 - **What `AccountClosure` does to records today,** to be checked against ruling 19
   (`review-delivery.md`, "Left to slice 5's plan").
+  **Read 2026-12-24** (`Auth/AccountClosure.cs`): closing an account deletes every record row
+  and record blob of its jobs, which is ruling 19's first case; at 32 the same closure must
+  delete the log (`../register-sort.md`, "The 16 checks").
 
 ## 10. The rerun comparison
 
@@ -1271,9 +1280,15 @@ messages too, and it is about the product as it runs today, not only 32 jobs
   a model (`placements.md`; `macros-round.md`, "Not checked or measured").
 - **"A number or date cannot be derived as safe"** rests on law recalled and not re-read
   (`patient-data.md`, "Read and counted").
+  **Read 2026-12-24** in the law's own text: 45 CFR 164.514(b)(2)(i)(C) and PHIPA s. 4(2) are as
+  recalled, and PHIPA has no list of identifiers and no safe-harbour rule. The agent's reading,
+  not legal advice (`../register-sort.md`, "The 16 checks").
 - **The reply's hash line:** readers outside the repository were not checked
   (`patient-data.md`, "Left to slice 5's plan"). **The prompt's hash line:** whether anything
   in operations uses it today was not checked (`design-rulings.md`, R108; § 8).
+  **Searched 2026-12-24:** no saved query, query pack query, workbook or alert rule in the
+  subscription names a hash; a query kept on a person's own machine was not checked
+  (`../register-sort.md`, "The 16 checks").
 - **R104:** the SNOMED lookup's second route was read in the server's route list and not
   called; whether the engine's telemetry records the query string of outgoing requests today
   was not checked (§ 8; part 04 § 5.3).

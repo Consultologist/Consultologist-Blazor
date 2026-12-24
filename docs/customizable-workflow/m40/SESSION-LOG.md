@@ -1000,6 +1000,23 @@ word `V31`; Tasks 5, 7 and 10 are rewritten for it.
   also waits on `factoryctl` 0.3.0. Nothing of the design or the rulings is posted except
   #1485's move, #1617 and pull request #1618. #1617 itself does not yet say R154.
 
+**The register's plan items and checks are sorted** (2026-12-24, on the owner's word;
+`register-sort.md`). Of the 62 plan items: 4 answered since, 28 that can be put to the owner
+now (most are names in the record), 18 a plan's own detail, 6 sentences for slice 6, 2
+waiting on a measurement, 4 for a later milestone. Of the 54 checks: 10 done, 16 the agent
+can make now, 5 that need the production store, 8 that need a model, 12 that need building,
+1 a question, 2 later. Five rows of part 10 are marked. Nothing is ruled, and no row's
+source is read yet.
+
+**The 16 checks are made** (2026-12-24, on the owner's word; `register-sort.md`, last
+section), with K1a. All are facts, none a ruling. Three used one fictional call each to an
+Azure service; two were read by subagents (the law, and Microsoft's pages). Each row of part
+10 carries its result. Raised by them: one fixture node read only by a per-item-gated node
+(N31); account closure must delete the 32 log (N43); the detector used in the trials is in
+Canada East (N15). #1547's body is copied into `gates.md`. The parts carry them too: on the owner's word each
+result was written beside the passage that said "not checked", 27 passages in parts 01 to 05
+and 07 to 09.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

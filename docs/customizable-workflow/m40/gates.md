@@ -151,3 +151,85 @@ read. Reads are found by text search, so the reader counts are approximate.
 
 The `if` flow kind's decision member; the macro's question member; "always run" and its reason;
 the skip-reason enum and its reader list; the member marking a generated classifier.
+
+## Appendix: the body of #1547, copied 2026-12-24
+
+Part 05 of the design cites details that were only in the issue. This is the issue's body as
+last edited on 2026-12-21, copied word for word so the notes hold it (part 10, N32). Nothing
+here is new, and where a ruling above differs, the ruling stands.
+
+> ## The problem
+>
+> In a 31 package, a node with no `if` of its own runs on every job. It runs even when everything that uses its result is gated and none of it will run on that job. Nothing uses the result, but the call still costs time and tokens and sends that prompt, with whatever clinical text it reads, to the model.
+>
+> 30's engine dropped such a node on its own (`DecideFireSet`). For migrated packages, the M39 migration writes gates into the source (#1543, #1549 and #1556 ruling 4). Nothing does this for a package written at 31, or for a node added later to a migrated package.
+>
+> **Example:**
+> - `triage` is a classifier. On an urgent case, a flow takes its branch and runs `urgent_plan`. Otherwise it takes no branch.
+> - `cover_note` is a prompt node that only `urgent_letter` reads.
+> - `urgent_letter` is written only when `urgent_plan` completed.
+>
+> On a non-urgent job the letter is skipped, but `cover_note` still runs.
+>
+> ## Decided (the owner, 2026-11-30): publish works out each node's gate
+>
+> **The aim is to prevent these calls, not only to warn about them.** The work is done once, at publish, and the engine uses the result. This replaces the same day's earlier decision that the engine would work it out during the job.
+>
+> ### 1. The gate
+> - **A node runs only when its own `if` is true and at least one reader needs its result.** Publish works backwards from the deliverables and combines the conditions into **one gate** per node:
+>   - the node's own `if`, **and** the `or` of what each reader needs;
+>   - what a reader needs includes its own gate, and the branch decisions it depends on;
+>   - if one reader always needs the node, only the node's own `if` is left.
+> - **Use a flow's branch decision, not its state, where possible.** The gate then doesn't wait for the flow to finish, and two flows can't wait on each other. #1556 ruling 4 does this for the migration, and its code may be reusable.
+>
+> ### 2. Where it is kept
+> - **Only in `resolve.json`, never in the author's files.** A gate saved in the source would go out of date when a reader is added or changed, and the next publish couldn't tell it from a condition the author wrote.
+> - **Publish works it out again for each new version.** Publishing from the Editor, the API or CI gives the same result.
+> - **`resolve.json` holds,** with names to be settled in the design:
+>   - `if`: what the author wrote, unchanged;
+>   - `gate`: the one combined rule the engine uses, or `null` when there is none;
+>   - where each part of the gate came from, so History can say, for example, *"not needed: urgent_letter doesn't apply"*.
+> - What the gate reads is part of the derived graph. The engine waits for it, and the diagram can show it.
+>
+> ### 3. When publish can't work out a gate
+> - **Publish refuses the package by default.** The sentence names the node, the reader and the reason, and suggests a fix.
+> - **The author can explicitly choose "always run" for that node.** Otherwise there may be no way to publish a valid package, such as the loop example below.
+>   - It means the author accepts possible unused calls. The node's own `if` still applies.
+>   - It needs a reason, and appears in the source, `resolve.json`, the publish report and History.
+>   - It is never set automatically, and is allowed only when publish can't work out a gate.
+> - **To reconsider in this issue's design: whether publish should always refuse, with no "always run".** The owner leans towards the rule above for now. Always refusing would mean that the author redesigns the package, or that conditions first gain something like `some`.
+>
+> ### 4. Milestone and spec version
+> - **This is Milestone 40, at a new spec version.** 31's `resolve.json` entries are closed, so they can't gain a member.
+> - Published versions never change. A package gets these gates only when it is published again at the new spec version. Until then, #1556 ruling 4 covers what the migration writes.
+> - **The Editor preview is Milestone 41: #1558,** which depends on this issue. It uses the same code as publish to show each gate, and any problem, before publishing, and doesn't save the gate. So that the Editor can use it, the gate code belongs in the shared format library.
+>
+> ## To settle in the design
+>
+> 1. **Nodes that a decision reads.** If `urgent_letter`'s `if` reads `triage`, then `triage` must run before anyone knows whether the letter is needed. That is a real use of its result: the same `if` can't gate it, and it isn't a reason to refuse. Conditions that apply earlier can still gate it. For example, a macro's `_applies` judgement still follows the macro's `if` and the gate of the node that places the macro. The generated node in #1534 needs the same rule.
+> 2. **Readers inside loops.** Suppose `background` runs once and only a loop's urgent items read it. Its gate would be *"is any item urgent?"*, which 31's conditions can't say: they leave out `some` (part 03). Decide whether to add something like it. This affects how often publish refuses.
+> 3. **Empty lists.** A gate can test whether a list is empty, but may have to wait for the list. Decide whether it should.
+> 4. **What publish can't know.** Some things are known only during a job: a step fails, a loop stops early, or a check blocks a finished deliverable. Say plainly that the gates don't prevent every unused call in these cases.
+> 5. **Waiting.** A node waits for whatever its gate reads. Measure the effect on job times.
+> 6. **Null guards (A11-009) and values that must always exist.** A gate that publish adds shouldn't force more guards where the node is read. Publish must prove that **whenever a reader runs, the node it reads also runs**. It must not simply treat every gated node as one that may not run. Check the same for a function's `ret` and the empty-deliverable warning.
+> 7. **Large gates.** Combining conditions across many nodes can make a rule grow quickly. Set a limit. Publish refuses a gate over it and never shortens one.
+> 8. **Gates the M39 migration already wrote.** They are in the source and look like the author's own `if`. If a new reader is added, an old gate could **wrongly skip a node that the reader needs**. Decide how they are recognised, and whether they are removed, replaced or shown to the author for review, before a migrated package moves to the new spec version. An `if` the author wrote must not be removed by mistake.
+> 9. **The other parts that change:** scheduling, the record and History (the *"not needed"* reason), the diagram, `requires`, the sentences, the in-package tests, the conformance cases, and the migration to the new spec version.
+>
+> ## Tests it needs
+> - The example above, with the branch taken and not taken.
+> - Several readers, when one always needs the node, and when all are gated.
+> - **A node that only some of a flow's branches use** (#1559, *For the owner* 1). `plan_facts` is read only by the `urgent` branch of a `case`. When the `soon` branch is taken, `plan_facts` doesn't run. The gate must use **which** branch is taken, not only whether one is. Test a `case` with and without an `else`, an `if` with an `else`, and a node that two branches read. #1556's migration gates don't cover this: `KnownGap_ANodeOnlyOneBranchReads_StillRunsWhenAnotherBranchIsTaken` pins what they do today.
+> - Two flows whose branches decide each other's nodes, in each combination, with neither waiting on the other.
+> - A node that a deliverable's `if` reads, and a macro's judgement.
+> - The loop example: refused by default, and published with "always run" and a reason. "Always run" is refused when publish can work out a gate, or when it has no reason.
+> - The same source published from the Editor (once it can), the API and CI gives the same `resolve.json`.
+> - A migrated package that gains a new reader: the old gate doesn't skip a node the new reader needs.
+> - No case skips a node whose result is needed.
+>
+> ## Options not chosen
+> - **A publish warning alone:** an author can ignore it, so the extra call can still happen.
+> - **The engine works it out during the job:** this needs more work at run time. A gate in `resolve.json` is fixed for the version, can be reviewed before any job runs, and is covered by its hash.
+> - **Adding it to 31 before release:** it would reopen publishing, the record, the diagram and the contracts at the end of the M39 build.
+>
+> Related: #1558 (the Editor preview, Milestone 41), #1534 (a macro's `condition` is also compiled at publish), #1543, #1549 and #1556 ruling 4 (the migration's gates).

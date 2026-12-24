@@ -1809,7 +1809,14 @@ and a `detect` node's text (R4; § 4.2).
 - **The health text detector did not pass its bar,** and is built on the owner's ruling. Not
   checked: its price and limits on a paid tier, and Canada Central (`producers.md`, "Still to
   do").
+  **Read 2026-12-24** in Microsoft's pages: 125,000 characters a document and 25 documents a
+  request; priced by 1,000 characters, the price not readable; no page states Canada Central for
+  the health feature, and the resource the trials used is in Canada East (`../register-sort.md`,
+  "The 16 checks").
 - **Sending a detector `\n` and converting offsets back** (P20) was not tried on the service.
+  **Tried 2026-12-24:** one fictional text sent both ways gave the same entities, each `\r\n`
+  offset being the `\n` offset plus the line breaks before it, so the conversion holds
+  (`../register-sort.md`, "The 16 checks").
 - **A search by term in the request's body** (R21) was checked on 2026-12-21: the SNOMED
   service has such a route, and the lookup is two requests (R39; § 5.3). The second request
   is now `POST /browser/{branch}/concepts/bulk-load`, called once on branch `MAIN` on

@@ -953,6 +953,9 @@ slice 5's plan (`review-delivery.md`, "Left to slice 5's plan"), and it decides 
   every account detail, or, where records must be kept, the contact stays so a document can be
   matched to the person responsible for it (`review-delivery.md`, ruling 19). **Not checked:**
   what account closure does to records today (`review-delivery.md`, "Left to slice 5's plan").
+  **Read 2026-12-24** (`Auth/AccountClosure.cs`): closing an account deletes every record row
+  and record blob of its jobs, which is ruling 19's first case; at 32 the same closure must
+  delete the log (`../register-sort.md`, "The 16 checks").
 - **Values in the record of a 32 job are snake_case** (`names.md`, G21).
 
 The kinds of entry (`names.md`, ruling 17):
@@ -1189,6 +1192,9 @@ Delivery, release, copy and the log:
     names at 32 are slice 5's (`names.md`, H1); part 08 states what is ruled.
 23. **Account closure:** what `AccountClosure` does to records today, checked against ruling 19
     (slice 5's plan).
+    **Read 2026-12-24** (`Auth/AccountClosure.cs`): closing an account deletes every record row
+    and record blob of its jobs, which is ruling 19's first case; at 32 the same closure must
+    delete the log (`../register-sort.md`, "The 16 checks").
 24. **The statement that gates cannot prevent every unused call,** a check that blocks a
     finished deliverable among its cases (slice 4's plan).
 25. **In-app editing:** its whole design is #1616's, in Milestone 41.
@@ -1222,6 +1228,9 @@ Delivery, release, copy and the log:
   refusing one built from data. Not checked: whether 31 already refuses that.
 - **Keeping a closed account's email in its log entries** was ruled without reading what
   account closure does to records today (`review-delivery.md`, "Left to slice 5's plan").
+  **Read 2026-12-24** (`Auth/AccountClosure.cs`): closing an account deletes every record row
+  and record blob of its jobs, which is ruling 19's first case; at 32 the same closure must
+  delete the log (`../register-sort.md`, "The 16 checks").
 - **"Download record"** rests on the agent's reading of an answer numbered for another
   question; the owner confirmed the reading (`package-questions.md`, P45).
 - **Releasable blocks in a migrated package** are one of the changes with no stated check: the
@@ -1231,6 +1240,10 @@ Delivery, release, copy and the log:
 - **An object-format deliverable that can be empty** (§ 2.5) was ruled without checking whether
   any package has one that the ruling would now hold or fail (`design-rulings.md`, R24 and "Not
   checked").
+  **Searched 2026-12-24:** all 63 fixture deliverables are on a text format, so the rule reaches
+  no fixture; the production packages were not read (`../register-sort.md`, "The 16 checks").
 - **The `null` list from a skipped production loop** (§ 1.3) follows from two rulings read
   together (`gates.md`, ruling 3; `quick-rulings.md`, #1461). No note states the combined
   effect on a gated deliverable, and how many fixture packages it reaches was not counted.
+  **Counted 2026-12-24:** none of the 40 fixture loops has an `if`, so it reaches no fixture; §
+  1.3 states the effect (`../register-sort.md`, "The 16 checks").
