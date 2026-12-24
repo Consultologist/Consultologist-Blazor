@@ -1655,3 +1655,46 @@ dev reaches every line of the list, since a run takes one branch.
 **What these rulings do not settle:** which fixture the once-on-dev run uses; the name of
 the member that holds the list in the report's entry; whether `item.title` and a folder
 item's `item.value` fields, which are also known at publish, may be read the same way.
+
+## The provenance contract for 32, ruled 2026-12-24 (R203)
+
+E76, one of the three decisions left of the 95. Ruled as recommended.
+
+**Read first:**
+
+| Fact | Where |
+|---|---|
+| At 31 a new contract version was released first, with the format spec and the agents catalogue, and stamped as `provenanceRef` on every job | 31 part 08 § 13 |
+| The contract is four files: `provenance-versions.json`, `provenance-record.md`, `hash-definitions.md`, `registry-layout.md` | `external/consultologist-provenance` |
+| The versions file lists storage versions up to 12 and hash definitions up to 7, 4 and 7, and has a `preview` block that is empty today | `provenance-versions.json` |
+| 31's storage 12 section is written in full: every member, its type and its null rule | `provenance-record.md`, § 6 |
+| 32's record has one storage version, 13, changing in place on dev and fixed at the production switch | `package-questions.md`, P37; R27 |
+| The three hash definitions change with the line endings, and the converter changes `effectiveInputHash` again; their numbers were left to the plans | `quick-rulings.md`, #1465; `input-kinds.md` |
+| The scaffold adds one paragraph to the contract and no number | `plan-01-scaffold.md`, D12 |
+
+**Not checked:** what `provenanceRef` holds for a preview job on dev; whether anything
+outside the tests reads the hash version lists.
+
+- **R203. The provenance contract for 32 (E76).** There is one contract version for 32. It
+  holds:
+
+  | File | What 32 adds |
+  |---|---|
+  | `provenance-versions.json` | storage 13; one new number in each of the three hash lists |
+  | `provenance-record.md` | a storage 13 section: the record as part 08 of the design has it, with the `extractions` section, the regrouped rows, `leaves`, the skip members, the log of events and the rerun outcomes |
+  | `hash-definitions.md` | the three new definitions in their `\r\n` form; a leaf's hash; a quote's hash and `nearestHash`; an argument's hash; `bodyHash` and an attachment's hash; a file's two hashes; the hash of a log entry. `itemNameHash` is retired |
+  | `registry-layout.md` | `models.json`, `detectors.json`, `services.json` and `keywords.json`; no `bindings.json` |
+
+  Each of the three hash lists gains exactly one number for 32: `effectiveInputHash` 8,
+  `workflowOutputHash` 5 and the node hash 8. Like storage 13, each changes in place while
+  32 is on dev and is fixed at the production switch. The line endings and the converter
+  both land in `effectiveInputHash` 8. While 32 is a preview, 13 and the three numbers sit
+  in the file's `preview` block, and they move to the main lists at the production switch.
+  The storage 13 section is written in full, as 31's was, with the statement that storage 2
+  to 12 read as before. Each slice's plan writes the part of the contract it changes, on
+  the contract repository's `m40-build` branch. The contract is released once, before the
+  production switch, and the engine stamps that release on every 32 job from then.
+
+**What this ruling does not settle:** the log's own storage version; what `provenanceRef`
+holds for a preview job on dev. The scaffold plan's D5 names the hash definitions 7, 7 and
+4 for the scaffold; that stands until the line-endings plan, as storage 12 does.

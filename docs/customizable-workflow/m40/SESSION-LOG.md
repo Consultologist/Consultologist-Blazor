@@ -1068,6 +1068,13 @@ R160 has the engine write it out. Found beside them: `processingLocation` is cho
 each request, a line for slice 1's plan. One fictional analysis was made and its result
 deleted; nothing else was changed on Azure.
 
+**The provenance contract for 32 is ruled** (2026-12-24; `design-rulings.md`, R203), which
+closes E76. One contract version: storage 13 and one new number in each hash list (8, 5 and
+8), in the versions file's `preview` block and changing in place until the production
+switch; a storage 13 section written in full; each slice's plan writes its part; one
+release before the switch. Two of the 95 decisions are left, E18 and E26, and both wait on
+building.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

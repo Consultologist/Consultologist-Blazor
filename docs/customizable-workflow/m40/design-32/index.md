@@ -4,7 +4,7 @@ This folder is the design of specVersion 32 of the workflow package format, as o
 documents. It was written on 2026-12-21 from the planning notes in the folder above
 (`docs/customizable-workflow/m40/`), which stay the record of how each decision was made.
 
-**State: a first draft, revised for the owner's rulings R1 to R202, and read once by
+**State: a first draft, revised for the owner's rulings R1 to R203, and read once by
 independent reviewers (2026-12-22, `../design-review.md`).** Nothing in it is built. It states
 only what the notes rule, with the ruling cited beside each statement, and says "Not ruled"
 wherever the notes are silent. Part 10 gathers every such gap. Read `CONVENTIONS.md` for the
@@ -116,8 +116,8 @@ which moves to Milestone 44 when the owner gives the word; `design-rulings.md`, 
   and ruled the other 11: 10 as R65 to R70, and E29 as R71 to R76. The parts state all of them.
   So 76 of the 95 were settled, with nineteen left to a slice's plan.
 - **On 2026-12-23 the owner ruled thirteen of those nineteen, and other points,** as R121
-  to R163; two of the nineteen were found already ruled, and R163 closed E86. Three are
-  left, E18, E26 and E76, and none of the 95 waits on the owner.
+  to R163; two of the nineteen were found already ruled, and R163 closed E86. Two are
+  left, E18 and E26 (E76 was ruled on 2026-12-24, R203), and none of the 95 waits on the owner.
 - **R77 to R85 followed the same day:** six points left over (stated in the parts), and three
   on how things are settled later: the SNOMED server's write routes (R83), the pairing
   operation's own round (R84) and the 63 clinician sentences (R85).
@@ -136,13 +136,13 @@ which moves to Milestone 44 when the owner gives the word; `design-rulings.md`, 
   is model-derived (R110); the email door keeps numbered files and the rule that a named file
   wins over the body (R111); `pair` and `join` leave 32, pairing stays refused as at 31, and
   #1485 moves to Milestone 44 when the owner gives the word (R116). With them all 28 findings
-  that needed a ruling are ruled. **The rulings then ran from R1 to R120; they now run to R202.**
+  that needed a ruling are ruled. **The rulings then ran from R1 to R120; they now run to R203.**
 - **Part 10 lists 215 entries, and they are not all open.** As first counted it holds 95
   decisions (one of them a contradiction, none on patient data), 58 items left to a slice's
   plan, 50 to measure or check, 7 owed by an earlier ruling, and 5 disagreements between the
-  parts or with part 01, one of them closed. Of the 95 decisions, 92 are settled and their rows
-  say so. **Three are left:** E18 and E26, which wait on building, and E76, a list for slice
-  5's plan. The other four counts are those of the register as first written.
+  parts or with part 01, one of them closed. Of the 95 decisions, 93 are settled and their rows
+  say so. **Two are left:** E18 and E26, which wait on building. E76 was ruled on 2026-12-24
+  (R203). The other four counts are those of the register as first written.
   Its § 6 maps each entry of the first version to the ruling that settled it.
 - **The counts** are those of `audit.md`'s corrected table. The fixture packages are the
   thirteen public packages and twelve test packages; packages owned by accounts were not read.

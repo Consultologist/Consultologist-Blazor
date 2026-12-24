@@ -57,6 +57,14 @@ The rest of this part is what 32 changes.
   contract changes (`reconciliation.md`, point 17; `quick-rulings.md`, #1457) and none lists the
   changes. 31's rule is that a contract version is released first and stamped on every job
   (31 part 08 § 13).
+  **Ruled 2026-12-24:** there is one contract version for 32. It adds storage 13 and one new
+  number in each of the three hash lists (`effectiveInputHash` 8, `workflowOutputHash` 5, the
+  node hash 8), a storage 13 section written in full, the new hash definitions, and the new
+  catalogue files in the registry layout. The four numbers sit in the versions file's `preview`
+  block and change in place while 32 is on dev; they are fixed, and move to the main lists, at
+  the production switch. Each slice's plan writes its part on the contract repository's
+  `m40-build` branch, and the contract is released once, before the switch (`design-rulings.md`,
+  R203).
 
 ### 1.3 Line endings and the hash definitions
 
@@ -72,6 +80,9 @@ The rest of this part is what 32 changes.
 - **The converter is a new `effectiveInputHash` definition.** Its number is the plan's to fix,
   since the line-ending switch comes first and changes the definitions too
   (`input-kinds.md`, § The converter).
+  **Ruled 2026-12-24:** each of the three hash lists gains exactly one number for 32, and the
+  line endings and the converter both land in `effectiveInputHash` 8 (`design-rulings.md`,
+  R203).
 
 ## 2. The case rule covers the record's values
 
@@ -1233,6 +1244,7 @@ messages too, and it is about the product as it runs today, not only 32 jobs
    delivery rows keep 31's other member names (`design-rulings.md`, R173 and R174). Still open:
    the spelling of the record's values (item 3).
 2. **The provenance contract's changes** (§ 1.2).
+   **Ruled 2026-12-24:** `design-rulings.md`, R203.
 3. **The full list of the record's values that change spelling** (§ 2), left to slice 6's plan.
 4. **Ruled:** the origins `file`, `email_body` and `document`; `kind` and `extractor` leave the
    input entry (`design-rulings.md`, R180 and R181; § 3.2).

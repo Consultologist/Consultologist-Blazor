@@ -17,8 +17,8 @@ entries most likely to block a build plan.
 of the 95 decisions are settled: 20 ruled as R41 to R61, 45 answered as a batch and 11 ruled as
 R65 to R76 (`design-rulings.md`; § 1). Nineteen were left then, each a plan's matter. **On 2026-12-23 the owner ruled thirteen of
 them** (R142 to R145, R147 to R153 and R155 to R159), and two were found already ruled (E88
-by R56 and R82, E91 by R60). E86, ruled in part by R99, was closed by R163. Three are left: E18 and E26 wait on
-building, and E76 is a list for slice 5's plan. None of the 95 waits on the owner. Each settled row says so.
+by R56 and R82, E91 by R60). E86, ruled in part by R99, was closed by R163. Two are left: E18 and E26 wait on
+building. E76 was ruled on 2026-12-24 (R203). None of the 95 waits on the owner. Each settled row says so.
 
 **An independent review was made on 2026-12-22** (`design-review.md`, in the folder above, with
 its five files in `design-review/`). Of its 70 distinct findings, 36 were corrected in the
@@ -56,7 +56,7 @@ groups (`open-decisions-proposals.md`). The 20 that were the owner's to rule are
 R61, and each row below says so; E29 is ruled in part. Of the other 56, 45 proposed answers were
 accepted as a batch and 11 were ruled (R65 to R76); each row says which. Nineteen were a
 plan's matter: E6, E16, E18, E26, E27, E49, E62, E76 to E79, E81 and E85 to E91. Since
-2026-12-23 only E18, E26 and E76 are left of the 95 (R141 to R163). N17 and N22 were checked, and R39
+2026-12-23 only E18, E26 and E76 were left of the 95 (R141 to R163), and since 2026-12-24 only E18 and E26 (R203). N17 and N22 were checked, and R39
 and R40 followed. Six points left over were ruled after that, R77 to R82: the rows of E1, E40,
 E43 and E64 and entries W1 to W3 of § 4 say what each changes. R86 to R95 followed the same
 day: W1 is closed by the pairing round, W3 is drafted, W5 is ruled in part, and N12 is started.
@@ -233,7 +233,7 @@ version's number is ruled (R27), and so is the place of its log (R26).
 
 | Id | The decision | Why it matters | Where |
 |---|---|---|---|
-| E76 | Decide what the new provenance contract version holds for 32. | Two notes say the contract changes and none lists the changes; 31's rule is that a contract version is released first and stamped on every job. May be a plan matter. | 08 § 15.1 (2); body 08 § 1.2 |
+| E76 | **Ruled 2026-12-24** (`design-rulings.md`, R203). Decide what the new provenance contract version holds for 32. | Two notes say the contract changes and none lists the changes; 31's rule is that a contract version is released first and stamped on every job. May be a plan matter. | 08 § 15.1 (2); body 08 § 1.2 |
 | E77 | Decide the rerun comparison's open points: the `reason` values, where and when outcomes are stored, how the verdict is derived, a leaf expected `false`, and the member naming the earlier job and the door. | The verdict is what the record tells a clinician about a rerun. May be a plan matter; the seed and History's line are K11 and K33. **Ruled 2026-12-23** (`design-rulings.md`, R155 to R159). | 08 § 15.1 (21); body 08 § 10 |
 
 ### 1.10 The migration
