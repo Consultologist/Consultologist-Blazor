@@ -873,6 +873,9 @@ and the edition are not checked values:
   catalogue entry says a key is needed, never the key. The work on the server and the app
   is apart from Milestone 40 and was not done when this was written (R154, which changes
   R127 in this). The agent sends that host only read requests.
+  **Ruled 2026-12-24:** with the key check the public browser page on the same host is removed,
+  and every path passed to Snowstorm needs the key, Swagger and the API documentation included
+  (`design-rulings.md`, R218 and R219). Not done yet: R154 waits behind R133 and R132.
 
 ### 5.4 The record and failures
 

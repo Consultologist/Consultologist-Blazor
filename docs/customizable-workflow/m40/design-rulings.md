@@ -1855,3 +1855,35 @@ that is not yet released; what History shows for a link to a release that does n
   The reading list's ids are nine, one for each line of R201: `numbered_markers`,
   `generated_classifiers`, `judgement_evidence`, `derived_gates`, `concept_nodes`,
   `transcript_reading`, `converter`, `item_names` and `empty_object_deliverable`.
+
+## The SNOMED server's key: the browser page and the documentation, ruled 2026-12-24 (R218 and R219)
+
+The owner's other agent received R154 and raised two points before building it. Its report
+was checked from outside with four read-only requests, and both points were ruled as
+recommended. R154 waits behind R133, which waits on R132's purges; nothing is changed on
+the server yet.
+
+| Fact | How |
+|---|---|
+| `https://snomed.consultologist.ai/` serves a page titled "SNOMED International Browser", static files that call `/snowstorm/` from each visitor's own browser. It answers 200 with no credentials | measured 2026-12-24; the other agent's report for how the page calls the server |
+| `/snowstorm/snomed-ct/version`, `/swagger-ui/index.html` and `/v3/api-docs` each answer 200 with no credentials; the last is the server's route list, 171 KB | measured 2026-12-24 |
+| A secret header cannot be given to a visitor's browser without publishing the key, so the key check would stop the page working | the other agent's report |
+| The product does not use the page: the MCP app, and at 32 the engine, call the API | part 04 § 5 |
+| Clause 2.2.4 of the SNOMED CT Affiliate Licence allows a system open to the public only if its users "are not able to extract any substantial portion of SNOMED CT" | read 2026-12-23 for R154; the agent's reading, not legal advice |
+
+**Not checked:** whether anyone opens the browser page; the other agent's count of
+addresses in the access log would show it.
+
+- **R218. The public browser page is removed when the key check goes on.** Its static files
+  are taken off the site; the page is not left failing. Before that the other agent counts
+  the addresses that requested `/` over 14 days and reports the count, and if the page is in
+  real use the question comes back to the owner before anything is removed.
+- **R219. Every path on that host that is passed to Snowstorm needs the key,** with no path
+  left open. Swagger UI and `/v3/api-docs` are covered. After the check is on, a request
+  without the key to `/`, `/snowstorm/snomed-ct/version`, `/swagger-ui/index.html` and
+  `/v3/api-docs` answers 401 or 404 each, and the agent checks those four from outside.
+
+The rest of the other agent's plan stands as it wrote it: the app's release, one consult
+on dev, the check turned on, a second consult on dev; the value for nginx in a root-only
+file outside the web root; the MCP app reading it from a setting that refers to the key
+vault; then the count over 14 days.

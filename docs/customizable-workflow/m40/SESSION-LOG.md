@@ -1119,6 +1119,15 @@ deliverable gated by a check an input decides (R211 changed). The publish report
 13, and the reading list has nine ids. Owed: the contract's own script checked for an
 unreleased version, before the scaffold is revised.
 
+**The SNOMED key's two open points are ruled** (2026-12-24; `design-rulings.md`, R218 and
+R219), on the other agent's report, checked from outside with four read-only requests. The
+same host serves a public SNOMED browser page that the key check would break; it is removed
+when the check goes on, after a 14-day count of who requests it. Every path passed to
+Snowstorm needs the key, Swagger and the API documentation included. The reply for the
+other agent was given to the owner to forward. Nothing is changed on the server yet: R154
+waits behind R133 and R132's purges. Owed by the agent once the check is on: four
+requests from outside, each expected to answer 401 or 404.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
