@@ -534,6 +534,7 @@ The refusal sentences for audio, email, DICOM and archives are not written yet
   They are left to the slice's plan (`input-kinds.md`, § Open). Create refuses an input it has no
   widget for, and a document-only input makes a satellite say the workflow needs the web app
   (`reconciliation.md`, point 32).
+  **Ruled 2026-12-24:** the widgets stay with Milestone 41 (`design-rulings.md`, R183).
 
 ### 2.3 The file model
 
@@ -1072,6 +1073,9 @@ Not measured or not checked; each is a check for the converter slice unless mark
   days are still to run (`design-rulings.md`, R89; § 8.3). A service update is not covered.
 - **Heading levels on scans.** A level 3 came back as 5.
 - **What `processingLocation: geography` means** for a Canada Central resource.
+  **Ruled 2026-12-24:** the engine writes it on every converter request; measured, it is
+  accepted on the Canada Central resource (`design-rulings.md`, R204). What Microsoft counts as
+  that resource's geography was not read.
 - **The matching by position** of § 3.3, and how often the service's text differs from a text
   layer.
 - **Real files.** One fictional document of each kind was used. A file saved by Word has tracked
@@ -1532,6 +1536,13 @@ No disagreement with part 01 was found for this topic.
   fixtures; the production packages were not read (`../register-sort.md`, "The 16 checks").
 
 ### 8.4 Left to a slice's plan
+
+**Ruled since this list was written (2026-12-24, `design-rulings.md`):** which slice builds the
+narrowing mechanism (R182); how an agent declares its media types, and the limits' starting
+numbers and names (R183 and R206); the number of the new `effectiveInputHash` definition
+(R203); the extraction row (R181 and R205); how an input's kept values sit on its record
+(R179); and where an extraction's pinned text sits in a test (R184). The entries below keep
+their first wording.
 
 - **Which slice builds the narrowing mechanism.** #1545 is listed in slice 2, and slice 1 uses it
   for the `media_type` lists and `extract.format`; settled when the converter plan is written

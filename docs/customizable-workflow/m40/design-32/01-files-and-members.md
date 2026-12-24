@@ -1280,14 +1280,14 @@ not sent (`package-questions.md`, P39).
   "title": "Documents for the clinic",
   "description": null,
   "items": ["note"],
-  "delivery": { "kinds": ["email", "pdf"], "bundle": null }
+  "delivery": { "kinds": ["pdf"], "bundle": null }
 }
 ```
 
 The `email` kind sends a link-only message and only `pdf` attaches, at 32 as at 31
-(`design-rulings.md`, R45 and R98; part 07 § 3.2). Left to slice 5's plan: whether a folder
-that lists both kinds, as this one does, sends one message or two. At 31 it is one for each
-kind (`design-rulings.md`, R98).
+(`design-rulings.md`, R45 and R98; part 07 § 3.2). **Ruled 2026-12-24:** publish refuses
+a folder that lists both `email` and `pdf`, so the example lists `pdf` alone. At 31 such a
+folder sent one message for each kind (`design-rulings.md`, R98 and R191).
 
 ## 12. A macro and a macro folder
 
@@ -1735,8 +1735,9 @@ of an extraction sits when the same input is also read as `.value`; the stub for
 with `content` required exactly when the input has `source.extract` and refused otherwise
 (`design-rulings.md`, R184). A `detect` or `retrieve` node is stubbed as an agent node is, under
 its row key in `outputs`, and a test never calls a service (`design-rulings.md`, R196). A
-generated classifier's stub key is its row key, `node.<placing node>.<macro id>` with the item
-path (`design-rulings.md`, R187).
+generated classifier's stub key is its row key. Its rooted key is the placing node's key, a
+dot, and the macro's id (`node.draft_plan.follow_up_advice`), and the row key follows as for
+any node (`node.sections.draft.follow_up_advice:2`) (`design-rulings.md`, R187).
 
 ```json
 {

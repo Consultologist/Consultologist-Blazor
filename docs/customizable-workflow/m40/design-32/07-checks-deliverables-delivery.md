@@ -727,6 +727,8 @@ macro's `question` (`design-rulings.md`, R64). The table above has the row.
 - **PDFs are made at send time and never stored** (`review-delivery.md`, "Read in the code").
 - **Each PDF carries the job id in its footer** (`review-delivery.md`, ruling 14). Its place
   and wording are left to slice 5's plan.
+  **Ruled 2026-12-24:** a footer on every page, bottom left, in small type, `Consultologist job
+  <the full job id>` (`design-rulings.md`, R189).
 - **A 31 job's PDF carries it too.** PDFs are made in shared code at send time, and the ruling
   says "each PDF". The job id is not patient data. P38's limit to 32 jobs covers the recorded
   copy, the log and release only (`open-decisions-proposals.md`, E68; `review-delivery.md`, rulings 5
@@ -1123,7 +1125,7 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 | A check's `message` | kept for life | kept for life, as an exception to 32's leaf rule; publish refuses one built from data. Not checked: whether 31 already refuses that | `design-rulings.md`, R106 |
 | Copy | in the browser only; not recorded | recorded through the Api as event kinds of their own, `copy` and `copy_partial`; not listed among a deliverable's deliveries; only the job's owning account may copy | `review-delivery.md`, rulings 6 and 17; `design-rulings.md`, R23 and R37 |
 | After the seal | nothing is recorded | `events`, a chained log beside the sealed record | `review-delivery.md`, ruling 7; `names.md`, ruling 17; `design-rulings.md`, R26 |
-| Hashes of what is delivered | the composed text | also the plain-text projection, each attachment and the message body | `review-delivery.md`, ruling 4 |
+| Hashes of what is delivered | the composed text | also each attachment and the message body; not the plain-text form in Milestone 40 | `review-delivery.md`, ruling 4; `design-rulings.md`, R188 |
 | A PDF's footer | no job id | the job id; for 31 jobs too | `review-delivery.md`, ruling 14; `open-decisions-proposals.md`, E68 |
 | Sent Items | every sent message is saved | not saved; for 31 jobs too | `review-delivery.md`, ruling 5 |
 | The intake mailbox's retention policy | 30 days, on every folder, until 2026-12-23 | a one-day tag, so one to eight days, with deletion final; done by the owner on 2026-12-23 with no engine work; for the product as it runs today too | `design-rulings.md`, R101, R121, R122 |
@@ -1211,6 +1213,8 @@ Delivery, release, copy and the log:
     hashes sit on the delivery row (`design-rulings.md`, R188).
 22. **The record's members for this topic:** the deliverable row's and the delivery row's
     names at 32 are slice 5's (`names.md`, H1); part 08 states what is ruled.
+    **Ruled 2026-12-24:** `label` becomes `title` and the flags `dependsOn`; the rows keep 31's
+    other member names (`design-rulings.md`, R173).
 23. **Account closure:** what `AccountClosure` does to records today, checked against ruling 19
     (slice 5's plan).
     **Read 2026-12-24** (`Auth/AccountClosure.cs`): closing an account deletes every record row

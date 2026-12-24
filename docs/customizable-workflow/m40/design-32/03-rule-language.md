@@ -841,15 +841,16 @@ for the line-ending plan:
 - what it then means as an operand of `cat`, as the needle of `in`, as the operand of
   `starts_with` and `ends_with`, and inside a `matches` pattern or a `has_word` word;
 - what the migration does with a 31 rule that holds one.
-  **Ruled 2026-12-24:** a literal in a rule holds `\r\n` and no lone `\n` or `\r`; the formatter
-  rewrites a lone one and publish refuses an unformatted file. A literal then has no special
-  meaning in any operation: `cat`, `in`, `starts_with`, `ends_with` and `has_word` stay ordinal.
-  In a `matches` pattern a line break is written as `\r\n`, and publish refuses a lone `\n` or
-  `\r` there, escaped or not; the formatter does not rewrite a pattern. The same rule holds for
-  a string literal in a template. The migration rewrites each `\n` in a rule's or a template's
-  literal to `\r\n`, as a mechanical step in the line-endings plan, and a pattern it cannot
-  rewrite exactly is a hand edit with a notice (`design-rulings.md`, R198). Counted: no fixture
-  rule holds one; two fixture bodies write one in a template literal.
+
+**Ruled 2026-12-24, all three:** a literal in a rule holds `\r\n` and no lone `\n` or `\r`; the formatter
+rewrites a lone one and publish refuses an unformatted file. A literal then has no special
+meaning in any operation: `cat`, `in`, `starts_with`, `ends_with` and `has_word` stay ordinal.
+In a `matches` pattern a line break is written as `\r\n`, and publish refuses a lone `\n` or
+`\r` there, escaped or not; the formatter does not rewrite a pattern. The same rule holds for
+a string literal in a template. The migration rewrites each `\n` in a rule's or a template's
+literal to `\r\n`, as a mechanical step in the line-endings plan, and a pattern it cannot
+rewrite exactly is a hand edit with a notice (`design-rulings.md`, R198). Counted: no fixture
+rule holds one; two fixture bodies write one in a template literal.
 
 Not stated in the notes, and following from two kept rules: `size` counts code points
 (31 part 03 § 5.2), so the `size` of a text with line breaks is larger at 32 than at 31 by one for
@@ -952,11 +953,12 @@ to `true`. Published without that step, the file is refused.
 - Which slice gives the formatter its rule rewrites. The formatter is slice 2's
   (`package-questions.md`, P42) and the operations it rewrites are slice 3's (`triage.md`, the
   slices table).
-  **Ruled 2026-12-24:** the script is `format-workflow-package.cs <package-dir> [--write]`, and
-  without `--write` it lists what would change. The stored form covers white space, member order
-  and the derived members, with the four rewrites; other spellings of a rule are left as
-  written. Slice 2 ships it without the rule rewrites, and slice 3 adds them
-  (`design-rulings.md`, R185). Read: 31 has no formatter.
+
+**Ruled 2026-12-24, all three:** the script is `format-workflow-package.cs <package-dir> [--write]`, and
+without `--write` it lists what would change. The stored form covers white space, member order
+and the derived members, with the four rewrites; other spellings of a rule are left as
+written. Slice 2 ships it without the rule rewrites, and slice 3 adds them
+(`design-rulings.md`, R185). Read: 31 has no formatter.
 
 ## 12. Limits
 
@@ -1073,6 +1075,7 @@ list operations nest, beyond the two bounds above.
 11. **The formatter:** the script's name and arguments; the full list of what the stored form
     covers beyond the four rewrites and the derived members; and which slice adds the rule
     rewrites, since the formatter is slice 2's and the operations are slice 3's (§ 11.3).
+    **Ruled 2026-12-24:** `design-rulings.md`, R185; § 11.3.
 12. **Bounds on list operations:** none is ruled beyond the 1,000 nodes and the 32 levels (§ 12).
 13. **The refusal sentences** for each new refusal here: a list operation's rule that is not a
     boolean, `item.parent` with nothing enclosing, a `merge` operand that is not a list, a

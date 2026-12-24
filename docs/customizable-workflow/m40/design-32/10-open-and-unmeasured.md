@@ -20,6 +20,16 @@ them** (R142 to R145, R147 to R153 and R155 to R159), and two were found already
 by R56 and R82, E91 by R60). E86, ruled in part by R99, was closed by R163. Two are left: E18 and E26 wait on
 building. E76 was ruled on 2026-12-24 (R203). None of the 95 waits on the owner. Each settled row says so.
 
+**R204 to R211 have no row here.** They settle points that the rulings of 2026-12-24 left
+open and that were never register entries: where the converter's service processes a file,
+the extraction row's last names, the limits' names, what a folder loop's
+condition may read, steps 59a and 59b, the locale's plan, and the once-on-dev run
+(`design-rulings.md`, R204 to R211). R212 to R217 followed from the day's checks: R207's
+origin `rerun` is withdrawn, a flow row carries its two hashes, the once-on-dev run uses the
+fictional package, the report gains `notes`, a preview job is stamped with 32's own contract
+version, and the log shares storage 13. The facts checked the same day are in that file's last
+section, "What was left unchecked under R173 to R211".
+
 **An independent review was made on 2026-12-22** (`design-review.md`, in the folder above, with
 its five files in `design-review/`). Of its 70 distinct findings, 36 were corrected in the
 parts, 28 were ruled as R98 to R120 (three of them left to slice 5's plan: K29, K33b and K33c),
@@ -274,7 +284,7 @@ milestone (§ 2.10).
 | K1a | Whether the mail service gives attachments in the sender's order. If it does, the refusal for an unmatched attachment says the position; if not, never (`design-rulings.md`, R96). **Read 2026-12-24:** Microsoft Graph's pages say nothing about the order of a message's attachments, and the attachment has no position member. So by R96 the refusal never says the position. | 02 § 6.3 |
 | K2 | The refusal sentences for audio, email, DICOM and archives; for a transcript file on a text input; for an unnamed attachment; and for each file limit (`input-kinds.md`). **Drafted 2026-12-22** in `clinician-sentences.md`; ruled in slice 6's sitting. | 02 § 8.4 |
 | K3 | **Ruled 2026-12-24** (`design-rulings.md`, R183). The Create page's widgets for files, how an agent declares the media types it accepts, and the limits' numbers, with their place in the header (`input-kinds.md`, § Open). | 02 § 8.4, 08 § 15.4; body 02 §§ 2.2 and 2.8 |
-| K4 | The number of the new `effectiveInputHash` definition (`input-kinds.md`, § The converter). | 02 § 8.4, 08 § 15.4 |
+| K4 | **Ruled 2026-12-24** (`design-rulings.md`, R203): 8, with the line endings. The number of the new `effectiveInputHash` definition (`input-kinds.md`, § The converter). | 02 § 8.4, 08 § 15.4 |
 | K5 | **Ruled 2026-12-24** (`design-rulings.md`, R181). The extraction row: its key, its section and its member names; what happens to 31's `kind` and `extractor` on an input's header entry; how the per-account confidence gate is accounted for; and extraction limits, which are outside the header's ten (`reconciliation.md`, points 25, 26 and 28). The row ceiling is N21. | 02 § 8.4, 08 § 15.1 (4), 08 § 15.1 (6), 08 § 15.4 |
 | K6 | **Ruled 2026-12-24** (`design-rulings.md`, R184). Where an extraction's pinned text sits in a test file when the input is also read as `.value`. | 01 § 20.1 (7), 02 § 8.4 |
 
@@ -378,7 +388,7 @@ Whether K42, K43 and K44 move to the renames plan is Y3.
 |---|---|---|
 | K49 | **Ruled 2026-12-24** (`design-rulings.md`, R198 and R199). A `\n` literal in a rule under the line-ending switch: refused, rewritten or left; its meaning in each operation; and the migration's step (`quick-rulings.md`, #1465). | 03 § 15.1 (2), 03 § 15.4, 06 § 21.1 (13), 06 § 21.4, 09 § 14.1 (11), 09 § 14.4; body 03 § 10, 09 § 4.9 |
 | K50 | **Ruled 2026-12-24** (`design-rulings.md`, R199). The join of a part's lines, and of the other array members (`text`, `instruction`, `question`, `classifier.body`), at 32. | 03 § 15.4, 06 § 21.1 (13), 06 § 21.4, 09 § 14.4; body 06 §§ 5.1 and 16.4 |
-| K51 | The three hash definitions after the switch. | 08 § 15.4, 09 § 14.4 |
+| K51 | **Numbers ruled 2026-12-24** (`design-rulings.md`, R203): 8, 5 and 8; the definitions' text is still the plan's. The three hash definitions after the switch. | 08 § 15.4, 09 § 14.4 |
 
 ### 2.10 Every slice's plan, the spec text, and later milestones
 

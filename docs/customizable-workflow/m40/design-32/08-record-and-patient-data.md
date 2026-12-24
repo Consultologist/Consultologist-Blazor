@@ -65,6 +65,10 @@ The rest of this part is what 32 changes.
   the production switch. Each slice's plan writes its part on the contract repository's
   `m40-build` branch, and the contract is released once, before the switch (`design-rulings.md`,
   R203).
+  **Ruled 2026-12-24:** a preview job is stamped with 32's own contract version: on the contract
+  repository's `m40-build` branch the file's `version` is the version 32 will be released as,
+  from the first change (`design-rulings.md`, R216). Read: `provenanceRef` is that `version`,
+  read at build, and nothing reads the commit.
 
 ### 1.3 Line endings and the hash definitions
 
@@ -138,7 +142,6 @@ An input element records its `origin`, never a `producer` (31 part 08 § 3.1;
 | `file` | a file read as `.value` with no extraction | `design-rulings.md`, R180 |
 | `email_body` | an email's body | `design-rulings.md`, R180 |
 | `default` | the email door applied the package's default | `design-rulings.md`, R180; `package-questions.md`, P10 |
-| `rerun` | the engine replayed an earlier job's held inputs; it holds that job's id | `design-rulings.md`, R207 |
 
 - **`form_response` has no `field` member.** A form fills an input by the input's own id
   (`quick-rulings.md`, #1542). At 31 a form-filled input is recorded `typed`.
@@ -152,9 +155,9 @@ An input element records its `origin`, never a `producer` (31 part 08 § 3.1;
   (`design-rulings.md`, R180).
 - **Ruled:** `kind` and `extractor` leave a 32 input entry. `converter`, `parser`, `ocr`,
   `pageCount` and the text's hash move to the extraction row (§ 4); the file's hash stays on the
-  input (`design-rulings.md`, R181). Read 2026-12-24: a file's value is `{ media_type, size, sha256 }`, and `media_type` is an
-  enum and so a kept leaf in the input's `leaves` (§ 7.4); that is what says an input was an
-  image.
+  input (`design-rulings.md`, R181). **Read 2026-12-24:** a file's value is
+  `{ media_type, size, sha256 }`, and `media_type` is an enum and so a kept leaf in the
+  input's `leaves` (§ 7.4); that is what says an input was an image.
 
 ### 3.3 Defaults on the record
 
@@ -167,11 +170,11 @@ Two facts about a default are recorded, and they are different facts.
 - **The flag is written only for an input whose value is itself kept for life** (§ 7.4): a
   boolean, an enum, or a number or date the author marked. The default is in the public
   package, so a flag of `true` states the value. For an unmarked number or date, and for
-  text, no flag is written (`design-rulings.md`, R109).
+  text, the flag is `null` (`design-rulings.md`, R109 and R180).
 - **The email door applied the default.** At the email door, a required input that is left out
   and has a default takes it, and the record says the door applied it
   (`package-questions.md`, P10). At every other door what is submitted is what is recorded.
-- **Ruled:** the flag is `equalsDefault`, `true` or `false` where it is written and `null`
+- **Ruled:** the flag is `equalsDefault`: `true` or `false` where R109 allows it, and `null`
   elsewhere; and "the door applied it" is an origin, `default` (`design-rulings.md`, R180).
 
 ### 3.4 An input's value
@@ -235,7 +238,8 @@ node. The step has its own record row, tied to the input (`input-kinds.md`, § E
   extraction constants included (`design-rulings.md`, R181). Left to the plan: the values of
   `pages[].read`, the new limits' member names, and the name of the text's hash on the row.
   **Ruled 2026-12-24:** a page's `read` is `text_layer` or `ocr`, and a DOCX writes `"pages":
-  []`; the text's hash is `textHash` (`design-rulings.md`, R205).
+  []`; the text's hash is `textHash`; the limits' names are in § 3.1 (`design-rulings.md`,
+  R205 and R206).
 
 **Example.** A fictional two-page PDF with a text layer fills `consult_draft`, whose `extract`
 gives block Markdown. The row says: `extracted`; read by a service; the converter and its
@@ -265,10 +269,11 @@ A node row keeps 31's members (31 part 08 § 4) with the changes below.
 - **The patient-data mark is in `formatHash` and not in `typeHash`** (`design-rulings.md`, R31).
 - **`x-` keywords are stripped from what a model is sent, and what is stripped is recorded as
   not sent** (`input-kinds.md`, § Text formats; 31's `notSent`, 31 part 08 § 4).
-- **Ruled:** a flow node's row writes `format` as its header wrote it, and its `formatHash` and
-  `typeHash` stay `null` as at 31 (`design-rulings.md`, R174). This settles `input-kinds.md`,
-  lines 323 and 324, against part 01 § 8. Not checked: whether 31's `resolve.json` holds format
-  hashes for flow nodes.
+- **Ruled:** a flow node's row writes `format` as its header wrote it, and carries
+  `formatHash` and `typeHash`, copied from its entry in `resolve.json` as every other row's
+  are (`design-rulings.md`, R174 and R213). This settles `input-kinds.md`, lines 323 and 324,
+  against part 01 § 8. R174 first kept the two hashes `null`; R213 changed that once 31's
+  `resolve.json` was read: it holds both for every flow node, and 31's row drops them.
 
 ### 5.2 The producer and what answered the node
 
@@ -362,7 +367,8 @@ What the row records about what answered the node:
 At 32 a node can be skipped for two reasons: its own `if` was false, or publish's derived gate
 found that nothing that reads it needed it (part 05). The record says which.
 
-- **`skipReason` is a required enum with two values,** `own_if` and `not_needed`
+- **`skipReason` is a required enum with three values,** `own_if`, `not_needed` and, since
+  R175, `nothing_to_run`
   (`gates.md`, ruling 11; `names.md`, ruling 13).
 - **`notNeededBy` names the readers whose need was false,** for `not_needed`
   (`gates.md`, ruling 11; `names.md`, ruling 13).
@@ -727,6 +733,8 @@ claim on `standard_year`.
   `loggingOptOut` on every detector request, calls the delete operation as soon as it has
   read each result, and logs a failed delete with no patient text
   (`design-rulings.md`, R160).
+  **Ruled 2026-12-24:** a fourth condition: the engine writes `processingLocation=geography` on
+  every converter request (`design-rulings.md`, R204).
 - **File bytes are never in telemetry** (`input-kinds.md`, § The file model).
 - **Kept from 31:** no clinical text in telemetry; the engine's own activities log the package's
   `resolveHash` and no output hash; peak concurrency goes to telemetry only
@@ -757,7 +765,7 @@ claim on `standard_year`.
 | Stage | Hashed | Ruling |
 |---|---|---|
 | the composed text | yes, as at 31 (`composedHash`) | 31 part 08 § 10 |
-| the plain-text projection | yes | `review-delivery.md`, ruling 4 |
+| the plain-text projection | no, in Milestone 40: nothing sends or copies one | `design-rulings.md`, R188 |
 | the bytes sent: each attachment and the message body | yes | `review-delivery.md`, ruling 4 |
 | the unencrypted PDF | no: the engine never sends one, so the hash would match no file anyone holds | `review-delivery.md`, ruling 4 |
 
@@ -770,10 +778,13 @@ claim on `standard_year`.
   the members' names. Email is built by Graph, so the full message's bytes are not available to
   hash (`review-delivery.md`, "Read in the code"); the ruling hashes each attachment and the
   body.
+  **Ruled 2026-12-24:** on the delivery row, as `bodyHash` and `attachments: [{ name, hash }]`,
+  and under the same names in a release's `delivery` entry in `events` (`design-rulings.md`,
+  R188).
 - **Not ruled:** what the plain-text projection is at 31, left to slice 5's plan
   (`review-delivery.md`, "Left to slice 5's plan").
   **Ruled 2026-12-24:** 31 has none, and the plain-text form is not hashed in Milestone 40
-  (`design-rulings.md`, R188); part 07 § 9.
+  (`design-rulings.md`, R188; part 07 § 9).
 
 ### 9.3 The log: `events`
 
@@ -886,6 +897,9 @@ days (`design-rulings.md`, R107). Entries 1 to 3 stay, with the reason's hash in
 
 - **The log's storage, its order when two events arrive at once, and its storage version**
   (`review-delivery.md`, "Left to slice 5's plan").
+  **Ruled 2026-12-24:** the log has no storage version of its own; it is part of storage 13
+  (`design-rulings.md`, R217). Its storage and its order under two events at once are still the
+  plan's.
 - **An entry's member names, and the bytes an entry's hash is taken over.**
 - **What a `delivery` entry holds; who hashes a copy and what the Web sends for it; and where
   a copy made while the job is still `delivering` is recorded.** Left to slice 5's plan, the
@@ -912,10 +926,10 @@ restores the comparison, built on `expect.reproducible` (`producers.md`, round 7
   engine checks the package version and the input hash, and reports `cannot_compare` if they
   differ (`package-questions.md`, P26). So a comparison does not need the engine to have held
   the inputs (`producers.md`, round 7).
-  **Ruled 2026-12-24:** where the engine replays the earlier job's held inputs, each has the
-  origin `rerun` with that job's id; where the clinician gives them again, each has its ordinary
-  origin and the header's `rerunOfJobId` names the job (`design-rulings.md`, R207). Read in 31:
-  a rerun's inputs are recorded with `origin: "document"` and `kind: "rerun"`.
+  **Ruled 2026-12-24:** a rerun's replayed inputs are recorded as 31 records them: `typed`, or
+  `previous_run` where the source held one. The header's `rerunOfJobId` names the earlier job,
+  and no origin `rerun` exists (`design-rulings.md`, R212, which withdraws R207). Read in 31:
+  a rerun of a 31 job records its inputs as `typed` and writes `rerun` only on a lineage link.
 
 ### 10.2 The outcome
 
@@ -1062,6 +1076,8 @@ Both stay evidence written at publish, never authored, and the record pins their
   `features` values: `macro-markers`, `run-spots` and `check-loops` (31 part 07 § 3.1). They
   follow the case rule; their new spellings are left to slice 6's plan
   (`names.md`, ruling 24 and "Left to slice 6's plan").
+  **Ruled 2026-12-24:** `macro_markers`, `run_spots` and `check_loops` (`design-rulings.md`,
+  R195).
 - **`requires.spec` is 32** (`plan-01-scaffold.md`, Task 1).
 
 ### 12.2 New members
@@ -1215,10 +1231,10 @@ messages too, and it is about the product as it runs today, not only 32 jobs
 | A row's format | hashes only; a name on a deliverable row | `format` as written, on every row that has one | `input-kinds.md`, § Text formats |
 | `producer` on a row | `generated`, `computed` | also `quoted`, `detected`, `retrieved`, `extracted` | `producers.md`, rounds 1 to 4 and 10 |
 | A row's `kind` | eight kinds | also `detect`, `retrieve` | `producers.md`, rounds 3 and 4 |
-| What answered an agent node | the agent's name, version and binding | also the model entry's name and version, the service's report, the declared mark; `binding` not ruled | `producers.md`, rounds 10 and 11 |
+| What answered an agent node | the agent's name, version and binding | also the model entry's name and version, the service's report, the declared mark; `binding` leaves the row (R176) | `producers.md`, rounds 10 and 11 |
 | Retry numbers | in the header's `limits` only | also on each node's row, as in force | `names.md`, G26 |
 | Failure kinds | ten | `redirected` added for `detect` and `retrieve`; a 3xx on an `agent` call still has no kind | `producers.md`, round 4; `open-decisions-proposals.md`, E35 |
-| A skipped node | `stateReason` and its decision | also `skipReason` (`own_if`, `not_needed`) and `notNeededBy` | `gates.md`, ruling 11; `names.md`, ruling 13 |
+| A skipped node | `stateReason` and its decision | also `skipReason` (`own_if`, `not_needed`, `nothing_to_run`) and `notNeededBy` | `gates.md`, ruling 11; `names.md`, ruling 13; `design-rulings.md`, R175 |
 | A macro row's id | `<row key>/macro:<macro id>`, one row for each macro | `<row key>/macro:<macro id>:<n>`, one row for each placement, unplaced ones included | `placements.md`, "The record" |
 | An item's name | kept only when drawn from package text; else dropped after seven days | always package text or a position; always kept | `names.md`, H30 |
 | A read site's loops | the nearest `for` | the full chain of `for`s | `quick-rulings.md`, #1550 |
@@ -1233,7 +1249,7 @@ messages too, and it is about the product as it runs today, not only 32 jobs
 | What an outside service keeps | not stated | each service sent patient text must be known to keep it no longer than it needs to answer; up to 24 hours is acceptable when the engine sets `loggingOptOut`, deletes each result once read, and logs a failed delete | `design-rulings.md`, R105 and R160 |
 | The release reason's text | no release | stored with the job's text, removed seven days after the job, readable by the job's owning account | `design-rulings.md`, R107 |
 | A blocked deliverable | never delivered; "a later release" left to Milestone 40 | releasable by the clinician; the release is an `events` entry | `review-delivery.md`, ruling 3 |
-| Delivered bytes | not hashed | the plain-text projection and the bytes sent are hashed | `review-delivery.md`, ruling 4 |
+| Delivered bytes | not hashed | the bytes sent are hashed (each attachment and the message body); the plain-text form is not, in Milestone 40 (R188) | `review-delivery.md`, ruling 4 |
 | After the seal | nothing is recorded | `events`, a log beside the sealed record: `release`, `delivery`, `copy`, `copy_partial`, chained by hash | `review-delivery.md`, ruling 7; `names.md`, ruling 17; `design-rulings.md`, R26 |
 | Copy | in the browser only, unrecorded | recorded through the Api as an event kind of its own, not among a deliverable's deliveries; only the job's owning account may copy | `review-delivery.md`, ruling 6; `design-rulings.md`, R23 and R37 |
 | Download record | the sealed record | the sealed record and its log | `package-questions.md`, P45; `design-rulings.md`, R26 |
@@ -1252,11 +1268,12 @@ messages too, and it is about the product as it runs today, not only 32 jobs
    wherever the record has them, with only the keys that place had (`{ model, run, profile }` on
    a row, `{ model, run }` on a decision, `{ run }` on a renderer sub-row); a `for` row writes
    `parallel` as the one integer and drops `maxParallel` and `itemLabel`; deliverable and
-   delivery rows keep 31's other member names (`design-rulings.md`, R173 and R174). Still open:
-   the spelling of the record's values (item 3).
+   delivery rows keep 31's other member names (`design-rulings.md`, R173 and R174). The
+   spelling of the record's values is ruled too (item 3; `design-rulings.md`, R195).
 2. **The provenance contract's changes** (§ 1.2).
    **Ruled 2026-12-24:** `design-rulings.md`, R203.
 3. **The full list of the record's values that change spelling** (§ 2), left to slice 6's plan.
+   **Ruled 2026-12-24:** `design-rulings.md`, R195; § 2.
 4. **Ruled:** the origins `file`, `email_body` and `document`; `kind` and `extractor` leave the
    input entry (`design-rulings.md`, R180 and R181; § 3.2).
 5. **Ruled:** `equalsDefault`, written only for an input whose value is itself kept for life,
@@ -1268,20 +1285,21 @@ messages too, and it is about the product as it runs today, not only 32 jobs
    **Ruled 2026-12-24:** a page's `read` is `text_layer` or `ocr`, and a DOCX writes `"pages":
    []`; the text's hash is `textHash`; the limits are named (`design-rulings.md`, R205 and
    R206).
-7. **Ruled:** a flow node's row writes `format`, with the two hashes `null`
-   (`design-rulings.md`, R174; § 5.1).
+7. **Ruled:** a flow node's row writes `format`, and carries the two hashes
+   (`design-rulings.md`, R174 and R213; § 5.1).
 8. **Ruled:** `binding` leaves the row; `model` and `service` are named (`design-rulings.md`,
    R176 and R177; § 5.2).
 9. **Ruled:** a `detect` or `retrieve` node's arguments are `arguments: [{ param, hash }]`
    (`design-rulings.md`, R178; § 5.2).
 10. **Ruled:** the row's `limits` and `empty` members (`design-rulings.md`, R177; § 5.3); and
-    `detect` and `retrieve` calls count against the job's one limit of 500 calls, with only the
-    limit's new name left to the plan (`design-rulings.md`, R52).
+    `detect` and `retrieve` calls count against the job's one limit of 500 calls, and the
+    limit's new name is `jobCalls` (`design-rulings.md`, R52 and R206).
 11. **Ruled:** the shape of `notNeededBy`, `null` on a row that was not skipped, the third value
     `nothing_to_run`, and the sites `needed` and `condition` (`design-rulings.md`, R175; §
     5.4).
 12. **A generated classifier's id and row key,** and a macro row's `classifier` member for it
     (§ 5.5), left to slice 4's plan.
+    **Ruled 2026-12-24:** `design-rulings.md`, R187; § 5.5.
 13. **Ruled:** `itemNameHash` is removed; `positionName` and the cap of 120 characters stay
     (`design-rulings.md`, R174; § 5.7).
 14. **Ruled:** the evidence entry's names, with `nearestHash` (`design-rulings.md`, R177; §
@@ -1292,12 +1310,14 @@ messages too, and it is about the product as it runs today, not only 32 jobs
 18. **Ruled:** an input's entry carries the same `leaves` member (`design-rulings.md`, R179; §
     7.4).
 19. **Where the stage hashes sit,** and what the plain-text projection is (§ 9.2).
+    **Ruled 2026-12-24:** `design-rulings.md`, R188; § 9.2.
 20. **The log:** its storage, its order under two events at once, its storage version, an
     entry's members and the bytes its hash covers, and what `AccountClosure` does today
     (§ 9.3).
 21. **The comparison. Ruled:** the `reason` values, where and when outcomes are stored, how
     the verdict is derived, a leaf expected `false`, and the member naming the earlier job
-    (`design-rulings.md`, R155 to R159; § 10). Still open: the seed and History's line.
+    (`design-rulings.md`, R155 to R159; § 10). Still open: History's line. The seed is ruled
+    (`design-rulings.md`, R186).
 22. **History's rows and order for the new kinds** (§ 11).
 23. **`resolve.json` and `lock.json`:** the `models` list, the `bindings` member, the placement
     list's shape, the name and shape of `leaves`, a generated entry's key, `documentVersion`
@@ -1395,6 +1415,15 @@ messages too, and it is about the product as it runs today, not only 32 jobs
   and is unmeasured for them (`reconciliation.md`, point 34).
 
 ### 15.4 Left to a slice's plan by the notes
+
+**Ruled since this table was written (2026-12-24, `design-rulings.md`):** the record's member
+names (R173 to R181); the `binding` object (R176); how an input's kept values are stored
+(R179); the plain-text projection (R188); a generated classifier's id and row key (R187); the
+seed (R186); the hyphenated and `features` values (R195); the header entry's `kind` and
+`extractor` (R181); the file limits' starting numbers and names (R183 and R206); and the
+numbers of the hash definitions (R203). Still open from this table: the log's storage, order
+and storage version; History's line for the comparison; a part's placements in the record;
+History's rows for the new kinds. The rows below keep their first wording.
 
 | Item | Plan | Source |
 |---|---|---|

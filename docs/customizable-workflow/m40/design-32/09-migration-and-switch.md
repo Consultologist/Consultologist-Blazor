@@ -750,7 +750,7 @@ covers them, and no ruling says which side of it each falls on (§ 14.1):
 These follow from the engine at 32, not from the rewriter. They are why no comparison with 31 is
 asked for (§ 7).
 **Ruled 2026-12-24:** each row is checked as R201 says: once for all packages, or as a line of
-each package's reading list (`design-rulings.md`, R201); § 7.
+each package's reading list (`design-rulings.md`, R201; § 7).
 
 | What changes | Ruling |
 |---|---|
@@ -1097,8 +1097,12 @@ gate, so it stays as the author's own, and the notice says it was left.
   item names and the added heading node; an object-format deliverable that can now be empty
   (`design-rulings.md`, R201).
   **Ruled 2026-12-24:** the once-on-dev run that blocks and releases a deliverable uses the
-  fixture `composer-gates`, and the reading list sits in the report's entry as `changes`, an
-  object from each line's id to one of the three words (`design-rulings.md`, R211).
+  fictional package of R146, which gets one deliverable gated by a check that an input
+  decides; `composer-gates` cannot be made to block by an input alone. The reading list sits
+  in the report's entry as `changes`, an object from each line's id to one of the three
+  words. The ids are `numbered_markers`, `generated_classifiers`, `judgement_evidence`,
+  `derived_gates`, `concept_nodes`, `transcript_reading`, `converter`, `item_names` and
+  `empty_object_deliverable` (`design-rulings.md`, R211, R214 and R217).
 - **The snapshot is regenerated at 32 and then guards later slices:** it shows that a later
   slice does not change a result unnoticed. It proves nothing about 31 (`migration-round.md`,
   A20; `audit.md`, "What these facts change").
@@ -1219,8 +1223,8 @@ slice and refused in production until the last (`producers.md`, round 10; `triag
   ruled; step N is slice M's", the step is listed beside step N, and which plan builds it is
   still not ruled (§ 14.1, items 25 to 27). That holds for steps 32a, 32b, 33d, 35a, 35b, 47b,
   51a, 53a, 57a, 57b and 58a. Steps 33a, 33b and 33c are slice 1's by their own rows.
-- **Lettered and other steps that no row places in a slice:** step 5a, step 29b and step 60a
-  (not ruled); step 29a (not ruled; it reads `itemLabel`, which the renames plan
+- **Lettered and other steps that no row places in a slice:** step 5a (not ruled); step 29b (stage 2 of the
+  renames plan, R197); step 60a (the locale's plan in slice 1, R210); step 29a (not ruled; it reads `itemLabel`, which the renames plan
   removes); step 37a (the first plan that changes the dialect, not the scaffold); step 40 (slice 3,
   R169); step 60 (first in the line-endings plan, R153).
 - **Built before the slices:** steps 1 to 3 in the scaffold, and steps 4, 6 to 30 (29a and 29b
@@ -1480,6 +1484,7 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
     `judgement`'s answer, and `=== true` for a bare read (`design-rulings.md`, R65; steps 57a
     and 57b). Still with no side chosen: a `\n` literal in a rule. It, with how a part's
     lines are joined, "need a rule in the switch's plan" (`quick-rulings.md`, #1465).
+    **Ruled 2026-12-24:** `design-rulings.md`, R198, R199 and R209; § 4.9.
 12. **Whether the rewriter writes `\r\n`,** or leaves it to intake (§ 4.1).
     **Ruled:** the rewriter writes it (`design-rulings.md`, R142).
 13. **Answered:** the rewriter rewrites every format file's `$schema` to
@@ -1528,6 +1533,8 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
 25. **Steps 58a and 60a:** which plan builds each, and what each reports
     (`design-rulings.md`, R53 and R55; §§ 4.9 and 4.10). Step 47a is withdrawn
     (`design-rulings.md`, R98).
+    **Ruled 2026-12-24:** step 60a is built in the locale's own plan in slice 1
+    (`design-rulings.md`, R210).
 26. **The steps added from the accepted proposals** (5a, 29b, 32a, 32b, 33d, 35a, 35b, 47b and
     53a): which plan builds each, beyond the slice of the step it sits beside. Step 37a's plan
     is "the first that changes the dialect", and which that is was not checked. **Ruled:** the
@@ -1641,11 +1648,11 @@ No disagreement was found between the notes and part 01 on this topic.
 | The exact order of the steps beyond A18 | each slice's plan | `migration-round.md`, A18 |
 | The migration's naming notices, and one shape used by several inputs | slice 2's plan | `formats.md`, "Left to the plan" |
 | The migration that writes `using`, and the formatter's writing of the derived members | slice 2's plan | `producers.md`, round 11, "Left to the plan" |
-| The hash definitions after the line-ending switch; the join of a part's lines; a `\n` literal in a rule | the line-ending plan | `quick-rulings.md`, #1465 |
-| The generated classifier's id and row key | slice 4's plan | `gates.md`, ruling 15 |
+| The hash definitions after the line-ending switch; the join of a part's lines; a `\n` literal in a rule. **Ruled 2026-12-24:** the numbers 8, 5 and 8, the joins and the literal (`design-rulings.md`, R198, R199 and R203) | the line-ending plan | `quick-rulings.md`, #1465 |
+| The generated classifier's id and row key. **Ruled 2026-12-24** (`design-rulings.md`, R187) | slice 4's plan | `gates.md`, ruling 15 |
 | The in-package tests and conformance cases that change with gates | slice 4's plan | `gates.md`, "Left to slice 4's plan" |
 | The engine's two marker sentences, and a measurement of the numbered marker | slice 5's placements plan | `macros-round.md`, "Left to that plan" |
-| The new spelling of the four hyphenated values outside authored files, and of the record's | slice 6's plan, as written before A16 | `names.md`, "Left to slice 6's plan" |
+| The new spelling of the four hyphenated values outside authored files, and of the record's. **Ruled 2026-12-24** (`design-rulings.md`, R195) | slice 6's plan, as written before A16 | `names.md`, "Left to slice 6's plan" |
 | The refusal sentence for each old name | slice 6's plan, as written before A16 | `names.md`, "Left to slice 6's plan" |
 | How many sentences name a renamed member (found since: about 34 of 412, by word match) | slice 6's plan | `names.md`; `audit.md`, fact 5 |
 | What a `while` does when it reaches its `max`. **Ruled 2026-12-24:** as at 31 (`design-rulings.md`, R194) | slice 6's plan | `names.md`, "Left to slice 6's plan" |

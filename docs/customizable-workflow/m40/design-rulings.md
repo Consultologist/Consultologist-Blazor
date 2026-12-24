@@ -1384,7 +1384,8 @@ what 31 writes as `origin` for the code's
   place had: `{ model, run, profile }` on a row, `{ model, run }` on a decision, `{ run }` on
   a renderer sub-row. Deliverable and delivery rows keep 31's other member names; the
   spelling of their values stays with K43.
-- **R174. Loop rows, item names and the chain of `for`s (K22).** A `for` row writes
+- **R174. Loop rows, item names and the chain of `for`s (K22).** (Changed on one point by
+  R213: a flow node's row carries the two hashes.) A `for` row writes
   `parallel` as the one integer; `maxParallel` and `itemLabel` are gone; `count`, `stopped`
   and `reason` stay. A flow node's row writes `format` as its header wrote it, and its
   `formatHash` and `typeHash` stay `null` as at 31. `itemName` always holds the name;
@@ -1710,7 +1711,7 @@ recommended. R204 is more than a small point.
 |---|---|
 | Content Understanding's `processingLocation` "defaults to global": data "may be processed in any Azure data center globally" | Microsoft's client reference for the service (`AnalyzeOptionalParams`, `ProcessingLocation`) |
 | On the Canada Central resource `geography` is accepted and the analysis succeeds; `dataZone` is refused for that region; an unknown value is refused | measured: three fictional calls with `prebuilt-layout`, API 2025-11-01; the one result deleted |
-| At 31 a rerun's inputs are recorded with `origin: "document"` and `kind: "rerun"`; the earlier job's id is held in the code's origin | `Jobs/ConsultGenerationState.cs` (`OriginOf`, `DocumentMembers`); `Jobs/ConsultGenerationJobStarter.cs`, line 643 |
+| At 31 a rerun's inputs are recorded with `origin: "document"` and `kind: "rerun"`; the earlier job's id is held in the code's origin. **Wrong for a 31 job, corrected the same day:** that is the 5 to 30 path. A rerun of a 31 job records its inputs as `typed` (and as `previous-run` where the source held an earlier run's text), and writes `rerun` only as the kind of a lineage link | `Jobs/ConsultGenerationState.cs` (`OriginOf`, `DocumentMembers`); `Jobs/ConsultGenerationJobStarter.cs`, line 643; corrected from `Jobs/ConsultGenerationTransport.cs`, lines 663 to 697 and 823 to 831, and `V31/V31JobStarter.cs`, line 232 |
 | The header's ten limits are named in one style: `jobMinutes`, `loopItems`, `jobAgentCalls`, `renderSteps` | 31 part 08 § 3 |
 | A file's characters come from the PDF's own text layer or from the service; a DOCX has no pages | part 02 § 3.1 |
 | In a folder loop an item's `title` and its header's fields are package text, known at publish; its `content` is a body that can place values | part 05 § 3; `names.md`, H30 |
@@ -1736,7 +1737,8 @@ outside Canada. They were fictional files only.
   setting, 100 by default), `archiveBytes` (100 MB), `archiveEntries` (512) and
   `imagePixels` (no number yet). `jobAgentCalls` becomes `jobCalls`, the name R52 left to
   the plan.
-- **R207. The origin of a rerun's inputs.** Where the engine replays the earlier job's held
+- **R207. The origin of a rerun's inputs.** (Withdrawn by R212 the same day; it was ruled on
+  a wrong fact.) Where the engine replays the earlier job's held
   inputs, each has the origin `rerun` with that job's id, as `previous_run` holds one. Where
   the clinician gives the inputs again, each has its ordinary origin, and the header's
   `rerunOfJobId` names the job.
@@ -1748,7 +1750,8 @@ outside Canada. They were fictional files only.
   nothing. Their sentences are slice 6's.
 - **R210. The locale is a plan of its own in slice 1, after the converter.** It makes
   `run.locale` required in a test, and step 60a is built in it.
-- **R211. The once-on-dev run, and the reading list's member.** The run that blocks and
+- **R211. The once-on-dev run, and the reading list's member.** (The fixture is changed by
+  R214.) The run that blocks and
   releases a deliverable uses `composer-gates`. The reading list sits in the report's entry
   as `changes`, an object from each line's id to `seen`, `not_in_this_package` or `wrong`.
 
@@ -1769,3 +1772,86 @@ things follow. Content Understanding has an analyzer of its own that is also nam
 resource is the whole of the guarantee. Not checked: which region production's OCR
 resource is in (`DocumentExtraction__OcrEndpoint`); the agent does not read production
 settings. Read only; no call was made.
+
+## What was left unchecked under R173 to R211, checked 2026-12-24
+
+Facts, not rulings. On the owner's word the points each round listed as "not checked" or
+"not done" were gone through. Two subagents read 31's code, a third read every insert of
+the day back against its ruling, and the agent made two counts and one call. Where a fact
+bears on a ruling it is named; no ruling is changed here.
+
+**The read-back of the inserts.** 127 added passages in parts 01 to 10, `index.md`,
+`CONVENTIONS.md` and `triage.md` were read against R173 to R211. None was wrong in
+substance: no wrong ruling number, member name, value or number. Twelve had a fault of
+wording, place or form, and about forty nearby passages still showed the old state with no
+mark (three of them contradicted a ruling outright: two tables that still hashed the
+plain-text form, and an example folder listing `email` with `pdf`). All are corrected. The
+register's marks and the counts were all right.
+
+**Facts that bear on a ruling of the day:**
+
+| Ruling | Fact | Where |
+|---|---|---|
+| R207 | The fact given to the owner was wrong for a 31 job: a rerun of a 31 job records its inputs as `typed`, and `rerun` is written only on a lineage link. `origin: "document"` with `kind: "rerun"` is the 5 to 30 path. The ruling was made on the wrong fact | `Jobs/ConsultGenerationTransport.cs`, lines 663 to 697 and 823 to 831; `V31/V31JobStarter.cs`, line 232 |
+| R174 | 31's `resolve.json` does hold `formatHash` and `typeHash` on every flow node's entry; only the record row writes `null` for them. R174 kept them `null` when this was not known | `V31/ResolveCompiler.Entries.cs`, line 224; `V31/Run/PlanRunner.cs`, lines 889 to 896; the goldens under `tests/V31Resolve/Golden/` |
+| R175 | Confirmed: a skipped flow node writes its own row and none for its body. At 31 only `call` has a header `if`; `for`, `while` and `case` have none, and a `for` cannot be skipped (a `null` source completes with 0 items) | `V31/SourceShapes.cs`, lines 101 to 138; `V31/Run/PlanRunner.Calls.cs`, lines 28 to 62; `PlanRunner.Flow.cs`; `PlanRunner.Loops.cs` |
+| R197 | Writing 15 on an uncapped loop changes how a job is scheduled and no value: uncapped, every item is opened at once (up to 200), and only the ceiling of 16 agent calls in flight holds them; at 15, fifteen items are open at a time, and renders and computed nodes run for fifteen items at a time. `FormatBounds.parallel` is applied at publish only | `V31/Run/PlanRunner.Loops.cs`, line 428; `PlanRunner.cs`, lines 523 to 562; `V31/Run/RunLimits.cs`; `V31/EngineLimitSettings.cs` |
+| R197 | Step 26 acts on no fixture: none declares a labelled choice or reads a choice's title. At 31 `input.<id>.title` gives the chosen arm's title, but `node.<id>.title` is typed at publish and has no code at the run, so it reads `null` | `V31/Run/RunInputsBuilder.cs`, lines 70 to 75 and 225 to 230; `V31/FormatReads.cs`, lines 87 to 115; `V31/Run/PlanRunner.cs`, lines 628 to 633 |
+| R199 | 31 has no check for a line break inside one line of an array member, so that refusal is new at 32. One of the four fixture uses of `size` takes a text: `composer-sources`, `topic_tally`, which sizes a loop's `.content`; the other three size a list | `V31/SourceMembers.cs`, lines 60 to 73 and 130; counted in the fixtures with their hand edits |
+| R200 | The 12 fixtures with no snapshot are the 12 the 30-to-31 migration left with hand edits: it writes a snapshot only for a package with none. Nine publish once their hand edits are laid over, and a test computes their snapshot and discards it; three do not publish (`example-macros`, `example-macros-warnings`, `example-nested-note`). So at 32 nine more snapshots are stored, 22 in all | `WorkflowPackageMigration30To31.cs`, lines 396 to 403; `tests/V31Migration/HandEditsTests.cs`; the fixtures' `README.md` |
+| R211 | `composer-gates` does not publish as migrated; it needs its hand edits. Its two gate checks are `terms_subset` over the replies of concept nodes, so no input alone makes one fail: on dev a block depends on what a model returns, and at 32 the concept nodes are replaced. The 30 scenarios force a block by stubbed replies | the fixture; `tests/Fixtures/ByteEquivalence/scenarios/composer-gates/` |
+| R186 | The publish report has no member for a note. It has `warnings`, each `{ sentence, at }` and nothing else, with no kind or id on the wire. So R186's entry `{ node, note, reasons }` is a new member of the report | `v31/schemas/publish-report.schema.json`; `V31/Publish/PublishReport.cs`, lines 40 to 64 |
+| R186 | An agent definition has no place for a seed today and no schema; the deploy step sends the whole `definition` as it is; attestation ignores a member it does not know, so a seed added there would not be attested until the comparison names it | the agents repository; `Agents/AgentAttestationService.cs`, lines 436 to 541 |
+| R195 | The operator alert kinds go to a log property, the mail's subject and body, and an activity's input. Nothing parses them but one switch that picks a sentence; tests pin them; no script or saved query in the repository matches them. Two of them are literals the format library writes | `V31/OperatorAlerts.cs`; `V31/Run/PlanRunner.Agents.cs`, lines 318 and 332 |
+| R180 | Kinds that reach a 31 record's `kind`: `document`, `transcript`, `ambient-note` and `image`. `typed` and `previous-run` appear as `origin` only. `rerun` and `form-response` never reach a 31 record. An email's body is recorded `typed` | `Jobs/ConsultGenerationState.cs`, lines 2711 to 2790; `Jobs/ConsultGenerationJobStarter.cs`; `Email/EmailIntakeProcessor.cs`, lines 319 to 341 |
+| R203 | `provenanceRef` is `provenance@` and the `version` member of the pinned contract's `provenance-versions.json`, read at build. Nothing reads the commit. So a preview job on a branch whose file still says `v2026.12.1` is stamped exactly as a released 31 job is. History turns the value into a link to that release. No production code reads the storage or hash lists or the `preview` block; tests and the contract's own check script do | `Workflow/EngineAttestation.cs`, lines 162 to 188; `Consultologist.Api.csproj`, line 86; `Pages/History.razor`, lines 1685 to 1708; `tests/ProvenanceVersionSetTests.cs`; `tests/V31ContractsTests.cs` |
+| R160 | `Delete Analyze Result` on Document Intelligence answered 204 on one fictional `prebuilt-read` result, and the result then read 404. The read of Content Understanding's defaults answers 400 because none are set, which agrees with `prebuilt-layout` calling no model | measured: one fictional analysis, its result deleted |
+| R188 | The Help page says "**Copy note** puts the finished text on your clipboard as plain text"; for a Markdown deliverable the characters are the Markdown. No test pins the words "as plain text" | `src/Consultologist.Web/Pages/Help.razor`, lines 47 and 48; `tests/Consultologist.Web.Tests/HelpPageTests.cs`, lines 150 to 154 |
+
+**The two fixtures' gate checks** (asked under R211): four checks, all `terms_subset`. In
+`composer-gates`, `note_coverage` gates `note` and `copy_coverage` gates `record_copy`; in
+`example-v12-constructs`, `note_coverage` gates `consult` and `letter_coverage` gates
+`ack_letter`. Each fails when a codable concept of the draft's terms is missing from the
+other list.
+
+**What could not be checked or done by the agent:** that a delete on either service
+removes the input file as well as the result, which cannot be read back; the region of
+production's OCR resource, and how many production packages have a gate check, which need
+the production store or its settings; and the Help page's sentence, which is a file
+outside this folder and is code.
+
+## Five points from the day's checks, ruled 2026-12-24 (R212 to R217)
+
+The checks of the last section bore on five rulings. All six questions were ruled as
+recommended. The facts are in that section's table.
+
+**Not checked:** whether the contract repository's own check script accepts a `version`
+that is not yet released; what History shows for a link to a release that does not exist.
+
+- **R212. R207 is withdrawn: 32 records a rerun's inputs as 31 does.** A rerun's replayed
+  inputs are recorded `typed`, or `previous_run` where the source held one, and the
+  header's `rerunOfJobId` (R159) names the earlier job. No origin `rerun` exists. R207 was
+  ruled on a fact that was wrong for a 31 job.
+- **R213. A flow node's row carries `formatHash` and `typeHash`,** copied from its entry in
+  `resolve.json`, as every other row's are. This changes R174 on that one point; the row
+  still writes `format` as its header wrote it. 31's `resolve.json` already holds both
+  values for every flow node, and 31's row drops them.
+- **R214. The once-on-dev run uses the fictional package of R146,** not `composer-gates`.
+  That package gets one deliverable gated by a check that an input decides, so a fictional
+  input blocks it on purpose. `composer-gates` stays a fixture like any other; its lines on
+  the reading list are the derived gates and the concept nodes. This changes R211's first
+  half. The `changes` member stands.
+- **R215. The publish report gains one member, `notes`,** a list that is always written and
+  `[]` for none. An entry is R186's: `{ node, note: "not_repeatable", reasons }`. `warnings`
+  and `refusals` keep their shape.
+- **R216. A preview job is stamped with 32's own contract version.** On the contract
+  repository's `m40-build` branch the file's `version` is the version 32 will be released
+  as, written from the first change, so a preview job is never stamped with 31's. Until
+  the release exists History's link from a dev job leads nowhere; that is accepted, since
+  dev records are deleted (P37). The contract's own script is checked before the scaffold
+  is revised, and the point comes back if it refuses an unreleased version.
+- **R217. The log, and the reading list's ids.** The log has no storage version of its own:
+  it is part of storage 13 and is described in the same section of the contract (R203).
+  The reading list's ids are nine, one for each line of R201: `numbered_markers`,
+  `generated_classifiers`, `judgement_evidence`, `derived_gates`, `concept_nodes`,
+  `transcript_reading`, `converter`, `item_names` and `empty_object_deliverable`.

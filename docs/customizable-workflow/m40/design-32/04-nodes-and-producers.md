@@ -1360,6 +1360,9 @@ quantisation, fixed decoding settings, a fixed seed. Hardware is not pinned
   definition sets a seed in Milestone 40; its value and who sets it go to Milestone 43
   (`design-rulings.md`, R186). Read: no definition or call sets a seed or a decoding setting
   today.
+  **Ruled 2026-12-24:** the note sits in a new member of the publish report, `notes`, a list
+  always written and `[]` for none; `warnings` and `refusals` keep their shape
+  (`design-rulings.md`, R215).
 
 **What checks it.** A rerun that the clinician starts as a rerun of one named earlier job. The
 engine compares a node only when what it read and the engine version are the same, and reports
@@ -1738,9 +1741,9 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 | A model-derived input | not checked: what 31 records for an input with `channel: image` | an input that accepts OCR, is a transcript, or whose extraction gives Markdown is model-derived, worked out at publish | `design-rulings.md`, R50 and R110 |
 | Where a job's value is sent to an outside service | no `detect` or `retrieve` node | always in the request's body, never in the address; a service that can only be asked through its address cannot be used | `design-rulings.md`, R104 |
 | A `null` argument of a `detect` or `retrieve` node | no such node | publish refuses an argument that can be `null`, unless the node's own `if` guards it | `design-rulings.md`, R114 |
-| What an outside service keeps of patient text | not stated | each must be known to keep it no longer than it needs to answer; up to 24 hours is acceptable when the engine sets `loggingOptOut`, deletes each result once read, and logs a failed delete | `design-rulings.md`, R105 and R160 |
+| What an outside service keeps of patient text | not stated | each must be known to keep it no longer than it needs to answer; up to 24 hours is acceptable when the engine sets `loggingOptOut`, deletes each result once read, logs a failed delete, and writes `processingLocation=geography` on every converter request | `design-rulings.md`, R105, R160 and R204 |
 | Calls for one reply's content | at most two: an invalid reply is asked again once, an empty one never | at most two: `onInvalid` and `onEmpty` share one second try | `design-rulings.md`, R51 |
-| The job's limit of 500 calls | counts agent calls (`jobAgentCalls`) | counts `detect` and `retrieve` calls too; its new name is the plan's | `design-rulings.md`, R52 |
+| The job's limit of 500 calls | counts agent calls (`jobAgentCalls`) | counts `detect` and `retrieve` calls too; its new name is `jobCalls` | `design-rulings.md`, R52 and R206 |
 | `profile.*` where text is sent to a model | the clinician's details are never sent to a model | the same rule refuses it in a classifier's `body`, a macro's `question` and a marker `sentence`, which are new places, and in the `question` of a classifier node written by hand | `design-rulings.md`, R49 and R64 |
 | The three flags | `modelDerived`, `runDependent`, `profileCarrying`, written by the author and checked | `dependsOn { model, run, profile }`, written by the formatter and checked | `names.md`, G6; `producers.md`, round 11 |
 | `onInvalid` | `"retry"` or `"fail"` on an agent node | a struct `{ action, sentence }` | `names.md`, ruling 25 |
@@ -1764,6 +1767,7 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
    (`open-decisions-proposals.md`, E9; § 2.3).
 3. **The record's `binding` object** on an agent, detector or service row, after `bindings.json`
    was removed. Slice 5's (§ 3.2).
+   **Ruled 2026-12-24:** `binding` leaves the row (`design-rulings.md`, R176); § 3.2.
 4. **Ruled:** `agents/v32/` starts with 31's five agents under snake_case names, and
    `concept_extraction` is dropped in the slice that replaces the four concept nodes
    (`design-rulings.md`, R56; §§ 3.3 and 6). Still open: which formats and producers each
@@ -1781,12 +1785,14 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
    values are the service's in snake_case, and a span's `length` counts code points of the
    stored text (`open-decisions-proposals.md`, E31; §§ 4.3 and 4.4).
 7. **A `retrieve` row:** the member that holds the query (§ 5.4).
+   **Ruled 2026-12-24:** `arguments: [{ param, hash }]` (`design-rulings.md`, R178); § 5.4.
 8. **Answered:** the engine sends the body, one blank line, then the question's lines
    (`open-decisions-proposals.md`, E41; § 7.4). **Corrected:** a classifier's prompt never gets the marker
    sentence, so the two never meet (`macros-round.md`, M13; § 7.4).
 9. **`expect.reproducible`:** the publish note's shape; the seed (§ 8.1). **Answered:** a key
    of `expect.reads` holds `false` and nothing else; `true` and `null` are refused
    (`open-decisions-proposals.md`, E32; § 8.2).
+   **Ruled 2026-12-24:** `design-rulings.md`, R186; § 8.1.
 10. **Ruled:** a value that is `null` as a whole is empty, and not invalid, on every kind that
     carries `onEmpty` (`design-rulings.md`, R67; § 10.3).
 11. **Ruled:** a node makes at most two calls for a reply's content; `onInvalid` and `onEmpty`
@@ -1797,6 +1803,7 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
     (`design-rulings.md`, R52; § 11.4).
 14. **In-package tests:** the stub for a `detect` or `retrieve` node
     (`reconciliation.md`, point 23; part 01 § 20.1, item 7).
+    **Ruled 2026-12-24:** `design-rulings.md`, R196.
 15. **Answered:** `attention` is not a word of 32 and is refused like any value outside the
     producer list; `grounded` is the only reserved producer word
     (`open-decisions-proposals.md`, E38; § 2.1).
@@ -1807,6 +1814,8 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 18. **What each outside service keeps of the patient text it is sent.** Ruled as a rule; the
     facts were read on 2026-12-23 and ruled acceptable on three conditions
     (`design-rulings.md`, R105 and R160; §§ 3.3, 4.2 and 5.4).
+    **Ruled 2026-12-24:** a fourth condition, `processingLocation=geography`
+    (`design-rulings.md`, R204); § 5.4.
 
 ### 13.2 Places where two notes disagree and no later ruling settles it
 
@@ -1893,8 +1902,10 @@ and a `detect` node's text (R4; § 4.2).
 - **Slice 2:** the formatter's writing of the derived members; the startup check over the new
   catalogue files; `requires.features` and the closed `resolve.json` schema; what `lock.json`
   and `resolve.json` show for a model; the stand-in's model entry; the seed; the publish note's
-  shape (`producers.md`, rounds 5 and 11, "Left for the plan" and "Left to the plan").
-- **Slice 4:** a generated classifier's id and row key (`gates.md`, ruling 15).
+  shape (`producers.md`, rounds 5 and 11, "Left for the plan" and "Left to the plan"). **Ruled
+  2026-12-24:** the seed and the note's shape (`design-rulings.md`, R186).
+- **Slice 4:** a generated classifier's id and row key (`gates.md`, ruling 15). **Ruled
+  2026-12-24:** `design-rulings.md`, R187.
 - **Slice 5:** the record's member names for evidence, for a detector and a service row, for
   the model, and for the two retry numbers in force (`names.md`, H1; `producers.md`, round 2).
   **Ruled 2026-12-24:** all four are named (`design-rulings.md`, R176 and R177; part 08

@@ -1097,6 +1097,28 @@ the resource, by Microsoft's page, and its analyze operation takes no parameter 
 a place. So the OCR route needs no fourth condition. Not checked: the region of
 production's OCR resource. Read only.
 
+**The day's "not checked" and "not done" lists are gone through** (2026-12-24;
+`design-rulings.md`, its last section). A subagent read all 127 inserts back against
+R173 to R211: none wrong in substance, twelve corrected for wording or form, and about
+forty passages that still showed the old state marked. Two subagents read 31's code for
+fifteen unchecked facts. **One fact given to the owner was wrong:** a rerun of a 31 job
+records its inputs as `typed`, not as `document` with `kind: "rerun"`; R207 was ruled on
+it. Others that bear on a ruling: 31's `resolve.json` holds format hashes for flow nodes
+(R174); `composer-gates` needs its hand edits and cannot be made to block by an input
+alone (R211); the publish report has no member for a note (R186); a preview job would be
+stamped with 31's contract version (R203). `Delete Analyze Result` answered 204 on one
+fictional result. Not doable by the agent: the Help page's sentence, the region of
+production's OCR resource, and proof that a delete removes the input file.
+
+**Five points from those checks are ruled** (2026-12-24; `design-rulings.md`, R212 to
+R217), all as recommended. R207 is withdrawn: a rerun's inputs are recorded as 31 records
+them, and no origin `rerun` exists. A flow node's row carries its two hashes (R174 changed
+on that point). The once-on-dev run uses the fictional package of R146, which gets a
+deliverable gated by a check an input decides (R211 changed). The publish report gains
+`notes`. A preview job is stamped with 32's own contract version. The log shares storage
+13, and the reading list has nine ids. Owed: the contract's own script checked for an
+unreleased version, before the scaffold is revised.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

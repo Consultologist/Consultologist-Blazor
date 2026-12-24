@@ -1406,12 +1406,14 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
 
 1. **The scope of a placement's number:** over one macro's placements, or over every macro
    placement of the node (§ 8.3).
+   **Ruled 2026-12-24:** `design-rulings.md`, R192; § 8.3.
 2. **The engine's two marker sentences, word for word,** and whether the order sentence is sent
    when exactly one placement is offered (§ 11.2).
 3. **How `resolve.json` and the record show the marker sentence** (§ 11.2), and the shape of
    `resolve.json`'s placement list (§ 8.3).
 4. **An author's `sentence`:** the placement form of a snippet inside the string, and how more
    than one line is written (§ 11.3).
+   **Ruled 2026-12-24:** `design-rulings.md`, R193; § 11.3.
 5. **The reply check's sentences** for a missing or repeated numbered marker, and what the check
    says about a marker written without its number (§ 12.3).
 6. **How a part's placements appear in the record** (§ 5.2).
@@ -1498,11 +1500,16 @@ No disagreement was found between the notes and `01-files-and-members.md` on thi
 
 ### 21.4 Left to a slice's plan
 
+**Ruled since this list was written (2026-12-24, `design-rulings.md`):** items 1 and 4 of
+§ 21.1 (R192 and R193); the generated classifier's id and row key (R187); and the join of
+lines and a `\n` literal (R198 and R199). The entries below keep their first wording.
+
 - **Slice 5's placements plan:** items 1 to 7 of § 21.1, the measurement of the numbered marker
   on fictional text, and `ordered` over numbered placements as M14 defines it
   (`placements.md`, "Left to the plan"; `macros-round.md`, "Left to that plan").
 - **Slice 4's plan:** the generated classifier's id and row key, and round 8's conditions against
   macros with different `if`s (`gates.md`, "Left to slice 4's plan").
+  **Ruled 2026-12-24:** the classifier's id and row key (`design-rulings.md`, R187).
 - **The line-ending switch's plan:** the join of a part's lines and a `\n` literal in a rule
   (`quick-rulings.md`, #1465).
 - **Slice 6's plan:** the review of every sentence, the ones this part's rules add or retire

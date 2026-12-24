@@ -295,7 +295,9 @@ The element's `title` is the engine's own value and never patient data
 **What the record keeps.** An item's row is named as above, and the name is kept for life
 (`names.md`, H30). **Not ruled:** the members of a loop's row at 32. At 31 the row carries
 `parallel`, `maxParallel` and the field `itemLabel` named (31 part 04 § 9); the record's shape is
-left to slice 5's plan (`names.md`, H1).
+left to slice 5's plan (`names.md`, H1). **Ruled 2026-12-24:** `parallel` as the one integer,
+with `count`, `stopped` and `reason`; `maxParallel` and `itemLabel` are gone
+(`design-rulings.md`, R174).
 
 ### Example
 
@@ -800,7 +802,8 @@ a list.
 
 ### 7.9 What the record says when a node is skipped
 
-- **The row says why:** `skipReason`, a required enum with two values, `own_if` and `not_needed`
+- **The row says why:** `skipReason`, a required enum with three values, `own_if`, `not_needed`
+  and, since R175, `nothing_to_run`
   (`gates.md`, ruling 11; `names.md`, ruling 13).
 - **For `not_needed`, `notNeededBy` holds the readers whose need was false**
   (`gates.md`, ruling 11; `names.md`, ruling 13).
@@ -1125,7 +1128,7 @@ patients" is dropped, and a notice names the unwrap.
    and the position, as in `sections 2` (`design-rulings.md`, R48; § 3).
 3. **Ruled:** a `for` row writes `parallel` as the one integer and keeps `count`, `stopped` and
    `reason`; `itemNameHash` is removed, and `positionName` and the cap of 120 characters stay
-   (`design-rulings.md`, R174; part 08 § 5.7).
+   (`design-rulings.md`, R174; part 08 §§ 5.7 and 15.1, item 1).
 4. **Answered:** `{{ item.title }}` may be placed in a classifier's question, inside a loop over
    a snippet folder (`open-decisions-proposals.md`, E42; § 7.10).
 5. **Ruled:** a whole snippet folder is passed as `snippet.<folder>`, the parameter declares a
@@ -1184,6 +1187,7 @@ patients" is dropped, and a notice names the unwrap.
    `while` does when it reaches its `max`."
    The notes leave it to slice 6's plan (`names.md`, line 510). This part quotes 31 in § 4 and
    does not state it as 32's rule.
+   **Settled by R194:** it does what it does at 31 (`design-rulings.md`, R194; § 4).
 
 Three earlier entries are ruled: what a per-item condition may read for a `some` gate
 (`design-rulings.md`, R15; § 7.4), `alwaysRun` in the migration (R16; § 7.6), and a loop's
@@ -1223,6 +1227,10 @@ No disagreement was found between the notes and part 01 on this topic.
 
 ### 11.4 Left to a slice's plan by the notes
 
+**Ruled since this list was written (2026-12-24, `design-rulings.md`):** the generated
+classifier's id and row key (R187); the loop's row and the skip members (R174 and R175); and
+what a `while` does at its `max` (R194). The entries below keep their first wording.
+
 - **Slice 4** (`gates.md`, "Left to slice 4's plan"): the measurement of waiting; the exact
   form of a gate expanded over a snippet folder (`design-rulings.md`, R115); the statement
   that gates cannot prevent every unused call; the other parts that change (scheduling, the
@@ -1233,7 +1241,7 @@ No disagreement was found between the notes and part 01 on this topic.
 - **Slice 6** (`names.md`, "Left to slice 6's plan"): what a `while` does when it reaches its
   `max`; the refusal sentence for each old name; the sentences that name a renamed member.
   **Ruled 2026-12-24:** a `while` at `stop.max` does what it does at 31 (`design-rulings.md`,
-  R194); § 4.
+  R194; § 4).
 - **Milestone 41:** the Editor's preview of each gate (#1558).
 - **Later milestones, by GitHub's current split** (`triage.md`): a classifier for each placement
   of one macro (#1614); body `if`s moved into headers (#1428); the combining switch's
