@@ -1091,6 +1091,12 @@ in a folder loop's condition, steps 59a and 59b, the locale's own plan in slice 
 setting before slice 1 builds. Three fictional analyses were made on Azure and the one
 result deleted.
 
+**`prebuilt-read` is checked** (2026-12-24; `design-rulings.md`, the note after R211).
+Document Intelligence has no `processingLocation`: it processes and stores in the region of
+the resource, by Microsoft's page, and its analyze operation takes no parameter that names
+a place. So the OCR route needs no fourth condition. Not checked: the region of
+production's OCR resource. Read only.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

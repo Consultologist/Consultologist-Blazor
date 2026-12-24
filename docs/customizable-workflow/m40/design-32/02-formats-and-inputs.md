@@ -967,6 +967,10 @@ package keeps "extracted text, as at 30" (`input-kinds.md`, § The converter).
   request, and a request is never sent without it. The service's default is `global`, which lets
   data be processed in any Azure data centre. Measured: `geography` is accepted on the Canada
   Central resource and `dataZone` is refused there (`design-rulings.md`, R204).
+  **Read 2026-12-24:** the OCR route has no such setting. Document Intelligence processes and
+  stores in the region of its resource, by Microsoft's page, so that route's guarantee is the
+  resource's region (`design-rulings.md`, the note after R211). Not checked: the region of
+  production's OCR resource.
 - **`plaintext` does not pay for structure** (`input-kinds.md`, § The converter).
 - **An input whose extraction gives Markdown is model-derived,** whatever its `ocr`: on the
   second row the headings, tables and reading order come from the service even though the

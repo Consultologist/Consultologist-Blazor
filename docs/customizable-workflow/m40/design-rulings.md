@@ -1726,7 +1726,8 @@ outside Canada. They were fictional files only.
 - **R204. Where the converter's service processes a file.** The engine writes
   `processingLocation=geography` on every converter request, and a request is never sent
   without it. This is a fourth condition under R160, beside `loggingOptOut` and the two
-  deletes. `prebuilt-read` is checked for the same setting before slice 1 builds.
+  deletes. `prebuilt-read` is checked for the same setting before slice 1 builds (checked the
+  same day; the note at the end of this section).
 - **R205. The extraction row's last names.** A page's `read` is `text_layer` or `ocr`, and a
   DOCX writes `"pages": []`. The text's hash is `textHash`, in the `sha256:…` form the rows
   use.
@@ -1753,3 +1754,18 @@ outside Canada. They were fictional files only.
 
 **Left out of this round, as a plan's own detail:** the log's storage version; what
 `provenanceRef` holds for a preview job on dev; the ids of the reading list's lines.
+
+**`prebuilt-read` checked for the same setting, 2026-12-24** (the check R204 asked for). A
+fact, not a ruling. Document Intelligence has no such setting. Its analyze operation takes
+`pages`, `locale`, `stringIndexType`, `features`, `queryFields`, `outputContentFormat` and
+`output`, and nothing that names a place (read in the reference of the SDK the engine pins,
+`Azure.AI.DocumentIntelligence` 1.0.0). Its privacy page says: "The incoming data is
+processed in the same region where the Document Intelligence resource was created", and
+the data and results are stored "in Azure Storage in the same region". So the OCR route
+needs no fourth condition: where it processes a file is the region of the resource. Two
+things follow. Content Understanding has an analyzer of its own that is also named
+`prebuilt-read`, and Microsoft's page names it with `prebuilt-layout` as taking
+`processingLocation`; R204 covers it if a plan ever uses it. And the region of the OCR
+resource is the whole of the guarantee. Not checked: which region production's OCR
+resource is in (`DocumentExtraction__OcrEndpoint`); the agent does not read production
+settings. Read only; no call was made.
