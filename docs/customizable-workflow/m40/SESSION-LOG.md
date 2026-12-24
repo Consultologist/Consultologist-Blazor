@@ -976,6 +976,30 @@ a contract folder (`"v31"`, `v31/conformance/...`, `agents/v31`), a script, or a
 none of them. **Ruled, R172:** the rule gains the whole token `v31` and the bare
 word `V31`; Tasks 5, 7 and 10 are rewritten for it.
 
+**Seventeenth save (2026-12-23).** Committed and pushed before it, oldest first: `e2d539e3`,
+`e52653dc`, `763a64e9`, `8d114bac`, `c8b07beb`, `5e9d1f42`. The rulings run to R172.
+
+- **Done since the sixteenth save:** R130 to R172; the four checks owed from the review; the
+  read-through of the nine design parts and of `clinician-sentences.md`, with what they
+  found corrected; the scaffold plan's Tasks 5, 7 and 10 rewritten (R171, R172).
+- **Of the 95 decisions three are left:** E18 and E26 wait on building, E76 is a list for
+  slice 5's plan. No question waits on the owner.
+- **Waiting on the owner:** forwarding the message on the SNOMED key (R154); the word to
+  start the fictional package at 32, which R146 puts before any posting; R129 whenever the
+  owner wishes.
+- **Waiting on the other agent:** the two purge counts; R133's change and its re-measure;
+  the count for R60; the key on the SNOMED server once the message is forwarded; after the
+  next real referral, that it is gone from the intake mailbox within about eight days.
+- **Offered, not ordered:** sorting part 10's plan items (about 62) and its things to measure
+  or check (about 46 not marked done) into "answered since", "can be ruled now" and "needs
+  building". Those two counts are by the rows' marks and are approximate.
+- **Still owed by the agent:** the extraction check on later days; R136 checked again when
+  `example-nested-note` is rewritten at 32; the four points not checked under R160, before
+  slices 1 and 2 build.
+- **Unchanged:** the scaffold plan's other stale points wait for its one revision, which
+  also waits on `factoryctl` 0.3.0. Nothing of the design or the rulings is posted except
+  #1485's move, #1617 and pull request #1618. #1617 itself does not yet say R154.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),
