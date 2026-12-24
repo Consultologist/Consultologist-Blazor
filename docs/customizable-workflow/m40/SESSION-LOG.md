@@ -1214,6 +1214,11 @@ other agent surveyed and imported nothing: one code system, the International Ed
 the server around **2027-01-24**, after looking at how everything works together. Held
 state: "edition held at 2025-11-30". **For the next session: remind the owner of this date.**
 
+**Two older points looked at again** (2026-12-24). R123 is done: pull request #1618 was
+merged on 2026-12-23, and a line in `design-rulings.md` that still said "not merged" is
+corrected. R129, the support mailbox with no retention rule, stays open as it is, by the
+owner.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

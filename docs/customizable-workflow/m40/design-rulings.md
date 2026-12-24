@@ -710,7 +710,9 @@ changed what R101 and R83 had assumed.
   `Get-OrganizationConfig` showed no organisation-wide hold. **To confirm on 2026-12-24:** Inbox
   and Purges at 0. **Confirmed the same day, 15:23 to 16:03 UTC, by the owner's report:**
   Recoverable Items at 0 in every subfolder and no mail in the Inbox. R123, the correction
-  of `docs/CONFIGURATION.md`, is pull request #1618 into `main`, not merged.
+  of `docs/CONFIGURATION.md`, is pull request #1618 into `main`. **It was merged on
+  2026-12-23 at 17:36 UTC** (read from GitHub on 2026-12-24; this line said "not merged"
+  until then, which was stale), so R123 is done.
 - **R128. Nothing replaces Sent Items for tracing a sent message** (2026-12-23). The owner
   says nobody used it for that. Read in the code: each delivery is recorded on the job and
   operator alerts are logged. Not checked: whether a reply to an email sender (queued,
@@ -719,7 +721,8 @@ changed what R101 and R83 had assumed.
   question is recorded as open (2026-12-23). It is a working mailbox that people read back
   through, and no patient text is known to have arrived there; the agent has read nothing in
   it. If it is settled later, the agent's starting position is a longer tag, such as 90
-  days, and telling clinicians not to send patient details to it.
+  days, and telling clinicians not to send patient details to it. **Asked again on
+  2026-12-24: the owner leaves it open as it is.**
 - **R124. The SNOMED server goes behind a rule, not into read-only mode** (R83 is narrowed in
   this). The rule passes every `GET`, `POST /{branch}/concepts/search` and
   `POST /browser/{branch}/concepts/bulk-load`, and refuses everything else. Read in
