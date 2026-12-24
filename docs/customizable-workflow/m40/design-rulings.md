@@ -1998,8 +1998,8 @@ agent, which reads neither the server's log nor Azure's.
     later measurement of the 32 lookup against the real server is the other agent's to
     make.
 - **R222. The browser page has a switch, off by default** (the owner, asked of the other
-  agent directly, 2026-12-24; recorded from that agent's report and to be confirmed by the
-  owner). This changes R218, which removed the page: its files are out of the web root and
+  agent directly, 2026-12-24; recorded from that agent's report, and confirmed by the owner
+  to the planning agent the same day). This changes R218, which removed the page: its files are out of the web root and
   kept on the server, and a command puts the page back with every request then needing the
   key or a sign-in of the owner's making; another takes it off again. It refuses to turn on
   while no sign-in exists, and none exists now. While the page is on, a sign-in opens the

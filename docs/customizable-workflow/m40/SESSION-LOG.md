@@ -1162,7 +1162,7 @@ check goes on are now eight, four over each family.
 **The SNOMED key check is on** (2026-12-24 about 22:11 UTC, the other agent; R154, R218
 and R219 done). Checked from outside: ten requests without the key, five over each family,
 all 401, and a made-up key 401. The planning agent can no longer read the server. **R222**
-(the owner, through the other agent, to be confirmed): the browser page has a switch, off by
+(the owner, through the other agent, and confirmed the same day): the browser page has a switch, off by
 default; on, every request needs the key or a sign-in.
 
 ## Session 17 (2026-12-18)
