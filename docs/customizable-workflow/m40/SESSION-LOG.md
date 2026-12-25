@@ -1293,7 +1293,19 @@ deliverables are pinned by text composed by hand, which no engine checked. Its R
 twelve things still guessed. For R238, four examples in part 01 were reordered to match their
 tables (`using` after `format` in §§ 7.2, 7.6 and 7.7; `prompt` after `question` in § 12.1).
 **R248:** the member order does not reach inside a format file; the package's three format
-files are back in the usual schema order. Not checked by any engine: types, gates, derived members, hashes.
+files are back in the usual schema order.
+
+**R249** (2026-12-25): the 32 catalogue refuses an agent with tools from the end of slice 2,
+not slice 6, as the last step of the plan that replaces the four concept nodes. An entry
+gets no member for tools. The owner asked to be sure that in the end no agent has tools;
+31 keeps its own until it is retired (R141).
+
+**R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
+slice 6, after the switch and on the owner's word: no job starts below 32, the one
+account's own 31 package is migrated first, the two agents with the tool are deleted and
+the MCP app is stopped. It changes R141 and ends the way back to 31, so it is taken only
+when the owner says so. The rest of #1450 stays in Milestone 41. #1450's text on GitHub is
+not changed. Not checked by any engine: types, gates, derived members, hashes.
 
 ## Session 17 (2026-12-18)
 

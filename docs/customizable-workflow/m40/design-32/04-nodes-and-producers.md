@@ -426,7 +426,8 @@ one rename). In behaviour:
 - **Not checked:** the values in E29's examples are made up (the paths, the 120 seconds, the
   hashes, the model names). Left out of E29: a detector's size limit for `too_long`, and
   whether an entry may still say it has tools before slice 6
-  (`open-decisions-proposals.md`, E29).
+  (`open-decisions-proposals.md`, E29). **Ruled 2026-12-25:** it has no such member; the
+  refusal is on from the end of slice 2 (`design-rulings.md`, R249).
 
 A made-up `agents.json`, as E29 writes it with R72's rename
 (`open-decisions-proposals.md`, E29):
@@ -996,10 +997,18 @@ call (`producers.md`, round 9, "Facts found first").
   `text_writer`; R82's check is made and answered (`design-rulings.md`, R82 and R134; § 3.3).
 - **A node whose agent has a tool is refused `expect.reproducible: true` on any leaf,** until
   the catalogue refuses such agents altogether (`producers.md`, round 9;
-  `package-questions.md`, P28).
+  `package-questions.md`, P28). That is only while slice 2 is being built
+  (`design-rulings.md`, R249).
 - **Once the four nodes below are replaced, the agents catalogue refuses any agent definition
-  with tools** (`producers.md`, round 9). Triage places that refusal in slice 6 and the
-  replacement in slice 2 (`triage.md`, the slices table).
+  with tools** (`producers.md`, round 9). Triage first placed that refusal in slice 6 and the
+  replacement in slice 2. **Ruled 2026-12-25:** the refusal is built in slice 2, as the last
+  step of the plan that replaces the four nodes: `text_writer`'s version without the tool, the
+  four nodes rewritten, `concept_extraction` dropped, then the refusal. It is checked by the
+  agents repository's own check for the 32 folder and by the engine when it reads the 32
+  catalogue at startup. An entry gets no member that says it has tools (`design-rulings.md`,
+  R249). 31's own two agents with the tool are deleted, and the MCP app stopped, in slice 6's
+  last step, so that by the end of Milestone 40 no agent has a tool (`design-rulings.md`,
+  R250; part 09 § 12).
 
 **The four `concept_list` nodes** are the same four in `general`, `test/general`,
 `example-two-documents` and `example-v12-constructs` (`producers.md`, round 9):
@@ -1984,7 +1993,7 @@ and a `detect` node's text (R4; § 4.2).
   **Ruled 2026-12-24:** all four are named (`design-rulings.md`, R176 and R177; part 08
   §§ 5.2, 5.3 and 5.8).
 - **Slice 6:** the engine's sentence for an empty value and the review of every sentence; the
-  new failure sentences and their ids; the catalogue's refusal of agents with tools
-  (`names.md`, rulings 19 and 29; `triage.md`).
+  new failure sentences and their ids (`names.md`, rulings 19 and 29; `triage.md`). The
+  catalogue's refusal of agents with tools was listed here and is slice 2's since R249.
 - **When the spec text is written:** the reviewed sentence for a `detect` or `retrieve` node on
   a package's own format (`package-questions.md`, "Left where earlier rulings put them").

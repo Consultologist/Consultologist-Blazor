@@ -1382,9 +1382,21 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
   date (`design-rulings.md`, R30). It is done before any UI work. Part of it is engine work
   (`triage.md`, "Moved to Milestone 41").
 - **The MCP app stays as it is through Milestone 40,** since 31's agents call it; whether it
-  is retired is decided with #1450 (`design-rulings.md`, R141).
+  is retired is decided with #1450 (`design-rulings.md`, R141). **Changed 2026-12-25 by R250:**
+  the app is stopped in Milestone 40, in the last step below.
 - **Until then 31 keeps running,** from its frozen code, and a package left at 31 keeps its
   version and its pin (`migration-round.md`, A8 and A9).
+- **Slice 6 ends with a last step, after the switch and on the owner's word**
+  (`design-rulings.md`, R250). The engine refuses to start a job on any spec version below
+  32, with a sentence that points to the migration: the second of #1450's three stages,
+  brought forward. Before it, the one account's own 31 package in use is migrated on request
+  (A8). After it, the two deployed agents that carry the tool are deleted from the model
+  service, the MCP app is stopped, and `Terminology__InfoUrl` is unset; the SNOMED server
+  stays. So by the end of Milestone 40 no agent has a tool. **The step ends the way back to
+  31,** which rested on 31 still running (A9; `design-rulings.md`, R161), so it is taken only
+  when the owner says 32 has run long enough; no number of days is fixed. The rest of #1450
+  stays in Milestone 41: refusing publish at old versions, removing the old load paths, and
+  the screens for old versions. History keeps opening every record.
 - **An account package that was not migrated stops when 31 is retired, and its owner is told**
   (`migration-round.md`, A8). The owner tells them by email, with a date the owner chooses,
   from a list an operator reads from the store (§ 2; `design-rulings.md`, R61).

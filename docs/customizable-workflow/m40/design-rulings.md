@@ -2549,3 +2549,71 @@ deliverable's zero hashes (R243) and the line endings in its test (R245).
   lists the keywords a format may use and was not written to order them. Four examples in
   part 01 were reordered for R238 the same day (`using` after `format` in §§ 7.2, 7.6 and
   7.7; `prompt` after `question` in § 12.1).
+
+## When the 32 catalogue refuses an agent with tools, ruled 2026-12-25 (R249)
+
+The owner asked to be sure that in the end no agent has tools and retrieval is made
+directly through a service's API. That is round 9's ruling (`producers.md`): retrieval is
+a `retrieve` node, the text agent loses its tool at 32, the four concept nodes are
+rewritten, and "once the four nodes are replaced, the agents catalogue refuses any agent
+definition with tools". The triage had split it, putting the replacement in slice 2 and the
+refusal in slice 6, with no reason given. Read: the scaffold copies 31's five agents into
+the 32 catalogue, two with the tool, and they must stay until slice 2 for the scaffold's
+proof; the fixtures are raised after every slice (A15), so after slice 2 nothing at 32 uses
+a tool; the design had left open whether an entry may still say it has tools before slice
+6. 31's catalogue is frozen and keeps its two agents with tools (R141). Not checked: how
+each of the two checks below would see a tool; at 31 the definition file is where a tool
+is visible.
+
+- **R249. The refusal is built in slice 2** (as recommended), as the last step of the plan
+  that replaces the four concept nodes. The order inside that plan: `text_writer`'s version
+  without the tool, the four nodes rewritten, `concept_extraction` dropped, then the
+  refusal. It moves out of slice 6 in the triage. It is checked in two places: the agents
+  repository's own check for the 32 folder, and the engine when it reads the 32 catalogue
+  at startup; a definition that a 32 entry names may hold no `tools`. An agent entry gets
+  no member that says it has tools, since there is never a state to describe. P28's rule,
+  that a node whose agent has a tool may not expect its output to repeat, holds only while
+  slice 2 is being built and goes when the refusal is on.
+- **What stays after it:** 31 keeps its tools for as long as 31 runs, and so the MCP app
+  stays; whether it is retired is decided with #1450 in Milestone 41 (R141). One account's
+  own 31 package is not migrated by the switch (R30) and uses the tool until it is.
+
+## No agent with tools by the end of Milestone 40, ruled 2026-12-25 (R250)
+
+The owner made clear that "eventually" meant by the end of Milestone 40. As the design
+stood, that was met for 32 (R249) and not for the system: after the switch 31 "keeps
+running, from its frozen code" (part 09 § 12; A9), its two agents with the tool stay
+deployed and call the MCP app, and R141 kept the app through the milestone.
+
+**Read first:** #1450 (read 2026-12-25) describes retiring in three stages: publishing at
+an old version is refused; starting a job at one is refused; the old load path is removed;
+and reading old records is never retired. R30 starts the retiring once 32 is in production
+with the public packages migrated and every other owner told. Going back after the switch
+is setting pins back, "since 31 keeps running" (A9; R161). Production has 4 accounts and 3
+pins, all at 31: two are public packages, which the switch moves, and one is an account's
+own copy, which it does not (the other agent's read, 2026-12-24). The engine's setting
+`Terminology__InfoUrl` points at the MCP app, to stamp the edition on job records below
+31, and may be left unset (`docs/CONFIGURATION.md`). **Not checked:** whether the owner
+uses the connector to the MCP app in their own account; whether anything besides the
+engine and the agents calls the app.
+
+- **R250. A last step is added to slice 6** (as recommended; it changes R141, and A9's
+  "going back" once the step is taken).
+  1. After the production switch and on the owner's word, the engine refuses to start a job
+     on any spec version below 32, with a sentence that points to the migration. This is
+     the second of #1450's three stages, brought forward into Milestone 40.
+  2. The one account's own 31 package is migrated first, on request with the same rewriter,
+     as A8 allows. It is the only package in use that the switch leaves behind.
+  3. Then the tools go: the two deployed agents that carry the tool are deleted from the
+     model service, and the MCP app is stopped. The SNOMED server stays, since the engine
+     calls it directly. `Terminology__InfoUrl` is unset.
+  4. This step ends the way back to 31, so it is taken only when the owner says 32 has run
+     long enough in production. No number of days is fixed.
+  5. The rest of #1450 stays in Milestone 41: refusing publish at old versions, removing
+     the old load paths from the engine, and the screens for old versions (#1604, #1404).
+     History keeps opening every record.
+
+**Not settled by R250:** the refusal's sentence and its id (slice 6's sitting); how a rerun
+of a job below 32 is answered, beyond the same refusal; whether the agents repository
+keeps the definitions of the two deleted agents as history; #1450's own text on GitHub,
+which still describes all three stages as Milestone 41's.
