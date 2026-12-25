@@ -1012,7 +1012,16 @@ package keeps "extracted text, as at 30" (`input-kinds.md`, § The converter).
 | a table with spans | a grid table | `input-kinds.md`, § The converter |
 | page headers, footers, page numbers, page breaks | dropped; the extraction's row says how many | `input-kinds.md`, § The converter |
 | a figure | a Markdig figure block: the text detected inside it in the block, its caption as the block's caption, without the picture | `input-kinds.md`, § The converter |
-| a formula | kept as the characters written | `input-kinds.md`, § The converter |
+| a formula | kept as the characters written. In a DOCX: on one line, a fraction as `(a+b)/2`, a superscript with `^`, a subscript with `_`, a root as `√(…)`, any other construct as its characters in order | `input-kinds.md`, § The converter; `design-rulings.md`, R270 |
+| bold, italic in a DOCX | `**…**`, `*…*` | `design-rulings.md`, R267 |
+| underline, strikethrough, highlight, colour in a DOCX | the text, with no mark | R267 |
+| a link in a DOCX | a Markdown link for `http`, `https` and `mailto`; any other link, its text only | R267 |
+| a footnote or an endnote in a DOCX | a Markdown footnote, numbered in the order of the text | R267 |
+| a picture in a DOCX | a figure block holding its alt text and its caption; no text is read from the picture | R267 |
+| a text box in a DOCX | its paragraphs, once, at the place it is anchored | R267 |
+| a line break inside a paragraph of a DOCX | a hard line break | R267 |
+| tracked changes in a DOCX | insertions kept, deletions left out, as the file's final view; the row counts both | R268 |
+| comments in a DOCX | left out; the row counts them | R269 |
 
 - **The row counts figures and formulas,** as it counts dropped headers (`input-kinds.md`, § The
   converter).
@@ -1481,7 +1490,9 @@ refused (`design-rulings.md`, R111).
 14. **The converter's element-by-element output for a DOCX** (links, footnotes, emphasis, a
     picture, text boxes, tracked changes): the notes say it "reads everything" and is pinned by
     golden files, and list no mapping. What "the characters written" are for a DOCX equation is
-    not said (§ 3.2).
+    not said (§ 3.2). **Ruled 2026-12-25** (`design-rulings.md`, R267 to R270; § 3.2). Still the
+    plan's: a floating picture, nested lists, merged cells, content controls, and the names of
+    the row's counts of insertions, deletions and comments.
 15. **Ruled:** numbered files fill a list input in order, a file named after an input wins over
     the body, and two files for one single input refuse the message (`design-rulings.md`, R111;
     § 6.3).

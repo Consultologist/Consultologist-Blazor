@@ -950,6 +950,18 @@ slice 5's plan (`review-delivery.md`, "Left to slice 5's plan"), and it decides 
 **Ruled 2026-12-24:** Copy copies the composed text, as at 31, so what is copied hashes to
 `composedHash` (`design-rulings.md`, R188).
 
+**Ruled 2026-12-25** (`design-rulings.md`, R288 and R289):
+
+- **Who hashes a copy.** For the Copy button, and for a selection that covers the whole text,
+  the Web sends `{ "kind": "copy", "deliverable": … }` and the Api writes the row's
+  `composedHash`. For a part, the browser hashes the selected text (SHA-256 over UTF-8, the
+  browser's own function) and sends `{ "kind": "copy_partial", "deliverable": …, "textHash": … }`.
+  The text is never sent. Not tried: telling a whole selection from a part in a browser.
+- **A copy before the seal.** While the job is `delivering` the copy goes ahead, the Api
+  answers that the record is not sealed yet, and the page retries until the seal. The entry's
+  time is the time it was recorded. The copy is missing from the log if the page is closed
+  before the seal.
+
 ## 8. The log of events after the seal
 
 - **Events after the seal go into a log beside the sealed record.** The record is never

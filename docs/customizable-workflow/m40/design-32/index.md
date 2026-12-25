@@ -4,7 +4,7 @@ This folder is the design of specVersion 32 of the workflow package format, as o
 documents. It was written on 2026-12-21 from the planning notes in the folder above
 (`docs/customizable-workflow/m40/`), which stay the record of how each decision was made.
 
-**State: a first draft, revised for the owner's rulings R1 to R261, and read once by
+**State: a first draft, revised for the owner's rulings R1 to R290, and read once by
 independent reviewers (2026-12-22, `../design-review.md`).** Nothing in it is built. It states
 only what the notes rule, with the ruling cited beside each statement, and says "Not ruled"
 wherever the notes are silent. Part 10 gathers every such gap. Read `CONVENTIONS.md` for the
@@ -82,7 +82,7 @@ features with no user in 32, the evaluator and standard-component swaps, the swi
 combines classifiers (designed, measured later), in-app editing of a deliverable (#1616,
 Milestone 41), the Editor and every screen beyond the smallest (Milestone 41), retiring 31
 (#1450, Milestone 41), a packaged PDF converter (#1565), and the pairing of two lists (#1485,
-which moves to Milestone 44 when the owner gives the word; `design-rulings.md`, R116).
+which is in Milestone 44 on GitHub (read 2026-12-25); `design-rulings.md`, R116).
 `triage.md` lists the issues and the milestone GitHub holds each in.
 
 ## How far to trust this draft
@@ -116,8 +116,8 @@ which moves to Milestone 44 when the owner gives the word; `design-rulings.md`, 
   and ruled the other 11: 10 as R65 to R70, and E29 as R71 to R76. The parts state all of them.
   So 76 of the 95 were settled, with nineteen left to a slice's plan.
 - **On 2026-12-23 the owner ruled thirteen of those nineteen, and other points,** as R121
-  to R163; two of the nineteen were found already ruled, and R163 closed E86. Two are
-  left, E18 and E26 (E76 was ruled on 2026-12-24, R203), and none of the 95 waits on the owner.
+  to R163; two of the nineteen were found already ruled, and R163 closed E86. None is
+  left (E76 was ruled on 2026-12-24, R203, and E18 and E26 on 2026-12-25, R267 to R270 and R275), and none of the 95 waits on the owner.
 - **R77 to R85 followed the same day:** six points left over (stated in the parts), and three
   on how things are settled later: the SNOMED server's write routes (R83), the pairing
   operation's own round (R84) and the 63 clinician sentences (R85).
@@ -135,14 +135,14 @@ which moves to Milestone 44 when the owner gives the word; `design-rulings.md`, 
   `retrieve` node goes in the request's body (R104); an input whose extraction gives Markdown
   is model-derived (R110); the email door keeps numbered files and the rule that a named file
   wins over the body (R111); `pair` and `join` leave 32, pairing stays refused as at 31, and
-  #1485 moves to Milestone 44 when the owner gives the word (R116). With them all 28 findings
-  that needed a ruling are ruled. **The rulings then ran from R1 to R120; they now run to R261.**
+  #1485 moves to Milestone 44 (R116; it is there on GitHub, read 2026-12-25). With them all 28 findings
+  that needed a ruling are ruled. **The rulings then ran from R1 to R120; they now run to R290.**
 - **Part 10 lists 215 entries, and they are not all open.** As first counted it holds 95
   decisions (one of them a contradiction, none on patient data), 58 items left to a slice's
   plan, 50 to measure or check, 7 owed by an earlier ruling, and 5 disagreements between the
-  parts or with part 01, one of them closed. Of the 95 decisions, 93 are settled and their rows
-  say so. **Two are left:** E18 and E26, which wait on building. E76 was ruled on 2026-12-24
-  (R203). The other four counts are those of the register as first written.
+  parts or with part 01, one of them closed. Of the 95 decisions, all are settled and their rows
+  say so. E26 was the last (R275, 2026-12-25). E76 was ruled on 2026-12-24
+  (R203) and E18 on 2026-12-25 (R267 to R270). The other four counts are those of the register as first written.
   Its § 6 maps each entry of the first version to the ruling that settled it.
 - **The counts** are those of `audit.md`'s corrected table. The fixture packages are the
   thirteen public packages and twelve test packages; packages owned by accounts were not read.

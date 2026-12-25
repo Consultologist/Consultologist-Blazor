@@ -4,10 +4,11 @@
 #
 # This file is only a source. factoryctl reads the root-owned copy on the build server, never
 # this one. Nothing here is installed, and no account, key or token exists for it yet.
-# Every value marked OWNER is the owner's to decide or confirm; the others follow the rulings
+# The owner ruled its values on 2026-12-25 (design-rulings.md, R266). One value is still the
+# owner's to set, marked OWNER: the ntfy topic, in the server's copy only. The others follow the rulings
 # of 2026-12-16 (SESSION-LOG.md, session 15) or factoryctl's own defaults.
 #
-# Install, once the OWNER values are set:   sudo factoryctl init config file m40 <this file>
+# Install, once factoryctl 0.4.0 is here (R265) and the topic is set:   sudo factoryctl init config file m40 <this file>
 # Approve area 00's plan, once it is on main:
 #   sudo factoryctl add plan m40 00 docs/customizable-workflow/m40/plan-01-scaffold.md
 #
@@ -15,7 +16,7 @@
 format = 3
 
 [accounts]
-# OWNER: the two server accounts. factoryctl 0.3.0 runs one build per server, and this
+# The two server accounts (R266). factoryctl 0.3.0 runs one build per server, and this
 # server has the test build installed; 0.4.0's milestone is "Several builds on one server".
 build = { user = "m40-build", home = "/home/m40-build" }
 driver = { user = "m40-driver", home = "/home/m40-driver" }
@@ -24,7 +25,7 @@ driver = { user = "m40-driver", home = "/home/m40-driver" }
 title = "Milestone 40"
 repository = "Consultologist/Consultologist-Blazor"
 checkout = "/home/m40-build/Projects/Consultologist-Blazor"
-deploy_key = "blazor"                                   # OWNER: the alias of the repository's deploy key
+deploy_key = "blazor"                                   # R266: the aliases of Milestone 39
 worktrees = "/home/m40-build/Projects/Consultologist-Blazor-worktrees"
 base_branch = "main"
 stop_on_base_change = true
@@ -47,7 +48,7 @@ needs_decision = "needs-decision"
 
 [gate]
 owner = "Tauheed-Elahee"
-session_account = "Consultologist-Factory"              # OWNER: the machine account the sessions' token belongs to
+session_account = "Consultologist-Factory"              # R266; not checked: that it can push to the four repositories
 required_checks = ["test", "e2e"]                       # the two jobs of .github/workflows/tests.yml
 accepted_conclusions = ["success", "skipped", "neutral"]
 merge_method = "merge"
@@ -74,8 +75,8 @@ plugins = ["superpowers@claude-plugins-official", "csharp-lsp@claude-plugins-off
 skills_refused = ["superpowers:brainstorming"]
 
 [sessions]
-max_sessions = 3                                        # OWNER
-wait_minutes = 30                                       # OWNER
+max_sessions = 8                                        # R266
+wait_minutes = 30                                       # R266
 limit_wait_hours = 192
 claude_args = []
 stop_on_skill_choice = false
@@ -84,3 +85,19 @@ stop_on_skill_choice = false
 binds = ["/home/m40-build/Projects"]
 read_only_binds = {}
 playwright_browsers_path = "/opt/ms-playwright"
+
+# Added 2026-12-25: the three sections below are required by format 3 and were missing from
+# the first proposal, which factoryctl would have refused.
+[notify]
+method = "ntfy"                                         # R266
+ntfy_topic = "<a topic nobody can guess>"               # OWNER: never written here; this repository is public
+ntfy_server = "https://ntfy.sh"
+silent_hours = 6                                        # as Milestone 39
+
+[doctor]
+checks = [
+  { name = "playwright-browser", command = "ls -d /opt/ms-playwright/chromium_headless_shell-*", fix = "copy the browser folder into /opt/ms-playwright, root-owned ([home] playwright_browsers_path)" },
+]
+
+[paths]
+state = "/home/m40-driver/.local/state/factoryctl"

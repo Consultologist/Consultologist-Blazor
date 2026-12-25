@@ -491,7 +491,11 @@ statement in the five groups below is not tried on any package:** no fixture def
 > a function, each with its own sentence: a `detect` or `retrieve` node; the placement of a
 > macro that has a `classifier`; and a `call` argument that is a whole snippet folder. **The
 > group "Gates across a call" (E55) stays in force,** since gates are derived for every node.
-> Not ruled: the three sentences, and the milestone that lifts the refusals.
+> **Ruled 2026-12-25** (`design-rulings.md`, R271 to R274): the three sentences are
+> "Function '<f>' holds node '<n>', a <detect | retrieve> node; functions hold neither at specVersion 32: place it at the package's top level and pass its value in.";
+> "Function '<f>' places macro '<m>', which has a classifier; at specVersion 32 such a macro is placed only at the package's top level.";
+> "Node '<n>' passes the whole folder snippet.<folder> to function '<f>'; at specVersion 32 a call takes one snippet: pass snippet.<folder>.<item>."
+> No milestone is named for lifting the refusals; they are lifted when a real package needs one.
 > No stored version in production defines a function or has a `call` (read 2026-12-25 by the
 > other agent: 182 versions, none).
 
@@ -822,6 +826,19 @@ a list.
   slice 4's: how a reader inside a loop is written there.
 - **The gate code belongs in the shared format library,** so the Editor's preview (Milestone 41,
   #1558) uses the same code as publish (#1547, § 4).
+
+**Ruled 2026-12-25** (`design-rulings.md`, R281): a reader inside a loop is one `readers`
+entry whose `needs` is the `some` rule over the loop's list; the rule is `true` when the
+reader has no condition of its own, and for a folder loop it is the `or` of one condition for
+each item. A generated classifier's `if` holds the macro's `if`; its one reader is the placing
+node, with `needs` the `or` of the `if`s above its placements, or `null` when a placement
+sits in the body. Not tried on a package.
+
+```json
+"readers": [ { "reader": "node.sections.draft",
+  "needs": { "some": [ { "var": "input.sections.value" },
+                       { "===": [ { "var": "item.value.kind" }, "urgent" ] } ] } } ]
+```
 
 ### 7.9 What the record says when a node is skipped
 

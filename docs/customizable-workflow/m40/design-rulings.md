@@ -2717,3 +2717,200 @@ three as recommended.
 
 With R254 these close K35. The shape of `resolve.json`'s placement list is still left to
 slice 5's plan.
+
+### Three checks, 2026-12-25 (no ruling)
+
+Made when the owner asked what of the unmeasured list could be checked now.
+
+- **The extraction check, fourth day** (R89; 2026-12-25, 13:37 UTC, 3.5 days after the
+  first). The same two fictional files, Document Intelligence `prebuilt-read` and
+  `prebuilt-layout` (2024-11-30) and Content Understanding `prebuilt-layout` (2025-11-01,
+  `processingLocation=geography`). Six file-and-model pairs, five runs each since
+  2026-12-22, one distinct result each. Still owed: later days, over weeks and not hours.
+- **Whether the model wrote a macro's text itself** (left open by `model-trials.md`).
+  Searched in the 416 saved replies of the marker trial, by word match; no new call was
+  made. The clinic's telephone number: 0 of 128 replies with that marker hold a telephone
+  number. Bone health: 59 of the 152 replies with that marker use a word of bone health,
+  every one on a note that itself speaks of it (notes 1, 3, 5, 6, 7, 8); none of the 38
+  replies on notes 2 and 4 does. Not shown: the follow-up advice, since the letter covers
+  follow-up anyway and a word match cannot tell the two apart.
+- **`ApiMock` and a second set of fixtures** (the scaffold plan's "not verified").
+  Read in `tests/Consultologist.Web.E2E.Tests/ApiMock.cs`: `Api31` holds each served body
+  (`Package`, `StartChecks`, `Content`, `AccountMe`, `Jobs`, `Job`, `Rows`, `Record`,
+  `Engine`) as a member a test can set, so a 32 test sets them from `Fixtures32`. One place
+  is fixed: `RowText(key)` returns `Fixtures31.RowText(key)`. A 32 test that opens a row's
+  text needs that member made settable; the file is test code and is not protected.
+
+
+### The two licence points left from 2026-12-24, set out as a reading (2026-12-25; no ruling)
+
+Read by the agent in the saved texts of the Canadian National Release agreement and the
+Affiliate agreement (April 2023). A reading of documents, not legal advice.
+
+- **Are clinicians "End Users", with the register and the notice that follow?** An End
+  User is "a third party user of a Licensee Product". The Affiliate agreement's Licensee
+  Products are "products distributed or licensed by the Licensee that (1) include or
+  interoperate with the International Release ... or (2) read or write records or other
+  data that is encoded using SNOMED CT"; the Canadian definition has only "include".
+  - **A person who receives a letter** with SNOMED codes in it is, on the agent's reading,
+    under clause 2.2.5 (messages to third parties that hold only identifiers and
+    descriptions), and is not an End User.
+  - **An account holder who uses the app** may be one under the Affiliate agreement's wider
+    definition, since the app looks concepts up and writes coded data. Neither text says
+    whether a hosted service is "distributed or licensed".
+  - **If they are:** each gets a sub-licence on clause 2.5's terms; a register holds each
+    one's legal name and registered office, the product, and the release's version (8.8);
+    the set notice is shown (8.3.1), with the version and date of both releases (8.3.2).
+- **The yearly statement of clause 7.3** covers "the Licensee's activities in Non-Member
+  Territories". Use is in Canada only, so it would say there are none. The clause says
+  "shall, at least once in each calendar year, submit a statement" and has no exception for
+  none. Not found: the form Infoway takes it in, or whether its yearly re-acceptance of
+  the agreements serves. Not checked: that Canada is listed as a Member Territory today.
+- **Neither is a design point of 32,** except one: if the notice and the release's version
+  and date must be shown, a screen shows them, and screens beyond the smallest are
+  Milestone 41's.
+
+### Four points ruled on 2026-12-25, each as recommended (R262 to R265)
+
+- **R262. The provenance contract's `version` on `m40-build` is `v2027.01.1`.** The scaffold
+  plan's D15 is now the owner's.
+- **R263. The extraction check (R89) runs once in each session from here,** on the same two
+  fictional files. It stays owed for as long as the converter slice is not built.
+- **R264. The two licence points go to Infoway in one message,** which the owner sends. The
+  agent drafts it. Nothing in the design changes until Infoway answers.
+- **R265. The Milestone 40 build waits for factoryctl 0.4.0,** which lets several builds
+  share one server. `fctest` stays installed. Held state: "build waits for 0.4.0".
+
+Found the same day while reading for the config's OWNER values: the first proposal of
+`factoryctl-m40.toml` lacked three sections that format 3 requires (`[notify]`, `[doctor]`,
+`[paths]`). They are added. The ntfy topic is a shared secret and this repository is
+public, so the file holds a placeholder and the topic is set only in the server's copy.
+
+### The config's values, and a Word file's elements, ruled 2026-12-25 (R266 to R270)
+
+Each as recommended. Read first for R266: factoryctl's configuration page, the installed
+`fctest` config, and the last 15 runs of the checks on GitHub (about 5 minutes, 14 at most).
+Read first for R267 to R270: part 02 § 3.1 (the engine reads a Word file itself, with the
+Open XML SDK), the pipeline's extensions (`input-kinds.md`), and `docx-measurement.md`.
+
+- **R266. The build's config values.** Accounts `m40-build` and `m40-driver`, each with its
+  own home. Deploy key aliases `blazor`, `package-format`, `agents`, `provenance`. Session
+  account `Consultologist-Factory`; not checked: that it can push to the four repositories.
+  `max_sessions` 8, `wait_minutes` 30, `check_minutes` 60. Notifications by ntfy on the
+  public server, `silent_hours` 6, with a topic the owner chooses and writes only in the
+  server's copy.
+- **R267. What the converter writes for a Word file's plain elements.** Bold and italic:
+  `**…**` and `*…*`. Underline, strikethrough, highlight and colour: the text, with no mark.
+  A link to `http`, `https` or `mailto`: a Markdown link; any other link: its text only. A
+  footnote or an endnote: a Markdown footnote, numbered in the order of the text. A picture:
+  a figure block holding its alt text and its caption; no text is read from the picture. A
+  text box: its paragraphs, once, at the place it is anchored. A line break inside a
+  paragraph: a hard line break.
+- **R268. Tracked changes:** insertions are kept and deletions are left out, as the file's
+  final view, and the extraction's row counts both.
+- **R269. Comments** are left out, and the row counts them.
+- **R270. An equation** is written on one line as characters: a fraction as `(a+b)/2`, a
+  superscript with `^`, a subscript with `_`, a root as `√(…)`; any other construct as its
+  characters in order.
+
+These settle E18. Not ruled, and left to the converter plan's golden files: a floating
+picture, nested lists, merged cells and content controls in a file saved by Word; the
+names of the row's three new counts (insertions, deletions, comments).
+
+### R256's sentences, list bounds, and a contradiction in the source, ruled 2026-12-25 (R271 to R276)
+
+Each as recommended. Read first: 31's refusals for functions in `v31/sentences.json`
+(S04-054, S04-062, S06-015), and part 03 § 12.
+
+- **R271.** A `detect` or `retrieve` node inside a function is refused with: "Function '<f>' holds node '<n>', a <detect | retrieve> node; functions hold neither at specVersion 32: place it at the package's top level and pass its value in."
+- **R272.** A macro with a classifier placed inside a function is refused with: "Function '<f>' places macro '<m>', which has a classifier; at specVersion 32 such a macro is placed only at the package's top level."
+- **R273.** A whole snippet folder as a `call` argument is refused with: "Node '<n>' passes the whole folder snippet.<folder> to function '<f>'; at specVersion 32 a call takes one snippet: pass snippet.<folder>.<item>."
+- **R274. No milestone is named for lifting R256's refusals.** They are lifted when a real
+  package needs one. The agent drafts one issue saying so; it is posted on the owner's word,
+  in no milestone. Not posted.
+- **R275. Milestone 40 adds no bound on list operations** beyond the 1,000 expression nodes
+  and the 32 levels. The operations' plan times a rule over a 200-item list, nested twice,
+  on the engine's evaluator, and a bound returns to the owner only if that is slow. This
+  settles E26, the last of the 95 decisions. Not read: what bounds the length of a list
+  from an agent's reply or from a rows input.
+- **R276. A source that contradicts itself has no rule of the engine's.** The design says in
+  plain words what was measured: the classifier answers from the later, more specific
+  statement and names the contradiction in its reason (8 of 8 on the stand-in). An author
+  who wants `null` for a contradiction says so in the question.
+
+The three sentences are for an author and join the sentence review of slice 6 (K46) as
+ruled text.
+
+### The shapes left to plans, ruled 2026-12-25 (R277 to R289)
+
+Each as recommended. Read first, through a subagent: 31's `resolve.schema.json` and
+`lock.schema.json` and a golden of each; 31 part 08 on `units` and the delivery row;
+`RecordRowStore.cs`, `RecordBlobStore.cs` and `RecordSealer.cs`; the Web's Copy code
+(`DeliverableRow31.razor`, `RunView31.razor`); and what R173 to R203, R233, R259 and R260
+already rule. Found: K41 was fully ruled by M14, and K20 mostly by R233.
+
+- **R277.** `requires.models` is shaped like `requires.agents`; `bindings` leaves
+  `resolve.json`; `lock.json` keeps 31's shape; `documentVersion` is 2 in both. Not checked:
+  whether the four catalogue files share one repository and tag.
+- **R278.** `keptBecause` is always written on a leaf, and `null` on one that is not kept.
+- **R279.** `requires.features`: 31's five with R195's spellings, and `file_inputs`,
+  `extraction`, `macro_classifiers` and `always_run`.
+- **R280.** The stand-in is one model entry, `standin_model`, closed weight, named by all
+  five agents.
+- **R281.** Gates in `resolve.json`: a reader inside a loop is one `readers` entry whose
+  `needs` is the `some` rule; a generated classifier's `if` holds the macro's `if`, and its
+  one reader is the placing node.
+- **R282.** A node's `placements` list: 31's entry, plus `number` from 1 for each site in the
+  node, and `within` as the whole chain of `{ site, number }`, outermost first, `[]` for the
+  body.
+- **R283.** A `units` entry gains `number`; only what was placed is listed.
+- **R284.** A log entry: eight common members, one struct for each kind with the others
+  `null`; a `delivery` entry is one destination with `account` `null`; `copy` and
+  `copy_partial` share `copy: { textHash }`.
+- **R285.** An entry's hash covers the entry in the record's canonical form, without its own
+  `hash` and with `previousHash`.
+- **R286.** Each entry is a row keyed by its number; a writer that finds the number taken
+  reads again and retries; `GET ConsultGenerationJobs/{jobId}/Events` serves them.
+- **R287.** "Download record" is a zip of `record.json`, the sealed bytes unchanged, and
+  `events.json`.
+- **R288.** For a whole copy the Web sends the kind and the deliverable and the Api writes
+  `composedHash`; for a part the browser hashes the selection and sends only the hash.
+- **R289.** A copy before the seal goes ahead; the Api answers "not sealed yet" and the page
+  retries until the seal.
+
+The examples are in part 05 § 7.8, part 07 § 7 and part 08 §§ 6, 9.3 and 12. Left to the
+plans: the closed schemas for 32, the conformance cases, and the Web's code for the
+selection and the retry. Not read: 31 part 07 in full; whether History shows a note as
+rendered text or as Markdown source, which bears on R288.
+
+Also read on GitHub the same day: #1485 is already in Milestone 44, so the move R116 names
+is made; the design's two places that said otherwise are corrected.
+
+### Parts and snippets recorded as macros are, ruled 2026-12-25 (R290)
+
+The owner's own ruling, after asking what R283's gaps were for. Read first: 31 part 08's
+`units` member (`sent` is `false` for a snippet placed into a macro's body, so it cannot
+serve as the mark of a placement not made), and part 08 § 6.1 on macro rows.
+
+- **R290. `units` holds one entry for every placement of a part or a snippet,** placed or
+  not. Each entry gains `placed`. `resolve.json`'s `placements` list holds parts, snippets
+  and macros: `units` matches its part and snippet entries one for one, in the list's
+  order and with the same `site` and `number`; its macro entries are matched by the macro
+  rows, not by `units`. An
+  entry not placed has `placed` `false`, `hash` `null` and `sent` `false`; the reason is in
+  the row's `decisions`. This changes R283, which listed only what was placed.
+
+```json
+"units": [
+  { "site": "part.short_visit", "number": 1, "placed": false, "hash": null, "sent": false },
+  { "site": "snippet.advice.rest", "number": 1, "placed": false, "hash": null, "sent": false },
+  { "site": "part.short_visit", "number": 2, "placed": true, "hash": "sha256:5be1", "sent": true }
+]
+```
+
+Counted by text match in the fixtures: the most placements in one file is 8
+(`example-macros-warnings`, `nodes/summary.md`), so the longer list is far from the row's
+1 MiB. Not read: how the migration's proof treats the new entries; they are a difference
+between a 31 record and a 32 one, for the list of allowed differences in the plan that
+builds placements. Not ruled: whether a deliverable's or a renderer's placements are
+listed the same way; `units` is on agent rows.

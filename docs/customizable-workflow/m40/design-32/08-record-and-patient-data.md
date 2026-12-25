@@ -509,7 +509,8 @@ or not it is placed in a given run (`placements.md`, "Numbers").
   (`placements.md`, "The record"). 31's id is `<row key>/macro:<macro id>`
   (31 part 08 § 2.3).
 - **A placement that is not placed still has a row saying so.** The rows have no gaps; only the
-  prompt does (`placements.md`, "Numbers").
+  prompt does (`placements.md`, "Numbers"). Parts and snippets follow the same rule in the
+  node row's `units` (`design-rulings.md`, R290).
 - **An agent node's own row has `markerSentence`,** written on every such row: `engine` when
   the engine's marker sentence was sent, `author` when the author's own was, and `not_sent`
   when no marker was offered in the run. The sentence's text is not in the row
@@ -533,7 +534,7 @@ node.draft_plan/macro:follow_up_advice:2    not offered: part short_visit was no
                                             decisions: the macro's if, the part's if
 ```
 
-- **Not ruled:** how a part's placements appear in the record (`units` entries with their
+- **Ruled 2026-12-25 (`design-rulings.md`, R283; the end of this section).** Was not ruled: how a part's placements appear in the record (`units` entries with their
   numbers), left to the placements plan (`placements.md`, "Left to the plan"); and how the
   record shows the node's marker sentence (`macros-round.md`, "Left to that plan").
 - **Not measured:** a numbered marker on a model. The plain marker was placed correctly 12 times
@@ -550,6 +551,29 @@ node.draft_plan/macro:follow_up_advice:2    not offered: part short_visit was no
   would make the mark depend on the package still being readable.
 - **Ruled:** a site's `loop` becomes `loops`: a list of the same strings, outermost first, `[]`
   for none (`design-rulings.md`, R174).
+
+**Ruled 2026-12-25** (`design-rulings.md`, R283): a `units` entry keeps 31's members and gains
+`number`, the number of the placement in `resolve.json`: `{ "site": "part.short_visit", "number": 2, "hash": "sha256:…", "sent": true }`.
+`units` lists only what was placed, as at 31, so its numbers may have gaps.
+
+**Changed the same day** (`design-rulings.md`, R290): parts and snippets are recorded as macros
+are. `units` holds one entry for every placement of a part or a snippet that the node's text
+could make, placed or not, so its numbers have no gaps. Each entry gains `placed`.
+`resolve.json`'s `placements` list holds parts, snippets and macros. `units` matches its part
+and snippet entries one for one, in the list's order and with the same `site` and `number`;
+its macro entries are matched by the macro rows (§ 6.1), not by `units`. So every entry of
+the list is shown in the record of a run, in one place or the other. An entry that was not placed has `placed` `false`,
+`hash` `null` and `sent` `false`; why it was not placed is in the row's `decisions`, as for a
+macro's row. `sent` keeps 31's meaning: `false` for a snippet placed into a body that is not
+sent to the model.
+
+```json
+"units": [
+  { "site": "part.short_visit", "number": 1, "placed": false, "hash": null, "sent": false },
+  { "site": "snippet.advice.rest", "number": 1, "placed": false, "hash": null, "sent": false },
+  { "site": "part.short_visit", "number": 2, "placed": true, "hash": "sha256:5be1", "sent": true }
+]
+```
 
 ## 7. What is kept for life, and what is dropped after seven days
 
@@ -916,6 +940,43 @@ days (`design-rulings.md`, R107). Entries 1 to 3 stay, with the reason's hash in
   and record blob of its jobs, which is ruling 19's first case; at 32 the same closure must
   delete the log (`../register-sort.md`, "The 16 checks").
 
+**Ruled 2026-12-25** (`design-rulings.md`, R284 to R287):
+
+- **An entry has eight common members** (`number`, `kind`, `atUtc`, `account`, `deliverable`,
+  `previousHash`, `hash`) and one struct for each kind, `release`, `delivery` and `copy`, with
+  the others `null`. `release.block` is `check_failed` or `check_not_run`. A `delivery` entry
+  is one destination, holds the delivery row's members with `bodyHash` and `attachments`, and
+  has `account` `null`, since the engine sent it. `copy` and `copy_partial` share
+  `copy: { "textHash": … }` (R284).
+
+```json
+{ "number": 1, "kind": "release", "atUtc": "2027-02-03T14:05:11Z",
+  "account": { "id": "a1b2", "email": "clinician@example.org" },
+  "deliverable": "deliverable.note",
+  "previousHash": "sha256:0f3a", "hash": "sha256:91c2",
+  "release": { "block": "check_failed", "check": "check.coverage", "reasonHash": "sha256:7d10" },
+  "delivery": null, "copy": null }
+```
+
+```json
+{ "number": 2, "kind": "delivery", "atUtc": "2027-02-03T14:05:13Z", "account": null,
+  "deliverable": "deliverable.note", "previousHash": "sha256:91c2", "hash": "sha256:c44e",
+  "release": null,
+  "delivery": { "kind": "email", "result": "sent", "reason": null,
+                "attempts": [ { "atUtc": "2027-02-03T14:05:13Z", "outcome": "sent", "error": null } ],
+                "bodyHash": "sha256:5be1", "attachments": [ { "name": "note.pdf", "hash": "sha256:a902" } ] },
+  "copy": null }
+```
+
+- **An entry's `hash` covers the entry in the record's canonical form,** without its own
+  `hash` member and with `previousHash` (R285). Not read: the canonical form's definition.
+- **Each entry is one row in the record's table, keyed by its number.** A writer inserts the
+  next number; if another writer took it, the table refuses the insert, and the writer reads
+  again and retries. So the order is the order of the writes, and no lock is written.
+  `GET ConsultGenerationJobs/{jobId}/Events` serves the entries (R286).
+- **"Download record" gives a zip of two files:** `record.json`, the sealed bytes unchanged,
+  and `events.json` (R287). The sealed bytes still hash to `recordHash` with any SHA-256 tool.
+
 ## 10. The rerun comparison
 
 Up to version 30 a rerun was compared with its source job. At 31 nothing is compared. 32
@@ -1200,6 +1261,45 @@ A `for` node's entry, the same way:
 - **`documentVersion` of each document at 32,** and the new entries of the closed
   `resolve.schema.json` (`reconciliation.md`, point 5; `producers.md`, round 5, "Left for the
   plan").
+
+**Ruled 2026-12-25** (`design-rulings.md`, R277 to R280, R282):
+
+- **`requires.models` is shaped like `requires.agents`:** a name to its exact version, `{}` for
+  none. **`bindings` leaves `resolve.json`,** since each node's entry carries its `using`.
+  `lock.json` keeps 31's shape and pins the catalogues by release. `documentVersion` is 2 in
+  both documents (R277).
+
+```json
+"requires": {
+  "spec": "32",
+  "agents": { "draft_note": 3 },
+  "detectors": { "health_text": 1 },
+  "services": { "snomed_search": 2 },
+  "models": { "drafting_model": 2, "health_text_model": 1 }
+}
+```
+
+- **`keptBecause` is always written on a leaf,** and is `null` on a leaf that is not kept (R278).
+- **`requires.features` at 32** holds 31's five with R195's spellings and four new values:
+  `file_inputs` (an input that takes a file), `extraction` (an input with `source.extract`),
+  `macro_classifiers` (a macro with a `classifier`) and `always_run` (a node with `alwaysRun`)
+  (R279). Not read: every part for a fifth.
+- **The stand-in is one model entry, `standin_model`,** closed weight, written in R75's shape
+  with `weights.open` `false` and the other weight and software members `null`, and named by
+  all five agents (R280). Not read: the deployment's model version.
+- **A node's `placements` list** keeps 31's entry and gains `number`, counted from 1 for each
+  site in the node; `within` is the whole chain, a list of `{ site, number }`, outermost
+  first, and `[]` for the body. Entries are in template order (R282).
+
+```json
+"placements": [
+  { "site": "part.short_visit", "number": 1, "within": [],
+    "if": { "===": [ { "var": "input.visit_kind.value" }, "short" ] }, "plainConverts": [], "form": null },
+  { "site": "macro.follow_up_advice", "number": 1, "within": [], "if": null, "plainConverts": [], "form": "block" },
+  { "site": "macro.follow_up_advice", "number": 2,
+    "within": [ { "site": "part.short_visit", "number": 1 } ], "if": null, "plainConverts": [], "form": "block" }
+]
+```
 
 ## 13. What applies to 32 jobs only
 

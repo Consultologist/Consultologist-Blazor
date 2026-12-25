@@ -989,8 +989,10 @@ has no formatter.
 **Not measured:** the cost for each element of a list operation. A `filter` over a long list runs
 inside the evaluator's lock, and the engine builds a data object for each element
 (`producers.md`, "Facts found on 2026-12-06" and round 6, "Left for the plan"; `reconciliation.md`,
-point 11). **Not ruled:** a bound on the length of a list a list operation walks, or on how deep
-list operations nest, beyond the two bounds above.
+point 11). **Ruled 2026-12-25** (`design-rulings.md`, R275): Milestone 40 adds no bound on the length of
+a list a list operation walks, or on how deep list operations nest, beyond the two bounds
+above. The plan for the operations times a rule over a 200-item list, nested twice, on the
+engine's evaluator; a bound returns to the owner only if that is slow.
 
 ## 13. The printer, the evaluator and the record
 

@@ -1340,6 +1340,44 @@ none of its 182 versions defines a function or has a `call`.
 note for a quoted node with several texts is `several_texts` with its reads as `reasons`
 (R261). K35 is closed.
 
+**Three checks made on the owner's question of what can be checked now** (2026-12-25; no
+ruling). The extraction check's fourth day (R89, 13:37 UTC, 3.5 days after the first): all
+six file-and-model pairs gave the hash of every earlier run, five runs each. The saved
+replies of the marker trial were searched for a macro's own text: no reply wrote a
+telephone number, and no reply on a note that says nothing of bone health wrote of it.
+`ApiMock` was read: every body it serves can be set by a test, except a row's text, which
+is tied to `Fixtures31`.
+
+**R262 to R265** (2026-12-25): the provenance version `v2027.01.1` is kept; the extraction
+check runs once each session; the two licence points go to Infoway in one message the
+owner sends; the build waits for factoryctl 0.4.0. The config proposal gained the three
+sections it lacked (`[notify]`, `[doctor]`, `[paths]`). Two measurements were started on
+the owner's word: the converter's output for each element of a Word file (for E18), and
+the question after or before the body on 40 new fictional notes.
+
+**Both measurements are back** (2026-12-25). The Word file: `docx-measurement.md`; it is a
+comparison only, since at 32 the engine reads a Word file itself. E18 is put to the owner in
+four questions, with the config's seven; none is answered yet. The question's place: 79 of
+80 pairs the same after and before, so no difference is shown (`model-trials.md`).
+
+**R266 to R270** (2026-12-25): the config's values (accounts, aliases, session account, 8
+sessions, 30 minutes, ntfy); and E18, what the converter writes for each element of a Word
+file, with tracked deletions and comments left out and counted. One of the 95 decisions is
+left, E26.
+
+**R271 to R276** (2026-12-25): the three refusal sentences of R256; no milestone named
+for lifting them, with one issue to draft; no new bound on list operations (E26, the last
+of the 95 decisions); no engine rule for a source that contradicts itself.
+
+**R277 to R289** (2026-12-25): the shapes left to plans: `requires.models` and the
+features list, the stand-in's entry, gates and the placement list in `resolve.json`,
+`units`, the log's entries, storage and download, and how a copy is hashed and recorded.
+K9, K10, K20, K29, K33b, K33c, K36, K39 and K41 are closed. #1485 was found already in
+Milestone 44.
+
+**R290** (2026-12-25, the owner's own): parts and snippets are recorded as macros are;
+`units` lists every placement, placed or not, with `placed`. It changes R283.
+
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
 account's own 31 package is migrated first, the two agents with the tool are deleted and

@@ -1106,6 +1106,11 @@ the tool. Until that slice it is in the 32 catalogue (§ 3.3).
   format's description says so. At 31 the `judgement` agent was told to answer `false` then, so
   "no" and "could not tell" differed only in the `reason`, which is open text and is dropped
   after seven days (`producers.md`, round 8).
+- **A source that contradicts itself has no rule of the engine's** (`design-rulings.md`, R276).
+  Measured on the stand-in on 2026-12-25: where a note said one thing and later the
+  opposite, the classifier answered from the later, more specific statement and named the
+  contradiction in its `reason`, 8 times of 8 (`../model-trials.md`). An author who wants
+  `null` for a contradiction says so in the question. Not checked on any other model.
 - **On a judgement's `answer` a rule may write four forms only:** `=== true`, `=== false`,
   `=== null` and `!== null` (`design-rulings.md`, R65).
 - **Publish refuses every other read of the answer in a rule:** `!== false` and a bare `!`

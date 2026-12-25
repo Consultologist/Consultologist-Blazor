@@ -27,7 +27,7 @@ Read from GitHub and the repository on 2026-12-25.
 | Measure | Value |
 |---|---|
 | The design | 15,289 lines in ten parts: 1.46 times 31's |
-| Rulings | R1 to R255, and the rounds before them |
+| Rulings | R1 to R255 when this was counted (R261 since), and the rounds before them |
 | Issues in the six slices | 45 (`triage.md`) |
 | Outside services a job will call | four: the document converter, the reader for scans, the language detector, the SNOMED lookup. 31 called none but the model |
 | Catalogues | four: agents, models, services, detectors. 31 had one |

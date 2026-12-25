@@ -163,3 +163,41 @@ the fact asked for. `source` is an `enum` of the node's two reads
 | New | A quote from a Markdown source loses its markup under `plaintext`'s description |
 | New | A quoted node that reads two texts cannot name the source unless something in the prompt tells them apart |
 | New | `ordered: true` with the prompt's order against the places asked fails on every run, and publish cannot see it |
+
+## A larger trial of the question's place (2026-12-25, later the same day)
+
+Ordered by the owner, since the first trial had too few notes to say. Run through a
+subagent on the stand-in (`gpt-5.6-sol`, effort `low`, `store: false`, no tools), with the
+first trial's instructions and reply shape. The quote's description was the old one, not
+R252's. Scripts and replies: `/home/factory/Projects/M40/scratch-trials/` (`order_notes.py`,
+`order.py`, `order.json`).
+
+- **Setup.** 40 new fictional notes of 120 to 151 words, 20 in Markdown and 20 plain; 24
+  plain cases and 16 hard ones (a relative, a negation, a conditional plan, a contradiction,
+  a past event now over, a near miss). Two questions: "Is the patient allergic to any
+  medication?" and "Does the patient currently smoke?". The expected answers were written
+  before any call. 320 calls (40 notes, 2 questions, 2 places, 2 runs); none failed.
+
+| Measure | Question after | Question before |
+|---|---|---|
+| Right against expected | 154 of 160 | 156 of 160 |
+| Right on the 24 plain notes | 96 of 96 | 96 of 96 |
+| Right on the 16 hard notes | 58 of 64 | 60 of 64 |
+| Reruns that agree | 80 of 80 | 80 of 80 |
+| Tokens in and out, mean | 497 and 58 | 497 and 58 |
+| Quotes given, and found in the note | 125, 121 | 125, 117 |
+
+- **No difference between the two places is shown.** 79 of 80 note-and-question pairs agree.
+  The one that differs: the note says the wife smokes and says nothing of the patient; with
+  the question after the body the model answered `false` twice, and before it `null` twice
+  (`null` was expected). One pair is too few to say anything (sign test, p = 1.0).
+- **A contradiction inside a note is answered, not left `null`,** in both places: "no known
+  drug allergies" and later a daughter's report of anaphylaxis gave `true` four times of
+  four, and the same for smoking. The model takes the later, more specific statement and its
+  reason names the contradiction. The expected `null` was the agent's judgement; a reader
+  could call the model right. Without those two notes the counts are 154 of 156 and 156 of
+  156.
+- **Every quote not found has R252's cause:** bold marks dropped from a Markdown line (12
+  quotes: 4 after, 8 before). Every quote found was exact, with no white space to normalise.
+- **Not checked:** any other model; more than two runs; R252's description; a generated
+  classifier; other questions; longer notes; whether a clinician shares the expected answers.
