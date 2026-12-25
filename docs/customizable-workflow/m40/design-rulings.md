@@ -2910,7 +2910,66 @@ serve as the mark of a placement not made), and part 08 § 6.1 on macro rows.
 
 Counted by text match in the fixtures: the most placements in one file is 8
 (`example-macros-warnings`, `nodes/summary.md`), so the longer list is far from the row's
-1 MiB. Not read: how the migration's proof treats the new entries; they are a difference
-between a 31 record and a 32 one, for the list of allowed differences in the plan that
-builds placements. Not ruled: whether a deliverable's or a renderer's placements are
+1 MiB. **Corrected the same day, after reading part 09 § 7:** the new entries are not an "allowed
+difference". The proof compares a 32 record with a 31 one only in the scaffold and in the
+renames plan's two stages (R197), which end before placements are built; after that there
+is no comparison with 31 (A7, R201). So R290 changes the regenerated snapshots of the
+placements plan's area, listed under *Goldens to review*, and is proved once in the
+engine's suite and once on dev. Not ruled: whether a deliverable's or a renderer's placements are
 listed the same way; `units` is on agent rows.
+
+### Six reads, 2026-12-25 (no ruling)
+
+Made on the owner's word, through a subagent, read-only.
+
+- **The catalogue files.** `agents.json`, `detectors.json`, `services.json` and `models.json`
+  sit in `agents/v32/` of one repository, so under one tag; `keywords.json` is the format
+  registry's (part 01 §§ 1.2 and 1.3). Part 08 § 12.4 read as if `lock.json` held each
+  entry's version; a note there now says R277 stands.
+- **The stand-in's model version.** The service returns `gpt-5.6-sol` and nothing more (416
+  saved replies). `identity.version` cannot be filled from the reply.
+- **How a note is shown.** Create shows it rendered; History shows the Markdown source; the
+  Copy button copies the source on both (`RunView31.razor` 66 to 72, `DeliverableRow31.razor`
+  169 to 171 and 257 to 264). So a hand selection on Create never hashes to `composedHash`.
+- **A list's length.** Nothing bounds the list a list operation walks, at 31 or 32: a rows
+  input has only the file limits (10 MB a file, R183), a reply has `maxItems` only if the
+  author writes it, a snippet folder has the package's 512 files. R275's "1,000 nodes
+  already limit" is true of a rule's size only.
+- **The canonical form** is RFC 8785 (`hash-definitions.md`, line 125). Hashing an entry
+  without its own `hash` is well defined; 31 keeps `recordHash` outside the document.
+- **The session account.** `Consultologist-Factory` has public read only on the four
+  repositories, and Write on the two test ones. Sessions push with deploy keys; the account's
+  token needs Issues and Pull requests read and write, Contents and Metadata read, and the
+  organisation's approval (factoryctl's server page). R266's "can push" was the wrong test.
+- **Found beside them:** how a `detect` node, a `retrieve` node, a generated classifier and
+  an extraction count toward instances and calls is already ruled (R137 to R140; part 05
+  § 2.1). The "gap" note near R136 was written before them. The R136 re-check waits only on
+  the package being rewritten at 32.
+
+### Seven points ruled on 2026-12-25, each as recommended (R291 to R297)
+
+Read first, through a subagent: 31's code for `units` (`RenderTurn.cs`, `RecordRows.cs`),
+part 06 on what a `rendered` node and a deliverable may place, R181's extraction row, part
+02 § 3.2, and the six reads above.
+
+- **R291. R290 holds on a deliverable's row and a `rendered` node's row too,** and R282's
+  `placements` list is written the same way on their entries in `resolve.json`. Only
+  snippets appear there.
+- **R292. The extraction row's three new counts:** `trackedDeletions` and `comments` inside
+  `dropped`; `trackedInsertions` beside `figures` and `formulas`; always written, 0 for a
+  file that is not a Word file.
+- **R293. A picture and a floating text box** go straight after the paragraph that holds it
+  or its anchor, never inside that paragraph.
+- **R294. A content control** writes the text it shows; a check box writes `☒` or `☐`; a
+  control still showing its placeholder writes nothing. Not checked: how the Open XML SDK
+  marks a placeholder.
+- **R295. A hand selection on Create is always recorded as a partial copy,** even when it
+  covers the whole note; only the Copy button records a whole copy. The design says so.
+- **R296. The timing of R275 also uses a rows input at the file limit,** 10 MB.
+- **R297. The stand-in's `identity.version`** is the model version the deployment shows in
+  Azure, read once by the other agent when the catalogue is written; a change of it is a
+  new version of the entry.
+
+Follows with no ruling: nested lists are a real list with their levels, and merged cells a
+grid table (part 02 § 3.2). Not read: a table inside a table's cell; whether a snippet
+placed twice in one body is decided once or twice at 32 (31 decides once for each site).

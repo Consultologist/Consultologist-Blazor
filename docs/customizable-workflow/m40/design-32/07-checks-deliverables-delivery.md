@@ -956,7 +956,10 @@ slice 5's plan (`review-delivery.md`, "Left to slice 5's plan"), and it decides 
   the Web sends `{ "kind": "copy", "deliverable": … }` and the Api writes the row's
   `composedHash`. For a part, the browser hashes the selected text (SHA-256 over UTF-8, the
   browser's own function) and sends `{ "kind": "copy_partial", "deliverable": …, "textHash": … }`.
-  The text is never sent. Not tried: telling a whole selection from a part in a browser.
+  The text is never sent. **A hand selection on Create is always a partial copy** (R295): Create
+  shows the note rendered, so a selection's hash can never equal `composedHash`, even when it
+  covers the whole note. Only the Copy button records a whole copy. History shows the Markdown
+  source; not tried: whether a browser keeps `\r\n` in a selection there.
 - **A copy before the seal.** While the job is `delivering` the copy goes ahead, the Api
   answers that the record is not sealed yet, and the page retries until the seal. The entry's
   time is the time it was recorded. The copy is missing from the log if the page is closed

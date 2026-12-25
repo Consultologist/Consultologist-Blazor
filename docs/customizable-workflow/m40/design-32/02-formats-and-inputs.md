@@ -1018,7 +1018,9 @@ package keeps "extracted text, as at 30" (`input-kinds.md`, § The converter).
 | a link in a DOCX | a Markdown link for `http`, `https` and `mailto`; any other link, its text only | R267 |
 | a footnote or an endnote in a DOCX | a Markdown footnote, numbered in the order of the text | R267 |
 | a picture in a DOCX | a figure block holding its alt text and its caption; no text is read from the picture | R267 |
-| a text box in a DOCX | its paragraphs, once, at the place it is anchored | R267 |
+| a text box in a DOCX | its paragraphs, once, at the place it is anchored: straight after the paragraph that holds its anchor, never inside it | R267, R293 |
+| a picture in a DOCX, inline or floating: its place | its figure block straight after the paragraph that holds it or its anchor | R293 |
+| a content control in a DOCX | the text it shows; a check box as `☒` or `☐`; nothing for a control still showing its placeholder | R294 |
 | a line break inside a paragraph of a DOCX | a hard line break | R267 |
 | tracked changes in a DOCX | insertions kept, deletions left out, as the file's final view; the row counts both | R268 |
 | comments in a DOCX | left out; the row counts them | R269 |

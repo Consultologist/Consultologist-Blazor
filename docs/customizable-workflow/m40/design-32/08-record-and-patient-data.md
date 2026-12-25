@@ -240,6 +240,11 @@ node. The step has its own record row, tied to the input (`input-kinds.md`, § E
   **Ruled 2026-12-24:** a page's `read` is `text_layer` or `ocr`, and a DOCX writes `"pages":
   []`; the text's hash is `textHash`; the limits' names are in § 3.1 (`design-rulings.md`,
   R205 and R206).
+- **Three counts are added for a Word file** (`design-rulings.md`, R292): `trackedDeletions` and
+  `comments` inside `dropped`, since both are left out, and `trackedInsertions` beside `figures`
+  and `formulas`, since it is kept. All three are always written, and are 0 for a file that is
+  not a Word file:
+  `"dropped": { "headers": 2, "footers": 0, "pageNumbers": 2, "pageBreaks": 1, "trackedDeletions": 1, "comments": 1 }, "figures": 0, "formulas": 1, "trackedInsertions": 1`.
 
 **Example.** A fictional two-page PDF with a text layer fills `consult_draft`, whose `extract`
 gives block Markdown. The row says: `extracted`; read by a service; the converter and its
@@ -562,7 +567,12 @@ could make, placed or not, so its numbers have no gaps. Each entry gains `placed
 `resolve.json`'s `placements` list holds parts, snippets and macros. `units` matches its part
 and snippet entries one for one, in the list's order and with the same `site` and `number`;
 its macro entries are matched by the macro rows (§ 6.1), not by `units`. So every entry of
-the list is shown in the record of a run, in one place or the other. An entry that was not placed has `placed` `false`,
+the list is shown in the record of a run, in one place or the other.
+
+**A deliverable's row and a `rendered` node's row follow R290 too** (`design-rulings.md`, R291):
+`units` there lists every snippet placement, placed or not; neither may place a part or a
+macro. R282's `placements` list is written the same way on their entries in `resolve.json`.
+31's code already writes `units` on all three kinds of row through one function. An entry that was not placed has `placed` `false`,
 `hash` `null` and `sent` `false`; why it was not placed is in the row's `decisions`, as for a
 macro's row. `sent` keeps 31's meaning: `false` for a snippet placed into a body that is not
 sent to the model.
@@ -1223,6 +1233,16 @@ A `for` node's entry, the same way:
 
 ### 12.4 What `lock.json` pins
 
+> **Read with R277 (2026-12-25).** "Pins" in this section means "fixed at publish by the two
+> documents together". The exact version of each agent, detector, service and model is written
+> in `resolve.json`'s `requires`; `lock.json` holds `resolve.json`'s hash and the release tag
+> of each catalogue, as at 31, and has no version for a single entry. The list below was
+> written before R277 and reads as if `lock.json` held each version itself; where the two
+> differ, R277 stands. The four catalogue files `agents.json`, `detectors.json`,
+> `services.json` and `models.json` sit in `agents/v32/` of one repository and so under one
+> tag, `agents@…`; `keywords.json` is the format registry's and falls under
+> `package-format@…` (part 01 §§ 1.2 and 1.3). No ruling states the two tags in words.
+
 - **The template dialect's version and the keyword registry.** The dialect has a version of
   its own at 32, and `keywords.json` is versioned with the spec and pinned here
   (`design-rulings.md`, R148 and R151; part 06 § 2; part 01 § 1.3).
@@ -1246,7 +1266,8 @@ A `for` node's entry, the same way:
 - **A catalogue entry's own retry numbers are pinned with the entry's version,** so they reach
   a package when it is published again (`names.md`, G25).
 
-**Not ruled, for the two documents:**
+**Ruled 2026-12-25, all six points below** (`design-rulings.md`, R277, R278, R282, R187 and R279; the
+block after this list). They were not ruled when the list was written:
 
 - **What `lock.json` and `resolve.json` show for a model:** "a `models` list beside `agents`" is
   left to the plan (`producers.md`, round 11, "Left to the plan").
@@ -1286,7 +1307,9 @@ A `for` node's entry, the same way:
   (R279). Not read: every part for a fifth.
 - **The stand-in is one model entry, `standin_model`,** closed weight, written in R75's shape
   with `weights.open` `false` and the other weight and software members `null`, and named by
-  all five agents (R280). Not read: the deployment's model version.
+  all five agents (R280). `identity.version` is the model version the deployment shows in
+  Azure, read once when the catalogue is written; a change of it is a new version of the entry
+  (R297). The service's reply gives only the name `gpt-5.6-sol`.
 - **A node's `placements` list** keeps 31's entry and gains `number`, counted from 1 for each
   site in the node; `within` is the whole chain, a list of `{ site, number }`, outermost
   first, and `[]` for the body. Entries are in template order (R282).

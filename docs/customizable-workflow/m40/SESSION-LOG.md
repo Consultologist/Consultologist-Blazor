@@ -1378,6 +1378,15 @@ Milestone 44.
 **R290** (2026-12-25, the owner's own): parts and snippets are recorded as macros are;
 `units` lists every placement, placed or not, with `placed`. It changes R283.
 
+**Six reads** (2026-12-25, after the commit `60f284e5`): the catalogue files' tags, the
+stand-in's model string, how a note is shown, a list's length, the canonical form, the
+session account's access. Two faults in part 08 § 12.4 corrected.
+
+**R291 to R297** (2026-12-25): R290 on deliverables' and `rendered` nodes' rows; the
+extraction row's three new counts; where a picture and a floating box go; content
+controls; a hand selection on Create is a partial copy; the timing's 10 MB list; the
+stand-in's `identity.version`.
+
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
 account's own 31 package is migrated first, the two agents with the tool are deleted and
