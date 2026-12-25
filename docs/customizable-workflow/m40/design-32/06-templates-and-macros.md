@@ -322,7 +322,9 @@ template (31 part 05 § 6).
 - **Its body is not empty and suits its `format`** (31 part 05 § 6.1).
 - **Its `if` is evaluated at each placement,** under that place's read rules. A snippet placed in
   two prompts is decided twice, and its `if` must be readable at every place that places it
-  (31 part 05 § 6.3).
+  (31 part 05 § 6.3). **"Each placement" means each text that places it.** A snippet placed
+  twice in one body is decided once for the node instance, and its placements there share
+  the decision, as for a macro and a part (`design-rulings.md`, R298).
 - **When the `if` holds, the rendered body is put in. When it does not, nothing is,** and the
   decision is recorded with its reason (31 part 05 § 6.3).
 

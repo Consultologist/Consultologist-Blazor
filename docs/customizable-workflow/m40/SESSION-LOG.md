@@ -1387,6 +1387,18 @@ extraction row's three new counts; where a picture and a floating box go; conten
 controls; a hand selection on Create is a partial copy; the timing's 10 MB list; the
 stand-in's `identity.version`.
 
+**Four more reads, and R298 to R301** (2026-12-25, after the commit `426215ef`): a snippet
+placed twice in one body is decided once; a table whose cell holds more than one line is a
+grid table; a check box is written from its state; every hand selection is a partial copy
+(changes R288).
+
+**N13 is measured** (2026-12-25, `textlayer-measurement.md`): on eight fictional PDFs every
+word matched by position; the service misread three things in a way that changes the
+meaning, so P23 is needed and holds.
+
+**R302 to R306** (2026-12-25): the order and joining of the text layer's words, formulas
+from the text layer, a broken word left as it is, and `textLayerDiffers` as one number.
+
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
 account's own 31 package is migrated first, the two agents with the tool are deleted and

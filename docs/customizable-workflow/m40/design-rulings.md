@@ -2973,3 +2973,62 @@ part 06 on what a `rendered` node and a deliverable may place, R181's extraction
 Follows with no ruling: nested lists are a real list with their levels, and merged cells a
 grid table (part 02 § 3.2). Not read: a table inside a table's cell; whether a snippet
 placed twice in one body is decided once or twice at 32 (31 decides once for each site).
+
+### Four more reads, 2026-12-25 (no ruling)
+
+Made on the owner's word, through a subagent. Scratch files:
+`/home/factory/Projects/M40/scratch-reads/`, outside the repository.
+
+- **A snippet placed twice in one body.** For a macro and a part the `if` is decided once for
+  the node instance (`placements.md`, "Placed more than once"). For a snippet part 06 says
+  "at each placement", of two different texts, and says nothing of two placements in one
+  body. 31's code decides a site once for each instance (`PlanRunner.Placements.cs`, line
+  28). Put to the owner.
+- **A table inside a table's cell.** Run on Markdig 0.41.3 with grid tables: a grid table's
+  cell takes a list, several paragraphs, a nested grid table and a nested pipe table, and
+  writes spans. A pipe table's cell is one line. The design chooses between the two by
+  spans only, so a table with no span whose cell holds a list, paragraphs or a table has no
+  ruled form. Put to the owner. Not checked: the PDF walker and the Web drawing a table in a
+  cell.
+- **The placeholder mark.** `w:showingPlcHdr` in the control's `w:sdtPr`; the SDK's class is
+  `ShowingPlaceholder`, an on/off element; the shown text is in `w:sdtContent` either way
+  (Microsoft Learn, the class's page). A check box is `w14:checkbox` with `checked`,
+  `checkedState` and `uncheckedState`; its one shown character may be a symbol of another
+  font, so the state is read from `w14:checked`.
+- **A selection of a `<pre>` in Chromium** (headless, version 159, a local test page). A text
+  node set by script keeps `\r\n` inside the selection, and the selection's text drops the
+  last line ending. So on History a whole selection of a note that ends in a line ending
+  does not hash to `composedHash`. Not checked: what the clipboard receives; Firefox and
+  Safari; the Web itself.
+
+### Four points from the reads, ruled 2026-12-25, each as recommended (R298 to R301)
+
+- **R298. A snippet placed twice in one body** has its `if` decided once for the node
+  instance, shared by its placements there, as for a macro and a part. "At each placement"
+  keeps meaning each text that places it.
+- **R299. A table is a grid table** when it has a span, or when any cell holds a list, more
+  than one paragraph or a table. A table inside a cell is written inside that cell by the
+  same rule. Not checked: that the PDF and the Web draw a table inside a cell.
+- **R300. A check box** (refines R294): the engine reads its state from the file
+  (`w14:checked`) and writes `☒` or `☐` itself; it does not copy the character the file
+  shows.
+- **R301. Every hand selection is recorded as a partial copy,** on Create and on History;
+  only the Copy button records a whole copy. This changes R288, whose case "a selection
+  that covers the whole text" is dropped. Not checked: what the clipboard itself receives;
+  Firefox and Safari.
+
+### How the text layer's words are put together, ruled 2026-12-25 (R302 to R306)
+
+Each as recommended, after the measurement of N13 (`textlayer-measurement.md`).
+
+- **R302.** Inside a paragraph, words are ordered by the service's line, then left to right.
+- **R303.** Text-layer words that fall inside one word of the service are joined with no
+  space; all others with one space. Measured on one case only.
+- **R304.** A stretch the service calls a formula takes its characters from the text layer,
+  in reading order; the row counts one formula; the service's LaTeX is not used.
+- **R305.** A word broken at a line's end is left as the page has it and is not rejoined.
+- **R306.** `textLayerDiffers` stays one number; the design says it is rarely 0 and is not
+  a sign of a bad reading.
+
+Not measured: real PDFs from Word, a records system or a print driver; a scan with hidden
+text; rotated pages; a font with no Unicode map; a second run of each file.

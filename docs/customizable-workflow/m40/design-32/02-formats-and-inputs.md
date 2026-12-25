@@ -1010,6 +1010,7 @@ package keeps "extracted text, as at 30" (`input-kinds.md`, § The converter).
 | a list in a PDF or a scan | kept as read: one paragraph per item, with the marker as read (`·`, `o`, `1.`) as text | `input-kinds.md`, § The converter |
 | a table with no spans | a pipe table | `input-kinds.md`, § The converter |
 | a table with spans | a grid table | `input-kinds.md`, § The converter |
+| a table with no span, where a cell holds a list, more than one paragraph or a table | a grid table; a table inside a cell is written inside that cell by the same rule | `design-rulings.md`, R299 |
 | page headers, footers, page numbers, page breaks | dropped; the extraction's row says how many | `input-kinds.md`, § The converter |
 | a figure | a Markdig figure block: the text detected inside it in the block, its caption as the block's caption, without the picture | `input-kinds.md`, § The converter |
 | a formula | kept as the characters written. In a DOCX: on one line, a fraction as `(a+b)/2`, a superscript with `^`, a subscript with `_`, a root as `√(…)`, any other construct as its characters in order | `input-kinds.md`, § The converter; `design-rulings.md`, R270 |
@@ -1020,7 +1021,7 @@ package keeps "extracted text, as at 30" (`input-kinds.md`, § The converter).
 | a picture in a DOCX | a figure block holding its alt text and its caption; no text is read from the picture | R267 |
 | a text box in a DOCX | its paragraphs, once, at the place it is anchored: straight after the paragraph that holds its anchor, never inside it | R267, R293 |
 | a picture in a DOCX, inline or floating: its place | its figure block straight after the paragraph that holds it or its anchor | R293 |
-| a content control in a DOCX | the text it shows; a check box as `☒` or `☐`; nothing for a control still showing its placeholder | R294 |
+| a content control in a DOCX | the text it shows; a check box as `☒` or `☐`, written by the engine from the box's state in the file and not copied from the character the file shows (R300); nothing for a control still showing its placeholder | R294 |
 | a line break inside a paragraph of a DOCX | a hard line break | R267 |
 | tracked changes in a DOCX | insertions kept, deletions left out, as the file's final view; the row counts both | R268 |
 | comments in a DOCX | left out; the row counts them | R269 |
@@ -1072,6 +1073,23 @@ a square root sign came back as `V` (`layout-model.md`, the measuring half, step
   position holds (tables, two columns, words split across lines) and how often the texts differ
   on fictional documents. If the matching proves unreliable, P22 stays and a packaged converter
   (#1565) becomes the fix (`package-questions.md`, P23).
+- **Measured 2026-12-25** on eight fictional PDFs (`../textlayer-measurement.md`): a word of the
+  text layer belongs to the service's element whose box holds the word's centre, and every one
+  of 947 words fell in exactly one paragraph and one line. The service's own text differed in
+  five files, three times in a way that changes the meaning. Not measured: real PDFs.
+- **How the words are put together** (`design-rulings.md`, R302 to R305):
+  - **Order.** Inside a paragraph, words are ordered by the service's line, then left to right.
+  - **Joining.** Text-layer words that fall inside one word of the service are joined with no
+    space; all others with one space.
+  - **A stretch the service calls a formula** takes its characters from the text layer too, in
+    reading order, and the row counts one formula. The service's LaTeX is not used.
+  - **A word broken at a line's end is left as the page has it,** hyphen and space, and is not
+    rejoined. The engine cannot tell a broken word from a real hyphen at a line's end, and both
+    the service and the text layer keep the break.
+- **`textLayerDiffers` stays one number** (R306). It is rarely 0: typographic quotes, dashes and
+  ligatures alone gave 30 of 264 characters on one file with nothing misread. It is for
+  information, and is not a sign of a bad reading, since the note's characters come from the
+  text layer.
 - **It is custom code,** accepted against the owner's usual preference: the alternative is a
   correct document reaching a model with a wrong character (`package-questions.md`, P23).
 - **Not checked:** whether the measured PDF's own text layer held the right character

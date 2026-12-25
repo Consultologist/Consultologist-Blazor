@@ -952,14 +952,17 @@ slice 5's plan (`review-delivery.md`, "Left to slice 5's plan"), and it decides 
 
 **Ruled 2026-12-25** (`design-rulings.md`, R288 and R289):
 
-- **Who hashes a copy.** For the Copy button, and for a selection that covers the whole text,
+- **Who hashes a copy.** For the Copy button
   the Web sends `{ "kind": "copy", "deliverable": … }` and the Api writes the row's
-  `composedHash`. For a part, the browser hashes the selected text (SHA-256 over UTF-8, the
+  `composedHash`. For a selection made by hand, the browser hashes the selected text (SHA-256 over UTF-8, the
   browser's own function) and sends `{ "kind": "copy_partial", "deliverable": …, "textHash": … }`.
   The text is never sent. **A hand selection on Create is always a partial copy** (R295): Create
   shows the note rendered, so a selection's hash can never equal `composedHash`, even when it
-  covers the whole note. Only the Copy button records a whole copy. History shows the Markdown
-  source; not tried: whether a browser keeps `\r\n` in a selection there.
+  covers the whole note. Only the Copy button records a whole copy. **The same holds on History** (R301, which changes
+  R288): History shows the Markdown source, and Chromium drops the last line ending from a
+  selection's text (run 2026-12-25), so a whole selection does not hash to `composedHash` there
+  either. Every hand selection, on either page, is a `copy_partial`; the case "a selection
+  that covers the whole text" is dropped.
 - **A copy before the seal.** While the job is `delivering` the copy goes ahead, the Api
   answers that the record is not sealed yet, and the page retries until the seal. The entry's
   time is the time it was recorded. The copy is missing from the log if the page is closed
