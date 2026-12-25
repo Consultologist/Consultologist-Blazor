@@ -1244,6 +1244,13 @@ agent removed all 516 lines holding `term=` or `ecl=`, without reading a term. N
 R130 to R132 is left. The loose ends 12 to 15 are all closed. Still held: the server's
 edition, to about 2027-01-24 (R227).
 
+**R229 to R231** (2026-12-25). The lookup is English in Milestone 40, written as
+`"language": ["en"]` in the entry's `body`; a French lookup waits for a Canadian Edition.
+Five names: `keyHeader`, `deployedName`, `Services__<name>__Address`,
+`Services__<name>__Key` and `Detectors__<name>__Address`. Two small rules: a fixed member
+may not share a name with an argument, and a rerun on a retired edition is refused like
+any other job.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

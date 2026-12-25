@@ -338,9 +338,9 @@ one rename). In behaviour:
 
 | Kind | Members | Ruling |
 |---|---|---|
-| agent | `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`, `mediaTypes`, and a ninth holding the deployed name, whose own name is the plan's | `design-rulings.md`, R72, R134 and R183 |
+| agent | `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`, `mediaTypes`, `deployedName` | `design-rulings.md`, R72, R134, R183 and R230 |
 | detector | `service`, `apiVersion`, `model`, `inputs`, `format`, `limits`, `timeoutSeconds`, `retry` | `design-rulings.md`, R73 |
-| service | `requests`, `inputs`, `format`, `edition`, `logsQueries`, `retry`; the SNOMED service's entry also says a key is needed, in a member the plan names | `design-rulings.md`, R74, R104 and R154 |
+| service | `requests`, `inputs`, `format`, `edition`, `logsQueries`, `retry`, `keyHeader` | `design-rulings.md`, R74, R104, R154 and R230 |
 | model | `identity { name, version }`, `weights { open, hash, source, quantisation }`, `software { name, version }` | `design-rulings.md`, R75 |
 
 - **`anyPackageFormat` is a boolean.** `true` means the agent also writes any format a package
@@ -494,6 +494,9 @@ The `services.json` example is in § 5.2. Part 01 § 17 has the `models.json` on
   (`producers.md`, "Decided (2026-12-06): `requires` at 32").
 - **An engine with no address configured for a detector or a service a package requires refuses
   the job before it starts,** and names what is missing (`producers.md`, the same decision).
+  The settings are `Services__<entry name>__Address` and `Detectors__<entry name>__Address`,
+  with no default, and `Services__<entry name>__Key`, a secret setting required exactly when
+  the entry's `keyHeader` is not `null` (`design-rulings.md`, R230).
 - **A service's edition is held by its entry, in `edition`, and pinned through `lock.json` at
   publish.** The member is `null` where the service has no editions
   (`design-rulings.md`, R74; `open-decisions-proposals.md`, E29). A node
@@ -540,7 +543,9 @@ The `services.json` example is in § 5.2. Part 01 § 17 has the `models.json` on
   `Services__<entry name>__Edition`, as in `Services__snomed_search__Edition`, holding the
   entry's `edition` string, with no default: an engine without it refuses the job at its
   start (`design-rulings.md`, R226). The refusal's sentence is drafted in
-  `../clinician-sentences.md`.
+  `../clinician-sentences.md`. A rerun has no special rule: it runs the earlier job's package
+  version, so it is refused in the same way when that version pinned a retired edition
+  (`design-rulings.md`, R231).
 - **A hosted model's identity is declared, not verified.** The entry's hash is the hash of the
   publisher's released files, and the record says the identity was declared. Each row also keeps
   what the service reported about the model. Checking by behaviour is #1613, in a later
@@ -831,7 +836,7 @@ and the edition are not checked values:
         "requests": [
           { "method": "POST", "path": "/MAIN/{edition}/concepts/search",
             "contentType": "application/json",
-            "body": { "activeFilter": true, "limit": 5 } },
+            "body": { "activeFilter": true, "limit": 5, "language": ["en"] } },
           { "method": "POST", "path": "/browser/MAIN/{edition}/concepts/bulk-load",
             "contentType": "application/json", "body": {} }
         ],
@@ -841,7 +846,8 @@ and the edition are not checked values:
         "format": "concept_list",
         "edition": "2025-11-30",
         "logsQueries": false,
-        "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } }
+        "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } },
+        "keyHeader": "X-Snowstorm-Key"
       }
     }
   }

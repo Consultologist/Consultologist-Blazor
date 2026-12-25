@@ -924,6 +924,9 @@ list it; whether anyone uses the extra kinds still needs the production store
   **Ruled 2026-12-24:** the locale is a plan of its own in slice 1, after the converter; it
   makes `run.locale` required in a test, and step 60a is built in it (`design-rulings.md`,
   R210).
+  **Ruled 2026-12-24:** the locale does not reach the SNOMED lookup: in Milestone 40 the lookup
+  is English on every account, and a French lookup waits for a Canadian Edition on the server
+  and an entry of its own (`design-rulings.md`, R229).
 - **No silent default.** A package that uses locale-dependent formatting on an account with no
   locale set is refused at the start, as for the time zone (`input-kinds.md`, § The locale).
 - **A package may fix its own locale in the manifest,** and that wins over the account's

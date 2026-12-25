@@ -2364,3 +2364,40 @@ the design says.
 - **So nothing of R130 to R132 is left:** the MCP app sends terms in the body (R131), the
   records in Azure are gone, and the server's logs hold no term. Item 15 of the loose ends
   is closed.
+
+## The lookup's language, five names and two small rules, ruled 2026-12-25 (R229 to R231)
+
+Three questions the rulings of 24 December left for later, all ruled as recommended.
+
+**Read first:** the account's locale covers formatting only, and nothing in the design
+says what language a lookup is in (part 02 § 2.9). The search's body takes `language`, a
+list of codes; without it and with `["en"]` one term gave 11 results, and with `["fr"]` 1;
+`Accept-Language: en` changes nothing (the other agent's measurements of 24 December). The
+server holds the International Edition only, and the MCP app sends no language. The
+search's body calls the term `termFilter` while the entry's argument is `term`; how an
+argument reaches the body is engine code for each entry (R39, R74). 31 names endpoint
+settings `Section__Name` (`DocumentExtraction__OcrEndpoint`). A rerun runs the earlier
+job's own package version (P26), and a package version pins one version of a service's
+entry, which holds one edition (P24). **Not checked:** whether a Canadian Edition's French
+would be reached by `language: ["fr"]`, since none is loaded; whether R155's reason
+`edition` can occur without `package_version` beside it.
+
+- **R229. The lookup is English in Milestone 40, and the entry says so.** The SNOMED
+  entry's first request carries `"language": ["en"]` in its `body`, beside `activeFilter`
+  and the limit. No `Accept-Language` header is sent. A French lookup is not built in
+  Milestone 40: it needs a Canadian Edition on the server and would be an entry of its
+  own, as P24 has it for two editions side by side. Until then a job on an `fr-CA` account
+  looks terms up in English, and the design states that as a limit.
+- **R230. Five names.** A service entry's `keyHeader`: the name of the header that carries
+  the key, or `null` when the service needs none; the SNOMED entry writes
+  `"X-Snowstorm-Key"`, and the key itself is never in the entry. An agent entry's
+  `deployedName`: a string, never `null`. The settings `Services__<entry name>__Address`
+  and `Detectors__<entry name>__Address`, each with no default, and
+  `Services__<entry name>__Key`, a secret setting, required exactly when the entry's
+  `keyHeader` is not `null`. This names what R134, R154 and R226 left to the plan.
+- **R231. Two small rules.** The catalogue's own check refuses an entry where a key of a
+  request's `body` is also a key of its `inputs`; nothing is decided at run time. A rerun
+  has no special rule for a retired edition: it runs the earlier job's package version,
+  which pinned the old edition, so R224 refuses it at its start like any other job, with
+  the same sentence. To compare, the clinician runs the package's new version, and the
+  comparison reports `cannot_compare` for the change of package version.

@@ -1877,10 +1877,10 @@ the address, is gone: no argument is sent there (`design-rulings.md`, R104; § 1
 ### 17.1 An agent
 
 An agent entry has nine members of its own, beside `title` and `description`
-(`open-decisions-proposals.md`, E29; `design-rulings.md`, R72, R134 and R183). Eight are in
-the table, and the example below shows those eight. The ninth holds the name the agent is
-deployed under in the model service; it is written for every agent, an entry without it is
-refused, and its own name is left to the plan (`design-rulings.md`, R134):
+(`open-decisions-proposals.md`, E29; `design-rulings.md`, R72, R134, R183 and R230). All nine
+are in the table and in the example below. The ninth, `deployedName`, holds the name the
+agent is deployed under in the model service; it is written for every agent, and an entry
+without it is refused (`design-rulings.md`, R134 and R230):
 
 | Member | Type | Null | Meaning |
 |---|---|---|---|
@@ -1892,6 +1892,8 @@ refused, and its own name is left to the plan (`design-rulings.md`, R134):
 | `strictRejects` | array of keywords | no; may be `[]` | the keywords its provider's strict mode rejects; unchanged from 31 (schema `agents`) |
 | `retry` | the struct above | no | its retry numbers (`names.md`, H14) |
 | `mediaTypes` | array of media types | no; `[]` for text only | the media types of a file the agent accepts as a message part. Publish refuses a file part whose media type is not listed (`design-rulings.md`, R183; part 02 § 2.3) |
+
+| `deployedName` | string | no | the name the agent is deployed under in the model service, which allows letters, digits and hyphens only; nothing is derived from the catalogue name (`design-rulings.md`, R134 and R230) |
 
 - **`mediaTypes` is always written.** The five starting agents write `[]`: read in 31, no
   entry declares what an agent accepts, and no file's bytes reach a model
@@ -1935,7 +1937,8 @@ refused, and its own name is left to the plan (`design-rulings.md`, R134):
         "definitionHash": "sha256:0000",
         "strictRejects": ["format"],
         "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } },
-        "mediaTypes": []
+        "mediaTypes": [],
+        "deployedName": "note-writer"
       }
     }
   }
@@ -2002,10 +2005,10 @@ The `120` seconds is invented and not checked (`open-decisions-proposals.md`, E2
 
 ### 17.3 A service
 
-A service entry has six members of its own, beside `title` and `description`
-(`open-decisions-proposals.md`, E29; `design-rulings.md`, R74). **Since R154** the SNOMED
-service's entry also says that a key is needed, and never holds the key; that member's name
-and type are left to the plan, and the table and the example below do not show it:
+A service entry has seven members of its own, beside `title` and `description`
+(`open-decisions-proposals.md`, E29; `design-rulings.md`, R74, R154 and R230). The seventh,
+`keyHeader`, says whether a key is needed and in which header it travels; the entry never
+holds the key:
 
 | Member | Type | Null | Meaning |
 |---|---|---|---|
@@ -2015,12 +2018,16 @@ and type are left to the plan, and the table and the example below do not show i
 | `edition` | string | yes: the service has no editions | the pinned edition, held by the entry and pinned through `lock.json` at publish (`package-questions.md`, P24) |
 | `logsQueries` | boolean, only `false` | no | the required statement that the service logs no queries (`producers.md`, round 4) |
 | `retry` | the struct above | no | its retry numbers (`names.md`, H14) |
+| `keyHeader` | string | yes: the service needs no key | the name of the header that carries the key. The key itself is the secret setting `Services__<entry name>__Key`, required exactly when this member is not `null` (`design-rulings.md`, R154 and R230) |
 
 - **`requests` states the routes and each request's fixed members.** How one reply feeds the
   next request is engine code for each entry; no declarative form is ruled
   (`design-rulings.md`, R74). A fixed member, such as the SNOMED search's `activeFilter: true`
   and its limit of five, is written in the request's `body`, so a change to it is a new
   version of the entry and not a change in engine code (`design-rulings.md`, R221 and R223).
+  The catalogue's own check refuses an entry where a key of a request's `body` is also a key
+  of its `inputs` (`design-rulings.md`, R231). The SNOMED entry's first request also carries
+  `"language": ["en"]`: the lookup is English in Milestone 40 (`design-rulings.md`, R229).
 - **The edition is not an argument of the node's `with`.** The entry holds it, and a request's
   `path` carries it as `{edition}` (`package-questions.md`, P24; `open-decisions-proposals.md`,
   E29).
@@ -2055,7 +2062,7 @@ and type are left to the plan, and the table and the example below do not show i
         "requests": [
           { "method": "POST", "path": "/MAIN/{edition}/concepts/search",
             "contentType": "application/json",
-            "body": { "activeFilter": true, "limit": 5 } },
+            "body": { "activeFilter": true, "limit": 5, "language": ["en"] } },
           { "method": "POST", "path": "/browser/MAIN/{edition}/concepts/bulk-load",
             "contentType": "application/json", "body": {} }
         ],
@@ -2065,7 +2072,8 @@ and type are left to the plan, and the table and the example below do not show i
         "format": "concept_list",
         "edition": "2025-11-30",
         "logsQueries": false,
-        "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } }
+        "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } },
+        "keyHeader": "X-Snowstorm-Key"
       }
     }
   }
@@ -2296,7 +2304,7 @@ member.
 | Catalogue | `bindings.json` (`agentName`, `agentVersion`) | removed | `producers.md`, round 10 |
 | Catalogue | none | `detectors.json`, `services.json`, `models.json` | `producers.md`, rounds 3, 4 and 11 |
 | Catalogue file | the version that only `bindings.json` named | `current`, in all four files: each name to its one current version | `open-decisions-proposals.md`, E29; `design-rulings.md`, R71 |
-| `agents.json` entry | one member, `strictRejects` | ten: `title`, `description`, `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`, and the deployed name (R134; its member name is the plan's). Instructions, schema mode, reasoning effort, decoding settings and the seed stay in the definition file, as at 31 | `open-decisions-proposals.md`, E29; `design-rulings.md`, R57 and R72 |
+| `agents.json` entry | one member, `strictRejects` | eleven: `title`, `description`, `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`, `mediaTypes` (R183) and `deployedName` (R134 and R230). Instructions, schema mode, reasoning effort, decoding settings and the seed stay in the definition file, as at 31 | `open-decisions-proposals.md`, E29; `design-rulings.md`, R57 and R72 |
 | Catalogue entry (agent, detector, service) | none | `retry { error { attempts }, capacity { waitMinutes } }` | `names.md`, H14 |
 | Catalogue entry names | hyphenated (`custom-json`) | snake_case (`custom_json`) | `package-questions.md`, P33 |
 | `resolve.json` (compiled, not authored) | `ret`, `nodes` | `returnsKey`, `children` | `names.md`, ruling 6 |
