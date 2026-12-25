@@ -492,6 +492,8 @@ statement in the five groups below is not tried on any package:** no fixture def
 > macro that has a `classifier`; and a `call` argument that is a whole snippet folder. **The
 > group "Gates across a call" (E55) stays in force,** since gates are derived for every node.
 > Not ruled: the three sentences, and the milestone that lifts the refusals.
+> No stored version in production defines a function or has a `call` (read 2026-12-25 by the
+> other agent: 182 versions, none).
 
 **Passing a whole snippet folder** (not in force, R256)
 (`open-decisions-proposals.md`, E52; `design-rulings.md`, R70):

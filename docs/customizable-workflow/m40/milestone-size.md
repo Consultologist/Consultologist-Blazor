@@ -89,5 +89,5 @@ length says 1.46 times. Fix rounds come on top; 31 needed six.
 
 | Thing | State | Cost if kept |
 |---|---|---|
-| Four of the five groups of new rules for functions (R70: a whole snippet folder as an argument; a loop over a parameter; a macro's classifier inside a function; `detect` and `retrieve` inside a function). The fifth, gates across a call, has to stay: every node gets a gate at 32 | 31's functions are built and are carried by the copy. No fixture defines a function or has a `call`. Not checked: whether any package in production does | publish rules, sentences and tests for each group, in plans 08, 12, 13 and 14, with no package to prove them on |
+| Four of the five groups of new rules for functions (R70: a whole snippet folder as an argument; a loop over a parameter; a macro's classifier inside a function; `detect` and `retrieve` inside a function). The fifth, gates across a call, has to stay: every node gets a gate at 32 | 31's functions are built and are carried by the copy. No fixture defines a function or has a `call`, and no stored version in production does (read 2026-12-25 by the other agent: 182 versions, none) | publish rules, sentences and tests for each group, in plans 08, 12, 13 and 14, with no package to prove them on |
 | `reduce`, limited to a number (R40) | asked for by the owner. No fixture uses it | one operation in plan 11 |

@@ -2671,8 +2671,10 @@ repository); the publish report's `notes` is R215's. All four as recommended.
 ## After the milestone's size, ruled 2026-12-25 (R256 to R258)
 
 The size is in `milestone-size.md`. Counted before the questions: no fixture and no file of
-the fictional package defines a function, has a `call`, or uses `reduce`. Not checked: whether
-any package in production defines a function. All three as recommended.
+the fictional package defines a function, has a `call`, or uses `reduce`. Not checked when
+ruled: whether any package in production defines a function. All three as recommended.
+
+**Read 2026-12-25 by the other agent, read-only:** none of the 182 stored versions in production (99 public, 83 account-owned; 11 at 31) defines a function or has a `call` node. At 31 every `functions/index.json` has an empty `items` list; below 31 the manifest has no member for functions. The same search found the other node kinds at 31 (`agent` 130, `rendered` 104, `if` 52, `for` 50), so it was reading them. So the migration has no real function to carry across.
 
 - **R256. Four of R70's five groups of rules for functions move out of Milestone 40.** They
   are: a whole snippet folder as an argument (E52), a loop over a parameter that is passed a

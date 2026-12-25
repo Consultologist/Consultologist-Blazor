@@ -1332,7 +1332,8 @@ against 31's 15 that were not fix rounds. So about one and a half times, by two 
 measures; no time is estimated. Two things have no user: the five groups of new rules for
 functions, and `reduce`. Ruled: four of the five groups move out and are refused inside a
 function (R256; the fifth, gates across a call, has to stay); `reduce` stays (R257); the 21
-plans are the working order (R258).
+plans are the working order (R258). The other agent then read production's store, read-only:
+none of its 182 versions defines a function or has a `call`.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
