@@ -35,14 +35,16 @@ Read [`SESSION-LOG.md`](SESSION-LOG.md) (newest session first) for where things 
 | [`audit.md`](audit.md) | The audit of 2026-12-21: what was found open |
 | [`package-questions.md`](package-questions.md) | P1 to P45, answering the audit's questions on the package |
 | [`migration-round.md`](migration-round.md) | A1 to A21: the migration and the production switch |
-| [`design-rulings.md`](design-rulings.md) | R1 to R358: the rulings on the design's entries that could not wait, on the two checks that followed, on the 20 open decisions that were the owner's to rule, and on the proposals the agent doubted; it also records the 45 proposals accepted as a batch, and the rulings on the intake mailbox, the SNOMED server and search terms in logs |
+| [`design-rulings.md`](design-rulings.md) | R1 to R373: the rulings on the design's entries that could not wait, on the two checks that followed, on the 20 open decisions that were the owner's to rule, and on the proposals the agent doubted; it also records the 45 proposals accepted as a batch, and the rulings on the intake mailbox, the SNOMED server and search terms in logs |
 | [`open-decisions-proposals.md`](open-decisions-proposals.md) | Proposed answers to 57 of the design's 95 open decisions, with the sorting of all 95. Proposals only, none ruled |
 | [`clinician-sentences.md`](clinician-sentences.md) | The agent's drafts of the 63 clinician sentences for 32, and 49 rows of new ones. Drafts only, none ruled |
 | [`register-sort.md`](register-sort.md) | The register's 62 plan items and 54 checks, sorted on 2026-12-24 into what is answered, what can be ruled or checked now, and what waits. A sort only; it rules nothing |
 | [`model-trials.md`](model-trials.md) | The two model trials of 2026-12-25: the numbered marker with the marker sentences, and 32's `judgement` as a classifier that quotes. What was sent, the counts, and three faults found |
 | [`milestone-size.md`](milestone-size.md) | Milestone 39 as built, measured; Milestone 40 as designed, counted; a proposed list of 21 plans; what has no user |
 | [`plan-02-renames.md`](plan-02-renames.md) | The plan for area 01, the renames and regroupings in two stages; written and checked, not approved |
+| [`exif-measurement.md`](exif-measurement.md) | Four ways to remove an image's EXIF data, on two invented images: what each leaves, whether pixels change, whether the picture is turned upright |
 | [`lineending-libraries-measurement.md`](lineending-libraries-measurement.md) | Markdig, Scriban and Mermaid given the same text with `\n` and with `\r\n`: the same result from each |
+| [`plan-04-file-inputs.md`](plan-04-file-inputs.md) | The plan for area 03: file inputs, `mediaTypes` and the narrowing of a named format; written and checked, not approved. The converter is area 04 |
 | [`plan-03-line-endings.md`](plan-03-line-endings.md) | The plan for area 02, the line-ending switch (`\r\n` as the one stored form); written and checked, not approved |
 | [`textlayer-measurement.md`](textlayer-measurement.md) | N13 measured: a PDF's text layer matched by position to the service's structure, on eight fictional PDFs |
 | [`docx-measurement.md`](docx-measurement.md) | What the document service returns for each element of a fictional Word file, as a comparison for E18 |

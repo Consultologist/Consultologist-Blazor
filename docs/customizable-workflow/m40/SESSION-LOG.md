@@ -1443,6 +1443,26 @@ change.
 `lineending-libraries-measurement.md`): the same result as for `\n` from each. Not run: 31's
 own template context, the PDF and Word writers, Durable history and Table Storage.
 
+**The plan for area 03 is drafted** (2026-12-25, on the owner's word), in
+`/home/factory/Projects/M40/scratch-plans/plan-04-files-and-converter.md`: seven tasks. Area 03
+is file inputs, `mediaTypes` and the narrowing of a named format; the converter is area 04.
+**R359 to R367** rule its nine open points: the area's scope, where `entry.default` and
+`email_body` go (area 05), a plan of their own for transcripts and spreadsheets, the record's
+first change, no sending of files to a model yet, `image` refused until EXIF removal is
+measured, `extract` on a list refused, a file's `.value` readable, and one pull request.
+
+**EXIF removal was measured** (2026-12-25, on the owner's word; `exif-measurement.md`):
+Magick.NET removes everything and turns the picture upright, with a small loss on a JPEG;
+own code that drops segments keeps the pixels bit for bit and leaves the picture on its
+side; SkiaSharp does not apply the orientation; ExifLibNet leaves planted text; ImageSharp
+does not build without a licence key. **The draft was checked by an independent reader:**
+twenty findings, nine high. **R368 to R372** rule the five points that needed the owner: a
+rerun with a file refused, Create blocking Start on a file input, OCR off for one input in
+the shared extractor, Magick.NET for EXIF removal, and images built with transcripts and
+spreadsheets. **The plan is in the folder:** `plan-04-file-inputs.md`, 333 lines, seven
+tasks, not approved. **R373** rules the one point the revision left: `resolve.json` holds a narrowed
+reference as written, with `propertyOrder` from the base format.
+
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
 account's own 31 package is migrated first, the two agents with the tool are deleted and

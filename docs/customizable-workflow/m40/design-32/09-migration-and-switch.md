@@ -1290,6 +1290,22 @@ holds a break; a file over a byte bound only as `\r\n` is a hand edit; and the t
 31's contract no longer assert an empty `preview` block. The revised plan is
 `../plan-03-line-endings.md`: six tasks, not approved.
 
+**The file-inputs plan (area 03), ruled 2026-12-25** (`design-rulings.md`, R359 to R367). Area
+03 holds the narrowing of a named format, `source.extract`, file values with their store and
+limits, `mediaTypes` and steps 33a to 33c (R359); the converter is area 04. Steps 31, 32, 32a,
+32b and 33d are area 05's (R360). Transcripts and the spreadsheet door get a plan of their own
+after area 05 (R361). The record gains only the origin value `file` here, and storage 13
+starts in area 05 (R362, which changes R314). No file is sent to a model yet (R363). An
+`image` input is refused until EXIF removal is measured and ruled (R364). `extract` on a list
+of files is refused (R365). A file's `.value` may be read outside a prompt (R366). One pull
+request (R367). After an independent check: a rerun of a job with a file is refused until
+area 05 (R368); Create shows a file input as not fillable and blocks Start until Milestone 41
+(R369); the shared extractor gains OCR off for one input (R370); EXIF data is removed with
+Magick.NET, limited to JPEG and PNG (R371; `../exif-measurement.md`); `image` is built in the
+plan R361 added (R372). `resolve.json` holds a narrowed reference as written, with
+`propertyOrder` from the base format (R373). The revised plan is `../plan-04-file-inputs.md`:
+seven tasks, not approved.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first

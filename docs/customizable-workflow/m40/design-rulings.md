@@ -3258,3 +3258,79 @@ break (a snapshot's signature, which is regenerated), and no line of an array do
   changed:** `tests/V31ContractsTests.cs` and the provenance repository's
   `scripts/check-v31.py` assert that the main ladders end at 7, 4 and 7 and say nothing of
   `preview`. Neither is under a frozen `v31/` folder.
+
+### Nine points of the file-inputs plan (area 03), ruled 2026-12-25, each as recommended (R359 to R367)
+
+Raised by the draft of area 03's plan. `milestone-size.md` splits slice 1 into four areas:
+03 file inputs, `mediaTypes` and the narrowing of a named format; 04 the converter; 05 the
+doors, extraction rows and the limits in the header; 06 the locale. The agent had called
+area 03 "files and the converter", which was wrong. Read first: part 02, `input-kinds.md`,
+`milestone-size.md`, R183, R258, R314, and 31's code for how a file reaches a run. Not read
+for this round: the rulings on Word and PDF, and the email, forms and Create code, which
+are areas 04 and 05's. Not checked: whether Durable's start payload carries a 20 MB file.
+
+- **R359. Area 03 holds:** the narrowing of a named format; `source.extract` as a required
+  member; file values with their store and limits; `mediaTypes`; rewriter steps 33a, 33b
+  and 33c.
+- **R360. Steps 31, 32, 32a, 32b and 33d** (`entry.default`, macro choices, `email_body`)
+  are in area 05, with the doors that use them.
+- **R361. Transcripts and the spreadsheet door** (step 34, `transcript_text`, CSV, XLSX)
+  get a plan of their own after area 05. The plans are then twenty-two. No fixture has a
+  `transcript` or `image` channel (counted: all 77 inputs have none).
+- **R362. Area 03 adds only the origin value `file` with the file's hash,** in the member
+  31's origin entry already has. Storage 13 starts in area 05, with the extraction rows. It
+  changes R314's "until slice 5" to "until area 05".
+- **R363. Area 03 builds publish's refusal of a file reaching an agent whose `mediaTypes`
+  does not list it,** and not the sending of a file to a model. Every agent lists none
+  (R183).
+- **R364. An `image` input is refused at publish in area 03,** until a library that removes
+  an image's EXIF data is measured and ruled. Nothing is measured.
+- **R365. `extract` on a list of documents or images is refused at publish,** until a
+  package needs it. This settles the point part 02 § 2.6 left.
+- **R366. Reading a file's `.value` outside a prompt is allowed,** as E12 has it.
+- **R367. Area 03 is one pull request.**
+
+### Five points from the independent check of the file-inputs plan, and EXIF removal, ruled 2026-12-25 (R368 to R372)
+
+Each as recommended. The check was made by a reader who did not write the draft: twenty
+findings, nine high, nineteen of them corrections the sources decide. Confirmed by it: 25
+fixtures hold 77 inputs, every `channel` null; step 33a changes 40 of them, step 33b the
+other 37, step 33c none; the draft rests on no withdrawn ruling; file bytes are not in
+Durable history at 31, and an upload carries no file name. EXIF removal was measured the
+same day (`exif-measurement.md`). Not checked: the email and forms code; History's display
+of a file value; blob lifecycle rules; whether an ICC profile can hold text that identifies
+a person or a device.
+
+- **R368. A rerun of a job that has a file is refused with a sentence in area 03,** until
+  area 05 builds it. A rerun reads an input's value only, with no bytes and no extracted text.
+- **R369. Create shows a file input as not fillable there and blocks Start, even when the
+  input is optional,** until Milestone 41 builds the widgets. Such a package starts by the
+  API and, after area 05, by email.
+- **R370. The shared extractor gains a setting for each input that turns OCR off,** added
+  without changing what 31 gets. An input with `ocr: false` is then never sent to the
+  service.
+- **R371. EXIF data is removed with Magick.NET,** limited by policy to JPEG and PNG, in
+  this order: the picture is turned upright; every profile and comment is removed; a PNG's
+  time stamp is removed; the colour profile is put back. Measured: nothing planted is left,
+  two runs give the same bytes, and a JPEG is encoded again with a small loss. The colour
+  profile is kept by the agent's judgement, since a phone photograph's colours shift
+  without it.
+- **R372. `image` stays refused through area 03 (R364) and is built in the plan R361
+  added,** which then covers transcripts, spreadsheets and images.
+
+Corrected in the plan with no ruling: the file's blob is keyed by account and job, so
+account closure deletes it; file bytes are deleted on both retention paths, on the inputs'
+clock; the starter refuses a typed object on a file input; the Web's reader gains a branch
+for the two file formats; the narrowing changes the shared walkers; missing files and the
+`resolve` schema; no lock pin (R277); a Word file is opened within size bounds at intake;
+three direct tests kept when the comparison is deleted; the orphan sweep's rule and schedule.
+
+### What `resolve.json` writes for a narrowed reference, ruled 2026-12-25 (R373)
+
+As recommended. Read first: 31's compiler writes a `propertyOrder` beside any `properties`
+it meets (`V31/CompiledFormats.cs`, 240 to 241), which on a narrowing would name
+`media_type` alone.
+
+- **R373. `resolve.json` holds a narrowed reference as the author wrote it,** with
+  `propertyOrder` taken from the base format, and the base format expanded beside it as 31
+  expands any named format.

@@ -66,6 +66,12 @@ the six slices, by what can be proved on its own.
 | 19 | Create and History at 32 | 6 | Create and History |
 | 20 | Turning 32 on: the dev run, the switch, the last step | 6 | turning 31 on |
 
+**Ruled 2026-12-25** (`design-rulings.md`, R359 to R361): area 03 holds the narrowing of a
+named format, `source.extract`, file values with their store and limits, `mediaTypes` and
+rewriter steps 33a to 33c; area 05 also holds steps 31, 32, 32a, 32b and 33d (`entry.default`,
+macro choices, `email_body`); and transcripts and the spreadsheet door get a plan of their
+own after area 05, which makes twenty-two plans. The table above is as first written.
+
 **21 plans, against 31's 15 that were not fix rounds.** That is 1.4 times, and the design's
 length says 1.46 times. Fix rounds come on top; 31 needed six.
 
