@@ -44,6 +44,36 @@ values only.
   `.png` were read as a JPEG. A rule denying every module also denied JPEG, so that rule is
   not used. The native code for Linux is 38 MB.
 
+## Memory and time on large images (measured later the same day, for R457)
+
+Magick.NET 15.1.2, the Q8 build, under the JPEG-and-PNG policy, doing the whole of R371 on
+images of invented noise (the hardest content to encode). Each run was its own process;
+"peak" is the process's highest resident memory, which starts at 37 MB.
+
+| Size | JPEG: time, peak | PNG: time, peak |
+|---|---|---|
+| 12 million pixels (4000 by 3000) | 0.6 s, 161 MB | 4.0 s, 154 MB |
+| 24 million (6000 by 4000) | 1.2 s, 271 MB | 7.7 s, 274 MB |
+| 50 million (8660 by 5774) | 2.1 s, 510 MB | 15.1 s, 528 MB |
+| 100 million (12000 by 8334) | 4.0 s, 951 MB | 33.3 s, 1,016 MB |
+
+- **Memory is about 10 MB for each million pixels,** whatever the file's size on disk.
+- **A picture's size is read without decoding it:** 60 to 72 ms and 13 MB for the
+  100-million-pixel files. So the pixel limit can be checked before any pixel is decoded.
+- **Magick's own area limit refuses at once:** with the limit at 50 million pixels, a larger
+  file was refused in 50 ms with no rise in memory.
+- **A memory limit that is too small changes the output.** With the limit at 128 MiB, the
+  24-million-pixel JPEG was still cleaned, at half the memory, but its bytes differed (6.99
+  MB against 6.64 MB, another hash), the same on each run. With the limit at 512 MiB the
+  bytes were those of no limit. So the memory limit must sit well above what the pixel
+  limit needs, or the stored hash depends on a setting.
+- **The single-platform package gives the same bytes.** `Magick.NET-Q8-x64` 15.1.2 cleaned
+  the 24-million-pixel JPEG and the 12-million-pixel PNG to the same hashes as the package
+  first measured, with the same memory. Built, it ships three native libraries (Windows,
+  Linux, Linux with musl), 103 MB in all.
+- The times were taken while another process was busy on the machine; they are upper
+  bounds. A real photograph compresses far faster than noise as a PNG.
+
 ## What this does not show
 
 - An embedded thumbnail, a maker note, a second image in the file, or a file that is

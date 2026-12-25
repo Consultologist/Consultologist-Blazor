@@ -1356,6 +1356,24 @@ notice for a pattern whose output changes (R440); `%Z` and `%s` are refused (R44
 the derived fact is `formatsInLocale` (R443). The revised plan is `../plan-09-locale.md`: six
 tasks, not approved.
 
+**The plan for transcripts, spreadsheets and images, ruled 2026-12-25** (`design-rulings.md`,
+R444 to R461): after area 06 (R444), as three pull requests (R445); libse 5.4.0 (R446), turns
+joined with a space (R447), cue times in the shared speech-to-text result (R449); a cell's
+forms (R452), what a workbook (R453) and a CSV file (R454) are refused for, a size limit only
+for now (R455); an image's two hashes (R456), no picture sent to a model (R458), more than one
+frame refused (R461); Create's file drop for a transcript and a rows input (R460). The CSV
+library (R451) and the pixel limit (R457) wait for measurement. After both were measured
+and the draft was checked (R462 to R475): CsvHelper with strict options (R462); 50 million
+pixels, one image at a time (R463); libse without SkiaSharp's native files (R464); step 34 on
+a plain-text input only (R465); a workbook's leading zeros (R468), `TRUE` and `FALSE` in any
+case (R469), a date-styled cell under a number column refused (R470), the caps of typed rows
+(R471, which changes R455), a filtered sheet refused (R472), a nested row format refused
+(R473); the single-platform Magick.NET package (R474); Create's drop for a transcript and a
+rows input (R475). A cleaned JPEG is written at quality 90 (R476); a rerun carries
+over `uploadedSha256` (R477); comments, pictures and charts on a sheet are left unread (R478).
+The three revised plans are `../plan-10-transcripts.md`,
+`../plan-11-spreadsheets.md` and `../plan-12-images.md`, in that merge order, not approved.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first

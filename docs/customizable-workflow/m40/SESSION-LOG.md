@@ -1516,7 +1516,30 @@ that needed the owner: twelve pattern letters (amending R425), the run mark with
 spot, what `needs.locale` means, a notice for patterns whose output changes, and `%Z` and
 `%s` refused. **The plan is in the folder:** `plan-09-locale.md`, 364 lines, six tasks, not
 approved. **R442 and R443** rule the two points the revision left: an ordinary space in
-`en-CA`'s time pattern, and `formatsInLocale` at the top level of `resolve.json`. Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
+`en-CA`'s time pattern, and `formatsInLocale` at the top level of `resolve.json`.
+
+**The plan for transcripts, spreadsheets and images is drafted** (2026-12-25, on the owner's
+word), in `/home/factory/Projects/M40/scratch-plans/plan-10-transcripts-spreadsheets-images.md`:
+nine tasks. **R444 to R461** rule its eighteen open points, among them: three pull requests,
+cue times in the shared speech-to-text result, what a spreadsheet cell becomes, what a
+workbook is refused for, and a picture never sent to a model in Milestone 40. Two are
+settled by measurement first: the CSV library (R451) and the pixel limit (R457).
+
+**Both were measured** (2026-12-25): `csv-measurement.md`, and a new section of
+`exif-measurement.md`. Only CsvHelper, with strict options, refuses every malformed form;
+its version 34 is a new major with a new interface. Magick.NET needs about 10 MB for each
+million pixels, reads a picture's size without decoding it, and gives other bytes when its
+memory limit is too small. **The draft was checked by an independent reader:** twenty-six
+findings, eleven high. **R462 to R475** rule the fourteen points: CsvHelper with strict
+options, 50 million pixels with images cleaned one at a time, libse without SkiaSharp's
+native files, leading zeros in a workbook, row caps as for typed rows (changing R455),
+filtered sheets refused, the single-platform Magick.NET package (measured after the round:
+the same bytes, 103 MB), and Create's drop for a transcript and a rows input. **The three plans are in the
+folder:** `plan-10-transcripts.md` (264 lines, seven tasks), `plan-11-spreadsheets.md` (253
+lines, five tasks) and `plan-12-images.md` (231 lines, four tasks), in that merge order, not
+approved. **R476 to R478** rule the three points the revision left: JPEG quality fixed at
+90, a rerun carrying over `uploadedSha256`, and comments, pictures and charts on a sheet left
+unread. Every plan of slice 1 is now written: twelve plans, none approved. Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one

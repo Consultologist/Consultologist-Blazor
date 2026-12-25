@@ -3659,3 +3659,127 @@ when no culture is set, for all twelve months in both forms and all seven days.
   checked: whether the PDF's font has U+202F.
 - **R443. "Formats in the locale" is `formatsInLocale` in `resolve.json`,** a boolean at
   the top level, always written. It names the fact R439 ruled.
+
+### Eighteen points of the plan for transcripts, spreadsheets and images, ruled 2026-12-25, each as recommended (R444 to R461)
+
+Raised by the draft of the last plan of slice 1. Read first: part 02, `input-kinds.md`,
+R14, R113, R150, R183, R206, R275, R296, R361, R363, R364, R366, R369, R371, R372, R408,
+R417, and 31's extraction code. The format is named `transcript`; `transcript_text` is the
+operation that turns one into text. Not checked: Magick.NET's native library on the
+Function App and its peak memory; any CSV library; the service's own limit on a picture's
+size. `layout-model.md`, `patient-data.md`, `triage.md` and `formats.md` were searched for
+the draft, not read in full.
+
+| Fact | Basis |
+|---|---|
+| 31 has no CSV or XLSX reader | read, `Documents/DocumentExtraction.cs` 226 to 238 |
+| 31 joins a turn over several cues with one space | read, `TranscriptTurns.cs` 314 |
+| The shared speech-to-text result holds a speaker and a text for each cue, and no times | read, `ISpeechToText.cs` |
+| At 31 a transcript input on Create is a text box with a file drop | read, `Consults.razor` 5289 to 5362 |
+| No fixture has a transcript input | read, R150 |
+
+- **R444. The plan comes after area 06 and before area 07.**
+- **R445. It is three pull requests, each with its own plan:** transcripts, spreadsheets,
+  images. The plans are then twenty-six.
+- **R446. Subtitle files are read with libse 5.4.0,** the version measured.
+- **R447. A turn spread over several cues is joined with one space,** as 31 does.
+- **R448. A transcript's character count is the sum of its turns' texts.**
+- **R449. The shared speech-to-text result gains optional start and end times for each
+  cue,** for every spec version. It is a change to shared code.
+- **R450. The extraction row's text hash for a transcript or a rows file is the hash of the
+  value's canonical JSON.**
+- **R451. The CSV library is chosen after the agent measures three candidates** on
+  fictional files: CsvHelper, Sep and Sylvan.Data.Csv.
+- **R452. A cell is a number where it fits JSON's number form, `true` or `false` for those
+  words, a date for `YYYY-MM-DD`, and text otherwise.** It settles what R113 left.
+- **R453. A workbook is refused where it holds merged cells, an error cell, a formula with
+  no stored value, macros, the old `.xls` kind, or a hidden second sheet.** A formula with
+  a stored value gives that value.
+- **R454. A CSV file's separator is a comma only; a byte-order mark is accepted; rows of
+  unequal length are refused.**
+- **R455. Only a rows file's size is limited for now.** Row and column limits are asked
+  again once R296's timing is done.
+- **R456. An image's stored hash stays `fileSha256`, with a new `uploadedSha256` beside
+  it.**
+- **R457. The pixel limit's number is set after the agent measures Magick.NET's memory** on
+  large fictional images.
+- **R458. Sending a picture to a model stays unbuilt in this plan** (R183, R363). A package
+  can accept an image, store it cleaned and read its text by OCR; it cannot show it to a
+  model in Milestone 40.
+- **R459. A logo attached to an email gets no special rule.**
+- **R460. Create uses the file drop it already has for a transcript input and a rows
+  input.** Proper widgets are Milestone 41's. This differs from R369, which blocks Start
+  for a document or an image input.
+- **R461. An image with more than one frame is refused.**
+
+### Fourteen points on transcripts, spreadsheets and images, after two measurements and an independent check, ruled 2026-12-25 (R462 to R475)
+
+Each as recommended. Measured first: three CSV libraries (`csv-measurement.md`) and
+Magick.NET's memory on large images (`exif-measurement.md`, the section added the same
+day). The check was made by a reader who did not write the draft: twenty-six findings,
+eleven high, twelve of them corrections the sources decide. Not checked: Flex Consumption's
+limit on package size; the email intake code; encodings other than UTF-8 for CSV; a hostile
+CSV or image made to exhaust memory.
+
+| Fact | Basis |
+|---|---|
+| Only CsvHelper 34.1.0, with strict options, refuses a quote never closed, a quote inside an unquoted field, text after a closing quote, and rows of unequal length. It removes a `sep=` first line whatever the options. Version 34 is a new major with a new interface | measured |
+| Magick.NET needs about 10 MB for each million pixels: 510 MB at 50 million. A picture's size is read in about 70 ms without decoding. A memory limit set too low changes the output's bytes | measured |
+| The single-platform package `Magick.NET-Q8-x64` 15.1.2 gives the same bytes as the one measured, and ships three native libraries, 103 MB in all | measured after the round |
+| libse 5.4.0 depends on SkiaSharp 3.119.4 and UTF.Unknown 2.8.0 (MPL 1.1) | read |
+| At 31 `channel: transcript` is allowed on any text input or list of text; no fixture uses it, three conformance packages do | read and counted |
+| Excel stores `0412345678` typed in an ordinary cell as the number 412345678, and its CSV writes `TRUE` and `FALSE` | read |
+| Typed rows are capped at 256 elements and 4,096 values | read, `ConsultGenerationTransport.cs` 53 to 57 |
+| The worker has 2,048 MB and four parsing slots | read, `docs/CONFIGURATION.md` 520 |
+
+- **R462. CSV files are read with CsvHelper 34.1.0 and its strict options.** The engine's
+  own check refuses a `sep=` first line before the library sees the file. A test pins the
+  library's behaviour on each case measured. It answers R451.
+- **R463. The pixel limit is 50 million pixels,** checked before decoding. Images are
+  cleaned one at a time, and Magick's memory limit is 1 GiB, well above what the limit
+  needs. It answers R457 and gives `imagePixels` its number (R206, R408).
+- **R464. Of libse's dependencies, UTF.Unknown is accepted and SkiaSharp's native files
+  are left out of the build,** with a test that subtitle parsing works without them. Not
+  checked: that it does; a failure stops the builder.
+- **R465. Rewriter step 34 converts only a plain-text `transcript` input.** A list or a
+  `markdown_block` input gets a hand-edit notice.
+- **R466. Audio's confidence gate is recorded in the extraction row's `gateMinPercent`,**
+  the member OCR's gate uses.
+- **R467. Blank lines in a typed transcript are dropped.**
+- **R468. In a workbook, for a column declared as text:** a numeric cell in ordinary format
+  is taken as its stored digits; a numeric cell with any other number format is refused
+  with a sentence that says to format the column as Text.
+- **R469. `TRUE` and `FALSE` are accepted in any letter case.** It adjusts R452.
+- **R470. A date-styled cell under a number column is refused.**
+- **R471. Rows from a file have the caps of typed rows, 256 rows and 4,096 values,** until
+  R296's timing is done. It changes R455.
+- **R472. A sheet with an active filter or hidden rows is refused.** It adds to R453.
+- **R473. Publish refuses a row format with a nested object or list** for an input that
+  takes a spreadsheet.
+- **R474. The build uses `Magick.NET-Q8-x64`.** A 16-bit picture is stored at 8 bits, and
+  the design says so. It refines R371.
+- **R475. On Create, a 32 transcript input shows 31's text box with its file drop,**
+  sending the file itself and skipping the shared preview; a rows input gets the same
+  drop. It is a Web change for 32 only, with a test that a 31 package is drawn as before.
+  It says how R460 is built.
+
+Corrected in the plans with no ruling: the merge order is fixed (transcripts, spreadsheets,
+images), each with its own contracts task; a column's declared type decides a cell's form,
+so a text column keeps a CSV's leading zeros; the image policy is set once inside the
+intake, with no temporary files; more than one frame is found from the file's bytes;
+fixture images are committed with each stored hash pinned; the audio route is designed;
+the new readers run under the parse gate and its 20-second clock; an empty subtitle file
+is refused, as at 31.
+
+### Three points left by the revised plans for transcripts, spreadsheets and images, ruled 2026-12-25 (R476 to R478)
+
+Each as recommended. Closed by reading, with no ruling: an audio file on a plain text
+input is refused at 32, since part 02 § 2.7 says audio fills a `transcript` input and names
+no other kind.
+
+- **R476. A cleaned JPEG is written at quality 90,** fixed. It is what was measured, and
+  what the pinned stored hashes rest on.
+- **R477. A rerun carries over the earlier job's `uploadedSha256`,** since it copies the
+  cleaned file and never sees the upload.
+- **R478. Comments, pictures and charts on a sheet are left unread,** and the sheet is
+  still accepted.
