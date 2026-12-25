@@ -1,0 +1,86 @@
+# A proposal for factoryctl's config for the Milestone 40 build, written in planning on
+# 2026-12-25 for factoryctl 0.3.0, from the installed sample (/etc/factoryctl/builds/fctest.toml)
+# and factoryctl's documentation (05-configuration.md).
+#
+# This file is only a source. factoryctl reads the root-owned copy on the build server, never
+# this one. Nothing here is installed, and no account, key or token exists for it yet.
+# Every value marked OWNER is the owner's to decide or confirm; the others follow the rulings
+# of 2026-12-16 (SESSION-LOG.md, session 15) or factoryctl's own defaults.
+#
+# Install, once the OWNER values are set:   sudo factoryctl init config file m40 <this file>
+# Approve area 00's plan, once it is on main:
+#   sudo factoryctl add plan m40 00 docs/customizable-workflow/m40/plan-01-scaffold.md
+#
+# It holds no secret: tokens and keys go into /etc/factoryctl/credentials/m40/ on the server.
+format = 3
+
+[accounts]
+# OWNER: the two server accounts. factoryctl 0.3.0 runs one build per server, and this
+# server has the test build installed; 0.4.0's milestone is "Several builds on one server".
+build = { user = "m40-build", home = "/home/m40-build" }
+driver = { user = "m40-driver", home = "/home/m40-driver" }
+
+[build]
+title = "Milestone 40"
+repository = "Consultologist/Consultologist-Blazor"
+checkout = "/home/m40-build/Projects/Consultologist-Blazor"
+deploy_key = "blazor"                                   # OWNER: the alias of the repository's deploy key
+worktrees = "/home/m40-build/Projects/Consultologist-Blazor-worktrees"
+base_branch = "main"
+stop_on_base_change = true
+runbook = "docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md"
+
+[areas]
+# 00 the scaffold; 01 the renames; 02 the line-ending switch; 03 the converter.
+# Only 00 has a plan. Later areas are added with `sudo factoryctl add area m40 <id>`.
+ids = ["00"]
+issue_title_prefix = "M40 build, area {area}:"
+issues_by = "owner"
+plans_by = "owner"
+stop_on_plan_change = true
+
+# Filled in by `add plan`.
+[areas.plans]
+
+[labels]
+needs_decision = "needs-decision"
+
+[gate]
+owner = "Tauheed-Elahee"
+session_account = "Consultologist-Factory"              # OWNER: the machine account the sessions' token belongs to
+required_checks = ["test", "e2e"]                       # the two jobs of .github/workflows/tests.yml
+accepted_conclusions = ["success", "skipped", "neutral"]
+merge_method = "merge"
+check_minutes = 60
+
+[tamper]
+folder_links = "refuse"
+submodules = "refuse"                                   # the only value in 0.3.0; `doctor` shows whether the three submodules pass
+
+# The three contract repositories, each with a deploy key of its own (no alias serves two).
+[content_repositories]
+"Consultologist/consultologist-package-format" = { checkout = "/home/m40-build/Projects/consultologist-package-format", deploy_key = "package-format" }
+"Consultologist/consultologist-agents" = { checkout = "/home/m40-build/Projects/consultologist-agents", deploy_key = "agents" }
+"Consultologist/consultologist-provenance" = { checkout = "/home/m40-build/Projects/consultologist-provenance", deploy_key = "provenance" }
+
+[protected]
+# Beside factoryctl's fixed set, the runbook and every approved plan
+# (SESSION-LOG.md, session 15, ruling 7). The m40 folder itself stays unprotected.
+extra = ["scripts/m39-build/", "docs/customizable-workflow/package-format-v31/"]
+
+[guard]
+forbid_commands = ["az"]                                # as Milestone 39: no cloud CLI in a session
+plugins = ["superpowers@claude-plugins-official", "csharp-lsp@claude-plugins-official"]
+skills_refused = ["superpowers:brainstorming"]
+
+[sessions]
+max_sessions = 3                                        # OWNER
+wait_minutes = 30                                       # OWNER
+limit_wait_hours = 192
+claude_args = []
+stop_on_skill_choice = false
+
+[home]
+binds = ["/home/m40-build/Projects"]
+read_only_binds = {}
+playwright_browsers_path = "/opt/ms-playwright"

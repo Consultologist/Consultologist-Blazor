@@ -2,41 +2,24 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **This plan is stale in the places listed here, and is revised once before it is used**
-> (noted 2026-12-21; the rulings are in `SESSION-LOG.md` sessions 13 to 15, `quick-rulings.md`
-> and `migration-round.md`):
->
-> - **The next plan is the renames and regroupings,** then the line-ending switch, then the
->   converter (`migration-round.md`, A16 and A17). "The converter is the next plan" below no
->   longer holds.
-> - **D5's hash definitions hold for the scaffold only;** the line-ending switch changes them
->   (`quick-rulings.md`, #1465).
-> - **D11's "no new HTTP door" stands, except a bulk publish door** built in slice 6
->   (`migration-round.md`, A9).
-> - **The lines on AI attribution and signing, the owner creating `m40-build`, the three content
->   pull requests, D10's "tests only" for the Web and Task 1** were changed by the rulings of
->   2026-12-16 on how the build is run (`SESSION-LOG.md`, session 15).
-> - **The raise from 31 to 32 becomes a rewriter that grows with each slice**
->   (`migration-round.md`, A1 and A15); Task 10's function is its first form.
-> - **Task 10 also makes `scripts/rerender-workflow-packages-v32.cs`,** copied from 31's by
->   the renaming rule (`design-rulings.md`, R171). **This one is written into Tasks 7 and 10
->   and the Verification section below** (2026-12-23), with two additions to the renaming rule (R172) and a search in Task 7 that checks
->   them; the other points of this list
->   still wait for the revision.
-> - **Tasks 7 and 11 raise the packages under `migrated/`, which is the 30-to-31 migration's
->   raw output.** Twelve packages need `hand-edits/` laid over them to publish, and three
->   (`example-macros`, `example-macros-warnings`, `example-nested-note`) do not publish at 31
->   at all (`audit.md`, facts of 2026-12-21).
+> **Revised 2026-12-25** for the rulings made since it was written on 2026-12-13
+> (`design-rulings.md`; `SESSION-LOG.md`, session 15; `migration-round.md`), and for how
+> factoryctl 0.3.0 runs a build. What changed: the build is run by factoryctl, as area 00; the
+> design folder's `index.md` and the runbook are written already, so the old Task 1 is gone;
+> the content repositories are pushed to directly; the Web gets browser tests as well; the
+> fixtures are raised with their hand edits laid over; the re-render script is made (R171) and
+> the renaming rule has rules 2a and 2b (R172); and the provenance contract's `version` is set
+> (R216). The task numbers are those of the first writing, less Task 1.
 
 ## Context
 
-Milestone 40 builds specVersion 32 in six slices (`docs/customizable-workflow/m40/triage.md`, parent issues #1605 to #1610). Before any slice can add behaviour, 32 has to exist. This plan is that first step and adds no feature: after it, 32 is a preview version on the dev app, and a 31 package raised to 32 behaves exactly as it did at 31. The converter is the next plan.
+Milestone 40 builds specVersion 32 in six slices (`docs/customizable-workflow/m40/triage.md`, parent issues #1605 to #1610). Before any slice can add behaviour, 32 has to exist. This plan is that first step and adds no feature: after it, 32 is a preview version on the dev app, and a 31 package raised to 32 behaves exactly as it did at 31. The next plan is the renames and regroupings, then the line-ending switch, then the converter (`migration-round.md`, A16 and A17).
 
 The owner ruled the shape on 2026-12-13:
 
 - 31's code is **copied to V32 and then strictly frozen**: after the freeze commit nothing under the two V31 source folders is ever edited, fixes included. All later work happens in V32.
 - 32 gets its own copy of 31's tests; 31's tests keep running.
-- The build is organised as Milestone 39's was: branch `m40-build`, one branch and pull request per plan, plans and the 32 design in a new folder `docs/customizable-workflow/package-format-v32/`.
+- The build is run by factoryctl, as build `m40`: branch `m40-build`, one area per approved plan, each area on its own branch `m40-area-NN` with one pull request. This plan is area 00. The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; a session follows it, and where this plan and the runbook's standing rules differ, the runbook wins.
 
 **Goal:** specVersion 32 exists as a preview version that publishes, runs and records exactly as 31 does, in its own frozen-from-31 code lineage.
 
@@ -44,19 +27,19 @@ The owner ruled the shape on 2026-12-13:
 
 **Tech Stack:** .NET 10, Azure Functions isolated worker, Durable Functions, xUnit, NSubstitute, bUnit. No new package.
 
-**Spec:** the owner's rulings above and the decisions table below; they are written into `docs/customizable-workflow/package-format-v32/index.md` by Task 1, which is then the spec this plan and later plans argue from. Background: `docs/customizable-workflow/m40/triage.md`, `docs/customizable-workflow/package-format-v31/plans/area-19-turn-on-specversion-31.md` (the precedent for a preview version).
+**Spec:** the owner's rulings above and the decisions table below. `docs/customizable-workflow/package-format-v32/index.md` states what the scaffold changes from 31 and what it does not; it is on `main` already, and Task 13 adds the freeze commit to it. Background: `docs/customizable-workflow/m40/triage.md`, `docs/customizable-workflow/package-format-v31/plans/area-19-turn-on-specversion-31.md` (the precedent for a preview version).
 
 ## Global Constraints
 
-- **Protected paths, never edited:** `.github/`, `.claude/`, `scripts/m39-build/`, `AGENTS.md`, `CLAUDE.md`, `docs/customizable-workflow/package-format-v31/` (the whole folder, `BUILD-RUNBOOK.md` included).
+- **Protected paths, never edited:** `.github/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `.mcp.json`, the runbook, this plan's own file, `scripts/m39-build/`, and `docs/customizable-workflow/package-format-v31/` (the whole folder). The driver refuses a pull request that touches one.
 - **The freeze:** after Task 3's commit, no file under `src/Consultologist.PackageFormat/V31/` or `src/Consultologist.Api/V31/` changes. `tests/V31FrozenTests.cs` enforces it.
-- **No AI attribution** in commits, pull requests, issues or files. Commits are signed with the owner's key (`git commit --gpg-sign=CAC9CB38FCC285D1`); never commit unsigned.
-- **Nothing is merged, tagged, released or deployed by the builder.** The pull request targets `m40-build`.
+- **Commits are signed with the build user's own key,** which the server's git configuration sets; a session never changes that configuration and never commits unsigned (`SESSION-LOG.md`, session 15, ruling 1).
+- **Nothing is merged, tagged, released or deployed by the session.** The pull request targets `m40-build`, and the driver merges it.
 - **No 32 version is published to a public registry** while 32 is a preview (dev and production share the public registries, `docs/CONFIGURATION.md:33`).
 - **Fictional inputs only** in every test and fixture.
 - **Never a blanket `31`→`32` replace, and never `V31`→`V32` inside a longer name.** Only the renaming rule in Task 5, whose rules 2a and 2b change the whole words `V31` and `v31` and nothing else.
-- Every task ends with `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` green.
-- Commit subjects: `Docs|Api|PackageFormat|Tests|Web (M40 scaffold): …`.
+- Every task ends with `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` green, and is pushed.
+- Commit subjects: `Docs|Api|PackageFormat|Tests|Web (#<area issue>): …`, as the runbook says.
 
 ## Decisions this plan takes
 
@@ -66,23 +49,31 @@ The owner ruled the shape on 2026-12-13:
 | D2 | One last V31 edit before the freeze: the endpoint attributes come off three methods in `V31/RecordRoutes.cs` and `V31/V31StartChecksRoute.cs`; the same function names and routes move to shared shells. | owner |
 | D3 | 32 has its own Durable names: `ConsultGenerationOrchestratorV32` and nine activities `…-v32`. 31's are untouched. | owner (own function names) |
 | D4 | V32 calls the shared job entity's existing operations (`RecordV31Header`, `RecordV31Progress`, `RecordV31Rows`, `RecordV31Seal`); those names are serialised state and are not renamed. | plan |
-| D5 | A 32 job is stored as record storage 12, `effectiveInputHash` definition 7, node hash 7, deliverable hash 4. | owner (storage); plan (the rest) |
+| D5 | A 32 job is stored as record storage 12, `effectiveInputHash` definition 7, node hash 7, deliverable hash 4. **For the scaffold only:** storage becomes 13 at the first change to the record, and each hash list gains one number with the line-ending switch (`design-rulings.md`, R27 and R203). | owner (storage); plan (the rest) |
 | D6 | Dialect and built-in format ids stay `urn:consultologist:spec:31:…`; contract schema ids move to `spec:32:schema:…`. | owner |
 | D7 | Seven sentences that name the package's own version say 32 (A02-004, S02-023, S02-010, S02-046, `AgentBindings.cs:99`, `PackagePublishSentences.cs:112,115`). No other sentence changes. | plan |
 | D8 | Dispatch: for a package, the 32 store, then 31, then 5–30. For a job, by `PackageSpecVersion`. Code that only reads or deletes rows and blobs by job id keeps using V31's stores for both versions. | plan |
 | D9 | `SpecVersionAdmission.Implemented = [32]`; the V32 agents catalogue is resolved at startup only when 32 is admitted. | plan |
-| D10 | The Web gets tests only. Its gates are `>= 31`, so a 32 package already opens read-only and Create draws its inputs. | plan |
-| D11 | The 31→32 raise is a library function plus a `--to 32` form of the existing script. No new HTTP door. | plan |
-| D12 | Contract repositories carry 32 as preview on their own `m40-build` branches; `agents/v32/` is a copy of `agents/v31/`; the provenance JSON does not change. | plan |
+| D10 | The Web's source is not changed: its gates are `>= 31`, so a 32 package already opens read-only and Create draws its inputs. It gets render tests and version-32 copies of the five version-31 browser test files (`SESSION-LOG.md`, session 15, ruling 11). | plan; owner (the browser tests) |
+| D11 | The 31→32 raise is a library function plus a `--to 32` form of the existing script. No new HTTP door here; a bulk publish door is built in slice 6 (`migration-round.md`, A9; `design-rulings.md`, R170). The function is the first form of a rewriter that each later plan adds its steps to (`migration-round.md`, A1 and A15). | plan |
+| D12 | Contract repositories carry 32 as preview on their own `m40-build` branches, which the session pushes to directly (`SESSION-LOG.md`, session 15, ruling 8); `agents/v32/` is a copy of `agents/v31/`, its two agents with the tool included, until slice 2 (`design-rulings.md`, R249). In the provenance contract only `version` changes, to the version 32 will be released as, so that a preview job is never stamped with 31's (`design-rulings.md`, R216); its lists and its `preview` block stay as they are until the line-ending switch (R203). | plan; owner (R216) |
+| D15 | The provenance contract's `version` on `m40-build` is `v2027.01.1`. It need only be of the form `vYYYY.MM.N` and not yet published; the owner may name another before the release. The engine has one vendored copy of the contract, so from this task a 31 job run by a build of `m40-build` is stamped with that version too; that is so on dev until the release, and in production the contract is released before the engine is deployed (`design-rulings.md`, R203). | plan |
 | D13 | Goldens regenerate with `GOLDEN_UPDATE_V32=1` and conformance with `CONFORMANCE_EXPORT_V32`, in V32's own folders. | plan |
 | D14 | Tests of shared code that live in `tests/V31Engine` (such as `SpecVersionAdmissionTests.cs`) may change when the shared code does. | plan |
 
 ## Owner actions (not tasks)
 
-1. Create `m40-build` in this repository and in `consultologist-package-format`, `consultologist-agents`, `consultologist-provenance`.
-2. Add `m40-build` to `.github/workflows/tests.yml` (lines 6 and 10 name only `main` and `m39-build`).
-3. Approve and merge the three content pull requests (no squash, so pinned commits stay reachable) before the engine pull request merges.
-4. Deploy dev by `workflow_dispatch` with `WorkflowPackages__PreviewSpecVersions=32`.
+Before the area starts:
+
+1. Add `m40-build` to `.github/workflows/tests.yml` on `main`, beside `m39-build` (the `push` and `pull_request` branch lists). A session cannot: `.github/` is protected.
+2. Install the build's config and approve this plan: `sudo factoryctl add plan m40 00 docs/customizable-workflow/m40/plan-01-scaffold.md`, once this file is on `main`. The config's `[content_repositories]` names the three contract repositories, each with its own deploy key.
+3. Create the parent issue and area 00's issue (`M40 build, area 00: the scaffold`, label `m40-area`).
+
+After the area merges:
+
+4. Deploy dev by `workflow_dispatch` with `WorkflowPackages__PreviewSpecVersions=32`, and make check 4 of *Verification* below.
+
+At the production switch, not now: merge each contract repository's `m40-build` into its `main` with a merge commit, never a squash, so the pinned commits stay reachable.
 
 ## Review Focus
 
@@ -93,16 +84,6 @@ The owner ruled the shape on 2026-12-13:
 5. **A rename must not reach a shared name or a format id** → the inverse-rename diff (Task 5), `IdenticalTo31Tests` (Task 11).
 
 ---
-
-### Task 1: The 32 design folder
-
-**Files:**
-- Create: `docs/customizable-workflow/package-format-v32/index.md`
-- Create: `docs/customizable-workflow/package-format-v32/plans/plan-01-scaffold.md` (this plan, copied in)
-
-- [ ] **Step 1:** Write `index.md` with these sections: what 32 is (31 plus the six slices, linking #1605–#1610); the freeze rule and D1–D14; "Changes from 31", a table holding only: manifest/resolve/stamp `specVersion` 32, `requires.spec` 32, `resolveHash` and `lockHash` differ, record `packageSpecVersion` 32, contract schema ids `spec:32:schema:*`; "Unchanged from 31": storage 12, hash definitions 7/7/4, dialect and format ids, evaluator, Markdig bundle.
-- [ ] **Step 2:** Copy this plan to `plans/plan-01-scaffold.md`.
-- [ ] **Step 3:** Commit.
 
 ### Task 2: Pin the three endpoints before moving them
 
@@ -127,18 +108,18 @@ The owner ruled the shape on 2026-12-13:
 - [ ] **Step 1:** Make the edit and the two shells. Apply `FunctionCors` in the shells exactly as the V31 methods do today.
 - [ ] **Step 2:** Run Task 2's filter plus `FullyQualifiedName~RecordRoutesTests|FullyQualifiedName~V31StartChecks`. Expected: pass.
 - [ ] **Step 3:** Write `V31FrozenTests.TheV31Sources_AreAsFrozen`: SHA-256 over the sorted relative paths and bytes of every file under the two V31 source folders, compared with a constant recorded now. Its failure message: "specVersion 31's source is frozen (Milestone 40). Make the change in V32."
-- [ ] **Step 4:** Full build and test. Commit: this is **the freeze commit**; record its hash in `index.md`.
+- [ ] **Step 4:** Full build and test. Commit: this is **the freeze commit**. Task 13 records its hash in `index.md`.
 
 ### Task 4: Contract repositories, first pass
 
 **Files (in the submodules, on their `m40-build` branches):**
 - `external/consultologist-package-format`: create `v32/` from `v31/`; `specVersion` 32 in `bounds.json`, `constants.json`, `profile.json`, `sentences.json`, `conformance/index.json`; `const 31`→32 and `$id`/`$ref` to `spec:32:schema:*` in `v32/schemas/`; dialect and format ids untouched (D6); the D7 sentences; `scripts/check-v32.py`; `package-format-v32.md` (a short delta document); `spec-versions.json` gains only `"preview": { "32": { "document": "package-format-v32.md", "directory": "v32" } }`.
 - `external/consultologist-agents`: `agents/v32/` as a copy of `agents/v31/`; `scripts/check-v32.py`.
-- `external/consultologist-provenance`: one paragraph in `provenance-record.md` (a preview 32 job is storage 12 with `packageSpecVersion` 32).
+- `external/consultologist-provenance`: one paragraph in `provenance-record.md` (a preview 32 job is storage 12 with `packageSpecVersion` 32); `provenance-versions.json`'s `version` becomes D15's value and nothing else in that file changes; `scripts/check-v32.py`, from `check-v31.py` without its two holds that `version` equals `main`'s and that `preview` is four empty lists (`design-rulings.md`, R216 and the note under it).
 - Create: `tests/V32ContractsTests.cs`
 
-- [ ] **Step 1:** Write `V32ContractsTests`: `ThePreview_Holds32`, `ThirtyTwo_IsNotSupportedYet` (`supported` ends at 31), `TheV32Folders_Exist`, `TheEngineAt31_StillSeesItsOwnSets` (`directories.31 == "v31"`, last storage version 12). Run: fails.
-- [ ] **Step 2:** Make the three content commits, push each to its `m40-build`, move the submodule pins.
+- [ ] **Step 1:** Write `V32ContractsTests`: `ThePreview_Holds32`, `ThirtyTwo_IsNotSupportedYet` (`supported` ends at 31), `TheV32Folders_Exist`, `TheEngineAt31_StillSeesItsOwnSets` (`directories.31 == "v31"`, last storage version 12), `TheProvenanceVersion_Is32s` (the vendored file's `version` is D15's value, and `EngineAttestationTests`'s form check still passes). Run: fails.
+- [ ] **Step 2:** Make the three content commits, each on that repository's `m40-build` (created from its default branch if missing), and push each directly. Then move the three submodule pins to the pushed commits. The driver merges a pin only when its new commit is on that repository's `m40-build` and its old commit is an ancestor, so pin nothing else.
 - [ ] **Step 3:** Run `--filter "FullyQualifiedName~V32ContractsTests|FullyQualifiedName~SpecVersionSetTests|FullyQualifiedName~ProvenanceVersionSetTests|FullyQualifiedName~V31ContractsTests"`. Expected: pass. Commit.
 
 ### Task 5: Copy the format library
@@ -189,7 +170,7 @@ The owner ruled the shape on 2026-12-13:
 - Not copied: `tests/V31Migration/` and any file that references D1's types; list each in the pull request.
 - `tests/V32Publish/ScriptsTests.cs` is copied in part: the tests of the publish pipeline come over (31's lines 62 to 123, and 179). The tests that read a script's file (31's lines 151 to 259) are left for Task 10, which makes the 32 scripts. The bulk publish tests (31's line 291 to the end) are not copied: `BulkPublishScript` is shared code that 31's tests already cover, and 32 has no bulk publish script (`migration-round.md`, A9).
 
-- [ ] **Step 1:** Copy by the same rule. Where a test built its package by migrating a 30 one, a new helper `tests/V32Scaffold/Raised.cs` (`Raised.From31(string fixtureName)`) raises the 31 fixture under `tests/Fixtures/ByteEquivalence/migrated/` instead (uses Task 10's function; until then the helper reads the 31 files and rewrites `specVersion` itself, and Task 10 replaces that body).
+- [ ] **Step 1:** Copy by the same rule. Where a test built its package by migrating a 30 one, a new helper `tests/V32Scaffold/Raised.cs` (`Raised.From31(string fixtureName)`) raises the 31 fixture instead: the package under `tests/Fixtures/ByteEquivalence/migrated/` with its folder under `hand-edits/` laid over it, as `MigrationFixture.Edited` lays it. `migrated/` alone is the 30-to-31 migration's raw output, and twelve of its packages do not publish without their hand edits (uses Task 10's function; until then the helper reads the 31 files and rewrites `specVersion` itself, and Task 10 replaces that body).
 - [ ] **Step 2:** Regenerate V32 goldens with `GOLDEN_UPDATE_V32=1` and read the diff against V31's goldens: expected differences are only the version number and the two hashes. Export conformance with `CONFORMANCE_EXPORT_V32` into the package-format checkout, push, re-pin.
 - [ ] **Step 3:** Check that nothing was missed: `grep -rn -i "v31" tests/V32* tests/V32BuiltInRenderersTests.cs`. Rules 2a and 2b change the whole words; a copied test that still named a 31 file, folder or script would read it and pass. Expected: only the keep list's names (rule 3), `v31Branch`, and any line listed in the pull request with the reason it is meant to name 31. The same search over `src/Consultologist.PackageFormat/V32` and `src/Consultologist.Api/V32` is run in Tasks 5 and 6.
 - [ ] **Step 4:** `--filter "FullyQualifiedName~Tests.V32"` green; the count of `FullyQualifiedName~Tests.V31` tests is unchanged from before this task. Commit.
@@ -235,7 +216,7 @@ The owner ruled the shape on 2026-12-13:
   public sealed record Migration32Result(
       IReadOnlyDictionary<string, byte[]> Files, IReadOnlyList<string> Refusals, JsonObject Report);
   ```
-  `Migrate` rewrites only `manifest.json`'s `specVersion`; drops `resolve.json`, `lock.json`, `publish.json`; leaves every other file's bytes; refuses a manifest that `WorkflowPackageManifestJson.TryReadSpecVersion` does not read as 31 (a package below 31 is told to run `--to 31` first). `Report` fits `v32/schemas/migration-report.schema.json`: `oldVersion`, `newVersion`, no hand edits, one notice.
+  `Migrate` rewrites only `manifest.json`'s `specVersion`; drops `resolve.json`, `lock.json`, `publish.json`; leaves every other file's bytes; refuses a manifest that `WorkflowPackageManifestJson.TryReadSpecVersion` does not read as 31 (a package below 31 is told to run `--to 31` first). `Report` fits `v32/schemas/migration-report.schema.json`: `oldVersion`, `newVersion`, no hand edits, one notice. This is the rewriter's first form: each later plan adds its own steps to `Migrate` (D11).
 
 - [ ] **Step 1:** Tests `OnlyTheManifestChanges`, `ANon31Package_IsRefused`, `A32Package_IsRefusedAsAlreadyThere`, `TheReport_FitsItsSchema`, and script tests beside `tests/V32Publish/ScriptsTests.cs`. Run: fail.
 - [ ] **Step 2:** Add to `tests/V32Publish/ScriptsTests.cs` the tests Task 7 left out, 31's lines 151 to 259, each `Script("…-v31.cs")` naming the `-v32` file by rule 2b: the four `TheCheckScript_…` tests, `TheRerenderScript_ListsItsUsage_ItsExits_AndComparesBothHashes`, `TheRerenderScript_WalksNestedNames_ToEveryFolderWithAStamp`, and both `[InlineData]` rows of `TheScripts_SkipLinks_FilesAndFolders_AndSaySo`. Add `The32Scripts_NameNo31Target`: neither 32 script's text holds `"v31"`, `V31` or `-v31.cs`. Run: fail, since neither file exists.
@@ -251,7 +232,7 @@ The owner ruled the shape on 2026-12-13:
 - Consumes: `WorkflowPackageMigration31To32.Migrate`; `V31.Publish.PackagePublish.RunAsync` and `V32.…`; `V31.Harness.OfflineRun.RunAsync(RunPlan, OfflineRequest)` and `V32.…`; `SnapshotTest.Fictional`.
 - Produces: `ScaffoldDifferences.Allowed = ["packageSpecVersion", "resolveHash", "lockHash"]`, the same set `index.md` lists.
 
-- [ ] **Step 1:** Write the theory over each of the 25 packages in `tests/Fixtures/ByteEquivalence/migrated/`:
+- [ ] **Step 1:** Write the theory over the 22 fixture packages that publish at 31, each taken as `Raised.From31` takes it (with its hand edits laid over). The other three, `example-macros`, `example-macros-warnings` and `example-nested-note`, do not publish at 31: for them a second test, `APackageRefusedAt31_IsRefusedAt32_WithTheSameSentences`, raises each and asserts that 32's publish refuses it with 31's refusals, the version in a sentence apart. For each of the 22:
   1. raise; assert every file but `manifest.json` is byte-equal;
   2. publish both offline with the same name, version and toolchain;
   3. assert `resolve.json` differs only at `/specVersion` and `/requires/spec`; `lock.json` and `publish.json` only at their hashes and `specVersion`; `dag.mmd` byte-equal;
@@ -264,20 +245,24 @@ The owner ruled the shape on 2026-12-13:
 ### Task 12: The Web shows a 32 package as it shows a 31 one
 
 **Files:**
-- Test only: `tests/Consultologist.Web.Tests/` (beside the existing 31 tests of Templates, Consults, History)
+- Test: `tests/Consultologist.Web.Tests/` (beside the existing 31 tests of Templates, Consults, History)
+- Create: `tests/Consultologist.Web.E2E.Tests/Fixtures32.cs`, and `Create32E2ETests.cs`, `History32E2ETests.cs`, `Profile32E2ETests.cs`, `Help32E2ETests.cs`, `RunDiagram32E2ETests.cs`: copies of the five version-31 files, each fixture with `specVersion` 32. The version-31 files stay as they are.
+- Modify: `tests/Consultologist.Web.E2E.Tests/ApiMock.cs` only as far as it must be told which fixtures to serve; it serves `Fixtures31` by default today.
 
-- [ ] **Step 1:** Add `A32Package_OpensReadOnly`, `A32Input_IsDrawnFromItsFormat`, `A32Run_ShowsItsRecord`, each the 31 test's fixture with `specVersion` 32. Run `dotnet test tests/Consultologist.Web.Tests`. Expected: pass with no source change (D10). A failure is reported, not patched in the Web without the owner's word.
-- [ ] **Step 2:** Commit.
+- [ ] **Step 1:** Add the render tests `A32Package_OpensReadOnly`, `A32Input_IsDrawnFromItsFormat`, `A32Run_ShowsItsRecord`, each the 31 test's fixture with `specVersion` 32. Run `dotnet test tests/Consultologist.Web.Tests`. Expected: pass with no source change (D10).
+- [ ] **Step 2:** Add `Fixtures32.cs` and the five browser test files. Run `.github/scripts/run-e2e.sh`. Expected: the 32 tests pass with no change to the Web's source, and every 31 browser test still passes.
+- [ ] **Step 3:** A failure in either step that needs a change to the Web's source is a **block**: it is reported, not patched.
+- [ ] **Step 4:** Commit.
 
 ### Task 13: Operator documentation and the pull request
 
 **Files:**
 - Create: `docs/customizable-workflow/engine-v32.md` (the preview setting, the dev deploy steps, raising and uploading a package on dev, D14's no-public-version rule, the freeze)
-- Modify: `docs/customizable-workflow/package-format-v32/index.md` (the freeze commit, what was left out of the copy)
+- Modify: `docs/customizable-workflow/package-format-v32/index.md` (the freeze commit's hash, and the full list of what was left out of the copy, in its section "The freeze")
 
 - [ ] **Step 1:** Write the two documents.
 - [ ] **Step 2:** Full build and suite; then `.github/scripts/run-e2e.sh`.
-- [ ] **Step 3:** Open the pull request into `m40-build` with the sections Milestone 39 used: What this builds, Spec coverage, Decisions made during build, Goldens to review, Other repos, Verification. Include the inverse-rename diff, the list of files not copied, and the owner actions.
+- [ ] **Step 3:** Open the pull request into `m40-build` with the runbook's body. Include the inverse-rename diff, the list of files not copied, and the owner's action that remains (the dev deploy).
 
 ---
 
@@ -286,7 +271,7 @@ The owner ruled the shape on 2026-12-13:
 1. `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` are green; `.github/scripts/run-e2e.sh` is green.
 2. `V31FrozenTests`, `IdenticalTo31Tests` and the inverse-rename diff show 31 untouched and 32 identical apart from the three listed members.
 3. `dotnet run -v q --file scripts/migrate-workflow-package.cs -- --to 32 <a 31 folder>` then `dotnet run -v q --file scripts/check-workflow-package-v32.cs -- <the raised folder>` exits 0. `scripts/rerender-workflow-packages-v32.cs` over a folder holding one published 32 version exits 0.
-4. On dev, after the owner's deploy with `WorkflowPackages__PreviewSpecVersions=32`: upload the raised fictional package, run it with fictional inputs, and compare its record with the same package's 31 run. A host without the setting answers S09-001 to the same upload.
+4. The owner's, after the merge and the dev deploy with `WorkflowPackages__PreviewSpecVersions=32`: upload one raised fixture package, run it with fictional inputs, and compare its record with the same package's 31 run. A host without the setting answers S09-001 to the same upload.
 
 ## Not verified while planning (the builder reports, and stops where noted)
 
@@ -295,10 +280,21 @@ The owner ruled the shape on 2026-12-13:
 - Whether any row or `versionsRan` carries a version-dependent hash (Task 11 stops on it).
 - Whether Corvus keeps a process-wide schema registry keyed by `$id` (two lineages register the same `spec:31` dialect id; Task 6's suite would show it).
 - Whether trimming drops V32 from the Web bundle.
+- Whether a content repository's own checks pass on its `m40-build`: `consultologist-package-format`'s workflow runs `scripts/check-v31.py`, on pull requests and on `main` only, so nothing runs it on a direct push; the session runs each `check-v32.py` itself and reports what `check-v31.py` says.
+- Whether `ApiMock` can serve a second fixture set without a change that touches the 31 browser tests (Task 12).
+- Whether factoryctl's tamper check accepts the three submodules, each of which has a `.github/` folder of its own; `sudo factoryctl doctor m40` shows it, before the first run.
 
-## Outside this plan, on the owner's word after approval
+## Revisions (2026-12-25)
 
-- Correct `docs/customizable-workflow/m40/triage.md` and the parents #1605 and #1606: #1545 (`x-layout`) and #1456 (`default`) were already decided in `input-kinds.md` and need no round. (Done 2026-12-14.)
-- Record this session in `SESSION-LOG.md` (the strict freeze, the plan order: scaffold, then the converter with its four service checks as a first-task gate).
-- Note on #1589 that a fault in 31's own code now waits for 32, under the strict freeze. (Wrong for #1589, whose fault is in shared code outside the frozen folders. A note saying the freeze does not block it was posted instead, 2026-12-14.)
-- The plan itself reaches the repository through Task 1, on the `m40-build` branch, when building starts.
+| Point | Was | Is | Source |
+|---|---|---|---|
+| How the build is run | Milestone 39's scripts; the session copied the plan into the 32 folder | factoryctl, area 00; the plan is approved by `factoryctl add plan` and handed to the session, which never copies or changes it | factoryctl 0.3.0; `SESSION-LOG.md`, session 15 |
+| Task 1 | wrote `index.md` and copied the plan | removed: `index.md` and the runbook are written in planning | session 15, ruling 5 |
+| Attribution and signing | no attribution; the owner's key | the build user's own key; the runbook says nothing against attribution | session 15, ruling 1 |
+| Content repositories | three pull requests the owner merged first | pushed directly to each `m40-build`; merged by the owner at the switch | session 15, ruling 8 |
+| The provenance contract | not changed | `version` set to 32's (D15) | `design-rulings.md`, R216 |
+| The Web | render tests only | render tests and five browser test files | session 15, ruling 11 |
+| The fixtures | the 25 under `migrated/` | 22 with their hand edits laid over; 3 asserted refused | `audit.md`, facts of 2026-12-21 |
+| The scripts | the check script | the check script and the re-render script | `design-rulings.md`, R171 |
+| The renaming rule | rules 1 to 6 | rules 2a and 2b added | `design-rulings.md`, R172 |
+| What follows | the converter | the renames, the line-ending switch, then the converter | `migration-round.md`, A16 and A17 |

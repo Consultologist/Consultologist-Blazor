@@ -1300,6 +1300,19 @@ not slice 6, as the last step of the plan that replaces the four concept nodes. 
 gets no member for tools. The owner asked to be sure that in the end no agent has tools;
 31 keeps its own until it is retired (R141).
 
+**The scaffold plan is revised, and the runbook and the index are written** (2026-12-25, on
+the owner's word; factoryctl 0.3.0 is installed here). `plan-01-scaffold.md` is area 00:
+its stale list is worked in, the old Task 1 is gone, and a table at its end lists each
+revision with its source. `package-format-v32/BUILD-RUNBOOK.md` is factoryctl's skeleton
+with the build's names, four areas, the three verification commands and the project's
+rules; `package-format-v32/index.md` says what 32 is and what the scaffold changes.
+`factoryctl-m40.toml` is a proposal for the build's config. **Three of session 15's rulings
+no longer fit factoryctl 0.3.0** (2, 10 and 13: the session copying the plan, and the
+approval as the owner's comment): 0.3.0 approves a plan with `factoryctl add plan`, from
+`main`, by its hash. Ruled: they give way to it (`design-rulings.md`, R251). Also for the owner: 0.3.0 runs one build per server
+and the test build is installed here; each submodule has a `.github/` folder, which the
+tamper check may refuse (`factoryctl doctor` shows it); `tests.yml` needs `m40-build`.
+
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
 account's own 31 package is migrated first, the two agents with the tool are deleted and
@@ -1624,6 +1637,10 @@ waits for `factoryctl` 0.3.0 (session 15).
 is built.
 
 **The owner's rulings (Q1 to Q9 were asked in session 14):**
+
+**Changed on 2026-12-25:** rulings 2, 10 and 13 below give way to factoryctl 0.3.0's own way
+of approving a plan, `factoryctl add plan`, with no copy of the plan made by a session
+(`design-rulings.md`, R251). They are kept below as they were made.
 
 1. **Session account and signing.** `factoryctl` uses a bot GitHub account, and its sessions may
    show AI attribution. The sessions sign with the bot's own key (`factoryctl` requires a

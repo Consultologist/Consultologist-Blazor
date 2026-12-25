@@ -2617,3 +2617,27 @@ engine and the agents calls the app.
 of a job below 32 is answered, beyond the same refusal; whether the agents repository
 keeps the definitions of the two deleted agents as history; #1450's own text on GitHub,
 which still describes all three stages as Milestone 41's.
+
+## How a plan is approved, ruled 2026-12-25 (R251)
+
+The scaffold plan was revised and the build's runbook and index written on 2026-12-25, once
+factoryctl 0.3.0 was installed on the planning machine. Read, by a subagent, in the
+documentation installed with it: a plan is approved with `sudo factoryctl add plan <build>
+<area> <path>`, which "reads the plan from the base branch on GitHub, works out its
+SHA-256" and records the path, the hash and the commit in the build's config; the file
+must be merged into the base branch first; the path becomes protected; a session is handed
+the plan's text and told "never change it"; and no approval by a comment exists. Three
+rulings of 2026-12-16 (`SESSION-LOG.md`, session 15) said otherwise.
+
+- **R251. Rulings 2, 10 and 13 of 2026-12-16 give way to factoryctl 0.3.0's own way of
+  approving a plan** (as recommended). The plan stays at
+  `docs/customizable-workflow/m40/plan-01-scaffold.md`, reaches `main` with the planning
+  branch, and is approved with `factoryctl add plan`. The session is handed the plan and
+  never copies or changes its file. The other eleven rulings of that day stand.
+
+**Known and not settled by it:** factoryctl 0.3.0 runs one build per server, and the test
+build is installed on the server at hand (0.4.0's milestone is "Several builds on one
+server"); each of the three submodules has a `.github/` folder of its own, which the tamper
+check may refuse (`sudo factoryctl doctor m40` shows it); `.github/workflows/tests.yml` on
+`main` names only `main` and `m39-build`; and the planning branch must reach `main` before
+the runbook and the plan can be used.

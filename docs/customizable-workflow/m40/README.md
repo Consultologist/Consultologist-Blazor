@@ -5,9 +5,12 @@ done **while Milestone 39 is being built**, and reconciled with what M39 actuall
 `main`. This file is the handover for the agent doing the planning: read it, then `AGENTS.md`, before
 anything else.
 
-**Status (2026-12-21): every grilling round is held and every decision an audit of these notes
+**Status (2026-12-25): every grilling round is held and every decision an audit of these notes
 found open is ruled. Nothing is built.** One plan is written, the scaffold
-([`plan-01-scaffold.md`](plan-01-scaffold.md)), and it is stale (see its first lines). A first draft of the
+([`plan-01-scaffold.md`](plan-01-scaffold.md)), revised on 2026-12-25 for the rulings since and
+for factoryctl 0.3.0; the build's runbook and a short index are written beside it, in
+[`../package-format-v32/`](../package-format-v32/index.md), and a proposal for the build's
+config is [`factoryctl-m40.toml`](factoryctl-m40.toml). A first draft of the
 32 design as one set of documents is in [`design-32/`](design-32/index.md); it is not reviewed,
 and its part 10 lists what is still open. The rulings behind it sit in the files listed under
 "The notes" below, in the order they were made, and a later ruling overrides an earlier one. The status of 2026-12-01
@@ -32,7 +35,7 @@ Read [`SESSION-LOG.md`](SESSION-LOG.md) (newest session first) for where things 
 | [`audit.md`](audit.md) | The audit of 2026-12-21: what was found open |
 | [`package-questions.md`](package-questions.md) | P1 to P45, answering the audit's questions on the package |
 | [`migration-round.md`](migration-round.md) | A1 to A21: the migration and the production switch |
-| [`design-rulings.md`](design-rulings.md) | R1 to R250: the rulings on the design's entries that could not wait, on the two checks that followed, on the 20 open decisions that were the owner's to rule, and on the proposals the agent doubted; it also records the 45 proposals accepted as a batch, and the rulings on the intake mailbox, the SNOMED server and search terms in logs |
+| [`design-rulings.md`](design-rulings.md) | R1 to R251: the rulings on the design's entries that could not wait, on the two checks that followed, on the 20 open decisions that were the owner's to rule, and on the proposals the agent doubted; it also records the 45 proposals accepted as a batch, and the rulings on the intake mailbox, the SNOMED server and search terms in logs |
 | [`open-decisions-proposals.md`](open-decisions-proposals.md) | Proposed answers to 57 of the design's 95 open decisions, with the sorting of all 95. Proposals only, none ruled |
 | [`clinician-sentences.md`](clinician-sentences.md) | The agent's drafts of the 63 clinician sentences for 32, and 49 rows of new ones. Drafts only, none ruled |
 | [`register-sort.md`](register-sort.md) | The register's 62 plan items and 54 checks, sorted on 2026-12-24 into what is answered, what can be ruled or checked now, and what waits. A sort only; it rules nothing |
