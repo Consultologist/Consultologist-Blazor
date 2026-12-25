@@ -1251,6 +1251,18 @@ Five names: `keyHeader`, `deployedName`, `Services__<name>__Address`,
 may not share a name with an argument, and a rerun on a retired edition is refused like
 any other job.
 
+**Work started on the owner's word of 2026-12-25** ("as well do these"). The extraction
+check's fourth day agrees with the first three (six file-and-model pairs, four runs each,
+one result each). The Help page on `main` still says "as plain text": the fix has not been
+made. `factoryctl` 0.3.0 is installed on this machine (built 2026-12-21), so the wait named
+in session 15 may be over. A subagent is writing the fictional package at 32 into
+`fictional-package-32/`, with a list of every place the design did not tell it what to
+write.
+
+**R232 and R233** (2026-12-25). The reason `edition` is dropped from the comparison's
+reasons, six remain, and its draft sentence is taken out. The gate's members in
+`resolve.json` are named: `if`, and `gate { rule, readers }` with each reader's `needs`.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

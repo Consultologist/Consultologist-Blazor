@@ -1355,7 +1355,9 @@ nothing. It is a check for later runs, not a promise that every run is the same
   as the fix (`producers.md`, round 11).
 - **A `retrieve` node fails its expectation only when the arguments and the edition are both
   the same and the reply differs.** The same arguments with a new edition is recorded as a
-  change of edition (`producers.md`, round 4).
+  change of edition (`producers.md`, round 4). **Since R224 and R232** this cannot arise in
+  a comparison: a rerun runs the earlier job's package version, which fixes the edition, and
+  the reason `edition` is dropped (`design-rulings.md`, R232).
 - **Extraction rests on a check that is started and not finished.** If the check over days
   shows the document service varies under one version, the owner is asked again
   (`package-questions.md`, P27). It started on 2026-12-22 and its later days are still to run

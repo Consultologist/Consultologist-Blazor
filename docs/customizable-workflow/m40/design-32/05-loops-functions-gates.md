@@ -794,9 +794,12 @@ a list.
 - **`resolve.json` holds three things for a node:** the `if` the author wrote, unchanged; the one
   combined rule the engine uses, or `null` when there is none; and where each part of the gate
   came from, so History can say why a node was not needed (#1547, § 2).
-  **Not ruled:** the names of those members. The issue writes `gate` and says the names are "to
-  be settled in the design"; the names round named `alwaysRun`, `skipReason`, `notNeededBy` and
-  `generatedFrom`, and not these.
+  **Ruled 2026-12-25:** `if` stays the author's rule; `gate` is a struct, always written, with
+  `gate.rule`, the one combined rule or `null`, and `gate.readers`, a list of
+  `{ reader, needs }`: each reader's rooted key and the rule under which it needs the node,
+  `null` when it always does; `[]` for a node with no derived half. The record's
+  `notNeededBy` names the readers whose `needs` was false (`design-rulings.md`, R233). Still
+  slice 4's: how a reader inside a loop is written there.
 - **The gate code belongs in the shared format library,** so the Editor's preview (Milestone 41,
   #1558) uses the same code as publish (#1547, § 4).
 

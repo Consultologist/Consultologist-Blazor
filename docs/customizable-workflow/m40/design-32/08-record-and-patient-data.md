@@ -949,7 +949,6 @@ The reasons for `cannot_compare` that the rulings give:
 | a different engine version | `producers.md`, rounds 7 and 11 |
 | different reads: what the node read is not the same | `producers.md`, round 11 |
 | a profile that changed between the two jobs, for the nodes that read it | `producers.md`, round 11 |
-| a `retrieve` whose edition changed (`edition`) | `design-rulings.md`, R155; § 10.3 |
 | an extraction under a new service version (`service_version`) | `design-rulings.md`, R155; § 10.3 |
 
 Two reasons round 11 listed have fallen away: "the earlier value gone after seven days" and "a
@@ -997,9 +996,12 @@ hash, same engine version. The account's signature block changed between the two
 
 **Ruled on 2026-12-23** (`design-rulings.md`, R155 to R159):
 
-- **The `reason` enum has seven values:** `package_version`, `input_hash`, `engine_version`,
-  `reads`, `profile`, `edition` and `service_version`. `edition` is a `retrieve` whose
-  edition changed, and `service_version` an extraction under a new service version (§ 10.3).
+- **The `reason` enum has six values:** `package_version`, `input_hash`, `engine_version`,
+  `reads`, `profile` and `service_version`, the last an extraction under a new service
+  version (§ 10.3). R155 gave a seventh, `edition`, for a `retrieve` whose edition changed;
+  R232 dropped it, since two compared jobs share a package version and so an edition, and a
+  job on a retired edition never starts (`design-rulings.md`, R155, R224 and R232). The row
+  still records the edition it used.
 - **Outcomes are stored on each row of the new job,** written when the node finishes, so the
   seal covers them. The earlier job's hashes are kept for life and are read then.
 - **The job's verdict** is `differs` if any counted node differs; otherwise `cannot_compare`

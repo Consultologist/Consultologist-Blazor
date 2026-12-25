@@ -2401,3 +2401,42 @@ would be reached by `language: ["fr"]`, since none is loaded; whether R155's rea
   which pinned the old edition, so R224 refuses it at its start like any other job, with
   the same sentence. To compare, the clinician runs the package's new version, and the
   comparison reports `cannot_compare` for the change of package version.
+
+## A dead reason and the gate's names, ruled 2026-12-25 (R232 and R233)
+
+Two points the agent noticed and brought; both ruled as recommended.
+
+**Read first:** a rerun runs the earlier job's own package version (P26); a package
+version pins one version of a service's entry, which holds one edition (P24); since R224 a
+job whose package pinned another edition than the deployment serves is refused at its
+start. R155's `edition` reason is from round 4, before those. #1547's body, copied in
+`gates.md`: `resolve.json` keeps the `if` the author wrote, unchanged; `gate`, "the one
+combined rule the engine uses, or `null` when there is none"; and "where each part of the
+gate came from", with the names "to be settled in the design". The record's side is named
+by R175: `skipReason`, `notNeededBy`, and the sites `self` and `needed`.
+
+- **R232. The reason `edition` is dropped; six remain** (`package_version`, `input_hash`,
+  `engine_version`, `reads`, `profile`, `service_version`). This changes R155. Two jobs that
+  are compared share a package version, so they share an edition, and a job on a retired
+  edition never starts. The row still records the edition it used. The draft sentence for
+  it in `clinician-sentences.md` is taken out.
+- **R233. The gate's members in `resolve.json`.** `if` stays the author's rule, unchanged.
+  `gate` is a struct, always written: `gate.rule` is the one combined rule, or `null` when
+  there is none; `gate.readers` lists each reader as `{ reader, needs }`, the reader's
+  rooted key and the rule under which that reader needs the node, with `needs` `null` when
+  it always does, and is `[]` for a node with no derived half. The record's `notNeededBy`
+  names the readers whose `needs` was false.
+
+  ```json
+  "if": { "===": [ { "var": "input.include_plan.value" }, true ] },
+  "gate": {
+    "rule": { "and": [ { "===": [ { "var": "input.include_plan.value" }, true ] },
+                       { "===": [ { "var": "input.visit_kind.value" }, "follow_up" ] } ] },
+    "readers": [ { "reader": "node.draft_plan",
+                   "needs": { "===": [ { "var": "input.visit_kind.value" }, "follow_up" ] } } ]
+  }
+  ```
+
+**Not settled by R233:** how a reader inside a loop is written in `readers` (the `some`
+rule of part 05 § 7.4, or the expanded form for a folder loop), and how the generated
+classifier's gate is written; both were already left to slice 4's plan.
