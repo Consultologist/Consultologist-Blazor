@@ -1335,6 +1335,11 @@ function (R256; the fifth, gates across a call, has to stay); `reduce` stays (R2
 plans are the working order (R258). The other agent then read production's store, read-only:
 none of its 182 versions defines a function or has a `call`.
 
+**Three points left by R253 and R254 are ruled** (2026-12-25): `resolve.json` shows
+`prompt.markers` as written (R259); an agent node's row gains `markerSentence` (R260); the
+note for a quoted node with several texts is `several_texts` with its reads as `reasons`
+(R261). K35 is closed.
+
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
 account's own 31 package is migrated first, the two agents with the tool are deleted and

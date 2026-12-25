@@ -510,6 +510,10 @@ or not it is placed in a given run (`placements.md`, "Numbers").
   (31 part 08 § 2.3).
 - **A placement that is not placed still has a row saying so.** The rows have no gaps; only the
   prompt does (`placements.md`, "Numbers").
+- **An agent node's own row has `markerSentence`,** written on every such row: `engine` when
+  the engine's marker sentence was sent, `author` when the author's own was, and `not_sent`
+  when no marker was offered in the run. The sentence's text is not in the row
+  (`design-rulings.md`, R260; part 06 § 11.2).
 - **The macro's `if` is decided once for the node instance** and shared by all its placements.
   Each placement is rendered on its own and has its own entry (`placements.md`, "Placed more
   than once").

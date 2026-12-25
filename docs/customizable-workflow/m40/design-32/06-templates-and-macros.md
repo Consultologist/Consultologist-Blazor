@@ -762,8 +762,10 @@ point give these numbers.
   when exactly one placement is offered; and how `resolve.json` and the record show the sentence
   (`macros-round.md`, "Left to that plan").
   **Ruled 2026-12-25:** the first sentence is "Each marker above is text in double braces. Write each one exactly as it is shown, braces included, once, at the place its instruction gives. Do not write the text a marker stands for; it is filled in afterwards." The order sentence is "Write the markers in the order in which they are shown above." It follows the first whenever `ordered` is `true` and a
-  marker is offered, one marker included (`design-rulings.md`, R254). Still not ruled: how
-  `resolve.json` and the record show the sentence.
+  marker is offered, one marker included (`design-rulings.md`, R254). `resolve.json` shows
+  `prompt.markers` as the header writes it and nothing more; the engine's sentences are not
+  copied into it (`design-rulings.md`, R259). An agent node's row in the record has
+  `markerSentence`: `engine`, `author` or `not_sent` (`design-rulings.md`, R260; part 08 § 5).
 
 ### 11.3 The author's own sentence
 
@@ -1421,7 +1423,8 @@ and 12 have an instruction with no marker, all in two packages that are rewritte
 2. **The engine's two marker sentences, word for word,** and whether the order sentence is sent
    when exactly one placement is offered (§ 11.2).
 3. **How `resolve.json` and the record show the marker sentence** (§ 11.2), and the shape of
-   `resolve.json`'s placement list (§ 8.3).
+   `resolve.json`'s placement list (§ 8.3). **Ruled 2026-12-25** for the sentence
+   (`design-rulings.md`, R259 and R260); the placement list's shape is still left.
 4. **An author's `sentence`:** the placement form of a snippet inside the string, and how more
    than one line is written (§ 11.3).
    **Ruled 2026-12-24:** `design-rulings.md`, R193; § 11.3.

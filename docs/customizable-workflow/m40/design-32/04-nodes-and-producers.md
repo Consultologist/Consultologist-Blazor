@@ -148,7 +148,10 @@ History, or to an author's own check or node (`producers.md`, rounds 2 and 10).
   report's `notes` and says the body must tell the texts apart; with nothing between two
   texts a model named the wrong one for half its quotes. A quote named to the wrong source
   is not found and goes to `onInvalid`. The engine writes nothing into the body
-  (`design-rulings.md`, R253; `model-trials.md`). Not ruled: the note's name and sentence.
+  (`design-rulings.md`, R253; `model-trials.md`). The entry is
+  `{ "node": "node.asks_for_review", "note": "several_texts", "reasons": ["input.consult_draft.content", "input.prior_letter.content"] }`,
+  with `reasons` listing the node's reads that hold text, and the sentence "Node '<id>' quotes from more than one text. Its body must say which text is which, or its quotes may name the wrong one."
+  (`design-rulings.md`, R261).
 - **A source must be a read that has text.** A quoted node may not give, as a source, a file it
   read as `.value` (`package-questions.md`, P43).
 - **A read may be a retrieved value.** An agent node that quotes what a `retrieve` node

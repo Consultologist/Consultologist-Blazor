@@ -2693,3 +2693,27 @@ ruled: whether any package in production defines a function. All three as recomm
 - **R258. The list of 21 plans in `milestone-size.md` is the working order.** It approves no
   plan and may change at any plan. Under R256, plans 08, 12 and 14 each carry one refusal in
   place of a group of rules; plan 13 keeps E55.
+
+## What R253 and R254 left open, ruled 2026-12-25 (R259 to R261)
+
+Read before the questions: 31's `resolve.json` writes an agent node's header members as the
+author wrote them, `parts` and `ordered` among them, and lists every placed unit under
+`placements` (31 part 07); an author's own sentence is known in full at publish and printed
+by the report (`macros-round.md`, M20); the report's `notes` holds `{ node, note, reasons }`
+(R186, R215). Not found: any member of a 32 node row that says which sentence was sent. All
+three as recommended.
+
+- **R259. `resolve.json` shows `prompt.markers` as the header writes it, and nothing more.**
+  `sentence` is `true` or the author's string. A snippet placed in an author's sentence is
+  listed under `placements` like any other. The engine's own two sentences are not copied
+  into `resolve.json`.
+- **R260. An agent node's row gains `markerSentence`,** written on every such row, with three
+  values: `engine` (the engine's sentence was sent), `author` (the author's own was sent) and
+  `not_sent` (no marker was offered in this run, so none was sent). The sentence's text is
+  not in the row.
+- **R261. The note of R253** is `{ "node": "node.asks_for_review", "note": "several_texts", "reasons": ["input.consult_draft.content", "input.prior_letter.content"] }`: `note` is `several_texts`, and `reasons` lists the
+  node's reads that hold text. Its sentence: "Node '<id>' quotes from more than one text. Its body must say which text is which, or its quotes may name the wrong one." `reasons` therefore holds fixed words
+  under one note and reads under another; one shape serves every note.
+
+With R254 these close K35. The shape of `resolve.json`'s placement list is still left to
+slice 5's plan.
