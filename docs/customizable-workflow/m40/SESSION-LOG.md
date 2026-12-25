@@ -1502,7 +1502,21 @@ attachments. The owner asked what the other answers to R416 were, and kept it as
 `plan-08-entry-and-doors.md` (265 lines, six tasks), not approved. **R419 to R423** rule the five points the revision left: the record names
 of a form's two ids, the twenty-attachment refusal for 32 only, both kinds of signature
 file, the shared storage list gaining 13, and the email reader passing on its resolved
-package for every version. Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
+package for every version.
+
+**The locale plan (area 06) is drafted** (2026-12-25, on the owner's word), in
+`/home/factory/Projects/M40/scratch-plans/plan-09-locale.md`: six tasks, one pull request.
+Measured for it: no fixture's output changes when raised, since their one date pattern
+gives the same bytes under `en-CA`. **R424 to R436** rule its thirteen open points, among
+them: locale data as two files in the contract, all ten differing pattern letters served
+from it, an account setting with a Profile card, nothing for numbers, and no new member in
+`lock.json`. **The draft was checked by an independent reader,** who ran a script under
+three machine settings: fourteen findings, four high. **R437 to R441** rule the five points
+that needed the owner: twelve pattern letters (amending R425), the run mark without a run
+spot, what `needs.locale` means, a notice for patterns whose output changes, and `%Z` and
+`%s` refused. **The plan is in the folder:** `plan-09-locale.md`, 364 lines, six tasks, not
+approved. **R442 and R443** rule the two points the revision left: an ordinary space in
+`en-CA`'s time pattern, and `formatsInLocale` at the top level of `resolve.json`. Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one

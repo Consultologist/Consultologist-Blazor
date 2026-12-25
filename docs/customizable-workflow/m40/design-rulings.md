@@ -3562,3 +3562,100 @@ Each as recommended. Before them the owner asked what the other answers to R416 
 - **R423. The email reader passes on the package it resolved, for every version,** so a pin
   cannot move between the reader's look and the start. A test pins that an unmoved pin
   starts as today. It is a change to shared code.
+
+### Thirteen points of the locale plan (area 06), ruled 2026-12-25, each as recommended (R424 to R436)
+
+Raised by the draft of area 06's plan. Read first: every ruling on the locale (R55, R148,
+R165, R200, R210, R245, R277), part 02's section on it, part 09 § 4 (steps 5 and 60a), and
+31's code where a date is formatted. Not checked: another ICU version's values; the
+Function App's culture and ICU; the full list of pattern letters Scriban formats through
+a culture. Parts 03, 06 and 08 were read at the sections named, not in full.
+
+| Fact | Basis |
+|---|---|
+| The dialect has seven built-ins and one of them formats: `date.to_string`. None formats a number | read, `V31/Templates/DialectRules.cs` 43 to 46 |
+| The fixtures hold three `date.to_string` calls, all `"%d %b %Y"`, in two packages | counted |
+| That pattern gives the same bytes under `en-CA` as under no culture. No fixture's output changes when raised to 32 | measured, .NET 10, ICU 78.2, Scriban 7.2.5 |
+| Ten pattern letters differ between cultures, `%x`, `%X`, `%p` and `fr-CA`'s names among them | measured |
+| Month names come from the machine's ICU; the process sets no culture | read |
+| 13 fixtures hold a stored test, 12 with an empty `run` | counted |
+
+- **R424. The names and patterns of each locale are two data files in the contract,** and
+  the engine builds its culture from them. The output does not depend on the machine's ICU.
+- **R425. All ten pattern letters measured to differ follow the locale,** served from the
+  data file. None is refused.
+- **R426. Changing a text's case never follows the locale.**
+- **R427. Area 06 adds the account's locale setting and a small card on the Profile page**
+  to set it.
+- **R428. Publish says a package needs a locale in `needs.locale`,** beside `needs.profile`.
+- **R429. Area 06 builds nothing for number formats.** No built-in formats a number.
+- **R430. A body that formats a date in the locale counts as reading `run.locale`,** so the
+  record's header names the locale used. It settles what R165 covers.
+- **R431. `lock.json` gains no member for the locale.** The data files sit under the
+  contract tag the lock pins; `culture` keeps its value and its description changes.
+- **R432. The dialect's version stays as it is in area 06** and changes in area 14 (R148).
+- **R433. A rerun's locale is worked out again when the rerun starts,** as the run's date is.
+- **R434. Publish refuses a test that names a locale other than the one its manifest
+  fixes.**
+- **R435. A body that formats in the locale depends on the run only where the manifest
+  leaves the locale open (`null`).** Not read: the code that derives this mark.
+- **R436. Rewriter steps 5 and 60a each write one report line with its count.**
+
+### Five points from the independent check of the locale plan, ruled 2026-12-25 (R437 to R441)
+
+Each as recommended. The check was made by a reader who did not write the draft: fourteen
+findings, four high, nine of them corrections the sources decide. It ran a script under
+three machine settings (`LANG=C.UTF-8`; globalization invariant mode; `fr-FR` with the
+Toronto time zone), on .NET 10.0.116 and Scriban 7.2.5
+(`/home/factory/Projects/M40/scratch-locale-review/`). Confirmed by it: no fixture's output
+changes when raised; rules and the two 31 trees format without a culture; a pattern must be
+a string literal, so publish can read every pattern; `run.date` is the start instant in the
+account's zone, untouched by the locale. Not checked: the PDF and Word writers and the
+email's text beyond a search; how Create sends a date input; another ICU version.
+
+| Fact | Basis |
+|---|---|
+| The letters whose bytes differ under the two locales are twelve: `%a %A %b %B %h %c %p %P %r %x %X %D` | run |
+| `%R` and `%T` read the time separator, and `%U` and `%W` the week rule | run |
+| `%Z` and `%s` follow the machine's time zone | run |
+| `%c` reads the abbreviated genitive month names, which the draft's data file lacked | run |
+| Scriban's own number writing under a real `fr-CA` context gives `3,5` | run |
+| All three fixture date calls stand in prompts sent to a model | read |
+
+- **R437. Twelve pattern letters follow the locale:** `%a %A %b %B %h %c %p %P %r %x %X
+  %D`. `%R`, `%T`, `%U` and `%W` are the same for every locale: the data file holds no time
+  separator and no week rule. It amends R425, which said ten.
+- **R438. A body that formats in the locale, where the manifest leaves the locale open, is
+  marked as depending on the run without becoming a run spot.** The mark feeds lineage
+  only, so a line that reads an input and formats its date is not refused. It says how
+  R435 is built.
+- **R439. `needs.locale` is true only where the manifest leaves the locale open and the
+  package uses it.** A separate derived fact, "uses the locale", decides whether the header
+  records one (R430). It refines R428.
+- **R440. Rewriter step 5 reports, with a notice, each `date.to_string` call whose pattern
+  holds `%x`, `%X`, `%p`, `%P`, `%r` or `%D`,** since its output changes under `en-CA`. No
+  fixture has one.
+- **R441. Publish refuses `%Z` and `%s` in a date pattern at 32,** since both follow the
+  machine's time zone. A 31 package using either gets a hand-edit notice. Not run: whether
+  a date-time with an offset is shifted to local time before `%H`; the builder checks it
+  and stops if so.
+
+Corrected in the plan with no ruling: the data files gain the genitive month names; the
+template context stays invariant and the culture goes only to the date formatter; the
+statement that the locale reaches no model is withdrawn (with the locale left open, a
+prompt's text and its node's hash follow the account's locale; `effectiveInputHash` does
+not hold the locale); how "reads the locale" is carried; the data files embedded in the
+format library at the switch; both data files printed in full; the lock schema's
+description of `culture` (R431); the Web's key holder for the Profile card.
+
+### Two points left by the revised locale plan, ruled 2026-12-25 (R442 and R443)
+
+Each as recommended. Measured while revising: every `en-CA` name list equals the one used
+when no culture is set, for all twelve months in both forms and all seven days.
+
+- **R442. `en-CA`'s long time pattern is written with an ordinary space before the
+  mark** (`h:mm:ss tt`), not the narrow no-break space (U+202F) the source data has. The
+  data file then differs from the source in that one character, and the plan says so. Not
+  checked: whether the PDF's font has U+202F.
+- **R443. "Formats in the locale" is `formatsInLocale` in `resolve.json`,** a boolean at
+  the top level, always written. It names the fact R439 ruled.

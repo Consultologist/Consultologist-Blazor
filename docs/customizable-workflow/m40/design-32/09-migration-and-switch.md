@@ -1341,6 +1341,21 @@ twenty-attachment refusal is for 32 only (R420); both kinds of signature file ar
 package for every version (R423). The two revised plans are `../plan-07-extraction-rows.md` and
 `../plan-08-entry-and-doors.md`, not approved.
 
+**The locale plan (area 06), ruled 2026-12-25** (`design-rulings.md`, R424 to R436): locale
+data is two files in the contract (R424), serving all ten pattern letters that differ (R425);
+case never follows the locale (R426); an account setting and a Profile card (R427);
+`needs.locale` (R428); nothing for numbers (R429); formatting in the locale counts as reading
+`run.locale` (R430) and depends on the run only where the manifest leaves it open (R435); no
+new member in `lock.json` (R431); the dialect's version changes in area 14 (R432); a rerun's
+locale is worked out again (R433); a test's locale must match its manifest's (R434); steps 5
+and 60a write one report line each (R436). No fixture's output changes when raised (measured).
+After an independent check (R437 to R441): twelve pattern letters follow the locale, amending
+R425 (R437); the run mark is lineage only, not a run spot (R438); `needs.locale` is true only
+where the manifest leaves the locale open and the package uses it (R439); step 5 gives a
+notice for a pattern whose output changes (R440); `%Z` and `%s` are refused (R441). `en-CA`'s time pattern holds an ordinary space (R442), and
+the derived fact is `formatsInLocale` (R443). The revised plan is `../plan-09-locale.md`: six
+tasks, not approved.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first
