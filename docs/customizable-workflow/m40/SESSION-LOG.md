@@ -1439,6 +1439,10 @@ of an array does. **R356 to R358** rule the three points the revision left: such
 is split, a file over a byte bound is a hand edit, and the two guards of 31's contract
 change.
 
+**Markdig, Scriban and Mermaid were tested on `\r\n` text** (2026-12-25, on the owner's word;
+`lineending-libraries-measurement.md`): the same result as for `\n` from each. Not run: 31's
+own template context, the PDF and Word writers, Durable history and Table Storage.
+
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
 account's own 31 package is migrated first, the two agents with the tool are deleted and

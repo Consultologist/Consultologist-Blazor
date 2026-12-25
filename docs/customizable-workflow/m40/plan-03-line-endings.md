@@ -277,9 +277,10 @@ One task, by D14. The order of its steps keeps `dotnet build` passing after each
 
 - Counted 2026-12-25: in the fixtures' JSON files one string holds a line break (a snapshot's signature), and no line of an array does, so R356's split is tested on an inline package.
 - Every file under `V32/` that writes or reads a line ending: the lists come from two searches of 31's tree. `NoBareLineBreakTests` finds the rest; a site it finds that no row of the table covers is a **block**.
-- Whether Markdig, Scriban (its `~` on `\r\n`), the PDF writer and the DOCX writer, all shared, give the same output for `\r\n` text as for `\n`. If one does not, that is a **block**: shared code is not changed here.
+- Measured 2026-12-25 (`lineending-libraries-measurement.md`, in the planning folder): Markdig 0.41.3 gives the same tree and HTML for `\r\n` text as for `\n` (615 texts); Scriban 7.2.5's `~` and `-` treat `\r\n` as one line end (18 hand-written templates, 278 fixture files); Mermaid 12.3.0 draws the seven golden diagrams from `\r\n` text with the same boxes, edges and labels. Not run: 31's own template context and renderers, and the PDF and DOCX writers, all shared. If one gives a different output for `\r\n` text, that is a **block**: shared code is not changed here.
 - Whether a structured reply's hash covers its raw text or its value. 31's choice is kept; the builder states which.
 - Each hash's class in `LineEndingHashes`: the table in Task 3 is a starting point, read from `hash-definitions.md` and the reviewer's notes, not from every hash's code.
+- Mermaid's SVG is not the same byte for byte for two runs of one text, so `ADiagramWithCrLf_IsDrawn` compares counts and labels, as Task 6 says.
 - Which diagram writer the Web uses for a 32 package (`V31PackageView.razor:3,106` runs 31's in the browser).
 - Whether `resolve.json`, `lock.json` and `publish.json` are stored in canonical form with no line ending of their own.
 - Whether Durable's history or Table Storage changes a `\r\n` in a stored string.
