@@ -2641,3 +2641,29 @@ server"); each of the three submodules has a `.github/` folder of its own, which
 check may refuse (`sudo factoryctl doctor m40` shows it); `.github/workflows/tests.yml` on
 `main` names only `main` and `m39-build`; and the planning branch must reach `main` before
 the runbook and the plan can be used.
+
+## After the two model trials, ruled 2026-12-25 (R252 to R255)
+
+The trials are in `model-trials.md`: one closed-weight model, the eight fictional notes. Read
+before the questions: `quote` is `plaintext` (`producers.md`, round 2), and a referenced text
+format's description is sent to the model first (the `judgement` agent's schema, in the agents
+repository); the publish report's `notes` is R215's. All four as recommended.
+
+- **R252. The `quote` member of `evidence` has its own description, which tells the model to
+  keep markup.** It is: "A passage copied from the source exactly, character for character, with any markup characters it holds, such as asterisks: no changed spelling, no added or dropped words, no ellipsis." The line "Plain text, with no markup." is not sent for it. The
+  member stays text, and the match stays exact after normalising. The engine does not ignore
+  markup when it matches. Measured: 29 of 29 quotes found with these words, against 26 of 28
+  without.
+- **R253. Publish notes a quoted node that reads more than one text.** The entry goes in the
+  report's `notes` (R215) and says the body must tell the texts apart. The rule stays: a quote
+  named to the wrong source is not found and goes to `onInvalid`. The engine writes nothing
+  into the author's body. Measured: 6 of 12 sources right with nothing between two texts,
+  12 of 12 with a label before each. Not ruled: the note's name and its sentence.
+- **R254. The engine's two marker sentences (K35).** How to write a marker: "Each marker above is text in double braces. Write each one exactly as it is shown, braces included, once, at the place its instruction gives. Do not write the text a marker stands for; it is filled in afterwards." The order
+  sentence: "Write the markers in the order in which they are shown above." The order sentence follows the first, in the same paragraph, whenever
+  `ordered` is `true` and at least one marker is offered, one marker included. Measured as
+  harmless, 144 of 144; not measured as better than any other wording.
+- **R255. Nothing is added for a prompt order that goes against the places asked.** With
+  `ordered: true`, a node whose macros are placed in another order than the places their
+  instructions give fails on every run (0 of 16). Publish cannot know where an instruction
+  puts its text, so it does not check. The design says so where `ordered` is described.

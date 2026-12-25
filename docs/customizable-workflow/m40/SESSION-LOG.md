@@ -1313,6 +1313,18 @@ approval as the owner's comment): 0.3.0 approves a plan with `factoryctl add pla
 and the test build is installed here; each submodule has a `.github/` folder, which the
 tamper check may refuse (`factoryctl doctor` shows it); `tests.yml` needs `m40-build`.
 
+**The two model trials are run** (2026-12-25, on the owner's word; `model-trials.md`). On the
+stand-in model and the eight fictional notes: 416 drafting calls for the numbered marker and
+the marker sentences, 292 classifier calls for 32's `judgement`. The marker held (400 of 400
+outside one scenario built to conflict). The classifier's `null` held (84 of 84). Three
+things found: a quote that crosses Markdown bold is not found, because `quote` is
+`plaintext` and its description says "no markup"; a quoted node reading two unlabelled texts
+names the wrong source for half its quotes; and `ordered: true` against the places asked
+fails on every run. Scripts and replies are in `/home/factory/Projects/M40/scratch-trials/`,
+outside the repository. Azure: fictional text only was sent, with `store: false`.
+Ruled after them: R252 (the quote's own description), R253 (a publish note for a quoted
+node with two texts), R254 (the two marker sentences), R255 (no check for the order trap).
+
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
 account's own 31 package is migrated first, the two agents with the tool are deleted and

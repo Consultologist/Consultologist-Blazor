@@ -737,6 +737,10 @@ point give these numbers.
 - **An ordered node tells the model.** The engine's sentence says the markers must come in the
   order shown. At 31 the model was only checked, never told (`macros-round.md`, M1).
 - **A reply out of order is invalid** and goes to `onInvalid` (31 part 05 § 8.6).
+- **The macros must be placed in the order of the places their instructions give.** Where the
+  two disagree a model follows the places, and the node fails on every run (measured, 0 of
+  16). Publish cannot know where an instruction puts its text and does not check it
+  (`design-rulings.md`, R255; `model-trials.md`).
 
 ### 11.2 `sentence`
 
@@ -757,6 +761,9 @@ point give these numbers.
 - **Not ruled:** the engine's two sentences, word for word; whether the order sentence is sent
   when exactly one placement is offered; and how `resolve.json` and the record show the sentence
   (`macros-round.md`, "Left to that plan").
+  **Ruled 2026-12-25:** the first sentence is "Each marker above is text in double braces. Write each one exactly as it is shown, braces included, once, at the place its instruction gives. Do not write the text a marker stands for; it is filled in afterwards." The order sentence is "Write the markers in the order in which they are shown above." It follows the first whenever `ordered` is `true` and a
+  marker is offered, one marker included (`design-rulings.md`, R254). Still not ruled: how
+  `resolve.json` and the record show the sentence.
 
 ### 11.3 The author's own sentence
 

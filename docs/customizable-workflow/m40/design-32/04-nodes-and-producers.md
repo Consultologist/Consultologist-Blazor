@@ -112,6 +112,10 @@ History, or to an author's own check or node (`producers.md`, rounds 2 and 10).
 
 - **`evidence` is a registry format:** a list of objects the model writes, each
   `{ source, quote }`. `quote` is `plaintext` (`producers.md`, round 2).
+  **Ruled 2026-12-25:** `quote` has its own description, sent in place of `plaintext`'s
+  "Plain text, with no markup.": "A passage copied from the source exactly, character for character, with any markup characters it holds, such as asterisks: no changed spelling, no added or dropped words, no ellipsis." A quote
+  from a Markdown source then keeps its markup, and the match stays exact (`design-rulings.md`,
+  R252; `model-trials.md`).
 - **A format carries evidence by a member that references it,** in one of two ways. A member
   `{ "$ref": "evidence" }` is always a list, and the format's node is `quoted` with nothing more
   written. A member that is the `evidence` list or `null` serves both producers, and each use
@@ -140,6 +144,11 @@ History, or to an author's own check or node (`producers.md`, rounds 2 and 10).
   (`producers.md`, round 9, which amends round 4).
 - **The engine finds the place.** It searches every text leaf of that read for the quote and
   records where it found it. The model never claims a position (`producers.md`, round 9).
+- **Publish notes a quoted node that reads more than one text.** The entry is in the publish
+  report's `notes` and says the body must tell the texts apart; with nothing between two
+  texts a model named the wrong one for half its quotes. A quote named to the wrong source
+  is not found and goes to `onInvalid`. The engine writes nothing into the body
+  (`design-rulings.md`, R253; `model-trials.md`). Not ruled: the note's name and sentence.
 - **A source must be a read that has text.** A quoted node may not give, as a source, a file it
   read as `.value` (`package-questions.md`, P43).
 - **A read may be a retrieved value.** An agent node that quotes what a `retrieve` node

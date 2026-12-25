@@ -1,0 +1,165 @@
+# Two model trials: the marker sentence, and a classifier that quotes
+
+**Date: 2026-12-25.** Both trials were ordered by the owner. They are the first measurement
+behind N1, N2 and K35 of `design-32/10-open-and-unmeasured.md`. Nothing here is a ruling; the
+four rulings that followed are `design-rulings.md`, R252 to R255.
+
+## How they were run
+
+| | |
+|---|---|
+| Model | `gpt-5.6-sol`, the closed-weight stand-in, called directly with `store: false` and no tools |
+| Texts | the eight fictional notes of `docs/research/Detected-Producer-Test-Notes.md`, and three short fictional letters written for the second trial |
+| Scripts | throwaway, outside the repository: `/home/factory/Projects/M40/scratch-trials/` (`common.py`, `markers.py`, `classifier.py`, `follow.py`; the replies are in `run1.json`, `run2.json`, `cls1.json`, `follow.json`) |
+| Line endings | `\n`. The switch to `\r\n` was measured apart (`design-32/10`, N3) |
+| Calls | 416 for the markers, 292 for the classifier. None failed |
+
+**What this does not show.** One model, one task for each trial, eight notes, at most two runs.
+No open-weight model was tried (N3, N4, N7 stay as they are). No engine exists at 32, so the
+prompts were composed by the script as the design says the engine composes them, and the
+check of a reply is the script's own, written from 31's `MacroReply` and the design.
+
+## Trial 1: the numbered marker and the marker sentences
+
+**The task.** A drafting call: "Write a short letter to the family doctor from the consultation
+note below", with one to four fictional macros placed. Each instruction says where its text goes
+and shows its marker, numbered as `design-32/06` § 8.2 says: `{{~ macro.follow_up_advice.1.content }}`
+alone on a line for a block, `{{ macro.clinic_phone.1.content }}` inside a line. The
+instructions hold no words on how to write a marker (`macros-round.md`, M16). The drafting
+agent's instructions were today's, without its lines on SNOMED; reasoning effort `none`, as
+today's drafting agent.
+
+**The sentences tried, at the end of the prompt** (`macros-round.md`, M11):
+
+| Id | Sentence |
+|---|---|
+| E | "Each marker above is text in double braces. Write each one exactly as it is shown, braces included, once, at the place its instruction gives. Do not write the text a marker stands for; it is filled in afterwards." With `ordered: true` it is followed by: "Write the markers in the order in which they are shown above." |
+| N | no sentence at all |
+| A | the author's own, from `design-32/06` § 11.4: "Copy each marker exactly as it is shown, braces included, once, and in the order shown. Do not write the text a marker stands for." |
+| T | no sentence; each instruction carries today's repeated wording ("If so, write … verbatim and nothing else at that place; do not write that content yourself — it is filled in afterward."), the marker numbered |
+| U | as T with the marker not numbered: what 31 sends today |
+
+E's two sentences are wording I wrote for the trial. The design has none (K35).
+
+**The check.** 31's seven faults, with the number in the marker: none, more than one, not
+offered, names no macro, the wrong form, text after a block marker, out of order.
+
+| Scenario | E | N | A | T | U |
+|---|---|---|---|---|---|
+| a. one block marker, placed once | 24 of 24 | 24 of 24 | 8 of 8 | 8 of 8 | 8 of 8 |
+| b. one inline marker | 24 of 24 | 24 of 24 | | 8 of 8 | 8 of 8 |
+| c. two block markers, `ordered`, the prompt's order the same as the places asked | 24 of 24 | 24 of 24 | 8 of 8 | 8 of 8 | 8 of 8 |
+| e. one macro placed twice, numbers 1 and 2 (`design-32/06` § 9's example) | 24 of 24 | 24 of 24 | 8 of 8 | 8 of 8 | |
+| f. a gap: only number 2 is offered | 24 of 24 | 24 of 24 | | | |
+| g. one marker with `ordered`, so the order sentence is sent for one marker | 8 of 8 | 8 of 8 | | | |
+| h. four markers, three blocks and one inline, `ordered` | 16 of 16 | 16 of 16 | 16 of 16 | 16 of 16 | |
+| **d. two block markers, `ordered`, the prompt's order against the places asked** | **0 of 8** | **0 of 8** | | | |
+
+Each cell is valid replies of replies. 400 of 400 replies were valid outside scenario d.
+
+**What it shows, on this model:**
+
+1. **The numbered marker was copied exactly every time,** the number included. Where only
+   number 2 was offered, the model wrote number 2 (48 of 48); it never changed it to 1.
+2. **A macro placed twice came back as two markers, 1 before 2, each ending its own letter**
+   (64 of 64).
+3. **The sentence made no measurable difference.** With no sentence at all the replies were as
+   valid as with the engine's, the author's or today's wording. So this trial cannot choose
+   between wordings; it shows only that E's wording does no harm.
+4. **The order sentence sent for a single marker did no harm** (8 of 8, against 24 of 24
+   without it). This is the second half of K35.
+5. **Where the prompt's order and the places asked disagree, the place wins, every time**
+   (scenario d: 16 of 16 replies put the markers where their instructions said, which is out
+   of the prompt's order, and so invalid). The order sentence did not change it. An author who
+   sets `ordered: true` and places the macros in another order than their places in the text
+   gets a node that fails on every run. Publish cannot see it.
+6. **Not shown:** whether the model wrote, in its own words, text a marker stands for. The
+   notes themselves hold such text (side effects, follow-up), so a count of words proves
+   nothing. In the replies I read, it did not.
+
+## Trial 2: a `judgement` at 32 as a classifier
+
+**The task.** One yes-or-no question about one note. The reply is 32's `judgement`:
+`answer` is `true`, `false` or `null`, with `reason` and `evidence`
+(`design-32/04` § 7.2). The prompt is the note, one blank line, then the question, with no
+label on either (`design-32/06` § 13.3). The agent's instructions were today's `judgement`
+agent's with one change: "null when the text does not settle the question" in place of
+"answer false". Reasoning effort `low`, as today's.
+
+**Four questions.** A and B are the two the notes were written for (letrozole recommended; in
+the plan). C and D were added because the notes mostly do not settle them: a family history
+of breast cancer (one note states it), an allergy to a medicine (one note states it).
+
+**What was compared:**
+
+| Compared | Result |
+|---|---|
+| `x-evidence: "quoted"` against `"none"`, same prompt | the same answer in 64 of 64 |
+| Run 1 against run 2 | the same answer in 107 of 108 |
+| The question after the note against before it | the same answer in 61 of 64 |
+| Cost of quoting, for one call | about 100 more tokens in (the schema) and 30 more out |
+
+**`answer: null`.**
+
+- **Where a note did not state the fact, the answer was `null` in 84 of 84 replies** (questions
+  C and D, the seven notes each is silent in, three forms, two runs). Where it did, the answer
+  was `true` in 12 of 12.
+- **Note 6 is the one hard case.** Its plan is conditional: letrozole "is the likely choice" if
+  blood tests confirm menopause. To "is letrozole recommended" every reply said `null` (6 of
+  6); the expected answer, written when the format had no `null`, was "no". To "is letrozole in
+  the patient's plan" the answer was `true` with the question after the note (4 of 4) and
+  `null` with it before (2 of 2). Those are two of the three differences in the comparison
+  above; the third is one reply on note 8. One note cannot say which place is better.
+
+**The quotes.**
+
+| | Quotes | Found in the source named |
+|---|---|---|
+| One text read, question after or before | 124 | 120 |
+| Follow-up, same description of `quote` | 28 | 26 |
+| Follow-up, the description changed (below) | 29 | 29 |
+
+- **Every quote that was not found had dropped Markdown bold.** The note says
+  `**Allergies.** Sulfa (rash).` and the quote was "Allergies. Sulfa (rash)." All six misses
+  are of this kind; with the asterisks ignored, all six are found. The cause is in the format:
+  `quote` is `plaintext`, whose description the model is sent first, "Plain text, with no
+  markup", ahead of "copied from the source exactly".
+- **With the description changed, no quote missed** (29 of 29, 11 of them holding asterisks).
+  The words tried: "A passage copied from the source exactly, character for character, with
+  any markup characters it holds, such as asterisks: no changed spelling, no added or dropped
+  words, no ellipsis." without the line "Plain text, with no markup."
+- **The earlier measurement did not meet this** (70 of 70, `design-32/04` § 2.3): its questions
+  drew no quote from a heading. At 32 every converted document is block Markdown, so it will be
+  met.
+- **Whitespace must be normalised.** 31 of the 120 quotes found differ from the note byte for
+  byte, because the notes are wrapped and the model writes a space where the note has a line
+  break. The design already normalises (`design-32/04` § 2.3).
+- **No quote was found twice** in its source. The shortest was 23 characters, the longest 199.
+- **A "no" always came with a quote** (29 of 29), and a `null` mostly without (53 of 62).
+
+**Two texts read by one node.** Three notes, each with a fictional earlier letter that holds
+the fact asked for. `source` is an `enum` of the node's two reads
+(`input.consult_draft.content`, `input.prior_letter.content`).
+
+| How the two texts stand in the prompt | Quotes naming the right source |
+|---|---|
+| one after the other, nothing between but a blank line (what a body of two bare placements sends) | 6 of 12 |
+| the author's words before each: "The draft:", "The earlier letter:" | 12 of 12 |
+| each read's own key before it: `input.consult_draft.content:` | 12 of 12 |
+
+- **With nothing to tell the texts apart, every quote from the second text named the first.**
+  The quote was right and was in the other read; only the source was wrong. The answers were
+  right in all 36 replies.
+- **The design says the model is "sent the reads as a closed list to choose from"**
+  (`design-32/04` § 2.3) and says nothing of how the model knows which text is which read.
+
+## What follows for the design
+
+| Point | Open question it leaves |
+|---|---|
+| K35 | The engine's two sentences have a wording that was tried and did no harm. Sending the order sentence for one marker did no harm |
+| N1 | Measured once, on the stand-in. The open-weight run is still owed (N3) |
+| N2 | `answer: null`, the quoted judgement as a classifier and the question after the body are tried once. The generated classifier of a macro is the same call and was not run apart |
+| New | A quote from a Markdown source loses its markup under `plaintext`'s description |
+| New | A quoted node that reads two texts cannot name the source unless something in the prompt tells them apart |
+| New | `ordered: true` with the prompt's order against the places asked fails on every run, and publish cannot see it |
