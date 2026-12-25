@@ -1303,7 +1303,24 @@ area 05 (R368); Create shows a file input as not fillable and blocks Start until
 (R369); the shared extractor gains OCR off for one input (R370); EXIF data is removed with
 Magick.NET, limited to JPEG and PNG (R371; `../exif-measurement.md`); `image` is built in the
 plan R361 added (R372). `resolve.json` holds a narrowed reference as written, with
-`propertyOrder` from the base format (R373). The revised plan is `../plan-04-file-inputs.md`:
+`propertyOrder` from the base format (R373).
+
+**The converter plan (area 04), ruled 2026-12-25** (`design-rulings.md`, R374 to R385): only
+`Converter` and `PageCount` are recorded until area 05 (R374); the routes are
+`consultologist-docx` and `consultologist-layout` (R375); the official client library (R376);
+a grid-table pipeline for checking only (R377); results deleted at the service for every
+version (R378); a heading's level from the service's Markdown (R379, R385); recordings made
+in planning (R380); no confidence gate on a text layer (R381); a part-scanned PDF refused on
+`ocr: false` (R382); a text file taken and an HTML file refused on a Markdown extraction
+(R383); two pull requests (R384). After an independent check (R386 to R398): raised text as
+`^9^` (R386); a table's header row (R387) and a wider grid-table rule (R388); fields (R389);
+symbol fonts (R390); lists (R391); headings by outline level (R392); SmartArt, charts and
+objects as figures, sub-documents refused (R393); headers still dropped (R394); a minimal
+escape (R395); a file error is a refusal (R396); three text-layer cases (R397); the pinned
+API version and the live check (R398). An unmapped symbol is counted in `dropped.symbols` (R399); the origin's
+OCR member is filled (R400, which widens R374); the shared OCR client logs no exception
+object (R401). The two revised plans are `../plan-05-converter-word.md`
+and `../plan-06-converter-service.md`, not approved. The revised plan is `../plan-04-file-inputs.md`:
 seven tasks, not approved.
 
 ### 9.3 The six slices as they now stand

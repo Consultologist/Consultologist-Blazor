@@ -3334,3 +3334,117 @@ it meets (`V31/CompiledFormats.cs`, 240 to 241), which on a narrowing would name
 - **R373. `resolve.json` holds a narrowed reference as the author wrote it,** with
   `propertyOrder` taken from the base format, and the base format expanded beside it as 31
   expands any named format.
+
+### Twelve points of the converter plan (area 04), ruled 2026-12-25, each as recommended (R374 to R385)
+
+Raised by the draft of area 04's plan. Read first: part 02 § 3, the three measurement
+notes, R160, R267 to R270, R292 to R294, R299, R300, R302 to R306, R362, R370, 31's
+extraction code, and Microsoft Learn for the two client libraries. Not checked: the
+service's limits and prices; real PDFs and files saved by Word. Parts 04 and 09 were
+searched for the draft, not read in full.
+
+| Fact | Basis |
+|---|---|
+| `Azure.AI.ContentUnderstanding` 1.1.0 takes a `processingLocation` on each analysis and has `DeleteResult` | read, Microsoft Learn |
+| `Azure.AI.DocumentIntelligence` 1.0.0 has `DeleteAnalyzeResult`; the service keeps input and result for 24 hours unless deleted | read, Microsoft Learn |
+| 31's origin entry has `Converter`, always `null`, and `PageCount` | read, `ExtractionSteps.cs` |
+| The service's result gives a paragraph a role and no heading level; the level is in the service's Markdown at the paragraph's span | read, eight saved results |
+| On a scan a level-3 heading once came back as level 5 | measured earlier, once |
+
+- **R374. Until area 05, area 04 fills only the origin's `Converter` and `PageCount`.** The
+  other counts are worked out and tested, and recorded from area 05 (R362).
+- **R375. The converter's two routes are named `consultologist-docx` and
+  `consultologist-layout`,** each with a whole-number version in `constants.json`.
+- **R376. The engine calls the service through `Azure.AI.ContentUnderstanding` 1.1.0,** not
+  plain HTTP.
+- **R377. Area 04 builds a 32 Markdown pipeline with grid tables for checking the
+  converter's output only.** Drawing grid tables in a PDF, and using the pipeline for 32's
+  documents, are area 17's.
+- **R378. The delete of a result after reading is added to the shared OCR client for every
+  spec version,** not 32 alone. It is a change to shared code.
+- **R379. A heading's level is read from the `#` marks in the service's Markdown at the
+  paragraph's span,** and never guessed from the text.
+- **R380. The planning agent makes the recorded service answers,** from fictional files,
+  and keeps them in the planning folder for the plan's first task to copy.
+- **R381. The confidence gate does not apply to a PDF with a text layer.**
+- **R382. A PDF with some scanned pages on an input with `ocr: false` is refused.**
+- **R383. Area 04 builds this part of part 02 § 2.7:** on an input that extracts Markdown,
+  a text file is taken as typed text and an HTML file is refused.
+- **R384. Area 04 is two pull requests, each with its own plan:** the writer and the Word
+  route first, then the service route. The plans are then twenty-three. The second area's
+  id is not chosen; not checked: what form of id factoryctl accepts.
+- **R385. The converter keeps the heading level the service gives on a scan.** The question
+  is asked again once the recordings show how often it is wrong.
+
+### Thirteen points from the independent check of the converter plan, ruled 2026-12-25 (R386 to R398)
+
+Each as recommended. The check was made by a reader who did not write the draft:
+thirty-three findings, ten high, twenty of them corrections the sources decide. Confirmed
+by it: the measurement scripts used `prebuilt-layout`, API `2025-11-01` and `geography`;
+the eight recordings hold no host name, key or patient text; a heading's span starts at
+its `#` marks, so R379 works; nothing in area 04 needs area 05; `effectiveInputHash` stays
+8. Not checked: the client library's own dependencies; how the Open XML SDK treats a DTD;
+whether PdfPig can tell invisible text from visible. The reviewer made no outside call.
+
+| Fact | Basis |
+|---|---|
+| The format library is referenced by the Web, so the Word and PDF readers must sit in the Api | read, `Consultologist.Web.csproj` 24 |
+| A real Word file holds a text box twice, once as a fallback | read |
+| 31's escape puts a backslash before all 32 punctuation marks | read, `V31/Templates/MarkdownEscape.cs` 44 |
+| 31 leaves out a field's instruction and hidden text, and keeps headers for the letterhead | read, `Documents/DocxDocumentExtractor.cs` 91 to 97, 210, 221 |
+| 31 logs the exception object, whose message carries the service's response body | read, `AzureDocumentIntelligenceOcr.cs` 106, 111 |
+
+- **R386. A raised run is written between `^` marks** (`10^9^/L`), which the pipeline draws
+  as superscript. A lowered run is written as plain text. It adds to R267.
+- **R387. A table's header row.** In a pipe table the first row is always the header. In a
+  grid table only a row Word or the service marks as a header is one.
+- **R388. A table with a cell that holds a line break or a picture becomes a grid table.**
+  It widens R299.
+- **R389. Fields.** The shown result is written, never the instruction. A hyperlink field
+  follows R267's link rule. Page numbers are dropped and counted. A table of contents keeps
+  its entries without page numbers. An old-style form check box writes `☒` or `☐`, as R300.
+- **R390. A run in a symbol font is mapped to Unicode by a fixed table.** A character not
+  in the table is written as U+FFFD and counted.
+- **R391. Lists.** A list is nested by its level, starts at the number Word works out, and
+  is written in decimal only. Heading numbers are not written.
+- **R392. A heading is found by its outline level,** followed through the style it is based
+  on, not by a style's name. The Title style is `#`. Levels 7 to 9 are plain paragraphs.
+- **R393. SmartArt, a chart and an embedded object are each a figure block with its alt
+  text.** A file built from sub-documents or inserted chunks is refused.
+- **R394. Headers and footers stay dropped and counted** (part 02 § 3.2), confirmed
+  knowing that 31 kept headers for the letterhead.
+- **R395. The writer escapes a character only where it would otherwise start Markdown at
+  that place,** proved by a test that writes random text and reads it back under both
+  pipelines. A character the test cannot prove safe is escaped. It does not use 31's full
+  escape. The reviewer recommended the full escape; the agent recommended against it,
+  since a model would receive `7\.1 \%` and quotes would not be found in such a source.
+- **R396. A service error in the 400 range about the file itself is a refusal of the
+  file.** Sign-in errors, rate limits, server errors and timeouts are "the service is
+  unavailable".
+- **R397. Three cases of the text layer.** A text-layer word in none of the service's
+  boxes: the file is refused with a sentence, and the question is asked again after real
+  PDFs. A PDF with text pages and scanned pages on `ocr: true`: the confidence gate applies
+  to the scanned pages only. A scan with invisible text over the image is treated as a
+  scan, if PdfPig can tell; not checked.
+- **R398. The client stops when the service answers with an API version other than the
+  pinned one,** and the owner runs the live check on dev before each release that touches
+  the converter.
+
+Corrected in the plan with no ruling: the cut between the two pull requests; the readers
+in the Api; the text box read once; positions converted between the service's and PdfPig's
+units; the result deleted in every ending, a timeout included; logs holding status and
+error code only; a scan on `ocr: false` decided before any request (R370); bounds on
+nesting and size; `textLayerDiffers` defined; hidden text left out and tracked moves as
+R268.
+
+### Three points left by the revised converter plans, ruled 2026-12-25 (R399 to R401)
+
+Each as recommended.
+
+- **R399. A symbol not in the table is counted in `symbols`, inside `dropped`.** It
+  completes R390, beside R292's members.
+- **R400. Area 04 also fills the origin's OCR member** that 31 already has, on the Markdown
+  route: the service and `prebuilt-layout/2025-11-01`. It widens R374.
+- **R401. The shared OCR client's log lines hold the status and the error code only,** for
+  every spec version, and no longer the exception object, whose message carries the
+  service's response body. It is a change to shared code, beside R378.

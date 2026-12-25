@@ -1463,6 +1463,20 @@ spreadsheets. **The plan is in the folder:** `plan-04-file-inputs.md`, 333 lines
 tasks, not approved. **R373** rules the one point the revision left: `resolve.json` holds a narrowed
 reference as written, with `propertyOrder` from the base format.
 
+**The converter plan (area 04) is drafted** (2026-12-25, on the owner's word), in
+`/home/factory/Projects/M40/scratch-plans/plan-05-converter.md`: eight tasks. **R374 to R385**
+rule its twelve open points, among them: the official client library, the delete of results
+for every version, the recordings made by the planning agent, and two pull requests (Word,
+then the service). **The draft was checked by an independent reader:** thirty-three
+findings, ten high. **R386 to R398** rule the thirteen points that needed the owner: raised
+text, a table's header row, fields, symbol fonts, lists, headings by outline level, other
+embedded content, headers still dropped, a minimal escape, a file error against a service
+error, three text-layer cases, and stale recordings. **The two plans are in the folder:**
+`plan-05-converter-word.md` (284 lines, five tasks) and `plan-06-converter-service.md` (294
+lines, six tasks), not approved. **R399 to R401** rule the three points the revision left: an unmapped symbol is
+counted in `dropped.symbols`, the origin's OCR member is filled on the Markdown route, and the
+shared OCR client logs status and error code only. Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
+
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
 account's own 31 package is migrated first, the two agents with the tool are deleted and

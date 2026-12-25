@@ -21,10 +21,10 @@ record of how each decision was made; these documents say what the decisions add
   `package-questions.md` P1 to P46, `migration-round.md` A1 to A21 (12-21);
   `design-rulings.md` R1 to R40 (12-21); then, all on 12-22, `design-rulings.md` R41 to R64,
   the 45 proposals of `open-decisions-proposals.md` that the owner accepted as a batch (cited
-  by entry number, as E57, with no R-number), and `design-rulings.md` R65 to R120; then R121 to R172 (12-22 and 12-23), and R173 to R227 (12-24) and R228 to R373 (12-25). Dated
+  by entry number, as E57, with no R-number), and `design-rulings.md` R65 to R120; then R121 to R172 (12-22 and 12-23), and R173 to R227 (12-24) and R228 to R401 (12-25). Dated
   pointers beside older passages ("Amended", "Changed later") say where a later ruling changed
   them.
-- **The rulings of `design-rulings.md` run from R1 to R373,** and a later one overrides an
+- **The rulings of `design-rulings.md` run from R1 to R401,** and a later one overrides an
   earlier one there too. R77 is withdrawn (R103), so R68 stands whole. R80 changes
   `migration-round.md` A21. R86 and R87 change the timing of R84 and R85. R96 narrows R54, and
   R111 amends it. R98 withdraws the migration step R45 led to. R99 replaces R1's node for the
@@ -36,7 +36,7 @@ record of how each decision was made; these documents say what the decisions add
   its step is taken. R251 changes rulings 2, 10 and 13 of 2026-12-16 on how a plan is approved. R252 narrows
   `producers.md`, round 2: `quote` stays text, with its own description in place of `plaintext`'s. R256 changes R70: four
   of its five groups of rules for functions are not in force in Milestone 40. R290 changes R283: `units` lists
-  every placement, placed or not. R300 refines R294, and R301 changes R288: every hand selection is a partial copy. R340 narrows R197: the comparison with 31 is kept through area 02. R362 changes R314: storage 13 starts in area 05. R348 changes R340 on how a hash is compared, and R351 and R352 widen R198. R311, R316, R334 and R335 widen R197's closed lists, and R317 and R318 change which steps its two stages hold.
+  every placement, placed or not. R300 refines R294, and R301 changes R288: every hand selection is a partial copy. R340 narrows R197: the comparison with 31 is kept through area 02. R362 changes R314: storage 13 starts in area 05. R386 adds to R267, R388 widens R299, and R400 widens R374. R348 changes R340 on how a hash is compared, and R351 and R352 widen R198. R311, R316, R334 and R335 widen R197's closed lists, and R317 and R318 change which steps its two stages hold.
 - **What is open.** Of part 10's 95 decisions, all are settled (E76 on 2026-12-24, R203; E18 and E26 on 2026-12-25, R267 to R270 and R275), where it was 76 and 19 on 2026-12-22, each to a
   slice's plan. None of the 95 waits on the owner.
 - **An independent review was made on 2026-12-22** (`../design-review.md`): 81 findings, 70
