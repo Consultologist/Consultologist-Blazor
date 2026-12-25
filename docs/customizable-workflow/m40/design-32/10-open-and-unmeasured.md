@@ -396,7 +396,7 @@ Whether K42, K43 and K44 move to the renames plan is Y3.
 
 | Id | Left to | What | Where |
 |---|---|---|---|
-| K52 | each slice's plan | The wording of each notice, and the exact order of the rewriter's steps beyond A18 (`migration-round.md`, "Left to the plans"). | 09 § 14.4 |
+| K52 | each slice's plan | The wording of each notice, and the exact order of the rewriter's steps beyond A18 (`migration-round.md`, "Left to the plans"). **For the renames plan, ruled 2026-12-25:** the order is R325, and each notice is a draft sentence reviewed in slice 6 (R339). | 09 § 14.4 |
 | K53 | the plans | **Ruled 2026-12-24** (`design-rulings.md`, R200). Which in-package tests the fixtures hold. | 09 § 14.4 |
 | K54 | each slice's plan **Since ruled:** the `!== false` rewrite (R65) and the transcript node (R150). | The rewriter's steps each slice adds (`migration-round.md`, A15): the rewrite of `!== false` on a judgement's answer and the hand edit for a gate over the size bound (A12); the rewrite of a 31 `.title` read (`names.md`, H32); the `computed` node that flattens a transcript (`input-kinds.md`, § Transcripts). | 03 § 15.4 |
 | K55 | the slices' plans | **Ruled 2026-12-24** (`design-rulings.md`, R196). The stub for a `detect` or `retrieve` node in an in-package test, which makes a call a test cannot make, and the stub keys of the new kinds (`reconciliation.md`, point 23). | 01 § 20.1 (7), 04 § 13.1 (14), 08 § 15.4 |
@@ -533,7 +533,7 @@ Ruled as R38 while this part was written; part 08 is corrected.**
 - Part 07 keeps to part 01: a deliverable has no `onInvalid`.
 - **Where:** 07 § 13.2 (1).
 
-**Y3. The plan that owns three items of `names.md`: parts 01, 03, 05 and 08 against part 09.**
+**Y3. The plan that owns three items of `names.md`: parts 01, 03, 05 and 08 against part 09.** **Answered 2026-12-25:** K42 and K43 are ruled (R194, R195), and R312 puts the spellings and the refusals of old names in the renames plan, with the record's values in slice 5.
 
 - Part 01 § 20.1 (14) and § 20.1 (15), part 03 § 15.4, part 05 § 11.4 and part 08 § 15.4 leave
   to "slice 6's plan", with no caution: what a `while` does at its `max`, the hyphenated values

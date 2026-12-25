@@ -1292,6 +1292,8 @@ default of `processingLocation`.
   rewriter writes the node's derived members itself. Measured on the scratch copy of the
   fixtures, by a text match: 40 loops in 24 packages, every one with its `.content` read,
   none with an `if`, two inside another loop. This closes E86, which R99 ruled in part.
+  (Counted again 2026-12-25: 41 loops in 25 packages; the text match missed the `test`
+  fixture. The rest holds for all 41.)
 
 ### A third kind of keyword (ruled 2026-12-23), as recommended
 
@@ -3032,3 +3034,143 @@ Each as recommended, after the measurement of N13 (`textlayer-measurement.md`).
 
 Not measured: real PDFs from Word, a records system or a print driver; a scan with hidden
 text; rotated pages; a font with no Unicode map; a second run of each file.
+
+### Nine points of the renames plan, ruled 2026-12-25, each as recommended (R307 to R315)
+
+Raised by the draft of area 01's plan (`plan-02-renames.md`). Read first: R197, part 09
+§§ 4, 5 and 9, `names.md` H1 and H24, R134, R195, R230 and R277.
+
+- **R307.** Step 4 (the manifest's `title: null` becomes `""`) is in stage 1.
+- **R308.** Step 37a (the dialect's id moves to `spec:32`) is in the renames plan, last in
+  stage 1.
+- **R309.** Step 5a (the six new reserved ids, and the rename of an id that clashes) is in
+  the renames plan, stage 1. Not checked: whether a fixture uses one of the six as an id.
+- **R310.** The renames plan renames the three agents' catalogue entries and adds
+  `deployedName` alone. The catalogue's other new members and the end of `bindings.json`
+  stay with slice 2.
+- **R311.** Stage 2's closed list gains three entries: `itemLabel` `null` on a loop's row;
+  `itemNameHash` and `positionName` beside `itemName`; the paths of reads moved from a
+  loop's `.content` to its heading node. It widens R197.
+- **R312.** `ambient_note`, the `requires.features` values and the refusal of each old name
+  are built in the renames plan; the values on a record's row in slice 5. This answers Y3.
+- **R313.** Under the name map a hash that covers renamed text is compared by presence
+  only, from a closed list in the plan; every other hash must be equal. The list rests on
+  what each hash covers, which an independent check was reading when this was ruled.
+- **R314.** The record keeps 31's member names through the renames plan: storage stays 12,
+  and the 32 row writer maps the new header names back onto 31's row members, until slice
+  5 renames the record.
+- **R315.** Both stages are one area and one pull request; stage 2 starts only when stage
+  1's proof is green on the pushed head.
+
+### Seven points from the independent check of the renames plan, ruled 2026-12-25 (R316 to R322)
+
+Each as recommended. The check was made by a reader who did not write the draft; it read
+`names.md` and part 09 in full, the hash definitions, and 31's code where the draft named
+files. It reported twenty findings, six of them high. Confirmed by it: renaming `label` to
+`title` moves no prompt, render or output hash; a node's hash does not cover its header;
+`typeHash` and `sentFormatHash` drop `title` and `formatHash` keeps it; no withdrawn ruling
+is used; none of the six reserved ids is used in a fixture.
+
+- **R316. Stage 2's closed list gains the `outputHash` of every `for` row.** A loop row's
+  `outputHash` is the hash of its `.content`, headings included (`PlanRunner.Loops.cs`, 616
+  to 631), and R1 removes the heading. It widens R311.
+- **R317. Step 25 leaves the renames plan** and is done in slice 2, in the plan that
+  replaces the four concept nodes. It changes R197.
+- **R318. Step 28's part for a folder item moves to stage 2,** with step 29. It changes R197.
+- **R319. `documentVersion` is 2 in both documents from the renames plan;** `bindings` leaves
+  `resolve.json` in slice 2; no further bump while 32 is a preview.
+- **R320. The 32 migration report gains `names: [{ from, to, count }]`;** `options.renames`
+  keeps its meaning.
+- **R321. The renames plan's reader accepts only the values a 31 package could say.**
+- **R322. Titles of the built-in and catalogue formats and their fields** are written by the
+  builder from each id, listed in the pull request, and reviewed in slice 6.
+
+R313's list holds once step 25 is out. Corrected in the plan with no ruling: the map is
+applied to rows (`maxParallel`); the heading node's derived members are worked out as
+publish does; the task order, so each task ends green; one change in the Web so a title of
+`""` shows the id (H24); the missing contract files; counts and file places.
+
+### Eleven decisions of the renames plan made rulings, 2026-12-25 (R323 to R333)
+
+The plan (`plan-02-renames.md`) took these on its own. The owner ordered them ruled, each
+as the plan states it. Read first, in 31's code and the 25 fixtures (see the next section).
+
+- **R323. The name map is data written by hand** from the plan's table
+  (`tests/V32Renames/name-map.json`), and is never produced by the rewriter it checks.
+- **R324. Two scaffold tests are deleted** when the renames make them false:
+  `IdenticalTo31Tests` and `Migration31To32Tests.OnlyTheManifestChanges`. The stage 1
+  proof asserts all the first did, under the map.
+- **R325. The rewriter is an ordered list of named steps.** Order: 3, 1, 2; 5a; stage 2's
+  29, 28 for a folder item, 29b, 29a, 27, 30, which read 31's names; then 4, 6 to 24, 26,
+  28, 43; 37a; then the derived members of added nodes.
+- **R326. A heading node's derived members are worked out last, as publish derives them,**
+  and written in 32's names. They are not copied from the loop.
+- **R327. One draft sentence pattern refuses every old name and old place:**
+  "'<old>' is not a member at specVersion 32: write '<new>'." One sentence id; the pairs
+  come from one table. The reviewed wording is slice 6's.
+- **R328. Tests copied from 31 are converted in the switch task:** by the rewriter where
+  they hold a package folder, by hand where a package is written inline. Each one converted
+  by hand is listed in the pull request.
+- **R329. Where a `title` is `""` the id or the name is shown** (H24), in the Web's reader
+  (`InputShape.cs`, three places, the whole list for the Web) and in the 32 package
+  description the Api writes (five places in the copy of `V31PackageDescription.cs`: lines
+  32, 36, 47, 110 and 133 at 31).
+- **R330. A sentence that names a renamed member has that word changed and nothing else;**
+  its id stays. This holds where the rule the sentence states still exists at 32. The
+  sentences whose rule is gone are a separate point, not ruled here.
+- **R331. Each stage's switch is one task.** The reader, the compiler, the runner and the
+  converted tests change together; the solution does not build with half of them renamed.
+- **R332. Contract files are pushed to their `m40-build` branches before the switch and
+  pinned in the switch task,** so every task ends green.
+- **R333. The Web's change is a task of its own between the two stages.**
+
+### What was read for the renames plan, 2026-12-25
+
+Two readers, in 31's source and the 25 fixtures with their hand edits laid over. Nothing
+was compiled or run. The count script is `/home/factory/Projects/M40/scratch-plans/count_loops.py`.
+
+| Fact | Basis |
+|---|---|
+| **41 `for` loops in the 25 fixtures:** 17 over a folder, 7 over data naming a field, 17 unnamed. In the 22 that publish: 15, 6, 14 | counted by script |
+| **R163's "40 loops in 24 packages" missed one package:** the `test` fixture's root is one level down (`test/general`). The rest of R163's sentence holds for all 41: every `.content` is read, none has an `if`, two are inside another loop | counted |
+| The "39 read by a deliverable" of part 09 § 4.3 could not be reproduced: 38 are read in a deliverable's own file | counted |
+| 40 of the 41 are `parallel: true` with `maxParallel: null`; one is sequential | counted |
+| No folder is looped by two loops naming different fields (step 29b); no loop is over another loop's `.items`; no loop is inside a function | counted |
+| **An uncapped loop with an agent beneath gives publish note S04-073** in `resolve.json`'s `warnings`; with a cap, S04-072 where the product of caps passes 16. So step 10's `15` changes the notes: S04-073 goes, and S04-072 "Up to 225" appears on a data loop nested in another | read, `V31/PublishNotes.cs` 59 to 62 and 337 to 350; `ResolveCompiler.cs` 118, 136 |
+| 31's runner opens every item of an uncapped loop at once; the job's ceiling of 16 agent calls holds them | read, `Run/PlanRunner.Loops.cs` 404, 428 |
+| **A template's body has its own hash:** `bodyHash` on a `resolve.json` entry, `templateHash` on a deliverable's row and a render's detail; a rule has `expressionHash`, and a computed row's `inputHash` covers the rule | read, `ResolveCompiler.Entries.cs` 401; `PlanRunner.Deliverables.cs` 148 |
+| Step 29a rewrites reads of a loop's `.content` in deliverables (23 of 25 fixtures) and node bodies (13), so those body hashes change at stage 2 | counted |
+| Step 26 touches no fixture: no read of `input.<id>.title` or `node.<id>.title` | counted |
+| Most of the plan's sixteen "source model members" are not typed members at 31: they are read by string from a JSON header. Typed: `Ret`, `Until`, `Max`, `Parallel`, `MaxParallel`, `If`, `When`, `ItemLabel`, the manifest's `Title` | read, `V31/SourceModel.cs` |
+| `bindings` in `resolve.json` is `{ <format>: { generated: { agentName, agentVersion, via } } }`; `via` is read for the prompt and copied to the row's `binding` | read, `CompiledFormats.cs` 290 to 297; `AgentTurn.cs` 152; `PlanRunner.cs` 910, 927 |
+| 21 of 382 sentences name a renamed member as a quoted word. Ten state a rule that 32 does not have: S04-019 to S04-023 (`maxParallel` beside a boolean), S04-028 to S04-030 and S04-004 (`itemLabel`), S04-073 (no cap) | read, `v31/sentences.json` |
+| The Web reads no authored name by string; it reads row names, which stay (R314) | read |
+| No in-package test snapshot holds a heading, an item name or `.content` as text | read, 13 snapshots |
+| Eighteen more files hold an old name than the plan's lists gave | searched; now in the plan |
+
+Not checked: which data loops have an agent beneath them; whether `publish.json` repeats
+the warnings; whether a node's hash covers its body; whether a rule reads a loop's
+`.content`; the deployed agents' definitions.
+
+### Six points found by reading 31's code for the renames plan, ruled 2026-12-25 (R334 to R339)
+
+Each as recommended. The facts are in the section above.
+
+- **R334. Stage 1's closed list gains the publish notes.** In `resolve.json`'s `warnings`,
+  on a loop that had no cap at 31: S04-073 is absent, and S04-072 is present where the
+  product of the caps passes 16. It follows from step 10's `15` (R197), and widens R197's
+  stage 1.
+- **R335. Stage 2's closed list gains an eighth entry, compared by presence only:**
+  `bodyHash`, `templateHash`, and a rule's `expressionHash` and `inputHash`, wherever step
+  29a moved a read of a loop's `.content`. Rendered output is still compared byte for byte.
+  It widens R316. Not checked: whether a rule reads a loop's `.content`.
+- **R336. The ten sentences whose rule 32 does not have are removed** from
+  `v32/sentences.json` in the renames plan, and their ids are never reused: S04-004,
+  S04-019 to S04-023, S04-028 to S04-030 and S04-073. It completes R330.
+- **R337. `resolve.json`'s `bindings` keeps 31's shape whole,** `via` included, with the
+  agents' new names, until slice 2 removes it.
+- **R338. The 32 reader keeps reading a member by string where 31 does.** Only the typed
+  members are renamed: `Ret`, `If`, `When`, `Parallel` (now an integer, with `MaxParallel`
+  gone), `ItemLabel` (gone at stage 2); `Until` and `Max` keep their names.
+- **R339. Each notice the rewriter writes is one plain draft sentence by the builder,**
+  listed in the pull request and reviewed in slice 6. This answers K52 for this plan.

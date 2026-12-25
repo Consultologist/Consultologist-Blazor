@@ -1399,6 +1399,32 @@ meaning, so P23 is needed and holds.
 **R302 to R306** (2026-12-25): the order and joining of the text layer's words, formulas
 from the text layer, a broken word left as it is, and `textLayerDiffers` as one number.
 
+**The renames plan is drafted** (2026-12-25, after the commit `b678707c`; ordered by the
+owner): 306 lines, twelve tasks, in a scratch folder outside the repository while an
+independent check reads it. **R307 to R315** rule the nine points the draft raised: where
+steps 4, 5a and 37a go, the agents' renames, stage 2's wider list, R195's spellings, hashes
+under the name map, the record keeping 31's names, and one pull request for both stages.
+
+**The draft was checked by an independent reader** (2026-12-25): twenty findings, six
+high. **R316 to R322** rule the seven that needed the owner: every loop row's `outputHash`
+in stage 2's list, step 25 moved to slice 2, step 28 split, `documentVersion` 2, the
+report's `names` list, only 31's values accepted, and the built-in formats' titles.
+
+**The renames plan is in the folder** (2026-12-25): `plan-02-renames.md`, 306 lines, eight
+tasks, revised for all twenty findings. It is not approved. Three stale places in part 09
+are corrected: the heading node's id in § 6.2, the derived members in § 5, and a note on
+the loop counts in § 4.3.
+
+**The plan's own decisions are rulings, R323 to R333** (2026-12-25, on the owner's word
+"Rule all of these, as much as possible"). Two reads were made first, of 31's code and of
+the fixtures' loops. They closed five of the plan's unverified points, corrected R163's
+count (41 loops, not 40), added eighteen files to the plan's lists, and found three points
+that are not ruled: the publish notes that change with step 10, the body hashes that change
+at stage 2, and ten sentences whose rule is gone. **R334 to R339** rule those and three smaller
+points: the notes join stage 1's list, the body hashes are stage 2's eighth entry, the ten
+sentences are removed, `bindings` keeps `via`, the reader stays string-based, and notices
+are drafts for slice 6.
+
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
 account's own 31 package is migrated first, the two agents with the tool are deleted and

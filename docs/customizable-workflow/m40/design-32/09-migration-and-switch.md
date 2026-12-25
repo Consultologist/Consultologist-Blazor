@@ -303,7 +303,7 @@ renames line (`design-rulings.md`, R143).
   longer than 120 characters. Not checked: whether any fixture has such a value. Counted with
   hand edits applied: 6 loops over
   data named by a data field, 16 unnamed loops over data and 17 folder loops have their
-  `.content` read by a deliverable (`design-rulings.md`, "Found while preparing the round").
+  `.content` read by a deliverable (`design-rulings.md`, "Found while preparing the round"). Counted again on 2026-12-25 for the renames plan, over all loops and not only those a deliverable reads: 41 loops in the 25 fixtures, 7 over data naming a field (6 `title`, 1 `heading`), 17 unnamed over data and 17 over a folder; in the 22 that publish, 6, 14 and 15. Reconciled by script the same day: 41 is every `for` loop; R163's 40 missed the `test` fixture, whose root is one level down; and of the 41, 38 are read in a deliverable's own file (6, 15, 17), so the 39 above could not be reproduced (`design-rulings.md`, "What was read for the renames plan").
 - **A loop over data loses its drawn names.** Its items are named by the loop's `title` and
   their position. The rail, progress, History and the record show "Section 2" where they showed
   a name drawn from the data for the first week (`names.md`, H16 and H30). The heading in a
@@ -773,7 +773,7 @@ each package's reading list (`design-rulings.md`, R201; § 7).
   a `computed` node that flattens a transcript, and step 5a renames an id. Each must run
   before the formatter's members are written (step 46) and before an `if` is compared with
   its derived gate (step 56). A18 names only its two examples.
-- **Not ruled:** who writes `dependsOn` and `expect.reproducible` on a node that is added
+- **Ruled since** (`design-rulings.md`, R163): the rewriter writes them itself, worked out as publish derives them (`../plan-02-renames.md`, D8). Was not ruled: who writes `dependsOn` and `expect.reproducible` on a node that is added
   before the formatter exists. Step 34 is slice 1's and the formatter is slice 2's (step 46);
   step 29a has the same question if it is built in the renames plan (§ 14.1, items 9 and
   24).
@@ -893,7 +893,7 @@ Had a deliverable read `{{ node.sections.content }}`, the rewriter would also ad
 `rendered` node after the loop (step 29a), since the loop's `.content` writes no heading at 32
 (`design-rulings.md`, R1 and R99). The loop above stays as it is: its `body` still holds
 `draft` alone and its `returns` is still `node.sections.draft`. The new node is
-`nodes/sections_with_headings.md`, with the header:
+`nodes/sections_text.md`, with the header:
 
 ```json
 {
@@ -923,7 +923,7 @@ and the body, the items being a folder's:
 {{~ end ~}}
 ```
 
-The deliverable's read becomes `{{ node.sections_with_headings.content }}`.
+The deliverable's read becomes `{{ node.sections_text.content }}`.
 
 - **`s` is one element of the loop's `.items`** (part 05 § 2.5). `s.title` is the item's name,
   here the file's own `title`, "History". `s.content` is the text of the item's `returns`,
@@ -938,7 +938,7 @@ The deliverable's read becomes `{{ node.sections_with_headings.content }}`.
 - **The delivered note keeps its `## History` heading.** **Not tried on a package:** whether
   the node's text has the same bytes as 31's `.content`, the blank lines between items among
   them, and what 31 wrote for an item that did not complete (`design-rulings.md`, R99).
-- **The id `sections_with_headings` is made up,** and the title is `""` because the rewriter
+- **The id `sections_text` is the loop's id with `_text`** (`design-rulings.md`, R163; corrected here on 2026-12-25 from an id made up before that ruling), and the title is `""` because the rewriter
   makes up no title. The node's id is not ruled (§ 14.1).
 
 Had the loop run over an input's list with `"itemLabel": "title"`, nothing would be copied. The
@@ -1206,6 +1206,71 @@ This replaces `triage.md`'s "renames go last so they happen once" (`migration-ro
   holds steps 27, 29, 29a, 29b and 30, proved by results identical except a closed list:
   `itemName` on the rows of loops whose names were drawn from data, every value that read such a
   name, and the rows of the heading nodes step 29a adds (`design-rulings.md`, R197).
+
+**Ruled 2026-12-25** (`design-rulings.md`, R307 to R315), while the plan was drafted:
+
+- **Step 4** (the manifest's `title: null` to `""`) is in stage 1 (R307). **Step 37a** (the
+  dialect's id moves to `spec:32`) is in this plan, last in stage 1 (R308). **Step 5a** (the six
+  new reserved ids) is in this plan, stage 1 (R309).
+- **The agents' renames:** this plan renames the three catalogue entries and adds `deployedName`
+  alone; the catalogue's other new members, and the end of `bindings.json`, stay with slice 2
+  (R310).
+- **Stage 2's closed list gains three entries** (R311, which widens R197): `itemLabel` `null` on a
+  loop's row; `itemNameHash` and `positionName` beside `itemName`; and the paths of reads moved
+  from a loop's `.content` to its heading node.
+- **R195's spellings:** `ambient_note`, the `requires.features` values and each old name's
+  refusal are built here; the values on a record's row in slice 5 (R312). This answers Y3.
+- **Hashes under the name map** (R313): a hash that covers renamed text is compared by presence
+  only, from a closed list in the plan; every other hash must be equal.
+- **The record keeps 31's member names through this plan** (R314): storage stays 12, and the 32
+  row writer maps the new header names back onto 31's row members until slice 5 renames the
+  record.
+- **One area and one pull request for both stages** (R315); stage 2 starts only when stage 1's
+  proof is green on the pushed head.
+
+**Ruled 2026-12-25, after an independent check of the draft** (`design-rulings.md`, R316 to R322):
+
+- **Stage 2's closed list gains a fourth entry** (R316): the `outputHash` of every `for` row,
+  since a loop's `.content` no longer holds the headings.
+- **Step 25 leaves the renames plan** (R317, which changes R197). The two `concept_list` fields
+  are renamed in slice 2, in the plan that replaces the four concept nodes. It is not a pure
+  rename: it moves `typeHash`, `sentFormatHash`, the concept rows' `outputHash` and two
+  renderers' hashes, and needs a new version of `terms_subset`.
+- **Step 28's part for a folder item moves to stage 2,** with step 29, which makes the header
+  that holds the item's `title`; the rest of step 28 stays in stage 1 (R318, which changes R197).
+- **`documentVersion` is 2 in `resolve.json` and `lock.json` from this plan** (R319). `bindings`
+  leaves `resolve.json` in slice 2 with `bindings.json`. No further bump while 32 is a preview.
+- **The migration report at 32 gains `names`,** a list of `{ from, to, count }`, one entry for
+  each renamed name; `options.renames` keeps its meaning, a map of ids (R320). § 1.2's
+  statement that 31's report holds such a list is wrong: 31's schema has only `options.renames`.
+- **This plan's reader accepts only the values a 31 package could say** and refuses the rest
+  until the slice that builds each (R321).
+- **The titles of the built-in formats, the catalogue formats and their fields** are written
+  by the builder from each id, listed in the pull request, and join slice 6's sentence review
+  (R322).
+
+**Ruled 2026-12-25, the plan's own decisions** (`design-rulings.md`, R323 to R333): the name
+map is written by hand (R323); two scaffold tests are deleted (R324); the order of the
+rewriter's steps (R325); a heading node's derived members are worked out as publish derives
+them (R326); one draft sentence pattern for a refused old name (R327); how copied tests are
+converted (R328); a `title` of `""` shows the id in the Web and in the Api's description
+(R329); a sentence keeps all but the renamed word (R330); each stage's switch is one task,
+with contracts pushed before it and pinned in it (R331, R332); the Web's change sits between
+the stages (R333).
+
+**Ruled 2026-12-25: three points found by reading 31's code the same day** (R334 to R336), with
+three more: `bindings` keeps `via` until slice 2 (R337), the reader keeps reading by string
+where 31 does (R338), and each notice is a draft sentence reviewed in slice 6 (R339).
+
+- **Publish notes.** Step 10 writes `15` where a loop had no cap. 31 gives such a loop note
+  S04-073 in `resolve.json`'s `warnings`; at 32 the note goes, and S04-072 appears on a data
+  loop nested in another. 40 of the 41 fixture loops have no cap. Stage 1's closed list
+  gains this difference (R334).
+- **Body hashes at stage 2.** Step 29a rewrites reads of a loop's `.content` in deliverables
+  and node bodies, so `bodyHash` in `resolve.json` and `templateHash` on a row change. Stage
+  2's list gains them as an eighth entry, by presence only (R335).
+- **Ten sentences state a rule 32 does not have** (S04-004, S04-019 to S04-023, S04-028 to
+  S04-030, S04-073). They are removed, and their ids are never reused (R336).
 
 ### 9.3 The six slices as they now stand
 
