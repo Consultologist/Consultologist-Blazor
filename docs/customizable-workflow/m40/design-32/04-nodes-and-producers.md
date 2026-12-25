@@ -879,6 +879,12 @@ and the edition are not checked values:
   200 (`design-rulings.md`, the note on R124 to R126).
   **Not tried:** the second request with five ids, the language filter on the body route, and
   the time two requests take (§ 13.3).
+  **Measured 2026-12-24 by the other agent, on the server with the key:** the second request
+  with five ids answered 200 and returned all five with their synonyms and `active` state; a
+  `language` list in the search's body filters by language; the pair of requests took 2.1 to 6.6
+  s on a first pass and a median of 0.51 s warm, not counting the hop over the internet; and
+  both routes answer the same on the dated path `MAIN/2025-11-30` (`design-rulings.md`, "The 32
+  lookup measured on the server").
 - **The SNOMED server goes behind a rule that passes every `GET` and the two `POST` routes
   above, and refuses everything else** (`design-rulings.md`, R124, narrowing R83). Snowstorm's
   read-only mode is not used: read in its source at 10.9.1, that mode refuses
@@ -1871,7 +1877,8 @@ and a `detect` node's text (R4; § 4.2).
   service has such a route, and the lookup is two requests (R39; § 5.3). The second request
   is now `POST /browser/{branch}/concepts/bulk-load`, called once on branch `MAIN` on
   2026-12-23, answering 200 (R104; the note on R124 to R126). Not tried: the second request with five ids, the language filter on the body
-  route, the time two requests take.
+  route, the time two requests take. **All three were measured on 2026-12-24** by the other
+  agent (`design-rulings.md`, "The 32 lookup measured on the server").
 - **R105 and R160:** what each Azure service keeps was read in Microsoft's pages, not
   measured. Not checked: whether `loggingOptOut` is already the default for the health
   feature; whether the engine calls a delete operation today; whether the converter's

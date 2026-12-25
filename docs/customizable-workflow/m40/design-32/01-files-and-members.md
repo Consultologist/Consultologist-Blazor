@@ -2039,6 +2039,9 @@ and type are left to the plan, and the table and the example below do not show i
   place of the `GET` with `conceptIds` in the address (`design-rulings.md`, R39 as changed by
   R104; part 04 § 5.3). The second route was called on 2026-12-23 on branch `MAIN` and answered 200
   (`design-rulings.md`, the note on R124 to R126); not with five ids, and not on a dated branch.
+  **Measured 2026-12-24 by the other agent:** with five ids it returns all five, and on the
+  dated path `MAIN/2025-11-30` both routes answer as on `MAIN` (`design-rulings.md`, "The 32
+  lookup measured on the server").
 
 ```json
 {

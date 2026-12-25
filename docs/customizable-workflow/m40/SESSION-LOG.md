@@ -1231,6 +1231,13 @@ package in use is an account's copy that differs in four files. 25 reads of a lo
 `.content` across the 11 versions at 31, one in each package in use; no read of a choice's
 title. N23, N25 and N28 are answered, and the switch records one pin (R161).
 
+**The 32 lookup is measured on the server** (2026-12-24, the other agent, with the key). The
+second request returns five of five ids; `language` in the body filters; the pair takes a
+median of 0.51 s warm and 2.1 to 6.6 s on a first pass, without the internet hop; a dated
+path answers as `MAIN`. Raised and not ruled: which language the lookup asks for. The
+other agent is also fixing `get_terminology_info`'s ignored `active=true`, on the owner's
+word. It is merged (`00556db`) and released as `v2026.12.4`, read from the public endpoint.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

@@ -2294,3 +2294,46 @@ third is a copy that differs in two snippets); N25 (no package outside the fixtu
 reads a loop's `.content`, and every package in use does once); N28 (no read of a choice's
 title); and N39 for two of the public packages, now equal by hash where three had been
 compared by content. Not read: the 171 versions below 31, which 32 does not migrate.
+
+## The 32 lookup measured on the server by the other agent, 2026-12-24
+
+Facts from its report; not checked by the planning agent, which can no longer read the
+server. The measurements were made on the machine itself, through nginx with the key, on
+the International Edition of 2025-11-30, with generic terms; every request answered 200.
+The times leave out the hop over the internet, which the engine's calls will add.
+
+- **The second request with five ids:** `POST /browser/MAIN/concepts/bulk-load` answered
+  200 in 3.0 s and returned all five, each with its synonyms (2 to 14 of them) and its
+  `active` state.
+- **A language filter in the body:** the member is `language`, a list of codes. For one
+  term, no filter and `["en"]` each gave 11 results and `["fr"]` gave 1, so it works in the
+  body. The header `Accept-Language` is a different thing: `en` and `en-US` change nothing,
+  and `fr` returns the same concepts with the text of their preferred term and full name
+  changed.
+- **The time two requests take,** for ten terms, the search with `activeFilter: true` and a
+  limit of 5, then the bulk-load of the ids it returned, in four passes: the first pass,
+  the nearest to cold, took 2.1 to 6.6 s for the pair; warm, the pair's median was 0.51 s
+  and its longest 4.1 s. Every search returned 5 ids. A truly cold run needs the server
+  restarted and was not made.
+- **A dated path:** on `MAIN/2025-11-30` both routes answer as on `MAIN`: the same total
+  and ids for the search, and a bulk-load reply the same byte for byte.
+
+**What this settles:** the three things part 04 listed as not tried, and that the two
+routes of R39 and R104 work on a dated path with a body. **What it raises, not ruled:**
+which language the lookup asks for. The design matches a proposed term against preferred
+names, full names and synonyms; with `run.locale` at `fr-CA` the entry's fixed `body`
+(R223) could carry `language`, and the header changes which text comes back. Nothing in
+the design says.
+
+- **`get_terminology_info`'s ignored `active=true`** is being fixed by the other agent, on
+  the owner's word (2026-12-24). It was item 14 of the loose ends. **Merged the same day**
+  (its report): pull request 8 on the MCP app's repository, merge commit `00556db`. The tool
+  no longer sends the parameter, and its documentation says which counts include inactive
+  concepts and descriptions. No reported count changes. Not released yet: the live app is
+  still `v2026.12.3` (read from its public endpoint by the planning agent), and the fix
+  goes out with `v2026.12.4`, on the owner's word. **Released the same day:** the public
+  endpoint, read by the planning agent, shows commit `00556db` and release `v2026.12.4`,
+  with the edition unchanged at 2025-11-30. The endpoint reads the server to answer, so the
+  new release also sends the key. Item 14 is closed. The other agent's reminder that R225's
+  import still needs the release file is noted; by R227 the import waits until about
+  2027-01-24.
