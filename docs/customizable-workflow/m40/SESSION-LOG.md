@@ -1425,6 +1425,20 @@ points: the notes join stage 1's list, the body hashes are stage 2's eighth entr
 sentences are removed, `bindings` keeps `via`, the reader stays string-based, and notices
 are drafts for slice 6.
 
+**The line-ending plan (area 02) is drafted** (2026-12-25, on the owner's word), in
+`/home/factory/Projects/M40/scratch-plans/plan-03-line-endings.md`: six tasks. **R340 to
+R347** rule its eight open points: the comparison with 31 kept for this one area, `* -text`
+on golden folders, packages in git left as `\n`, trailing white space trimmed as today,
+`\r\n` in the engine's own text and in `dag.mmd`, the pattern rule, and the unnumbered
+final write. **The draft was checked by an independent reader:** fifteen findings, six
+high. **R348 to R355** rule the eight points that needed the owner; the rest are corrections.
+**The plan is in the folder:**
+`plan-03-line-endings.md`, 308 lines, six tasks, not approved. Counted beside it: in the
+fixtures' JSON files one string holds a line break (a snapshot's signature), and no line
+of an array does. **R356 to R358** rule the three points the revision left: such a line
+is split, a file over a byte bound is a hand edit, and the two guards of 31's contract
+change.
+
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
 account's own 31 package is migrated first, the two agents with the tool are deleted and

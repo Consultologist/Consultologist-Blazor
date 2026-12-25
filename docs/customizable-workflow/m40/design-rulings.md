@@ -3174,3 +3174,87 @@ Each as recommended. The facts are in the section above.
   gone), `ItemLabel` (gone at stage 2); `Until` and `Max` keep their names.
 - **R339. Each notice the rewriter writes is one plain draft sentence by the builder,**
   listed in the pull request and reviewed in slice 6. This answers K52 for this plan.
+
+### Eight points of the line-ending plan, ruled 2026-12-25, each as recommended (R340 to R347)
+
+Raised by the draft of area 02's plan. Read first: R142, R197 to R203, E19, 31's code where
+it writes, joins or hashes lines, and the repository's `.gitattributes` files. Not checked:
+Markdig, the PDF writer and the Word writer on `\r\n` text; Durable history and Table
+Storage on `\r\n`; Mermaid on a `\r\n` file.
+
+- **R340. Area 02 keeps the renames plan's comparison with 31 for this one area,** with the
+  map reading `\n` as `\r\n` in text and comparing every hash by presence. The next area
+  deletes it. It narrows R197: the comparison ends after the line-ending switch is proved,
+  not before it.
+- **R341. Each V32 golden folder and `v32/conformance/` gets a `.gitattributes` of
+  `* -text`,** so git stores their bytes untouched. The root file is `* text=auto`, which
+  would store `\r\n` as `\n`.
+- **R342. The packages' own repository stays as it is, with `\n`,** until the formatter's
+  plan. Intake converts on arrival, so both forms give the same hashes (E19).
+- **R343. A typed input's trailing white space is trimmed at 32 as the shared door does
+  today,** and the hash definition says so.
+- **R344. Text the engine writes outside a document uses `\r\n` too:** the email's own
+  body, operator alerts and joined refusal sentences.
+- **R345. `dag.mmd` is written with `\r\n`.** The plan checks that Mermaid draws it; a
+  failure is a block.
+- **R346. The rewriter turns a pattern's `\n` into `\r\n` only where it is plain:**
+  outside a character class and with no quantifier. Any other is a hand edit with a notice.
+  No fixture rule holds one.
+- **R347. The rewriter's final write of every file with `\r\n` (R142) has no step number
+  and no line in the report.**
+
+### Eight points from the independent check of the line-ending plan, ruled 2026-12-25 (R348 to R355)
+
+Each as recommended. The check was made by a reader who did not write the draft. It
+reported fifteen findings, six of them high. Confirmed by it: hash definitions 8, 5 and 8
+agree with R203, the scaffold plan and the contract files; 31's trees hold no raw literal,
+`AppendLine` or `Environment.NewLine`, and `WriteIndented` is the one platform-dependent
+site; `size` and `lines` need no code change. Not checked: Scriban, Markdig, the PDF and
+Word writers, Durable history and Table Storage on `\r\n`; whether a structured reply's
+hash covers its raw text or its value. Nothing was built or run.
+
+- **R348. The comparison of R340 checks each hash, where it can.** Where both texts are
+  held, 32's hash equals the hash of 31's text with its breaks converted. A hash over text
+  with no line break is equal. Presence only is left for a hash whose text is not held. It
+  changes R340 on this point.
+- **R349. The comparison's closed list gains four offsets:** a substitution's `start` and
+  `size`, and a run spot's `start` and `length`, each checked against the value worked out
+  from the converted text.
+- **R350. The 32 starter converts each profile field's line breaks on arrival,** as it
+  does a typed input's.
+- **R351. Publish refuses a lone `\n` or `\r` in any string of any package file,** and the
+  rewriter turns each into `\r\n` as a mechanical step. It widens R198 from rule and
+  template literals to every string.
+- **R352. "Lone" in a pattern is judged on the parsed pattern.** Outside a character
+  class a break is the pair `\r\n` and nothing else, and a quantifier goes on the pair as
+  a group: `\r\n` and `(\r\n)+` are accepted; `\r?\n` and `\r\n+` are refused. Inside a
+  class `\r` and `\n` appear together or not at all: `[^\r\n]*` is accepted; `[^\n]` and
+  `[\n ]` are refused. The rewriter makes the plain rewrite only (R346); any other form,
+  or a result over 200 code points, is a hand edit with a notice. It completes R198.
+- **R353. Caps are counted on the stored form.** A description's 500 code points count
+  each break as two; a migrated description that passes the cap is a hand edit with a
+  notice. Byte bounds are counted after conversion.
+- **R354. A structured reply's raw text is stored with its own line breaks converted,**
+  and each string in the value parsed from it is converted too.
+- **R355. Everything sent to a model uses `\n`,** format descriptions in a schema
+  included. The stored copy of what was sent is in the `\r\n` form.
+
+Corrected in the plan with no ruling: every site first goes through one constant, still
+`\n`, and one later task flips it, so each task ends green (the shape of R331); the
+contract tests that assert an empty `preview` block; the git attributes as the first
+commit (R341); the copied tests' expected text converted in the switch task (as R328);
+tasks for R344 and R345 and eight missing sites; a wider "no bare line break" test.
+
+### Three points left by the revised line-ending plan, ruled 2026-12-25 (R356 to R358)
+
+Each as recommended. Counted first: in the fixtures' JSON files one string holds a line
+break (a snapshot's signature, which is regenerated), and no line of an array does.
+
+- **R356. A line of an array that holds a line break is split by the rewriter** into two
+  lines of the array, as a mechanical step. The joined text is the same.
+- **R357. A file that passes a byte bound only in the `\r\n` form is a hand edit with a
+  notice.** It completes R353.
+- **R358. The two guards of 31's contract that assert an empty `preview` block are
+  changed:** `tests/V31ContractsTests.cs` and the provenance repository's
+  `scripts/check-v31.py` assert that the main ladders end at 7, 4 and 7 and say nothing of
+  `preview`. Neither is under a frozen `v31/` folder.

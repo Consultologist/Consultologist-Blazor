@@ -1272,6 +1272,24 @@ where 31 does (R338), and each notice is a draft sentence reviewed in slice 6 (R
 - **Ten sentences state a rule 32 does not have** (S04-004, S04-019 to S04-023, S04-028 to
   S04-030, S04-073). They are removed, and their ids are never reused (R336).
 
+**The line-ending plan (area 02), ruled 2026-12-25** (`design-rulings.md`, R340 to R347). The
+comparison with 31 is kept through this one area, with `\n` read as `\r\n` and every hash by
+presence, and deleted in the next (R340, which narrows R197). Golden folders and the
+conformance folder are marked `* -text` for git (R341). Packages kept in git stay `\n` until
+the formatter's plan (R342). A typed input's trailing white space is trimmed as today (R343).
+Text the engine writes outside a document, and `dag.mmd`, use `\r\n` (R344, R345). The
+rewriter turns only a plain `\n` of a pattern into `\r\n` (R346). The final write has no
+step number and no report line (R347). An independent check of the draft followed, and its points are ruled (R348 to R355): the
+comparison checks each hash against the converted text where it can (R348, which changes
+R340) and four recorded offsets (R349); profile fields are converted on arrival (R350); a
+lone `\n` or `\r` is refused in any string of any package file (R351); "lone" in a pattern
+is judged on the parsed pattern (R352); caps are counted on the stored form (R353); a
+structured reply is converted, raw text and values (R354); a model is sent `\n` (R355).
+Three more followed the revision (R356 to R358): the rewriter splits a line of an array that
+holds a break; a file over a byte bound only as `\r\n` is a hand edit; and the two guards of
+31's contract no longer assert an empty `preview` block. The revised plan is
+`../plan-03-line-endings.md`: six tasks, not approved.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first
