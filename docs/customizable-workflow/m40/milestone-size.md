@@ -71,7 +71,9 @@ named format, `source.extract`, file values with their store and limits, `mediaT
 rewriter steps 33a to 33c; area 05 also holds steps 31, 32, 32a, 32b and 33d (`entry.default`,
 macro choices, `email_body`); and transcripts and the spreadsheet door get a plan of their
 own after area 05, which makes twenty-two plans. Area 04 is two pull requests, each with its own plan (R384),
-which makes twenty-three. The table above is as first written.
+which makes twenty-three. Area 05 is two pull requests as well (R403), which makes
+twenty-four; it builds nothing for a file on Create, so its title is "the doors for a file
+(email, forms) and the extraction rows" (R412). The table above is as first written.
 
 **21 plans, against 31's 15 that were not fix rounds.** That is 1.4 times, and the design's
 length says 1.46 times. Fix rounds come on top; 31 needed six.

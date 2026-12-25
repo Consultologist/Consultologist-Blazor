@@ -1324,6 +1324,23 @@ heading level is kept (R402). The two revised plans are `../plan-05-converter-wo
 and `../plan-06-converter-service.md`, not approved. The revised plan is `../plan-04-file-inputs.md`:
 seven tasks, not approved.
 
+**The plan for area 05, ruled 2026-12-25** (`design-rulings.md`, R403 to R413): two pull
+requests, the record then the package and doors (R403); Create shows a default (R404); the
+`form_response` origin is built here (R405); new origin values in snake_case (R406);
+`equalsDefault` and an input's `leaves` wait for area 15 (R407); `imagePixels` waits for the
+images plan (R408); `jobCalls` is area 08's (R409); a rerun whose files are gone is refused
+(R410); what an email's sender is told when two files name one input (R411); nothing for a
+file on Create (R412); a list named `consult_draft` gets no channel (R413). After an
+independent check (R414 to R418): page confidences in the shared OCR result (R414); a rerun
+copies its files and records `file` (R415, which changes R212 for a file); a questionnaire
+file's origin is `form_response` (R416); the email door ignores a signature file, a calendar
+invite and a contact card (R417, which narrows R54) and refuses more than twenty attachments
+(R418). A form's ids are `sourceFormId` and `sourceResponseId` (R419); the
+twenty-attachment refusal is for 32 only (R420); both kinds of signature file are ignored
+(R421); the shared storage list gains 13 (R422); the email reader passes on its resolved
+package for every version (R423). The two revised plans are `../plan-07-extraction-rows.md` and
+`../plan-08-entry-and-doors.md`, not approved.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first

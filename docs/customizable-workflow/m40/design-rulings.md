@@ -3467,3 +3467,98 @@ outside the Basic Multilingual Plane; an image file's positions are in pixels; n
 an answer says which page was read by OCR; word confidences are low even on a perfect text
 layer, which supports R381; PdfPig 0.1.15 gives a letter's rendering mode and a page's
 rotation.
+
+### Eleven points of the plan for area 05, ruled 2026-12-25, each as recommended (R403 to R413)
+
+Raised by the draft of area 05's plan: the email and forms doors, the extraction rows and
+the start of storage 13. Read first: part 08, parts 02 and 07 on the doors, part 09 § 4,
+P13, P26, P36, P37, R96, R152, R181, R183, R205, R206, R292, R306, R312, R360, R362, R368,
+R369, R374, R399, R400, and 31's email, forms, rerun and record code. Counted: 25 fixtures
+hold 77 inputs; 14 are optional booleans, in 8 packages; 25 inputs are named
+`consult_draft`, 24 of them text; none has a `form` channel. Not checked: whether the Web's
+31 views open a record with a section they do not know; how Create treats an untouched
+required boolean; the forms code beyond its entry points.
+
+**Storage 13 across areas.** Area 05 adds the number 13, the `extractions` section with
+every count, the trimmed input entry, the origins `email_body` and `default`, and eight
+file limits. Names and kept values are area 15's, the log and release area 16's, delivery
+rows area 17's. It is one storage 13 changing in place; dev records are deleted after each
+such area (P37).
+
+- **R403. Area 05 is two pull requests, each with its own plan:** the record first, then
+  the package and the doors. The plans are then twenty-four.
+- **R404. Area 05 makes Create show an input's `entry.default`.** Not verified: that a
+  macro choice whose default is `true` would otherwise be sent as `false`.
+  (**Corrected the same day:** that claim is false. Create blocks Start on an untouched
+  required boolean and never sends `false` for it, `Consults.razor` 4162. The ruling
+  stands on another ground: without it a clinician must pick every migrated choice by
+  hand. Six fixture inputs become required, four with default `true` and two `false`.)
+- **R405. The origin `form_response` is built in area 05,** with the two members the
+  origin already has. Nothing of it is left for area 17.
+- **R406. New origin values are written in snake_case from the start** (`email_body`,
+  `default`, `form_response`). `previous-run` is renamed in area 15 with the other record
+  values (R312).
+- **R407. `equalsDefault` and an input's `leaves` wait for area 15.**
+- **R408. The limit `imagePixels` is not written until the plan for images.**
+- **R409. `jobAgentCalls` is renamed `jobCalls` in area 08,** which first counts a call
+  that is not to an agent.
+- **R410. A rerun whose source files are gone is refused with a sentence** that says the
+  files were deleted and the job must be started again. It narrows P26 until Milestone 41.
+- **R411. Where two files in an email name one input, the sender is told how many files
+  named it and the input's id,** and never a file's name (R96). This settles the point
+  part 02 § 6.3 left.
+- **R412. Area 05 builds nothing for a file on Create** (R183, R369). Its title is "the
+  doors for a file (email, forms) and the extraction rows".
+- **R413. A list input named `consult_draft` gets no channel and a notice** from the
+  rewriter, as part 02 § 2.5 has it.
+
+### Five points from the independent check of the plan for area 05, ruled 2026-12-25 (R414 to R418)
+
+Each as recommended. The check was made by a reader who did not write the draft: thirteen
+findings, three high, nine of them corrections the sources decide. Confirmed by it: the
+row's members match R181, R205, R292, R306 and R399; no new row member holds free text, a
+file's name, a caption or a service message; the Web's views open a storage 13 record
+(every test is "12 or more", and an unknown section is dropped without an error);
+retention, closure and the sweep pass at 13; no email refusal or log line holds a file's
+name today. Not checked: anything under V32; a job in flight across a deploy; how Graph
+hands over signed or encrypted mail. It also found R404's ground false, corrected above.
+
+- **R414. The shared OCR result gains an optional list of confidences for each page,**
+  filled for every spec version, so the plain-text OCR route can record them. It is a
+  change to shared code.
+- **R415. A rerun of a job that has a file copies the files, checks each copy's hash, and
+  records the input as `file` again.** A `document` input is read again and gets a new
+  extraction row. A copy that fails is deleted and the rerun refused. A rerun of a rerun
+  copies from its own files. It changes R212 for a file; for every other input R212 stands.
+- **R416. A questionnaire sent as a file, with no form ids, has the origin
+  `form_response`** with empty ids and the file's hash. What a 31 job records is not changed.
+- **R417. The email door ignores a closed list of attachment kinds, decided from the bytes
+  and not the name:** a signature file, a calendar invite and a contact card. A logo not
+  marked inline is an image and stays refused until the images plan. It narrows R54. Not
+  checked: how Graph hands over signed mail.
+- **R418. A message with more than twenty attachments is refused with a sentence.** Today
+  the ones past the twentieth are dropped silently.
+
+Corrected in the plan with no ruling: the storage number and the header are written in
+shared code, with arms for 32 and a 31 header pinned byte for byte; the first pull request
+builds the record's shape for all three new origins and the second only supplies values;
+`extractions` is an array ordered by input and element; a door's origins reach the starter
+by a server-side member; the email reader passes on the package it resolved; Create's
+files and the order of its task; `image` refused a default; step 33d before step 34.
+
+### Five points left by the revised plans for area 05, ruled 2026-12-25 (R419 to R423)
+
+Each as recommended. Before them the owner asked what the other answers to R416 were
+(`typed`, `document`, or a fourth value such as `form_file`) and kept R416 as ruled.
+
+- **R419. A form's two ids are written in the record as `sourceFormId` and
+  `sourceResponseId`,** the names 31's code already uses.
+- **R420. The refusal of more than twenty attachments (R418) holds for a 32 package only.**
+  A 31 pin is left as it is, and still drops the ones past the twentieth silently.
+- **R421. Both kinds of signature file are ignored by the email door (R417):** the S/MIME
+  one and the PGP one.
+- **R422. The shared list of storage versions gains 13.** The builder stops if a reader of
+  the list breaks. Not read: what reads the list.
+- **R423. The email reader passes on the package it resolved, for every version,** so a pin
+  cannot move between the reader's look and the start. A test pins that an unmoved pin
+  starts as today. It is a change to shared code.

@@ -1485,7 +1485,24 @@ word confidences are low even on a perfect text layer; and 3 of 12 heading level
 wrong, all after page one (R385 asks for this to come back). PdfPig exposes a letter's
 rendering mode and a page's rotation. The service plan is corrected for these. **R402**
 confirms R385: the service's heading level is kept, and the design says a level after page
-one is not reliable. Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
+one is not reliable.
+
+**The plan for area 05 is drafted** (2026-12-25, on the owner's word), in
+`/home/factory/Projects/M40/scratch-plans/plan-07-doors-and-extraction-rows.md`: nine tasks.
+**R403 to R413** rule its eleven open points, among them: two pull requests (the record,
+then the package and doors), Create showing a default, the `form_response` origin here,
+snake_case for new origin values, and nothing for a file on Create. **The draft was checked
+by an independent reader:** thirteen findings, three high. It found R404's ground false
+(Create never sends `false` for an untouched boolean); the ruling stands on another ground,
+and its note is corrected. **R414 to R418** rule the points that needed the owner: page
+confidences in the shared OCR result, a rerun copying its files (changing R212 for a file),
+a questionnaire file's origin, attachments the email door ignores, and a refusal past twenty
+attachments. The owner asked what the other answers to R416 were, and kept it as ruled.
+**The two plans are in the folder:** `plan-07-extraction-rows.md` (302 lines, six tasks) and
+`plan-08-entry-and-doors.md` (265 lines, six tasks), not approved. **R419 to R423** rule the five points the revision left: the record names
+of a form's two ids, the twenty-attachment refusal for 32 only, both kinds of signature
+file, the shared storage list gaining 13, and the email reader passing on its resolved
+package for every version. Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
