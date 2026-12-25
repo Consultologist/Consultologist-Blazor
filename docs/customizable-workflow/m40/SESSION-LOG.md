@@ -1238,6 +1238,12 @@ path answers as `MAIN`. Raised and not ruled: which language the lookup asks for
 other agent is also fixing `get_terminology_info`'s ignored `active=true`, on the owner's
 word. It is merged (`00556db`) and released as `v2026.12.4`, read from the public endpoint.
 
+**R132 is closed** (2026-12-25; `design-rulings.md`, R228). Both purges read "completed"
+with counts 0 and 0. On the owner's word the nginx log was not left to age out: the other
+agent removed all 516 lines holding `term=` or `ecl=`, without reading a term. Nothing of
+R130 to R132 is left. The loose ends 12 to 15 are all closed. Still held: the server's
+edition, to about 2027-01-24 (R227).
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

@@ -889,7 +889,8 @@ follow-on "R83's proxy must pass two `POST` routes" below: R124 says so.
 - **R132. The records already kept are deleted once the fix is deployed:** the 4,122
   `dependencies` records and the two warning lines of 2026-10-18, by the other agent, with a
   count before and after. The deletion cannot be undone. The server's nginx log is left to
-  age out, 14 days after the fix.
+  age out, 14 days after the fix. (Changed by R228 on 2026-12-25: the lines were removed
+  then.)
 - **R131's comparison stopped the fix, and the cause is found (2026-12-23).** The other agent
   compared the app's `GET` with a `POST` carrying `activeFilter: true` and found different
   concepts (asthma 455 against 253), so it stopped as told. Nothing is committed, deployed
@@ -2337,3 +2338,29 @@ the design says.
   new release also sends the key. Item 14 is closed. The other agent's reminder that R225's
   import still needs the release file is noted; by R227 the import waits until about
   2027-01-24.
+
+## R132 closed, 2026-12-25 (R228)
+
+- **R228. R132 is finished now, and the nginx log is not left to age out** (the owner,
+  2026-12-25, as recommended; this changes R132's last sentence and drops R220's wait).
+  The reason for the second half: the old lines held search terms in the address, which
+  R130 rules are clinical text, and the one use for them, the count of addresses over 14
+  days, was done.
+- **The other agent's report** (not checked by the planning agent, which reads neither
+  Azure's workspace nor the server's files):
+  - **The purges:** both now read "completed", and the two counts were read again at 0 and
+    0.
+  - **The nginx log:** every line holding `term=` or `ecl=` was removed from the server's
+    nginx logs, without a term being read or printed and with no backup kept, so it cannot
+    be undone. 516 lines in all: 494 in four access logs (14 in the live one, 82, 396 and
+    2 in rotated ones) and 22 in a rotated error log from October. Each file shrank by
+    exactly its matching count; no other line changed; the rotated files kept their owner,
+    mode and dates; nginx went on logging. Afterwards no nginx log holds such a line, and
+    the Snowstorm log, the system log and the journal held none. The step is recorded on
+    the server.
+- **What the removal took with it:** the lines of the planning agent's own checks and the
+  other agent's measurements of 23 and 24 December, which used generic terms. Their results
+  are in this file.
+- **So nothing of R130 to R132 is left:** the MCP app sends terms in the body (R131), the
+  records in Azure are gone, and the server's logs hold no term. Item 15 of the loose ends
+  is closed.
