@@ -1119,7 +1119,10 @@ package input's `required` and `channel`, which a parameter never had.
 
 The owner accepted five proposals on functions (`design-rulings.md`, R70). Each statement below
 is **not tried on any package:** no fixture defines a function or has a `call`. Part 05 § 6
-states them in full.
+states them in full. **Moved out of Milestone 40 on 2026-12-25** (`design-rulings.md`, R256): the statements on
+E52, E53, E54 and E56 are not in force, and publish refuses a `detect` or `retrieve` node, a
+macro that has a `classifier`, and a whole folder as an argument inside a function. E55's, on
+gates, stays in force.
 
 - **A parameter that takes a whole snippet folder declares a named list format** whose element
   is the folder's `format`. The call passes the folder's reference. Inside, a loop runs over
@@ -2304,7 +2307,7 @@ member.
 | Object-format deliverable | never empty | empty when every member is `null`, blank text or an empty list; `onEmpty` then acts | `package-questions.md`, P32; `design-rulings.md`, R24 |
 | Deliverables folder | `delivery`, `bundle` | `delivery { kinds, bundle }` | `names.md`, H4 |
 | Macro | none | `classifier`, with what a hand-written classifier node has, `onEmpty` and `prompt` included; it may have `prompt.parts`, as any agent node | `package-questions.md`, P2; `design-rulings.md`, R68 and R103 |
-| `call` argument | a reference to an input, a node, a parameter or one folder item | also a whole snippet folder, `snippet.<folder>`; not tried on any package | `open-decisions-proposals.md`, E52; `design-rulings.md`, R70 |
+| `call` argument | a reference to an input, a node, a parameter or one folder item | the same; a whole snippet folder is refused in Milestone 40 (`design-rulings.md`, R256). Was: also a whole snippet folder, `snippet.<folder>`; not tried on any package | `open-decisions-proposals.md`, E52; `design-rulings.md`, R70 |
 | A value that is `null` as a whole | not said | empty, on every kind that carries `onEmpty`; not validated against the format | `design-rulings.md`, R67 |
 | Snippet folder item | the header is the item's fields | `{ title, value }` | `names.md`, H21 |
 | Renderer | `input` | `accepts` | `names.md`, H5 |

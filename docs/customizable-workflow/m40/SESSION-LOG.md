@@ -1325,6 +1325,15 @@ outside the repository. Azure: fictional text only was sent, with `store: false`
 Ruled after them: R252 (the quote's own description), R253 (a publish note for a quoted
 node with two texts), R254 (the two marker sentences), R255 (no check for the order trap).
 
+**The milestone's size is measured** (2026-12-25, on the owner's word; `milestone-size.md`).
+Milestone 39 as built: 21 areas, 25 pull requests, 15 days, 1,399 commits, 256,358 lines
+added. Milestone 40 as designed: a design 1.46 times 31's, and a proposed list of 21 plans
+against 31's 15 that were not fix rounds. So about one and a half times, by two rough
+measures; no time is estimated. Two things have no user: the five groups of new rules for
+functions, and `reduce`. Ruled: four of the five groups move out and are refused inside a
+function (R256; the fifth, gates across a call, has to stay); `reduce` stays (R257); the 21
+plans are the working order (R258).
+
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
 account's own 31 package is migrated first, the two agents with the tool are deleted and

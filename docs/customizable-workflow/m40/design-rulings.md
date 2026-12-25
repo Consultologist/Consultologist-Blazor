@@ -2667,3 +2667,27 @@ repository); the publish report's `notes` is R215's. All four as recommended.
   `ordered: true`, a node whose macros are placed in another order than the places their
   instructions give fails on every run (0 of 16). Publish cannot know where an instruction
   puts its text, so it does not check. The design says so where `ordered` is described.
+
+## After the milestone's size, ruled 2026-12-25 (R256 to R258)
+
+The size is in `milestone-size.md`. Counted before the questions: no fixture and no file of
+the fictional package defines a function, has a `call`, or uses `reduce`. Not checked: whether
+any package in production defines a function. All three as recommended.
+
+- **R256. Four of R70's five groups of rules for functions move out of Milestone 40.** They
+  are: a whole snippet folder as an argument (E52), a loop over a parameter that is passed a
+  folder (E53), a generated classifier's body inside a function (E54), and `detect` and
+  `retrieve` nodes inside a function (E56). A function at 32 holds what it held at 31, with
+  the renames. Publish refuses three things inside a function, each with a sentence of its
+  own: a `detect` or `retrieve` node; the placement of a macro that has a `classifier`; and a
+  `call` argument that is a whole snippet folder. A later milestone lifts the refusals; the
+  four groups stay written in the design as the starting point, and are not in force.
+  **The fifth group stays in force: gates across a call (E55).** The question said "five
+  groups" and listed four. Gates are derived at publish for every node at 32, a function's
+  nodes included, so a function carried over from 31 needs E55's rules, and no refusal can
+  stand in for them. This changes R70. Not ruled: the three sentences; the milestone; no
+  issue is opened.
+- **R257. `reduce` stays in Milestone 40,** as R40 limits it.
+- **R258. The list of 21 plans in `milestone-size.md` is the working order.** It approves no
+  plan and may change at any plan. Under R256, plans 08, 12 and 14 each carry one refusal in
+  place of a group of rules; plan 13 keeps E55.

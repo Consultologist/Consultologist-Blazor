@@ -944,6 +944,8 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   which required `null`, is withdrawn: its reason was false. The part of the accepted E43
   that refused a part placement in the body is withdrawn too (`design-rulings.md`, R103;
   § 13.4). A part is placed as in a node's body (§ 5.2).
+- **Moved out of Milestone 40 on 2026-12-25** (`design-rulings.md`, R256)**: the four statements below.** Publish
+  refuses the placement of a macro that has a `classifier` inside a function.
 - **Inside a function the body may read what a prompt inside that function may read:**
   `param.<id>`, the function's own nodes, `item` and `pass` of loops inside it, and snippets the
   function owns or lists in `uses`. Not tried on any package (`open-decisions-proposals.md`,
@@ -995,6 +997,8 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
   then be placed inside the loop, and publish refuses a call that passes the parameter data.
   Not tried on any package; the refusal's sentence is not written
   (`open-decisions-proposals.md`, E53; `design-rulings.md`, R70; part 05 § 6).
+  **Moved out of Milestone 40 on 2026-12-25** (`design-rulings.md`, R256): a `call` may not
+  pass a whole folder, so this is not in force.
 - **`{{ item.title }}` may be placed in a question,** wherever a question may place `item`:
   inside a loop over a snippet folder. There it is the file's own `title`, or the loop's `title`
   and the position: package text, never patient data, and kept for life with the rendered

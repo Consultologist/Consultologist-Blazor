@@ -166,6 +166,12 @@ Issues added to the milestone since the triage are not counted here.
 **Slice 2 tracks `retrieve` through no open issue:** #1441, which designed it, is closed. Its
 rulings are in `producers.md` (rounds 4 and 10) and `package-questions.md` (P24, P27).
 
+**Moved out on 2026-12-25, with no issue opened:** four of the five groups of new rules for
+functions (a folder as an argument, a loop over such a parameter, a macro's classifier inside
+a function, `detect` and `retrieve` inside a function). Publish refuses each inside a function
+in Milestone 40 (`design-rulings.md`, R256). `reduce` stays (R257). The working list of 21
+plans is `milestone-size.md` (R258).
+
 ## The order of work from here
 
 1. The plan for slice 1.

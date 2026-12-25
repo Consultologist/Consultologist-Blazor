@@ -672,6 +672,8 @@ Part 01 § 7.6 gives the members. In behaviour:
   function's sealed scope, as a `call`'s does. `using` names a catalogue entry, which needs no
   listing in `uses` (`design-rulings.md`, R70; `open-decisions-proposals.md`, E56). Not tried
   on any package: no fixture defines a function or has a `call`.
+  **Moved out of Milestone 40 on 2026-12-25** (`design-rulings.md`, R256): publish refuses a
+  `detect` node inside a function.
 
 ### 4.3 The findings
 
@@ -827,6 +829,8 @@ Part 01 § 7.7 gives the members. In behaviour:
 - **A `retrieve` node is allowed inside a function,** as a `detect` node is (§ 4.2): its `with`
   follows the sealed scope, and `using` needs no listing in `uses`
   (`design-rulings.md`, R70; `open-decisions-proposals.md`, E56). Not tried on any package.
+  **Moved out of Milestone 40 on 2026-12-25** (`design-rulings.md`, R256): publish refuses a
+  `retrieve` node inside a function.
 
 ### 5.2 How a service is called
 
@@ -1280,7 +1284,8 @@ Its gate is part 05's and the macro file is part 06's.
   inside it, and snippets the function owns or lists in `uses`. A read of `input.*`, of a node
   outside, or of `run.*` is refused at that placement, with a sentence that names the macro
   and the place. The macro's `if` still may not name a `param`
-  (`design-rulings.md`, R70; `open-decisions-proposals.md`, E54). So a macro whose body reads
+  (`design-rulings.md`, R70; `open-decisions-proposals.md`, E54). **Moved out of Milestone 40 on 2026-12-25** (`design-rulings.md`, R256): publish refuses the placement of a macro that has a
+  `classifier` inside a function, so these rules are not in force. So a macro whose body reads
   `input.consult_draft` cannot be placed both at the top level and inside a function; the
   author writes two macros over one shared snippet. Not tried on any package: no fixture
   defines a function or has a `call`.
