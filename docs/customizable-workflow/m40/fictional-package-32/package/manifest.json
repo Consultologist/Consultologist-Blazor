@@ -1,0 +1,97 @@
+{
+  "name": "example-clinic-follow-up",
+  "version": "v2027.01.1",
+  "specVersion": 32,
+  "locale": "en-CA",
+  "derivedFrom": null,
+  "title": "Clinic note from a referral letter (fictional)",
+  "description": [
+    "A made-up package for a made-up clinic. It reads a referral letter and the notes of a visit,",
+    "and drafts a short clinic note and a sheet of looked-up terms.",
+    "Not intended for clinical use."
+  ],
+  "tags": [
+    "demo"
+  ],
+  "inputs": {
+    "referral_letter": {
+      "title": "Referral letter",
+      "description": [
+        "A PDF or Word file. Its text is read as Markdown."
+      ],
+      "format": "document",
+      "entry": {
+        "required": true,
+        "default": null
+      },
+      "source": {
+        "channel": null,
+        "extract": {
+          "format": {
+            "$ref": "markdown",
+            "x-layout": "block"
+          },
+          "ocr": true
+        }
+      }
+    },
+    "visit_notes": {
+      "title": "Notes from the visit",
+      "description": [
+        "Typed by the clinician."
+      ],
+      "format": "plaintext",
+      "entry": {
+        "required": true,
+        "default": null
+      },
+      "source": {
+        "channel": null,
+        "extract": null
+      }
+    },
+    "visit_kind": {
+      "title": "Kind of visit",
+      "description": null,
+      "format": "visit_kind",
+      "entry": {
+        "required": true,
+        "default": "follow_up"
+      },
+      "source": {
+        "channel": null,
+        "extract": null
+      }
+    },
+    "include_review_reminder": {
+      "title": "Add the review reminder",
+      "description": [
+        "Offers the fixed reminder to book a review visit."
+      ],
+      "format": "boolean",
+      "entry": {
+        "required": true,
+        "default": true
+      },
+      "source": {
+        "channel": null,
+        "extract": null
+      }
+    },
+    "clinician_reviewed": {
+      "title": "I have read the draft against the letter",
+      "description": [
+        "While this is off, the clinic note is blocked and waits for a release."
+      ],
+      "format": "boolean",
+      "entry": {
+        "required": true,
+        "default": false
+      },
+      "source": {
+        "channel": null,
+        "extract": null
+      }
+    }
+  }
+}

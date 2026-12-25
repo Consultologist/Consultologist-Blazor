@@ -1,0 +1,32 @@
+{
+  "kind": "for",
+  "producer": "computed",
+  "title": "Section",
+  "description": [
+    "Drafts each section of the note from its standard."
+  ],
+  "format": "section_drafts",
+  "if": null,
+  "alwaysRun": null,
+  "expect": {
+    "reproducible": false,
+    "reads": {}
+  },
+  "dependsOn": {
+    "model": true,
+    "run": false,
+    "profile": false
+  },
+  "in": "snippet.sections",
+  "parallel": 2,
+  "stop": {
+    "until": null,
+    "max": null
+  },
+  "body": {
+    "nodes": [
+      "draft"
+    ],
+    "returns": "node.sections.draft"
+  }
+}

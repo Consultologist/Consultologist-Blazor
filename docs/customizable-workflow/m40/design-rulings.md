@@ -2440,3 +2440,112 @@ by R175: `skipReason`, `notNeededBy`, and the sites `self` and `needed`.
 **Not settled by R233:** how a reader inside a loop is written in `readers` (the `some`
 rule of part 05 § 7.4, or the expanded form for a folder loop), and how the generated
 classifier's gate is written; both were already left to slice 4's plan.
+
+## The fictional package's findings, ruled 2026-12-25 (R234 to R246)
+
+One complete fictional package was written at 32 by a reader that had only the design
+(`fictional-package-32/`; R146, R214). It found 18 places where the design did not say
+what to write (`fictional-package-32/FINDINGS.md`, F1 to F18). Five were stale passages and
+were corrected. The other thirteen were put to the owner after their source was read, and
+all were ruled as recommended.
+
+**Read first.** Two subagents read 31's code and contract; the planning agent read the
+detector's reply and the server's reply shapes itself, and did not re-check the subagents'
+file references.
+
+| For | Fact | Where |
+|---|---|---|
+| F1 | The health detector's entity has `text`, `category`, `offset`, `length`, `confidenceScore`, an optional `assertion` (only the values that are not the default), an optional `name`, and `links`, each `{ dataSource, id }`. A relation has `relationType`, `confidenceScore` and `entities`, each `{ ref, role }`, `ref` a pointer to an entity by position. 36 known categories; 21 known relation types; certainty 5 values, conditionality 3, association 2, temporality 3 | one fictional call, model version 2023-12-01; Microsoft's SDK reference and "Assertion detection" page |
+| F2 | 31's `concept_list` has seven members: `term`, `type`, `id` (nullable), `isSnomedConcept`, `isActive`, `source`, `support` (nullable). The model wrote six and the engine stamped `source` by the node's id. The server's search returns each concept with an id, a preferred term, a full name and an active flag; the bulk-load adds every description | `agents/v31/formats/concept_list.json`; `V31/Run/ConceptSources.cs`; the server's route list, saved 2026-12-23 |
+| F3 | 31's bindings: `test-json` serves `plaintext`, `markdown_block` and `markdown_inline`; `judgement`, `classification` and `concept-extraction` each serve the format of their name; `custom-json` serves any package format. Only `generated` has bindings | `agents/v31/bindings.json`; `V31/AgentBindings.cs` |
+| F4 | A check's `expression` may be any rule typed `check_result`. `object` builds one when all six members are given. The contract's own test packages have such checks, each with `"message": null`. No rule at 31 refuses a `message` built in an `object` | `v31/schemas/check.schema.json`; `V31/ExpressionChecker.Operations.cs`; `v31/conformance/` |
+| F5 | 31 fixes neither member order nor white space, and refuses no "unformatted" file. Its migration wrote a header on one line and other JSON files indented by two spaces, in the schema's member order. Order changes the source hash | `V31/Migration/Migrated.cs`; `V31/SourceMembers.cs`; `V31/SourceHash.cs` |
+| F6 | A flow node's `reproducible` is derived from the body's returned node and whatever that depends on inside the body. The loop's source does not count | `V31/SourceDerived.Flags.cs`, lines 76 to 133 |
+| F7 | An `.items` element holds `item`, `label`, `state`, `reason`, `value`, `content` and `nodes`. `item` is a wrapper, `{ id, value }`; for a folder loop the run adds `content`, which publish's schema leaves out | `V31/Run/PlanRunner.Loops.cs`, lines 468 to 526; `V31/ScopeTree.Items.cs` |
+| F8 | A decision's id is `<owner row key>/if:<site>`. A `case`'s value is its branch's 1-based position as text, or `"else"`; there are no branch ids. The test schema checks only that a key is not empty | `V31/Run/IRunRecorder.cs`; `v31/schemas/test.schema.json`; 31 part 08 § 5 |
+| F10 | A blocked or held deliverable keeps its composed text and hash. A test must pin it by `text` or `hash`; a state alone is allowed only for `skipped`. A hash that does not match stops publish (S07-007) | `V31/Publish/PackageTestFile.cs`; `V31/Publish/TestExpectations.cs` |
+| F11 | `resolve.json`'s `reads` spells a read as the rooted key and one member (`input.consult_draft.content`); `item`, `run` and `profile` reads are written in full. A placed macro is not in `reads`; a placed snippet is, by the code | `V31/SourceDerived.Graph.cs`; the goldens under `tests/V31Resolve/Golden/` |
+| F12 | The test harness changes nothing inside a JSON string. A live job normalises typed text to `\n` and trims its end. So at 31 a test and a live job can differ | `V31/Run/RunInputsBuilder.cs`; `V31/Harness/OfflineHost.cs`; `CanonicalText.cs`; `V31/V31JobStarter.cs`, line 133 |
+| F13 | Publish and the tools write `dag.mmd`. A source folder need not hold it, and it is not in the source hash. A committed one that differs from a fresh one fails the check script, not publish | `V31/Publish/PackagePublish.cs`; `scripts/check-workflow-package-v31.cs`; 31 part 07 |
+
+- **R234. The `health_findings` format (F1)** holds what round 3 ruled and no more. A
+  finding has `span`, `category`, the four assertions, `codes` and `sentence_number`; none
+  may be `null`, `codes` may be `[]`, and `span.text` is `plaintext`. A relation has `kind`
+  and `members`, each `{ finding, role }`: `finding` is the 1-based position in `findings`,
+  and `role` is the service's word in snake_case. The enums are the service's known values
+  in snake_case, fixed for the detector's pinned model version; a value outside them is an
+  invalid reply. The service's `name` and `confidenceScore` are not carried. The titles are
+  written with the file, in slice 2.
+- **R235. `concept_candidates`, and `concept_list` at 32 (F2).** The SNOMED lookup returns
+  a new catalogue format, `concept_candidates`: a list `candidates`, each
+  `{ id, term, full_name, type, synonyms, is_active }`. The SNOMED entry's `format` names
+  it, not `concept_list`. `concept_list` keeps 31's seven members with the two renames
+  (`is_snomed_concept`, `is_active`). At 32 a package's own rule writes every member,
+  `source` and `support` included; the engine stamps nothing.
+- **R236. What each starting agent declares (F3).** 31's bindings are carried over as each
+  entry's declaration: `text_writer` declares `generated` for `plaintext` and both Markdown
+  layouts; `classification` and `concept_extraction` declare `generated` for the format of
+  their name; `custom_json` declares `generated` and `quoted` for any package format. The
+  one addition: `judgement` declares `generated` and `quoted`, for `judgement` with
+  `x-evidence` `none` and `quoted`. E30 in part 10 was marked ruled by R56, which named the
+  agents and did not answer this; it is answered here.
+- **R237. A check may be built from a plain value (F4),** as at 31: a check's `expression`
+  is any rule typed `check_result`, and `object` builds one when all six members are given.
+  For R106, a `message` is a literal, `null`, or an `if` whose branches are literals or
+  `null`; choosing between fixed sentences is not "built from data", and `cat` or a read
+  is.
+- **R238. The stored form (F5).** Every JSON file and every header is indented by two
+  spaces, with members in the order of part 01's table for that file. Examples that differ
+  from their table are corrected. This is new at 32; 31 fixed neither.
+- **R239. `expect.reproducible` on a flow node (F6)** is derived as at 31: from the body's
+  returned node and whatever that depends on inside the body. The loop's source does not
+  count.
+- **R240. The `item` of an `.items` element (F7)** is `{ id, value }`, and
+  `{ id, value, content }` for a folder loop, in publish's schema as well as at the run.
+- **R241. Decision ids in a test (F8).** The id is `<owner row key>/if:<site>`, with the
+  sites of R175 and R195. A `case`'s value is its branch's 1-based position as text, or
+  `"else"`. New at 32: publish refuses a key that names no decision of the package.
+- **R242. A node read only by a condition in a folder loop (F9)** has a derived gate, and
+  it is trivial. A folder with items makes the reader always need the node, so only the
+  node's own `if` is left: `gate.readers` lists the reader with `needs` `null`, no `needed`
+  decision is written, and `alwaysRun` is refused there.
+- **R243. Pinning a blocked deliverable in a test (F10)** is as at 31: by `text` or `hash`,
+  and a state alone only for `skipped`. Part 01's example, whose hash of zeros could never
+  pass, pins `text`.
+- **R244. A quote's `source` (F11)** is one of the node's reads that holds text from an
+  input, a node, a parameter or `item`, spelled as `resolve.json`'s `reads` spells it. A
+  snippet or a macro is package text and is never a source.
+- **R245. A test's values are treated as the real thing is (F12).** An input's text and a
+  file's `content` are converted to `\r\n` on arrival; a stubbed reply is converted as a
+  model's reply is; a `detect` stub's offsets count as the service reports them; an
+  expected `text` is converted before it is compared. This closes 31's gap between a test
+  and a live job.
+- **R246. `dag.mmd` (F13)** is as at 31: publish and the tools write it, a source folder
+  need not hold it, and it is not in the source hash. The owner asked the same day about
+  keeping it in git; that is put as a question of its own.
+
+**The fictional package was written before these rulings.** Where a ruling differs from
+the package's guess, the package is not yet changed: the lookup's format (R235), the
+deliverable's zero hashes (R243) and the line endings in its test (R245).
+
+- **R247. `dag.mmd` is committed for every package kept in a git repository** (ruled
+  2026-12-25, as recommended, on the owner's own suggestion). Not only for examples, as at
+  31. The formatter script writes it with `--write`, so one command leaves a package both
+  formatted and drawn. The check script refuses a package whose committed drawing differs
+  from a fresh one. Publish still writes its own and ignores an uploaded one, and the file
+  stays out of the source hash. A package an account keeps only in the store has no
+  repository and so nothing to commit. This changes R246 on one point, and R185 by giving
+  the formatter a second output. The reason it is worth more at 32: the drawing shows the
+  gates publish derives, so a pull request's diff shows which nodes a change made
+  conditional. Read in 31: the check script already refuses a stale committed drawing, and
+  the file is not in the source hash.
+
+- **R248. R238's member order does not reach inside a format file** (ruled 2026-12-25, as
+  recommended). A format file is JSON Schema. The formatter leaves the order of a schema's
+  keywords as the author wrote them and fixes only its indentation. The tables' order
+  governs the package's own files: headers, indexes, the manifest and tests. Found when the
+  fictional package was brought in line: the keyword table of part 01 § 14.1 lists `title`
+  before `const`, and its own `oneOf` row writes `{ "const": …, "title": … }`; that table
+  lists the keywords a format may use and was not written to order them. Four examples in
+  part 01 were reordered for R238 the same day (`using` after `format` in §§ 7.2, 7.6 and
+  7.7; `prompt` after `question` in § 12.1).

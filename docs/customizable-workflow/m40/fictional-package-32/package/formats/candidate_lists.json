@@ -1,0 +1,8 @@
+{
+  "$schema": "urn:consultologist:spec:32:dialect",
+  "title": "Lookup results",
+  "type": "array",
+  "items": {
+    "$ref": "concept_candidates"
+  }
+}

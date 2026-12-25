@@ -1,0 +1,43 @@
+{
+  "kind": "if",
+  "producer": "computed",
+  "title": "Choosing the closing paragraph",
+  "description": [
+    "A phone review gets a fixed line. Any other visit gets a drafted paragraph."
+  ],
+  "format": {
+    "$ref": "markdown",
+    "x-layout": "block"
+  },
+  "if": null,
+  "alwaysRun": null,
+  "expect": {
+    "reproducible": false,
+    "reads": {}
+  },
+  "dependsOn": {
+    "model": true,
+    "run": false,
+    "profile": false
+  },
+  "condition": {
+    "===": [
+      {
+        "var": "input.visit_kind.value"
+      },
+      "phone_review"
+    ]
+  },
+  "then": {
+    "nodes": [
+      "phone_closing"
+    ],
+    "returns": "node.closing_route.phone_closing"
+  },
+  "else": {
+    "nodes": [
+      "visit_closing"
+    ],
+    "returns": "node.closing_route.visit_closing"
+  }
+}

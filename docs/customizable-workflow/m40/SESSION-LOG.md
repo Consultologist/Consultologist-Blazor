@@ -1263,6 +1263,38 @@ write.
 reasons, six remain, and its draft sentence is taken out. The gate's members in
 `resolve.json` are named: `if`, and `gate { rule, readers }` with each reader's `needs`.
 
+**The fictional package at 32 is written** (2026-12-25; `fictional-package-32/`), by a
+subagent that had only the design: 41 package files, a README, and `FINDINGS.md`, saved by
+the planning agent from its report. Every file parses. 18 findings: 3 that block (the
+`health_findings` format, the `concept_list` format at 32, and what each starting agent
+declares), 9 with two readings, 6 small. Five of the small ones (F14 to F18) are corrected in parts 01,
+04 and 05 and in `CONVENTIONS.md`. The other 13 (F1 to F13) went to the owner as questions,
+after their source was read, and are ruled: **R234 to R246**, all as recommended. Among
+them: the `health_findings` file's members; a new format `concept_candidates` for the
+lookup; what each starting agent declares (E30 was not really closed); a check may be built
+from a plain value; the stored form is two spaces and the tables' member order; a test's
+values are treated as real text is. The package itself is not yet changed for them.
+
+**R247** (2026-12-25, on the owner's suggestion): `dag.mmd` is committed for every package
+kept in git; the formatter writes it and the check script refuses a stale one. On the
+owner's word two subagents are at work: one brings the fictional package in line with
+R234 to R246, the other reads back every insert since commit `58b07459`.
+
+**The second read-back is in and applied** (2026-12-25). 140 changed passages read against
+R173 to R246: 131 clean. Three faults of substance (a wrong date, two dropped points of
+R234, and step 29a still called "not ruled"), two misplaced notes, three of form, and
+eleven passages left behind; all are corrected. R242, R243, R245 and R246 had no passage in
+the parts at all and now have one. R247 is written into parts 01 and 03.
+
+**The fictional package is in line with R234 to R246** (2026-12-25, a subagent; every file
+parses). Changed: the lookup returns `concept_candidates`, the member order follows part 01's
+tables, the test's strings use plain line breaks with the span's offset recounted, and both
+deliverables are pinned by text composed by hand, which no engine checked. Its README lists
+twelve things still guessed. For R238, four examples in part 01 were reordered to match their
+tables (`using` after `format` in §§ 7.2, 7.6 and 7.7; `prompt` after `question` in § 12.1).
+**R248:** the member order does not reach inside a format file; the package's three format
+files are back in the usual schema order. Not checked by any engine: types, gates, derived members, hashes.
+
 ## Session 17 (2026-12-18)
 
 **The review, release and delivery round is held** (#1446, #1524, #1443; `review-delivery.md`),

@@ -148,6 +148,8 @@ History, or to an author's own check or node (`producers.md`, rounds 2 and 10).
   `"input.consult_draft.content"` (`producers.md`, round 9; 31 part 07, the `reads` row). Round
   2's example wrote `"input.consult_draft"`; round 9 is later, and the bare form is never
   written (`open-decisions-proposals.md`, E9). Not checked: how the `reads` list is written at 32.
+  **Ruled 2026-12-25:** the spelling is 31's, the rooted key and one member, and a snippet or a
+  macro is never a source (`design-rulings.md`, R244).
 - **In the registry's `evidence` file, `source` is a plain `string`.** One registry file cannot
   hold a list that differs for each node. The engine sends the model that string narrowed to
   an `enum` of the node's reads that have text, and refuses any other reply as invalid
@@ -365,7 +367,8 @@ one rename). In behaviour:
   P25).
 - **A detector's one argument is named `text`,** on every detector
   (`design-rulings.md`, R73).
-- **A service's `requests` is a list in order,** each `{ method, path, contentType }`. How one
+- **A service's `requests` is a list in order,** each `{ method, path, contentType, body }`
+  (`body` holds the request's fixed members, R223). How one
   reply feeds the next request is engine code for each entry (`design-rulings.md`, R74; § 5.2).
 - **Every argument of a service is sent in the request's body.** An argument has no `sentIn`
   member: R74's member goes away, and with it the catalogue's check on `address`. A service
@@ -415,6 +418,11 @@ one rename). In behaviour:
 - **Not ruled:** which formats and producers each agent declares. Round 5 left "the `grounded`
   rows the 32 catalogue needs" to the plan, and round 10 says only what `custom_json` declares.
   R72 names the members that hold them, not their values.
+  **Ruled 2026-12-25:** 31's bindings are carried over: `text_writer` declares `generated` for
+  `plaintext` and both Markdown layouts; `classification` and `concept_extraction` declare
+  `generated` for the format of their name; `judgement` declares `generated` and `quoted` for
+  `judgement` with `x-evidence` `none` and `quoted`; `custom_json` declares `generated` and
+  `quoted` for any package format (`design-rulings.md`, R236).
 - **Not checked:** the values in E29's examples are made up (the paths, the 120 seconds, the
   hashes, the model names). Left out of E29: a detector's size limit for `too_long`, and
   whether an entry may still say it has tools before slice 6
@@ -438,7 +446,9 @@ A made-up `agents.json`, as E29 writes it with R72's rename
         "model": "drafting_model",
         "definitionHash": "sha256:0000",
         "strictRejects": ["format"],
-        "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } }
+        "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } },
+        "mediaTypes": [],
+        "deployedName": "note-writer"
       }
     }
   }
@@ -692,9 +702,20 @@ out yet. What a detector's value holds
   calls them plain strings, so they may stay as the service writes them, and the `rxnorm` of
   the example below is the proposal's own spelling. Whether relations carry the same members
   (`open-decisions-proposals.md`, E31).
+  **Read 2026-12-25:** the service's lists were read from one fictional call and Microsoft's
+  reference: 36 categories, 21 relation types, and 5, 3, 2 and 3 assertion values. Relations
+  do not carry the same members (`design-rulings.md`, the facts table before R234, F1; R234).
 - **Not ruled:** the rest of the file. No note gives the members of a relation, which members
   may be `null`, which text format `span.text` names, or the `title` of the format and of each
   field, which P34 says is never `""` (part 02 § 1.2).
+  **Ruled 2026-12-25:** a finding has `span`, `category`, the four assertions, `codes` and
+  `sentence_number`, none `null` and `codes` possibly `[]`; `span.text` is `plaintext`. A
+  relation has `kind` and `members`, each `{ finding, role }`, with `finding` the 1-based
+  position in `findings`, and `role` the service's word in snake_case. The enums are the service's known values in snake_case (36 categories,
+  21 relation kinds, and 5, 3, 2 and 3 values for the four assertions), fixed for the detector's
+  pinned model version; a value outside them is an invalid reply. The service's `name` and
+  `confidenceScore` are not carried; the titles
+  are written with the file in slice 2 (`design-rulings.md`, R234).
 
 One finding, as an example (`open-decisions-proposals.md`, E31; its span crosses a line ending, § 4.4):
 
@@ -804,8 +825,8 @@ Part 01 § 7.7 gives the members. In behaviour:
 - **By a plain HTTP request.** The entry holds the path, the method and the reply's expected
   content type. There is no tool-call style. Milestone 40 builds plain HTTP only.
 - **An entry states its requests in `requests`, a list in order,** each
-  `{ method, path, contentType }`. `contentType` is the reply's expected type, and `path` may
-  hold `{edition}`. A search by term on the SNOMED service is two requests
+  `{ method, path, contentType, body }`. `contentType` is the reply's expected type, `path` may
+  hold `{edition}`, and `body` holds the request's fixed members (`design-rulings.md`, R223). A search by term on the SNOMED service is two requests
   (`design-rulings.md`, R39, R74 and R104; `open-decisions-proposals.md`, E29; § 5.3).
 - **Every route in `requests` takes the node's arguments, and anything made from them, in the
   request's body.** A service that can only be asked through its address cannot be used
@@ -843,7 +864,7 @@ and the edition are not checked values:
         "inputs": {
           "term": { "title": "Term", "description": null, "format": "string" }
         },
-        "format": "concept_list",
+        "format": "concept_candidates",
         "edition": "2025-11-30",
         "logsQueries": false,
         "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } },
@@ -1000,6 +1021,10 @@ assemble    computed    the concept list
 
 - **The match is exact:** lower-cased, trimmed text against preferred names, fully specified
   names and synonyms. Several equal candidates: the first in the server's order.
+  **Ruled 2026-12-25:** the lookup returns the catalogue format `concept_candidates`, a list
+  `candidates`, each `{ id, term, full_name, type, synonyms, is_active }`. `concept_list` keeps
+  31's seven members with the two renames, and at 32 a package's own rule writes every one of
+  them, `source` and `support` included (`design-rulings.md`, R235).
 - **No fuzzy matching and no agent in the choosing step.**
 - **A concept's id, type and active state are copied from the lookup's reply,** never written
   by a model. A model can cause a missing code, not a wrong one.
@@ -1288,6 +1313,7 @@ labelled enum, so the question needs no guard. `judgement_strict` is a made-up e
 catalogue starts with `judgement`, and which producers it declares is not ruled
 (§ 3.3). `expect.reproducible` names every leaf of
 `judgement`, as on any object format (`design-rulings.md`, R2).
+**Ruled 2026-12-25:** `judgement` declares `generated` and `quoted` (`design-rulings.md`, R236).
 
 The engine sends the body, then one blank line, then the question (§ 7.4). Three replies and what follows:
 
@@ -1350,6 +1376,10 @@ nothing. It is a check for later runs, not a promise that every run is the same
 | `computed` and `rendered` nodes | the formatter | every leaf `true` | `producers.md`, rounds 7 and 11 |
 | `call` and flow nodes | the formatter | derived from what they read | `producers.md`, round 11; 31 part 02 § 1.1 |
 | a check | the formatter | as a `computed` node | `names.md`, H2 and G15 |
+
+**Ruled 2026-12-25:** for a flow node the derivation is 31's: from the body's returned node and
+whatever that depends on inside the body; the loop's source does not count (`design-rulings.md`,
+R239).
 
 - **Publish refuses a header whose derived value is wrong or missing,** and names the formatter
   as the fix (`producers.md`, round 11).
@@ -1766,7 +1796,7 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 | `bindings.json`, `via` | present | removed | `producers.md`, rounds 10 and 11 |
 | Catalogue files | `agents.json`, `bindings.json` | `agents.json`, `detectors.json`, `services.json`, `models.json` | `producers.md`, rounds 3, 4 and 11 |
 | A catalogue file's top members | `version` and `agents`; the current version was named only by `bindings.json` | `version`, `current` and the kind's map; `current` names each name's one current version | `design-rulings.md`, R71 |
-| An `agents.json` entry | one member, `strictRejects` | `title`, `description`, `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`, and the deployed name | `design-rulings.md`, R71, R72 and R134 |
+| An `agents.json` entry | one member, `strictRejects` | `title`, `description`, `producers`, `formats`, `anyPackageFormat`, `model`, `definitionHash`, `strictRejects`, `retry`, `mediaTypes` and `deployedName` | `design-rulings.md`, R71, R72, R134, R183 and R230 |
 | A format in a catalogue entry | no entry names a format | written as a node writes it: a name, or a named format narrowed where it is used | `design-rulings.md`, R76 |
 | The agents in the catalogue | five, with hyphenated names such as `test-json`, `concept-extraction` and `custom-json` | the same five to start, in snake_case: `test_json`, `judgement`, `classification`, `concept_extraction`, `custom_json`; `concept_extraction` is dropped when the four concept nodes are replaced; `test_json` is renamed `text_writer` in the renames plan; each entry holds its deployed name | `design-rulings.md`, R56, R82 and R134 |
 | An agent's instructions, schema mode and reasoning effort | in the agent's definition file | unchanged; the catalogue entry also holds the hash of the definition it was released with | `design-rulings.md`, R57 |
@@ -1813,7 +1843,7 @@ Had the entry written `"attempts": null`, the engine's 5 would have applied. Had
 4. **Ruled:** `agents/v32/` starts with 31's five agents under snake_case names, and
    `concept_extraction` is dropped in the slice that replaces the four concept nodes
    (`design-rulings.md`, R56; §§ 3.3 and 6). Still open: which formats and producers each
-   declares. **Ruled:** `test_json` is renamed `text_writer` in the renames plan; the
+   declares (**ruled 2026-12-25:** `design-rulings.md`, R236; § 3.3). **Ruled:** `test_json` is renamed `text_writer` in the renames plan; the
    check is made (`design-rulings.md`, R82 and R134; § 3.3).
 5. **Ruled in part:** an agent's instructions, schema mode and reasoning effort stay in its
    definition file, and the entry holds what publish reads and the definition's hash

@@ -599,7 +599,8 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
   the table it is a text leaf and would never be kept. It is kept because it is always the
   author's own fixed sentence, and publish refuses a `message` built from data
   (`design-rulings.md`, R106; part 07 § 1.3). **Not checked:** whether 31 already refuses
-  that; if it does not, the refusal is new at 32.
+  that; if it does not, the refusal is new at 32. **Read 2026-12-25:** 31 does not refuse it;
+  the refusal is new at 32 (`design-rulings.md`, R237 and the facts before it).
 - **The words are "exact", "kept" and "reproducible".** "Verifiable" is not used: an exact
   answer from a model can be compared, not shown to be right (`producers.md`, round 7).
 - **The law was recalled by the agent and not re-read.** The ground for "a number or date cannot
@@ -977,7 +978,9 @@ it the mark would never be checked while the agents run on the stand-in
   pinned** (`producers.md`, round 11).
 - **A `retrieve` node fails its expectation only when the arguments and the edition are both the
   same and the reply differs.** The same arguments with a new edition is recorded as a change of
-  edition (`producers.md`, round 4).
+  edition (`producers.md`, round 4). **Since R224 and R232** this cannot arise in a comparison:
+  a rerun runs the earlier job's package version, which fixes the edition, and the reason
+  `edition` is dropped (`design-rulings.md`, R232).
 - **An extraction is compared like with like:** a difference under the same converter and
   service version is a fault, and under a new service version it is an expected change
   (`producers.md`, "`reproducible`").
@@ -1246,7 +1249,7 @@ messages too, and it is about the product as it runs today, not only 32 jobs
 | A list leaf | dropped after seven days | kept for life only when its elements are a closed type; a list of objects or text is dropped, with its hash kept | `design-rulings.md`, R34 |
 | An input's values | dropped after seven days | kept leaves stay for life | `patient-data.md`, ruling 8 |
 | Telemetry | the length and SHA-256 of every prompt and every reply | the reply's hash is no longer logged; for a 32 job the prompt's hash is not sent either, only its length | `patient-data.md`, ruling 14; `design-rulings.md`, R108 |
-| A check's `message` | kept for life (`failWith` sentences) | kept for life, as an exception to the leaf rule; publish refuses one built from data. Not checked: whether 31 already refuses that | `design-rulings.md`, R106 |
+| A check's `message` | kept for life (`failWith` sentences) | kept for life, as an exception to the leaf rule; publish refuses one built from data. Read 2026-12-25: 31 does not refuse it, so the refusal is new at 32 | `design-rulings.md`, R106 and R237 |
 | A value sent to an outside service | no `detect` or `retrieve` node | in the request's body only; nothing from a job is written in an address | `design-rulings.md`, R104 |
 | What an outside service keeps | not stated | each service sent patient text must be known to keep it no longer than it needs to answer; up to 24 hours is acceptable when the engine sets `loggingOptOut`, deletes each result once read, and logs a failed delete | `design-rulings.md`, R105 and R160 |
 | The release reason's text | no release | stored with the job's text, removed seven days after the job, readable by the job's owning account | `design-rulings.md`, R107 |
@@ -1400,7 +1403,8 @@ messages too, and it is about the product as it runs today, not only 32 jobs
   measured. The four points under it were checked on 2026-12-24 (part 04 § 13.3;
   `design-rulings.md`, "R160's four unchecked points").
 - **R106:** whether 31 already refuses a check `message` built from data was not checked
-  (§ 7.2).
+  (§ 7.2). **Read 2026-12-25:** 31 does not refuse it; the refusal is new at 32
+  (`design-rulings.md`, R237 and the facts before it).
 - **Byte-for-byte PDFs** are not measured; the unencrypted PDF has no hash for that reason and
   because it is never sent (`review-delivery.md`, ruling 4).
 - **The service mailbox's Sent Items** were not checked (`review-delivery.md`, "Not checked").

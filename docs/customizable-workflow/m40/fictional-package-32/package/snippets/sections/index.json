@@ -1,0 +1,12 @@
+{
+  "title": "Note sections",
+  "description": [
+    "The sections of the clinic note, in order."
+  ],
+  "items": [
+    "history",
+    "medications",
+    "plan"
+  ],
+  "format": "note_section"
+}

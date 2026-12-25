@@ -48,7 +48,7 @@ agent's format is never inline" (`formats.md`, #1426).
 | Owner | Formats at 32 | Ruling |
 |---|---|---|
 | The package-format registry | data: `string`, `number`, `boolean`, `date`; text: `plaintext`, `markdown`; objects: `check_result`, `judgement`; new: `evidence`, `span` | 31 part 02 § 4; `input-kinds.md`, § Text formats; `producers.md`, rounds 2 and 3 |
-| The formats catalogue | `concept_list`, `classification`; new: `document`, `image`, `transcript`, and `health_findings`, the format the `health_text` detector returns | 31 part 02 § 4; `input-kinds.md`, § The file model and § Transcripts; `producers.md`, round 3; `design-rulings.md`, R10 |
+| The formats catalogue | `concept_list`, `classification`; new: `document`, `image`, `transcript`, `health_findings`, the format the `health_text` detector returns, and `concept_candidates`, the format the SNOMED lookup returns (`design-rulings.md`, R235) | 31 part 02 § 4; `input-kinds.md`, § The file model and § Transcripts; `producers.md`, round 3; `design-rulings.md`, R10 |
 | A package | its own formats, one file each in `formats/` | 31 part 02 § 6.1; `formats.md`, #1426 |
 
 - **`markdown_block` and `markdown_inline` are retired with no aliases.** One `markdown` format
@@ -85,6 +85,14 @@ agent's format is never inline" (`formats.md`, #1426).
   `open-decisions-proposals.md`, E31). **Not written in any part, and no source gives it:** a
   relation's members, the full enum value lists, which members may be `null`, and each field's
   `title`. So the format file cannot be written out yet.
+  **Ruled 2026-12-25:** a finding has `span`, `category`, the four assertions, `codes` and
+  `sentence_number`, none `null` and `codes` possibly `[]`; `span.text` is `plaintext`. A
+  relation has `kind` and `members`, each `{ finding, role }`, with `finding` the 1-based
+  position in `findings`, and `role` the service's word in snake_case. The enums are the service's known values in snake_case (36 categories,
+  21 relation kinds, and 5, 3, 2 and 3 values for the four assertions), fixed for the detector's
+  pinned model version; a value outside them is an invalid reply. The service's `name` and
+  `confidenceScore` are not carried; the titles
+  are written with the file in slice 2 (`design-rulings.md`, R234).
 
 ### 1.3 The dialect
 
@@ -282,6 +290,10 @@ Line endings in stored text are `\r\n` at 32, and the engine sends `\n` to a mod
   (31 part 07, the `reads` row; `open-decisions-proposals.md`, E9).
   Not checked: how the `reads` list is written at 32, and whether a read of `item.…` or of
   `.items` may be a source.
+  **Ruled 2026-12-25:** a `source` is one of the node's reads that holds text from an input, a
+  node, a parameter or `item`, spelled as `resolve.json`'s `reads` spells it
+  (`input.consult_draft.content`); a snippet or a macro is never a source (`design-rulings.md`,
+  R244).
 - **In the registry's `evidence` file, `source` is a plain `string`.** The engine sends the
   model that string narrowed to an `enum` of the node's reads that have text, and refuses any
   other reply as invalid. One registry file cannot hold a list that differs for each node
@@ -924,7 +936,7 @@ list it; whether anyone uses the extra kinds still needs the production store
   **Ruled 2026-12-24:** the locale is a plan of its own in slice 1, after the converter; it
   makes `run.locale` required in a test, and step 60a is built in it (`design-rulings.md`,
   R210).
-  **Ruled 2026-12-24:** the locale does not reach the SNOMED lookup: in Milestone 40 the lookup
+  **Ruled 2026-12-25:** the locale does not reach the SNOMED lookup: in Milestone 40 the lookup
   is English on every account, and a French lookup waits for a Canadian Edition on the server
   and an entry of its own (`design-rulings.md`, R229).
 - **No silent default.** A package that uses locale-dependent formatting on an account with no
@@ -1404,7 +1416,7 @@ refused (`design-rulings.md`, R111).
 | The Markdown pipeline | thirteen extensions, no grid tables | the same, with grid tables | `input-kinds.md`, § The converter |
 | Built-in formats | no `evidence`, no `span` | both added | `producers.md`, rounds 2 and 3 |
 | `judgement` | `{ answer: boolean, reason }` | `{ answer: boolean or null, reason, evidence }`, narrowed with `x-evidence` at each use | `producers.md`, rounds 2 and 8 |
-| Catalogue formats | no file or transcript format | `document`, `image`, `transcript`, `health_findings`; their fields are snake_case (`media_type`, `start_ms`, `end_ms`) | `input-kinds.md`; `design-rulings.md`, R8 and R10 |
+| Catalogue formats | no file or transcript format | `document`, `image`, `transcript`, `health_findings`, `concept_candidates`; their fields are snake_case (`media_type`, `start_ms`, `end_ms`) | `input-kinds.md`; `design-rulings.md`, R8, R10 and R235 |
 | A number or date leaf | dropped after seven days | the same, unless marked `"x-patientData": false`; the mark is in `formatHash`, not in `typeHash` | `patient-data.md`, ruling 4; `design-rulings.md`, R31 |
 | `check_result`'s `passed` and `total` | kept for life | kept for life, by the mark on both | `design-rulings.md`, R32 |
 | `title` in a format | required on an object input's properties | required on every format file and every field; may be `""` in a package | `names.md`, H18 and H19 |

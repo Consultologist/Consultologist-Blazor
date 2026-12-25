@@ -1,0 +1,9 @@
+{
+  "$schema": "urn:consultologist:spec:32:dialect",
+  "title": "Section drafts",
+  "type": "array",
+  "items": {
+    "$ref": "markdown",
+    "x-layout": "block"
+  }
+}

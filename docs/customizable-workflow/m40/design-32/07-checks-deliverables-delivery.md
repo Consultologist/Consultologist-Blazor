@@ -76,8 +76,14 @@ A check takes the same two structs as every node (`names.md`, H2). Part 01 § 10
   part 08 § 7.2, by which a text leaf is never kept. The `message` is always the author's own
   fixed sentence, and publish refuses one built from data (`design-rulings.md`, R106).
   **Not checked:** whether 31 already refuses that; if it does not, the refusal is new at 32.
+  **Ruled 2026-12-25:** a `message` is a literal, `null`, or an `if` whose branches are literals
+  or `null`; choosing between fixed sentences is not "built from data", and `cat` or a read is
+  (`design-rulings.md`, R237). Read the same day: 31 has no rule that refuses a `message` built
+  in an `object`, so the refusal is new at 32.
 - **An operation always returns a `check_result`, never `null`,** so a gate always has a result
   to read (31 part 06 § 2.2).
+  **Ruled 2026-12-25:** a check's `expression` may also be any rule typed `check_result`, as at
+  31: `object` builds one when all six members are given (`design-rulings.md`, R237).
 
 What the two aggregates do with a list that holds nothing to judge:
 
@@ -1122,7 +1128,7 @@ input's default (`package-questions.md`, P10 to P14). For this part:
 | A blocked deliverable | withheld; never delivered | the clinician may release it within seven days, with a required reason; the release is final, and none is possible in a job that failed | `review-delivery.md`, rulings 2, 3 and 11; `design-rulings.md`, R42 and R43 |
 | A blocked deliverable as a previous-run input | not offered | offered from its release on | `package-questions.md`, P41 |
 | The release reason's text | no release | stored with the job's text, removed by the same sweep seven days after the job, readable by the job's owning account; its hash, who and when kept for life | `design-rulings.md`, R107 |
-| A check's `message` | kept for life | kept for life, as an exception to 32's leaf rule; publish refuses one built from data. Not checked: whether 31 already refuses that | `design-rulings.md`, R106 |
+| A check's `message` | kept for life | kept for life, as an exception to 32's leaf rule; publish refuses one built from data. Read 2026-12-25: 31 does not refuse it, so the refusal is new at 32 | `design-rulings.md`, R106 and R237 |
 | Copy | in the browser only; not recorded | recorded through the Api as event kinds of their own, `copy` and `copy_partial`; not listed among a deliverable's deliveries; only the job's owning account may copy | `review-delivery.md`, rulings 6 and 17; `design-rulings.md`, R23 and R37 |
 | After the seal | nothing is recorded | `events`, a chained log beside the sealed record | `review-delivery.md`, ruling 7; `names.md`, ruling 17; `design-rulings.md`, R26 |
 | Hashes of what is delivered | the composed text | also each attachment and the message body; not the plain-text form in Milestone 40 | `review-delivery.md`, ruling 4; `design-rulings.md`, R188 |
@@ -1250,7 +1256,9 @@ Delivery, release, copy and the log:
   and was read back by the owner on 2026-12-23, not by the agent: every folder held no
   visible item. Not yet seen: a received referral being deleted, since none has arrived.
 - **Keeping a check's `message` for life** (`design-rulings.md`, R106) rests on publish
-  refusing one built from data. Not checked: whether 31 already refuses that.
+  refusing one built from data. Not checked: whether 31 already refuses that. **Read
+  2026-12-25:** 31 does not refuse it; the refusal is new at 32 (`design-rulings.md`, R237 and
+  the facts before it).
 - **Keeping a closed account's email in its log entries** was ruled without reading what
   account closure does to records today (`review-delivery.md`, "Left to slice 5's plan").
   **Read 2026-12-24** (`Auth/AccountClosure.cs`): closing an account deletes every record row

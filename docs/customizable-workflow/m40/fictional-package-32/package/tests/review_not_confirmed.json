@@ -1,0 +1,140 @@
+{
+  "title": "A first visit where the review is not confirmed",
+  "description": [
+    "The input 'clinician_reviewed' is off, so the check fails and the clinic note is blocked.",
+    "The term sheet is released. The medications section is skipped: the one finding is not stated as a fact.",
+    "Each deliverable is pinned by its text. The two texts were composed by hand and no engine has checked them."
+  ],
+  "inputs": {
+    "referral_letter": {
+      "value": {
+        "media_type": "application/pdf",
+        "size": 48213,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "content": "# Referral\n\nPlease see this patient for review of raised blood pressure. She may start calmora if the home readings stay high.\n\nHome readings have been taken for two weeks (fictional)."
+    },
+    "visit_notes": "Seen today. Home readings are steady. Keep the home readings going. Come back for a review visit in three months (fictional).",
+    "visit_kind": "new_patient",
+    "include_review_reminder": true,
+    "clinician_reviewed": false
+  },
+  "profile": {
+    "signature": "Dr A. Sample"
+  },
+  "run": {
+    "locale": "en-CA"
+  },
+  "outputs": {
+    "node.letter_findings": {
+      "findings": [
+        {
+          "span": {
+            "text": "calmora",
+            "offset": 87,
+            "length": 7
+          },
+          "category": "medication_name",
+          "certainty": "neutral_possible",
+          "conditionality": "none",
+          "association": "subject",
+          "temporality": "current",
+          "codes": [],
+          "sentence_number": 3
+        }
+      ],
+      "relations": []
+    },
+    "node.key_points": {
+      "summary": "The patient is referred for review of raised blood pressure. Home readings are steady.",
+      "terms": [
+        "raised blood pressure",
+        "home blood pressure reading"
+      ],
+      "evidence": [
+        {
+          "source": "input.referral_letter.content",
+          "quote": "review of raised blood pressure"
+        },
+        {
+          "source": "input.visit_notes.content",
+          "quote": "Home readings are steady"
+        }
+      ]
+    },
+    "node.term_lookups.lookup:1": {
+      "candidates": [
+        {
+          "id": "900000000000001",
+          "term": "Raised blood pressure (fictional entry)",
+          "full_name": "Raised blood pressure (fictional entry) (finding)",
+          "type": "finding",
+          "synonyms": [
+            "High blood pressure (fictional entry)"
+          ],
+          "is_active": true
+        }
+      ]
+    },
+    "node.term_lookups.lookup:2": {
+      "candidates": []
+    },
+    "node.sections.draft:history": "The patient was referred for review of raised blood pressure. Home readings have been taken for two weeks.",
+    "node.sections.draft:plan": "Keep the home readings going. Come back for a review visit in three months.",
+    "node.closing_route.visit_closing.review_reminder": {
+      "answer": true,
+      "reason": "The notes ask the patient to come back in three months.",
+      "evidence": null
+    },
+    "node.closing_route.visit_closing": "Thank you for coming to the clinic today.\n{{~ macro.review_reminder.1.content }}\nYou can reach the clinic through the front desk.\n{{~ macro.review_reminder.2.content }}"
+  },
+  "expect": {
+    "ran": [
+      "node.letter_findings",
+      "node.key_points",
+      "node.term_lookups.lookup:1",
+      "node.term_lookups.lookup:2",
+      "node.sections.draft:history",
+      "node.sections.draft:plan",
+      "node.greeting.intro_new",
+      "node.closing_route.visit_closing.review_reminder",
+      "node.closing_route.visit_closing"
+    ],
+    "skipped": [
+      "node.sections.draft:medications"
+    ],
+    "decisions": {
+      "node.sections.draft:medications/if:self": false,
+      "node.greeting/if:case": "1",
+      "node.closing_route/if:condition": false,
+      "node.closing_route.visit_closing/if:macro.review_reminder": true,
+      "node.closing_route.visit_closing/if:part.first_visit": true
+    },
+    "loops": {
+      "node.sections": {
+        "count": 3
+      },
+      "node.term_lookups": {
+        "count": 2
+      }
+    },
+    "values": {
+      "node.mentions_medication": false
+    },
+    "checks": {
+      "check.clinician_review": {
+        "pass": false
+      }
+    },
+    "deliverables": {
+      "deliverable.clinic_note": {
+        "state": "blocked",
+        "text": "# Clinic note\n\nKind of visit: First visit. This is the patient's first visit to the clinic.\n\n\n## Summary of the referral\n\nThe patient is referred for review of raised blood pressure\\. Home readings are steady\\.\n\n## Why the patient came\n\n\nThe patient was referred for review of raised blood pressure. Home readings have been taken for two weeks.\n\n## Plan\n\n\nKeep the home readings going. Come back for a review visit in three months.\n\n\n\nThank you for coming to the clinic today.\nPlease book a review visit within three months\\. Call the front desk if you need to come sooner\\.\nYou can reach the clinic through the front desk.\nPlease book a review visit within three months\\. Call the front desk if you need to come sooner\\.\n\nDr A. Sample\n"
+      },
+      "deliverable.term_sheet": {
+        "state": "released",
+        "text": "### raised blood pressure\n\n- Raised blood pressure (fictional entry) (900000000000001)\n\n### home blood pressure reading\n\n\n\n"
+      }
+    }
+  }
+}

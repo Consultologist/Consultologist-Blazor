@@ -1,0 +1,32 @@
+{
+  "kind": "for",
+  "producer": "computed",
+  "title": "Term",
+  "description": [
+    "Looks up each term the key points name. At most five."
+  ],
+  "format": "candidate_lists",
+  "if": null,
+  "alwaysRun": null,
+  "expect": {
+    "reproducible": true,
+    "reads": {}
+  },
+  "dependsOn": {
+    "model": true,
+    "run": false,
+    "profile": false
+  },
+  "in": "node.key_points.value.terms",
+  "parallel": 3,
+  "stop": {
+    "until": null,
+    "max": 5
+  },
+  "body": {
+    "nodes": [
+      "lookup"
+    ],
+    "returns": "node.term_lookups.lookup"
+  }
+}

@@ -469,7 +469,9 @@ renames line (`design-rulings.md`, R143).
   carry `"anyPackageFormat": true` for a package's own format, as `custom_json` does
   (`design-rulings.md`, R72; part 04 §§ 3.1 and 3.3). Step 39 itself reads no 32 entry: it
   maps the name. Not ruled: which producers and formats each of the five entries declares
-  (part 04 § 3.3), so whether every mapped node passes that check is not shown.
+  (part 04 § 3.3), so whether every mapped node passes that check is not shown. **Ruled
+  2026-12-25:** `design-rulings.md`, R236; part 04 § 3.3. Whether every mapped node passes is
+  still not shown.
 - **Step 46 writes `dependsOn.model: true` on a `computed` node that reads a migrated text
   input directly.** Step 33a wrote `"ocr": true` on every text input, so each is model-derived
   (`design-rulings.md`, R50 and R62; § 4.4). The author's way out is `"ocr": false` on the
@@ -1223,9 +1225,9 @@ slice and refused in production until the last (`producers.md`, round 10; `triag
   ruled; step N is slice M's", the step is listed beside step N, and which plan builds it is
   still not ruled (§ 14.1, items 25 to 27). That holds for steps 32a, 32b, 33d, 35a, 35b, 47b,
   51a, 53a, 57a, 57b and 58a. Steps 33a, 33b and 33c are slice 1's by their own rows.
-- **Lettered and other steps that no row places in a slice:** step 5a (not ruled); step 29b (stage 2 of the
-  renames plan, R197); step 60a (the locale's plan in slice 1, R210); step 29a (not ruled; it reads `itemLabel`, which the renames plan
-  removes); step 37a (the first plan that changes the dialect, not the scaffold); step 40 (slice 3,
+- **Lettered and other steps that no row places in a slice:** step 5a (not ruled); step 29a and step 29b
+  (stage 2 of the renames plan, R163 and R197; 29a reads `itemLabel`, which that plan removes);
+  step 60a (the locale's plan in slice 1, R210); step 37a (the first plan that changes the dialect, not the scaffold); step 40 (slice 3,
   R169); step 60 (first in the line-endings plan, R153).
 - **Built before the slices:** steps 1 to 3 in the scaffold, and steps 4, 6 to 30 (29a and 29b
   excepted) and 43 in the renames plan (§§ 4.1 to 4.3 and 4.5).
@@ -1546,7 +1548,8 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
     beside, and what each reports (`design-rulings.md`, R65 and R68; §§ 4.7 and 4.9). Also
     whether every `using` that step 39 writes passes publish, since which producers and
     formats each of the five agent entries declares is not ruled
-    (`design-rulings.md`, R72; § 4.5).
+    (`design-rulings.md`, R72; § 4.5). **Ruled 2026-12-25:** `design-rulings.md`, R236; part 04
+    § 3.3. Whether every mapped node passes is still not shown.
 28. **Ruled:** step 51 moves a classifier only when the node's `if` is `null` and it sits
     beside the one node that places the macro; otherwise it stays a node, with a notice
     (`design-rulings.md`, R118; § 4.7). Counted 2026-12-23: of 9 fixture macros, six

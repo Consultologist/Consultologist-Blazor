@@ -41,6 +41,11 @@ always present with its `index.json` (31 part 01 § 2). No ruling adds or remove
 
 What 32 changes in the package folder:
 
+- **`dag.mmd` is committed for every package kept in a git repository,** not only for examples
+  as at 31. The formatter script writes it with `--write`, and the check script refuses a
+  package whose committed drawing differs from a fresh one. Publish still writes its own and
+  ignores an uploaded one; a source folder that is not in git need not hold it; and it is not
+  in the source hash (`design-rulings.md`, R246 and R247).
 - **Two leaf kinds are new in `nodes/`:** `detect` and `retrieve`, each a file `<id>.md`
   (`producers.md`, rounds 3, 4 and 10).
 - **`formats/` holds more files.** A `format` member holds a name, or a named format narrowed
@@ -448,7 +453,9 @@ is a folder with an `index.json` (31 part 01 §§ 1 and 4). Members are grouped 
 - **It is allowed in two places:** where publish cannot derive a gate (`gates.md`, ruling 10),
   and on a node that nothing reads (`design-rulings.md`, R53). It is refused anywhere else.
 - **The cases where publish cannot derive a gate are a closed list:** a reader inside a loop
-  whose per-item condition reads anything other than `item.value` and values outside the loop,
+  whose per-item condition reads anything other than `item.value` and values outside the loop
+  (in a loop over a snippet folder it may also read `item.id`, `item.title` and the fields of
+  `item.value`: `design-rulings.md`, R202 and R208),
   and a gate over the size bound of 1,000 expression nodes
   (`open-decisions-proposals.md`, E59 and E60; `design-rulings.md`, R15; part 05 §§ 7.6 and
   7.7).
@@ -655,10 +662,10 @@ A drafting node, `nodes/draft_plan.md`. Its header:
 {
   "kind": "agent",
   "producer": "generated",
-  "using": "note_writer",
   "title": "Drafting the plan",
   "description": null,
   "format": { "$ref": "markdown", "x-layout": "block" },
+  "using": "note_writer",
   "if": null,
   "alwaysRun": null,
   "expect": { "reproducible": false, "reads": {} },
@@ -697,10 +704,10 @@ A classifier on a package's own format (`kind_with_reason`, an enum `kind` and a
 {
   "kind": "agent",
   "producer": "generated",
-  "using": "custom_json",
   "title": "Checking the kind of visit",
   "description": null,
   "format": "kind_with_reason",
+  "using": "custom_json",
   "if": null,
   "alwaysRun": null,
   "expect": { "reproducible": { "kind": false, "reason": false }, "reads": {} },
@@ -854,10 +861,10 @@ prompt (`producers.md`, round 3) and no body (`design-rulings.md`, R4).
 {
   "kind": "detect",
   "producer": "detected",
-  "using": "health_text",
   "title": "Finding the clinical terms",
   "description": null,
   "format": "health_findings",
+  "using": "health_text",
   "if": null,
   "alwaysRun": null,
   "expect": { "reproducible": { "findings": true, "relations": true }, "reads": {} },
@@ -902,13 +909,13 @@ model has any hand in the result, the node is not a `retrieve` (`producers.md`, 
 {
   "kind": "retrieve",
   "producer": "retrieved",
-  "using": "snomed_search",
   "title": "Looking up the term",
   "description": null,
-  "format": "concept_list",
+  "format": "concept_candidates",
+  "using": "snomed_search",
   "if": null,
   "alwaysRun": null,
-  "expect": { "reproducible": { "concepts": true }, "reads": {} },
+  "expect": { "reproducible": { "candidates": true }, "reads": {} },
   "dependsOn": { "model": true, "run": false, "profile": false },
   "with": { "term": "item.value" },
   "onEmpty": { "action": "accept", "sentence": false },
@@ -916,10 +923,14 @@ model has any hand in the result, the node is not a `retrieve` (`producers.md`, 
 }
 ```
 
-`concept_list` is an object with one member, the list `concepts`, and a list is one leaf, so
-`expect.reproducible` names that one leaf (§ 6.4; `design-rulings.md`, R2). `dependsOn.model` is
+`concept_candidates` is an object with one member, the list `candidates`, and a list is one
+leaf, so `expect.reproducible` names that one leaf (§ 6.4; `design-rulings.md`, R2). `dependsOn.model` is
 `true` in the example because its argument is taken to read a list a model wrote; with an
 argument that reads no model output it is `false` (`design-rulings.md`, R11).
+**Ruled 2026-12-25:** the lookup returns the catalogue format `concept_candidates`, not
+`concept_list` as this example first had it: a list `candidates`, each `{ id, term, full_name, type, synonyms, is_active }`. `concept_list` keeps
+31's seven members with the two renames, and at 32 a package's own rule writes every one of
+them, `source` and `support` included (`design-rulings.md`, R235).
 
 ## 8. The flow node kinds
 
@@ -1393,10 +1404,10 @@ A macro, `macros/follow_up_advice.md`. Its header:
     "producer": "quoted",
     "format": { "$ref": "judgement", "x-evidence": "quoted" },
     "using": "judgement_strict",
-    "prompt": { "format": "plaintext", "parts": null,
-                "markers": { "ordered": false, "sentence": true } },
     "body": ["{{ input.consult_draft.content }}"],
     "question": ["Does the note ask the patient to come back for a review?"],
+    "prompt": { "format": "plaintext", "parts": null,
+                "markers": { "ordered": false, "sentence": true } },
     "onInvalid": { "action": "retry", "sentence": true },
     "onEmpty": { "action": "accept", "sentence": false },
     "onFailure": { "action": "retry", "sentence": true },
@@ -1528,7 +1539,9 @@ A short narrative in time order. Start with one sentence that says why the patie
 (31 part 02 § 6.1). A package format's `$id` is derived at publish and never written in source
 (31 part 02 § 6.2).
 
-The keywords allowed in a format file:
+The keywords allowed in a format file. The table lists them and does not order them: the
+formatter fixes only a format file's indentation and leaves its keywords in the order the
+author wrote (`design-rulings.md`, R248):
 
 | Keyword | Where | Rule | Ruling |
 |---|---|---|---|
@@ -1698,16 +1711,17 @@ test's `expect` both keep the name (`names.md`, H12).
 | `profile` | object keyed by profile field | no | a fixed fictional value for exactly the fields the package needs; `{}` when none | unchanged from 31 (schema `test`) |
 | `run` | object keyed by run fact | no | `locale`, and a fixed value for exactly the other run facts the package reads | 31 schema `test`; `design-rulings.md`, R55 |
 | `run.locale` | string, one of the supported locales | no | the locale the test runs under; required in every test | `design-rulings.md`, R55 |
-| `outputs` | object keyed by stub key | no | a stubbed value for every agent node instance that runs | unchanged from 31 (part 07 § 8.2) |
+| `outputs` | object keyed by stub key | no | a stubbed value for every `agent`, `detect` and `retrieve` node instance that runs, a generated classifier included, each under its row key | 31 part 07 § 8.2; `design-rulings.md`, R187 and R196 |
 | `expect` | object | no | the expectations; every member is optional, and `{}` checks only that the run completes | unchanged from 31 (part 07 § 8.3); `names.md`, H12 |
 
-The members of `expect`, each optional and unchanged from 31 (schema `test`; part 07 § 8.3):
+The members of `expect`, each optional and unchanged from 31 except where a row says so
+(schema `test`; part 07 § 8.3):
 
 | Member | Type | Checks |
 |---|---|---|
 | `ran` | array of row keys | these instances completed |
 | `skipped` | array of row keys | these instances were skipped |
-| `decisions` | object, decision id to a boolean or a branch id | each listed condition's result |
+| `decisions` | object, decision id (`<owner row key>/if:<site>`) to a boolean, or for a `case` its branch's 1-based position as text or `"else"` | each listed condition's result; publish refuses a key that names no decision of the package (`design-rulings.md`, R241) |
 | `loops` | object, row key to `{ count }` or `{ passes, stopped }` | loop counts, a `while`'s passes and how it stopped |
 | `values` | object, row key to a JSON value | `computed` values, compared as canonical JSON |
 | `prompts` | object, row key to `{ text }` or `{ hash }` | the sent text of an agent node's prompt |
@@ -1738,6 +1752,12 @@ its row key in `outputs`, and a test never calls a service (`design-rulings.md`,
 generated classifier's stub key is its row key. Its rooted key is the placing node's key, a
 dot, and the macro's id (`node.draft_plan.follow_up_advice`), and the row key follows as for
 any node (`node.sections.draft.follow_up_advice:2`) (`design-rulings.md`, R187).
+**Ruled 2026-12-25:** a blocked or held deliverable is pinned by `text` or `hash`, and a state
+alone is allowed only for `skipped` (`design-rulings.md`, R243). A test's values are treated
+as the real thing is: an input's text and a file's `content` are converted to `\r\n` on
+arrival, a stubbed reply as a model's reply is, a `detect` stub's offsets count as the
+service reports them, and an expected `text` is converted before it is compared
+(`design-rulings.md`, R245).
 
 ```json
 {
@@ -1755,8 +1775,8 @@ any node (`node.sections.draft.follow_up_advice:2`) (`design-rulings.md`, R187).
   },
   "expect": {
     "ran": ["node.draft_plan"],
-    "deliverables": { "deliverable.note": { "state": "released", "hash":
-      "sha256:0000000000000000000000000000000000000000000000000000000000000000" } }
+    "deliverables": { "deliverable.note": { "state": "released", "text":
+      "Continue the present tablets. Review in six weeks." } }
   }
 }
 ```
@@ -1892,7 +1912,6 @@ without it is refused (`design-rulings.md`, R134 and R230):
 | `strictRejects` | array of keywords | no; may be `[]` | the keywords its provider's strict mode rejects; unchanged from 31 (schema `agents`) |
 | `retry` | the struct above | no | its retry numbers (`names.md`, H14) |
 | `mediaTypes` | array of media types | no; `[]` for text only | the media types of a file the agent accepts as a message part. Publish refuses a file part whose media type is not listed (`design-rulings.md`, R183; part 02 § 2.3) |
-
 | `deployedName` | string | no | the name the agent is deployed under in the model service, which allows letters, digits and hyphens only; nothing is derived from the catalogue name (`design-rulings.md`, R134 and R230) |
 
 - **`mediaTypes` is always written.** The five starting agents write `[]`: read in 31, no
@@ -2069,7 +2088,7 @@ holds the key:
         "inputs": {
           "term": { "title": "Term", "description": null, "format": "string" }
         },
-        "format": "concept_list",
+        "format": "concept_candidates",
         "edition": "2025-11-30",
         "logsQueries": false,
         "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } },

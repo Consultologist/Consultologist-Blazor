@@ -954,11 +954,16 @@ to `true`. Published without that step, the file is refused.
   (`package-questions.md`, P42) and the operations it rewrites are slice 3's (`triage.md`, the
   slices table).
 
-**Ruled 2026-12-24, all three:** the script is `format-workflow-package.cs <package-dir> [--write]`, and
-without `--write` it lists what would change. The stored form covers white space, member order
-and the derived members, with the four rewrites; other spellings of a rule are left as
-written. Slice 2 ships it without the rule rewrites, and slice 3 adds them
-(`design-rulings.md`, R185). Read: 31 has no formatter.
+**Ruled 2026-12-24, all three:** the script is `format-workflow-package.cs <package-dir>
+[--write]`, and without `--write` it lists what would change. The stored form covers white
+space, member order and the derived members, with the four rewrites; other spellings of a
+rule are left as written. Slice 2 ships it without the rule rewrites, and slice 3 adds them
+(`design-rulings.md`, R185). **Ruled 2026-12-25:** every JSON file and every header is
+indented by two spaces, with members in the order of part 01's table for that file; this is
+new at 32 (`design-rulings.md`, R238). The order does not reach inside a format file, which
+is JSON Schema: there only the indentation is fixed (`design-rulings.md`, R248). With `--write` the script also writes `dag.mmd`, which
+is committed for every package kept in a git repository (`design-rulings.md`, R247). Read: 31
+has no formatter.
 
 ## 12. Limits
 

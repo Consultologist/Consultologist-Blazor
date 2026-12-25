@@ -163,6 +163,10 @@ Each element of `.items` (31 part 04 § 2.6, with one member renamed):
 | `content` | `null` unless completed | the text of `returns` | unchanged from 31 |
 | `nodes` | never | each body node for this item: `.value`, `.content`, `.state` | unchanged from 31 |
 
+**Ruled 2026-12-25:** `item` is a wrapper, `{ id, value }`, and `{ id, value, content }` for a
+folder loop, in publish's schema too (`design-rulings.md`, R240). Read in 31's code: the run
+already writes it so.
+
 - **`.value` holds completed items only.** An item that was skipped or not run is absent from it,
   and is seen through `.items` (31 part 04 § 2.5).
 - **The three states are a closed set.** A failed item fails the job and never reaches a reader
@@ -628,6 +632,9 @@ At 31 a node with no `if` runs on every job, even when everything that reads it 
   `example-problem-list` has the case: its node `follow_up` is read only by a decision inside a
   folder loop, is needed whenever the loop has an item, and runs on every job, as at 31
   (`design-rulings.md`, R202).
+  **Ruled 2026-12-25:** such a node has a derived gate, and it is trivial: `gate.readers` lists
+  the reader with `needs` `null`, no `needed` decision is written, and `alwaysRun` is refused
+  there (`design-rulings.md`, R242).
 - **A check is always a root, as a deliverable is.** It runs unless its own `if` says no, and
   it has no derived gate. What a check reads is needed whenever the check's `if` holds, so an
   agent node read only by a check runs, as at 31 (`design-rulings.md`, R47; part 01 § 10).
@@ -726,7 +733,10 @@ a list.
   (`open-decisions-proposals.md`, E60, with R53's case below):
   1. a reader inside a loop whose per-item condition reads anything other than `item.value` and
      values outside the loop: a node inside the loop, `item.id`, `item.content`, `item.title`
-     or any other member of `item` (`design-rulings.md`, R15; `gates.md`, ruling 9; § 7.4);
+     or any other member of `item` (`design-rulings.md`, R15; `gates.md`, ruling 9; § 7.4).
+     In a loop over a snippet folder `item.id`, `item.title` and the fields of `item.value`
+     are not such a case: publish writes each into the expanded gate as a constant
+     (`design-rulings.md`, R202 and R208);
   2. a gate over the size bound (`open-decisions-proposals.md`, E59; § 7.7).
 - **A node read only by a `while` is not a case:** its gate is the `while`'s need (§ 7.5).
 - **A reader inside nested loops is not a case.** Publish derives a `some` inside a `some`, or

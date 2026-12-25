@@ -1,0 +1,19 @@
+{
+  "$schema": "urn:consultologist:spec:32:dialect",
+  "title": "Kind of visit",
+  "type": "string",
+  "oneOf": [
+    {
+      "const": "new_patient",
+      "title": "First visit"
+    },
+    {
+      "const": "follow_up",
+      "title": "Follow-up visit"
+    },
+    {
+      "const": "phone_review",
+      "title": "Phone review"
+    }
+  ]
+}

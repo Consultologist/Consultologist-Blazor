@@ -21,24 +21,26 @@ record of how each decision was made; these documents say what the decisions add
   `package-questions.md` P1 to P46, `migration-round.md` A1 to A21 (12-21);
   `design-rulings.md` R1 to R40 (12-21); then, all on 12-22, `design-rulings.md` R41 to R64,
   the 45 proposals of `open-decisions-proposals.md` that the owner accepted as a batch (cited
-  by entry number, as E57, with no R-number), and `design-rulings.md` R65 to R120; then R121 to R172 (12-22 and 12-23), and R173 to R227 (12-24) and R228 to R233 (12-25). Dated
+  by entry number, as E57, with no R-number), and `design-rulings.md` R65 to R120; then R121 to R172 (12-22 and 12-23), and R173 to R227 (12-24) and R228 to R248 (12-25). Dated
   pointers beside older passages ("Amended", "Changed later") say where a later ruling changed
   them.
-- **The rulings of `design-rulings.md` run from R1 to R233,** and a later one overrides an
+- **The rulings of `design-rulings.md` run from R1 to R248,** and a later one overrides an
   earlier one there too. R77 is withdrawn (R103), so R68 stands whole. R80 changes
   `migration-round.md` A21. R86 and R87 change the timing of R84 and R85. R96 narrows R54, and
   R111 amends it. R98 withdraws the migration step R45 led to. R99 replaces R1's node for the
   migration. R100 corrects R20's "on the row". R104 changes R21, R39 and R74. R110 widens R50.
   R116 takes `pair` and `join` out of 32: R90 to R97 are kept as a starting design and are not
-  in force, and #1485's placing in slice 3 (`quick-rulings.md`) is reversed.
-- **What is open.** Of part 10's 95 decisions, 92 are settled and three are left (E18, E26 and E76), where it was 76 and 19 on 2026-12-22, each to a
+  in force, and #1485's placing in slice 3 (`quick-rulings.md`) is reversed. R212 withdraws
+  R207. R213 changes R174, and R214 changes R211. R222 changes R218, R227 changes R225, R228
+  changes R132, and R232 changes R155. R247 changes R246 on one point, and R185.
+- **What is open.** Of part 10's 95 decisions, 93 are settled and two are left (E18 and E26; E76 was ruled on 2026-12-24, R203), where it was 76 and 19 on 2026-12-22, each to a
   slice's plan. None of the 95 waits on the owner.
 - **An independent review was made on 2026-12-22** (`../design-review.md`): 81 findings, 70
   distinct. 36 are corrected, where the sources decide. 28 are ruled by the owner (R98 to
   R120, with three left to slice 5's plan). 5 need a check, of which one is done (1-F6). 1 is a
   plan's matter.
-- **Not in force:** `design-rulings.md` R77 (withdrawn by R103) and R90 to R97 (kept as a
-  starting design by R116); `names.md` H9, H13 and H25 to H28 (withdrawn);
+- **Not in force:** `design-rulings.md` R77 (withdrawn by R103), R90 to R97 (kept as a
+  starting design by R116) and R207 (withdrawn by R212); `names.md` H9, H13 and H25 to H28 (withdrawn);
   `migration-round.md` A3 to A6 (replaced by A7 to A9); several questions on one macro
   (withdrawn, `gates.md` ruling 16); the switch that combines classifiers (designed, not built
   in Milestone 40).
