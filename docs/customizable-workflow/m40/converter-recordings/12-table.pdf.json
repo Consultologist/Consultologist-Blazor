@@ -1,0 +1,1318 @@
+{
+ "id": "recorded",
+ "status": "Succeeded",
+ "result": {
+  "analyzerId": "prebuilt-layout",
+  "apiVersion": "2025-11-01",
+  "createdAt": "2026-12-25T21:45:10Z",
+  "stringEncoding": "codePoint",
+  "warnings": [],
+  "contents": [
+   {
+    "path": "input1",
+    "markdown": "# Medication review\n\nThe table lists the invented patient's medicines after today's visit.\n\n\n<table>\n<tr>\n<th>Medicine</th>\n<th>Dose</th>\n<th>When</th>\n<th>Note</th>\n</tr>\n<tr>\n<td rowspan=\"2\">Prednisolone</td>\n<td>10 mg</td>\n<td>morning</td>\n<td>for two weeks</td>\n</tr>\n<tr>\n<td>5 mg</td>\n<td>morning</td>\n<td>for two more weeks.<br>Then stop, unless the pain returns.</td>\n</tr>\n<tr>\n<td>Calcium</td>\n<td colspan=\"2\">one tablet twice a day</td>\n<td>with food</td>\n</tr>\n<tr>\n<td>Alendronate</td>\n<td>70 mg</td>\n<td>once a week</td>\n<td>on an empty stomach</td>\n</tr>\n</table>\n\n\nShe was told to report any stomach pain.\n",
+    "kind": "document",
+    "startPageNumber": 1,
+    "endPageNumber": 1,
+    "unit": "inch",
+    "pages": [
+     {
+      "pageNumber": 1,
+      "angle": 0.115771,
+      "width": 8.25,
+      "height": 11.6806,
+      "spans": [
+       {
+        "offset": 0,
+        "length": 622
+       }
+      ],
+      "words": [
+       {
+        "content": "Medication",
+        "span": {
+         "offset": 2,
+         "length": 10
+        },
+        "confidence": 0.997,
+        "source": "D(1,0.924,1.0742,2.1289,1.0778,2.1289,1.3126,0.924,1.3072)"
+       },
+       {
+        "content": "review",
+        "span": {
+         "offset": 13,
+         "length": 6
+        },
+        "confidence": 0.997,
+        "source": "D(1,2.1913,1.0779,2.9205,1.0767,2.9205,1.3111,2.1913,1.3127)"
+       },
+       {
+        "content": "The",
+        "span": {
+         "offset": 21,
+         "length": 3
+        },
+        "confidence": 0.99,
+        "source": "D(1,0.9315,1.5686,1.1926,1.5686,1.1935,1.7558,0.9326,1.7549)"
+       },
+       {
+        "content": "table",
+        "span": {
+         "offset": 25,
+         "length": 5
+        },
+        "confidence": 0.973,
+        "source": "D(1,1.234,1.5686,1.5587,1.5685,1.5595,1.7571,1.2349,1.756)"
+       },
+       {
+        "content": "lists",
+        "span": {
+         "offset": 31,
+         "length": 5
+        },
+        "confidence": 0.969,
+        "source": "D(1,1.6032,1.5685,1.8675,1.5684,1.8683,1.7581,1.6041,1.7572)"
+       },
+       {
+        "content": "the",
+        "span": {
+         "offset": 37,
+         "length": 3
+        },
+        "confidence": 0.984,
+        "source": "D(1,1.9089,1.5684,2.1158,1.5684,2.1165,1.7589,1.9096,1.7582)"
+       },
+       {
+        "content": "invented",
+        "span": {
+         "offset": 41,
+         "length": 8
+        },
+        "confidence": 0.98,
+        "source": "D(1,2.1635,1.5684,2.7302,1.5688,2.7308,1.7605,2.1642,1.7591)"
+       },
+       {
+        "content": "patient's",
+        "span": {
+         "offset": 50,
+         "length": 9
+        },
+        "confidence": 0.964,
+        "source": "D(1,2.7684,1.5688,3.3159,1.5694,3.3164,1.7617,2.769,1.7606)"
+       },
+       {
+        "content": "medicines",
+        "span": {
+         "offset": 60,
+         "length": 9
+        },
+        "confidence": 0.978,
+        "source": "D(1,3.3573,1.5695,4.029,1.5705,4.0293,1.7628,3.3577,1.7618)"
+       },
+       {
+        "content": "after",
+        "span": {
+         "offset": 70,
+         "length": 5
+        },
+        "confidence": 0.973,
+        "source": "D(1,4.0768,1.5707,4.3887,1.5714,4.3889,1.763,4.077,1.7628)"
+       },
+       {
+        "content": "today's",
+        "span": {
+         "offset": 76,
+         "length": 7
+        },
+        "confidence": 0.878,
+        "source": "D(1,4.4238,1.5715,4.8853,1.5727,4.8854,1.7633,4.4239,1.7631)"
+       },
+       {
+        "content": "visit",
+        "span": {
+         "offset": 84,
+         "length": 5
+        },
+        "confidence": 0.939,
+        "source": "D(1,4.9267,1.5728,5.2196,1.5735,5.2196,1.7635,4.9268,1.7634)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 89,
+         "length": 1
+        },
+        "confidence": 0.993,
+        "source": "D(1,5.2196,1.5735,5.261,1.5736,5.261,1.7636,5.2196,1.7635)"
+       },
+       {
+        "content": "Medicine",
+        "span": {
+         "offset": 110,
+         "length": 8
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.1249,2.0222,1.8067,2.0206,1.8067,2.1842,1.1249,2.1832)"
+       },
+       {
+        "content": "Dose",
+        "span": {
+         "offset": 128,
+         "length": 4
+        },
+        "confidence": 0.997,
+        "source": "D(1,2.1149,2.0262,2.4814,2.0279,2.4814,2.1806,2.1149,2.1773)"
+       },
+       {
+        "content": "When",
+        "span": {
+         "offset": 142,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,2.8943,2.0245,3.3354,2.0241,3.3354,2.1814,2.8943,2.1794)"
+       },
+       {
+        "content": "Note",
+        "span": {
+         "offset": 156,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,4.6648,2.0259,5.0233,2.0326,5.0233,2.1853,4.6648,2.1776)"
+       },
+       {
+        "content": "Prednisolone",
+        "span": {
+         "offset": 193,
+         "length": 12
+        },
+        "confidence": 0.994,
+        "source": "D(1,1.0217,2.3567,1.9155,2.3566,1.9155,2.5247,1.0222,2.524)"
+       },
+       {
+        "content": "10",
+        "span": {
+         "offset": 215,
+         "length": 2
+        },
+        "confidence": 0.937,
+        "source": "D(1,2.0806,2.3653,2.2498,2.3649,2.2471,2.5409,2.0786,2.5413)"
+       },
+       {
+        "content": "mg",
+        "span": {
+         "offset": 218,
+         "length": 2
+        },
+        "confidence": 0.942,
+        "source": "D(1,2.2861,2.3654,2.5157,2.3712,2.5117,2.5473,2.2831,2.5414)"
+       },
+       {
+        "content": "morning",
+        "span": {
+         "offset": 230,
+         "length": 7
+        },
+        "confidence": 0.998,
+        "source": "D(1,2.6768,2.3715,3.269,2.3756,3.269,2.5519,2.6768,2.5474)"
+       },
+       {
+        "content": "for",
+        "span": {
+         "offset": 247,
+         "length": 3
+        },
+        "confidence": 0.995,
+        "source": "D(1,3.698,2.3604,3.9034,2.3606,3.9034,2.5302,3.698,2.5299)"
+       },
+       {
+        "content": "two",
+        "span": {
+         "offset": 251,
+         "length": 3
+        },
+        "confidence": 0.996,
+        "source": "D(1,3.9348,2.3607,4.1859,2.3599,4.1859,2.5296,3.9348,2.5302)"
+       },
+       {
+        "content": "weeks",
+        "span": {
+         "offset": 255,
+         "length": 5
+        },
+        "confidence": 0.997,
+        "source": "D(1,4.2259,2.3597,4.6567,2.3555,4.6567,2.5253,4.2259,2.5294)"
+       },
+       {
+        "content": "5",
+        "span": {
+         "offset": 281,
+         "length": 1
+        },
+        "confidence": 0.804,
+        "source": "D(1,2.0706,2.6803,2.1583,2.6834,2.1568,2.862,2.0685,2.8593)"
+       },
+       {
+        "content": "mg",
+        "span": {
+         "offset": 283,
+         "length": 2
+        },
+        "confidence": 0.838,
+        "source": "D(1,2.1952,2.6847,2.4331,2.6908,2.4331,2.8696,2.1939,2.8632)"
+       },
+       {
+        "content": "morning",
+        "span": {
+         "offset": 295,
+         "length": 7
+        },
+        "confidence": 0.997,
+        "source": "D(1,2.6768,2.6837,3.265,2.693,3.265,2.874,2.6768,2.8632)"
+       },
+       {
+        "content": "for",
+        "span": {
+         "offset": 312,
+         "length": 3
+        },
+        "confidence": 0.996,
+        "source": "D(1,3.698,2.8449,3.9024,2.8456,3.9024,3.0181,3.698,3.0176)"
+       },
+       {
+        "content": "two",
+        "span": {
+         "offset": 316,
+         "length": 3
+        },
+        "confidence": 0.996,
+        "source": "D(1,3.9369,2.8458,4.1874,2.8466,4.1874,3.0188,3.9369,3.0182)"
+       },
+       {
+        "content": "more",
+        "span": {
+         "offset": 320,
+         "length": 4
+        },
+        "confidence": 0.997,
+        "source": "D(1,4.2277,2.8467,4.5702,2.8477,4.5702,3.0203,4.2277,3.0189)"
+       },
+       {
+        "content": "weeks",
+        "span": {
+         "offset": 325,
+         "length": 5
+        },
+        "confidence": 0.998,
+        "source": "D(1,4.6105,2.8479,5.0308,2.8489,5.0308,3.0226,4.6105,3.0204)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 330,
+         "length": 1
+        },
+        "confidence": 0.999,
+        "source": "D(1,5.0365,2.849,5.0797,2.8491,5.0797,3.0229,5.0365,3.0226)"
+       },
+       {
+        "content": "Then",
+        "span": {
+         "offset": 335,
+         "length": 4
+        },
+        "confidence": 0.992,
+        "source": "D(1,3.698,3.2365,4.0393,3.2386,4.0393,3.4333,3.698,3.4305)"
+       },
+       {
+        "content": "stop",
+        "span": {
+         "offset": 340,
+         "length": 4
+        },
+        "confidence": 0.988,
+        "source": "D(1,4.0815,3.2388,4.361,3.2405,4.361,3.4359,4.0815,3.4336)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 344,
+         "length": 1
+        },
+        "confidence": 0.998,
+        "source": "D(1,4.3675,3.2405,4.4,3.2407,4.4,3.4362,4.3675,3.436)"
+       },
+       {
+        "content": "unless",
+        "span": {
+         "offset": 346,
+         "length": 6
+        },
+        "confidence": 0.978,
+        "source": "D(1,4.4488,3.241,4.8615,3.2419,4.8615,3.4371,4.4488,3.4366)"
+       },
+       {
+        "content": "the",
+        "span": {
+         "offset": 353,
+         "length": 3
+        },
+        "confidence": 0.929,
+        "source": "D(1,4.9038,3.242,5.102,3.2425,5.1021,3.4373,4.9038,3.4371)"
+       },
+       {
+        "content": "pain",
+        "span": {
+         "offset": 357,
+         "length": 4
+        },
+        "confidence": 0.784,
+        "source": "D(1,5.1443,3.2426,5.4368,3.2424,5.4368,3.436,5.1443,3.4373)"
+       },
+       {
+        "content": "returns",
+        "span": {
+         "offset": 362,
+         "length": 7
+        },
+        "confidence": 0.917,
+        "source": "D(1,5.4726,3.2424,5.9406,3.2417,5.9406,3.4327,5.4726,3.4357)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 369,
+         "length": 1
+        },
+        "confidence": 0.996,
+        "source": "D(1,5.9471,3.2417,5.9861,3.2417,5.9861,3.4324,5.9471,3.4326)"
+       },
+       {
+        "content": "Calcium",
+        "span": {
+         "offset": 391,
+         "length": 7
+        },
+        "confidence": 0.996,
+        "source": "D(1,1.0252,3.7467,1.6083,3.7442,1.6083,3.912,1.0257,3.9119)"
+       },
+       {
+        "content": "one",
+        "span": {
+         "offset": 420,
+         "length": 3
+        },
+        "confidence": 0.998,
+        "source": "D(1,2.0685,3.7456,2.3133,3.7466,2.3129,3.9314,2.0685,3.9287)"
+       },
+       {
+        "content": "tablet",
+        "span": {
+         "offset": 424,
+         "length": 6
+        },
+        "confidence": 0.996,
+        "source": "D(1,2.353,3.7468,2.7323,3.748,2.7314,3.9349,2.3526,3.9319)"
+       },
+       {
+        "content": "twice",
+        "span": {
+         "offset": 431,
+         "length": 5
+        },
+        "confidence": 0.994,
+        "source": "D(1,2.7691,3.7481,3.13,3.7487,3.1286,3.9364,2.7681,3.9351)"
+       },
+       {
+        "content": "a",
+        "span": {
+         "offset": 437,
+         "length": 1
+        },
+        "confidence": 0.994,
+        "source": "D(1,3.1728,3.7488,3.2463,3.7488,3.2446,3.9362,3.1713,3.9363)"
+       },
+       {
+        "content": "day",
+        "span": {
+         "offset": 439,
+         "length": 3
+        },
+        "confidence": 0.986,
+        "source": "D(1,3.283,3.7488,3.5369,3.7489,3.5349,3.9359,3.2813,3.9362)"
+       },
+       {
+        "content": "with",
+        "span": {
+         "offset": 452,
+         "length": 4
+        },
+        "confidence": 0.999,
+        "source": "D(1,3.698,3.7454,4.0082,3.7472,4.0082,3.9153,3.698,3.913)"
+       },
+       {
+        "content": "food",
+        "span": {
+         "offset": 457,
+         "length": 4
+        },
+        "confidence": 0.999,
+        "source": "D(1,4.0386,3.7471,4.3627,3.7438,4.3627,3.9121,4.0386,3.9153)"
+       },
+       {
+        "content": "Alendronate",
+        "span": {
+         "offset": 482,
+         "length": 11
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.0282,4.0644,1.8701,4.0641,1.8681,4.232,1.0282,4.2313)"
+       },
+       {
+        "content": "70",
+        "span": {
+         "offset": 503,
+         "length": 2
+        },
+        "confidence": 0.911,
+        "source": "D(1,2.0746,4.057,2.246,4.0646,2.244,4.2458,2.0726,4.2373)"
+       },
+       {
+        "content": "mg",
+        "span": {
+         "offset": 506,
+         "length": 2
+        },
+        "confidence": 0.91,
+        "source": "D(1,2.2859,4.0653,2.5157,4.0646,2.5137,4.2453,2.2838,4.2465)"
+       },
+       {
+        "content": "once",
+        "span": {
+         "offset": 518,
+         "length": 4
+        },
+        "confidence": 0.991,
+        "source": "D(1,2.6788,4.0692,2.9976,4.067,3.0001,4.2316,2.6829,4.2317)"
+       },
+       {
+        "content": "a",
+        "span": {
+         "offset": 523,
+         "length": 1
+        },
+        "confidence": 0.996,
+        "source": "D(1,3.0395,4.0669,3.115,4.0666,3.117,4.2316,3.0418,4.2316)"
+       },
+       {
+        "content": "week",
+        "span": {
+         "offset": 525,
+         "length": 4
+        },
+        "confidence": 0.992,
+        "source": "D(1,3.1486,4.0666,3.5288,4.0668,3.5288,4.2321,3.1504,4.2317)"
+       },
+       {
+        "content": "on",
+        "span": {
+         "offset": 539,
+         "length": 2
+        },
+        "confidence": 0.992,
+        "source": "D(1,3.698,4.0707,3.8721,4.0711,3.8721,4.255,3.698,4.2547)"
+       },
+       {
+        "content": "an",
+        "span": {
+         "offset": 542,
+         "length": 2
+        },
+        "confidence": 0.992,
+        "source": "D(1,3.9125,4.0711,4.0679,4.0715,4.0679,4.2554,3.9125,4.2551)"
+       },
+       {
+        "content": "empty",
+        "span": {
+         "offset": 545,
+         "length": 5
+        },
+        "confidence": 0.99,
+        "source": "D(1,4.1145,4.0716,4.531,4.0711,4.531,4.2545,4.1145,4.2555)"
+       },
+       {
+        "content": "stomach",
+        "span": {
+         "offset": 551,
+         "length": 7
+        },
+        "confidence": 0.996,
+        "source": "D(1,4.5683,4.071,5.1401,4.0682,5.1401,4.2504,4.5683,4.2544)"
+       },
+       {
+        "content": "She",
+        "span": {
+         "offset": 581,
+         "length": 3
+        },
+        "confidence": 0.979,
+        "source": "D(1,0.9321,4.5104,1.1886,4.5105,1.1886,4.7034,0.9321,4.7026)"
+       },
+       {
+        "content": "was",
+        "span": {
+         "offset": 585,
+         "length": 3
+        },
+        "confidence": 0.96,
+        "source": "D(1,1.2271,4.5105,1.4837,4.5105,1.4837,4.7042,1.2271,4.7035)"
+       },
+       {
+        "content": "told",
+        "span": {
+         "offset": 589,
+         "length": 4
+        },
+        "confidence": 0.96,
+        "source": "D(1,1.5318,4.5105,1.7883,4.5106,1.7883,4.705,1.5318,4.7043)"
+       },
+       {
+        "content": "to",
+        "span": {
+         "offset": 594,
+         "length": 2
+        },
+        "confidence": 0.949,
+        "source": "D(1,1.83,4.5106,1.9551,4.5106,1.9551,4.7052,1.83,4.7051)"
+       },
+       {
+        "content": "report",
+        "span": {
+         "offset": 597,
+         "length": 6
+        },
+        "confidence": 0.896,
+        "source": "D(1,2,4.5107,2.4009,4.5108,2.4009,4.7056,2,4.7053)"
+       },
+       {
+        "content": "any",
+        "span": {
+         "offset": 604,
+         "length": 3
+        },
+        "confidence": 0.958,
+        "source": "D(1,2.4426,4.5108,2.6799,4.5109,2.6799,4.7058,2.4426,4.7056)"
+       },
+       {
+        "content": "stomach",
+        "span": {
+         "offset": 608,
+         "length": 7
+        },
+        "confidence": 0.95,
+        "source": "D(1,2.7184,4.5109,3.2829,4.5112,3.2829,4.7051,2.7184,4.7058)"
+       },
+       {
+        "content": "pain",
+        "span": {
+         "offset": 616,
+         "length": 4
+        },
+        "confidence": 0.984,
+        "source": "D(1,3.3149,4.5112,3.6036,4.5114,3.6036,4.7047,3.3149,4.7051)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 620,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,3.61,4.5114,3.6517,4.5114,3.6517,4.7046,3.61,4.7047)"
+       }
+      ],
+      "lines": [
+       {
+        "content": "Medication review",
+        "source": "D(1,0.924,1.0742,2.9208,1.0767,2.9205,1.3137,0.9237,1.3111)",
+        "span": {
+         "offset": 2,
+         "length": 17
+        }
+       },
+       {
+        "content": "The table lists the invented patient's medicines after today's visit.",
+        "source": "D(1,0.9316,1.5667,5.2612,1.5717,5.261,1.7644,0.9313,1.7594)",
+        "span": {
+         "offset": 21,
+         "length": 69
+        }
+       },
+       {
+        "content": "Medicine",
+        "source": "D(1,1.1249,2.0206,1.8067,2.0206,1.8067,2.1842,1.1249,2.1842)",
+        "span": {
+         "offset": 110,
+         "length": 8
+        }
+       },
+       {
+        "content": "Dose",
+        "source": "D(1,2.1149,2.0262,2.4818,2.0279,2.4814,2.1844,2.1142,2.1832)",
+        "span": {
+         "offset": 128,
+         "length": 4
+        }
+       },
+       {
+        "content": "When",
+        "source": "D(1,2.8944,2.022,3.3362,2.024,3.3354,2.1814,2.8936,2.1794)",
+        "span": {
+         "offset": 142,
+         "length": 4
+        }
+       },
+       {
+        "content": "Note",
+        "source": "D(1,4.6648,2.0259,5.0262,2.0327,5.0233,2.1854,4.6619,2.1787)",
+        "span": {
+         "offset": 156,
+         "length": 4
+        }
+       },
+       {
+        "content": "Prednisolone",
+        "source": "D(1,1.0217,2.3567,1.9155,2.3566,1.9155,2.5277,1.0217,2.5278)",
+        "span": {
+         "offset": 193,
+         "length": 12
+        }
+       },
+       {
+        "content": "10 mg",
+        "source": "D(1,2.0807,2.3625,2.5157,2.3685,2.5132,2.5473,2.0782,2.5413)",
+        "span": {
+         "offset": 215,
+         "length": 5
+        }
+       },
+       {
+        "content": "morning",
+        "source": "D(1,2.6768,2.3679,3.2692,2.3725,3.269,2.5519,2.6758,2.5474)",
+        "span": {
+         "offset": 230,
+         "length": 7
+        }
+       },
+       {
+        "content": "for two weeks",
+        "source": "D(1,3.6971,2.3604,4.6567,2.3555,4.6576,2.5272,3.698,2.5321)",
+        "span": {
+         "offset": 247,
+         "length": 13
+        }
+       },
+       {
+        "content": "5 mg",
+        "source": "D(1,2.0706,2.6803,2.4362,2.691,2.4331,2.8701,2.0654,2.8594)",
+        "span": {
+         "offset": 281,
+         "length": 4
+        }
+       },
+       {
+        "content": "morning",
+        "source": "D(1,2.6768,2.6837,3.2678,2.6931,3.265,2.874,2.6758,2.8646)",
+        "span": {
+         "offset": 295,
+         "length": 7
+        }
+       },
+       {
+        "content": "for two more weeks.",
+        "source": "D(1,3.698,2.8449,5.0802,2.8491,5.0797,3.0229,3.6975,3.0187)",
+        "span": {
+         "offset": 312,
+         "length": 19
+        }
+       },
+       {
+        "content": "Then stop, unless the pain returns.",
+        "source": "D(1,3.698,3.2365,5.9865,3.2417,5.9861,3.4391,3.6976,3.435)",
+        "span": {
+         "offset": 335,
+         "length": 35
+        }
+       },
+       {
+        "content": "Calcium",
+        "source": "D(1,1.025,3.7467,1.6083,3.7442,1.6089,3.9144,1.0257,3.9169)",
+        "span": {
+         "offset": 391,
+         "length": 7
+        }
+       },
+       {
+        "content": "one tablet twice a day",
+        "source": "D(1,2.0685,3.7456,3.5369,3.7489,3.5364,3.9376,2.0681,3.9343)",
+        "span": {
+         "offset": 420,
+         "length": 22
+        }
+       },
+       {
+        "content": "with food",
+        "source": "D(1,3.6976,3.7454,4.3627,3.7438,4.3631,3.9146,3.698,3.9162)",
+        "span": {
+         "offset": 452,
+         "length": 9
+        }
+       },
+       {
+        "content": "Alendronate",
+        "source": "D(1,1.0282,4.0644,1.8701,4.0641,1.8702,4.2348,1.0282,4.2351)",
+        "span": {
+         "offset": 482,
+         "length": 11
+        }
+       },
+       {
+        "content": "70 mg",
+        "source": "D(1,2.0746,4.057,2.5161,4.0646,2.5136,4.249,2.0714,4.2429)",
+        "span": {
+         "offset": 503,
+         "length": 5
+        }
+       },
+       {
+        "content": "once a week",
+        "source": "D(1,2.6788,4.066,3.5289,4.0664,3.5288,4.2321,2.6787,4.2317)",
+        "span": {
+         "offset": 518,
+         "length": 11
+        }
+       },
+       {
+        "content": "on an empty stomach",
+        "source": "D(1,3.6977,4.0707,5.1401,4.0682,5.1405,4.2539,3.698,4.2564)",
+        "span": {
+         "offset": 539,
+         "length": 19
+        }
+       },
+       {
+        "content": "She was told to report any stomach pain.",
+        "source": "D(1,0.9321,4.5103,3.6517,4.5113,3.6517,4.7061,0.932,4.7051)",
+        "span": {
+         "offset": 581,
+         "length": 40
+        }
+       }
+      ]
+     }
+    ],
+    "paragraphs": [
+     {
+      "role": "title",
+      "content": "Medication review",
+      "source": "D(1,0.924,1.0742,2.9208,1.0767,2.9205,1.3137,0.9237,1.3111)",
+      "span": {
+       "offset": 0,
+       "length": 19
+      }
+     },
+     {
+      "content": "The table lists the invented patient's medicines after today's visit.",
+      "source": "D(1,0.9316,1.5667,5.2612,1.5717,5.261,1.7644,0.9313,1.7594)",
+      "span": {
+       "offset": 21,
+       "length": 69
+      }
+     },
+     {
+      "content": "Medicine",
+      "source": "D(1,1.1248,2.0208,1.8067,2.0206,1.8068,2.1842,1.1249,2.1845)",
+      "span": {
+       "offset": 110,
+       "length": 8
+      }
+     },
+     {
+      "content": "Dose",
+      "source": "D(1,2.1149,2.0254,2.4825,2.0279,2.4814,2.1806,2.1138,2.1781)",
+      "span": {
+       "offset": 128,
+       "length": 4
+      }
+     },
+     {
+      "content": "When",
+      "source": "D(1,2.8944,2.0233,3.3357,2.0241,3.3354,2.1814,2.8941,2.1806)",
+      "span": {
+       "offset": 142,
+       "length": 4
+      }
+     },
+     {
+      "content": "Note",
+      "source": "D(1,4.6648,2.0254,5.0264,2.0327,5.0233,2.1853,4.6617,2.178)",
+      "span": {
+       "offset": 156,
+       "length": 4
+      }
+     },
+     {
+      "content": "Prednisolone",
+      "source": "D(1,1.0217,2.3563,1.9155,2.3566,1.9155,2.5247,1.0216,2.5244)",
+      "span": {
+       "offset": 193,
+       "length": 12
+      }
+     },
+     {
+      "content": "10 mg",
+      "source": "D(1,2.0808,2.3601,2.5162,2.3712,2.5115,2.5523,2.0761,2.5412)",
+      "span": {
+       "offset": 215,
+       "length": 5
+      }
+     },
+     {
+      "content": "morning",
+      "source": "D(1,2.6768,2.3713,3.2703,2.3756,3.269,2.5519,2.6755,2.5476)",
+      "span": {
+       "offset": 230,
+       "length": 7
+      }
+     },
+     {
+      "content": "for two weeks",
+      "source": "D(1,3.6975,2.3582,4.6567,2.3555,4.6572,2.5282,3.698,2.531)",
+      "span": {
+       "offset": 247,
+       "length": 13
+      }
+     },
+     {
+      "content": "5 mg",
+      "source": "D(1,2.0706,2.6788,2.439,2.691,2.433,2.8714,2.0646,2.8591)",
+      "span": {
+       "offset": 281,
+       "length": 4
+      }
+     },
+     {
+      "content": "morning",
+      "source": "D(1,2.6768,2.6829,3.2681,2.6931,3.265,2.874,2.6737,2.8639)",
+      "span": {
+       "offset": 295,
+       "length": 7
+      }
+     },
+     {
+      "content": "for two more weeks.",
+      "source": "D(1,3.698,2.8444,5.0803,2.8491,5.0797,3.0229,3.6974,3.0182)",
+      "span": {
+       "offset": 312,
+       "length": 19
+      }
+     },
+     {
+      "content": "Then stop, unless the pain returns.",
+      "source": "D(1,3.698,3.2365,5.9864,3.2404,5.9861,3.4392,3.6977,3.4354)",
+      "span": {
+       "offset": 335,
+       "length": 35
+      }
+     },
+     {
+      "content": "Calcium",
+      "source": "D(1,1.0252,3.7454,1.6083,3.7442,1.6087,3.912,1.0256,3.9132)",
+      "span": {
+       "offset": 391,
+       "length": 7
+      }
+     },
+     {
+      "content": "one tablet twice a day",
+      "source": "D(1,2.0685,3.745,3.5369,3.7489,3.5364,3.9375,2.068,3.9336)",
+      "span": {
+       "offset": 420,
+       "length": 22
+      }
+     },
+     {
+      "content": "with food",
+      "source": "D(1,3.698,3.7395,4.3638,3.7439,4.3626,3.9176,3.6969,3.9133)",
+      "span": {
+       "offset": 452,
+       "length": 9
+      }
+     },
+     {
+      "content": "Alendronate",
+      "source": "D(1,1.0282,4.0639,1.8701,4.0641,1.8701,4.232,1.0282,4.2318)",
+      "span": {
+       "offset": 482,
+       "length": 11
+      }
+     },
+     {
+      "content": "70 mg",
+      "source": "D(1,2.0752,4.044,2.5221,4.0649,2.5131,4.2584,2.0661,4.2374)",
+      "span": {
+       "offset": 503,
+       "length": 5
+      }
+     },
+     {
+      "content": "once a week",
+      "source": "D(1,2.6788,4.0671,3.5288,4.0661,3.529,4.2321,2.679,4.2331)",
+      "span": {
+       "offset": 518,
+       "length": 11
+      }
+     },
+     {
+      "content": "on an empty stomach",
+      "source": "D(1,3.698,4.0653,5.1405,4.0682,5.1401,4.2575,3.6976,4.2547)",
+      "span": {
+       "offset": 539,
+       "length": 19
+      }
+     },
+     {
+      "content": "She was told to report any stomach pain.",
+      "source": "D(1,0.9321,4.5103,3.6517,4.5113,3.6517,4.7061,0.932,4.7051)",
+      "span": {
+       "offset": 581,
+       "length": 40
+      }
+     }
+    ],
+    "sections": [
+     {
+      "span": {
+       "offset": 0,
+       "length": 621
+      },
+      "elements": [
+       "/paragraphs/0",
+       "/paragraphs/1",
+       "/tables/0",
+       "/paragraphs/21"
+      ]
+     }
+    ],
+    "tables": [
+     {
+      "rowCount": 5,
+      "columnCount": 4,
+      "cells": [
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Medicine",
+        "source": "D(1,0.9434,1.9433,1.9965,1.9436,1.9965,2.2804,0.943,2.2801)",
+        "span": {
+         "offset": 110,
+         "length": 8
+        },
+        "elements": [
+         "/paragraphs/2"
+        ]
+       },
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Dose",
+        "source": "D(1,1.9965,1.9436,2.6041,1.9436,2.6036,2.2802,1.9965,2.2804)",
+        "span": {
+         "offset": 128,
+         "length": 4
+        },
+        "elements": [
+         "/paragraphs/3"
+        ]
+       },
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "When",
+        "source": "D(1,2.6041,1.9436,3.6193,1.9437,3.6183,2.2801,2.6036,2.2802)",
+        "span": {
+         "offset": 142,
+         "length": 4
+        },
+        "elements": [
+         "/paragraphs/4"
+        ]
+       },
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 3,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Note",
+        "source": "D(1,3.6193,1.9437,6.0752,1.9446,6.0743,2.2811,3.6183,2.2801)",
+        "span": {
+         "offset": 156,
+         "length": 4
+        },
+        "elements": [
+         "/paragraphs/5"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 0,
+        "rowSpan": 2,
+        "columnSpan": 1,
+        "content": "Prednisolone",
+        "source": "D(1,0.943,2.2801,1.9965,2.2804,1.9955,3.6643,0.9425,3.6644)",
+        "span": {
+         "offset": 193,
+         "length": 12
+        },
+        "elements": [
+         "/paragraphs/6"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "10 mg",
+        "source": "D(1,1.9965,2.2804,2.6036,2.2802,2.6038,2.6026,1.9964,2.6027)",
+        "span": {
+         "offset": 215,
+         "length": 5
+        },
+        "elements": [
+         "/paragraphs/7"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "morning",
+        "source": "D(1,2.6036,2.2802,3.6183,2.2801,3.6185,2.6023,2.6038,2.6026)",
+        "span": {
+         "offset": 230,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/8"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 3,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "for two weeks",
+        "source": "D(1,3.6183,2.2801,6.0743,2.2811,6.0745,2.6029,3.6185,2.6023)",
+        "span": {
+         "offset": 247,
+         "length": 13
+        },
+        "elements": [
+         "/paragraphs/9"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "5 mg",
+        "source": "D(1,1.9964,2.6027,2.6038,2.6026,2.6046,3.6643,1.9955,3.6643)",
+        "span": {
+         "offset": 281,
+         "length": 4
+        },
+        "elements": [
+         "/paragraphs/10"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "morning",
+        "source": "D(1,2.6038,2.6026,3.6185,2.6023,3.6186,3.6643,2.6046,3.6643)",
+        "span": {
+         "offset": 295,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/11"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 3,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "for two more weeks.\nThen stop, unless the pain returns.",
+        "source": "D(1,3.6185,2.6023,6.0745,2.6029,6.0744,3.6652,3.6186,3.6643)",
+        "span": {
+         "offset": 312,
+         "length": 58
+        },
+        "elements": [
+         "/paragraphs/12",
+         "/paragraphs/13"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Calcium",
+        "source": "D(1,0.9425,3.6644,1.9955,3.6643,1.996,3.9903,0.9424,3.99)",
+        "span": {
+         "offset": 391,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/14"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 2,
+        "content": "one tablet twice a day",
+        "source": "D(1,1.9955,3.6643,3.6186,3.6643,3.6192,3.99,1.996,3.9903)",
+        "span": {
+         "offset": 420,
+         "length": 22
+        },
+        "elements": [
+         "/paragraphs/15"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 3,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "with food",
+        "source": "D(1,3.6186,3.6643,6.0744,3.6652,6.0749,3.9907,3.6192,3.99)",
+        "span": {
+         "offset": 452,
+         "length": 9
+        },
+        "elements": [
+         "/paragraphs/16"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 4,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Alendronate",
+        "source": "D(1,0.9424,3.99,1.996,3.9903,1.995,4.3074,0.942,4.3075)",
+        "span": {
+         "offset": 482,
+         "length": 11
+        },
+        "elements": [
+         "/paragraphs/17"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 4,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "70 mg",
+        "source": "D(1,1.996,3.9903,2.6044,3.9901,2.604,4.3076,1.995,4.3074)",
+        "span": {
+         "offset": 503,
+         "length": 5
+        },
+        "elements": [
+         "/paragraphs/18"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 4,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "once a week",
+        "source": "D(1,2.6044,3.9901,3.6192,3.99,3.619,4.3072,2.604,4.3076)",
+        "span": {
+         "offset": 518,
+         "length": 11
+        },
+        "elements": [
+         "/paragraphs/19"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 4,
+        "columnIndex": 3,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "on an empty stomach",
+        "source": "D(1,3.6192,3.99,6.0749,3.9907,6.0754,4.3084,3.619,4.3072)",
+        "span": {
+         "offset": 539,
+         "length": 19
+        },
+        "elements": [
+         "/paragraphs/20"
+        ]
+       }
+      ],
+      "source": "D(1,0.921,1.9249,6.0586,1.9249,6.0666,4.3004,0.926,4.3032)",
+      "span": {
+       "offset": 93,
+       "length": 485
+      }
+     }
+    ],
+    "analyzerId": "prebuilt-layout",
+    "mimeType": "application/pdf"
+   }
+  ]
+ },
+ "usage": {
+  "documentPagesStandard": 1
+ }
+}

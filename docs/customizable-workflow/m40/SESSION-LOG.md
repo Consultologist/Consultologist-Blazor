@@ -1475,7 +1475,17 @@ error, three text-layer cases, and stale recordings. **The two plans are in the 
 `plan-05-converter-word.md` (284 lines, five tasks) and `plan-06-converter-service.md` (294
 lines, six tasks), not approved. **R399 to R401** rule the three points the revision left: an unmapped symbol is
 counted in `dropped.symbols`, the origin's OCR member is filled on the Markdown route, and the
-shared OCR client logs status and error code only. Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
+shared OCR client logs status and error code only.
+
+**The sixteen recordings are made** (2026-12-25, on the owner's word; R380), in
+`converter-recordings/`: each file sent twice, the two answers equal for all sixteen, ids
+scrubbed. They showed: the service returns no character outside the Basic Multilingual
+Plane; an image file's positions are in pixels; nothing says which page was read by OCR;
+word confidences are low even on a perfect text layer; and 3 of 12 heading levels are
+wrong, all after page one (R385 asks for this to come back). PdfPig exposes a letter's
+rendering mode and a page's rotation. The service plan is corrected for these. **R402**
+confirms R385: the service's heading level is kept, and the design says a level after page
+one is not reliable. Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one

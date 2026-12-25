@@ -1,0 +1,611 @@
+{
+ "id": "recorded",
+ "status": "Succeeded",
+ "result": {
+  "analyzerId": "prebuilt-layout",
+  "apiVersion": "2025-11-01",
+  "createdAt": "2026-12-25T21:45:40Z",
+  "stringEncoding": "codePoint",
+  "warnings": [],
+  "contents": [
+   {
+    "path": "input1",
+    "markdown": "The dose depends on the constant α, written here before the heading, and on body weight.\n\n\n# Dosing note\n\nMrs Petra Lunn, an invented patient, weighs 64 kg. The starting dose is 50 mg once a day.\n\n\n## Review\n\nReview in four weeks.\n",
+    "kind": "document",
+    "startPageNumber": 1,
+    "endPageNumber": 1,
+    "unit": "inch",
+    "pages": [
+     {
+      "pageNumber": 1,
+      "angle": 0.04860436,
+      "width": 8.25,
+      "height": 11.6806,
+      "spans": [
+       {
+        "offset": 0,
+        "length": 231
+       }
+      ],
+      "words": [
+       {
+        "content": "The",
+        "span": {
+         "offset": 0,
+         "length": 3
+        },
+        "confidence": 0.993,
+        "source": "D(1,0.9315,1.0473,1.1875,1.0473,1.1879,1.246,0.9321,1.2455)"
+       },
+       {
+        "content": "dose",
+        "span": {
+         "offset": 4,
+         "length": 4
+        },
+        "confidence": 0.993,
+        "source": "D(1,1.2279,1.0473,1.5275,1.0472,1.528,1.2466,1.2283,1.2461)"
+       },
+       {
+        "content": "depends",
+        "span": {
+         "offset": 9,
+         "length": 7
+        },
+        "confidence": 0.986,
+        "source": "D(1,1.5646,1.0472,2.0999,1.0471,2.1003,1.2476,1.565,1.2467)"
+       },
+       {
+        "content": "on",
+        "span": {
+         "offset": 17,
+         "length": 2
+        },
+        "confidence": 0.953,
+        "source": "D(1,2.1437,1.0471,2.3087,1.0471,2.3091,1.248,2.1441,1.2477)"
+       },
+       {
+        "content": "the",
+        "span": {
+         "offset": 20,
+         "length": 3
+        },
+        "confidence": 0.935,
+        "source": "D(1,2.3457,1.0471,2.541,1.0471,2.5414,1.2484,2.3461,1.248)"
+       },
+       {
+        "content": "constant",
+        "span": {
+         "offset": 24,
+         "length": 8
+        },
+        "confidence": 0.935,
+        "source": "D(1,2.5882,1.0471,3.1269,1.047,3.1272,1.2492,2.5885,1.2485)"
+       },
+       {
+        "content": "α",
+        "span": {
+         "offset": 33,
+         "length": 1
+        },
+        "confidence": 0.919,
+        "source": "D(1,3.1673,1.047,3.2582,1.047,3.2585,1.2493,3.1676,1.2492)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 34,
+         "length": 1
+        },
+        "confidence": 0.996,
+        "source": "D(1,3.265,1.047,3.2986,1.047,3.2989,1.2493,3.2653,1.2493)"
+       },
+       {
+        "content": "written",
+        "span": {
+         "offset": 36,
+         "length": 7
+        },
+        "confidence": 0.974,
+        "source": "D(1,3.3391,1.047,3.8104,1.047,3.8107,1.2497,3.3393,1.2493)"
+       },
+       {
+        "content": "here",
+        "span": {
+         "offset": 44,
+         "length": 4
+        },
+        "confidence": 0.994,
+        "source": "D(1,3.8509,1.047,4.1438,1.047,4.144,1.2499,3.8511,1.2497)"
+       },
+       {
+        "content": "before",
+        "span": {
+         "offset": 49,
+         "length": 6
+        },
+        "confidence": 0.982,
+        "source": "D(1,4.1842,1.047,4.6085,1.0469,4.6086,1.2503,4.1844,1.2499)"
+       },
+       {
+        "content": "the",
+        "span": {
+         "offset": 56,
+         "length": 3
+        },
+        "confidence": 0.984,
+        "source": "D(1,4.6489,1.0469,4.8509,1.0469,4.8511,1.2504,4.649,1.2503)"
+       },
+       {
+        "content": "heading",
+        "span": {
+         "offset": 60,
+         "length": 7
+        },
+        "confidence": 0.959,
+        "source": "D(1,4.8879,1.0469,5.4098,1.047,5.41,1.2502,4.8881,1.2504)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 67,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,5.4098,1.047,5.4435,1.047,5.4436,1.2502,5.41,1.2502)"
+       },
+       {
+        "content": "and",
+        "span": {
+         "offset": 69,
+         "length": 3
+        },
+        "confidence": 0.877,
+        "source": "D(1,5.4873,1.047,5.7263,1.047,5.7264,1.2501,5.4874,1.2502)"
+       },
+       {
+        "content": "on",
+        "span": {
+         "offset": 73,
+         "length": 2
+        },
+        "confidence": 0.716,
+        "source": "D(1,5.7668,1.047,5.9284,1.047,5.9285,1.2501,5.7668,1.2501)"
+       },
+       {
+        "content": "body",
+        "span": {
+         "offset": 76,
+         "length": 4
+        },
+        "confidence": 0.593,
+        "source": "D(1,5.9654,1.047,6.2954,1.0471,6.2954,1.2499,5.9655,1.2501)"
+       },
+       {
+        "content": "weight",
+        "span": {
+         "offset": 81,
+         "length": 6
+        },
+        "confidence": 0.812,
+        "source": "D(1,6.3291,1.0471,6.7634,1.0471,6.7634,1.2498,6.3291,1.2499)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 87,
+         "length": 1
+        },
+        "confidence": 0.989,
+        "source": "D(1,6.7668,1.0471,6.8038,1.0471,6.8038,1.2498,6.7668,1.2498)"
+       },
+       {
+        "content": "Dosing",
+        "span": {
+         "offset": 93,
+         "length": 6
+        },
+        "confidence": 0.997,
+        "source": "D(1,0.9305,1.4639,1.6766,1.4691,1.6764,1.7288,0.93,1.7271)"
+       },
+       {
+        "content": "note",
+        "span": {
+         "offset": 100,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.7299,1.4693,2.2095,1.4674,2.2095,1.7282,1.7297,1.7289)"
+       },
+       {
+        "content": "Mrs",
+        "span": {
+         "offset": 106,
+         "length": 3
+        },
+        "confidence": 0.993,
+        "source": "D(1,0.9285,1.9606,1.1954,1.9603,1.1959,2.1571,0.929,2.1562)"
+       },
+       {
+        "content": "Petra",
+        "span": {
+         "offset": 110,
+         "length": 5
+        },
+        "confidence": 0.996,
+        "source": "D(1,1.2393,1.9602,1.5873,1.9598,1.5877,2.1584,1.2398,2.1572)"
+       },
+       {
+        "content": "Lunn",
+        "span": {
+         "offset": 116,
+         "length": 4
+        },
+        "confidence": 0.995,
+        "source": "D(1,1.6244,1.9597,1.9724,1.9592,1.9728,2.1597,1.6249,2.1585)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 120,
+         "length": 1
+        },
+        "confidence": 0.996,
+        "source": "D(1,1.9757,1.9592,2.0095,1.9592,2.0099,2.1598,1.9762,2.1597)"
+       },
+       {
+        "content": "an",
+        "span": {
+         "offset": 122,
+         "length": 2
+        },
+        "confidence": 0.997,
+        "source": "D(1,2.0501,1.9591,2.2088,1.9589,2.2092,2.1605,2.0505,2.16)"
+       },
+       {
+        "content": "invented",
+        "span": {
+         "offset": 125,
+         "length": 8
+        },
+        "confidence": 0.996,
+        "source": "D(1,2.2494,1.9589,2.7932,1.9581,2.7936,2.1625,2.2498,2.1606)"
+       },
+       {
+        "content": "patient",
+        "span": {
+         "offset": 134,
+         "length": 7
+        },
+        "confidence": 0.995,
+        "source": "D(1,2.8338,1.9581,3.2898,1.958,3.2901,2.1634,2.8341,2.1626)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 141,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,3.2898,1.958,3.3236,1.958,3.3239,2.1635,3.2901,2.1634)"
+       },
+       {
+        "content": "weighs",
+        "span": {
+         "offset": 143,
+         "length": 6
+        },
+        "confidence": 0.959,
+        "source": "D(1,3.3641,1.958,3.8134,1.9579,3.8137,2.1642,3.3644,2.1635)"
+       },
+       {
+        "content": "64",
+        "span": {
+         "offset": 150,
+         "length": 2
+        },
+        "confidence": 0.886,
+        "source": "D(1,3.8573,1.9579,4.0296,1.9579,4.0299,2.1645,3.8576,2.1643)"
+       },
+       {
+        "content": "kg",
+        "span": {
+         "offset": 153,
+         "length": 2
+        },
+        "confidence": 0.842,
+        "source": "D(1,4.0702,1.9579,4.2323,1.9579,4.2325,2.1649,4.0704,2.1646)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 155,
+         "length": 1
+        },
+        "confidence": 0.929,
+        "source": "D(1,4.2323,1.9579,4.2661,1.9579,4.2663,2.1649,4.2325,2.1649)"
+       },
+       {
+        "content": "The",
+        "span": {
+         "offset": 157,
+         "length": 3
+        },
+        "confidence": 0.934,
+        "source": "D(1,4.31,1.9579,4.5701,1.9578,4.5703,2.1654,4.3102,2.165)"
+       },
+       {
+        "content": "starting",
+        "span": {
+         "offset": 161,
+         "length": 8
+        },
+        "confidence": 0.982,
+        "source": "D(1,4.6174,1.9578,5.0937,1.9581,5.0939,2.1657,4.6176,2.1654)"
+       },
+       {
+        "content": "dose",
+        "span": {
+         "offset": 170,
+         "length": 4
+        },
+        "confidence": 0.972,
+        "source": "D(1,5.1275,1.9581,5.418,1.9584,5.4181,2.1656,5.1277,2.1657)"
+       },
+       {
+        "content": "is",
+        "span": {
+         "offset": 175,
+         "length": 2
+        },
+        "confidence": 0.945,
+        "source": "D(1,5.4653,1.9585,5.5667,1.9586,5.5668,2.1656,5.4654,2.1656)"
+       },
+       {
+        "content": "50",
+        "span": {
+         "offset": 178,
+         "length": 2
+        },
+        "confidence": 0.705,
+        "source": "D(1,5.614,1.9587,5.7795,1.9588,5.7796,2.1655,5.6141,2.1656)"
+       },
+       {
+        "content": "mg",
+        "span": {
+         "offset": 181,
+         "length": 2
+        },
+        "confidence": 0.771,
+        "source": "D(1,5.82,1.9589,6.0362,1.9591,6.0363,2.1654,5.8201,2.1655)"
+       },
+       {
+        "content": "once",
+        "span": {
+         "offset": 184,
+         "length": 4
+        },
+        "confidence": 0.885,
+        "source": "D(1,6.0734,1.9592,6.3842,1.9595,6.3842,2.1653,6.0734,2.1654)"
+       },
+       {
+        "content": "a",
+        "span": {
+         "offset": 189,
+         "length": 1
+        },
+        "confidence": 0.987,
+        "source": "D(1,6.4281,1.9596,6.5024,1.9596,6.5024,2.1653,6.4281,2.1653)"
+       },
+       {
+        "content": "day",
+        "span": {
+         "offset": 191,
+         "length": 3
+        },
+        "confidence": 0.967,
+        "source": "D(1,6.5429,1.9597,6.776,1.96,6.776,2.1652,6.543,2.1653)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 194,
+         "length": 1
+        },
+        "confidence": 0.991,
+        "source": "D(1,6.7828,1.96,6.8199,1.96,6.8199,2.1652,6.7828,2.1652)"
+       },
+       {
+        "content": "Review",
+        "span": {
+         "offset": 201,
+         "length": 6
+        },
+        "confidence": 0.991,
+        "source": "D(1,0.9305,2.3809,1.5318,2.3785,1.5318,2.5646,0.9305,2.5641)"
+       },
+       {
+        "content": "Review",
+        "span": {
+         "offset": 209,
+         "length": 6
+        },
+        "confidence": 0.997,
+        "source": "D(1,0.9285,2.8105,1.4261,2.8095,1.4267,2.9851,0.9295,2.9865)"
+       },
+       {
+        "content": "in",
+        "span": {
+         "offset": 216,
+         "length": 2
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.4614,2.8095,1.5909,2.8097,1.5915,2.9855,1.462,2.9852)"
+       },
+       {
+        "content": "four",
+        "span": {
+         "offset": 219,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.6263,2.8097,1.903,2.8101,1.9034,2.9861,1.6268,2.9855)"
+       },
+       {
+        "content": "weeks",
+        "span": {
+         "offset": 224,
+         "length": 5
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.9354,2.8102,2.3417,2.8121,2.3417,2.989,1.9357,2.9863)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 229,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,2.3476,2.8121,2.3888,2.8123,2.3888,2.9893,2.3476,2.9891)"
+       }
+      ],
+      "lines": [
+       {
+        "content": "The dose depends on the constant α, written here before the heading, and on body weight.",
+        "source": "D(1,0.9315,1.0469,6.8038,1.0469,6.8038,1.2504,0.9315,1.2504)",
+        "span": {
+         "offset": 0,
+         "length": 88
+        }
+       },
+       {
+        "content": "Dosing note",
+        "source": "D(1,0.9305,1.4639,2.2102,1.4674,2.2095,1.7309,0.93,1.7274)",
+        "span": {
+         "offset": 93,
+         "length": 11
+        }
+       },
+       {
+        "content": "Mrs Petra Lunn, an invented patient, weighs 64 kg. The starting dose is 50 mg once a day.",
+        "source": "D(1,0.9285,1.9578,6.8199,1.9578,6.8199,2.1658,0.9285,2.1658)",
+        "span": {
+         "offset": 106,
+         "length": 89
+        }
+       },
+       {
+        "content": "Review",
+        "source": "D(1,0.9305,2.3766,1.5319,2.3771,1.5318,2.5646,0.9304,2.5641)",
+        "span": {
+         "offset": 201,
+         "length": 6
+        }
+       },
+       {
+        "content": "Review in four weeks.",
+        "source": "D(1,0.9285,2.8082,2.3891,2.811,2.3888,2.9893,0.9282,2.9865)",
+        "span": {
+         "offset": 209,
+         "length": 21
+        }
+       }
+      ]
+     }
+    ],
+    "paragraphs": [
+     {
+      "content": "The dose depends on the constant α, written here before the heading, and on body weight.",
+      "source": "D(1,0.9315,1.0469,6.8038,1.0469,6.8038,1.2504,0.9315,1.2504)",
+      "span": {
+       "offset": 0,
+       "length": 88
+      }
+     },
+     {
+      "role": "title",
+      "content": "Dosing note",
+      "source": "D(1,0.9305,1.4639,2.2102,1.4674,2.2095,1.7309,0.9298,1.7274)",
+      "span": {
+       "offset": 91,
+       "length": 13
+      }
+     },
+     {
+      "content": "Mrs Petra Lunn, an invented patient, weighs 64 kg. The starting dose is 50 mg once a day.",
+      "source": "D(1,0.9285,1.9578,6.8199,1.9578,6.8199,2.1658,0.9285,2.1658)",
+      "span": {
+       "offset": 106,
+       "length": 89
+      }
+     },
+     {
+      "role": "sectionHeading",
+      "content": "Review",
+      "source": "D(1,0.9305,2.3766,1.5319,2.3771,1.5318,2.5646,0.9304,2.5641)",
+      "span": {
+       "offset": 198,
+       "length": 9
+      }
+     },
+     {
+      "content": "Review in four weeks.",
+      "source": "D(1,0.9285,2.8082,2.3891,2.811,2.3888,2.9893,0.9282,2.9865)",
+      "span": {
+       "offset": 209,
+       "length": 21
+      }
+     }
+    ],
+    "sections": [
+     {
+      "span": {
+       "offset": 0,
+       "length": 230
+      },
+      "elements": [
+       "/sections/1",
+       "/sections/2"
+      ]
+     },
+     {
+      "span": {
+       "offset": 0,
+       "length": 88
+      },
+      "elements": [
+       "/paragraphs/0"
+      ]
+     },
+     {
+      "span": {
+       "offset": 91,
+       "length": 139
+      },
+      "elements": [
+       "/paragraphs/1",
+       "/paragraphs/2",
+       "/sections/3"
+      ]
+     },
+     {
+      "span": {
+       "offset": 198,
+       "length": 32
+      },
+      "elements": [
+       "/paragraphs/3",
+       "/paragraphs/4"
+      ]
+     }
+    ],
+    "analyzerId": "prebuilt-layout",
+    "mimeType": "application/pdf"
+   }
+  ]
+ },
+ "usage": {
+  "documentPagesStandard": 1
+ }
+}

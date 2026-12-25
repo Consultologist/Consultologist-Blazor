@@ -1059,6 +1059,13 @@ reports and the same table, but the list arrives as two paragraphs, each startin
 counts it. If the table had a merged cell it would be a grid table. The exact bytes are pinned by
 the slice's golden files, not by this example.
 
+**Heading levels from the service (ruled 2026-12-25).** A heading's level is read from the
+`#` marks in the service's Markdown at the paragraph's span, never guessed from the text
+(`design-rulings.md`, R379). The level the service gives is kept (R385, R402). **A level
+after page one is not reliable:** measured on eight fictional files, 3 of 12 headings came
+back with the wrong level, all after page one (`../converter-recordings/README.md`). The
+words of a heading were right in every case.
+
 ### 3.3 Characters from the PDF's text layer
 
 The measurement of 2026-12-01 found that on a digital PDF the service read some characters by OCR:

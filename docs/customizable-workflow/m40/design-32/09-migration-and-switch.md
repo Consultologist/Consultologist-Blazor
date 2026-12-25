@@ -1319,7 +1319,8 @@ objects as figures, sub-documents refused (R393); headers still dropped (R394); 
 escape (R395); a file error is a refusal (R396); three text-layer cases (R397); the pinned
 API version and the live check (R398). An unmapped symbol is counted in `dropped.symbols` (R399); the origin's
 OCR member is filled (R400, which widens R374); the shared OCR client logs no exception
-object (R401). The two revised plans are `../plan-05-converter-word.md`
+object (R401). The recordings are made (`../converter-recordings/`), and the service's
+heading level is kept (R402). The two revised plans are `../plan-05-converter-word.md`
 and `../plan-06-converter-service.md`, not approved. The revised plan is `../plan-04-file-inputs.md`:
 seven tasks, not approved.
 

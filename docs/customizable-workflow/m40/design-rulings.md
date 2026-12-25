@@ -3448,3 +3448,22 @@ Each as recommended.
 - **R401. The shared OCR client's log lines hold the status and the error code only,** for
   every spec version, and no longer the exception object, whose message carries the
   service's response body. It is a change to shared code, beside R378.
+
+### Heading levels from the service, ruled again 2026-12-25 (R402)
+
+R385 said to bring this back once the recordings were made. As recommended.
+
+**Measured first** (`converter-recordings/README.md`): in the eight new fictional files, 3
+of 12 headings came back with the wrong level, all after page one: a scanned page's level 1
+as level 2, and two level-2 headings on later pages as level 1. Every heading on a first
+page was right, and every heading's text was right. One day, one run of each file counted.
+
+- **R402. The converter keeps the heading level the service gives,** and the design says
+  plainly that a level after page one is not reliable. No level is worked out from font
+  sizes, and headings are not flattened. It confirms R385.
+
+Also shown by the recordings, with no ruling needed: the service returns no character
+outside the Basic Multilingual Plane; an image file's positions are in pixels; nothing in
+an answer says which page was read by OCR; word confidences are low even on a perfect text
+layer, which supports R381; PdfPig 0.1.15 gives a letter's rendering mode and a page's
+rotation.

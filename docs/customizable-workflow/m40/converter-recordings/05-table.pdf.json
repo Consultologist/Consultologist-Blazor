@@ -1,0 +1,1274 @@
+{
+ "id": "recorded",
+ "status": "Succeeded",
+ "result": {
+  "analyzerId": "prebuilt-layout",
+  "apiVersion": "2025-11-01",
+  "createdAt": "2026-12-25T21:44:17Z",
+  "stringEncoding": "codePoint",
+  "warnings": [],
+  "contents": [
+   {
+    "path": "input1",
+    "markdown": "# Results for Ms Jane Example\n\nHer blood tests of 1 March 2026 follow.\n\n\n<table>\n<tr>\n<th>Test</th>\n<th>Result</th>\n<th>Range</th>\n<th>Comment</th>\n</tr>\n<tr>\n<td>Calcium</td>\n<td>2.41 mmol/L</td>\n<td>2.15-2.55</td>\n<td>normal</td>\n</tr>\n<tr>\n<td>Vitamin D</td>\n<td>68 nmol/L</td>\n<td>50-125</td>\n<td>normal</td>\n</tr>\n<tr>\n<td>Creatinine</td>\n<td>71 µmol/L</td>\n<td>45-90</td>\n<td>stable since 2025</td>\n</tr>\n<tr>\n<td>Hemoglobin</td>\n<td>128 g/L</td>\n<td>120-160</td>\n<td></td>\n</tr>\n</table>\n\n\nNo result needs action. The next tests are in twelve weeks.\n",
+    "kind": "document",
+    "startPageNumber": 1,
+    "endPageNumber": 1,
+    "unit": "inch",
+    "pages": [
+     {
+      "pageNumber": 1,
+      "angle": 0.04836942,
+      "width": 8.5,
+      "height": 11,
+      "spans": [
+       {
+        "offset": 0,
+        "length": 557
+       }
+      ],
+      "words": [
+       {
+        "content": "Results",
+        "span": {
+         "offset": 2,
+         "length": 7
+        },
+        "confidence": 0.998,
+        "source": "D(1,0.9904,1.0496,1.9104,1.0489,1.9108,1.3017,0.9909,1.2965)"
+       },
+       {
+        "content": "for",
+        "span": {
+         "offset": 10,
+         "length": 3
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.9903,1.0488,2.36,1.0489,2.3603,1.3041,1.9906,1.3022)"
+       },
+       {
+        "content": "Ms",
+        "span": {
+         "offset": 14,
+         "length": 2
+        },
+        "confidence": 0.988,
+        "source": "D(1,2.4356,1.049,2.7717,1.0495,2.7719,1.306,2.4359,1.3044)"
+       },
+       {
+        "content": "Jane",
+        "span": {
+         "offset": 17,
+         "length": 4
+        },
+        "confidence": 0.954,
+        "source": "D(1,2.8305,1.0496,3.3977,1.0504,3.3978,1.3088,2.8307,1.3062)"
+       },
+       {
+        "content": "Example",
+        "span": {
+         "offset": 22,
+         "length": 7
+        },
+        "confidence": 0.996,
+        "source": "D(1,3.4859,1.0507,4.553,1.0546,4.553,1.3128,3.486,1.3091)"
+       },
+       {
+        "content": "Her",
+        "span": {
+         "offset": 31,
+         "length": 3
+        },
+        "confidence": 0.997,
+        "source": "D(1,0.9868,1.5092,1.2693,1.5088,1.2703,1.691,0.9878,1.6906)"
+       },
+       {
+        "content": "blood",
+        "span": {
+         "offset": 35,
+         "length": 5
+        },
+        "confidence": 0.988,
+        "source": "D(1,1.318,1.5087,1.7251,1.5082,1.7259,1.6916,1.3189,1.6911)"
+       },
+       {
+        "content": "tests",
+        "span": {
+         "offset": 41,
+         "length": 5
+        },
+        "confidence": 0.982,
+        "source": "D(1,1.7828,1.5081,2.1536,1.5078,2.1542,1.6921,1.7836,1.6917)"
+       },
+       {
+        "content": "of",
+        "span": {
+         "offset": 47,
+         "length": 2
+        },
+        "confidence": 0.939,
+        "source": "D(1,2.2022,1.5077,2.3632,1.5077,2.3638,1.6921,2.2028,1.6921)"
+       },
+       {
+        "content": "1",
+        "span": {
+         "offset": 50,
+         "length": 1
+        },
+        "confidence": 0.876,
+        "source": "D(1,2.4057,1.5077,2.4817,1.5076,2.4822,1.6922,2.4063,1.6922)"
+       },
+       {
+        "content": "March",
+        "span": {
+         "offset": 52,
+         "length": 5
+        },
+        "confidence": 0.8,
+        "source": "D(1,2.5546,1.5076,3.0104,1.5075,3.0108,1.6924,2.5551,1.6922)"
+       },
+       {
+        "content": "2026",
+        "span": {
+         "offset": 58,
+         "length": 4
+        },
+        "confidence": 0.946,
+        "source": "D(1,3.0621,1.5075,3.454,1.5077,3.4542,1.6921,3.0624,1.6923)"
+       },
+       {
+        "content": "follow",
+        "span": {
+         "offset": 63,
+         "length": 6
+        },
+        "confidence": 0.959,
+        "source": "D(1,3.5027,1.5077,3.9493,1.508,3.9493,1.6918,3.5028,1.6921)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 69,
+         "length": 1
+        },
+        "confidence": 0.996,
+        "source": "D(1,3.9554,1.508,4.001,1.508,4.001,1.6918,3.9554,1.6918)"
+       },
+       {
+        "content": "Test",
+        "span": {
+         "offset": 90,
+         "length": 4
+        },
+        "confidence": 0.999,
+        "source": "D(1,1.0345,1.8736,1.4402,1.8747,1.4402,2.0388,1.0355,2.0348)"
+       },
+       {
+        "content": "Result",
+        "span": {
+         "offset": 104,
+         "length": 6
+        },
+        "confidence": 0.998,
+        "source": "D(1,2.5712,1.8763,3.1377,1.8753,3.1377,2.0394,2.5712,2.0371)"
+       },
+       {
+        "content": "Range",
+        "span": {
+         "offset": 120,
+         "length": 5
+        },
+        "confidence": 0.998,
+        "source": "D(1,4.0923,1.878,4.6609,1.879,4.6609,2.0627,4.0923,2.0612)"
+       },
+       {
+        "content": "Comment",
+        "span": {
+         "offset": 135,
+         "length": 7
+        },
+        "confidence": 0.999,
+        "source": "D(1,5.4827,1.8746,6.3252,1.8758,6.3252,2.0419,5.4827,2.0406)"
+       },
+       {
+        "content": "Calcium",
+        "span": {
+         "offset": 163,
+         "length": 7
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.0407,2.1525,1.6716,2.1504,1.6716,2.3178,1.0417,2.3165)"
+       },
+       {
+        "content": "2.41",
+        "span": {
+         "offset": 180,
+         "length": 4
+        },
+        "confidence": 0.969,
+        "source": "D(1,2.5691,2.1471,2.9138,2.1459,2.9138,2.3164,2.5691,2.3179)"
+       },
+       {
+        "content": "mmol",
+        "span": {
+         "offset": 185,
+         "length": 4
+        },
+        "confidence": 0.987,
+        "source": "D(1,2.9752,2.146,3.3929,2.148,3.3929,2.3204,2.9752,2.3167)"
+       },
+       {
+        "content": "/",
+        "span": {
+         "offset": 189,
+         "length": 1
+        },
+        "confidence": 0.999,
+        "source": "D(1,3.39,2.148,3.4543,2.1485,3.4543,2.3212,3.39,2.3203)"
+       },
+       {
+        "content": "L",
+        "span": {
+         "offset": 190,
+         "length": 1
+        },
+        "confidence": 0.998,
+        "source": "D(1,3.4513,2.1485,3.5507,2.1493,3.5507,2.3226,3.4513,2.3212)"
+       },
+       {
+        "content": "2.15-2.55",
+        "span": {
+         "offset": 201,
+         "length": 9
+        },
+        "confidence": 0.937,
+        "source": "D(1,4.0923,2.1516,4.8684,2.1498,4.8684,2.319,4.0923,2.3183)"
+       },
+       {
+        "content": "normal",
+        "span": {
+         "offset": 220,
+         "length": 6
+        },
+        "confidence": 0.996,
+        "source": "D(1,5.4785,2.1569,6.0388,2.1563,6.0388,2.3132,5.4785,2.3145)"
+       },
+       {
+        "content": "Vitamin",
+        "span": {
+         "offset": 247,
+         "length": 7
+        },
+        "confidence": 0.994,
+        "source": "D(1,1.0381,2.4335,1.6337,2.431,1.634,2.5984,1.0392,2.5969)"
+       },
+       {
+        "content": "D",
+        "span": {
+         "offset": 255,
+         "length": 1
+        },
+        "confidence": 0.995,
+        "source": "D(1,1.6904,2.431,1.8096,2.4308,1.8096,2.5986,1.6906,2.5985)"
+       },
+       {
+        "content": "68",
+        "span": {
+         "offset": 266,
+         "length": 2
+        },
+        "confidence": 0.99,
+        "source": "D(1,2.5732,2.4296,2.7668,2.4312,2.7667,2.5997,2.5732,2.5976)"
+       },
+       {
+        "content": "nmol",
+        "span": {
+         "offset": 269,
+         "length": 4
+        },
+        "confidence": 0.991,
+        "source": "D(1,2.8237,2.4317,3.1965,2.4312,3.1965,2.6001,2.8237,2.6004)"
+       },
+       {
+        "content": "/",
+        "span": {
+         "offset": 273,
+         "length": 1
+        },
+        "confidence": 0.999,
+        "source": "D(1,3.1936,2.4312,3.2591,2.4307,3.2591,2.5997,3.1936,2.6002)"
+       },
+       {
+        "content": "L",
+        "span": {
+         "offset": 274,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,3.2534,2.4307,3.3473,2.4301,3.3473,2.5991,3.2534,2.5997)"
+       },
+       {
+        "content": "50-125",
+        "span": {
+         "offset": 285,
+         "length": 6
+        },
+        "confidence": 0.967,
+        "source": "D(1,4.0944,2.4306,4.6692,2.4351,4.6692,2.5999,4.0944,2.5925)"
+       },
+       {
+        "content": "normal",
+        "span": {
+         "offset": 301,
+         "length": 6
+        },
+        "confidence": 0.996,
+        "source": "D(1,5.4827,2.4458,6.043,2.4429,6.043,2.5998,5.4827,2.6018)"
+       },
+       {
+        "content": "Creatinine",
+        "span": {
+         "offset": 328,
+         "length": 10
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.0417,2.7043,1.8469,2.7099,1.8469,2.8782,1.0428,2.871)"
+       },
+       {
+        "content": "71",
+        "span": {
+         "offset": 348,
+         "length": 2
+        },
+        "confidence": 1,
+        "source": "D(1,2.5959,2.7379,2.7636,2.7379,2.7636,2.8493,2.5959,2.8493)"
+       },
+       {
+        "content": "µmol/L",
+        "span": {
+         "offset": 351,
+         "length": 6
+        },
+        "confidence": 1,
+        "source": "D(1,2.8391,2.7332,3.3434,2.7332,3.3434,2.8809,2.8391,2.8809)"
+       },
+       {
+        "content": "45-90",
+        "span": {
+         "offset": 367,
+         "length": 5
+        },
+        "confidence": 0.973,
+        "source": "D(1,4.0944,2.7108,4.5779,2.7095,4.5779,2.8768,4.0944,2.874)"
+       },
+       {
+        "content": "stable",
+        "span": {
+         "offset": 382,
+         "length": 6
+        },
+        "confidence": 0.998,
+        "source": "D(1,5.4785,2.71,5.9508,2.7065,5.9508,2.8794,5.4785,2.883)"
+       },
+       {
+        "content": "since",
+        "span": {
+         "offset": 389,
+         "length": 5
+        },
+        "confidence": 0.998,
+        "source": "D(1,6.001,2.7064,6.4024,2.7051,6.4024,2.8795,6.001,2.8794)"
+       },
+       {
+        "content": "2025",
+        "span": {
+         "offset": 395,
+         "length": 4
+        },
+        "confidence": 0.997,
+        "source": "D(1,6.4497,2.7051,6.8481,2.7054,6.8481,2.883,6.4497,2.8799)"
+       },
+       {
+        "content": "Hemoglobin",
+        "span": {
+         "offset": 420,
+         "length": 10
+        },
+        "confidence": 0.99,
+        "source": "D(1,1.0402,2.9871,1.9766,2.982,1.9766,3.1677,1.0407,3.1749)"
+       },
+       {
+        "content": "128",
+        "span": {
+         "offset": 440,
+         "length": 3
+        },
+        "confidence": 0.963,
+        "source": "D(1,2.5753,2.9802,2.8577,2.9836,2.8577,3.1673,2.5753,3.1631)"
+       },
+       {
+        "content": "g",
+        "span": {
+         "offset": 444,
+         "length": 1
+        },
+        "confidence": 0.935,
+        "source": "D(1,2.9068,2.9842,3.002,2.9855,3.002,3.1678,2.9068,3.1676)"
+       },
+       {
+        "content": "/",
+        "span": {
+         "offset": 445,
+         "length": 1
+        },
+        "confidence": 0.999,
+        "source": "D(1,2.9989,2.9854,3.0695,2.9864,3.0695,3.1674,2.9989,3.1678)"
+       },
+       {
+        "content": "L",
+        "span": {
+         "offset": 446,
+         "length": 1
+        },
+        "confidence": 0.993,
+        "source": "D(1,3.0603,2.9863,3.1647,2.9877,3.1647,3.1669,3.0603,3.1674)"
+       },
+       {
+        "content": "120-160",
+        "span": {
+         "offset": 457,
+         "length": 7
+        },
+        "confidence": 0.877,
+        "source": "D(1,4.1006,2.9799,4.7646,2.9804,4.7646,3.1466,4.1006,3.1452)"
+       },
+       {
+        "content": "No",
+        "span": {
+         "offset": 497,
+         "length": 2
+        },
+        "confidence": 0.994,
+        "source": "D(1,0.9852,3.3909,1.1956,3.3911,1.1966,3.581,0.9862,3.5804)"
+       },
+       {
+        "content": "result",
+        "span": {
+         "offset": 500,
+         "length": 6
+        },
+        "confidence": 0.99,
+        "source": "D(1,1.2529,3.3912,1.6864,3.3917,1.6873,3.5825,1.2539,3.5812)"
+       },
+       {
+        "content": "needs",
+        "span": {
+         "offset": 507,
+         "length": 5
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.7374,3.3917,2.1901,3.3922,2.1908,3.5841,1.7383,3.5827)"
+       },
+       {
+        "content": "action",
+        "span": {
+         "offset": 513,
+         "length": 6
+        },
+        "confidence": 0.932,
+        "source": "D(1,2.2411,3.3922,2.7032,3.3926,2.7039,3.585,2.2418,3.5842)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 519,
+         "length": 1
+        },
+        "confidence": 0.972,
+        "source": "D(1,2.7192,3.3926,2.7511,3.3926,2.7517,3.585,2.7198,3.585)"
+       },
+       {
+        "content": "The",
+        "span": {
+         "offset": 521,
+         "length": 3
+        },
+        "confidence": 0.943,
+        "source": "D(1,2.8052,3.3926,3.0889,3.3927,3.0895,3.585,2.8059,3.585)"
+       },
+       {
+        "content": "next",
+        "span": {
+         "offset": 525,
+         "length": 4
+        },
+        "confidence": 0.977,
+        "source": "D(1,3.1431,3.3927,3.4842,3.3928,3.4846,3.585,3.1437,3.585)"
+       },
+       {
+        "content": "tests",
+        "span": {
+         "offset": 530,
+         "length": 5
+        },
+        "confidence": 0.976,
+        "source": "D(1,3.5288,3.3928,3.8986,3.3929,3.8989,3.585,3.5293,3.585)"
+       },
+       {
+        "content": "are",
+        "span": {
+         "offset": 536,
+         "length": 3
+        },
+        "confidence": 0.985,
+        "source": "D(1,3.9527,3.3929,4.195,3.3929,4.1953,3.5844,3.9531,3.585)"
+       },
+       {
+        "content": "in",
+        "span": {
+         "offset": 540,
+         "length": 2
+        },
+        "confidence": 0.969,
+        "source": "D(1,4.2556,3.3928,4.3799,3.3928,4.3801,3.5839,4.2558,3.5843)"
+       },
+       {
+        "content": "twelve",
+        "span": {
+         "offset": 543,
+         "length": 6
+        },
+        "confidence": 0.942,
+        "source": "D(1,4.4341,3.3928,4.9377,3.3925,4.9378,3.5822,4.4343,3.5837)"
+       },
+       {
+        "content": "weeks",
+        "span": {
+         "offset": 550,
+         "length": 5
+        },
+        "confidence": 0.983,
+        "source": "D(1,4.9887,3.3925,5.47,3.3923,5.47,3.5805,4.9888,3.582)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 555,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,5.4764,3.3923,5.5242,3.3923,5.5242,3.5804,5.4764,3.5805)"
+       }
+      ],
+      "lines": [
+       {
+        "content": "Results for Ms Jane Example",
+        "source": "D(1,0.9904,1.0463,4.5539,1.0545,4.553,1.3128,0.9895,1.3004)",
+        "span": {
+         "offset": 2,
+         "length": 27
+        }
+       },
+       {
+        "content": "Her blood tests of 1 March 2026 follow.",
+        "source": "D(1,0.9868,1.5074,4.001,1.5074,4.001,1.6924,0.9868,1.6924)",
+        "span": {
+         "offset": 31,
+         "length": 39
+        }
+       },
+       {
+        "content": "Test",
+        "source": "D(1,1.0345,1.8712,1.4418,1.8745,1.4402,2.0388,1.0329,2.0348)",
+        "span": {
+         "offset": 90,
+         "length": 4
+        }
+       },
+       {
+        "content": "Result",
+        "source": "D(1,2.5712,1.8729,3.1377,1.8752,3.1377,2.0394,2.5705,2.0371)",
+        "span": {
+         "offset": 104,
+         "length": 6
+        }
+       },
+       {
+        "content": "Range",
+        "source": "D(1,4.0923,1.8767,4.6614,1.878,4.6609,2.0627,4.0918,2.0612)",
+        "span": {
+         "offset": 120,
+         "length": 5
+        }
+       },
+       {
+        "content": "Comment",
+        "source": "D(1,5.4827,1.8742,6.3252,1.8755,6.3252,2.0419,5.4824,2.0406)",
+        "span": {
+         "offset": 135,
+         "length": 7
+        }
+       },
+       {
+        "content": "Calcium",
+        "source": "D(1,1.0407,2.1489,1.6719,2.1502,1.6716,2.3178,1.0404,2.3165)",
+        "span": {
+         "offset": 163,
+         "length": 7
+        }
+       },
+       {
+        "content": "2.41 mmol/L",
+        "source": "D(1,2.5691,2.1434,3.5515,2.1482,3.5507,2.3226,2.5683,2.3179)",
+        "span": {
+         "offset": 180,
+         "length": 11
+        }
+       },
+       {
+        "content": "2.15-2.55",
+        "source": "D(1,4.0923,2.148,4.8686,2.1486,4.8684,2.319,4.0921,2.3183)",
+        "span": {
+         "offset": 201,
+         "length": 9
+        }
+       },
+       {
+        "content": "normal",
+        "source": "D(1,5.4785,2.1569,6.0388,2.1563,6.039,2.3141,5.4785,2.3147)",
+        "span": {
+         "offset": 220,
+         "length": 6
+        }
+       },
+       {
+        "content": "Vitamin D",
+        "source": "D(1,1.0381,2.4308,1.8096,2.4308,1.8096,2.5986,1.0381,2.5986)",
+        "span": {
+         "offset": 247,
+         "length": 9
+        }
+       },
+       {
+        "content": "68 nmol/L",
+        "source": "D(1,2.5732,2.4296,3.3474,2.4301,3.3473,2.6011,2.5732,2.6006)",
+        "span": {
+         "offset": 266,
+         "length": 9
+        }
+       },
+       {
+        "content": "50-125",
+        "source": "D(1,4.0944,2.4267,4.6706,2.4341,4.6692,2.5999,4.0923,2.5925)",
+        "span": {
+         "offset": 285,
+         "length": 6
+        }
+       },
+       {
+        "content": "normal",
+        "source": "D(1,5.4821,2.4439,6.043,2.442,6.043,2.5998,5.4827,2.6018)",
+        "span": {
+         "offset": 301,
+         "length": 6
+        }
+       },
+       {
+        "content": "Creatinine",
+        "source": "D(1,1.0417,2.7043,1.8481,2.7099,1.8469,2.8787,1.0406,2.8736)",
+        "span": {
+         "offset": 328,
+         "length": 10
+        }
+       },
+       {
+        "content": "71 µmol/L",
+        "source": "D(1,2.5959,2.7332,3.3434,2.7332,3.3434,2.8809,2.5959,2.8809)",
+        "span": {
+         "offset": 348,
+         "length": 9
+        }
+       },
+       {
+        "content": "45-90",
+        "source": "D(1,4.0944,2.7095,4.5779,2.7095,4.5779,2.8768,4.0944,2.8768)",
+        "span": {
+         "offset": 367,
+         "length": 5
+        }
+       },
+       {
+        "content": "stable since 2025",
+        "source": "D(1,5.4785,2.705,6.8481,2.7051,6.8481,2.883,5.4785,2.883)",
+        "span": {
+         "offset": 382,
+         "length": 17
+        }
+       },
+       {
+        "content": "Hemoglobin",
+        "source": "D(1,1.0397,2.9871,1.9766,2.982,1.9777,3.1722,1.0407,3.1773)",
+        "span": {
+         "offset": 420,
+         "length": 10
+        }
+       },
+       {
+        "content": "128 g/L",
+        "source": "D(1,2.5753,2.9802,3.1654,2.9871,3.1646,3.1713,2.5732,3.1644)",
+        "span": {
+         "offset": 440,
+         "length": 7
+        }
+       },
+       {
+        "content": "120-160",
+        "source": "D(1,4.1006,2.9799,4.7646,2.9804,4.7646,3.1498,4.1006,3.1494)",
+        "span": {
+         "offset": 457,
+         "length": 7
+        }
+       },
+       {
+        "content": "No result needs action. The next tests are in twelve weeks.",
+        "source": "D(1,0.9852,3.3909,5.5242,3.3923,5.5242,3.5859,0.9851,3.5846)",
+        "span": {
+         "offset": 497,
+         "length": 59
+        }
+       }
+      ]
+     }
+    ],
+    "paragraphs": [
+     {
+      "role": "title",
+      "content": "Results for Ms Jane Example",
+      "source": "D(1,0.9904,1.042,4.5539,1.0545,4.553,1.3128,0.9895,1.3004)",
+      "span": {
+       "offset": 0,
+       "length": 29
+      }
+     },
+     {
+      "content": "Her blood tests of 1 March 2026 follow.",
+      "source": "D(1,0.9868,1.5074,4.001,1.5074,4.001,1.6924,0.9868,1.6924)",
+      "span": {
+       "offset": 31,
+       "length": 39
+      }
+     },
+     {
+      "content": "Test",
+      "source": "D(1,1.0345,1.8721,1.4412,1.8747,1.4402,2.0388,1.0335,2.0363)",
+      "span": {
+       "offset": 90,
+       "length": 4
+      }
+     },
+     {
+      "content": "Result",
+      "source": "D(1,2.5712,1.8746,3.1379,1.8753,3.1377,2.0394,2.571,2.0388)",
+      "span": {
+       "offset": 104,
+       "length": 6
+      }
+     },
+     {
+      "content": "Range",
+      "source": "D(1,4.0923,1.8777,4.6613,1.879,4.6609,2.0627,4.0919,2.0615)",
+      "span": {
+       "offset": 120,
+       "length": 5
+      }
+     },
+     {
+      "content": "Comment",
+      "source": "D(1,5.4827,1.8746,6.3254,1.8758,6.3252,2.0419,5.4824,2.0407)",
+      "span": {
+       "offset": 135,
+       "length": 7
+      }
+     },
+     {
+      "content": "Calcium",
+      "source": "D(1,1.0407,2.1508,1.6716,2.1504,1.6717,2.3178,1.0408,2.3181)",
+      "span": {
+       "offset": 163,
+       "length": 7
+      }
+     },
+     {
+      "content": "2.41 mmol/L",
+      "source": "D(1,2.5692,2.1382,3.5526,2.1494,3.5506,2.329,2.5672,2.3178)",
+      "span": {
+       "offset": 180,
+       "length": 11
+      }
+     },
+     {
+      "content": "2.15-2.55",
+      "source": "D(1,4.0922,2.1503,4.8684,2.1498,4.8685,2.319,4.0923,2.3196)",
+      "span": {
+       "offset": 201,
+       "length": 9
+      }
+     },
+     {
+      "content": "normal",
+      "source": "D(1,5.4782,2.1569,6.0388,2.1559,6.0391,2.3136,5.4785,2.3145)",
+      "span": {
+       "offset": 220,
+       "length": 6
+      }
+     },
+     {
+      "content": "Vitamin D",
+      "source": "D(1,1.0381,2.4307,1.8096,2.4308,1.8096,2.5986,1.0381,2.5986)",
+      "span": {
+       "offset": 247,
+       "length": 9
+      }
+     },
+     {
+      "content": "68 nmol/L",
+      "source": "D(1,2.5731,2.4296,3.3473,2.4288,3.3475,2.6,2.5732,2.6008)",
+      "span": {
+       "offset": 266,
+       "length": 9
+      }
+     },
+     {
+      "content": "50-125",
+      "source": "D(1,4.0944,2.4292,4.6709,2.4351,4.6692,2.5999,4.0927,2.5939)",
+      "span": {
+       "offset": 285,
+       "length": 6
+      }
+     },
+     {
+      "content": "normal",
+      "source": "D(1,5.482,2.4453,6.043,2.4429,6.0436,2.5998,5.4827,2.6022)",
+      "span": {
+       "offset": 301,
+       "length": 6
+      }
+     },
+     {
+      "content": "Creatinine",
+      "source": "D(1,1.0418,2.7035,1.8483,2.7099,1.8469,2.8782,1.0404,2.8718)",
+      "span": {
+       "offset": 328,
+       "length": 10
+      }
+     },
+     {
+      "content": "71 µmol/L",
+      "source": "D(1,2.5959,2.7332,3.3434,2.7332,3.3434,2.8809,2.5959,2.8809)",
+      "span": {
+       "offset": 348,
+       "length": 9
+      }
+     },
+     {
+      "content": "45-90",
+      "source": "D(1,4.0944,2.7088,4.5781,2.7095,4.5779,2.8768,4.0941,2.876)",
+      "span": {
+       "offset": 367,
+       "length": 5
+      }
+     },
+     {
+      "content": "stable since 2025",
+      "source": "D(1,5.4783,2.7065,6.8481,2.7044,6.8484,2.883,5.4785,2.8851)",
+      "span": {
+       "offset": 382,
+       "length": 17
+      }
+     },
+     {
+      "content": "Hemoglobin",
+      "source": "D(1,1.0395,2.9871,1.9766,2.981,1.9779,3.1687,1.0407,3.1749)",
+      "span": {
+       "offset": 420,
+       "length": 10
+      }
+     },
+     {
+      "content": "128 g/L",
+      "source": "D(1,2.5753,2.9802,3.1661,2.9847,3.1647,3.1696,2.5739,3.1651)",
+      "span": {
+       "offset": 440,
+       "length": 7
+      }
+     },
+     {
+      "content": "120-160",
+      "source": "D(1,4.1006,2.9794,4.7649,2.9804,4.7646,3.1466,4.1004,3.1457)",
+      "span": {
+       "offset": 457,
+       "length": 7
+      }
+     },
+     {
+      "content": "No result needs action. The next tests are in twelve weeks.",
+      "source": "D(1,0.9852,3.3909,5.5242,3.3923,5.5242,3.5859,0.9851,3.5846)",
+      "span": {
+       "offset": 497,
+       "length": 59
+      }
+     }
+    ],
+    "sections": [
+     {
+      "span": {
+       "offset": 0,
+       "length": 556
+      },
+      "elements": [
+       "/paragraphs/0",
+       "/paragraphs/1",
+       "/tables/0",
+       "/paragraphs/21"
+      ]
+     }
+    ],
+    "tables": [
+     {
+      "rowCount": 5,
+      "columnCount": 4,
+      "cells": [
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Test",
+        "source": "D(1,0.9903,1.8423,2.5238,1.8423,2.5242,2.0961,0.9913,2.0963)",
+        "span": {
+         "offset": 90,
+         "length": 4
+        },
+        "elements": [
+         "/paragraphs/2"
+        ]
+       },
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Result",
+        "source": "D(1,2.5238,1.8423,4.0535,1.8423,4.0532,2.0959,2.5242,2.0961)",
+        "span": {
+         "offset": 104,
+         "length": 6
+        },
+        "elements": [
+         "/paragraphs/3"
+        ]
+       },
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Range",
+        "source": "D(1,4.0535,1.8423,5.4429,1.8424,5.4434,2.0957,4.0532,2.0959)",
+        "span": {
+         "offset": 120,
+         "length": 5
+        },
+        "elements": [
+         "/paragraphs/4"
+        ]
+       },
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 3,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Comment",
+        "source": "D(1,5.4429,1.8424,7.4996,1.8427,7.4993,2.0963,5.4434,2.0957)",
+        "span": {
+         "offset": 135,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/5"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Calcium",
+        "source": "D(1,0.9913,2.0963,2.5242,2.0961,2.5236,2.374,0.9909,2.3744)",
+        "span": {
+         "offset": 163,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/6"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "2.41 mmol/L",
+        "source": "D(1,2.5242,2.0961,4.0532,2.0959,4.0531,2.3739,2.5236,2.374)",
+        "span": {
+         "offset": 180,
+         "length": 11
+        },
+        "elements": [
+         "/paragraphs/7"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "2.15-2.55",
+        "source": "D(1,4.0532,2.0959,5.4434,2.0957,5.4429,2.3738,4.0531,2.3739)",
+        "span": {
+         "offset": 201,
+         "length": 9
+        },
+        "elements": [
+         "/paragraphs/8"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 3,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "normal",
+        "source": "D(1,5.4434,2.0957,7.4993,2.0963,7.4993,2.3745,5.4429,2.3738)",
+        "span": {
+         "offset": 220,
+         "length": 6
+        },
+        "elements": [
+         "/paragraphs/9"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Vitamin D",
+        "source": "D(1,0.9909,2.3744,2.5236,2.374,2.524,2.6524,0.9911,2.6529)",
+        "span": {
+         "offset": 247,
+         "length": 9
+        },
+        "elements": [
+         "/paragraphs/10"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "68 nmol/L",
+        "source": "D(1,2.5236,2.374,4.0531,2.3739,4.0533,2.6523,2.524,2.6524)",
+        "span": {
+         "offset": 266,
+         "length": 9
+        },
+        "elements": [
+         "/paragraphs/11"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "50-125",
+        "source": "D(1,4.0531,2.3739,5.4429,2.3738,5.4431,2.6521,4.0533,2.6523)",
+        "span": {
+         "offset": 285,
+         "length": 6
+        },
+        "elements": [
+         "/paragraphs/12"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 3,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "normal",
+        "source": "D(1,5.4429,2.3738,7.4993,2.3745,7.4993,2.6527,5.4431,2.6521)",
+        "span": {
+         "offset": 301,
+         "length": 6
+        },
+        "elements": [
+         "/paragraphs/13"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Creatinine",
+        "source": "D(1,0.9911,2.6529,2.524,2.6524,2.5234,2.9312,0.9908,2.9315)",
+        "span": {
+         "offset": 328,
+         "length": 10
+        },
+        "elements": [
+         "/paragraphs/14"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "71 µmol/L",
+        "source": "D(1,2.524,2.6524,4.0533,2.6523,4.0528,2.931,2.5234,2.9312)",
+        "span": {
+         "offset": 348,
+         "length": 9
+        },
+        "elements": [
+         "/paragraphs/15"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "45-90",
+        "source": "D(1,4.0533,2.6523,5.4431,2.6521,5.4431,2.9308,4.0528,2.931)",
+        "span": {
+         "offset": 367,
+         "length": 5
+        },
+        "elements": [
+         "/paragraphs/16"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 3,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "stable since 2025",
+        "source": "D(1,5.4431,2.6521,7.4993,2.6527,7.4993,2.9314,5.4431,2.9308)",
+        "span": {
+         "offset": 382,
+         "length": 17
+        },
+        "elements": [
+         "/paragraphs/17"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 4,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Hemoglobin",
+        "source": "D(1,0.9908,2.9315,2.5234,2.9312,2.5232,3.2102,0.9905,3.2108)",
+        "span": {
+         "offset": 420,
+         "length": 10
+        },
+        "elements": [
+         "/paragraphs/18"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 4,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "128 g/L",
+        "source": "D(1,2.5234,2.9312,4.0528,2.931,4.0532,3.2098,2.5232,3.2102)",
+        "span": {
+         "offset": 440,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/19"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 4,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "120-160",
+        "source": "D(1,4.0528,2.931,5.4431,2.9308,5.4428,3.2096,4.0532,3.2098)",
+        "span": {
+         "offset": 457,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/20"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 4,
+        "columnIndex": 3,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "",
+        "source": "D(1,5.4431,2.9308,7.4993,2.9314,7.4997,3.2103,5.4428,3.2096)",
+        "span": {
+         "offset": 474,
+         "length": 0
+        }
+       }
+      ],
+      "source": "D(1,0.9805,1.8302,7.479,1.8275,7.4832,3.2039,0.9753,3.2065)",
+      "span": {
+       "offset": 73,
+       "length": 421
+      }
+     }
+    ],
+    "analyzerId": "prebuilt-layout",
+    "mimeType": "application/pdf"
+   }
+  ]
+ },
+ "usage": {
+  "documentPagesStandard": 1
+ }
+}

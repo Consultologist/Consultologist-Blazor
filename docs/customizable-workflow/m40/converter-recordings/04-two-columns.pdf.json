@@ -1,0 +1,1060 @@
+{
+ "id": "recorded",
+ "status": "Succeeded",
+ "result": {
+  "analyzerId": "prebuilt-layout",
+  "apiVersion": "2025-11-01",
+  "createdAt": "2026-12-25T21:44:09Z",
+  "stringEncoding": "codePoint",
+  "warnings": [],
+  "contents": [
+   {
+    "path": "input1",
+    "markdown": "# Clinic newsletter for patients\n\nLeft column starts here. The clinic has\nmoved its blood test hours to the\nmorning. Please bring your health card\nto every visit. The pharmacy on the\nground floor closes at five. Parking is\nfree for the first hour. Left column\nends here.\n\nRight column starts here. The nurse\nline answers calls from eight to four. A\nnew physiotherapy room opens in\nApril. Flu vaccines are offered each\nautumn. Please tell us if your address\nchanges. Right column ends here.\n",
+    "kind": "document",
+    "startPageNumber": 1,
+    "endPageNumber": 1,
+    "unit": "inch",
+    "pages": [
+     {
+      "pageNumber": 1,
+      "angle": -0.0412,
+      "width": 8.5,
+      "height": 11,
+      "spans": [
+       {
+        "offset": 0,
+        "length": 490
+       }
+      ],
+      "words": [
+       {
+        "content": "Clinic",
+        "span": {
+         "offset": 2,
+         "length": 6
+        },
+        "confidence": 0.998,
+        "source": "D(1,0.9904,1.0418,1.6566,1.0444,1.657,1.2967,0.9909,1.2927)"
+       },
+       {
+        "content": "newsletter",
+        "span": {
+         "offset": 9,
+         "length": 10
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.7457,1.0447,3.0867,1.0495,3.0869,1.3037,1.7461,1.2972)"
+       },
+       {
+        "content": "for",
+        "span": {
+         "offset": 20,
+         "length": 3
+        },
+        "confidence": 0.997,
+        "source": "D(1,3.1503,1.0497,3.528,1.051,3.5281,1.3054,3.1505,1.3039)"
+       },
+       {
+        "content": "patients",
+        "span": {
+         "offset": 24,
+         "length": 8
+        },
+        "confidence": 0.997,
+        "source": "D(1,3.6001,1.0512,4.6567,1.0546,4.6567,1.3081,3.6003,1.3055)"
+       },
+       {
+        "content": "Left",
+        "span": {
+         "offset": 34,
+         "length": 4
+        },
+        "confidence": 0.997,
+        "source": "D(1,0.9852,1.535,1.2824,1.5343,1.2833,1.7195,0.9862,1.7203)"
+       },
+       {
+        "content": "column",
+        "span": {
+         "offset": 39,
+         "length": 6
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.3345,1.5342,1.8859,1.5329,1.8866,1.7179,1.3354,1.7194)"
+       },
+       {
+        "content": "starts",
+        "span": {
+         "offset": 46,
+         "length": 6
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.941,1.5328,2.3791,1.5329,2.3797,1.7178,1.9417,1.7177)"
+       },
+       {
+        "content": "here",
+        "span": {
+         "offset": 53,
+         "length": 4
+        },
+        "confidence": 0.993,
+        "source": "D(1,2.4312,1.5329,2.7713,1.5331,2.7717,1.7178,2.4318,1.7178)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 57,
+         "length": 1
+        },
+        "confidence": 0.991,
+        "source": "D(1,2.7805,1.5331,2.8111,1.5331,2.8115,1.7179,2.7809,1.7179)"
+       },
+       {
+        "content": "The",
+        "span": {
+         "offset": 59,
+         "length": 3
+        },
+        "confidence": 0.992,
+        "source": "D(1,2.8663,1.5332,3.1512,1.5339,3.1515,1.7185,2.8666,1.7179)"
+       },
+       {
+        "content": "clinic",
+        "span": {
+         "offset": 63,
+         "length": 6
+        },
+        "confidence": 0.99,
+        "source": "D(1,3.2033,1.5341,3.5985,1.5354,3.5986,1.72,3.2035,1.7187)"
+       },
+       {
+        "content": "has",
+        "span": {
+         "offset": 70,
+         "length": 3
+        },
+        "confidence": 0.997,
+        "source": "D(1,3.6505,1.5356,3.9263,1.5365,3.9263,1.721,3.6506,1.7201)"
+       },
+       {
+        "content": "moved",
+        "span": {
+         "offset": 74,
+         "length": 5
+        },
+        "confidence": 0.997,
+        "source": "D(1,0.9852,1.759,1.5036,1.7573,1.5045,1.943,0.9862,1.9438)"
+       },
+       {
+        "content": "its",
+        "span": {
+         "offset": 80,
+         "length": 3
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.5654,1.7571,1.7413,1.7566,1.742,1.9426,1.5662,1.9429)"
+       },
+       {
+        "content": "blood",
+        "span": {
+         "offset": 84,
+         "length": 5
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.7968,1.7564,2.2072,1.756,2.2078,1.9419,1.7975,1.9425)"
+       },
+       {
+        "content": "test",
+        "span": {
+         "offset": 90,
+         "length": 4
+        },
+        "confidence": 0.992,
+        "source": "D(1,2.2659,1.756,2.5621,1.7558,2.5625,1.9413,2.2664,1.9418)"
+       },
+       {
+        "content": "hours",
+        "span": {
+         "offset": 95,
+         "length": 5
+        },
+        "confidence": 0.988,
+        "source": "D(1,2.6115,1.7557,3.0374,1.7563,3.0376,1.9405,2.6119,1.9412)"
+       },
+       {
+        "content": "to",
+        "span": {
+         "offset": 101,
+         "length": 2
+        },
+        "confidence": 0.976,
+        "source": "D(1,3.0837,1.7564,3.238,1.7567,3.2381,1.9401,3.0839,1.9404)"
+       },
+       {
+        "content": "the",
+        "span": {
+         "offset": 104,
+         "length": 3
+        },
+        "confidence": 0.98,
+        "source": "D(1,3.2843,1.7568,3.5527,1.7573,3.5527,1.9396,3.2844,1.94)"
+       },
+       {
+        "content": "morning",
+        "span": {
+         "offset": 108,
+         "length": 7
+        },
+        "confidence": 0.989,
+        "source": "D(1,0.9868,1.9755,1.6187,1.9749,1.6195,2.1745,0.9878,2.1758)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 115,
+         "length": 1
+        },
+        "confidence": 0.991,
+        "source": "D(1,1.6352,1.9749,1.6681,1.9748,1.6689,2.1744,1.636,2.1744)"
+       },
+       {
+        "content": "Please",
+        "span": {
+         "offset": 117,
+         "length": 6
+        },
+        "confidence": 0.985,
+        "source": "D(1,1.7339,1.9748,2.2177,1.9744,2.2184,2.1735,1.7347,2.1742)"
+       },
+       {
+        "content": "bring",
+        "span": {
+         "offset": 124,
+         "length": 5
+        },
+        "confidence": 0.997,
+        "source": "D(1,2.2737,1.9744,2.6588,1.9743,2.6593,2.1731,2.2743,2.1734)"
+       },
+       {
+        "content": "your",
+        "span": {
+         "offset": 130,
+         "length": 4
+        },
+        "confidence": 0.992,
+        "source": "D(1,2.7115,1.9743,3.0669,1.9742,3.0672,2.1728,2.7119,2.173)"
+       },
+       {
+        "content": "health",
+        "span": {
+         "offset": 135,
+         "length": 6
+        },
+        "confidence": 0.993,
+        "source": "D(1,3.1097,1.9742,3.5903,1.9742,3.5904,2.1729,3.11,2.1728)"
+       },
+       {
+        "content": "card",
+        "span": {
+         "offset": 142,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,3.6396,1.9743,3.9885,1.9743,3.9885,2.173,3.6398,2.1729)"
+       },
+       {
+        "content": "to",
+        "span": {
+         "offset": 147,
+         "length": 2
+        },
+        "confidence": 0.996,
+        "source": "D(1,0.98,2.2021,1.1393,2.2018,1.1403,2.396,0.981,2.3959)"
+       },
+       {
+        "content": "every",
+        "span": {
+         "offset": 150,
+         "length": 5
+        },
+        "confidence": 0.992,
+        "source": "D(1,1.1914,2.2017,1.6238,2.2008,1.6246,2.3962,1.1923,2.396)"
+       },
+       {
+        "content": "visit",
+        "span": {
+         "offset": 156,
+         "length": 5
+        },
+        "confidence": 0.962,
+        "source": "D(1,1.6759,2.2007,1.9848,2.2003,1.9854,2.3963,1.6766,2.3962)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 161,
+         "length": 1
+        },
+        "confidence": 0.985,
+        "source": "D(1,1.9913,2.2003,2.0238,2.2003,2.0244,2.3963,1.9919,2.3963)"
+       },
+       {
+        "content": "The",
+        "span": {
+         "offset": 163,
+         "length": 3
+        },
+        "confidence": 0.986,
+        "source": "D(1,2.0791,2.2003,2.362,2.2003,2.3625,2.3962,2.0797,2.3962)"
+       },
+       {
+        "content": "pharmacy",
+        "span": {
+         "offset": 167,
+         "length": 8
+        },
+        "confidence": 0.984,
+        "source": "D(1,2.4172,2.2003,3.1911,2.2012,3.1914,2.3956,2.4177,2.3961)"
+       },
+       {
+        "content": "on",
+        "span": {
+         "offset": 176,
+         "length": 2
+        },
+        "confidence": 0.935,
+        "source": "D(1,3.2334,2.2013,3.4188,2.2017,3.4189,2.3954,3.2336,2.3956)"
+       },
+       {
+        "content": "the",
+        "span": {
+         "offset": 179,
+         "length": 3
+        },
+        "confidence": 0.932,
+        "source": "D(1,3.4675,2.2018,3.7374,2.2024,3.7374,2.3951,3.4676,2.3954)"
+       },
+       {
+        "content": "ground",
+        "span": {
+         "offset": 183,
+         "length": 6
+        },
+        "confidence": 0.999,
+        "source": "D(1,0.9852,2.4287,1.5224,2.4252,1.5232,2.62,0.9862,2.6229)"
+       },
+       {
+        "content": "floor",
+        "span": {
+         "offset": 190,
+         "length": 5
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.5774,2.4249,1.9333,2.4226,1.934,2.6178,1.5782,2.6197)"
+       },
+       {
+        "content": "closes",
+        "span": {
+         "offset": 196,
+         "length": 6
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.9754,2.4224,2.4446,2.4209,2.4451,2.6166,1.9761,2.6177)"
+       },
+       {
+        "content": "at",
+        "span": {
+         "offset": 203,
+         "length": 2
+        },
+        "confidence": 0.998,
+        "source": "D(1,2.4964,2.4207,2.6517,2.4202,2.6522,2.6161,2.4969,2.6165)"
+       },
+       {
+        "content": "five",
+        "span": {
+         "offset": 206,
+         "length": 4
+        },
+        "confidence": 0.99,
+        "source": "D(1,2.697,2.4201,2.9721,2.4194,2.9724,2.6156,2.6975,2.616)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 210,
+         "length": 1
+        },
+        "confidence": 0.99,
+        "source": "D(1,2.985,2.4194,3.0174,2.4194,3.0177,2.6156,2.9854,2.6156)"
+       },
+       {
+        "content": "Parking",
+        "span": {
+         "offset": 212,
+         "length": 7
+        },
+        "confidence": 0.978,
+        "source": "D(1,3.0821,2.4194,3.6452,2.4193,3.6453,2.6159,3.0824,2.6156)"
+       },
+       {
+        "content": "is",
+        "span": {
+         "offset": 220,
+         "length": 2
+        },
+        "confidence": 0.996,
+        "source": "D(1,3.7002,2.4193,3.8329,2.4193,3.8329,2.616,3.7003,2.616)"
+       },
+       {
+        "content": "free",
+        "span": {
+         "offset": 223,
+         "length": 4
+        },
+        "confidence": 0.993,
+        "source": "D(1,0.98,2.6461,1.2907,2.6435,1.2917,2.8306,0.981,2.8319)"
+       },
+       {
+        "content": "for",
+        "span": {
+         "offset": 228,
+         "length": 3
+        },
+        "confidence": 0.978,
+        "source": "D(1,1.3436,2.6431,1.5611,2.6413,1.5619,2.8294,1.3445,2.8304)"
+       },
+       {
+        "content": "the",
+        "span": {
+         "offset": 232,
+         "length": 3
+        },
+        "confidence": 0.986,
+        "source": "D(1,1.5984,2.6409,1.8438,2.6389,1.8445,2.8282,1.5992,2.8292)"
+       },
+       {
+        "content": "first",
+        "span": {
+         "offset": 236,
+         "length": 5
+        },
+        "confidence": 0.992,
+        "source": "D(1,1.8966,2.6387,2.2012,2.6384,2.2017,2.828,1.8973,2.8281)"
+       },
+       {
+        "content": "hour",
+        "span": {
+         "offset": 242,
+         "length": 4
+        },
+        "confidence": 0.967,
+        "source": "D(1,2.254,2.6384,2.6051,2.6381,2.6055,2.8278,2.2545,2.8279)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 246,
+         "length": 1
+        },
+        "confidence": 0.979,
+        "source": "D(1,2.6082,2.6381,2.6393,2.638,2.6397,2.8278,2.6086,2.8278)"
+       },
+       {
+        "content": "Left",
+        "span": {
+         "offset": 248,
+         "length": 4
+        },
+        "confidence": 0.936,
+        "source": "D(1,2.7046,2.638,2.9873,2.6396,2.9876,2.8286,2.7049,2.8277)"
+       },
+       {
+        "content": "column",
+        "span": {
+         "offset": 253,
+         "length": 6
+        },
+        "confidence": 0.982,
+        "source": "D(1,3.0339,2.6399,3.615,2.6436,3.615,2.8307,3.0342,2.8287)"
+       },
+       {
+        "content": "ends",
+        "span": {
+         "offset": 260,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,0.9868,2.8711,1.3574,2.867,1.358,3.045,0.9878,3.0497)"
+       },
+       {
+        "content": "here",
+        "span": {
+         "offset": 265,
+         "length": 4
+        },
+        "confidence": 0.999,
+        "source": "D(1,1.4087,2.8662,1.7522,2.8602,1.7523,3.0384,1.4092,3.0442)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 269,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.7613,2.86,1.8065,2.8592,1.8065,3.0374,1.7613,3.0382)"
+       },
+       {
+        "content": "Right",
+        "span": {
+         "offset": 272,
+         "length": 5
+        },
+        "confidence": 0.998,
+        "source": "D(1,4.5032,1.5363,4.9052,1.5367,4.9052,1.7269,4.5032,1.7268)"
+       },
+       {
+        "content": "column",
+        "span": {
+         "offset": 278,
+         "length": 6
+        },
+        "confidence": 0.998,
+        "source": "D(1,4.9555,1.5368,5.5083,1.5372,5.5083,1.7269,4.9555,1.7269)"
+       },
+       {
+        "content": "starts",
+        "span": {
+         "offset": 285,
+         "length": 6
+        },
+        "confidence": 0.998,
+        "source": "D(1,5.568,1.5373,6.0046,1.5374,6.0046,1.7263,5.568,1.7268)"
+       },
+       {
+        "content": "here",
+        "span": {
+         "offset": 292,
+         "length": 4
+        },
+        "confidence": 0.995,
+        "source": "D(1,6.058,1.5374,6.3973,1.5374,6.3973,1.7258,6.058,1.7262)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 296,
+         "length": 1
+        },
+        "confidence": 0.992,
+        "source": "D(1,6.4035,1.5374,6.4381,1.5374,6.4381,1.7257,6.4035,1.7258)"
+       },
+       {
+        "content": "The",
+        "span": {
+         "offset": 298,
+         "length": 3
+        },
+        "confidence": 0.992,
+        "source": "D(1,6.4915,1.5373,6.7773,1.5372,6.7773,1.7249,6.4915,1.7256)"
+       },
+       {
+        "content": "nurse",
+        "span": {
+         "offset": 302,
+         "length": 5
+        },
+        "confidence": 0.997,
+        "source": "D(1,6.8339,1.5372,7.2673,1.5369,7.2673,1.7238,6.8339,1.7248)"
+       },
+       {
+        "content": "line",
+        "span": {
+         "offset": 308,
+         "length": 4
+        },
+        "confidence": 0.997,
+        "source": "D(1,4.499,1.7545,4.7712,1.7546,4.7712,1.9478,4.499,1.9475)"
+       },
+       {
+        "content": "answers",
+        "span": {
+         "offset": 313,
+         "length": 7
+        },
+        "confidence": 0.998,
+        "source": "D(1,4.8289,1.7546,5.4629,1.7549,5.4629,1.9487,4.8289,1.9479)"
+       },
+       {
+        "content": "calls",
+        "span": {
+         "offset": 321,
+         "length": 5
+        },
+        "confidence": 0.999,
+        "source": "D(1,5.5141,1.7549,5.8472,1.755,5.8472,1.9488,5.5141,1.9487)"
+       },
+       {
+        "content": "from",
+        "span": {
+         "offset": 327,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,5.8952,1.755,6.2442,1.755,6.2442,1.9488,5.8952,1.9488)"
+       },
+       {
+        "content": "eight",
+        "span": {
+         "offset": 332,
+         "length": 5
+        },
+        "confidence": 0.993,
+        "source": "D(1,6.3051,1.7551,6.699,1.755,6.699,1.9487,6.3051,1.9488)"
+       },
+       {
+        "content": "to",
+        "span": {
+         "offset": 338,
+         "length": 2
+        },
+        "confidence": 0.995,
+        "source": "D(1,6.7406,1.755,6.8943,1.755,6.8943,1.9485,6.7406,1.9486)"
+       },
+       {
+        "content": "four",
+        "span": {
+         "offset": 341,
+         "length": 4
+        },
+        "confidence": 0.994,
+        "source": "D(1,6.9423,1.755,7.2626,1.7549,7.2626,1.9481,6.9423,1.9484)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 345,
+         "length": 1
+        },
+        "confidence": 0.998,
+        "source": "D(1,7.2658,1.7549,7.2978,1.7549,7.2978,1.9481,7.2658,1.9481)"
+       },
+       {
+        "content": "A",
+        "span": {
+         "offset": 347,
+         "length": 1
+        },
+        "confidence": 0.995,
+        "source": "D(1,7.3426,1.7549,7.4707,1.7549,7.4707,1.9479,7.3426,1.948)"
+       },
+       {
+        "content": "new",
+        "span": {
+         "offset": 349,
+         "length": 3
+        },
+        "confidence": 0.999,
+        "source": "D(1,4.499,1.9858,4.8135,1.9849,4.8135,2.1794,4.499,2.1808)"
+       },
+       {
+        "content": "physiotherapy",
+        "span": {
+         "offset": 353,
+         "length": 13
+        },
+        "confidence": 0.996,
+        "source": "D(1,4.8713,1.9848,5.9657,1.9829,5.9657,2.1752,4.8713,2.1791)"
+       },
+       {
+        "content": "room",
+        "span": {
+         "offset": 367,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,6.0203,1.9829,6.399,1.983,6.399,2.1743,6.0203,2.175)"
+       },
+       {
+        "content": "opens",
+        "span": {
+         "offset": 372,
+         "length": 5
+        },
+        "confidence": 0.99,
+        "source": "D(1,6.4568,1.9831,6.9157,1.9838,6.9157,2.1739,6.4568,2.1742)"
+       },
+       {
+        "content": "in",
+        "span": {
+         "offset": 378,
+         "length": 2
+        },
+        "confidence": 0.996,
+        "source": "D(1,6.9703,1.9839,7.1179,1.9841,7.1179,2.1737,6.9703,2.1738)"
+       },
+       {
+        "content": "April",
+        "span": {
+         "offset": 381,
+         "length": 5
+        },
+        "confidence": 0.981,
+        "source": "D(1,4.4949,2.2003,4.8502,2.1996,4.8502,2.3955,4.4949,2.3968)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 386,
+         "length": 1
+        },
+        "confidence": 0.986,
+        "source": "D(1,4.8662,2.1995,4.8982,2.1995,4.8982,2.3954,4.8662,2.3955)"
+       },
+       {
+        "content": "Flu",
+        "span": {
+         "offset": 388,
+         "length": 3
+        },
+        "confidence": 0.985,
+        "source": "D(1,4.959,2.1994,5.1671,2.1989,5.1671,2.3944,4.959,2.3951)"
+       },
+       {
+        "content": "vaccines",
+        "span": {
+         "offset": 392,
+         "length": 8
+        },
+        "confidence": 0.997,
+        "source": "D(1,5.2215,2.1988,5.8873,2.1971,5.8873,2.391,5.2215,2.3942)"
+       },
+       {
+        "content": "are",
+        "span": {
+         "offset": 401,
+         "length": 3
+        },
+        "confidence": 0.998,
+        "source": "D(1,5.9385,2.197,6.1849,2.1963,6.185,2.3894,5.9385,2.3907)"
+       },
+       {
+        "content": "offered",
+        "span": {
+         "offset": 405,
+         "length": 7
+        },
+        "confidence": 0.997,
+        "source": "D(1,6.2394,2.1962,6.7803,2.1944,6.7803,2.3854,6.2394,2.3891)"
+       },
+       {
+        "content": "each",
+        "span": {
+         "offset": 413,
+         "length": 4
+        },
+        "confidence": 0.997,
+        "source": "D(1,6.8315,2.1942,7.2092,2.1929,7.2092,2.3823,6.8315,2.385)"
+       },
+       {
+        "content": "autumn",
+        "span": {
+         "offset": 418,
+         "length": 6
+        },
+        "confidence": 0.976,
+        "source": "D(1,4.4949,2.421,5.0915,2.4202,5.0915,2.6148,4.4949,2.6137)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 424,
+         "length": 1
+        },
+        "confidence": 0.983,
+        "source": "D(1,5.1045,2.4202,5.1369,2.4202,5.1369,2.6149,5.1045,2.6148)"
+       },
+       {
+        "content": "Please",
+        "span": {
+         "offset": 426,
+         "length": 6
+        },
+        "confidence": 0.969,
+        "source": "D(1,5.2017,2.4201,5.6914,2.4195,5.6914,2.6153,5.2017,2.615)"
+       },
+       {
+        "content": "tell",
+        "span": {
+         "offset": 433,
+         "length": 4
+        },
+        "confidence": 0.993,
+        "source": "D(1,5.74,2.4195,5.9735,2.4192,5.9735,2.615,5.74,2.6153)"
+       },
+       {
+        "content": "us",
+        "span": {
+         "offset": 438,
+         "length": 2
+        },
+        "confidence": 0.993,
+        "source": "D(1,6.0286,2.4192,6.2004,2.419,6.2004,2.6148,6.0286,2.615)"
+       },
+       {
+        "content": "if",
+        "span": {
+         "offset": 441,
+         "length": 2
+        },
+        "confidence": 0.98,
+        "source": "D(1,6.2523,2.4189,6.3625,2.4188,6.3626,2.6147,6.2523,2.6148)"
+       },
+       {
+        "content": "your",
+        "span": {
+         "offset": 444,
+         "length": 4
+        },
+        "confidence": 0.94,
+        "source": "D(1,6.395,2.4188,6.7484,2.4185,6.7484,2.6133,6.395,2.6146)"
+       },
+       {
+        "content": "address",
+        "span": {
+         "offset": 449,
+         "length": 7
+        },
+        "confidence": 0.994,
+        "source": "D(1,6.7906,2.4185,7.4001,2.418,7.4001,2.6108,6.7906,2.6132)"
+       },
+       {
+        "content": "changes",
+        "span": {
+         "offset": 457,
+         "length": 7
+        },
+        "confidence": 0.971,
+        "source": "D(1,4.499,2.6418,5.1439,2.6414,5.1439,2.8401,4.499,2.8405)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 464,
+         "length": 1
+        },
+        "confidence": 0.985,
+        "source": "D(1,5.1537,2.6413,5.1865,2.6413,5.1865,2.84,5.1538,2.8401)"
+       },
+       {
+        "content": "Right",
+        "span": {
+         "offset": 466,
+         "length": 5
+        },
+        "confidence": 0.973,
+        "source": "D(1,5.252,2.6413,5.6481,2.641,5.6481,2.8391,5.252,2.84)"
+       },
+       {
+        "content": "column",
+        "span": {
+         "offset": 472,
+         "length": 6
+        },
+        "confidence": 0.997,
+        "source": "D(1,5.6972,2.641,6.2471,2.6406,6.2471,2.8374,5.6972,2.839)"
+       },
+       {
+        "content": "ends",
+        "span": {
+         "offset": 479,
+         "length": 4
+        },
+        "confidence": 0.994,
+        "source": "D(1,6.3028,2.6405,6.6727,2.6402,6.6727,2.8352,6.3028,2.8371)"
+       },
+       {
+        "content": "here",
+        "span": {
+         "offset": 484,
+         "length": 4
+        },
+        "confidence": 0.997,
+        "source": "D(1,6.7284,2.6402,7.0655,2.6399,7.0655,2.8332,6.7284,2.835)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 488,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,7.0754,2.6399,7.1179,2.6399,7.1179,2.833,7.0754,2.8332)"
+       }
+      ],
+      "lines": [
+       {
+        "content": "Clinic newsletter for patients",
+        "source": "D(1,0.9904,1.0418,4.6576,1.0546,4.6567,1.3094,0.9895,1.2966)",
+        "span": {
+         "offset": 2,
+         "length": 30
+        }
+       },
+       {
+        "content": "Left column starts here. The clinic has",
+        "source": "D(1,0.9852,1.5325,3.9263,1.5331,3.9263,1.721,0.9852,1.7203)",
+        "span": {
+         "offset": 34,
+         "length": 39
+        }
+       },
+       {
+        "content": "moved its blood test hours to the",
+        "source": "D(1,0.9852,1.7576,3.5527,1.7549,3.5527,1.9398,0.9855,1.9438)",
+        "span": {
+         "offset": 74,
+         "length": 33
+        }
+       },
+       {
+        "content": "morning. Please bring your health card",
+        "source": "D(1,0.9868,1.9755,3.9885,1.9727,3.9887,2.173,0.9869,2.1758)",
+        "span": {
+         "offset": 108,
+         "length": 38
+        }
+       },
+       {
+        "content": "to every visit. The pharmacy on the",
+        "source": "D(1,0.98,2.2003,3.7374,2.2003,3.7374,2.3963,0.98,2.3963)",
+        "span": {
+         "offset": 147,
+         "length": 35
+        }
+       },
+       {
+        "content": "ground floor closes at five. Parking is",
+        "source": "D(1,0.9852,2.424,3.8329,2.4192,3.8334,2.616,0.9857,2.6229)",
+        "span": {
+         "offset": 183,
+         "length": 39
+        }
+       },
+       {
+        "content": "free for the first hour. Left column",
+        "source": "D(1,0.98,2.6387,3.615,2.6376,3.6151,2.8307,0.9801,2.8319)",
+        "span": {
+         "offset": 223,
+         "length": 36
+        }
+       },
+       {
+        "content": "ends here.",
+        "source": "D(1,0.9852,2.8711,1.8065,2.8592,1.8091,3.0385,0.9878,3.0503)",
+        "span": {
+         "offset": 260,
+         "length": 10
+        }
+       },
+       {
+        "content": "Right column starts here. The nurse",
+        "source": "D(1,4.5032,1.5363,7.2674,1.5367,7.2673,1.7272,4.5032,1.7268)",
+        "span": {
+         "offset": 272,
+         "length": 35
+        }
+       },
+       {
+        "content": "line answers calls from eight to four. A",
+        "source": "D(1,4.499,1.7545,7.4707,1.7549,7.4707,1.949,4.499,1.9486)",
+        "span": {
+         "offset": 308,
+         "length": 40
+        }
+       },
+       {
+        "content": "new physiotherapy room opens in",
+        "source": "D(1,4.499,1.9857,7.1179,1.9819,7.1184,2.1737,4.499,2.1808)",
+        "span": {
+         "offset": 349,
+         "length": 31
+        }
+       },
+       {
+        "content": "April. Flu vaccines are offered each",
+        "source": "D(1,4.4943,2.2003,7.2092,2.1929,7.2098,2.3894,4.4949,2.3968)",
+        "span": {
+         "offset": 381,
+         "length": 36
+        }
+       },
+       {
+        "content": "autumn. Please tell us if your address",
+        "source": "D(1,4.4947,2.4207,7.4001,2.4178,7.4003,2.6136,4.4949,2.6165)",
+        "span": {
+         "offset": 418,
+         "length": 38
+        }
+       },
+       {
+        "content": "changes. Right column ends here.",
+        "source": "D(1,4.499,2.6418,7.1179,2.6399,7.1181,2.8387,4.499,2.8405)",
+        "span": {
+         "offset": 457,
+         "length": 32
+        }
+       }
+      ]
+     }
+    ],
+    "paragraphs": [
+     {
+      "role": "title",
+      "content": "Clinic newsletter for patients",
+      "source": "D(1,0.9904,1.0418,4.6576,1.0546,4.6567,1.3094,0.9895,1.2966)",
+      "span": {
+       "offset": 0,
+       "length": 32
+      }
+     },
+     {
+      "content": "Left column starts here. The clinic has moved its blood test hours to the morning. Please bring your health card to every visit. The pharmacy on the ground floor closes at five. Parking is free for the first hour. Left column ends here.",
+      "source": "D(1,0.9802,1.5325,3.9889,1.5332,3.9885,3.051,0.9798,3.0503)",
+      "span": {
+       "offset": 34,
+       "length": 236
+      }
+     },
+     {
+      "content": "Right column starts here. The nurse line answers calls from eight to four. A new physiotherapy room opens in April. Flu vaccines are offered each autumn. Please tell us if your address changes. Right column ends here.",
+      "source": "D(1,4.4944,1.5363,7.4708,1.5367,7.4706,2.8409,4.4943,2.8405)",
+      "span": {
+       "offset": 272,
+       "length": 217
+      }
+     }
+    ],
+    "sections": [
+     {
+      "span": {
+       "offset": 0,
+       "length": 489
+      },
+      "elements": [
+       "/paragraphs/0",
+       "/paragraphs/1",
+       "/paragraphs/2"
+      ]
+     }
+    ],
+    "analyzerId": "prebuilt-layout",
+    "mimeType": "application/pdf"
+   }
+  ]
+ },
+ "usage": {
+  "documentPagesStandard": 1
+ }
+}
