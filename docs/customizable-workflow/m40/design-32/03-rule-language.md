@@ -400,7 +400,14 @@ repository. The status of the last medication:
   "must have one type" (`producers.md`, the decisions of 2026-12-06).
 - **Every other `reduce` is refused at publish, with a sentence that says so:** one whose
   start is text, a boolean, a list, an object or `null`, and one whose rule can give `null`.
-  A list that can hold `null` is filtered first, or the rule guards it with an `if`.
+  A list that can hold `null` is filtered first (R597; a guard with an `if` inside the rule
+  is no longer enough).
+- **A `reduce` whose list's element type allows `null` is refused at publish** (R597). The
+  author filters the list first. Without this the refusal above caught little, since an
+  arithmetic operation's result is never nullable for typing.
+- **At run time an operand that is not a list gives what a `null` list gives, and a `reduce`
+  whose start or rule gives `null` gives `null`** (R600). A `missing_some` whose minimum is
+  above its number of paths is refused at publish.
 - **The result of `reduce` is a `number`, never an `integer`,** as every arithmetic result at
   31. It cannot fill a leaf that requires a whole number.
 - **On a `null` list `reduce` gives `null`; on an empty list it gives the starting value**
@@ -975,7 +982,7 @@ has no formatter.
 | a `matches` pattern | 200 code points | publish refuses | 31 part 03 § 5.3 |
 | a counted repetition in a pattern | 100 | publish refuses | 31 part 03 § 5.3 |
 | the text `matches` or `has_word` searches | 1 MiB | the node that owns the rule fails at run time | 31 part 03 §§ 5.3 and 11.3 |
-| the time of one `matches` or `has_word` evaluation | an engine setting, 2 seconds by default | the node or condition that owns it fails | 31 part 03 § 5.3 |
+| the time of all `matches` and `has_word` work in one evaluation of a rule | an engine setting, 2 seconds by default | the node or condition that owns it fails | R591, which changes 31 part 03 § 5.3: the limit is no longer for each pattern, so a list operation cannot multiply it |
 
 - **The bounds are spec constants,** published as `bounds.json` and never set by a package or a
   deployment. `jsonDepth` and `expressionNodes` are checked before any other parsing

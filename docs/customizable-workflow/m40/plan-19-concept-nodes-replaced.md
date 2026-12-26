@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 10 in one plan. An independent reviewer read it and counted the fixtures by script; its fifteen findings are applied, and the owner's rulings R550 to R575 are in place of the draft's open points. R552 cut the area into two pull requests; this is the second. A second independent reviewer, who wrote neither plan, then read this one after its revision: twenty findings, three high. All are applied, with the owner's rulings R576 to R580. No point is open. **Three blocks wait on the other agent and are needed before this plan is approved (R580):** see *Owner actions*. The section *Revisions* at the end lists what changed.
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 10 in one plan. An independent reviewer read it and counted the fixtures by script; its fifteen findings are applied, and the owner's rulings R550 to R575 are in place of the draft's open points. R552 cut the area into two pull requests; this is the second. A second independent reviewer, who wrote neither plan, then read this one after its revision: twenty findings, three high. All are applied, with the owner's rulings R576 to R580. No point is open. Area 11's plans were then written (`plan-20-list-operations.md`, `plan-21-formatter.md`), and what this plan carried to them is settled (R583, R585 to R587): the propose route's assembly is rewritten for R586, and the hand-written files are in the formatter's stored form. **Three blocks wait on the other agent and are needed before this plan is approved (R580):** see *Owner actions*. The section *Revisions* at the end lists what changed.
 
 ## Context
 
@@ -20,16 +20,17 @@ The build is run by factoryctl as area 10 of build `m40`, on branch `m40-area-10
 
 **Tech Stack:** .NET 10, xUnit, NSubstitute, bUnit, Playwright. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/04-nodes-and-producers.md` §§ 3.3, 4, 5 and 6; `03-rule-language.md` §§ 3.3, 4.1 to 4.4, 5.2 and 5.4; `05-loops-functions-gates.md` §§ 2.3 to 2.5; `01-files-and-members.md` § 17; `09-migration-and-switch.md` §§ 4.11 (step 61) and 7; `producers.md`, rounds 9 and 10; `migration-round.md`, A14; `plan-13`, `plan-15`, `plan-16`; `design-rulings.md`, R39, R56, R71, R104, R138 to R140, R196, R221, R227, R235, R236, R249, R250, R264, R486, R489, R494, R496, R504, R511, R517 to R519, R523, R550 to R583.
+**Spec:** `docs/customizable-workflow/m40/design-32/04-nodes-and-producers.md` §§ 3.3, 4, 5 and 6; `03-rule-language.md` §§ 3.3, 4.1 to 4.4, 5.2 and 5.4; `05-loops-functions-gates.md` §§ 2.3 to 2.5; `01-files-and-members.md` § 17; `09-migration-and-switch.md` §§ 4.11 (step 61) and 7; `producers.md`, rounds 9 and 10; `migration-round.md`, A14; `plan-13`, `plan-15`, `plan-16`; `design-rulings.md`, R39, R56, R71, R104, R138 to R140, R196, R221, R227, R235, R236, R249, R250, R264, R486, R489, R494, R496, R504, R511, R517 to R519, R523, R550 to R599.
 
-**What this plan needs from area 11.** Area 11 has no plan yet. Each line is a requirement on it; one that area 11 does not supply is a **block** here.
+**What this plan needs from area 11, and where it is met.** Area 11 is two plans, built before this one (R551, R584): `plan-20-list-operations.md` and `plan-21-formatter.md`. Each line below is met there; one that area 11's build does not supply is a **block** here.
 
-- The operations `filter`, `map`, `first`, `some` and `merge` (part 03 §§ 4.2 to 4.4), with `first` listed in `requires.operations`. From 31: `object`, `if`, `and`, `or`, `!`, `===`, `!==`, `in`, `lower`, `trim`. A rule here that needs any other operation is a **block**.
-- `object` as the inner rule of a `map`, with the target's item format passed through the `map`, and through an `if` inside it. At 31 `object` is allowed only where a format is expected (`BuildObject`, A04-008).
-- `item.parent` across two nested list operations: a `map` over findings, a `filter` over candidates, and a `filter` over `item.parent.value.codes`.
-- `in` with a `map`'s result as its list (the `match` filter below).
-- `onEmpty` on a `computed` node, and P32's empty-object rule for a computed value. Part 09's step 42 put `onEmpty` on `computed` in slice 3; **area 11's plan builds the member (R583)**, so it exists when this plan is built and the 22 final nodes write `accept` (R576). Area 11's plan is not written yet: until it is, a `computed` node with no `onEmpty` member is a **block** for this plan, not a case to write around.
-- The limits of part 03 § 12: the detect assembly nests to about 27 JSON levels against a bound of 32. Not measured.
+- The operations `filter`, `map`, `first`, `some` and `merge` (part 03 §§ 4.2 to 4.4), with `first` listed in `requires.operations` (plan-20, Tasks 2 to 6). From 31: `object`, `if`, `and`, `or`, `!`, `===`, `!==`, `in`, `lower`, `trim`. A rule here that needs any other operation is a **block**.
+- `object` as the inner rule of a `map`, with the target's item format passed through the `map`, and through an `if` inside it (plan-20, D6).
+- `item.parent` across two nested list operations: a `map` over findings, a `filter` over candidates, and a `filter` over `item.parent.value.codes` (plan-20, D3 and D7).
+- `in` with a `map`'s result as its list, the `match` filter below (plan-20, Task 3; no code change is expected).
+- `onEmpty` on a `computed` node, and P32's empty-object rule for a computed value (R583; plan-20, D13). The 22 final nodes write `accept` (R576).
+- The limits of part 03 § 12: the detect assembly nests to about 26 JSON levels against a bound of 32 (counted by hand by area 11's reviewer; plan-20 tests a rule of depth 32).
+- **The formatter's stored form** (plan-21). Every hand-written file here is written in it, with its derived members: step 46 does not reach these files (R561, R579).
 
 ## Global Constraints
 
@@ -148,14 +149,26 @@ The assembly is a `map` over `chosen` whose inner rule is an `if` around two `ob
    lookup     retrieve   using snomed_search; with.term names item.value; onEmpty accept
    match      computed   concept_entry: one concept                                          (returns)
 <id>_lookup's own format is concept_entry_list
-<id>          computed   concept_list, from the loop's .items, each concept rebuilt with object
+<id>          computed   concept_list: a merge of two maps, each concept built with object (R586)
 ```
 
 - **The match is exact after `lower` and `trim` on both sides,** against a candidate's `term`, its `full_name` and each of its `synonyms`. Several equal: the first in the service's order. No fuzzy match and no agent (round 9).
 - **`lookup`'s `onEmpty` is `accept`:** a search that finds nothing is an unmatched term and never a failed job.
 - **`match`** gives the matched candidate's `term`, `type`, `id` and `is_active` with `is_snomed_concept` `true`; or, with no match, the proposed term with `""`, `null`, `false` and `false`. `source` is the literal for the outer node's id. `support` is `null` (R555).
-- **A term beyond the bound is kept.** The loop leaves it `not_run` in `.items` (part 05 § 2.3), so the assembly reads `.items` and not `.value`: a completed item gives a concept rebuilt from its `value`; any other gives an unmatched concept made from the item's own element.
-- **Each concept is rebuilt member by member with `object`.** `match`'s value is typed by the name `concept_entry`, and `concept_list`'s item is an unnamed object. Two names fit only when equal, and a named value does not fit an unnamed object of the same shape (plan-14, D8 and D9; `V31/FormatTypes.cs:75-83, 736-760`). So the assembly never places an item's `value` whole: it writes `object` with `term` from `item.value.value.term`, and so on for the seven members. How the checker types a member read through `item.value.value`, which is `null` unless the item completed, is not verified (`BuildObject` refuses a nullable field where the property is not, `V31/ExpressionChecker.Operations.cs:463-494`): a **block** if refused, and carried to area 11's plan.
+- **A term beyond the bound is kept.** The loop leaves it `not_run` in `.items` (part 05 § 2.3), and it is no part of the loop's `.value`.
+- **The assembly is a `merge` of two lists (R586).** The first is a `map` over the loop's `.value`, the list of completed `match` values: its elements are not nullable, so each member is read plainly as `item.value.term` and so on. The second is a `map` over `filter(<loop>.items, item.value.state !== "completed")`, which builds an unmatched concept from the item's own element, `item.value.item.value`, the proposed term, which is not nullable. So the matched concepts come first, in the loop's order, and the terms the loop did not reach, or whose item failed, come last. No rule reads through an item's nullable `value`: the checker does not narrow a type by a test beside it (plan-20, D5).
+- **Each concept is built member by member with `object`.** `match`'s value is typed by the name `concept_entry`, and `concept_list`'s item is an unnamed object. Two names fit only when equal, and a named value does not fit an unnamed object of the same shape (plan-14, D8 and D9; `V31/FormatTypes.cs:75-83, 736-760`). So neither `map` places a value whole: each writes `object` with the seven members. An unmatched concept's are the term, `""`, `null`, `false` and `false`, the literal `source`, and `support` `null` (R554, R555, R567).
+
+The assembly, stored (`<loop>` is `node.<id>_lookup`; the second `object` is abridged to two members here):
+
+```json
+{ "object": { "concepts": { "merge": [
+    { "map": [ { "var": "node.<id>_lookup.value" },
+               { "object": { "term": { "var": "item.value.term" }, "type": { "var": "item.value.type" } } } ] },
+    { "map": [ { "filter": [ { "var": "node.<id>_lookup.items" },
+                             { "!==": [ { "var": "item.value.state" }, "completed" ] } ] },
+               { "object": { "term": { "var": "item.value.item.value" }, "type": "" } } ] } ] } } }
+```
 
 `match`'s filter, stored (inside the loop, the filter's `item.parent.value` is the proposed term):
 
@@ -236,7 +249,7 @@ The sentence "You are connected to an MCP server for SNOMED concepts", the rule 
 | D1 | One switch (Task 5). Before it: contracts pushed and not pinned (Task 1); the by-id code not called (Task 2); the lay-over and step 39's new answer not wired (Task 3); the node files not laid over (Task 4). | R331, R332 |
 | D2 | The entry's name is `snomed_concepts_by_id`; its argument is `ids`; the id list's format is the catalogue format `concept_ids`, which the `<id>_codes` node also names. | R553; plan |
 | D3 | `SnomedConceptsById` is code for this one entry, beside `SnomedSearch` (R74): it removes repeated ids, puts the ids in the body, and maps the reply. `ServiceClient`, the 30 seconds, the 1 MiB cap, the failures and the redirect rule are plan-15's, unchanged. | R74; plan-15, D6 |
-| D4 | The hand-written nodes live in `tests/Fixtures/V32HandEdits/<package>/`: `files/` (new files and files that replace a rewritten one, at the package's own paths), `<path>.deleted` marks, `notices.json` and a `README.md`. `HandEdits.LayOver` lays a folder over after the rewriter. `Raised.From31` calls it. Slice 6 lays the same folders over the public packages. **No later rewriter step reaches these files** (about 70, in five folders): each later plan that adds a member to a node header edits them by hand, and `EveryHandEditFolder_IsValidAtTheCurrent32` turns red until it does. Each folder's `README.md` says so. | R561, R579 |
+| D4 | The hand-written nodes live in `tests/Fixtures/V32HandEdits/<package>/`: `files/` (new files and files that replace a rewritten one, at the package's own paths), `<path>.deleted` marks, `notices.json` and a `README.md`. `HandEdits.LayOver` lays a folder over after the rewriter. `Raised.From31` calls it. Slice 6 lays the same folders over the public packages. **No later rewriter step reaches these files** (about 70, in five folders): each later plan that adds a member to a node header edits them by hand, and `EveryHandEditFolder_IsValidAtTheCurrent32` turns red until it does. **Every file under `files/` is written in the formatter's stored form, with its derived members** (plan-21): step 46 does not reach it, and the same test asserts that `PackageFormatter.Format` would change none of them. The folders need no `* -text`: a file is judged after intake's line-end conversion (R596). Each folder's `README.md` says so. | R561, R579, R596 |
 | D5 | `HandEdits` is library code, `src/Consultologist.PackageFormat/Migration32/HandEdits.cs`, and `scripts/migrate-workflow-package.cs` takes `--hand-edits <folder>`. It refuses a `.deleted` mark for a file that is not there, and a notice with no text. | R561; plan |
 | D6 | **A hand-edited package's snapshot is a file under `files/`, at the package's own snapshot path** (at 31 `tests/migration_snapshot.json`, listed in `tests/index.json`; at 32 whatever the earlier plans made of both), and is laid over like any file. Stubs made from a schema never match a term, so its `outputs` are written by hand. They are **the value each node returns** (R196), not a service's raw reply: the detector's findings and both services' candidates with invented ids and terms, and agent values whose terms do and do not match. So a stubbed run never reaches `Distinct`, the map or the cap; those are Task 2's tests and the runner's. The snapshot script keeps `outputs` and recomputes `expect`. | R196, R504, R523; finding 10 |
 | D7 | `notices.json` is a list of `{ file, text }`. `HandEdits.LayOver` returns them, and the migration report carries each as one string, "`<file>`: `<text>`", in its `handEdits` list (the report's three lists are lists of strings: `notices`, `handEdits`, `refusals`), after the rewriter's own. Drafted wording, until slice 6's review: "`<node>` was an agent with a SNOMED tool. It is now `<n>` nodes: `<list>`."; "A concept's `source` is written by the package: `<literal>`."; "`<prompt>` was reworded: the sentences about the tool are removed, and the agent now names terms from the lists it is shown."; "The snippet `snomed_tool_guidance` was placed only by the four concept nodes, which are replaced. It is deleted."; "`<node>` stopped the job when it found no concept, saying: `<the old sentence>`. It now gives an empty list and the job goes on." (16 of these, R576) | A14; finding 15 |
@@ -394,7 +407,6 @@ The sentence "You are connected to an MCP server for SNOMED concepts", the rule 
 ## Not verified while planning (the builder reports, and stops where noted)
 
 - Anything under the `v32` folders; they do not exist yet. Line numbers are 31's.
-- **How the checker types a member read through a loop item's `value`, which is `null` unless the item completed** (`item.value.value.term` over `.items`, with `item.value.state` and `item.value.item.value`). The propose route's assembly needs it. If the checker refuses it, **block**: the planning agent brings the choice.
 - Whether a `rendered` node's text fits the detector's `text` argument of format `string`. `V31/FormatTypes.cs:755-756` says a text kind fits `string`, if `CallNodes.Check` uses that fit; plan-16 does not say it does.
 - Whether publish treats `node.<id>_codes.value` as possibly `null` for R114, where `with.ids` reads it.
 - Whether a plan-15 test requires every registered entry code to have a catalogue entry (Task 2).
@@ -409,14 +421,13 @@ The sentence "You are connected to an MCP server for SNOMED concepts", the rule 
 
 **Decided by the sources, and no longer open:** `plaintext` fits a `string` member (`V31/FormatTypes.cs:755-756`); a loop must name a format for its own list; `lower` and `trim` on a `string` give a `string` (`V31/ExpressionChecker.Operations.cs:423-431`, `LowerOrTrim`); an `if`'s branches must have one type.
 
-### Carried to area 11's plan
+### Carried to area 11's plans, and settled
 
-Points for area 11's plan to settle, since its checker decides them:
-
-1. Whether `first` gives a nullable type. 31's convention is that an operation's result is never nullable for typing.
-2. How the checker types a member read through a loop item that may be `null`.
-3. Whether a `computed` node may name a catalogue format (`concept_ids`, `concept_list`). The whole replacement assumes it.
-4. Everything under *What this plan needs from area 11*, above: `object` inside `map` and inside an `if` there; `item.parent` across two levels; `in` over a `map`'s result; `first` in `requires.operations`; `onEmpty` on a `computed` node and P32's rule for a computed value; the nesting depth of about 27 against 32.
+1. Whether `first` gives a nullable type: **no** (R585; plan-20, D4).
+2. How the checker types a member read through a loop item that may be `null`: **it is nullable, and there is no narrowing** (plan-20, D5). The propose assembly is rewritten so that it reads none (R586).
+3. Whether a `computed` node may name a catalogue format: **yes**, settled by the code read with no ruling (`V31/SourceTypes.Nodes.cs:113-128`; plan-20, D15, pinned by a test).
+4. `onEmpty` is built on a `computed` node (R583) and on a `call` node (R587), in plan-20.
+5. Everything else under *What this plan needs from area 11*: met in plan-20 at the places cited there. Plan-20's Task 3 types this plan's rules as stored here (`In_OverAMapsResult`, `ItemParent_AcrossTwoListOperations`, `TheDetectAssembly_Types`, `TheProposeAssembly_Types`); a change to a rule here after that is checked against those tests.
 
 ## Revisions (2026-12-26, after the independent review)
 
@@ -460,3 +471,12 @@ A reviewer who wrote neither plan read this one after its revision. Counts were 
 | 16 | The invented-id check covers every file this plan adds, on whole id values |
 | 18 | Publish counts one call for the lookup by ids, a known limit (R578) |
 | 20 | The three blocks are owner actions needed before approval (R580); the branch's name is marked as unchecked |
+
+## Revisions (2026-12-26, after area 11's plans were written)
+
+| Ruling or finding | What changed |
+|---|---|
+| R586 | The propose route's assembly is a `merge` of a `map` over the loop's `.value` and a `map` over the items not completed, reading `item.value.item.value`; matched concepts first. The block on a nullable read is gone |
+| Area 11's review, finding 2 | The hand-written files are in the formatter's stored form with derived members; `EveryHandEditFolder_IsValidAtTheCurrent32` also asserts formatted; no `* -text` (R596) |
+| R583, R585, R587; the code read | *What this plan needs from area 11* names plans 20 and 21 and where each line is met; the carried points are marked settled |
+| | The Spec's range is R550 to R599; the nesting depth is about 26, as counted by area 11's reviewer |

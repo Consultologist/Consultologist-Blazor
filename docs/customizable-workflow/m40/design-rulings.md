@@ -4350,3 +4350,137 @@ how the checker types a member read through a loop item that may be `null`; whet
   step 42 from slice 3 into slice 2, so area 10 can write `accept` on its 22 final nodes
   (R576). Until area 11's plan is written, a `computed` node with no `onEmpty` member is
   a block for plan 19.
+
+### Twelve points of the plan for area 11, the rule language, ruled 2026-12-26, each as recommended (R584 to R595)
+
+Raised by the draft of area 11's plan (`/home/factory/Projects/M40/scratch-plans/plan-20-rule-language.md`).
+Read first, in full: part 03, `milestone-size.md`, plan 19's needs, 31's
+`JsonLogicOperations.cs`, `ExpressionChecker.cs`, `ExpressionChecker.Operations.cs` and
+`JsonLogicEvaluator.cs`. By search: parts 01, 04, 05, 09 and 10, the rulings, the round
+notes and plans 02, 10, 13 to 18. Not checked: the engine's own path, which converts data
+to text and back on each evaluation; how many test files build a package in code; whether
+a number keeps its digits on a round trip through the JSON library.
+
+The area holds the list operations (`filter`, `map`, `some`, `all`, `none`, `reduce`,
+`merge`, `missing_some`, `first`, `last`, and `blank` on a list; #1471, #1533), `onEmpty`
+on a `computed` node (#1593, step 42, R583), and the formatter with its script, the
+refusal of an unformatted file and the four rule rewrites (#1466, step 46).
+
+| Fact | Basis |
+|---|---|
+| The fixtures hold 133 rules: 123 `if`, 6 `expression`, 2 `while`, 2 `until`. They use 14 operations, none a list operation | counted by script |
+| No fixture rule changes meaning: all 8 `blank` operands are text | counted |
+| There are 6 `computed` leaves and no `call` node. Step 42 changes two files | counted |
+| 31's checker types each read path once for the whole rule | read, `V31/ExpressionChecker.cs:65-74` |
+| At 31 an operation's result is never nullable for typing | read, `ExpressionChecker.Operations.cs:419-432` |
+| A member read through a nullable member is nullable. A loop element's `value` is nullable; its `item.value` and `state` are not | read, `FormatReads.cs:97-122`, `ScopeTree.Items.cs:125-158` |
+| A `computed` node may name a catalogue format: one registry serves every node kind, and four fixture leaves do so today | read, `PublishedTypeRegistry.cs:17-26`; counted |
+| Our own `filter`, `map` and `some` can replace the library's, and `item.parent` reaches the outer element | measured on a throwaway probe (Corvus 5.8.12, fictional data) |
+| 200 items nested twice take 33 ms; 1,000 nested twice take 376 ms; a `map` of a `filter` over 101,307 rows takes 141 ms | measured on the probe, not on the engine |
+| The stored form moves `sourceHash` for every package, and a new evaluator version moves every `resolve.json` | read, `SourceHash.cs:22-37`, `ResolveCompiler.Requires.cs:71` |
+
+- **R584. Area 11 is two pull requests, each with its own plan:** the operations with
+  `onEmpty`; then the formatter. The plans are then thirty.
+- **R585. The result of `first` and `last` is not nullable for typing,** as every
+  operation's is at 31. `first` of an empty list gives `null` at run time, and a leaf that
+  allows no `null` then fails the node. It settles the point carried from plan 19.
+- **R586. Plan 19's propose assembly is rewritten as two lists merged:** the matched
+  concepts first, then the terms the loop did not reach. The language gains no narrowing.
+- **R587. `onEmpty` is built on a `call` node too.** It widens R583, as step 42 and part
+  01 name both.
+- **R588. Step 40 stays whole in area 12.** The formatter writes `expect.reproducible` in
+  each kind's present form.
+- **R589. Versions:** `evaluator` 1.1.0, `blank` 1.1.0, `first` and `last` 1.0.0;
+  `printer` unchanged.
+- **R590. A timed rule that takes over 2 seconds on the build machine sends the bound
+  back to the owner.**
+- **R591. `matches` has one time limit for all pattern work in one evaluation of a rule,**
+  not one for each element of a list.
+- **R592. The formatter escapes only what JSON requires.** `é` stays as written.
+- **R593. For a package that does not type, the formatter still writes the stored form and
+  the rule rewrites.** It writes derived members only when the package types, and
+  otherwise exits with code 2 and the refusals listed.
+- **R594. The check script accepts a package with no `dag.mmd`,** and the test fixtures
+  carry none (R247).
+- **R595. The default sentence for `onEmpty: fail` on a `computed` node is the draft "A
+  value this step needed came out empty."** It is reviewed with the other sentences in
+  slice 6.
+
+Settled by the code read, with no ruling asked: a `computed` node may name a catalogue
+format (pinned by a test); a member read through a loop item that may be `null` is
+nullable.
+
+### Four points from the independent check of area 11's draft, ruled 2026-12-26, each as recommended (R596 to R599)
+
+An independent reviewer who did not write the draft read it against the sources: Part A,
+the operations, is close; Part B, the formatter, was not ready. Fifteen findings are
+decided by the sources. No service was called.
+
+| Fact | Basis |
+|---|---|
+| The counts hold: 133 rules, 14 operations, no list operation, 6 `computed` leaves, all 8 `blank` operands text | counted again by the reviewer's own script |
+| Every file and line the draft cites in 31's code says what the draft says | read |
+| Plan 19's rules type by hand against the draft's checker, R586's two lists merged included; the deepest nests to about 26 levels, under 32 | worked by hand against `ExpressionChecker` and `ScopeTree` |
+| Numbers keep their digits through parse, reorder and write (`1.0`, `1e3`, `-0`, a 23-digit integer) | measured, .NET 10 |
+| No built-in JSON encoder meets R592: the most relaxed still escapes U+00A0, U+2028, U+007F and every astral character | measured |
+| R342 left "is a file with `\n` unformatted" to this plan, and the draft did not answer it | read |
+| 32's intake converts `\n` to `\r\n`; the repository's `.gitattributes` is `* text=auto`; 31's check script reads `\r\n` as `\n` on purpose | read, plan 03 and the script |
+| `+` over a list of `number | null` types as `number`, so R40's refusal of a `reduce` that can give `null` caught little | read, `ExpressionChecker.Operations.cs:115, 131` |
+| A deliverable's `if` may not read text at 31 | read, `ExpressionChecker.cs:244`; the gap through a list operation's item is not verified on a checker |
+
+Not checked: nothing was run on the JSON Logic library by the reviewer, so `all`, `none`,
+`reduce`, `missing_some` and the draft's timings are unverified; how many test files build
+a package in code.
+
+- **R596. A file with `\n` between lines is not unformatted.** "Unformatted" is judged
+  after intake has converted line endings. The formatter writes `\r\n`. The packages kept
+  in git stay as they are. It answers the question R342 left.
+- **R597. Publish refuses a `reduce` whose list's element type allows `null`.** The author
+  filters the list first. It makes R40 hold at publish.
+- **R598. The formatter rewrites a lone `\n` or `\r` to `\r\n` in every string,** a title
+  included. It extends R198 to what R351 refuses.
+- **R599. A deliverable's `if` is refused when it reads text through a list operation's
+  item,** as it is for a direct read. A test in the plan shows whether the gap was real.
+
+**Corrected in the plans with no ruling:** the formatter's switch exports, pushes and
+re-pins the conformance files; plan 19's hand-written files are written in the stored form
+and its folder test asserts formatted; the four files that write an operation's version
+are listed and the `blank` lines join what moves; a task builds R591's one budget, and part
+03 § 12 says so; `missing_some`'s paths count as reads and it is accepted as a condition;
+the valid schema instances gain `onEmpty`; step 42 runs after plan 10's step 34, and step
+46's place is stated; a custom encoder on the library's writer, tested on four characters
+first; "a body is not touched" except a lone break in a string literal; the stored form
+stated in full; a wrong derived member and a refused spelling keep their own sentences
+(part 03 § 11.2); the tests a formatting helper would repair are listed; the timing test
+reports on CI and decides on the build machine (R590).
+
+**Carried to slice 6's plan:** the bulk publish door against a later formatter. After
+production a change to the stored form would refuse every stored package; either the door
+formats or the stored form is frozen at release.
+
+### Four points the revision of area 11's plans left, ruled 2026-12-26, each as recommended (R600 to R603)
+
+| Fact | Basis |
+|---|---|
+| Part 03 § 5.2 has no row for an operand that is not a list at run time, or a `reduce` whose start or rule gives `null` | read |
+| Publish's sentence for a native path speaks of an unknown root | read |
+| Plan 02 has a last rewriter step that writes derived members; plan 03 adds a final `\r\n` write | read, plan 02 D7 and D8, plan 03 D4 |
+| A file with a repeated key throws when first read by the JSON library | measured by the reviewer |
+| Whether publish refuses a lone surrogate today | not verified |
+
+- **R600. Run-time cases part 03 did not list:** an operand that is not a list gives what a
+  `null` list gives; a `reduce` whose start or rule gives `null` gives `null`; a
+  `missing_some` minimum above its path count is refused at publish. Part 03 § 4.4 says so.
+- **R601. A file path written in the machine's own form is "unformatted",** and the
+  sentence names the script.
+- **R602. The rewriter's derived-members step stays.** The formatting step, 46, runs after
+  it and before the final line-ending write, and a test holds that it then changes no
+  derived member on the rewriter's output.
+- **R603. A file that cannot be read is returned by the formatter as it came,** and is
+  refused by its own sentence, not as "unformatted": one that does not parse, has a
+  repeated key, or holds a lone surrogate.
+
+Names the revision invented, none checked against factoryctl or the contract repository:
+the branch `m40-area-11b`, the variable `M40_LIST_TIMING_ENFORCE`, the conformance family
+`stored-form`, the test helpers `Formatted.Of` and `Raw.Of`. Neither plan has had a second
+independent read since its revision.

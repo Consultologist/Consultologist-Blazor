@@ -1449,6 +1449,22 @@ one call for the lookup by ids (R578); R561 stays, with a test over the hand-edi
 an empty id list counts one call; the guard on a definition with `tools` stays; area 11's
 plan builds `onEmpty` on a `computed` node, which moves that piece of step 42 into slice 2.
 
+**The plan for area 11, the rule language, ruled 2026-12-26** (`design-rulings.md`, R584 to
+R595). The area holds the list operations, `onEmpty` on a `computed` and a `call` node (step
+42; R583, R587), and the formatter (step 46). Two pull requests (R584); `first` and `last`
+not nullable for typing (R585); plan 19's propose assembly as two lists merged (R586); step
+40 whole in area 12 (R588); versions (R589); the 2-second return (R590); one time limit for
+`matches` in a rule (R591); escapes (R592); a package that does not type (R593); no
+`dag.mmd` (R594); the default `onEmpty` sentence (R595). After an independent check (R596 to
+R599): a file with `\n` is not unformatted (R596); a `reduce` over a list that can hold
+`null` is refused (R597); a lone break rewritten in every string (R598); a deliverable's
+`if` never reads text through a list operation's item (R599).
+The revised plans are `../plan-20-list-operations.md` (seven tasks) and
+`../plan-21-formatter.md` (five tasks), not approved. Plan 19's propose assembly and its
+hand-written files' form were changed with them. Then R600 to R603: three run-time cases;
+a native path is unformatted; the derived-members step stays and step 46 runs after it; a
+file that cannot be read is refused by its own sentence.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first

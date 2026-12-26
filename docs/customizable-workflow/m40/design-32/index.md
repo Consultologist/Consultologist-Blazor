@@ -4,7 +4,7 @@ This folder is the design of specVersion 32 of the workflow package format, as o
 documents. It was written on 2026-12-21 from the planning notes in the folder above
 (`docs/customizable-workflow/m40/`), which stay the record of how each decision was made.
 
-**State: a first draft, revised for the owner's rulings R1 to R583, and read once by
+**State: a first draft, revised for the owner's rulings R1 to R603, and read once by
 independent reviewers (2026-12-22, `../design-review.md`).** Nothing in it is built. It states
 only what the notes rule, with the ruling cited beside each statement, and says "Not ruled"
 wherever the notes are silent. Part 10 gathers every such gap. Read `CONVENTIONS.md` for the
@@ -83,7 +83,8 @@ Every plan of slice 1 is then written. Slice 2 is opened by the two plans of are
 (`plan-13-catalogues-and-using.md`, `plan-14-formats-always-named.md`) and continued by the
 two plans of area 08 (`plan-15-retrieve.md`, `plan-16-detect.md`) and the plan of area 09
 (`plan-17-quoted-and-evidence.md`) and the two plans of area 10
-(`plan-18-concept-fields.md`, `plan-19-concept-nodes-replaced.md`). No other plan is written. Slice 1 is four areas: 03 file inputs, 04 the converter, 05 the doors
+(`plan-18-concept-fields.md`, `plan-19-concept-nodes-replaced.md`) and the two plans of area 11,
+which is built before area 10 (`plan-20-list-operations.md`, `plan-21-formatter.md`). No other plan is written. Slice 1 is four areas: 03 file inputs, 04 the converter, 05 the doors
 and extraction rows, 06 the locale (`../milestone-size.md`).
 
 ## What is not in 32
@@ -147,7 +148,7 @@ which is in Milestone 44 on GitHub (read 2026-12-25); `design-rulings.md`, R116)
   is model-derived (R110); the email door keeps numbered files and the rule that a named file
   wins over the body (R111); `pair` and `join` leave 32, pairing stays refused as at 31, and
   #1485 moves to Milestone 44 (R116; it is there on GitHub, read 2026-12-25). With them all 28 findings
-  that needed a ruling are ruled. **The rulings then ran from R1 to R120; they now run to R583.**
+  that needed a ruling are ruled. **The rulings then ran from R1 to R120; they now run to R603.**
 - **Part 10 lists 215 entries, and they are not all open.** As first counted it holds 95
   decisions (one of them a contradiction, none on patient data), 58 items left to a slice's
   plan, 50 to measure or check, 7 owed by an earlier ruling, and 5 disagreements between the

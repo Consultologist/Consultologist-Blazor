@@ -1628,7 +1628,26 @@ call for the lookup by ids, R561 stays with a test over the hand-edit folders, a
 three blocks on the other agent come before approval. Both plans are revised in place for
 it: plan 18 is 190 lines, plan 19 is 459 lines, six tasks. **R581 to R583** rule what that
 revision left: an empty id list counts one call, the guard on a definition with `tools`
-stays, and area 11's plan builds `onEmpty` on a `computed` node. Owed by the agent: the detector's recordings
+stays, and area 11's plan builds `onEmpty` on a `computed` node. Committed and pushed as
+`d940690d`.
+
+**The plan for area 11, the rule language, is drafted** (2026-12-26, on the owner's word), in
+`/home/factory/Projects/M40/scratch-plans/plan-20-rule-language.md`: twelve tasks in two
+parts. Counted for it: 133 rules in the fixtures, none using a list operation; 6 `computed`
+leaves. Measured on a throwaway probe: 1,000 items nested twice in 376 ms. **R584 to R595**
+rule its twelve points, among them: two pull requests (thirty plans), `first` and `last`
+not nullable for typing, plan 19's propose assembly rewritten as two lists merged, `onEmpty`
+on a `call` node too, and one time limit for `matches` in a rule. **The independent check came back:** Part A close, Part B not ready;
+fifteen findings corrected with no ruling, and **R596 to R599** rule four: a file with `\n`
+is not unformatted, a `reduce` over a list that can hold `null` is refused, the formatter
+rewrites a lone break in every string, and a deliverable's `if` may not read text through
+a list operation's item. **The plans are in the folder:** `plan-20-list-operations.md` (341
+lines, seven tasks) and `plan-21-formatter.md` (284 lines, five tasks), not approved. Plan
+19 was changed with them: its propose assembly is two lists merged (R586), and its
+hand-written files are in the stored form. Part 03 states R591, R597 and R600. **R600 to
+R603** rule what the revision left: three run-time cases, a native path as unformatted, the
+derived-members step kept, and an unreadable file refused by its own sentence. Twenty-one
+of thirty plans are written. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
