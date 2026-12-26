@@ -73,7 +73,8 @@ macro choices, `email_body`); and transcripts and the spreadsheet door get a pla
 own after area 05, which makes twenty-two plans. Area 04 is two pull requests, each with its own plan (R384),
 which makes twenty-three. Area 05 is two pull requests as well (R403), which makes
 twenty-four, and the plan for transcripts, spreadsheets and images is three (R445), which
-makes twenty-six, placed after area 06 (R444); it builds nothing for a file on Create, so its title is "the doors for a file
+makes twenty-six, placed after area 06 (R444), and area 07 is two (R492, R493: the catalogues, `using` and step 36;
+then steps 35 to 35b), which makes twenty-seven; it builds nothing for a file on Create, so its title is "the doors for a file
 (email, forms) and the extraction rows" (R412). The table above is as first written.
 
 **21 plans, against 31's 15 that were not fix rounds.** That is 1.4 times, and the design's

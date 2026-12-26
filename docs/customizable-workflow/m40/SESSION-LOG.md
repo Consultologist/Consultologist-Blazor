@@ -1539,7 +1539,28 @@ folder:** `plan-10-transcripts.md` (264 lines, seven tasks), `plan-11-spreadshee
 lines, five tasks) and `plan-12-images.md` (231 lines, four tasks), in that merge order, not
 approved. **R476 to R478** rule the three points the revision left: JPEG quality fixed at
 90, a rerun carrying over `uploadedSha256`, and comments, pictures and charts on a sheet left
-unread. Every plan of slice 1 is now written: twelve plans, none approved. Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
+unread. Every plan of slice 1 is now written: twelve plans, none approved.
+
+**The plan for area 07, the catalogues and `using`, is drafted** (2026-12-25, on the owner's
+word), in `/home/factory/Projects/M40/scratch-plans/plan-13-catalogues-and-using.md`: six
+tasks. Counted for it: 120 agent nodes in the fixtures. **R479 to R492** rule its fourteen
+open points, among them: named formats built here and the one `markdown` format as a second
+pull request, the row's `binding` replaced by `model` now, the run asking the catalogue entry
+where it once read `via`, and the entries keeping versions 48 and 1. **The draft was checked
+by an independent reader:** fourteen findings, four high. It found the agent had described
+steps 35 and 36 the wrong way round in R479 and R492; both are corrected in place. **R493 to
+R497** rule the five points: the split follows the step numbers, a definition file for each
+version of an agent, a publish note where the host's model differs, the stand-in entry's
+values, and how step 35 names a format. The revision gave two plans; step 36's tasks and
+the whole second plan were new, so **a second independent reader checked them:** twelve
+findings, three high, among them that step 35 as drafted would make every loop fail publish.
+**R498 to R502** rule the five points: how a worked-out type fits a named format, a list
+named after what it holds (amending R497), the suffix for a taken name, a function's inline
+format, and the definition file's name and hash form. **The two plans are in the folder:**
+`plan-13-catalogues-and-using.md` (386 lines, nine tasks, two switches) and
+`plan-14-formats-always-named.md` (228 lines, four tasks), not approved, with no unruled
+point. Counted for R499: of the 46 shapes, 25 are `markdown_block_list`, 2 are
+`plaintext_list`, and 19 are named after a holder. Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one

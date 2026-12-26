@@ -3783,3 +3783,130 @@ no other kind.
   cleaned file and never sees the upload.
 - **R478. Comments, pictures and charts on a sheet are left unread,** and the sheet is
   still accepted.
+
+### Fourteen points of the plan for area 07, the catalogues and `using`, ruled 2026-12-25, each as recommended (R479 to R492)
+
+Raised by the draft of area 07's plan, which opens slice 2. Read first: part 04, part 08
+§ 12, part 09 § 4 (steps 35 to 46), P25, P33, R29, R56, R71, R72, R82, R134, R176, R177,
+R183, R226, R230, R236, R249, R277 to R282, R297, R310, R319, R337, R362, and 31's
+catalogue files and code. Not checked: whether any hash besides the three package hashes
+covers an agent's name or version; what the Web reads from a row's binding; whether the
+deployed versions are still 48 and 1. `producers.md` rounds 1 to 9, `formats.md`,
+`names.md` and `package-questions.md` were read through the design's citations, not in full.
+
+| Fact | Basis |
+|---|---|
+| The 25 fixtures hold 120 agent nodes, all `generated`. Step 39 writes `text_writer` on 75, `concept_extraction` on 22, `custom_json` on 14, `judgement` on 9, `classification` on none | counted by script |
+| At 31 `via` is `format` or `custom`; `custom` makes the prompt end with the format's schema | read, `V31/Templates/AgentTurn.cs` 77 to 78 |
+| An entry's version is the agent's version in the model service: 48 for the text writer, 1 for the others | read, `agents/v31/bindings.json` |
+| The `concept_extraction` entry declares the format `concept_list` | read |
+
+- **R479. Step 36 is built in area 07's first pull request. Steps 35, 35a and 35b are its
+  second pull request.** (**Corrected the same day, R493:** as first written this ruling
+  described the steps the wrong way round. Step 36 is the one `markdown` format with a
+  layout mark; steps 35, 35a and 35b are "a format is always named". The numbers stand.)
+- **R480. The catalogue's entries list `generated` alone in area 07.** Area 09 adds
+  `quoted` when it builds the check.
+- **R481. Step 41 is area 09's and step 46 is area 11's.**
+- **R482. `prompt.format` is area 14's.**
+- **R483. The catalogue files for detectors and services are area 08's.**
+- **R484. Area 07 drops the row's `binding` and adds `model`,** the final shape of R176
+  and R177. Storage 13 changes in place, as under R362.
+- **R485. The row holds the model name the service's reply gives,** recorded and never
+  compared. Not read: the reply's shape.
+- **R486. The run learns that a prompt must end with the format's schema by asking the
+  pinned catalogue entry.** No member is added to the node. It replaces `via`.
+- **R487. An agent's definition hash is the SHA-256 of its definition file's bytes.**
+- **R488. The model setting is `Models__<entry name>__Version`, with no default.** A host
+  without it refuses to start a 32 job.
+- **R489. The five entries keep the versions they have, 48 and 1.** It settles how P33's
+  "written fresh" is read.
+- **R490. A retry number in a catalogue entry is refused** until the area that honours one.
+- **R491. The `concept_extraction` entry declares `concept_list`.** R236's wording, "the
+  format of its name", is corrected.
+- **R492. Area 07 is two pull requests, each with its own plan:** the catalogues, `using`
+  and step 36; then steps 35, 35a and 35b. The plans are then twenty-seven. (Its
+  description is corrected by R493.)
+
+### Five points from the independent check of the plan for area 07, ruled 2026-12-25 (R493 to R497)
+
+Each as recommended. The check was made by a reader who did not write the draft: fourteen
+findings, four high, ten of them corrections the sources decide. It found that the agent
+had described steps 35 and 36 the wrong way round in R479 and R492; both are corrected in
+place. Confirmed by it: step 39's counts; removing `via` leaves every fixture's prompt the
+same bytes, under the rule stated below; no row hash covers an agent's name or version;
+startup calls no model service; the only Web view that reads a row's `binding` does so
+conditionally. Not checked: what the service's reply names as its model; whether the
+deployed versions are still 48 and 1. No build or test was run.
+
+| Fact | Basis |
+|---|---|
+| Step 36 rewrites 346 format references in the 25 fixtures; `markdown_inline` has no use | counted by the reviewer |
+| Step 35 turns 74 inline formats into names: 33 inputs and 41 loops. Steps 35a and 35b touch nothing in the fixtures | counted |
+| Neither step changes what a model is sent | read |
+| 31 checks every held version of an agent against one definition file, named after the deployed agent and shared with 31 | read, `V31AgentsCatalogue.cs` 69 to 70, 104 to 112 |
+| The reply's model string is returned and then dropped | read, `Agents/AgentSectionGenerator.cs` 132 to 151, 300 to 314 |
+
+- **R493. The split of area 07 follows the step numbers.** The first pull request holds
+  the catalogues, `using` and step 36, the one `markdown` format with a layout mark. The
+  second holds steps 35, 35a and 35b, a format always named. It corrects the descriptions
+  in R479 and R492.
+- **R494. Each version of an agent has its own definition file,** under the 32 catalogue's
+  folder. The definition hash (R487) then holds for every version, and a new version
+  cannot break 31's own check.
+- **R495. Where a package's model version is not the one the host runs, publish adds a
+  note and still publishes.**
+- **R496. The stand-in model's entry has version 1 and a title written by the builder.**
+  Its identity name and version are given by the owner once the other agent has read the
+  deployment (R297); until then the plan carries a marked placeholder that stops the
+  builder.
+- **R497. Step 35 makes one format file for each distinct shape in a package,** named after
+  the first input or loop that holds it, with a notice listing every holder. A format's
+  type hash keeps covering its shape only, so naming a shape moves no type hash.
+
+Corrected in the plans with no ruling: tasks for step 36 written from the reviewer's
+inventory; the new catalogue loader used on test copies until the switch; the code the
+row's `model` needs; R486's rule written down (the prompt ends with the schema exactly
+when the pinned entry does not list the node's format), with a test that every fixture's
+prompt bytes are unchanged; missing files and the right repository for the schemas; a
+malformed model setting refused at a job's start without showing its value; a check for
+R490.
+
+### Five points from the second check of area 07's plans, ruled 2026-12-25 (R498 to R502)
+
+Each as recommended. The revision gave two plans; the tasks for step 36 and the whole of
+the plan for steps 35 to 35b were new, so a second independent reader checked them: twelve
+findings, three high, eleven of them corrections the sources decide. Its own script
+confirmed the counts: 346 Markdown references; 74 inline formats (33 inputs, 41 loops) in
+46 distinct shapes; no union and no check loop. Confirmed by reading: naming a shape moves
+no type hash, since the type form drops the title (`V31/FormatTypes.cs`, 503 to 508), so
+R497 holds; a bare `markdown` is refused, with no default layout (part 02 § 1.5); two
+formats of one shape and two names are compared by name (`formats.md`, #1426; part 02
+§ 1.1), which settles one of the revision's four open points. No build or test was run.
+
+| Fact | Basis |
+|---|---|
+| 31 compares a loop's declared format with the one worked out from its body and never opens a name, so step 35 as drafted would make every loop fail publish | read, `V31/SourceTypes.Nodes.cs` 187 to 192 |
+| A list input given a name would not be seen as a list at a job's start | read, `V31JobStarter.cs` 303 to 307 |
+| Under "named after its first holder", five loops' format would be named `prior_notes` in one fixture, after an input | counted |
+| 55 of the 74 inline formats are lists of block Markdown or plain text | counted |
+| A function finds its own formats, then only the package formats it lists | read, `V31/FormatSet.cs` 87 to 140 |
+
+- **R498. A worked-out, unnamed type fits a named format when it fits that file's shape,
+  opened one level.** Two names fit only when they are the same name.
+- **R499. A list of a named format is named after what it holds,** such as
+  `markdown_block_list` or `plaintext_list`. Only other shapes are named after their first
+  holder, where "first" is inputs in manifest order, then nodes in reading order, outer
+  before inner. It amends R497.
+- **R500. A name already taken gets `_2`, then `_3`.**
+- **R501. A function's inline format becomes a file in the package's formats folder,** and
+  its name is added to the function's list of the formats it uses.
+- **R502. A definition file is `definitions/<entry name>@<version>.yaml`, and its hash is
+  written `sha256:` followed by the hex digits.** It completes R494 and R487.
+
+Corrected in the plans with no ruling: a flow node's named format is opened one level and
+compared with the worked-out one; the starter reads the expanded format of a named list
+input; two tests that asserted members that do not exist; how the layout's description
+reaches a model (in the format's full form); three readers that would lose the layout, a
+History view among them; what step 35 leaves to steps 35a and 35b; the project file's link
+for the definition files.

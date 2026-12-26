@@ -35,7 +35,7 @@ Read [`SESSION-LOG.md`](SESSION-LOG.md) (newest session first) for where things 
 | [`audit.md`](audit.md) | The audit of 2026-12-21: what was found open |
 | [`package-questions.md`](package-questions.md) | P1 to P45, answering the audit's questions on the package |
 | [`migration-round.md`](migration-round.md) | A1 to A21: the migration and the production switch |
-| [`design-rulings.md`](design-rulings.md) | R1 to R478: the rulings on the design's entries that could not wait, on the two checks that followed, on the 20 open decisions that were the owner's to rule, and on the proposals the agent doubted; it also records the 45 proposals accepted as a batch, and the rulings on the intake mailbox, the SNOMED server and search terms in logs |
+| [`design-rulings.md`](design-rulings.md) | R1 to R502: the rulings on the design's entries that could not wait, on the two checks that followed, on the 20 open decisions that were the owner's to rule, and on the proposals the agent doubted; it also records the 45 proposals accepted as a batch, and the rulings on the intake mailbox, the SNOMED server and search terms in logs |
 | [`open-decisions-proposals.md`](open-decisions-proposals.md) | Proposed answers to 57 of the design's 95 open decisions, with the sorting of all 95. Proposals only, none ruled |
 | [`clinician-sentences.md`](clinician-sentences.md) | The agent's drafts of the 63 clinician sentences for 32, and 49 rows of new ones. Drafts only, none ruled |
 | [`register-sort.md`](register-sort.md) | The register's 62 plan items and 54 checks, sorted on 2026-12-24 into what is answered, what can be ruled or checked now, and what waits. A sort only; it rules nothing |
@@ -46,6 +46,8 @@ Read [`SESSION-LOG.md`](SESSION-LOG.md) (newest session first) for where things 
 | [`csv-measurement.md`](csv-measurement.md) | Three CSV libraries on invented text: what each does with malformed files, unequal rows, a byte-order mark and a `sep=` line |
 | [`exif-measurement.md`](exif-measurement.md) | Four ways to remove an image's EXIF data, on two invented images: what each leaves, whether pixels change, whether the picture is turned upright |
 | [`lineending-libraries-measurement.md`](lineending-libraries-measurement.md) | Markdig, Scriban and Mermaid given the same text with `\n` and with `\r\n`: the same result from each |
+| [`plan-14-formats-always-named.md`](plan-14-formats-always-named.md) | The plan for area 07's second pull request: steps 35, 35a and 35b, a format is always named; written and checked, not approved |
+| [`plan-13-catalogues-and-using.md`](plan-13-catalogues-and-using.md) | The plan for area 07's first pull request: the catalogues, `using`, model pinning, the end of `bindings`, and step 36, the one `markdown` format; written and checked twice, not approved |
 | [`plan-12-images.md`](plan-12-images.md) | The plan for image inputs: intake with Magick.NET, the pixel limit, two hashes, OCR text; third of three, written and checked, not approved |
 | [`plan-11-spreadsheets.md`](plan-11-spreadsheets.md) | The plan for the spreadsheet door: CSV and XLSX as rows; second of three, written and checked, not approved |
 | [`plan-10-transcripts.md`](plan-10-transcripts.md) | The plan for transcripts: subtitle files, audio, `transcript_text`, step 34; first of three, written and checked, not approved |

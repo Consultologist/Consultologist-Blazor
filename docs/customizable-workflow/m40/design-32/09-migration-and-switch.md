@@ -1374,6 +1374,24 @@ over `uploadedSha256` (R477); comments, pictures and charts on a sheet are left 
 The three revised plans are `../plan-10-transcripts.md`,
 `../plan-11-spreadsheets.md` and `../plan-12-images.md`, in that merge order, not approved.
 
+**The plan for area 07, the catalogues and `using`, ruled 2026-12-25** (`design-rulings.md`,
+R479 to R497): step 36, the one `markdown` format, in the first pull request, and steps 35 to
+35b, a format always named, in the second (R479, R492, R493); entries list `generated` alone until area 09 (R480); steps 41 and 46 are areas 09's
+and 11's (R481); `prompt.format` is area 14's (R482); the detector and service catalogues are
+area 08's (R483); the row drops `binding` and gains `model` (R484), with the model name the
+reply gives (R485); the run asks the catalogue entry where it read `via` (R486); the
+definition hash (R487); the model setting (R488); entry versions kept (R489); retry numbers
+refused (R490); `concept_extraction` declares `concept_list` (R491). After an
+independent check: a definition file for each version of an agent (R494); a publish note where
+the host's model differs (R495); the stand-in entry's values (R496); step 35 makes one file
+for each distinct shape, named after its first holder, and moves no type hash (R497). After a
+second check of the new tasks (R498 to R502): a worked-out type fits a named format by its
+shape, opened one level (R498); a list of a named format is named after what it holds, such
+as `markdown_block_list` (R499, which amends R497); a taken name gets `_2` (R500); a
+function's inline format goes to the package's formats folder (R501); the definition file's
+name and hash form (R502). The two plans are `../plan-13-catalogues-and-using.md` and
+`../plan-14-formats-always-named.md`, not approved.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first
