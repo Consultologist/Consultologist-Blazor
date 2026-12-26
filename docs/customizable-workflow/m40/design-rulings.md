@@ -4949,3 +4949,175 @@ Names the revision invented, none checked against factoryctl: the branches `m40-
 `-14b`, `-14c`; three parameters; a few record and class names; the Web's words "not
 placed". None of the three plans has had a second independent read since its revision.
 
+### Fourteen points of the plan for area 15, the record, kept values and reruns, ruled 2026-12-26, each as recommended (R669 to R682)
+
+Raised by the draft of area 15's plan
+(`/home/factory/Projects/M40/scratch-plans/plan-30-record-kept-values-and-reruns.md`). Read
+first, in full: `milestone-size.md`'s table and notes; part 08, all of it; part 09 § 9.3;
+part 02 § 1.7; R155 to R159, R173 to R181, R195, R212, R213; plan 07's tables and
+decisions; plan 22's decisions; 31's `RecordRows.cs`, `RecordDocument.cs`, `VersionsRan.cs`;
+the rerun door in `ConsultGenerationTransport.cs`. By search: every plan for "area 15" and
+"slice 5"; parts 01, 04, 07 and 10; plans 02, 03, 08, 13, 15 to 17, 21, 23, 25 to 29; the
+Web's History. Not checked: anything on 32's shape; which Api files at 32 read a row by
+member name; whether a large real job's rows fit one activity; the round notes at source;
+`TextRetentionSweep.cs` and V31's `RecordRoutes.cs` (the plan changes neither); production
+records and settings.
+
+By `milestone-size.md` area 15 is "the record at storage 13, and what is kept of patient
+text". Storage 13 began in area 05. The area holds: the record's names and values held
+back until slice 5 (R173, R174, R177's `limits` and `empty`, R195, `format` on every row,
+`loops`, `previous_run`; #1550); `"x-patientData": false` and the author's claim, an
+input's `leaves` and `equalsDefault`, a single closed value, and the reply's and prompt's
+hash taken out of telemetry (the patient-data round); the rerun comparison (#1596). No
+rewriter step falls here. Thirteen items carried by plans 02 to 28 were checked and hold;
+`x-patientData` was carried to "slice 5" with no area named, and is put here.
+
+| Fact | Basis |
+|---|---|
+| 31's six record goldens hold 77 node rows, 16 check rows, 8 deliverable rows, 6 delivery rows, 23 decisions | counted by script |
+| In them the names change 101 `label`s, 349 flag members, 93 `itemNameHash`es, 36 `binding`s, 99 capitalised statuses | counted |
+| The fixtures hold 77 inputs: 14 booleans and 10 enums, 2 numbers and 2 dates, 3 objects, 20 lists, 26 texts | counted, 31's shape |
+| An input's entry in the record holds origins and hashes, and no value | read, `Jobs/ConsultGenerationState.cs:2717-2790` |
+| The rerun door replays held inputs under the exact package version and refuses once they are dropped | read, `Jobs/ConsultGenerationTransport.cs:562-655, 718-727` |
+| A rerun of a 31 job is compared by nothing | read, `ConsultGenerationTransport.cs:703-710` |
+| The Web's History reads rows by member name: `label` in 8 places, a status word in 9 | read, `Web/Shared/History31/`, `Record31.cs` |
+| One telemetry line serves prompt and reply, with a length and a SHA-256 | read, `Agents/PromptDiagnostics.cs:32-37` |
+| No hash definition changes in this area | read, R203 |
+| "The same engine version" was defined in no note | searched |
+| The record's header is written once at the start | read, part 08 § 1.1 |
+| The word `leaf` is already a member of an evidence entry, where it names a path | read, R534 |
+
+- **R669. Area 15 is three pull requests, each with its own plan,** in this order: the
+  record's names; what is kept; the rerun comparison. The plans are then thirty-seven.
+- **R670. The delivery values of R195 are respelled in area 15,** not area 17, so the
+  record changes spelling once.
+- **R671. The Web's row reader gains one alias table, so it reads a record under both sets
+  of names.** No view changes. It is a third small exception to R25.
+- **R672. The record header's `status` is lower case for a 32 job;** the Api's job
+  response keeps the shared words.
+- **R673. A single closed value is kept in a member named `whole`,** as
+  `"whole": { "value": true }`. The draft's `leaf` is not used: that word already names a
+  path in an evidence entry (R534), and one word has one meaning.
+- **R674. `equalsDefault` is `null` for an input with no default.**
+- **R675. The publish note for an author's claim is `patient_data_claim`,** with the
+  leaf's path as its reason.
+- **R676. The 32 activity tells the telemetry line that the job is a 32 job;** a caller
+  that says nothing keeps the hash, so no 31 path changes.
+- **R677. The Api accepts `rerunOfJobId` on the start request in Milestone 40,** with no
+  screen.
+- **R678. Each row carries `rerun: { outcome, reason, counted, leaves }`.** The verdict is
+  worked out by one rule and carried in the Api's job response; it is not stored in the
+  sealed record.
+- **R679. "The same engine version" means equal versions of what ran, equal
+  hash-definition numbers and equal storage version,** not the engine's commit.
+- **R680. A row with no partner, or not completed on either side, is `cannot_compare`.**
+  No reason is added.
+- **R681. A rerun where nothing is counted has the verdict `matches`.**
+- **R682. A leaf that is neither kept nor claimed has a per-leaf outcome of `null`;** the
+  row's whole hash is still compared.
+
+### Twelve points from the independent check of area 15's draft, ruled 2026-12-26 (R683 to R694)
+
+An independent reviewer who did not write the draft read it against the sources: not ready
+to cut into three plans. Twenty-six findings are decided by the sources. No service was
+called and the production store was not read. Eleven points were ruled as recommended. The
+first was ruled after the owner asked how it clashed with earlier rulings, had the logging
+filter checked, and asked which choice is best "if 31 is going to be retired before real
+patient data".
+
+| Fact | Basis |
+|---|---|
+| The counts hold: 101 `label`s, 349 flag members, 93 `itemNameHash`es, 36 `binding`s, 77 inputs with 24 a single closed value. Of the 99 statuses, 93 are on rows and 6 are header statuses | counted again by the reviewer's own script |
+| Three engine log lines write hashes for every job: the prompt's, the reply's and the value's hash on each agent attempt, the value's and input's hash on every row, a hash on every render. They are in 31's frozen folder, and the scaffold copies them to 32 | read, `Api/V31/RunAgentNodeV31Activity.cs:93-112`, `StoredRunRecorder.cs:46-54`, `RenderNodeV31Activity.cs:47-55` |
+| Part 08 § 8 and `patient-data.md` said the engine's activities log no output hash. Both were false | read |
+| Every log record reaches Application Insights twice: through its own channel and as a console trace. For worker code, filters are set in `Program.cs`, which is shared and not frozen | read, `docs/CONFIGURATION.md:836-840`, `Program.cs:14-17`, Microsoft's isolated worker guide |
+| A filter acts on a category and a level and cannot see a line's text. Two of the three classes log under their class name; the row recorder logs under the plain name `StoredRunRecorder`, which 32's copy would share | read; not run |
+| A `rendered` row's `inputHash` is a hash of its own output text, so the comparison rule could never say `differs` for it | read, `V31/Templates/RenderTurn.cs:50` |
+| Under R680 a row skipped the same way on both sides was `cannot_compare`, so a faithful rerun with a counted node behind a gate could never be `matches` | read; 6 skipped rows in one golden |
+| 33 of the 36 agent rows in 31's goldens hold `inputHash: null` | counted |
+| The versions a job records hold the catalogue's release references and the .NET and library versions, and no engine build | read, `V31/Run/VersionsRan.cs:35-50` |
+| The sealed record's header is built at the seal and holds the final status. The ground the planning agent gave for R678 was wrong | read, `Api/V31/RecordSealer.cs:141` |
+| History reads `loop`, two flags, a delivery attempt's outcome, status words and failure kinds directly in four views and four services | read, eight files |
+| A record rebuilt after its sealed copy is deleted must hash to the stored hash, so an earlier 32 record on dev fails to open after each switch | read, `RecordSealer.cs:91-103` |
+| The rerun door answers 404 for another account's job; the seven-day sweep is sound and does not change; no claim can put free text on a row | read |
+
+Not checked: anything on 32's shape; Durable Functions' own payload limits; account closure
+and the Api-side diagram; how long telemetry is kept and who reads it; whether real patient
+data is processed at 31 today (the owner's fact, not the agent's to read); the logging
+filter was read and not run.
+
+- **R683. 31's three log lines stay as they are, in frozen code, on one condition: real
+  patient data is not processed until R250's step is done and no 31 job can start.** The
+  freeze holds. The condition is written in part 08 §§ 8 and 13 and in part 09 § 10, and
+  the owner confirms it before that step is called done. For a 32 job the plan removes the
+  hashes from 32's copies. Not chosen: one permitted edit to the frozen files; a logging
+  filter in shared code, which would also drop the delivery line and the lengths. Patient
+  data's ruling 14 was made without knowing of the three lines.
+- **R684. A row in the same not-run state on both sides is `matches`** when status, skip
+  reason and "not needed by" are equal, and `cannot_compare` when they differ. It amends
+  R680.
+- **R685. A `rendered` row's `inputHash` at 32 becomes a hash of what it read:** the
+  template's body and its substitutions. If that needs a new hash-definition number, the
+  revision says so and it is brought to the owner.
+- **R686. The job response carries the number of rows counted, and a counted row the
+  source had and the rerun lacks makes the verdict `cannot_compare`.** It adds to R681.
+- **R687. A rerun that names a job of storage 12 or below is refused with a sentence.**
+- **R688. A list of marked numbers or dates is kept, as the author's claim.** It reads R34
+  with part 08 § 7.2: a list follows its element.
+- **R689. A node typed `check_result` that is not a check keeps neither `passed` nor
+  `total`.**
+- **R690. R679 stands, with its real effect stated:** any release of the agents or formats
+  catalogue, or a runtime patch, makes every later rerun `cannot_compare` for engine
+  version; a new engine build with the same references counts as the same.
+- **R691. Extraction rows are compared before the job-level test on the inputs' hash, and
+  an agent row can get the reason `profile`.**
+- **R692. The four History views may change the lines they need.** It amends R671's "no
+  view changes".
+- **R693. The verdict is stamped at the seal,** so it is in the sealed record's header and
+  in the job response. It amends R678, whose stated ground was wrong.
+- **R694. The origin `default` on a text input stays as R180 ruled.** It says for life that
+  the value was the package's default. R109 withholds `equalsDefault` for a text for a
+  stricter reason; the two are not quite consistent, and the owner was told.
+
+**Corrected in the plans with no ruling:** hashes removed from 32's three log lines, with a
+test over a capturing logger, and 32's row recorder given a category name of its own; R672
+and R673 applied throughout; `equalsDefault` `null` unless every leaf is kept, nothing
+written on a list's elements, kept values taken only from a validated value; on an object
+format only leaves count; a `null` precondition hash is `cannot_compare`; one line for each
+kind on what `runNeutralHash` covers; each row's comparison made by a point read of the
+source row; the owner tested before anything about the source is looked at, with the answer
+for another account's job byte-equal to "not found"; "an earlier 32 record still opens"
+dropped, and the owner action after each switch to delete the dev 32 records and publish
+the dev packages again; two more readers of `macro_folder`; lines about tests and a name map
+that no longer exist removed; every shared code change listed; the Web's reader as a task
+of its own before the switch, with a values map; the items carried by plans 22, 25, 26 and
+28 each answered.
+
+### Six points the revision of area 15's plans left, ruled 2026-12-26, each as recommended (R695 to R700)
+
+| Fact | Basis |
+|---|---|
+| R203 says 32 has exactly one node hash definition number, 8, which changes in place while 32 is on dev | read |
+| For a `computed` or check row, `runNeutralHash` covers the input without the run's facts, not an output | read, the provenance contract § 7.10; `PlanRunner.cs:757-758` |
+| Versions up to 30 judged only a completed rerun | read, `ConsultGenerationState.cs:1374-1378` |
+| R32 says the built-in `check_result` format marks `passed` and `total`; R689 says a node of that type keeps neither; a check's row keeps both by its own member list | read |
+| A finished job is sealed lazily, on first read of its record | read, `RecordSealer.cs:120-128` |
+
+- **R695. R685's new `inputHash` of a `rendered` row is part of node hash definition 8,**
+  with no new number. Every `rendered` row's `inputHash` and every record hash in the 32
+  goldens move.
+- **R696. A run-dependent `computed` or check row is compared only when its run facts were
+  equal;** otherwise it is `cannot_compare`. It corrects part 08 § 10.3 for those two kinds.
+- **R697. A rerun that failed or was cancelled has the verdict `cannot_compare`.**
+- **R698. The built-in `check_result` format's file is left unmarked.** It meets R32 and
+  R689 together and moves no format hash.
+- **R699. `whole` is carried by node rows and input entries only.**
+- **R700. A rerun is sealed when it finishes,** not on first read.
+
+Names the revision invented, none checked against factoryctl: the branches `m40-area-15`,
+`-15b`, `-15c`; the header's `rerun: { verdict, counted, missing }`; the log category
+`StoredRunRecorderV32`; several class and member names. Not checked: whether the template
+composer exposes every value a body read with a hash for each (R685 needs it); whether the
+validator checks a date's form on the input path; whether the row store has a point read.
+None of the three plans has had a second independent read since its revision.
+

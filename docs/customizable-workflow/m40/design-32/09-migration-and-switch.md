@@ -1519,6 +1519,27 @@ record's other names (plan 02, plan 07). Then R665 to R668: one sentence for a m
 number; the struct's publish note names the macro once; a marker for a macro the node never
 places; plan 26's placed-twice test built in plan 28.
 
+**The plan for area 15, the record, kept values and reruns, ruled 2026-12-26**
+(`design-rulings.md`, R669 to R682). No rewriter step falls here. Three pull requests
+(R669); R195's delivery values respelled here (R670); an alias table in the Web's row
+reader (R671); the header's `status` (R672); a single closed value kept in `whole` (R673);
+`equalsDefault` `null` with no default (R674); the note `patient_data_claim` (R675); the
+telemetry line told the job is a 32 job (R676); `rerunOfJobId` at the Api (R677); a row's
+`rerun` and the verdict in the job response (R678); what "the same engine version" means
+(R679); `cannot_compare` for a row with no partner (R680); `matches` when nothing is counted
+(R681); a per-leaf outcome of `null` (R682). After an independent check (R683 to R694): 31's three log
+lines with hashes stay on the condition that no real patient data is processed while a 31
+job can start (R683); a row not run the same way on both sides matches (R684); a rendered
+row's `inputHash` (R685); the number counted, and a missing counted row (R686); a source of
+storage 12 refused (R687); a list of marked values kept (R688); `check_result` on a node
+that is not a check (R689); R679's effect stated (R690); extraction rows first (R691); four
+views may change (R692); the verdict stamped at the seal (R693); the origin `default` stays
+(R694).
+The revised plans are `../plan-30-record-names.md`, `../plan-31-kept-values.md` and
+`../plan-32-rerun-comparison.md` (five tasks each), not approved. Then R695 to R700: R685
+inside node hash definition 8; a run-dependent `computed` or check row; a failed rerun; the
+`check_result` file unmarked; where `whole` is carried; a rerun sealed when it finishes.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first
@@ -1698,6 +1719,10 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
   the app is stopped in Milestone 40, in the last step below.
 - **Until then 31 keeps running,** from its frozen code, and a package left at 31 keeps its
   version and its pin (`migration-round.md`, A8 and A9).
+- **Real patient data is not processed until that last step is done and no 31 job can
+  start** (`design-rulings.md`, R683). 31's own log lines write hashes of replies and small
+  values to telemetry, and they stay in frozen code on this condition. It is confirmed by
+  the owner before the step is called done.
 - **Slice 6 ends with a last step, after the switch and on the owner's word**
   (`design-rulings.md`, R250). The engine refuses to start a job on any spec version below
   32, with a sentence that points to the migration: the second of #1450's three stages,

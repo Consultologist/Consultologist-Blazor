@@ -1715,7 +1715,33 @@ plans are in the folder:** `plan-27-placement-forms.md` (198 lines, four tasks),
 § 12's example is fixed. **R665 to R668** rule what the revision left: a marker with no
 number gives one sentence, the publish note for a struct names the macro once, a marker for
 a macro the node never places, and plan 26's placed-twice test moved to plan 28.
-Twenty-nine of thirty-five plans are written. Owed by the agent: the detector's recordings
+Twenty-nine of thirty-five plans were then written. Committed and pushed as `7f86acfb`.
+
+**The plan for area 15, the record, kept values and reruns, is drafted** (2026-12-26, on
+the owner's word), in
+`/home/factory/Projects/M40/scratch-plans/plan-30-record-kept-values-and-reruns.md`: twelve
+tasks in three parts. Thirteen items carried by earlier plans were checked and hold.
+Counted for it: 101 `label`s, 349 flag members and 99 statuses change in six record
+goldens; 77 fixture inputs, 24 of them a single closed value. **R669 to R682** rule its
+fourteen points, among them: three pull requests (thirty-seven plans), an alias table in
+the Web's row reader, a single closed value kept in `whole` (not `leaf`, which names a
+path elsewhere), `rerunOfJobId` accepted at the Api, and what "the same engine version"
+means. **The independent check came back:** not ready to cut. Its gravest finding: three
+of the engine's own log lines write hashes of replies and small values for every job, in
+31's frozen code and so in 32's copy, against what part 08 said. The owner asked how this
+clashed with earlier rulings, had the logging filter checked (it works on paper, at the
+cost of four log lines), and ruled **R683**: the lines stay for 31 on the condition that no
+real patient data is processed while a 31 job can still start; 32's copies lose the hashes.
+**R684 to R694** rule the other eleven, among them: a row skipped the same way on both
+sides matches, a rendered row's `inputHash` becomes a hash of what it read, the verdict is
+stamped at the seal, and four History views may change. Part 08 §§ 8 and 13,
+`patient-data.md` and part 09 § 10 are corrected. **The plans are in the folder:**
+`plan-30-record-names.md` (272 lines), `plan-31-kept-values.md` (262 lines) and
+`plan-32-rerun-comparison.md` (337 lines), five tasks each, not approved. **R695 to R700**
+rule what the revision left: R685 inside hash definition 8, a run-dependent computed row
+compared only on equal run facts, a failed rerun as `cannot_compare`, the `check_result`
+file left unmarked, where `whole` is carried, and a rerun sealed when it finishes.
+Thirty-two of thirty-seven plans are written. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to

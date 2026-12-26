@@ -775,9 +775,21 @@ claim on `standard_year`.
   **Ruled 2026-12-24:** a fourth condition: the engine writes `processingLocation=geography` on
   every converter request (`design-rulings.md`, R204).
 - **File bytes are never in telemetry** (`input-kinds.md`, § The file model).
-- **Kept from 31:** no clinical text in telemetry; the engine's own activities log the package's
-  `resolveHash` and no output hash; peak concurrency goes to telemetry only
+- **Kept from 31:** no clinical text in telemetry; peak concurrency goes to telemetry only
   (`patient-data.md`, "Telemetry"; 31 part 08 § 12).
+- **Corrected 2026-12-26.** This part said the engine's own activities log "no output hash".
+  That was false against the code. Three of 31's log lines write hashes for every job: each
+  agent attempt (the prompt's, the reply's and the value's hash,
+  `Api/V31/RunAgentNodeV31Activity.cs:93-112`), every row (the value's and the input's hash,
+  `StoredRunRecorder.cs:46-54`) and every render (`RenderNodeV31Activity.cs:47-55`). A hash
+  of a small value, such as a computed yes or no, is the value in disguise.
+- **For a 32 job the three lines carry no hash;** lengths stay (area 15's second plan).
+- **For a 31 job the three lines stay as they are, in frozen code, on one condition:** real
+  patient data is not processed until R250's step is done and no 31 job can start
+  (`design-rulings.md`, R683; § 13). Under that condition the lines only ever hold hashes of
+  fictional values. A logging filter in shared code could drop the lines without touching
+  frozen code (read, not run); it was not chosen, since it also drops the delivery line and
+  the lengths.
 - **Not checked:** queries saved outside the repository that read the reply's hash line. No
   script or query in the repository does. One test pins the line's form, and
   `docs/CONFIGURATION.md` describes it; both change with the code (`patient-data.md`, "Left to
@@ -1043,6 +1055,10 @@ it the mark would never be checked while the agents run on the stand-in
   compared, and the same seed is used on every attempt (`producers.md`, round 11).
 - **A value that depends on run facts is compared on its run-neutral hash**
   (`producers.md`, round 11; 31 part 08 § 8.2).
+  **Corrected 2026-12-26** (`design-rulings.md`, R696): this holds for an agent's and a
+  rendered row. For a `computed` or check row the run-neutral hash is of its input, not of an
+  output (the provenance contract, § 7.10), so such a row is compared only when its run facts
+  were equal, and is `cannot_compare` otherwise.
 - **On an object format the comparison is leaf by leaf,** using each claimed leaf's kept value
   or its own hash (§ 7.3), so a rerun says which leaf differed, after seven days too
   (`producers.md`, round 7; `patient-data.md`, ruling 7).
@@ -1337,7 +1353,8 @@ here places the macro and then the part, as part 06 § 9's example does.
 | snake_case values in the record | yes | records stay as they are | `names.md`, G21 |
 | kept leaves, per-leaf hashes, the rerun comparison | yes | no; a 31 job's rerun verdict is `null` | `producers.md`, rounds 7 and 11 |
 | macro rows for each placement, `skipReason`, the extraction row | yes | no | §§ 4 to 6 |
-| the reply's hash no longer logged | yes | yes: the change is in shared code | `patient-data.md`, ruling 14 |
+| the reply's hash no longer logged by the shared model caller | yes | yes: the change is in shared code | `patient-data.md`, ruling 14 |
+| no hash in the engine's own three log lines (attempt, row, render) | yes | no: the lines are in frozen code and stay. **Condition: no real patient data is processed while a 31 job can still start** | `design-rulings.md`, R683 |
 | the prompt's hash no longer sent to telemetry | yes | no: R108 names a 32 job only | `design-rulings.md`, R108 |
 | sent messages no longer saved to Sent Items | yes | yes: the change is in shared code | `review-delivery.md`, ruling 5 |
 | the job id in a PDF's footer | yes | yes: PDFs are made in shared code | `review-delivery.md`, ruling 14; `open-decisions-proposals.md`, E68 |
