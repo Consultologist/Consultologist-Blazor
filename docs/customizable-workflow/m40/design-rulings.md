@@ -4692,6 +4692,8 @@ again).
   `=== true`.** The record shows one decision for the macro, naming the generated node.
 - **R634. Before area 14 the `classifier` struct's `prompt` holds what an agent node's
   `prompt` holds then** (`format`, `parts`, `ordered`); `markers` come with area 14.
+  (Corrected by R651, 2026-12-26: `parts` and `ordered` only. No plan before area 14 writes
+  `prompt.format`; the question's list was the planning agent's error.)
 - **R635. The statement that gates cannot prevent every unused call, as a draft reviewed
   in slice 6:** "A gate is worked out at publish from the package alone. It cannot know
   what happens during a job: a step that fails, a loop that stops early, or a check that
@@ -4799,4 +4801,151 @@ step to run." Names it invented, none checked against factoryctl: the branches
 `m40-area-13`, `-13b`, `-13c`; three parameters; fifteen class names; two data files; the
 notice "not compared". None of the three plans has had a second independent read since
 its revision.
+
+### Twelve points of the plan for area 14, placements and markers, ruled 2026-12-26, each as recommended (R650 to R661)
+
+Raised by the draft of area 14's plan
+(`/home/factory/Projects/M40/scratch-plans/plan-27-placements-and-markers.md`). Read first,
+in full: `milestone-size.md`'s table and notes; part 06 §§ 1 to 12 and 14 to 21; part 01
+§§ 7.2 and 18; part 08 §§ 1.2, 6 and 11; part 09 §§ 3, 4.6, 4.10, 5 and 9.3;
+`placements.md`; `macros-round.md`; `model-trials.md` Trial 1; plan 26; 31's
+`MacroReply.cs`, `ReplySentences.cs`, `WorkflowMacroMechanics.cs` and the cited parts of
+`AgentTurn.cs`, `PlanRunner.Placements.cs`, `SourceTemplates.Parts.cs` and
+`SourceTemplates.Macros.cs`. By search: the rulings, plans 02, 13, 17, 19, 21, 23 to 25.
+Not checked: what each step meets on 32's shape; whether a stub's output depends on its
+prompt; whether the Api or the Web parses a macro row's id; production packages.
+
+Area 14 is the placements plan, first in slice 5 (#1609). It holds: named placement forms,
+`prompt.format` and the dialect's new version (macros round; #1546; steps 44, 48); a part
+or a macro placed more than once, nesting, the numbered marker and one record row for each
+placement (#1457, #1476); `prompt.markers`, the engine's two sentences and an author's own,
+and the old wording taken out of each instruction (macros round; steps 45, 49). The
+record's other members and the rerun comparison are area 15's; review, release, copy and
+delivery are areas 16 and 17's.
+
+| Fact | Basis |
+|---|---|
+| 120 agent nodes, none ordered; 10 have parts, 14 parts in all | counted by script, 31's shape with 31's hand edits |
+| Step 48 rewrites 43 tags: 14 part placements and 29 macro placements | counted |
+| 15 nodes place a macro; 5 are in packages that publish | counted |
+| No fixture places a macro or a part twice, or nests one in another; 31 refuses each | counted; read, `SourceTemplates.Parts.cs:66-84`, `SourceTemplates.Macros.cs:83-104, 193-203` |
+| 22 macro instructions carry the old wording, each as one whole line, and in every one the macro's only marker is inside that line; in 5 the line is the whole instruction | counted; read, `WorkflowMacroMechanics.cs:18-19` |
+| A retry lists each fault's sentence and ends "Write the reply again, with each marker exactly as given above." | read, `AgentTurn.cs:129-135` |
+| No deployed agent's instructions mention a marker | read, the agents' definition files |
+| The numbered marker and both engine sentences are measured: 400 of 400 valid outside one scenario | measured earlier, `model-trials.md` Trial 1 |
+| No plan before area 14 writes `prompt.format` | read, R482; plan 13 |
+| Plan 26 tests a macro inside another macro's instruction, which 32 refuses until area 14's second plan | read, `DialectSentences.cs:325` |
+
+- **R650. Area 14 is three pull requests, each with its own plan,** in this order: the
+  placement forms; repeated and nested placements with the numbered marker; the marker
+  sentences. The plans are then thirty-five.
+- **R651. R634 is corrected to "`parts` and `ordered`".** Plan 26's line and test name are
+  corrected to match.
+- **R652. Plan 26's test of a macro inside a macro's instruction moves to area 14's second
+  plan,** and plan 26 says so.
+- **R653. Step 49 leaves the marker alone where the old wording line stood.** Where the
+  instruction is then only the marker, the notice says it names no place. No phrase of the
+  engine's is written into an author's instruction.
+- **R654. A marker written without its number is a fault of its own, told in the retry:**
+  "The reply has the marker for macro '<id>' without its number."
+- **R655. The reply check's other sentences are the drafts in the plan's table,** reviewed
+  in slice 6. A number the node never gave is told without the number (R20).
+- **R656. The marker sentence stands after the body and before the schema and any retry
+  text,** joined as R610 joins a question.
+- **R657. The publish note for an author's own marker sentence is `own_marker_sentence`,**
+  with the sentence in full as its reason.
+- **R658. A trial is run on the stand-in model,** on the owner's word given here: 8
+  fictional notes, the 3 instruction shapes step 49 leaves, 3 runs, 72 calls.
+- **R659. A macro body's seven-day text is kept once for each placement,** keyed by the
+  macro's id and the placement's number.
+- **R660. The placement rows are built in area 14, at storage 13.**
+- **R661. Steps 44 and 48 write no notice.**
+
+The draft's own choices, not ruled, and given to the independent check: the dialect becomes
+version 2.0.0 in the first plan and the others change it in place; a unit's `if` is decided
+at the first of its placements that can be reached; step 49 takes out only a line that
+matches the published wording exactly; the Web is not changed.
+
+**Measured for R653** (2026-12-26, R658; the stand-in `gpt-5.6-sol`; 72 fictional calls,
+none failed; `model-trials.md`). An instruction that is the marker alone gave a valid reply
+in 24 of 24. An instruction that says "If …; otherwise nothing" gave a valid reply in 9 of
+9 where its condition held and in 2 of 15 where it did not: the model wrote nothing, as
+the author's words say, and the marker was missing. **Corrected the same day:** this note first said three migrated
+instructions have that wording. They do not. With 31's hand edits laid over,
+`letrozole_prescription_text` and the two `follow_up` files have no "otherwise nothing",
+and each is offered only when its classifier answers yes. The clause survives in six files
+of the two packages that stay refused (`house_style`, `notes.red_flags`, `notes.safety_net`),
+which step 62 handles. Not shown: a retry; the deployed agent.
+
+### Three points from the independent check of area 14's draft, ruled 2026-12-26, each as recommended (R662 to R664)
+
+An independent reviewer who did not write the draft read it against the sources: not ready
+to cut into three plans. Sixteen findings are decided by the sources. The reviewer called
+no service. It also found the false statement in the trial's note, corrected above.
+
+| Fact | Basis |
+|---|---|
+| The counts hold: 43 bare tags, 22 instructions with the old wording, 5 where it is the whole instruction, 7 in packages that publish | counted again by the reviewer |
+| The first plan sends nothing new on the fixtures: every one of the 43 tags is a plain placement in a node or snippet body | computed |
+| R653 applied by hand to all 22 gives what the draft says, with three exceptions: four folder macros match only by their qualified id; one has blank lines around the wording; `self_read` holds a second marker | worked by hand |
+| "In order" was undefined for a macro inside a macro: three orders in the code and the draft disagree | read, `SourceTemplates.Macros.cs:76-77`, `BodyComposer.Units.cs:140, 166` |
+| One edge-test file pins three replies with un-numbered markers | read, `edge-unruled-whitespace.json` |
+| The Web finds a macro's box in the run diagram by its row id; with numbered ids nothing matches and the box shows "not run" with no error | read, `RunDiagram31.cs:296` |
+| History prints "substituted, not sent" whenever `sent` is false, and R290 gives every unplaced part that value | read, `SubRows31.razor:86-89` |
+| History prints a macro's site, not its id, so a macro placed twice shows two identical lines | read, `SubRows31.razor:44` |
+| Nothing kept for life can hold patient text | read |
+
+- **R662. Two one-line changes are made in the Web:** History says "not placed" for an
+  unplaced part or snippet, and shows a macro placement's number. It is an exception to
+  the Web waiting for Milestone 41 (R25), made because History would otherwise say
+  something false.
+- **R663. Where the old wording line holds a marker and the instruction holds the same
+  marker elsewhere, step 49 removes the whole line.** It adds to R653; `self_read` is the
+  one fixture case.
+- **R664. An instruction that says "otherwise nothing".** The six files are reworded by
+  hand in step 62. The notice step 49 gives for every instruction it changes carries this
+  warning: "If this instruction tells the model to write nothing in some case, the reply
+  will be refused in that case: a macro that is offered must have its marker in the reply.
+  Decide whether the macro is offered with its `if` or its question." Measured: 2 valid of
+  15 (`model-trials.md`).
+
+**Corrected in the plans with no ruling:** the edge test named and its three pinned markers
+numbered by hand; "in order" defined as the position of each offered marker in the text
+sent; the numbered reply check given its own result type until the switch; one table of
+the two marker shapes and one order of faults, with `0` not a number; the full numbering
+order with snippets in a macro's body, macro folders and the marker sentence; the gates
+section corrected against plan 25; each hand-written 32 package and conformance family
+named in each switch; one diagram box for each placement, with a render test; plan 26
+corrected first for R651 and R652; the dialect's version constant moved to the first plan's
+switch; the marker counts (28 occurrences, 25 inline, 3 block); part 08 § 12's example,
+whose order cannot come from the numbering rule.
+
+**Carried:** to slice 6's review of sentences, that a retry speaks of "placement <n> of
+macro '<id>'", a word the model never sees, and that no trial has measured a retry. To be
+looked up in the revision: which plan renames `macro-folder` to R195's `macro_folder`.
+
+### Four points the revision of area 14's plans left, ruled 2026-12-26, each as recommended (R665 to R668)
+
+| Fact | Basis |
+|---|---|
+| R654 makes "no number" a fault of its own; it did not say whether the macro's placements are also reported as missing | read |
+| R657 names the publish note; it did not say which `node` it carries for a macro's `classifier` struct | read |
+| At 31 a marker for a macro this node never places is told as "not offered" | read, `MacroReply.cs` |
+| Plan 26 tested a macro placed twice in one node; 32 refuses that until plan 28 | read |
+| `macro-folder` is renamed to R195's `macro_folder` in area 15, with the record's other names | read, plan 02 line 269, plan 07 line 111 |
+
+- **R665. A marker with no number gives only its own sentence.** The macro's placements
+  are not also reported as missing. It completes R654.
+- **R666. The publish note for an author's sentence in a macro's `classifier` struct is
+  given once, naming the macro,** not once for each generated classifier. It completes
+  R657.
+- **R667. A marker for a macro this node never places is told as "a number it was not
+  given", or "without its number" when it has none.** It changes 31's "not offered" for
+  that case.
+- **R668. Plan 26's test of a macro placed twice in one node is built in plan 28 only,**
+  as R652 moved the nesting test.
+
+Names the revision invented, none checked against factoryctl: the branches `m40-area-14`,
+`-14b`, `-14c`; three parameters; a few record and class names; the Web's words "not
+placed". None of the three plans has had a second independent read since its revision.
 

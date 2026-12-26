@@ -67,7 +67,7 @@ Counted by the planner (`/home/factory/Projects/M40/scratch-area13/count.py`) an
 
 - **Members, in part 01 § 12.1's stored order:** `producer`, `format`, `using`, `body`, `question`, `prompt`, `onInvalid`, `onEmpty`, `onFailure`, `expect`. No other member.
 - **`format`** is `judgement`, narrowed with `x-evidence` `none` or `quoted`, and nothing else (P8).
-- **`prompt`** holds exactly what an agent node's `prompt` holds when this is built: `format`, `parts`, `ordered` (R634). Area 14's step 45 turns `ordered` into `markers` on both.
+- **`prompt`** holds exactly what an agent node's `prompt` holds when this is built: `parts` and `ordered` (R634, as corrected by R651; no plan before area 14 writes `prompt.format`). Area 14's step 44 adds `format` and its step 45 turns `ordered` into `markers`, on both.
 - **`expect.reproducible`** is per leaf (`plan-22-leaves.md`).
 - **A `classifier` on a macro that no node places** is checked for shape and generates nothing (R638).
 
@@ -91,7 +91,7 @@ This adds one row to `plan-25`'s rule table:
 | 17 | P, the placing node, of its generated classifier for M | P's whole gate, joined by `and` with the `or` of the `if`s above each placement of M in P (a part's, a snippet's, an outer macro's offer). P's whole gate alone when a placement sits in the body itself |
 
 - So the classifier is not asked when P is skipped, nor when no placement of M can be reached, nor when the macro's own `if` is false (its own `if`).
-- **A macro inside another macro's instruction** (P4): the `if` above the inner placement is the outer macro's offer rule, so the inner classifier waits for the outer answer.
+- **A macro inside another macro's instruction** (P4): the `if` above the inner placement is the outer macro's offer rule, so the inner classifier waits for the outer answer. **32 refuses that nesting until area 14's second plan (A07-003), so it is built and tested there** (`plan-28-numbered-placements.md`; R652), not here. What this plan builds is an element of `IfsAbove` that can hold such a rule.
 - What the classifier's body and question read are ordinary reads by a node, row 3 of `plan-25`'s table.
 
 ### The offer (R633)
@@ -182,7 +182,7 @@ For `edge-missing-marker` and `edge-unruled-whitespace`:
   - `MacroClassifiers.Placings(SourcePackage package, ScopeTree scopes, string macroId) : IReadOnlyList<MacroPlacing>`
   - `MacroClassifiers.Check(SourceTextEntry macro, IReadOnlyList<MacroPlacing> placings, ScopeTree scopes, FormatRegistry formats) : IEnumerable<SourceRefusal>`
 
-- [ ] **Step 1:** Tests: `TheStruct_HasItsTenMembers_InPartOnesOrder_AndNoOther`; `AFormatOtherThanJudgement_IsRefused` (P8); `AnEmptyQuestion_IsRefused`; `AQuestionsNullableRead_NeedsAGuardInTheMacrosIf` (R18); *Review Focus* 4; `ProfileInTheBody_OrTheQuestion_IsRefused` (R49); `AMacroPlacedInTheBody_IsRefused` (E43); `APart_MayBePlacedInTheBody` (R103); `ABodyRead_NotAvailableAtOnePlacement_RefusesThatPlacement`; `AQuestionThatReadsItem_RefusesAPlacementOutsideAFolderLoop` (M15); `InsideAFunction_IsRefused_WithTheRuledSentence` (R272); `AMacroWithAClassifier_ThatNoNodePlaces_IsCheckedForShape_AndGeneratesNothing` (R638); `ThePromptHoldsFormatPartsAndOrdered_AndNoMarkers` (R634).
+- [ ] **Step 1:** Tests: `TheStruct_HasItsTenMembers_InPartOnesOrder_AndNoOther`; `AFormatOtherThanJudgement_IsRefused` (P8); `AnEmptyQuestion_IsRefused`; `AQuestionsNullableRead_NeedsAGuardInTheMacrosIf` (R18); *Review Focus* 4; `ProfileInTheBody_OrTheQuestion_IsRefused` (R49); `AMacroPlacedInTheBody_IsRefused` (E43); `APart_MayBePlacedInTheBody` (R103); `ABodyRead_NotAvailableAtOnePlacement_RefusesThatPlacement`; `AQuestionThatReadsItem_RefusesAPlacementOutsideAFolderLoop` (M15); `InsideAFunction_IsRefused_WithTheRuledSentence` (R272); `AMacroWithAClassifier_ThatNoNodePlaces_IsCheckedForShape_AndGeneratesNothing` (R638); `ThePromptHoldsPartsAndOrdered_AndNoFormat_AndNoMarkers` (R634, R651).
 - [ ] **Step 2:** Implement. Full suite. Commit and push.
 
 ### Task 3: The generated entry and its gate, written and not called
@@ -198,7 +198,7 @@ For `edge-missing-marker` and `edge-unruled-whitespace`:
   - `GeneratedClassifiers.For(SourcePackage package, ScopeTree scopes) : IReadOnlyList<GeneratedClassifier>`
   - `GateDeriver.Derive(SourcePackage package, ScopeTree scopes, SourceDerived derived, IReadOnlyList<GeneratedClassifier> generated) : GateResult`, an overload; the three-argument form is unchanged and passes an empty list.
 
-- [ ] **Step 1:** Tests: `OneForEachMacroWithAClassifier_InEachNodeThatPlacesIt`; `AMacroPlacedTwiceInOneNode_HasOne`; `ItsKey_IsThePlacingNodesKey_ADot_AndTheMacrosId`, and `AFolderMacro_KeepsItsFolderInTheKey` (D3); `ItsTitle_IsTheMacros` (R632); `ItsIf_IsTheMacrosIf_AndItsFoldersIf`; `ItsOneReader_IsThePlacingNode_WithItsGateAndTheOrOfTheIfsAbove` (R639), for a part, a snippet with an `if`, and `APlacementInTheBody_NeedsThePlacingNodesGateAlone`; `WithThePlacingNodeGated_TheClassifierIsGatedToo` (the case R281's words missed); `AnInnerMacro_WaitsForTheOuterAnswer` (P4); `WhatItsBodyReads_IsAUse`; `TheOfferRead_IsEqualsTrue_OnItsAnswer`; `TheOfferRead_IsNotHeldToTheNullGuard`.
+- [ ] **Step 1:** Tests: `OneForEachMacroWithAClassifier_InEachNodeThatPlacesIt`; `ItsKey_IsThePlacingNodesKey_ADot_AndTheMacrosId`, and `AFolderMacro_KeepsItsFolderInTheKey` (D3); `ItsTitle_IsTheMacros` (R632); `ItsIf_IsTheMacrosIf_AndItsFoldersIf`; `ItsOneReader_IsThePlacingNode_WithItsGateAndTheOrOfTheIfsAbove` (R639), for a part, a snippet with an `if`, and `APlacementInTheBody_NeedsThePlacingNodesGateAlone`; `WithThePlacingNodeGated_TheClassifierIsGatedToo` (the case R281's words missed); `WhatItsBodyReads_IsAUse`; `TheOfferRead_IsEqualsTrue_OnItsAnswer`; `TheOfferRead_IsNotHeldToTheNullGuard`.
 - [ ] **Step 2:** Implement. Full suite. Commit and push.
 
 ### Task 4: Steps 50 to 53a and 47b, and the hand edits, not wired
@@ -216,7 +216,7 @@ For `edge-missing-marker` and `edge-unruled-whitespace`:
 - Modify: `V32/SourceShapes.cs` and `V32/Format/StoredOrder.cs` (`classifier` and the struct, in the schema's order); `ResolveCompiler.Entries.cs` and `ResolveCompiler.Graph.cs` (the generated entries; `generatedFrom` on every entry; the placement rule's offer read); `V32/Templates/AgentTurn.cs` (`Classifier`, D5; a turn prepared from a struct); `V32/CallEstimates.cs`; `Run/RunPlan.cs`; `Diagram/`; `Harness/OfflineHost.cs` (a stub by the generated key); `src/Consultologist.Api/V32/` wherever an agent's turn is prepared from a node file (the builder lists each, as `plan-23` did); `WorkflowPackageMigration31To32.cs` (the steps, where *The rewriter* says); `macroClassifier` on; the pin; `tests/V32Catalogue/sent-before.json`; the 32 copies of `edge-tests/edge-missing-marker.json` and `edge-unruled-whitespace.json`, **by hand**; goldens, snapshots, conformance
 - Move: the two folders of `_macro_questions/` into `tests/Fixtures/V32HandEdits/<package>/`
 - Delete: `plan-23`'s `files/nodes/follow_up_applies.md` from both hand-edit folders, with its `notices.json` entry replaced by the move's; `tests/Fixtures/V32Gates/_contracts/`; `tests/Fixtures/V32HandEdits/_macro_questions/`
-- Create: `tests/V32Gates/GeneratedClassifierRunTests.cs`; an example package `tests/Fixtures/V32/macro-classifier/` (a macro with a `quoted` classifier; one placed in a part with an `if`; one whose own `if` reads another node; one in a placing node inside a loop; one inside a loop over a snippet folder whose question places `item.title`; one inside another macro's instruction)
+- Create: `tests/V32Gates/GeneratedClassifierRunTests.cs`; an example package `tests/Fixtures/V32/macro-classifier/` (a macro with a `quoted` classifier; one placed in a part with an `if`; one whose own `if` reads another node; one in a placing node inside a loop; one inside a loop over a snippet folder whose question places `item.title`). A macro inside another macro's instruction is a member of `plan-28`'s example package, not this one (R652)
 
 **Earlier plans' tests this task turns:**
 - `plan-23`: `IsClassifier_OverTheFixturesAsRaised_Finds17` (six are structs now), `Step47b_WritesAnEmptyQuestion_OnThe17`, `TheThreeJudgementNodesThatPublish_ResolveToVersion3` (one node and two generated entries), `EachOfTheTenPendingFolders_HasNoEmptyQuestion`, `TheThreeJudgementBodies_LoseOnlyTheirQuestionAndTheBlankLineBeforeIt` (two of its three files are deleted; the two macro files take their place), and `QuestionJoinTests.TheThreeJudgementNodes_SendTheSameBytes` (keyed by the old nodes; re-keyed to the generated entries, with the same bytes).
@@ -281,3 +281,5 @@ For `edge-missing-marker` and `edge-unruled-whitespace`:
 | Finding 27 | "A failed classifier" is out of the offer test: a failed node fails the job |
 | Finding 29 | `MacroClassifiers.Check` has its full signature; a macro's type is the copy's `SourceTextEntry`; `Derive` gains an overload and changes none |
 | The unruled choices | The folder is kept in the key (D3); the offer read shares a derived rule's exemptions |
+| R651, R652 (2026-12-26, after area 14's draft and its independent review) | The struct's `prompt` holds `parts` and `ordered` before area 14, and the shape test is renamed `ThePromptHoldsPartsAndOrdered_AndNoFormat_AndNoMarkers`; the test `AnInnerMacro_WaitsForTheOuterAnswer` and the example package's macro inside a macro's instruction move to `plan-28-numbered-placements.md`, since that nesting is refused until then |
+| R668 (2026-12-26) | The test `AMacroPlacedTwiceInOneNode_HasOne` is built in `plan-28`, Task 4: 32 refuses a macro placed twice in one node until that plan's switch, so it cannot be made through a package here |

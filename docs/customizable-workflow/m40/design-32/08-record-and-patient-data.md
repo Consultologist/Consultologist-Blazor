@@ -1316,13 +1316,18 @@ block after this list). They were not ruled when the list was written:
 
 ```json
 "placements": [
+  { "site": "macro.follow_up_advice", "number": 1, "within": [], "if": null, "plainConverts": [], "form": "block" },
   { "site": "part.short_visit", "number": 1, "within": [],
     "if": { "===": [ { "var": "input.visit_kind.value" }, "short" ] }, "plainConverts": [], "form": null },
-  { "site": "macro.follow_up_advice", "number": 1, "within": [], "if": null, "plainConverts": [], "form": "block" },
   { "site": "macro.follow_up_advice", "number": 2,
     "within": [ { "site": "part.short_visit", "number": 1 } ], "if": null, "plainConverts": [], "form": "block" }
 ]
 ```
+
+Corrected 2026-12-26: the example first listed the part, then the macro's first placement in
+the body, then its second inside the part. No depth-first reading of a body gives that list:
+a macro met inside the part is met before anything the body places after the part. The body
+here places the macro and then the part, as part 06 § 9's example does.
 
 ## 13. What applies to 32 jobs only
 

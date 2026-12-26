@@ -262,3 +262,49 @@ Not shown: the deployed agent, whose schema is built in (whether its strict mode
 nullable type is the other agent's to confirm); any open-weight model; a real note, a long
 note or one in French; an answer that is only implied, or a note that contradicts itself;
 a quoting judgement; more than three runs.
+
+## Do the instructions step 49 leaves still get their marker? (2026-12-26)
+
+Run for R653 and R658 (`design-rulings.md`), on the owner's word. The stand-in
+`gpt-5.6-sol`, called as Trial 1 called it. Eight fictional notes, one macro offered on
+every call with the engine's sentence at the end of the prompt, three shapes of the one
+instruction, three runs: 72 calls, none failed. The script is
+`/home/factory/Projects/M40/scratch-trials/migrated_instructions.py`.
+
+| Shape of the instruction | Valid replies | Faults |
+|---|---|---|
+| 1: a place that begins "If the draft books a follow-up visit…", then the marker alone | 24 of 24 | none |
+| 2: the marker alone, with no words | 24 of 24 | none |
+| 3: "If the plan prescribes letrozole, …; otherwise nothing.", then the marker | 11 of 24 | 13 replies with no marker |
+
+| Shape | The instruction's "If" is true for the note | It is false |
+|---|---|---|
+| 1 | 21 of 21 | 3 of 3 (one note) |
+| 3 | 9 of 9 | 2 of 15 |
+
+- **An instruction that says "If …; otherwise nothing" loses its marker when its condition
+  is false.** The engine offered the macro; the author's words told the model to write
+  nothing; the model followed the author, and the reply check counts the marker as
+  missing. This is not caused by step 49: the old wording had the same conditional sense.
+- **An instruction that is the marker alone works:** the marker is placed on the first line
+  of the reply, since no place is named.
+- **Shape 1 is the real wording of the two `follow_up` files** as the fixtures hold them
+  with 31's hand edits laid over: "If the draft books a follow-up visit, the follow-up line
+  goes after the first paragraph." Its test of a false condition is thin: only one of the
+  eight notes books no follow-up. In a real job that case does not arise for these three
+  macros, since each is offered only when its classifier answers yes.
+- **Corrected 2026-12-26.** This note first said the two real `follow_up` files hold
+  "; otherwise nothing". They do not; an independent reviewer found it, and the files were
+  read again. The clause survives only in `house_style`, `notes.red_flags` and
+  `notes.safety_net` of the two packages that stay refused (six files), which step 62
+  handles, and it may stand in a production package whose hand edit was not made.
+- **No reply** had a marker without its number, an unknown number, a repeat or a malformed
+  marker.
+- **Text written twice** (24 replies read by hand, one for each note and shape): with shape
+  1 one letter of eight also wrote the follow-up in its own words; with shape 3 one of four
+  valid letters also wrote the side effects itself.
+
+Built badly, in hindsight: the notes are 7 to 1 on follow-up, not half and half; shape 3 says "in the treatment advice" where the fixture
+says "in the assessment and plan". Not shown: the deployed drafting agent; any open-weight
+model; a real note; more than one macro; an ordered node; whether a retry makes the model
+place the marker after all.

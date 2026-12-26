@@ -1691,7 +1691,31 @@ five tasks, with a worked derivation on `edge-gated-leaf`) and
 states R639. **R647 to R649** rule what the revision left: the order in which gates are
 fixed when a circle could form, the derived half kept out of `resolve.json`, and a
 package's own test passing over an unnamed `needed` decision. Twenty-six of thirty-three
-plans are written. Owed by the agent: the detector's recordings
+plans were then written. Committed and pushed as `a2eed688`.
+
+**The plan for area 14, placements and markers, is drafted** (2026-12-26, on the owner's
+word), in `/home/factory/Projects/M40/scratch-plans/plan-27-placements-and-markers.md`:
+fourteen tasks in three parts. Counted for it: 43 placement tags for step 48, 15 nodes that
+place a macro, 22 instructions with the old wording, each holding the macro's only marker.
+**R650 to R661** rule its twelve points, among them: three pull requests (thirty-five
+plans), R634 corrected (`parts` and `ordered`; the agent's error), the old wording line
+becoming the marker alone, a fault of its own for a marker without its number, and a
+72-call trial on the stand-in (the owner's word given, R658). **Measured for R653:** an
+instruction that is the marker alone works, 24 of 24; one that says "If …; otherwise
+nothing" loses its marker where its condition is false, 2 valid of 15. The agent first
+told the owner that three migrated instructions have that wording; that was false (they
+were hand-edited at 31), an independent reviewer found it, and the notes are corrected in
+place. **The independent check came back:** not ready to cut; sixteen findings corrected
+with no ruling, and **R662 to R664** rule three: two one-line Web changes so History says
+nothing false, a wording line removed whole where a second marker stands, and the
+"otherwise nothing" warning in step 49's notice with six files left to step 62. **The
+plans are in the folder:** `plan-27-placement-forms.md` (198 lines, four tasks),
+`plan-28-numbered-placements.md` (314 lines, five tasks) and `plan-29-marker-sentences.md`
+(286 lines, five tasks), not approved. Plan 26 is corrected for R651 and R652, and part 08
+§ 12's example is fixed. **R665 to R668** rule what the revision left: a marker with no
+number gives one sentence, the publish note for a struct names the macro once, a marker for
+a macro the node never places, and plan 26's placed-twice test moved to plan 28.
+Twenty-nine of thirty-five plans are written. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to

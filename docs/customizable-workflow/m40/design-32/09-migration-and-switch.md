@@ -1502,6 +1502,23 @@ tasks), not approved. Then R647 to R649: the order of fixing gates when a circle
 form; the derived half not stored in `resolve.json`; a package's own test and an unnamed
 `needed` decision.
 
+**The plan for area 14, placements and markers, ruled 2026-12-26** (`design-rulings.md`,
+R650 to R661). The area holds steps 44 and 48 (#1546), repeated and nested placements with
+the numbered marker (#1457, #1476), and steps 45 and 49. Three pull requests (R650); R634
+corrected (R651); plan 26's nesting test moved (R652); what step 49 leaves (R653); a marker
+without its number (R654); the reply check's sentences (R655); where the marker sentence
+stands (R656); the note `own_marker_sentence` (R657); a trial (R658); a macro body's text
+kept for each placement (R659); the placement rows built here (R660); no notice from steps
+44 and 48 (R661). After an independent check (R662 to R664): two one-line Web changes
+(R662); a wording line removed whole where a second marker stands (R663); the "otherwise
+nothing" warning in step 49's notice, and six files reworded by hand in step 62 (R664).
+The revised plans are `../plan-27-placement-forms.md` (four tasks),
+`../plan-28-numbered-placements.md` (five tasks) and `../plan-29-marker-sentences.md` (five
+tasks), not approved. Area 15 renames `macro-folder` to R195's `macro_folder` with the
+record's other names (plan 02, plan 07). Then R665 to R668: one sentence for a marker with no
+number; the struct's publish note names the macro once; a marker for a macro the node never
+places; plan 26's placed-twice test built in plan 28.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first
