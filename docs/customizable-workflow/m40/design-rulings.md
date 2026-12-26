@@ -4160,3 +4160,128 @@ three runs; 288 calls, none failed; `/home/factory/Projects/M40/scratch-trials/e
 The answer was the same with and without quoting in 94 of 96. So the sentence is needed,
 and it works on this model. Not shown: the deployed agent itself, which only a live check
 can show; any other model; a real note.
+
+### Fourteen points of the plan for area 10, the concept nodes replaced, ruled 2026-12-26, each as recommended (R550 to R563)
+
+Raised by the draft of area 10's plan. Read first: part 04, `producers.md` round 9, A14,
+R56, R71, R235, R249, R250, R317, R494, R504, R517 to R519, the concept measurements, and
+the fixtures. Not checked: whether another built-in or catalogue format fails the id
+pattern once the exemption of #1523 goes; whether the two snapshots' concept ids are real
+SNOMED ids. `producers.md` rounds 1 to 8 and 11, `names.md`, `migration-round.md` and the
+concept scripts were read at the passages cited, not in full.
+
+| Fact | Basis |
+|---|---|
+| The fixtures hold 22 agent nodes that produce a `concept_list`, under eight names, in five packages. 16 are the four nodes round 9 designed a replacement for. 6 more, the `extract_…_terms` nodes, feed four `terms_subset` checks and are named in no ruling | counted by script |
+| The two concept renderers are placed 12 times (wrong: 25, counted again under R564 to R570); no package file reads `isSnomedConcept` or `isActive` | counted |
+| The replacement's rules need `filter`, `first` and `map`; 31's rule language has none | read, `V31/JsonLogicOperations.cs`; round 9 |
+| A note carried about 14 distinct codes, and a problem about 11 terms; 112 of 112 US-edition codes were active in the held edition | measured earlier |
+| One fixture's four groups would make about 27 calls with 11 terms, and 67 at a loop bound of 32 | estimated from the measurements |
+
+- **R550. The six `extract_…_terms` nodes are replaced the same way as the four designed
+  ones.**
+- **R551. Area 11 is built before area 10.** It changes the order of R258.
+- **R552. Area 10 is two pull requests, each with its own plan:** step 25 with its switch;
+  then the replacement. The plans are then twenty-nine.
+- **R553. Area 10 adds a second lookup that takes a list of ids in one request,** to
+  confirm a detector's codes.
+- **R554. The choosing agent names a candidate's term, compared exactly.** An unmatched
+  answer gives a concept with no id. A model never writes an id.
+- **R555. A concept's `support` is the detected span's text, or the choosing agent's
+  reason, or `null`.**
+- **R556. The lookup loop's bound is 32.**
+- **R557. A `detect` node may read the text a `rendered` node produced.**
+- **R558. There is no special rule for codes of the US edition against the held edition.**
+- **R559. The check `terms_subset` becomes version 2.0.0.**
+- **R560. `text_writer` version 48, which has the tool, leaves the 32 catalogue.** Dev
+  packages are published again. It narrows R71 for a version R249 refuses.
+- **R561. The hand-written nodes are kept in one folder for each package, laid over after
+  the rewriter,** and the same folder is what slice 6 lays over the public packages.
+- **R562. The Web's own concept schema stays as it is in area 10.** Read at one line only;
+  the independent check reads what uses it.
+- **R563. The reading on dev is an action of the owner's.** Tests with no live service show
+  the new nodes are wired right; they do not show that a migrated package finds the same
+  concepts as before.
+
+### Seven points from the independent check of area 10's draft, ruled 2026-12-26, each as recommended (R564 to R570)
+
+An independent reviewer who did not write the draft read it against the sources and
+reported fifteen findings, six of them high. No service was called.
+
+| Fact | Basis |
+|---|---|
+| The count holds: 22 concept nodes, eight names, five packages; none is inside a loop | counted again by the reviewer |
+| The two concept renderers are placed 25 times, not 12: 20 inside bodies being rewritten, 5 in readers that stay. The table under R550 to R563 says 12 and is wrong | counted |
+| No task in the draft built the lookup by a list of ids that R553 ruled | read |
+| A node's `with` holds a reference, never a rule, and the rule language has no "flatten" and no "distinct". So the detect route needs two more small nodes | read, part 04 § 5.1 and part 03 |
+| `text_writer`'s instructions say it is "connected to an MCP server" and give rules for the SNOMED tool. That text answers all 75 prose nodes | read, `test-json.yaml` 17 to 25 |
+| Between the two pull requests a concept node fails on a live run at 32: the deployed agent replies with the old field names and the engine checks against the new ones. Tests with no live service stay green | read |
+| In the detection trial, eight notes gave 544 findings, 228 with a code. Negated and family findings are among them unless filtered out | measured earlier |
+| The `concept_list` format requires `type` to be a string | read |
+| Real SNOMED ids and terms are in the public repository from before this milestone: in scenario and capture files, a renderer's examples, and one source file | found by search and check digit, no service call |
+| The Web's own concept schema serves only the editor for versions 5 to 30, and no Web view reads a concept's member by name. R562 is safe | read |
+| No fixture comes near 500 calls or 10,000 instances; the largest is 75 calls at the loop's bound | counted |
+
+Not checked: whether a rule may read a member of a loop's items in the form the assembly
+needs; which fixture the browser tests run; anything under the 32 folders, which do not
+exist yet.
+
+- **R564. The lookup by ids answers in the `concept_candidates` format.** An id the server
+  leaves out of its reply means "not held" and is not a fault. The cap on ids in one
+  request is set after the other agent measures a reply for 50 ids
+  (`message-terminology-reply-shape.md`, point 5). Basis: read; the size is not measured.
+- **R565. `text_writer`'s new version keeps only its two rules about writing prose.** Every
+  sentence about the MCP server and the SNOMED tool is removed. One prose node is read on
+  dev before the plan is called done, by the owner (R563).
+- **R566. Between area 10's two pull requests, a concept node fails on a live run at 32 on
+  dev.** This is accepted and said plainly in the first pull request. No throwaway agent
+  version is deployed for the gap. 31 is untouched.
+- **R567. An unmatched concept's `type` is `""`,** as an empty `title` is. `type` does not
+  become nullable.
+- **R568. A detected finding becomes a concept only when it is about the patient, not
+  negated, and not conditional or hypothetical. Past findings are kept.** "No chest pain"
+  and "mother had breast cancer" give no concept; "appendectomy in 2019" gives one. Basis:
+  the detection trial's rule, measured; keeping the past is the agent's judgement, ruled.
+- **R569. A detected concept's `term` is the preferred term the server returns when the
+  code is confirmed.** The words found in the note are its `support` (R555).
+- **R570. The real SNOMED ids already in the repository stay until Infoway answers
+  (R264).** The plan's check for invented ids covers only the files 32 adds. Removing the
+  old ones would be a change outside this folder and needs the owner's word.
+
+**Corrected in the plan with no ruling, because the sources decide:** a contracts-and-engine
+task for the lookup by ids, before the hand-written nodes; two more nodes for each detect
+route, `<id>_text` and `<id>_codes`, with one code for each finding and repeats kept; each
+earlier plan's test that goes red named in the task that turns it, and step 39 no longer
+writing `using: concept_extraction`; the second switch regenerating every fixture that uses
+`text_writer`, with the hashes listed; an unmatched choice kept as a concept with no id, its
+`support` the choosing agent's reason (R554, R555); a hand-edited package's snapshot kept as
+a file in the hand-edit folder; step 25's longer file lists (31 conformance files, about 36
+test files); the renderer placements as 25, with a test that a check over replaced nodes
+can both pass and fail.
+
+### Five points the revision of area 10's second plan left, ruled 2026-12-26, each as recommended (R571 to R575)
+
+| Fact | Basis |
+|---|---|
+| The detector gives five certainty values: `positive`, `positive_possible`, `neutral_possible`, `negative_possible`, `negative` | read, plan 16's format; the detector's own spelling is not checked |
+| 316 of 544 findings in the trial had no SNOMED code; they include doses and dates | measured earlier |
+| An id is only ever copied from the terminology service, never from a model | read, part 04 § 6 |
+| Plan 15's host call carries a `RequestIndex`; `snomed_search` makes two requests | read |
+| Nothing is measured about how many lookups may run at once | not measured |
+
+- **R571. A finding is dropped when its certainty is `negative` or `negative_possible`.**
+  "Pneumonia unlikely" gives no concept. A `future` finding is kept. It fixes R568's "not
+  negated".
+- **R572. A finding with no SNOMED code gives no concept.**
+- **R573. A code the service does not hold gives a concept with `id` `null` and `term` the
+  note's words.** It is R554's unmatched concept; R569 covers a confirmed code.
+- **R574. When there are more distinct ids than the cap, the lookup sends several
+  requests, each a counted call.** The node does not fail for the number of ids. Plan 15's
+  host call states that the number of requests is not fixed.
+- **R575. The lookup loop's `parallel` is 4,** a first value, measured on dev with the
+  first reading (R563).
+
+The revision's own choices, not ruled: `terms_subset` 2.0.0 is in the first plan, because
+the check must read the new names at the first switch; `<id>_text` is only on the four
+detect nodes that read more than one text; the second plan's branch is named
+`m40-area-10b`, which is invented, since what factoryctl accepts is not checked.

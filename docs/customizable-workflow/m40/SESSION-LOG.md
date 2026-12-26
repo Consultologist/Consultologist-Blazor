@@ -1602,7 +1602,25 @@ approved. **R547 to R549** rule the three points the revision left: a quoting no
 prompt also ends with its schema (amending R486), one sentence in the agent's instructions
 keeps `evidence` at `null`, and the answer stays a boolean in version 2. **Measured for
 R548** on the stand-in, 288 fictional calls: `null` in 96 of 96 with the sentence, in none of
-96 without it; a quoting judgement gave a list in 96 of 96, with 88 of 92 quotes found. Owed by the agent: the detector's recordings
+96 without it; a quoting judgement gave a list in 96 of 96, with 88 of 92 quotes found.
+
+**The plan for area 10, the concept nodes replaced, is drafted** (2026-12-26, on the owner's
+word), in `/home/factory/Projects/M40/scratch-plans/plan-18-concept-nodes.md`: eight tasks.
+Counted for it: 22 concept nodes under eight names in five packages, not the four the notes
+speak of. **R550 to R563** rule its fourteen open points, among them: the six other nodes
+replaced the same way, area 11 built before area 10 (changing R258's order), two pull
+requests, a second lookup by a list of ids, and `text_writer` version 48 leaving the 32
+catalogue. **The independent check came back** with fifteen findings, six high; eight were
+corrected with no ruling, and **R564 to R570** rule the other seven: the id lookup's answer
+format, `text_writer`'s shortened instructions, the accepted gap between the two pull
+requests, `""` for an unmatched concept's `type`, which detected findings become concepts,
+a detected concept's `term`, and the real SNOMED ids already in the repository left as they
+are. The message for the other agent gained a fifth point (a reply for 50 ids). **The plans are in
+the folder:** `plan-18-concept-fields.md` (177 lines, four tasks) and
+`plan-19-concept-nodes-replaced.md` (378 lines, six tasks), not approved; `terms_subset`
+2.0.0 moved into the first. **R571 to R575** rule the five points the second left: `negative` and
+`negative_possible` dropped, no concept without a SNOMED code, a code not held kept with no
+id, several requests above the cap (noted in plan 15's D5), and `parallel` 4. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to

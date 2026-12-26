@@ -1422,6 +1422,27 @@ amends R486); one sentence in the agent's instructions keeps `evidence` at `null
 measured); the answer stays a boolean in version 2 (R549). The revised plan is
 `../plan-17-quoted-and-evidence.md`: seven tasks, not approved.
 
+**The plan for area 10, the concept nodes replaced, ruled 2026-12-26** (`design-rulings.md`,
+R550 to R563). The fixtures hold 22 concept nodes under eight names, not four (counted). The
+six `extract_…_terms` nodes are replaced as the others (R550); area 11 is built before area
+10 (R551, which changes R258's order); two pull requests (R552); a second lookup by a list of
+ids (R553); the choosing agent names a term (R554); `support` (R555); the loop's bound of 32
+(R556); `detect` over a rendered text (R557); no rule for US-edition codes (R558);
+`terms_subset` 2.0.0 (R559); `text_writer` 48 leaves the 32 catalogue (R560); one folder of
+hand-written nodes for each package (R561); the Web's concept schema unchanged (R562); the
+reading on dev is the owner's (R563). After an independent check (R564 to R570): the lookup by
+ids answers in the `concept_candidates` format, and an id left out means "not held" (R564);
+`text_writer`'s new version keeps only its two rules about prose (R565); concept nodes fail
+on a live run at 32 on dev between the two pull requests, and the first says so (R566); an
+unmatched concept's `type` is `""` (R567); a detected finding becomes a concept only when
+about the patient, not negated and not hypothetical, with past findings kept (R568); a
+detected concept's `term` is the server's preferred term (R569); real SNOMED ids from before
+this milestone stay until Infoway answers (R570). The renderers are placed 25 times, not 12.
+The revised plans are `../plan-18-concept-fields.md` (four tasks) and
+`../plan-19-concept-nodes-replaced.md` (six tasks), not approved. Ruled after the revision
+(R571 to R575): `negative` and `negative_possible` findings dropped; no concept without a
+SNOMED code; a code not held kept with no id; several requests above the cap; `parallel` 4.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first
