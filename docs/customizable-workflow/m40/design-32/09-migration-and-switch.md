@@ -1407,6 +1407,21 @@ a service request (R520); the language `en` (R521); a wrong model version is a f
 (R524). That failure is recorded as an invalid reply (R525). The two plans are
 `../plan-15-retrieve.md` and `../plan-16-detect.md`, not approved.
 
+**The plan for area 09, `quoted` and the evidence list, ruled 2026-12-26** (`design-rulings.md`,
+R526 to R539): step 37 here (R526); `evidence` alone on `judgement`, the `null` answer in area
+12 (R527); one pull request (R528); the matching rule's white space (R529), trimming (R530)
+and NFC (R531); the nearest passage by own code (R532); no limit on quotes (R533); `leaf` on an
+evidence entry (R534) and `null` where a row has none (R535); `sources` in `resolve.json`
+(R536); `item` spelled as `reads` spells it (R537); entry versions kept (R538); the agent's
+instructions unchanged (R539). After an independent check (R540 to R546): the `judgement`
+agent gets a second version of its definition (R540, which amends R538 and R539); a start-up
+check of the composed form (R541); the nearest passage goes to the job's text and never to a
+model (R542, which corrects R532); a rendered read is not a source (R543); `expect.reads`
+covers every read (R544); a quote lies in one leaf (R545); `extracted` is refused (R546). A quoting node's prompt also ends with its schema (R547, which
+amends R486); one sentence in the agent's instructions keeps `evidence` at `null` (R548,
+measured); the answer stays a boolean in version 2 (R549). The revised plan is
+`../plan-17-quoted-and-evidence.md`: seven tasks, not approved.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first

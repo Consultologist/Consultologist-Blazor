@@ -201,3 +201,27 @@ R252's. Scripts and replies: `/home/factory/Projects/M40/scratch-trials/` (`orde
   quotes: 4 after, 8 before). Every quote found was exact, with no white space to normalise.
 - **Not checked:** any other model; more than two runs; R252's description; a generated
   classifier; other questions; longer notes; whether a clinician shares the expected answers.
+
+## Does `evidence` stay `null` when no quote is asked for? (2026-12-26)
+
+Run for R548 (`design-rulings.md`), on the owner's word. The stand-in `gpt-5.6-sol`, called
+directly with version 2 of the `judgement` definition's schema as a strict schema, where
+`evidence` is a list or `null`. Eight fictional notes, four questions, three runs each: 288
+calls, none failed. The script is `/home/factory/Projects/M40/scratch-trials/evidence_null.py`.
+
+| Arm | Calls | `evidence` |
+|---|---|---|
+| An ordinary judgement, with the sentence "Write `evidence` as null unless the prompt ends with a schema that asks for quotes." | 96 | `null` in 96 |
+| An ordinary judgement, without that sentence | 96 | never `null`: quotes in 56, an empty list in 40 |
+| A quoting judgement, whose prompt ends with its narrowed schema | 96 | a list in 96: quotes in 58, empty in 38 |
+
+- **The sentence is needed, and it works on this model.** Without it the model always fills
+  the member the schema allows.
+- **Quotes when asked for:** 92 quotes, 88 found in the source after white space and the
+  composed form were normalised, all 92 naming the right source. The four not found are all
+  on one question, "Is the patient allergic to any medication?": three on note 1 and one on
+  note 5.
+- **The answer was the same with and without quoting in 94 of 96.**
+
+Not shown: the deployed agent, which is called without a request schema; any other model;
+a real note; more than one day.

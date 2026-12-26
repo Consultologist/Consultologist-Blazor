@@ -1583,7 +1583,26 @@ recordings, and the size limit in code points. **The two plans are in the folder
 tasks), not approved. **R525** rules the one point the revision left: R522's failure is an invalid
 reply. **A message for
 the other agent is written, not sent** (`message-terminology-reply-shape.md`, R504, R506).
-Owed by the agent: the detector's recordings and its time (R505, R523). Owed by the agent: the detector's recordings
+Owed by the agent: the detector's recordings and its time (R505, R523).
+
+**The plan for area 09, `quoted` and the evidence list, is drafted** (2026-12-26, on the
+owner's word), in `/home/factory/Projects/M40/scratch-plans/plan-17-quoted-and-evidence.md`:
+seven tasks. **R526 to R539** rule its fourteen open points, among them: step 37 here, the
+`null` answer left to area 12, white space and NFC in the matching rule, own code for the
+nearest passage, and `leaf` on an evidence entry. **The draft was checked by an independent
+reader:** sixteen findings, five high. The draft could not work as written: the deployed
+`judgement` agent has a strict two-member schema built in, and the engine sends no schema to
+a bound agent. The check also found two faults in what the agent had put to the owner
+(R532's "in the retry"; the claim under R538 and R539), corrected in place. **R540 to R546**
+rule the seven points: a second version of the `judgement` definition, a start-up check of
+the composed form, the nearest passage never sent to a model, a rendered read not a source,
+`expect.reads` over every read, a quote within one leaf, and `extracted` refused. **The
+plan is in the folder:** `plan-17-quoted-and-evidence.md`, 319 lines, seven tasks, not
+approved. **R547 to R549** rule the three points the revision left: a quoting node's
+prompt also ends with its schema (amending R486), one sentence in the agent's instructions
+keeps `evidence` at `null`, and the answer stays a boolean in version 2. **Measured for
+R548** on the stand-in, 288 fictional calls: `null` in 96 of 96 with the sentence, in none of
+96 without it; a quoting judgement gave a list in 96 of 96, with 88 of 92 quotes found. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to

@@ -4042,3 +4042,121 @@ As recommended.
 - **R525. A detector that reports another model version than the pinned one is recorded
   as an invalid reply.** The node fails at once, with one attempt. No new failure kind is
   added. It names the kind R522 left open.
+
+### Fourteen points of the plan for area 09, `quoted` and the evidence list, ruled 2026-12-26, each as recommended (R526 to R539)
+
+Raised by the draft of area 09's plan. Read first: part 04, the trials note, R20, R100,
+R177, R236, R244, R252, R253, R261, R480, R481, R489, E32, and 31's code for how a reply is
+checked. Not checked: whether the model service's strict mode accepts a member whose only
+type is `null`; how the values a node read reach the place where a reply is checked. Not
+measured: a model's answers with the two-member `judgement` against the three-member one.
+`producers.md` rounds 5 to 8, `patient-data.md`, `formats.md` and `names.md` were read
+through the design's citations, not in full; the trial scripts were not opened.
+
+| Fact | Basis |
+|---|---|
+| The fixtures hold 9 `judgement` nodes in five packages; no fixture format has a quote or an evidence member | counted by script |
+| Step 41 writes `"reads": {}` on 221 nodes, 4 checks and 64 deliverables; step 37 rewrites 9 references | counted |
+| No fixture's prompt text changes; the schema sent changes for the nine `judgement` nodes, by a third member held to `null` | read |
+| With today's instructions 175 of 181 quotes were found, and every miss dropped bold marks; with R252's wording 29 of 29 were found; asking for a quote left the answer the same 64 of 64 | measured earlier, on the stand-in |
+
+- **R526. Step 37 is built in area 09.**
+- **R527. Area 09 adds `evidence` alone to `judgement`.** The answer that may be `null` is
+  area 12's, so the nine nodes' schema changes once in each area.
+- **R528. Area 09 is one pull request.**
+- **R529. "White space" in the matching rule is Unicode's white-space property.**
+- **R530. A quote is trimmed before matching, and a blank quote is not found.**
+- **R531. Both sides are brought to the composed form NFC with the runtime's own tables,**
+  pinned by the probe test of the locale plan. Not checked: the runtime's invariant mode.
+- **R532. The nearest passage to a quote that was not found is worked out by own code with
+  fixed bounds.** It only explains, and never decides whether a quote is accepted.
+  (**Corrected the same day, R542:** as first written this said "in the retry", the
+  agent's wording error. R20 and R100 rule that the retry never carries source text. The
+  passage goes to the job's seven-day text only.)
+- **R533. There is no limit on the number of quotes.**
+- **R534. An evidence entry in the record gains `leaf`,** naming the text leaf that held
+  the quote. It adds to R177.
+- **R535. `evidence` is `null` on a row that has none,** as `detector` is under R176.
+- **R536. A quoted node's entry in `resolve.json` lists the sources a quote may come
+  from.**
+- **R537. `item` as a source inside a loop is spelled as `reads` spells it** (R244).
+- **R538. The two catalogue entries that gain `quoted` keep their versions** (R489); the
+  catalogue file's own version moves. (**Amended the same day, R540:** `judgement` gets a
+  second version; `custom_json` keeps its version.)
+- **R539. The `judgement` agent's instructions stay as they are.** (**Amended the same day,
+  R540:** its definition changes, since its built-in schema allows two members only.)
+
+### Seven points from the independent check of the plan for area 09, ruled 2026-12-26 (R540 to R546)
+
+Each as recommended. The check was made by a reader who did not write the draft: sixteen
+findings, five high, among them that the draft could not work as written. It ran one
+script on .NET's text handling and called no model or service. It found two faults in
+what the agent had put to the owner: R532's "in the retry", and the claim under R538 and
+R539 that the deployed agent need not change. Both are corrected in place. Confirmed by
+it: the counts (221 nodes, 4 checks, 64 deliverables; 9 `judgement` nodes); `"reads": {}`
+is ruled to constrain nothing (E32); a model's quote that drops Markdown marks is "not
+found", as ruled, with nothing stripped (R252; `producers.md`, round 2); .NET's white-space
+test equals Unicode's list on every character checked. Not checked: whether the Function
+App's host has the text library switched on.
+
+| Fact | Basis |
+|---|---|
+| The deployed `judgement` agent has a strict schema built in: exactly `answer` and `reason` | read, `external/consultologist-agents/agents/judgement.yaml` |
+| The engine sends no schema with a call to a bound agent; a schema reaches a model only as text at the end of the prompt | read, `Agents/AgentSectionGenerator.cs` 50 to 54; `V31/Templates/AgentTurn.cs` 77 to 78 |
+| The earlier trials called the model directly with a schema | read, `scratch-trials/common.py` 18 |
+| With the machine's text library off, bringing text to the composed form returns it unchanged and reports success | run, .NET 10 |
+| A node's `reads` holds reads made only in a condition and reads passed through a renderer | read, `V31/SourceDerived.cs` 5 to 9 |
+
+- **R540. The `judgement` agent gets a second version of its definition, with `evidence`
+  as a list or `null`.** The engine's own check holds each node to its narrowing, and a
+  quoting node's prompt ends with its narrowed schema. The new version is deployed in the
+  model service by the other agent. It amends R538 and R539.
+- **R541. The engine keeps the runtime's own tables for the composed form, checks at
+  start-up that a two-character `é` composes into one, and refuses a quoting node on a
+  host where it does not.** A text that cannot be normalised makes its quote "not found".
+  It refines R531.
+- **R542. The nearest passage is written to the job's seven-day text only,** for a person
+  reading the failure, and is never sent to the model. It corrects R532.
+- **R543. A read passed through a renderer is not a source a quote may come from.** Sources
+  are the reads placed in the prompt's body as stored.
+- **R544. `expect.reads` covers every read of the node,** one made only in its condition
+  included (part 04 § 8.2).
+- **R545. A quote must lie wholly inside one text leaf.**
+- **R546. The producer word `extracted` is refused,** as at 31. Only `grounded` is reserved
+  (E38).
+
+Corrected in the plan with no ruling: the `judgement` entry lists both narrowed forms; the
+quote check runs after the reply's format is checked, and a quote fault is told apart from
+a marker fault; step 37 also writes `"evidence": null` into stored test values; area 07's
+recorded file of what is sent is regenerated, with exactly nine differences; the keyword
+registry's shape changes; the nearest passage's algorithm, constants and file are stated;
+the descriptions a model reads are the wording the trials measured.
+
+### Three points left by the revised plan for area 09, ruled 2026-12-26, and a measurement (R547 to R549)
+
+Each as recommended.
+
+- **R547. A prompt also ends with its schema when the node's producer is `quoted`.** R486's
+  rule gains this second case. Without it a quoting node's list of sources would never
+  reach the model, since the `judgement` entry must list the quoting form (R236). It
+  amends R486.
+- **R548. One sentence in the `judgement` agent's instructions keeps an ordinary
+  judgement's `evidence` at `null`:** "Write `evidence` as null unless the prompt ends with
+  a schema that asks for quotes." Measured after the ruling, below.
+- **R549. The answer stays `true` or `false` in version 2 of the definition.** Area 12
+  makes a third version: it must change the instructions too, and the definition's hash
+  covers the whole file.
+
+**Measured for R548** (2026-12-26; the stand-in `gpt-5.6-sol`, called directly with the
+definition's version 2 schema as a strict schema; eight fictional notes, four questions,
+three runs; 288 calls, none failed; `/home/factory/Projects/M40/scratch-trials/evidence_null.py`).
+
+| Arm | Calls | `evidence` |
+|---|---|---|
+| An ordinary judgement, with the sentence | 96 | `null` in 96 |
+| An ordinary judgement, without the sentence | 96 | never `null`: a list of quotes in 56, an empty list in 40 |
+| A quoting judgement, whose prompt ends with its narrowed schema | 96 | a list in all 96: quotes in 58, empty in 38; 92 quotes, 88 found in the source, 92 naming the right source |
+
+The answer was the same with and without quoting in 94 of 96. So the sentence is needed,
+and it works on this model. Not shown: the deployed agent itself, which only a live check
+can show; any other model; a real note.
