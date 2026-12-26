@@ -4285,3 +4285,68 @@ The revision's own choices, not ruled: `terms_subset` 2.0.0 is in the first plan
 the check must read the new names at the first switch; `<id>_text` is only on the four
 detect nodes that read more than one text; the second plan's branch is named
 `m40-area-10b`, which is invented, since what factoryctl accepts is not checked.
+
+### Five points from the second independent read of area 10's second plan, ruled 2026-12-26, each as recommended (R576 to R580)
+
+A second reviewer, who wrote neither plan, read `plan-19-concept-nodes-replaced.md` after
+its revision, with `plan-18-concept-fields.md` beside it: twenty findings, three high.
+Sixteen are decided by the sources. No service was called.
+
+| Fact | Basis |
+|---|---|
+| The main counts hold: 22 concept nodes, eight names, five packages; 25 renderer placements; 75 prose nodes; the call counts | counted again by script |
+| Only 16 of the 22 nodes have a `failIfEmpty` sentence. The six `extract_…_terms` nodes have `null` | counted |
+| At 31 an object is never "empty", so a concept node that returned no concepts never failed the job | read, `V31/Run/PlanRunner.Agents.cs:246-252` |
+| After the replacement the final node is `computed`, where an empty list counts as empty | read, the plan and P32 |
+| Plan 13's test of sent bytes records every prompt and output hash of all 120 agent nodes; both plans of area 10 change some | read, plan 13 D13 |
+| A value of a named format does not fit an unnamed object of the same shape | read, `V31/FormatTypes.cs:75-83, 736-760`; plan 14 D8, D9 |
+| No plan builds the rule that refuses an agent with a tool (P28, R249) | searched every plan |
+| Publish counts one call for the lookup by ids; R574 lets a run make more | read, plan 15 |
+| Hand-written node files are laid over after the rewriter (R561), so no later rewriter step reaches them: about 70 files in five folders | read |
+
+- **R576. All 22 final concept nodes take `onEmpty: accept`.** A note with no coded
+  finding gives an empty list and the job goes on, as at 31. The 16 old `failIfEmpty`
+  sentences go into the migration notices and are not carried as a failure. It settles
+  the six nodes that had no sentence.
+- **R577. The rule that refuses an agent with a tool (P28, R249) is dropped from 32's
+  plans.** R560 takes the only version with a tool out of the 32 catalogue, so nothing is
+  left to refuse. It ends R249 for 32.
+- **R578. Publish counts one call for the lookup by ids.** That a run may make more
+  (R574) is stated in the plan as a known limit. It narrows R138 for this entry.
+- **R579. R561 stays: the hand-written files are laid over after the rewriter, and each
+  later plan edits them itself.** A test checks that every hand-edit folder is valid at
+  the current 32, so it turns red when a later area adds a member.
+- **R580. The three blocks that wait on the other agent are needed before plan 19 is
+  approved:** `text_writer`'s new version number, the terminology reply's member names,
+  and the cap on ids.
+
+**Corrected in the plans with no ruling:** the sent-bytes test held for the 17 fixtures
+with no hand edits and its entries replaced for the five, named in both plans; the propose
+route's assembly rebuilt member by member with `object`, the `if` wrapping the whole
+object; `plaintext` fits a `string` member and a loop must name a format, both stated; the
+lookup by ids fitted to plan 15's host (route 0 for every batch, the counting tests in the
+runner's tests, a map mode where an omitted id is valid, path, signatures, the argument's
+hash); what area 11 must supply, listed in full; the snippet notice and the index files;
+stale text from before R571 to R575; tests for R571 and R572; the invented-id check
+widened to every file the plan adds and written on whole id values; smaller interface gaps.
+
+**Carried to area 11's plan as points to settle:** whether `first` gives a nullable type;
+how the checker types a member read through a loop item that may be `null`; whether a
+`computed` node may name a catalogue format.
+
+### Three points the second revision of area 10's plans left, ruled 2026-12-26, each as recommended (R581 to R583)
+
+| Fact | Basis |
+|---|---|
+| Plan 15's runner counts a call before it asks the host, so an empty id list that sends nothing is still counted once | read, plan 15 D4 |
+| Plan 19 guards the catalogue against a definition that lists `tools`, at the catalogue check and at start-up. This is not P28's refusal of a node, which R577 dropped | read, plan 19 D11 |
+| Part 09's step 42 puts `onEmpty` on a `computed` node in slice 3. Area 10 is in slice 2 | read |
+
+- **R581. An empty id list sends no request and still counts one call.** Plan 15's runner
+  stays as written.
+- **R582. The guard on a definition with `tools` stays:** no definition in the 32
+  catalogue lists a tool. Its ground is R56 and R560, not R249.
+- **R583. Area 11's plan builds `onEmpty` on a `computed` node.** It moves that piece of
+  step 42 from slice 3 into slice 2, so area 10 can write `accept` on its 22 final nodes
+  (R576). Until area 11's plan is written, a `computed` node with no `onEmpty` member is
+  a block for plan 19.

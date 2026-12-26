@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 10 in one plan. An independent reviewer read it and counted the fixtures by script; its fifteen findings are applied, and the owner's rulings R550 to R570 are in place of the draft's open points. R552 cut the area into two pull requests; this is the first. The section *Revisions* at the end lists what changed.
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 10 in one plan. An independent reviewer read it and counted the fixtures by script; its fifteen findings are applied, and the owner's rulings R550 to R575 are in place of the draft's open points. R552 cut the area into two pull requests; this is the first. A second independent reviewer then read the second plan with this one beside it; what it found here is applied (R576 to R580 rule its open points, none of them in this plan). The section *Revisions* at the end lists what changed.
 
 ## Context
 
@@ -23,7 +23,7 @@ The build is run by factoryctl as area 10 of build `m40`, on branch `m40-area-10
 
 **Tech Stack:** .NET 10, xUnit, NSubstitute, bUnit, Playwright. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/01-files-and-members.md` § 17; `04-nodes-and-producers.md` § 6; `09-migration-and-switch.md` § 4.3 (step 25); `names.md`, rulings 18 and 23; `design-rulings.md`, R235, R317, R328, R331, R332, R550 to R552, R559, R562, R566, R570; #1523.
+**Spec:** `docs/customizable-workflow/m40/design-32/01-files-and-members.md` § 17; `04-nodes-and-producers.md` § 6; `09-migration-and-switch.md` § 4.3 (step 25); `names.md`, rulings 18 and 23; `design-rulings.md`, R235, R317, R328, R331, R332, R550 to R552, R559, R562, R566, R570, with R550 to R580 as the area's whole range; #1523.
 
 ## Global Constraints
 
@@ -59,6 +59,8 @@ A hash outside these two classes that moves is a **block**.
 |---|---|---|
 | A, by the rename | `concept_list`'s `typeHash`, `sentFormatHash` and `formatHash`; the two renderers' hashes; the `outputHash` of every concept row and of every row whose text a concept renderer wrote; `resolveHash` and `lockHash` of every package that names `concept_list` or places a concept renderer | the five packages with concept nodes, and any other that places a renderer |
 | B, by the catalogue's version | the agents catalogue has one version, a format's `$id` carries it (as `check-v31.py:62` checks at 31), and every `lock.json` pins `agents@<version>`. The version moves with this push, as with every push of the agents repository since plan-13. So what plan-13's and plan-15's switches moved for the version alone moves again: at least every package's `lockHash` | all 22 published fixtures |
+
+**`sent-before.json` (plan-13, D13) holds some of class A.** It records, for all 120 fixture agent nodes, every prompt's `inputHash`, every `sentFormatHash` and every render, output and deliverable hash. Here the 22 concept nodes' `sentFormatHash` and `outputHash` move (their stub values take the new names), and so does the output hash of any row downstream whose value holds a concept. Task 3 replaces those entries and the pull request lists them. No prompt's `inputHash` and no render hash is expected to move, since the renderers print a concept's values and never a field's name: one that moves is a **block**. `SentBytesTests` must pass with every other entry untouched.
 
 `Step25HashesTests` pins class A by name. For class B the builder reads the diff of the last switch that moved only the version, lists the same members in the pull request, and the test holds that nothing outside A and B moved.
 
@@ -122,25 +124,26 @@ A hash outside these two classes that moves is a **block**.
 
 **Files:**
 - Modify: `V32/JsonLogicFunctions.cs` (`terms_subset` reads `is_snomed_concept` and `is_active`), `V32/ExpressionChecker.Operations.cs` (only if it names a field), `V32/FormatDialect.cs` (D4), `WorkflowPackageMigration31To32.cs` (step 25 in its place by number); the two pins
-- Modify, tests: the copies of the test files that hold a concept value inline, about twelve, found by `grep -rln "isSnomedConcept\|isActive" tests/V32*` (`tests/V32Logic/JsonLogicFunctionsTests.cs` among them); the 24 files of `tests/V32Templates/Golden/renderer-goldens/`; `tests/V32BuiltInRenderersTests.cs`; every V32 golden and the 22 snapshots, regenerated
+- Modify, tests: the copies of the test files that hold a concept value inline, about twelve, found by `grep -rln "isSnomedConcept\|isActive" tests/V32*` (`tests/V32Logic/JsonLogicFunctionsTests.cs` among them); the 24 files of `tests/V32Templates/Golden/renderer-goldens/`; `tests/V32BuiltInRenderersTests.cs`; every V32 golden and the 22 snapshots, regenerated; `tests/V32Catalogue/sent-before.json` (the concept nodes' entries)
 - Create: `tests/V32Types/Step25HashesTests.cs`
 
 **Earlier plans' tests this task turns, each changed here:**
 - `tests/V32BuiltInRenderersTests.cs` (the scaffold's copy): its expected text and hashes for the two concept renderers.
 - `tests/V32ContractsTests.cs`: the operations' versions (`terms_subset`), and the catalogue's version.
 - Any V32 golden test that pins a `lock.json` or a concept row, by regeneration.
+- Plan-13's `SentBytesTests`: the entries of `tests/V32Catalogue/sent-before.json` named under *What moves at the switch* are replaced; every other entry is untouched.
 - `tests/V32Migration` tests that count the rewriter's steps or its report lines (plans 02 to 17 add one each): one more step, and no report line on the fixtures.
 
-- [ ] **Step 1:** Write the failing tests: `TermsSubset_ReadsTheNewNames`; `TermsSubset_GivenAConceptWithTheOldNames_FailsAsAnInvalidValue`; `TermsSubset_IsVersion2_InRequires`; `ARegistryOrCatalogueFormatsField_IsHeldToTheIdPattern`; `NoV32ContractFile_HoldsAnOldConceptFieldName` (the definitions folder left out, with the reason in the test); `TheSharedConceptRenderers_KeepTheOldNames`; `Step25_OnTheFixtures_ChangesNoPackageFile_AndTwoSnapshots`; `Step25HashesTests.ClassA_Moves`, `…NothingOutsideTheTwoClasses_Moves`; `NoFileThisPlanAdds_HoldsAnIdThatPassesTheCheckDigit`.
+- [ ] **Step 1:** Write the failing tests: `TermsSubset_ReadsTheNewNames`; `TermsSubset_GivenAConceptWithTheOldNames_FailsAsAnInvalidValue`; `TermsSubset_IsVersion2_InRequires`; `ARegistryOrCatalogueFormatsField_IsHeldToTheIdPattern`; `NoV32ContractFile_HoldsAnOldConceptFieldName` (the definitions folder left out, with the reason in the test; the second plan removes the exemption); `SentBytesTests_OnlyTheConceptNodesEntries_Moved`; `TheSharedConceptRenderers_KeepTheOldNames`; `Step25_OnTheFixtures_ChangesNoPackageFile_AndTwoSnapshots`; `Step25HashesTests.ClassA_Moves`, `…NothingOutsideTheTwoClasses_Moves`; `NoFileThisPlanAdds_HoldsAnIdThatPassesTheCheckDigit`.
 - [ ] **Step 2:** Move the pins. Make the three engine changes; wire the step; convert the inline packages (D6). Build.
-- [ ] **Step 3:** Regenerate goldens with `GOLDEN_UPDATE_V32=1` and the snapshots with the snapshot script; export conformance with `CONFORMANCE_EXPORT_V32`, push, re-pin. Read the diff against D3's two classes. A hash outside them is a **block**.
+- [ ] **Step 3:** Regenerate goldens with `GOLDEN_UPDATE_V32=1` and the snapshots with the snapshot script; export conformance with `CONFORMANCE_EXPORT_V32`, push, re-pin. Read the diff against D3's two classes. A hash outside them is a **block**. Replace the concept nodes' entries in `sent-before.json` from the regenerated run; a prompt's `inputHash` or a render hash that differs is a **block**.
 - [ ] **Step 4:** Full suite. Commit and push.
 
 ### Task 4: The Web, the documents and the pull request
 
 - [ ] **Step 1:** Run the Web suite and `.github/scripts/run-e2e.sh`. Expected: pass with no change to the Web (R562: no Web view reads a concept's member by name). A failure that needs a Web change is a **block**.
 - [ ] **Step 2:** Documents: `docs/customizable-workflow/package-format-v32/index.md` (the two names under *Changes from 31*; `terms_subset` 2.0.0; the exemption gone), `engine-v32.md` (the gap of R566, in the operator's words).
-- [ ] **Step 3:** Open the pull request into `m40-build`. Its first paragraph is the gap of R566. Under *Decisions made during build*: the hashes of class A and class B, the notice's wording (D7), and the test files converted by hand.
+- [ ] **Step 3:** Open the pull request into `m40-build`. Its first paragraph is the gap of R566. Under *Decisions made during build*: the hashes of class A and class B, the notice's wording (D7), the test files converted by hand, and the replaced entries of `sent-before.json`.
 
 ---
 
@@ -161,7 +164,8 @@ A hash outside these two classes that moves is a **block**.
 
 - Anything under the `v32` folders; they do not exist yet. Line numbers are 31's.
 - Whether the catalogue's version moves a hash beyond `lockHash` (class B). The builder reads it from an earlier switch's diff.
-- Whether a contract test ties an agent definition's built-in schema to its format. If one does, it fails at Task 3 for `concept_extraction`; it is then limited to entries other than `concept_extraction`, with R566 as the reason, and the pull request says so.
+- Whether a contract test ties an agent definition's built-in schema to its format. If one does, it fails at Task 3 for `concept_extraction`; it is then limited to entries other than `concept_extraction`, with R566 as the reason, and the pull request says so. The second plan lifts the limit.
+- Whether `Step25HashesTests` pins a value that the second plan moves again; if it does, the second plan regenerates it.
 - Which fixture the browser tests run.
 - That areas 00 to 09 and 11 are built as planned.
 
@@ -175,3 +179,12 @@ A hash outside these two classes that moves is a **block**.
 | 12 | The renderer count is 25 |
 | 14 | The check-digit test covers only files this plan adds (R570), with plan-15's `999` marker |
 | R552 | The draft's Tasks 1 to 3 are this plan; `terms_subset` 2.0.0 is here, since the operation must read the new names at this switch |
+
+## Revisions (2026-12-26, after the second independent read)
+
+The second reviewer read `plan-19-concept-nodes-replaced.md` with this plan beside it. What touches this plan:
+
+| Finding | What changed |
+|---|---|
+| 1 | Class A moves hashes that `sent-before.json` holds. Task 3 replaces the concept nodes' entries, `SentBytesTests` is named among the earlier tests this task turns, and a prompt or render hash that moves is a block |
+| 14 | The exemption of the definitions folder in `NoV32ContractFile_HoldsAnOldConceptFieldName`, and any limit on a contract test for `concept_extraction`, are lifted by the second plan; `Step25HashesTests` is noted as possibly pinning a value that moves again there |

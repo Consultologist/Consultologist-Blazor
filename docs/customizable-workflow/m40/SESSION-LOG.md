@@ -1620,7 +1620,15 @@ the folder:** `plan-18-concept-fields.md` (177 lines, four tasks) and
 `plan-19-concept-nodes-replaced.md` (378 lines, six tasks), not approved; `terms_subset`
 2.0.0 moved into the first. **R571 to R575** rule the five points the second left: `negative` and
 `negative_possible` dropped, no concept without a SNOMED code, a code not held kept with no
-id, several requests above the cap (noted in plan 15's D5), and `parallel` 4. Owed by the agent: the detector's recordings
+id, several requests above the cap (noted in plan 15's D5), and `parallel` 4. Committed and
+pushed as `45fe6b0a`. **A second independent read of plan 19** then gave twenty findings,
+three high; sixteen are corrected with no ruling, and **R576 to R580** rule the rest: every
+final concept node accepts an empty list, P28's rule is dropped for 32, publish counts one
+call for the lookup by ids, R561 stays with a test over the hand-edit folders, and the
+three blocks on the other agent come before approval. Both plans are revised in place for
+it: plan 18 is 190 lines, plan 19 is 459 lines, six tasks. **R581 to R583** rule what that
+revision left: an empty id list counts one call, the guard on a definition with `tools`
+stays, and area 11's plan builds `onEmpty` on a `computed` node. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to

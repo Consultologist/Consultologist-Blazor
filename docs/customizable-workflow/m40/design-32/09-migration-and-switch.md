@@ -1442,6 +1442,12 @@ The revised plans are `../plan-18-concept-fields.md` (four tasks) and
 `../plan-19-concept-nodes-replaced.md` (six tasks), not approved. Ruled after the revision
 (R571 to R575): `negative` and `negative_possible` findings dropped; no concept without a
 SNOMED code; a code not held kept with no id; several requests above the cap; `parallel` 4.
+After a second independent read (R576 to R580): every final concept node takes `onEmpty:
+accept` (R576); P28's rule is dropped for 32 (R577, which ends R249 for 32); publish counts
+one call for the lookup by ids (R578); R561 stays, with a test over the hand-edit folders
+(R579); the three blocks on the other agent come before approval (R580). Then R581 to R583:
+an empty id list counts one call; the guard on a definition with `tools` stays; area 11's
+plan builds `onEmpty` on a `computed` node, which moves that piece of step 42 into slice 2.
 
 ### 9.3 The six slices as they now stand
 
