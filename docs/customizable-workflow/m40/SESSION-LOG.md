@@ -1647,7 +1647,28 @@ lines, seven tasks) and `plan-21-formatter.md` (284 lines, five tasks), not appr
 hand-written files are in the stored form. Part 03 states R591, R597 and R600. **R600 to
 R603** rule what the revision left: three run-time cases, a native path as unformatted, the
 derived-members step kept, and an unreadable file refused by its own sentence. Twenty-one
-of thirty plans are written. Owed by the agent: the detector's recordings
+of thirty plans were then written. Committed and pushed as `8ac1edc7`.
+
+**The plan for area 12, leaves and classifiers, is drafted** (2026-12-26, on the owner's
+word), in `/home/factory/Projects/M40/scratch-plans/plan-22-leaves-and-classifiers.md`:
+eleven tasks in two parts. Counted for it: 45 agent nodes with an object format and 59
+leaves; 17 classifiers, 9 on `judgement`. **R604 to R618** rule its fifteen points, among
+them: two pull requests (thirty-one plans), a kept leaf holds its value on a row, every
+classifier has a `question` after its body, the words a model reads for `null`, and a trial
+of those words on the stand-in (the owner's word given, R612). A message for the other
+agent is written and not sent (`message-judgement-version-3.md`). **Measured for R611**, on
+the stand-in, 288 fictional calls: `null` on 48 of 48 unsettled questions and on none of 96
+settled ones; under today's words the same 48 all answered `false`. **The independent
+check came back:** Part A close, Part B not ready; eighteen findings corrected with no
+ruling, and **R619 to R623** rule five: version 3's instructions word for word, three reads
+of an answer, the rewriter on a template's test, the formatter's claims counted under R606,
+and one rule for an empty object on every agent node. **The plans are in the folder:**
+`plan-22-leaves.md` (260 lines, five tasks) and `plan-23-classifiers-and-null.md` (345
+lines, seven tasks), not approved. Plan 07's two lines on `leaves` are corrected (R605), and
+part 04 § 7.4 states the condition on R610's join. **R624 to R626** rule what the revision
+left: a placed `null` answer writes nothing, plan 19's choosing and proposing nodes accept
+an empty result, and which forms a template may use on an answer. Twenty-three of
+thirty-one plans are written. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to

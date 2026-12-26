@@ -4484,3 +4484,161 @@ Names the revision invented, none checked against factoryctl or the contract rep
 the branch `m40-area-11b`, the variable `M40_LIST_TIMING_ENFORCE`, the conformance family
 `stored-form`, the test helpers `Formatted.Of` and `Raw.Of`. Neither plan has had a second
 independent read since its revision.
+
+### Fifteen points of the plan for area 12, leaves and classifiers, ruled 2026-12-26, each as recommended (R604 to R618)
+
+Raised by the draft of area 12's plan
+(`/home/factory/Projects/M40/scratch-plans/plan-22-leaves-and-classifiers.md`). Read first,
+in full: `milestone-size.md`; part 04 §§ 7, 8 and 11.4 to 13; part 01 § 7.2; part 03 § 7;
+part 09 §§ 4.5, 4.7, 4.9 and 9.3; part 08 §§ 5.5, 5.6, 7.1 to 7.4, 11 and 12.2;
+`producers.md` rounds 7 and 8; plan 17; the deployed `judgement.yaml` and
+`classification.yaml`; 31's `AgentTurn.cs`, `SourceTemplates.cs` and `ExpressionChecker.cs`
+at the passages cited. By search: the rulings, plans 01 to 03, 07, 15, 16, 18 to 21, part
+10. Not checked: whether the service's strict mode accepts an `answer` that may be `null`;
+which production packages hold a classifier; parts 05 to 07; plan 19's hand-written
+folders, which are not built.
+
+The area holds `expect.reproducible` for each leaf on every node kind with `leaves` in
+`resolve.json` and on a node's row (#1415, step 40), and a classifier's `question`,
+`judgement`'s `answer` as `true`, `false` or `null`, and the four forms on that answer
+(#1416; steps 47, 47b, 57, 57a, 57b). Step 42 is plan 20's; a macro's `question` and
+classifier are area 13's; an input's `leaves` and the rerun comparison are area 15's.
+
+| Fact | Basis |
+|---|---|
+| The fixtures hold 120 agent nodes, 44 `rendered`, 2 `computed`, 4 checks, 55 flow nodes. Every agent node has `reproducible: false` | counted by script |
+| 45 agent nodes have an object format, with 59 leaves. Step 40 changes 49 headers: those 45 and the 4 checks | counted |
+| 17 agent nodes are classifiers: 9 on `judgement`, 8 on a package's own format; 10 are in packages that publish | counted |
+| Only 3 of the 9 `judgement` nodes hold a question, each on the last line after a blank line | counted |
+| In all 8 package-format classifiers the instruction stands before the text, and the text is last | counted |
+| Rules read a `judgement`'s `answer` 9 times, all as `=== true`. No template condition reads one | counted |
+| 31 refuses any `reproducible` but `false` on an agent node | read, `V31/SourceTypes.Nodes.cs:94-105` |
+| The deployed `judgement` agent is told to answer `false` when the text does not settle the question | read, `agents/judgement.yaml` |
+| A node's row holds a hash of its output and no value | read, `V31/Run/RecordRows.cs:61-80` |
+| No earlier plan lets an agent node expect `true`, or writes the `not_repeatable` note | searched plans 01 to 21 |
+
+- **R604. Area 12 is two pull requests, each with its own plan:** the leaves; then
+  classifiers and the `null` answer. The plans are then thirty-one.
+- **R605. `leaves` on a node's row is built in area 12.** An input's `leaves` stays in
+  area 15 (R407), and plan 07's line that puts both there is corrected.
+- **R606. A kept leaf's entry on a row holds its value; a leaf that is not kept gets a
+  hash only when the author claimed it.** A migrated `judgement`'s row holds
+  `{ "answer": { "value": true } }` and nothing for `reason`. It settles two readings of
+  R179.
+- **R607. A format that is not an object, and a check, have `leaves: null`.** Keeping a
+  single closed value waits for area 15.
+- **R608. An author may write `expect.reproducible: true` on an agent node from area 12,**
+  with the `not_repeatable` note (R186).
+- **R609. Every classifier has a `question`, placed after the body, the seven on a
+  package's own format included** (round 8 stands). The agent doing the work writes each
+  question, with a notice for each, and one is read on dev by the owner.
+- **R610. The join:** the body with its trailing line endings dropped, one blank line, the
+  question, one line ending; a custom route's schema after the question.
+- **R611. The words for `null`, as a draft to be tried.** On `answer`: "true for yes,
+  false for no, null when the text does not settle the question." In the instructions:
+  "If the text does not settle the question, answer null and say so in the reason. Answer
+  false only when the text shows the answer is no."
+- **R612. The trial of `null` is run on the stand-in model,** on the owner's word given
+  here: fictional notes only, 8 notes, 6 questions each, 2 arms, 3 runs, 288 calls.
+- **R613. The row's member for the rendered question is `question`:** a string on a
+  classifier's row and `null` on every other.
+- **R614. `{{~ … }}` is refused in a question, and a snippet placed in one needs only
+  `"if": null`.**
+- **R615. A template's own `{{ if }}` on a `judgement`'s answer takes the same four forms
+  as a rule.** It widens R65.
+- **R616. Each rewrite of step 57a gives a notice.** A bare "not" on an answer becomes
+  `=== false`, which no longer holds for "could not tell".
+- **R617. Versions 1 and 2 of `judgement` stay in the 32 catalogue beside version 3**
+  (R71).
+- **R618. A macro's `question` and classifier are area 13's,** with area 12's functions
+  written for it to call.
+
+Needed from the other agent before the second plan is approved (R580's pattern): the
+number a third `judgement` version would get, and whether strict mode accepts an `answer`
+of type boolean or `null` in a built-in schema (`message-judgement-version-3.md`, not sent).
+
+**Measured for R611** (2026-12-26, R612; the stand-in `gpt-5.6-sol`; 288 fictional calls,
+none failed; `model-trials.md`). Under R611's words every question the note does not
+settle gave `null` (48 of 48) and no settled question did (0 of 96); no settled answer
+moved between the arms. Under version 2's words the same unsettled questions all answered
+`false`. Strict mode accepted the nullable type on the stand-in called directly. Not
+shown: the deployed agent; any other model; a real note; an answer that is only implied.
+
+### Five points from the independent check of area 12's draft, ruled 2026-12-26, each as recommended (R619 to R623)
+
+An independent reviewer who did not write the draft read it against the sources: Part A,
+the leaves, is close; Part B was not ready as written. Eighteen findings are decided by the
+sources. The reviewer called no service.
+
+| Fact | Basis |
+|---|---|
+| The counts hold: 120 agent nodes, 45 on an object format with 59 leaves, 17 classifiers, 9 reads of an answer, all `=== true` | counted again by the reviewer's own scripts |
+| R615 was ruled and no task in the draft built it | read |
+| One task could not end green: it added hand-edit files with a `question` before the reader knew that member | read, plan 19 D4 and plan 21 |
+| No earlier plan treats an object as empty on an agent node: at 31 an object is never empty, and plans 15 and 20 leave agent nodes so | read, plan 15 D7, plan 20 D13 |
+| Three `judgement` nodes resolve to version 3, not nine: six are in two packages that stay refused | counted |
+| R610's join sends the same bytes as today for the three migrated nodes only when the last placed value does not end in a line ending. If it does, two line endings stand before the question where today there are three. The planning agent's question for R610 said "the same bytes" without this condition | computed by the reviewer on the three bodies |
+| No fixture value ends in a line ending; one classifier places an agent's reply last, and no trim of an agent's reply was found in 31's run path | checked; read |
+| A member that can only be `null`, as `evidence` is on every migrated `judgement`, had no row in the draft's table of leaves | read, plan 17 D2 |
+| The trial of R612 used a whole instructions paragraph | read, `scratch-trials/null_answer.py` |
+| The formatter claims every leaf on `computed`, `rendered` and `retrieve` nodes | read, part 08 § 7.3 |
+
+- **R619. The instructions of `judgement` version 3 are the paragraph the trial used, word
+  for word:** "Answer in the `answer` field: true for yes, false for no, null when the text
+  does not settle the question. Choose the single best-supported answer from the text
+  given. If the text does not settle the question, answer null and say so in the reason.
+  Answer false only when the text shows the answer is no." It fixes R611's draft. Measured
+  (`model-trials.md`).
+- **R620. Three reads of an answer that the four forms did not settle.** "Not" written
+  over an accepted form, as `!(answer === true)`, is refused. `missing` naming the answer's
+  path is refused; the author writes `=== null`. The else side of an `if` on an accepted
+  form, a template's `{{ else }}`, and `none` over such a test are allowed: a condition is
+  false on `null` (part 03 § 5.1).
+- **R621. The rewriter treats a migrated template's test of an answer as step 57a treats a
+  rule's:** a bare test becomes a named form, with a notice for each.
+- **R622. R606's "the author claimed it" includes the claims the formatter writes** on
+  `computed`, `rendered` and `retrieve` nodes, as part 08 § 7.3 says. So plan 19's `match`
+  nodes keep for life a plain hash of a concept's id, term and support. The row already
+  keeps closed values in the clear.
+- **R623. An object counts as empty by one rule on every agent node on an object format,**
+  not on `judgement` alone. It changes what plan 15's D7 left as at 31.
+
+**Corrected in the plans with no ruling:** the hand-edit files written in a folder the
+fixtures do not read, and moved at the switch; a task that builds R615's template check;
+the counts (three nodes at version 3, ten entries, `question: null` on every row); five
+earlier tests named where they turn red; the inline test packages that hold a classifier
+converted at the switch; R610's condition stated, with a test on a reply that ends in a
+line ending; R614's refusal in the plan's list; a snippet folder's item read in a question
+checked as a placed snippet is; a row for a member that is only `null` (open, not kept); a
+check's `leaves` as `null` in `resolve.json` too; step names, folder layout and the order
+of steps 57a and 57b.
+
+**To be looked up in the revision and brought with the plans:** what a placed answer
+prints when it is `null`.
+
+### Three points the revision of area 12's plans left, ruled 2026-12-26, each as recommended (R624 to R626)
+
+| Fact | Basis |
+|---|---|
+| At 31 a placed boolean writes `true` or `false`, and a placed `null` writes nothing | read, `v31/scriban-dialect.md` § 3 lines 109 and 114 to 117; `V31/Templates/TemplateValues.cs:85-91` |
+| Placing a date, a boolean or a number is allowed at 31; only an object or a list is refused | read |
+| 32 keeps the rule: "A `null` output renders as nothing" | read, part 06 line 71 |
+| No fixture places a `judgement`'s answer in a body | counted |
+| Under R623, plan 19's choosing and proposing nodes can be empty; plan 19 stated `onEmpty` only for its final nodes and its lookup | read |
+| The dialect lets a body outside a renderer test recorded facts only, not a data value | read, `scriban-dialect.md` § 4 |
+
+- **R624. A placed answer that is `null` writes nothing,** as every value that may be
+  `null` does. A bare placement of an answer is not refused.
+- **R625. Plan 19's choosing and proposing agent nodes take `onEmpty: accept`,** as R576
+  ruled for its final nodes.
+- **R626. The forms a template may use on an answer:** all four in a renderer's body on
+  its own `value`; `!= null` only in any other body, where a bare test, `== true` and
+  `== false` stay refused as tests of a data value. It fixes how R615 reads against the
+  dialect. The rewriter of R621 touches renderers' bodies only.
+
+Names the revision invented, none checked against factoryctl or part 09's numbering: step
+57c for the template rewrite; the branch `m40-area-12b`; the test folders, classes and
+parameters plan 23 lists. Found and not changed: plan 17's test name says nine `judgement`
+nodes resolve to version 2, and it is three; plan 23 renames the test when it turns it.
+Neither plan has had a second independent read since its revision.
+

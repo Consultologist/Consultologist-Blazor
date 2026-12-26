@@ -225,3 +225,40 @@ calls, none failed. The script is `/home/factory/Projects/M40/scratch-trials/evi
 
 Not shown: the deployed agent, which is called without a request schema; any other model;
 a real note; more than one day.
+
+## Does a `judgement` answer `null` when the text does not settle the question? (2026-12-26)
+
+Run for R611 and R612 (`design-rulings.md`), on the owner's word. The stand-in
+`gpt-5.6-sol`, called directly with a strict schema. Eight fictional notes, six questions
+written for each before running (two the note answers yes, two no, two it does not
+settle), two arms, three runs: 288 calls and one probe call, none failed. The script is
+`/home/factory/Projects/M40/scratch-trials/null_answer.py`.
+
+| Arm | Kind of question | `true` | `false` | `null` |
+|---|---|---|---|---|
+| Version 2's words ("answer false and say so in the reason"), `answer` a boolean | yes | 48 | 0 | not allowed |
+| | no | 0 | 48 | not allowed |
+| | not settled | 0 | 48 | not allowed |
+| R611's words, `answer` a boolean or `null` | yes | 48 | 0 | 0 |
+| | no | 0 | 48 | 0 |
+| | not settled | 0 | 0 | 48 |
+
+- **R611's words work on this model.** Every question the note does not settle gave
+  `null`, and no settled question did. No settled answer moved between the arms; all 96
+  matched the label written before the run.
+- **Today "no" and "could not tell" are not told apart:** under version 2's words the 48
+  unsettled calls all answered `false`.
+- **Strict mode accepted `"type": ["boolean", "null"]`** on the stand-in called directly.
+- **The reason** said the text does not mention or settle it, on each of the 16 unsettled
+  questions (one reason read for each, not all 48). `evidence` was `null` in all 288, so
+  R548's sentence holds beside the new words.
+- **The questions were easy.** Twelve of the 16 unsettled ones ask about something the note
+  never mentions; four are raised and left open. Two lean on hints a clinician might read
+  as a probable answer (osteoporosis; a bone density test in the past year); the model
+  gave `null` on both. No question was written to tempt a wrong `null` on a point stated
+  only indirectly, beyond a brand name and a misspelt drug, both answered `true`.
+
+Not shown: the deployed agent, whose schema is built in (whether its strict mode takes the
+nullable type is the other agent's to confirm); any open-weight model; a real note, a long
+note or one in French; an answer that is only implied, or a note that contradicts itself;
+a quoting judgement; more than three runs.

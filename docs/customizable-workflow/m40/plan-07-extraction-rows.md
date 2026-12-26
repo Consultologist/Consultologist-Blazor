@@ -99,7 +99,7 @@ Every member is always written. "Kept" is how long the record holds it.
 | `fileSha256` | string | `null` where no file was given | for life | R181; D7 |
 | `sourceFormId`, `sourceResponseId` | strings | written only where `origin` is `form_response`; each `null` where the form gave none (a questionnaire sent as a file) | for life | P36; R405, R416; D8 |
 | `kind`, `extractor`, `converter`, `parser`, `ocr`, `pageCount`, `textSha256` | | **not written** by a 32 job: the last five are on the extraction row | | R181, R374, R400 |
-| `equalsDefault`, `leaves` | | not here: area 15 | | R407 |
+| `equalsDefault`, `leaves` | | not here: an input's `equalsDefault` and `leaves` are area 15's (R407) | | R407 |
 
 ### Not here
 
@@ -265,7 +265,7 @@ One task, by D17. The storage number, the header's arms, the document's section,
 - **The locale** (`run.locale`, step 60a): area 06.
 - **Transcripts, the spreadsheet door and images** (step 34, `transcript_text`, CSV, XLSX, EXIF removal, an image's two hashes, `imagePixels`): the plan after area 05 (R361, R371, R372, R408).
 - **`jobCalls`:** area 08 (R409).
-- **The rest of storage 13:** names on rows, `loops`, snake_case values, `previous_run`, `leaves`, `equalsDefault`, `rerunOfJobId` (area 15; R407); `events`, release and copy (area 16); delivery rows and the PDF (area 17).
+- **The rest of storage 13:** names on rows, `loops`, snake_case values, `previous_run`, an input's `leaves`, `equalsDefault`, `rerunOfJobId` (area 15; R407); a node row's `leaves` (area 12, `plan-22-leaves.md`; corrected 2026-12-26, R605: R407 names an input's only); `events`, release and copy (area 16); delivery rows and the PDF (area 17).
 - **History showing the extraction row:** Milestone 41 (R25).
 
 ## Verification (end to end)

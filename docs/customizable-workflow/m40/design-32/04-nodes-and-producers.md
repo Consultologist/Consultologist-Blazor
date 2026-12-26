@@ -1201,7 +1201,10 @@ Part 01 § 7.2 gives the member's shape and what it may place. In behaviour:
   (31 part 05 § 8.3), so a classifier's prompt never offers a marker (part 06 § 11.2).
 - **The engine sends the body, then one blank line, then the question's lines,** joined as a
   part's lines are. This is the text the three edited 31 classifiers send today, so splitting
-  the question out of the body changes no prompt
+  the question out of the body changes no prompt, **as long as the last value the body
+  places does not end in a line ending** (R610: the body's trailing line endings are dropped
+  before the blank line; where a placed value ends in one, two line endings stand before the
+  question and not three; computed on the three bodies, 2026-12-26)
   (`open-decisions-proposals.md`, E41; `producers.md`, round 8; `migration-round.md`, A2):
 
   ```text

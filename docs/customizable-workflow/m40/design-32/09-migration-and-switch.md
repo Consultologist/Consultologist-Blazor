@@ -1465,6 +1465,24 @@ hand-written files' form were changed with them. Then R600 to R603: three run-ti
 a native path is unformatted; the derived-members step stays and step 46 runs after it; a
 file that cannot be read is refused by its own sentence.
 
+**The plan for area 12, leaves and classifiers, ruled 2026-12-26** (`design-rulings.md`,
+R604 to R618). The area holds step 40 (#1415) and steps 47, 47b, 57, 57a and 57b (#1416).
+Two pull requests (R604); a node row's `leaves` built here (R605), a kept leaf holding its
+value (R606), `leaves: null` for a format that is not an object and for a check (R607); an
+agent node may expect `true` (R608); every classifier has a `question` after its body
+(R609), joined as R610 says; the words for `null` (R611) and their trial (R612); the row's
+`question` (R613); two details of a question's text (R614); the four forms in a template's
+own condition (R615); a notice for each rewrite of step 57a (R616); `judgement` versions 1
+and 2 kept (R617); a macro's `question` is area 13's (R618). After an independent check (R619
+to R623): version 3's instructions word for word (R619); three reads of an answer (R620);
+the rewriter on a template's test (R621); the formatter's claims under R606 (R622); one rule
+for an empty object on every agent node (R623).
+The revised plans are `../plan-22-leaves.md` (five tasks) and
+`../plan-23-classifiers-and-null.md` (seven tasks), not approved. The template rewrite of
+R621 is written there as step 57c, a number the revision gave it. Then R624 to R626: a
+placed `null` answer writes nothing; plan 19's choosing and proposing nodes take `onEmpty:
+accept`; a template may use all four forms only in a renderer's body.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first
