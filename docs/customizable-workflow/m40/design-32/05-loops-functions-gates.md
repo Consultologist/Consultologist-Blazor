@@ -834,6 +834,11 @@ each item. A generated classifier's `if` holds the macro's `if`; its one reader 
 node, with `needs` the `or` of the `if`s above its placements, or `null` when a placement
 sits in the body. Not tried on a package.
 
+**Amended 2026-12-26** (`design-rulings.md`, R639): the classifier's `needs` is the placing
+node's gate joined with that `or`, or the placing node's gate alone when a placement sits in
+the body. By R281's words alone a classifier whose macro sits in the body would run while its
+placing node was skipped, against § 7.10.
+
 ```json
 "readers": [ { "reader": "node.sections.draft",
   "needs": { "some": [ { "var": "input.sections.value" },

@@ -1668,7 +1668,30 @@ lines, seven tasks), not approved. Plan 07's two lines on `leaves` are corrected
 part 04 § 7.4 states the condition on R610's join. **R624 to R626** rule what the revision
 left: a placed `null` answer writes nothing, plan 19's choosing and proposing nodes accept
 an empty result, and which forms a template may use on an answer. Twenty-three of
-thirty-one plans are written. Owed by the agent: the detector's recordings
+thirty-one plans were then written. Committed and pushed as `6d872782`.
+
+**The plan for area 13, gates and the generated classifier, is drafted** (2026-12-26, on
+the owner's word), in
+`/home/factory/Projects/M40/scratch-plans/plan-24-gates-and-generated-classifier.md`:
+fourteen tasks in three parts. The agent had called the area "the macros"; it is slice 4,
+gates and the generated classifier, and the correction was told to the owner. Counted for
+it: 55 flow nodes, 6 `if` wrappers all unwrapped, 58 `if`s for step 56 to judge, 39 macros
+of which six move to a generated classifier. **R627 to R638** rule its twelve points, among
+them: three pull requests (thirty-three plans), a gate that would wait on its own node
+leaves that term out, and the macro's offer joined into its placement rule. **The
+independent check came back:** not ready to cut. The reviewer's own deriver, run over all
+25 fixtures, lost no value, but the rule table had holes outside them; twenty-nine findings
+corrected with no ruling, and **R639 to R646** rule eight: when a generated classifier is
+needed (amending R281), the own `if` decided first, the coarse rule for two more cases, a
+wait on a flow node's state kept, step 56's normal form, a gate over the depth bound
+refused, and flipped stub answers accepted. **The plans are in the folder:**
+`plan-24-flow-node-if.md` (191 lines, four tasks), `plan-25-derived-gates.md` (400 lines,
+five tasks, with a worked derivation on `edge-gated-leaf`) and
+`plan-26-generated-classifier.md` (283 lines, five tasks), not approved. Part 05 § 7.8
+states R639. **R647 to R649** rule what the revision left: the order in which gates are
+fixed when a circle could form, the derived half kept out of `resolve.json`, and a
+package's own test passing over an unnamed `needed` decision. Twenty-six of thirty-three
+plans are written. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to

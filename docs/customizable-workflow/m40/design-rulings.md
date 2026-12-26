@@ -4642,3 +4642,161 @@ parameters plan 23 lists. Found and not changed: plan 17's test name says nine `
 nodes resolve to version 2, and it is three; plan 23 renames the test when it turns it.
 Neither plan has had a second independent read since its revision.
 
+### Twelve points of the plan for area 13, gates and the generated classifier, ruled 2026-12-26, each as recommended (R627 to R638)
+
+Raised by the draft of area 13's plan
+(`/home/factory/Projects/M40/scratch-plans/plan-24-gates-and-generated-classifier.md`).
+**The planning agent had called area 13 "the macros"; that was wrong.** By
+`milestone-size.md` and part 09 § 9.3 it is slice 4 (#1608): gates worked out at publish,
+and the generated classifier. Of macros it holds only a macro's `classifier` struct; the
+marker work on macros (steps 45, 48, 49) is area 14's.
+
+Read first, in full: `milestone-size.md`'s table; part 05 §§ 1, 5, 7 to 11; part 06 § 13;
+part 01 §§ 6.3 and 12.1; part 09 §§ 4.6 to 4.8 and 9.3; part 08 §§ 5.4 and 5.5;
+`gates.md`; plan 23; 31's `PlanRunner.cs:340-402` and `PlanRunner.Placements.cs`. By
+search: the rulings, plans 02, 13, 15, 19, 21, 22, part 10. Not checked: whether any
+fixture's calls change once gates are on (no gate deriver was written); whether a `some`
+rule may read values outside its list on plan 20's checker; what 31 does with a macro
+nothing places; the round notes and the issues' bodies at source; production packages.
+
+The area holds: every flow node's own `if` and the unwrap of a one-child `if` wrapper
+(#1592; steps 38's `if` half, 54, 55); the gate publish derives, `alwaysRun`, and why a
+node was skipped (#1547; steps 38's `alwaysRun` half, 56, 58, 58a, 59); a macro's
+`classifier` struct and the classifier publish generates (#1534; steps 50 to 53a, and 47b
+again).
+
+| Fact | Basis |
+|---|---|
+| The fixtures hold 221 nodes, 55 of them flow nodes: 41 `for`, 2 `while`, 6 `if`, 6 `case` | counted by script, hand edits laid over |
+| All 6 `if` flow nodes have one child and no `else`, so all six are unwrapped, in four packages. No id clashes | counted |
+| 52 leaves carry their own `if`; with the six an unwrap writes, step 56 judges 58 | counted |
+| There are 39 macros. 9 are gated by a hand-wired `judgement` node, each by one, each as `=== true`. Six move to a generated classifier and three stay, as R135 says | counted |
+| Four of those six are in the two packages that stay refused; two macros in two publishing packages get a generated classifier here | counted |
+| At 31 a leaf's `if` is decided in one place, and a flow node has no `if` of its own | read, `V31/Run/PlanRunner.cs:384-402`, `PlanRunner.Flow.cs:333-352` |
+| At 31 a macro's `if` is decided where the placing node composes its prompt | read, `V31/Run/PlanRunner.Placements.cs:20-49` |
+| A macro's row already has a `classifier` member at 31 | read, `V31/Templates/AgentTurn.cs:386-410` |
+| A stub reply's text holds its row key, so an unwrap changes stub replies and whatever places them | read, a fixture snapshot |
+
+- **R627. Area 13 is three pull requests, each with its own plan,** in this order: the
+  flow nodes' `if` and the unwrap; the derived gate; the generated classifier. The plans
+  are then thirty-three.
+- **R628. Step 38 is built in two halves:** `"if": null` on flow nodes with the first
+  plan, `"alwaysRun": null` with the second (R168).
+- **R629. A `call` node takes an `if`,** as every kind does (part 01 § 6.3).
+- **R630. Where a gate would wait on its own node, publish leaves that term out of the
+  gate and refuses nothing.** The node then runs a little more often, never less.
+- **R631. A loop over another loop's items gets the coarse gate,** as R102 rules for a
+  check loop.
+- **R632. The generated classifier's `title` is the macro's.**
+- **R633. The macro's placement rule becomes its own `if` joined with the generated answer
+  `=== true`.** The record shows one decision for the macro, naming the generated node.
+- **R634. Before area 14 the `classifier` struct's `prompt` holds what an agent node's
+  `prompt` holds then** (`format`, `parts`, `ordered`); `markers` come with area 14.
+- **R635. The statement that gates cannot prevent every unused call, as a draft reviewed
+  in slice 6:** "A gate is worked out at publish from the package alone. It cannot know
+  what happens during a job: a step that fails, a loop that stops early, or a check that
+  holds a finished deliverable. In those cases a node may have run although nothing used
+  its result."
+- **R636. The cost of waiting is measured so:** the pull request counts the gates that
+  wait on another node's output and the longest chain, and the owner reads job times on
+  dev once.
+- **R637. An unwrap whose child's id clashes is not made:** the wrapper stays, with a
+  hand-edit notice (R120).
+- **R638. A `classifier` on a macro that nothing places is checked for shape and generates
+  nothing.**
+
+The draft's own choices, not ruled, and given to the independent check: a macro in a
+folder keeps the folder in its generated key (`node.summary.notes.red_flags`); a derived
+rule is exempt from the four forms and the formatter's rewrites; a gate's reads are graph
+edges of a new kind, `needs`; the branch names `m40-area-13`, `-13b`, `-13c` are invented.
+
+### Eight points from the independent check of area 13's draft, ruled 2026-12-26, each as recommended (R639 to R646)
+
+An independent reviewer who did not write the draft read it against the sources, wrote
+its own gate deriver from the draft's rule table, and ran it over all 25 fixtures (31
+shape, 31's hand edits laid over, step 54's unwrap applied; reads found by text search).
+Its verdict: not ready to cut into three plans. Twenty-nine findings are decided by the
+sources. No service was called.
+
+| Fact | Basis |
+|---|---|
+| The counts hold: 221 nodes, 55 flow nodes, 6 wrappers, 58 `if`s, 39 macros, six moving to a generated classifier | counted again |
+| No fixture node runs less often than today in a way that loses a value; one node is skipped only when its sole reader has no item. No set of calls changes on any stored scenario | derived |
+| The largest derived gate is about 32 expression nodes and 11 levels | derived |
+| Of the 58 `if`s, 47 can never be removed by step 56 (41 guards of a `…_stripped` node, 6 written by an unwrap). Of the other 11 it removes 9 or 0, by choices the draft left open | derived |
+| The case R630 covers is the commonest shape on the fixtures: 12 nodes need it. The question for R630 said "not counted" | derived |
+| The graph's edges alone miss readers: a read in a macro's or snippet's `if` is kept outside them; four fixture nodes would be refused as "nothing reads" | read, `V31/SourceDerived.Graph.cs:55-62`; the note under R53 |
+| A stub's answer is seeded by its row key, so moving a classifier to a generated node flips its stub answer in both publishing packages | read, `WorkflowStubOutputs.cs:9-26`; computed |
+| The generated classifier's prompt is byte-equal to the hand-wired node's after plan 23 | computed |
+| Plan 21 puts the comparison of each `if` with its gate after the formatting step | read, plan 21 D10; part 09 § 5 |
+| 14 gates read another node's output; 13 already waited on it; one wait is new (`cover_note` in `edge-gated-leaf`) | derived |
+| Nothing kept in the record for a skipped node holds patient text | read, `PlanRunner.cs:483-494` |
+
+Not checked: the 32-shape fixtures, which do not exist; the real scope tree; production
+packages; parts 04 and 07 and the round notes beyond searches.
+
+- **R639. A generated classifier is needed when its placing node runs and a placement of
+  the macro can be reached:** the placing node's gate joined with the `or` of the `if`s
+  above the placements, or the placing node's gate alone when a placement sits in the
+  body. It amends R281's wording, which by its letter ran a classifier while its placing
+  node was skipped (part 05 § 7.10).
+- **R640. A reader's own `if` is still decided first** (the gates round, ruling 11). So a
+  node nothing needed can show the reason "own `if`", its `if` having read `null` from a
+  skipped node. The record's document says so.
+- **R641. A read through a loop's items, its history or its previous pass counts as a use
+  of the body node it reaches,** under the reader's gate lifted to the loop. Nothing is
+  refused. It is the coarse rule, as R102 and R631.
+- **R642. A gate keeps a read of a flow node's state and waits for it,** counted under
+  R636, for Milestone 40. The state read is not rewritten to the flow's decision.
+- **R643. Step 56 compares in a normal form:** nested `and` and `or` flattened, equal
+  operands merged, R630 applied, removals made in reader-first order with each feeding the
+  next. On the fixtures it then removes 9 `if`s.
+- **R644. A gate deeper than the bound is refused at publish,** with `alwaysRun` as the
+  author's way out, as a gate that is too large is.
+- **R645. A sibling read inside a reader's derived half gives the outside node the coarse
+  gate,** not a refusal.
+- **R646. The stub answers that flip when a classifier moves are accepted,** and the
+  changed prompts in the two packages are listed in the pull request.
+
+**Corrected in the plans with no ruling:** the deriver takes the scope tree and every
+placement rule's reads, with two rows added to the rule table; R630 written in full (what a
+term is, how far it reaches, when it runs, a circle check over reads and gate reads
+together); a reader with `alwaysRun` needs what it reads whenever its own `if` holds; a need
+lifted into `some` keeps an outer loop's item, split by frame; steps 56 to 59 run after the
+formatting step; `some` is not listed in `requires.operations`; the false sentence "a gate
+never waits for a flow node" removed; the macro row's `classifier` names the generated
+entry directly; counts made where each step runs; rows and tests for a function's `returns`
+and inner readers; every test and file that turns named in its switch task; where the
+derived half is stored, and the sentences for `not_needed` and `nothing_to_run`; gate reads
+are not reads; smaller interface points.
+
+The draft's four unruled choices were judged by the reviewer to need no ruling: the folder
+kept in a generated key (as 31's macro row id); a derived rule exempt from the four forms
+and the formatter; `needs` edges, with the two rules above; the branch names, unchecked.
+
+### Three points the revision of area 13's plans left, ruled 2026-12-26, each as recommended (R647 to R649)
+
+| Fact | Basis |
+|---|---|
+| R630 says a term that would make a gate wait on its own node goes; it gives no order when several gates form a circle | read |
+| R233 gives a `gate` in `resolve.json` two members, `rule` and `readers` | read |
+| The runner needs the derived half alone, to record the decision "needed" | read, `V31/Run/PlanRunner.cs:480-495` |
+| How 31's test harness compares a test's listed decisions with a run's | not read |
+
+- **R647. When a circle could form, gates are fixed readers first, ties broken by key,**
+  each new gate tested against those already fixed; the gate fixed last loses its term.
+  The same source then gives the same gates, and a node only ever runs more. It completes
+  R630.
+- **R648. The derived half is not stored in `resolve.json`.** The runner builds it from
+  `readers` with publish's own function. R233's two members stand.
+- **R649. A package's own test still passes when a `needed` decision it did not name
+  appears.** The builder reads how the copied harness compares decisions first, and stops
+  if it compares the whole list.
+
+Draft sentences the revision wrote for a row that did not run, reviewed in slice 6:
+"Nothing that reads this step needed it on this job." and "The choice made here left no
+step to run." Names it invented, none checked against factoryctl: the branches
+`m40-area-13`, `-13b`, `-13c`; three parameters; fifteen class names; two data files; the
+notice "not compared". None of the three plans has had a second independent read since
+its revision.
+

@@ -77,7 +77,8 @@ makes twenty-six, placed after area 06 (R444), and area 07 is two (R492, R493: t
 then steps 35 to 35b), which makes twenty-seven, and area 08 is two (R503), which makes
 twenty-eight, and area 10 is two (R552), which makes twenty-nine, and area 11 is two (R584:
 the list operations with `onEmpty`; then the formatter), which makes thirty, and area 12 is two (R604: the leaves; then classifiers
-and the `null` answer), which makes thirty-one; area 11 is built before
+and the `null` answer), which makes thirty-one, and area 13 is three (R627: the flow nodes' `if`;
+the derived gate; the generated classifier), which makes thirty-three; area 11 is built before
 area 10 (R551); it builds nothing for a file on Create, so its title is "the doors for a file
 (email, forms) and the extraction rows" (R412). The table above is as first written.
 

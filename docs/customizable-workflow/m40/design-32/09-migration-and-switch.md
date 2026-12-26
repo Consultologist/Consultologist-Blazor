@@ -1483,6 +1483,25 @@ R621 is written there as step 57c, a number the revision gave it. Then R624 to R
 placed `null` answer writes nothing; plan 19's choosing and proposing nodes take `onEmpty:
 accept`; a template may use all four forms only in a renderer's body.
 
+**The plan for area 13, gates and the generated classifier, ruled 2026-12-26**
+(`design-rulings.md`, R627 to R638). The area holds steps 38, 54 and 55 (#1592), steps 56,
+58, 58a and 59 (#1547), and steps 50 to 53a with 47b again (#1534). Three pull requests
+(R627); step 38 in two halves (R628); a `call` node's `if` (R629); a gate that would wait
+on its own node (R630); the coarse gate for a loop over another loop's items (R631); the
+generated classifier's `title` (R632); the offer joined into the placement rule (R633); the
+struct's `prompt` before area 14 (R634); the statement on unused calls (R635); how the cost
+of waiting is measured (R636); a clashing unwrap (R637); a `classifier` on a macro nothing
+places (R638). After an independent check (R639 to R646): when a generated classifier is
+needed (R639, which amends R281); the own `if` decided first (R640); reads through a loop's
+items, history or previous pass (R641); a wait on a flow node's state kept (R642); step
+56's normal form (R643); a gate over the depth bound (R644); a sibling read in a derived
+half (R645); flipped stub answers accepted (R646).
+The revised plans are `../plan-24-flow-node-if.md` (four tasks),
+`../plan-25-derived-gates.md` (five tasks) and `../plan-26-generated-classifier.md` (five
+tasks), not approved. Then R647 to R649: the order of fixing gates when a circle could
+form; the derived half not stored in `resolve.json`; a package's own test and an unnamed
+`needed` decision.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first
