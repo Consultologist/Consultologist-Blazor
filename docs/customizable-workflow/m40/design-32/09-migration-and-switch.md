@@ -1392,6 +1392,21 @@ function's inline format goes to the package's formats folder (R501); the defini
 name and hash form (R502). The two plans are `../plan-13-catalogues-and-using.md` and
 `../plan-14-formats-always-named.md`, not approved.
 
+**The plan for area 08, `retrieve` and `detect`, ruled 2026-12-26** (`design-rulings.md`, R503
+to R515): two pull requests (R503); hand-written SNOMED replies with invented content (R504)
+and the detector's recordings made in planning (R505); R125's gate is the owner's (R506); the
+official Language library if it can do what is needed (R507), in Canada East (R508);
+`maxCharacters` of 125,000 (R509); sentence numbering in engine code (R510); a call takes one
+of the 16 places (R511); no host list (R512) and no redirect followed (R513); retry numbers
+still refused (R514); the new rows sit with the leaf rows (R515). No fixture changes here.
+After an independent check (R516 to R524): the sentence rule, version 1 (R516); the per-leaf
+form of `expect.reproducible` on the two kinds (R517); `fail` on a failure or an empty answer
+for them (R518, which widens R321); a concept's type from its full name (R519); 30 seconds for
+a service request (R520); the language `en` (R521); a wrong model version is a final failure
+(R522); invented names and marked ids in the recordings (R523); the size limit in code points
+(R524). That failure is recorded as an invalid reply (R525). The two plans are
+`../plan-15-retrieve.md` and `../plan-16-detect.md`, not approved.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first

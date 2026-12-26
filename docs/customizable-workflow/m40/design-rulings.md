@@ -3910,3 +3910,135 @@ input; two tests that asserted members that do not exist; how the layout's descr
 reaches a model (in the format's full form); three readers that would lose the layout, a
 History view among them; what step 35 leaves to steps 35a and 35b; the project file's link
 for the definition files.
+
+### Two checks made on the owner's word, 2026-12-26
+
+No ruling. The owner gave the word for both.
+
+- **The extraction check, fifth day** (R89, R263; 2026-12-26, 00:24 UTC, 3.9 days after
+  the first). The same two fictional files, five runs of each this session: Document
+  Intelligence `prebuilt-read` and `prebuilt-layout` (API 2024-11-30), and Content
+  Understanding `prebuilt-layout` (API 2025-11-01, `processingLocation=geography`). All six
+  file-and-model pairs gave the hash of every earlier run: one distinct result for each
+  pair since the first day.
+- **R136's values counted again under 32's rules, on paper.** R136 asks that `max` 16 and
+  16 on `example-nested-note` be checked again "when the package is rewritten at 32". No
+  32 publisher exists yet, so this is a count by hand with the rules now ruled, and not a
+  publish.
+
+  | Step | Count |
+  |---|---|
+  | 31's formula (a node is 1; a `for` is 1 plus its bound times 1 plus its body; a `while` is 1 plus its passes times 1 plus its body; a deliverable is 1), with both bounds at 200 | 120,814, the figure in the fixture's notice. So the formula is read right |
+  | The same with both bounds at 16 | 846, the "about 850" of R136 |
+  | Added at 32: the heading node of the inner loop, once for each of 16 sections (step 29a) | 16 |
+  | Added at 32: the heading node of the outer loop | 1 |
+  | Added at 32: one extraction row, when the one input comes as a file (R140) | 1 |
+  | **32's worst case** | **864 instances, of a limit of 10,000** |
+
+  Nothing else in the package adds an instance at 32: it has no macro, so no generated
+  classifier; no `detect` or `retrieve` node; no check. Calls in the worst case: 1 for the
+  plan, 16 outlines, 256 paragraphs and 6 in the `while`, 279 of a limit of 500. Each loop's
+  16 items are under the 200 a loop may hold. Under step 10 both loops get `parallel: 15`,
+  and 15 times 15 passes the ceiling of 16 calls at once, so the package gets publish note
+  S04-072, as R334 expects. **Still owed:** the publish itself, once area 01's rewriter and
+  32's publisher exist. If that refuses, it returns to the owner, as R136 says.
+
+### Thirteen points of the plan for area 08, `retrieve` and `detect`, ruled 2026-12-26, each as recommended (R503 to R515)
+
+Raised by the draft of area 08's plan. Read first: part 04, part 05 § 2.1, part 08's rows,
+R39, R52, R104, R125, R137 to R140, R154, R176 to R178, R196, R226, R227, R230, R409,
+R483, R488, R490, the detection and concept measurements, and 31's code. No fixture
+changes in this area: the 16 concept nodes in four fixtures wait for area 10. Not checked:
+the Language client library and whether its health route takes offsets in code points; the
+real shape of a SNOMED reply beyond what the notes quote; what the Web does with a node
+kind it does not know. `producers.md` rounds 1, 2 and 7 to 9, `patient-data.md` and
+`model-trials.md` were searched for the draft, not read in full.
+
+- **R503. Area 08 is two pull requests, each with its own plan:** the shared pieces with
+  `retrieve`; then `detect`. The plans are then twenty-eight.
+- **R504. The recorded SNOMED replies are written by hand, with invented ids and terms in
+  the real shape.** The other agent, who has the key, sends only the member names of a
+  real reply, and runs R125's gate. No licensed content enters the repository.
+- **R505. The planning agent makes the detector's recordings from fictional notes** (as
+  R380), with every vocabulary code in the answers replaced by an invented one. The
+  detector's time limit is ruled once its time is measured.
+- **R506. R125's gate is an action of the owner's before the plan is approved.**
+- **R507. The engine calls the detector through `Azure.AI.TextAnalytics`,** if a first step
+  shows it can set the API version and the model version and turn the service's own
+  logging off; otherwise plain HTTP, as measured. Not read: the library.
+- **R508. The detector uses the Language resource in Canada East,** where the trials ran,
+  on a paid tier, until a page confirms the health feature for Canada Central. The tier
+  and the region are the owner's to confirm.
+- **R509. A detector entry gains `maxCharacters`, set to 125,000.** It settles the point
+  part 01 § 17.2 left.
+- **R510. The rule that numbers sentences is written out in engine code,** and not taken
+  from a library that follows the machine's ICU.
+- **R511. A `retrieve` or `detect` call takes one of the 16 places a job may have in
+  flight at once,** as an agent call does.
+- **R512. There is no list of allowed hosts.** A service's address must be `https` under
+  `.consultologist.ai`; a detector's must be `https`.
+- **R513. Every redirect is refused,** even to an allowed host.
+- **R514. Retry numbers stay refused (R490), and the row's `limits` and `empty` wait for
+  area 15.**
+- **R515. A `retrieve` or `detect` row sits with the other leaf rows in History.** It
+  settles the point part 08 § 11 left.
+
+### Nine points from the independent check of the plan for area 08, ruled 2026-12-26 (R516 to R524)
+
+Each as recommended. The check was made by a reader who did not write the draft: nineteen
+findings, six high, ten of them corrections the sources decide. It ran nothing and called
+no service. Confirmed by it: both catalogue entry tables match part 01 §§ 17.2 and 17.3;
+the two requests, the body's fixed members and the key header match R39, R104, R221 and
+R229; the row members match R176 to R178; a text over the limit is refused and not split.
+Not checked: the Language client library; Microsoft's pages and the real reply shapes.
+
+| Fact | Basis |
+|---|---|
+| A finding's sentence number counts from 1, by "one fixed, versioned rule that treats a single line break as a space"; the rule is written nowhere | read, part 04 line 694 |
+| The earlier trial ended a sentence at `.`, `!` or `?` followed by white space, or at any line break | read, `scratch-detect/jsonlogic_trial.py` 47 to 48 |
+| A finding's `name` in a saved reply is vocabulary text, with a SNOMED id beside it | read, `scratch-detect/shape_reply.json` |
+| The SNOMED reply shape in the notes has no member for a concept's type | read, R235's fact table |
+| A cold request to the terminology server took 6.6 s | measured earlier |
+
+- **R516. The sentence rule, version 1.** A sentence ends after `.`, `!` or `?` when white
+  space or the end of the text follows; a closing quote or bracket right after the mark
+  belongs to that sentence. A blank line ends a sentence; a single line break does not. A
+  finding belongs to the sentence that holds its first character. Numbering starts at 1.
+  A known limit, stated in the design: an abbreviation such as `Dr.` ends a sentence. So
+  `Dose 7.5 mg daily` is one sentence, and `She said "stop." Then left.` is two. It
+  completes R510.
+- **R517. The two new node kinds take the per-leaf form of `expect.reproducible` now.**
+  The row's `leaves` stays slice 3's.
+- **R518. `onFailure: fail` and `onEmpty: fail` are built in area 08 for `retrieve` and
+  `detect` only,** with a draft sentence. Agents are unchanged. It widens R321 for these
+  two kinds.
+- **R519. A concept's type is the last bracketed tag of its full name,** as stated engine
+  code: `Chest pain (finding)` gives `finding`. The other agent's member list (R504)
+  confirms the reply's shape before approval.
+- **R520. Each request to a service has a fixed limit of 30 seconds, and the reply's size
+  is capped.**
+- **R521. The detector's language is `en`,** stated in the design as a limit.
+- **R522. A detector that reports another model version than the pinned one is a final
+  failure of the node,** as R398 for the converter.
+- **R523. In the detector's recordings a finding's name is replaced with an invented one
+  too, and every invented id carries a marker and fails SNOMED's check digit,** with a test
+  that proves it. It widens R505.
+- **R524. `maxCharacters` is counted in code points of the text as sent.** Not read: the
+  service's own unit for its limit.
+
+Corrected in the plans with no ruling: one host call for each request of a `retrieve`,
+counted and checked before each, the node keeping its place of the 16 across both; the
+redirect test on the real handler; the offset unit set and asserted on every request, with
+cases for a character outside the basic plane, a combining sequence and a span across
+`\r\n`; the object rule for an empty answer (P32) built for these two kinds; the rename to
+`jobCalls` in 32's own limits type; three sentences that said "agent calls"; about twenty
+places where the list of node kinds is closed; leak tests on each activity; the cut
+between the two pull requests.
+
+### One point left by the revised plans for area 08, ruled 2026-12-26 (R525)
+
+As recommended.
+
+- **R525. A detector that reports another model version than the pinned one is recorded
+  as an invalid reply.** The node fails at once, with one attempt. No new failure kind is
+  added. It names the kind R522 left open.

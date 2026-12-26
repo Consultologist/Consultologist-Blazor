@@ -1560,7 +1560,31 @@ format, and the definition file's name and hash form. **The two plans are in the
 `plan-13-catalogues-and-using.md` (386 lines, nine tasks, two switches) and
 `plan-14-formats-always-named.md` (228 lines, four tasks), not approved, with no unruled
 point. Counted for R499: of the 46 shapes, 25 are `markdown_block_list`, 2 are
-`plaintext_list`, and 19 are named after a holder. Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
+`plaintext_list`, and 19 are named after a holder.
+
+**Two checks on the owner's word** (2026-12-26). The extraction check's fifth day (R89, R263;
+00:24 UTC): all six file-and-model pairs gave the hash of every earlier run, five runs each.
+R136's values counted again under 32's rules, on paper: `example-nested-note` with `max` 16
+and 16 comes to 864 instances of 10,000 and 279 calls of 500. The publish itself is still
+owed, once a 32 publisher exists.
+
+**The plan for area 08, `retrieve` and `detect`, is drafted** (2026-12-26, on the owner's
+word), in `/home/factory/Projects/M40/scratch-plans/plan-15-retrieve-and-detect.md`: seven
+tasks. **R503 to R515** rule its thirteen open points, among them: two pull requests,
+hand-written SNOMED replies with invented content, the detector's recordings made by the
+planning agent, Canada East for the detector, no host list, and every redirect refused. **The
+draft was checked by an independent reader:** nineteen findings, six high. **R516 to R524**
+rule the nine points: the sentence rule written out as version 1, the per-leaf form of
+`expect.reproducible` on the new kinds, `fail` on a failure or an empty answer for these
+kinds, a concept's type from its full name, 30 seconds for a service request, the language
+`en`, a wrong model version as a final failure, invented names and marked ids in the
+recordings, and the size limit in code points. **The two plans are in the folder:**
+`plan-15-retrieve.md` (318 lines, seven tasks) and `plan-16-detect.md` (344 lines, seven
+tasks), not approved. **R525** rules the one point the revision left: R522's failure is an invalid
+reply. **A message for
+the other agent is written, not sent** (`message-terminology-reply-shape.md`, R504, R506).
+Owed by the agent: the detector's recordings and its time (R505, R523). Owed by the agent: the detector's recordings
+(R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one

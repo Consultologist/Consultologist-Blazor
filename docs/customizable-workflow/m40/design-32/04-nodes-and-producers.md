@@ -691,7 +691,7 @@ out yet. What a detector's value holds
 | a finding's `span` | a reference to the registry format `span`, `{ text, offset, length }`, counted in Unicode code points |
 | `certainty`, `conditionality`, `association`, `temporality` | the four assertions, each an enum. The engine writes in the defaults the service leaves out, so every finding carries all four |
 | a finding's `codes` | every code the service returns, as a list of `{ system, code }`, both plain strings |
-| a finding's `sentence_number` | an integer counted from 1, added by the engine, by one fixed, versioned rule that treats a single line break as a space |
+| a finding's `sentence_number` | an integer counted from 1, added by the engine, by one fixed, versioned rule that treats a single line break as a space. **Ruled 2026-12-26 (`design-rulings.md`, R510, R516), rule version 1:** a sentence ends after `.`, `!` or `?` when white space or the end of the text follows, and a closing quote or bracket right after the mark belongs to it; a blank line ends a sentence; a finding belongs to the sentence holding its first character. Known limit: an abbreviation such as `Dr.` ends a sentence |
 | `relations` | a list beside `findings`; relations tie, for example, a dosage to its medication |
 
 - **The offsets sit in the value,** unlike a `quoted` node's: the detector reports them and no
