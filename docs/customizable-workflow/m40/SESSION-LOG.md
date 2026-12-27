@@ -1861,33 +1861,42 @@ below 32 ended at Resume, and the refusal's sentence put beside its earlier draf
 `clinician-sentences.md`. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
-**State at the save of 2026-12-27.** Area 18 is committed as `238ac745` on `m40-planning`, pushed;
-this paragraph was added at the save and committed after it. No agent is running. Nothing of this
-session's work is posted on GitHub. The rulings run from R1 to R786. Forty-one of
-forty-three plans are written (01 to 41), none approved; areas 19 (Create and History at 32)
-and 20 (turning 32 on) have no plan and are not ordered. Drafts and reviewers' scripts are
-in scratch folders outside the repository (`/home/factory/Projects/M40/scratch-plans`,
-`scratch-area18`, `scratch-area18-review`).
+**State at the second save of 2026-12-27.** It replaces the first save's paragraph of the
+same day. Area 20 is committed as `b727fceb` on `m40-planning`, pushed (area 18 `238ac745`,
+area 19 `a4093b13`); this paragraph was added at the save and committed after it. No agent is running. Nothing of
+this session's work is posted on GitHub. The rulings run from R1 to R842. **All forty-seven
+plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
+folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
+`scratch-area…` folders).
 
-- **Waiting on the owner:** to forward four messages to the other agent
+- **Waiting on the owner:** to forward five messages to the other agent
   (`message-terminology-reply-shape.md`, `message-judgement-version-2.md`,
-  `message-judgement-version-3.md`, `message-third-package-storage.md`); to approve the
-  plans; to merge `m40-planning` into `main`; to order areas 19 and 20; to confirm R683's
-  condition before R250's step is called done; whether to open a private advisory for the
-  point of R752.
-- **Ruled after a reply:** who republishes the third package in use (R780).
-- **Owed by the agent, each on the owner's word:** the extraction check for the session
+  `message-judgement-version-3.md`, `message-third-package-storage.md`,
+  `message-switch-facts.md`); to approve the plans; to merge `m40-planning` into `main`;
+  the sentences sitting (R85, R760), where the refusal below 32 has two candidate wordings
+  in one row (R839); to confirm R683's condition before R250's step is called done; whether
+  to open a private advisory for the point of R752.
+- **Ruled after a reply from the other agent:** who republishes the third package in use
+  (R780); how the one account's own 31 package reaches 32 (R820). Plan 44's first task
+  blocks on the same reply.
+- **Owed by the agent, each on the owner's word:** a second independent read of plans 20
+  to 47, which have had none since their revisions; the extraction check for the session
   (R263; not run on 2026-12-27); the detector's recordings and its time (R505, R523); a
-  draft of the advisory, in conversation only (R752); the plans for areas 19 and 20.
-- **Carried to area 19:** the previous-run picker (R713); its own sentences added to plan
-  41's list (R760). **Carried to area 20:** how a pin is set back (R768); the ruled
-  wordings applied (R760); the first real run of the door's `to` call (R784); the Profile
-  card's preview (R757); R683's condition; R250's last step.
-- **Not had a second independent read since its revision:** plans 20 to 41.
+  draft of the advisory, in conversation only (R752).
+- **The owner's runbook for the switch** is in `plan-46-lists-contracts-and-release.md`, 31
+  steps. Not undoable: the contracts' release, the first record at storage 13, the first
+  public tag at 32, the first Resume and the messages to account owners, the two agents
+  deleted with the MCP app stopped.
+- **Not checked by anyone, across the plans:** anything on 32's code, since none exists;
+  any dev or production fact; the content repository and its CI; the release and deploy
+  workflows; every branch name against factoryctl.
 - **The agent's errors this session, each recorded where it was made:** area 13 called
   "the macros"; R634; the "otherwise nothing" count after the R658 trial; the ground of
   R678; R727 and R743 asked before the code was read; area 16's first finding overstated;
-  area 18's Q3 and R774 asked before the publisher and the container factory were read.
+  area 18's Q3 and R774 asked before the publisher and the container factory were read;
+  the plan total one too high from area 17 to area 19; a false fact in area 19's first
+  round (plan 07 does name the record check); area 20's Q5 asked before
+  `clinician-sentences.md` was read.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
 slice 6, after the switch and on the owner's word: no job starts below 32, the one
