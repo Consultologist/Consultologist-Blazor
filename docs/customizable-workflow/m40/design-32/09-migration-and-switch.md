@@ -616,6 +616,8 @@ exists, and otherwise leaves a hand edit with a notice** (`migration-round.md`, 
 | 57 | `!== false` on a `judgement`'s answer, which 32 refuses | writes `=== true`; exact, since at 31 the answer is never `null` | Mechanical | slice 3 (#1416) | `migration-round.md`, A12; `producers.md`, round 8 |
 | 57a | a bare `!` on a `judgement`'s answer, or `!== true` on it, which 32 refuses | writes `=== false`; exact, since at 31 the answer is never `null` | Mechanical | not ruled; step 57 is slice 3's | `design-rulings.md`, R65; `migration-round.md`, A12 |
 | 57b | a bare read of a `judgement`'s answer, alone as a condition or as an operand of `and`, `or` or `!`, which 32 refuses | writes `=== true`; exact, since at 31 the answer is never `null` | Mechanical | not ruled; step 57 is slice 3's | `design-rulings.md`, R65; `open-decisions-proposals.md`, E1 |
+| 57c | in a renderer's body, a bare test of a `judgement`'s answer: `{{ if value.answer }}` or `!= false`; `!value.answer` or `!= true` | writes `== true` for the first pair and `== false` for the second, with a notice for each; exact, since at 31 the answer is never `null` | Mechanical | slice 3, `../plan-23-classifiers-and-null.md` | `design-rulings.md`, R621, R770 |
+| 63 | a folder deliverable that lists both `email` and `pdf`, which 32 refuses | takes `email` out, with a notice | Mechanical | slice 5, `../plan-36-publish-rules-and-empty.md` | `design-rulings.md`, R731, R770 |
 | 58 | a node for which publish can derive no gate | leaves it, with a notice. The agent may then write `alwaysRun` with its reason, recorded in the notice | Hand edit | slice 4 | `migration-round.md`, A12; `design-rulings.md`, R16 |
 | 58a | a node that nothing reads, which 32 refuses unless it carries `alwaysRun` with its reason | leaves it, with a notice. The agent may then write `alwaysRun` with its reason, recorded in the notice. Inside a `while` body `alwaysRun` is not accepted (R117); 31 already refuses such a node, so no migrated package has one | Hand edit | not ruled; step 58 is slice 4's | `design-rulings.md`, R53 and R16; `migration-round.md`, A12 |
 | 59 | a derived gate over the bound of 1,000 expression nodes | leaves it, with a notice. The agent then makes the conditions smaller, or writes `alwaysRun` with its reason on the node, recorded in the notice | Hand edit | slice 4 | `migration-round.md`, A12; `gates.md`, ruling 8; `open-decisions-proposals.md`, E59; `design-rulings.md`, R16 |
@@ -1575,6 +1577,25 @@ the whole document without grid tables when it trips; a table drawn stacked; `fa
 null` for a check that reads another; the Profile card's preview at 31; no log entry for a
 failed job with no address.
 
+**Area 18** (ruled 2026-12-27, `design-rulings.md`, R759 to R771): three pull requests,
+which makes forty-four plans (R759): step 62 and the proof over all 25 fixtures; the bulk
+publish door; the list of every drafted sentence, for the owner's sitting (R760). The door
+does not publish a public package (R761), formats before it publishes (R764), takes one
+package for each call (R767), and records a run in the script's file (R765). Three choices
+of 31's notes stand (R762); the agent writes each generated classifier's question (R763);
+the report's `review` member (R766); how a pin is set back is area 20's (R768); the door is
+tried on dev only (R769); steps 57c and 63 are in § 4 (R770); the runs on dev are read by
+an agent the owner starts (R771). After an independent check (R772 to R779): the pin move
+for a public package and its guard (R772); a version not the latest refused (R773);
+"public" by registry (R774); a republished version reused (R775); `self_read` (R776);
+the filled `review` entry beside the script's record (R777); the swap inside a drain
+(R778); `changes` may be `null` (R779). The revised plans are
+`../plan-39-last-steps-and-proof.md` (four tasks), `../plan-40-republish-door.md` (five
+tasks) and `../plan-41-sentence-list.md` (one task), not approved. Then R780 to R786: the third
+package waits for the other agent's reply; the source test of R772 after formatting; the
+migration report carried; the script refuses a write run outside a drain; the `to` call on
+substitutes until area 20; `republishedFrom` optional; the test that every step is built.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first
@@ -1658,6 +1679,32 @@ or moves a pin for a break point. So the door of R59 is new code
 re-render script (`design-rulings.md`, R171). R59 rules what the run's answer and each entry hold. **Ruled since:** the route is
 `POST Operator/RepublishPackages`, with `write` absent or `false` answering a preview; the
 shape of the answer and of each entry is slice 6's plan (`design-rulings.md`, R170).
+
+**Ruled 2026-12-27** (`design-rulings.md`, R761, R764, R765, R767, R769), and it changes
+the list above:
+
+- **The door does not publish a public package.** It answers "not republished: public" for
+  one. The engine publishes no public package today: the content repository's CI does, on a
+  tag. So the operator tags the content repository, and the door then moves each pin that
+  is exactly the old version to the new one (R761, which amends R59).
+- **The door takes one package for each call, and a second route lists them.** The script
+  walks the list (R767).
+- **It formats a package before publishing it again, and says so.** "The same content"
+  means the same meaning; the source hash may move (R764).
+- **A run is recorded in the script's record file in the operator's folder,** and the new
+  version's publish record carries `republishedFrom` (R765).
+- **Before the switch the door is tried on dev only** (R769).
+- **A pin is moved to a public package's new version only by a call that names `to`,**
+  refused unless `to` is a 32 version of the same package, newer, and equal in source apart
+  from the manifest's `version` (R772). "Public" means held in a public registry (R774).
+- **The door refuses a version that is not its package's latest** (R773), and reuses a
+  version already republished from `from` (R775).
+- **The door's own publish writes no pin.** The publisher's two paths of 31 write the
+  publishing account's pin with no test of its old value (read,
+  `V31PackagePublisher.cs:398-422`), so a `latest` pin would become exact.
+- **An exact deployment default is not moved by the door:** it is an app setting, and the
+  answer says to move it by hand.
+- **A model swap and the door's run happen inside a drain** (R778).
 
 An example. A model swap leaves three 32 packages in use: two public and one account's own.
 The owner starts the door. Two publish as new versions and their pins move. The third fails

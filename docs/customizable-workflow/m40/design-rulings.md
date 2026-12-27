@@ -5473,3 +5473,165 @@ converter's own tables pass the guard; whether the PDF library lets the walker m
 table before drawing it; whether R744's rule types under plan 20's checker. None of the
 three plans has had a second independent read since its revision.
 
+## Area 18, the migration's last steps, the bulk publish door and the sentence list, ruled 2026-12-27 (R759 onward)
+
+### Thirteen points of the first draft, each as recommended (R759 to R771)
+
+The draft is in a scratch folder, `plan-39-last-steps-proof-and-republish-door.md` (432
+lines, nine tasks in three parts), and not in the repository. No service was called for it.
+
+| Fact | Basis |
+|---|---|
+| 25 fixture packages; 22 publish at 31; three do not | counted by script; read |
+| The two example packages with macros hold 14 and 15 macros. In each, 7 instructions hold no marker and 3 say "otherwise nothing" | counted |
+| `example-macros` has 16 open notices from 31. Three of 31's notes call a choice "the owner's" | read, its hand-edit notes |
+| `example-nested-note`'s one open edit is a loop bound: 120,814 steps against a limit of 10,000 | read; R136 |
+| One gate serves every operator route: 401 with no account, 403 unless the account is listed as an operator | read, `Jobs/AdminDrain.cs:179-190` |
+| The publisher moves a pin only while it is exactly the old version, and still as it was read | read, `Api/V31/V31PackagePublisher.cs:351-378` |
+| The engine does not publish a public package. The content repository's own CI publishes one, on a tag | read, `scripts/check-workflow-package-v31.cs:7-14`, `scripts/stamp-workflow-package.cs:13-20` |
+| 31's restore door writes only an account's own package at an older version. It cannot set a pin to a public package or to a 31 version | read, `Api/V31/RestorePin.cs:93-150` |
+| Production had 11 versions at 31, 4 accounts and 3 distinct pins on 2026-12-24 | the other agent's read; not checked by this agent |
+| `clinician-sentences.md` holds 63 drafts and a section of new ones; two rows are withdrawn | read; not counted again |
+
+Not checked: anything on 32's shape; what the rewriter leaves in the two macro packages
+after plans 26 and 29; whether the engine's identity may write the public registry, which
+is a production setting; how long one republish takes against the host's request limit;
+the draft sentences one by one.
+
+- **R759. Area 18 is three pull requests, each with its own plan,** in this order: step 62
+  and the proof over the fixtures; the bulk publish door; the list of drafted sentences.
+  The plans are then forty-four.
+- **R760. The sentence list is gathered in area 18, as its third pull request.** The owner
+  rules the wordings at a sitting of the owner's choosing (R85, R87), and the ruled
+  wordings are applied in area 20. Sentences that area 19 adds are added to the list by
+  area 19's plan.
+- **R761. The door does not publish a public package.** It answers "not republished:
+  public" for one. The operator republishes a public package by a tag in the content
+  repository, as today, and the door then moves each pin that is exactly the old version
+  to the new one. An account on `latest` follows by itself. It amends R59, which had the
+  door publish the public packages too.
+- **R762. Three choices that 31's hand-edit notes left to the owner stand as the agent
+  made them,** in the two example packages no account uses: `silent_reminder` is dropped;
+  `wrap_up` names its own place, after `sign_off`'s; `house_style`'s classifier asks its
+  question of the draft alone. The owner is told in the pull request and not asked for
+  each.
+- **R763. The agent writes each generated classifier's `question` in the three packages of
+  step 62,** lists them in the pull request, and the owner reads them with the run on dev.
+  No ruling is taken for each.
+- **R764. The door formats a package before it publishes it again, and its answer says
+  so.** "The same content" in R59 then means the same meaning: the source hash may move
+  when a later formatter writes the stored form differently.
+- **R765. A run of the door is recorded in the script's record file in the operator's
+  folder,** as at 31, and the new version's publish record carries `republishedFrom`. No
+  table of runs is added to the engine.
+- **R766. The migration report's member for a reading on dev is
+  `review: { outcome, jobId, readAtUtc, changes, wrong }`.** R211 named `changes` only.
+- **R767. The door takes one package for each call, and a second route lists the packages
+  it would take,** as 31's migrate door does. The script walks the list. It changes R59's
+  "it takes every 32 package in use" to the script's work, so one slow package cannot fail
+  a whole run.
+- **R768. How a pin is set back is asked in area 20's plan.** R161 wants a script, the
+  migration round forbids a restore door, and 31's restore door cannot set a pin to a
+  public package or to a 31 version.
+- **R769. The door is tried on dev only before the switch.**
+- **R770. Two step numbers are written into part 09's step table by the agent:** 57c, the
+  template rewrite of R621, and 63, the step of R731 that takes `email` out of a folder.
+- **R771. The runs on dev are read by an agent the owner starts after the dev deploy,**
+  with a fictional account. It is not a task of the build: a builder deploys nothing and
+  has no sign-in on dev.
+
+### After an independent check of area 18's draft, eight points, each as recommended (R772 to R779)
+
+The check (2026-12-27, a reviewer that did not write the draft; read only, no service):
+not ready to cut, twenty findings. The agent read the code behind four of them.
+
+| Fact | Basis |
+|---|---|
+| The publisher the door would reuse writes the publishing account's pin by itself, with no test of its old value. A pin on `latest` would become an exact pin | read, `V31PackagePublisher.cs:398-422` |
+| Every publish moves the "latest" pointer | read, the same file, line 402 |
+| The only rule in code for "an account's own package" is a name that starts with `acct-` | read, `WorkflowPackageNaming.cs:105` |
+| Production's third package in use is an account's own copy named `test/general/general` | the other agent's read of 2026-12-24; not checked by this agent |
+| The deployment's default package is an app setting, which the door cannot move | read, `WorkflowPackagePinResolver.cs:62-69` |
+| `example-macros-warnings` has 18 open hand edits, not 16; one more of them, `self_read`, is a choice | counted from its `notices.json`; the reviewer read 31's test |
+| `example-nested-note` needs a third file changed: its classifier gets a `question` | read by the reviewer, plan 23 |
+| A version published by the content repository carries no mark of the version it replaces | read by the reviewer, the check script's options |
+
+**The agent's errors in the first round:** Q3 was asked before the publisher's pin write
+was read, and the facts table gave 16 notices for both macro packages; it is 16 and 18.
+
+**Corrected with no ruling,** since a source decides each: the door gets its own publish
+path that writes no pin, and then moves a pin only when it is exactly the old version; an
+exact deployment default is reported as "move the setting by hand"; the "before" file is
+never overwritten, the script refuses a record made for another engine and refuses a
+folder inside a git work tree; the door's logic is registered on every host; the contract
+files are named as they are, and `publishedBy` gains a value; no preflight on the route;
+the step order as plans 23 and 36 have it; the formatter's changes listed file by file;
+the plan says no tool of this area undoes a write run; the door passes the verified
+owner's id to the publisher; Part C's list is reconciled against each plan's own list and
+covers Web markup, shared mail code and hand-written notices; small counts and two weak
+tests. One finding on today's operator gate is the point already known from area 16 and
+is not written here.
+
+- **R772. A pin is moved to a public package's new version only by a call that names
+  `to`,** and the door refuses unless `to` is a 32 version of the same package, newer than
+  `from`, and equal to it in source apart from the manifest's `version`. So a tag that
+  also changed content moves no account. It completes R761.
+- **R773. The door refuses to republish a version that is not its package's latest,** and
+  reports it.
+- **R774. "Public" to the door means held in a public registry.** Anything in an account's
+  registry is the account's own, whatever its name. How production's third package is
+  stored is not checked; a message for the other agent asks
+  (`message-third-package-storage.md`).
+- **R775. When a version already exists whose `republishedFrom` is `from`, the door moves
+  the pin to it and publishes nothing new.** Two calls at the same moment can still make
+  two versions; the plan says so and adds no lock.
+- **R776. The agent chooses for `self_read` too,** and tells the owner in the pull
+  request. It widens R762 to a fourth choice.
+- **R777. A filled `review` entry is kept in a file beside the script's record.** `review`
+  is absent from the report inside a published version, and optional in the schema. It
+  narrows R766.
+- **R778. A model swap and the door's run happen inside a drain.**
+- **R779. `changes` in `review` is one of R211's three words, or `null` when the run could
+  not be read.**
+
+Not checked by the reviewer or the agent: anything on 32's code, since none exists;
+production or dev; the settings store's conditional write; factoryctl's branch names.
+
+**Read after R774** (2026-12-27, `WorkflowPackageBlobContainerFactory.cs:118-121`): when a
+public container is configured, a name that does not start with `acct-` is read from the
+public container alone, and the engine's writer writes only the private containers. So
+"held in a public registry" and "a name outside `acct-`" give the same answer, and by R774
+the third package in use, `test/general/general`, is public too. R774 does not settle who
+republishes it. The agent asked for R774 before reading this file; the point goes back to
+the owner with the plans' leftover points.
+
+### Seven points the revision of area 18's plans left, ruled 2026-12-27, each as recommended (R780 to R786)
+
+The facts are those of "Read after R774" above, and: the revision resolved two things with
+no ruling (R775 is checked before R773, since after a first call `from` is no longer the
+latest; the step order is read from plans 21, 23, 25, 26 and 36 as one order).
+
+- **R780. Plan 40 stays as it is on what is public: the door asks the registry.** Who
+  republishes the third package in use is ruled after the other agent's reply to
+  `message-third-package-storage.md`.
+- **R781. "Equal in source" in R772 is tested after each version is formatted in memory,**
+  not on stored bytes. So a tag made after a formatter change still moves its exact pins.
+- **R782. The door carries a migrated package's migration report to the republished
+  version unchanged.**
+- **R783. The script refuses a write run when the engine is not draining.** It completes
+  R778.
+- **R784. The `to` call is tested on substitutes only before the switch, and first run for
+  real in area 20.**
+- **R785. `republishedFrom` on the stamp is optional, and absent unless set.** The shape of
+  31's `migratedFrom` was not read.
+- **R786. Plan 39 keeps its test that every numbered rewriter step of part 09 is built.**
+
+`self_read`'s choice is the builder's, told in the pull request (R776). Names the revision
+invented, none checked against factoryctl: the branches `m40-area-18`, `-18b`, `-18c`; the
+functions `OperatorRepublishPackages` and `OperatorRepublishPackagesList`;
+`PublishWithoutPinAsync`; `republishedFrom` and `operator-republish`; the script
+`republish-packages-v32.cs` and its options; `migration-reviews.json` and `--review-out`;
+`sentence-review.md`; ten sentences as drafts. Not checked: anything on 32's code; the
+stamp schema's shape; the settings store's write under two writers; how long a republish
+takes; what the rewriter leaves in the three packages at 32. None of the three plans has
+had a second independent read since its revision.

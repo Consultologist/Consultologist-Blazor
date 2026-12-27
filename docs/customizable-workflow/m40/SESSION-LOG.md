@@ -1799,7 +1799,27 @@ guard that compares, the whole document goes without grid tables when it trips, 
 that does not fit the page is drawn stacked, `failWith: null` for a check that reads
 another, the Profile card's preview left at 31, and no log entry for a failed job with no
 address. Thirty-eight of forty-two plans are written; every plan of slices 1 to 5 is
-written. Owed by the agent: the detector's recordings
+written. **Area 18's first draft** (2026-12-27, in a scratch folder, 432 lines, nine
+tasks: step 62 and the proof over the 25 fixtures, the bulk publish door, the list of
+drafted sentences). **R759 to R771** rule its thirteen points: three pull requests
+(forty-four plans); the door publishes no public package, formats first, takes one package
+for each call and records a run in the script's file; three choices of 31's notes stand;
+how a pin is set back is area 20's; steps 57c and 63 are in part 09's table. **The
+independent check came back:** not ready to cut, twenty findings. The publisher the door
+would reuse writes the publishing account's pin by itself; a public package's pin move had
+no guard; one macro package has 18 open hand edits, not 16. **R772 to R779** rule eight
+points: the pin move names `to` and is refused unless the source is equal, a version not
+the latest is refused, "public" is by registry, a republished version is reused, and a
+swap runs inside a drain. A message for the other agent asks how the third package in use
+is stored (`message-third-package-storage.md`, not sent). **The plans are in the folder:**
+`plan-39-last-steps-and-proof.md` (266 lines, four tasks), `plan-40-republish-door.md`
+(319 lines, five tasks) and `plan-41-sentence-list.md` (168 lines, one task), not approved.
+Forty-one of forty-four plans are written. Read after R774: with a public container
+configured, the code reads every name outside `acct-` from the public container alone, so
+by R774 the third package in use is public too. **R780 to R786** rule what the revision
+left: the third package waits for the other agent's reply, R772 compares source after
+formatting, the migration report is carried, the script refuses a write run outside a
+drain, the `to` call is on substitutes until area 20, and `republishedFrom` is optional. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to
