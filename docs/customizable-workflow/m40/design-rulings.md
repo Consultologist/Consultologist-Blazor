@@ -6236,6 +6236,32 @@ other model; a real note.
   distinct result for each pair since the first day, 15 results for each pair in all.
   Not shown: any other file, any other API version, a longer span than six days.
 
+- **The detector's recordings are made** (R505, R523; 2026-12-27, on the owner's word), in
+  `detector-recordings/`: seven fictional texts and the service's answer for each, with
+  every finding's name and every link id invented, and a test of the check digit run on
+  each id. Measured: offsets in UTF-16 code units give each finding's text in every
+  answer, and a character outside the Basic Multilingual Plane counts as two, which clears
+  plan 16's block; white space only is a succeeded job with the document in `errors`; the
+  model version is named on every answer. **The job's time, measured:** 2.8 to 4.0 seconds
+  for the recordings; 4 to 7 at 5,000 characters, 19 at 25,000, 24 to 39 at 60,000, and
+  83 to 130 at 125,000, three runs each. **A reply's size:** 46,000 bytes for a note of
+  1,550 characters, 666,000 at 25,000 characters, 1.6 million at 60,000 and 3.3 million at
+  125,000. Plan 16 stated no cap on the detector's reply. 25 calls in all, fictional text only.
+
+Ruled the same day, each as recommended. Facts: the times and sizes above, measured, three
+runs at each size on one day; `maxCharacters` 125,000 (R509), read; plan 15's 1 MiB cap is
+that plan's own number (its D8), read. The factor of two and the 8 MiB are the agent's
+judgement.
+
+- **R887. The detector's `timeoutSeconds` is 300.** It closes the point R505 left. The
+  design's two examples of the entry say 300, where they said 120.
+- **R888. The detector's final answer is capped at 8 MiB,** and a larger one is
+  `server_error`. `maxCharacters` stays 125,000 (R509). Each single request, a poll
+  included, keeps R520's 30 seconds. Plan 15's 1 MiB for a lookup is unchanged.
+
+Not checked: whether the row's 1 MiB ceiling bears on the findings value of a long note
+(plan 16 lists it); another day, region or tier; several jobs at once; a real note.
+
 The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10). A point
 about today's Markdig was told to the owner and is not written here. Not checked: 32's
 code; any host or browser behaviour; any dev or production fact; whether Durable restarts

@@ -1,0 +1,1359 @@
+{
+ "jobId": "recorded",
+ "lastUpdatedDateTime": "2026-12-27T22:34:42Z",
+ "createdDateTime": "2026-12-27T22:34:39Z",
+ "expirationDateTime": "2026-12-28T22:34:39Z",
+ "status": "succeeded",
+ "errors": [],
+ "tasks": {
+  "completed": 1,
+  "failed": 0,
+  "inProgress": 0,
+  "total": 1,
+  "items": [
+   {
+    "kind": "HealthcareLROResults",
+    "lastUpdateDateTime": "2026-12-27T22:34:42.0965922Z",
+    "status": "succeeded",
+    "results": {
+     "documents": [
+      {
+       "id": "1",
+       "entities": [
+        {
+         "offset": 3,
+         "length": 10,
+         "text": "chest pain",
+         "category": "SymptomOrSign",
+         "confidenceScore": 1.0,
+         "assertion": {
+          "certainty": "negative"
+         },
+         "name": "Invented finding 1",
+         "links": [
+          {
+           "dataSource": "UMLS",
+           "id": "INV001581"
+          },
+          {
+           "dataSource": "BI",
+           "id": "INV001582"
+          },
+          {
+           "dataSource": "CCPSS",
+           "id": "INV001583"
+          },
+          {
+           "dataSource": "CCS",
+           "id": "INV001584"
+          },
+          {
+           "dataSource": "CCSR_ICD10CM",
+           "id": "INV001585"
+          },
+          {
+           "dataSource": "CHV",
+           "id": "INV001586"
+          },
+          {
+           "dataSource": "COSTAR",
+           "id": "INV001587"
+          },
+          {
+           "dataSource": "CST",
+           "id": "INV001588"
+          },
+          {
+           "dataSource": "DXP",
+           "id": "INV001589"
+          },
+          {
+           "dataSource": "HPO",
+           "id": "INV001590"
+          },
+          {
+           "dataSource": "ICD10",
+           "id": "INV001591"
+          },
+          {
+           "dataSource": "ICD10AM",
+           "id": "INV001592"
+          },
+          {
+           "dataSource": "ICD10CM",
+           "id": "INV001593"
+          },
+          {
+           "dataSource": "ICD9CM",
+           "id": "INV001594"
+          },
+          {
+           "dataSource": "ICF",
+           "id": "INV001595"
+          },
+          {
+           "dataSource": "ICF-CY",
+           "id": "INV001596"
+          },
+          {
+           "dataSource": "ICPC2EENG",
+           "id": "INV001597"
+          },
+          {
+           "dataSource": "ICPC2ICD10ENG",
+           "id": "INV001598"
+          },
+          {
+           "dataSource": "ICPC2P",
+           "id": "INV001599"
+          },
+          {
+           "dataSource": "LCH",
+           "id": "INV001600"
+          },
+          {
+           "dataSource": "LCH_NW",
+           "id": "INV001601"
+          },
+          {
+           "dataSource": "LNC",
+           "id": "INV001602"
+          },
+          {
+           "dataSource": "MDR",
+           "id": "INV001603"
+          },
+          {
+           "dataSource": "MEDCIN",
+           "id": "INV001604"
+          },
+          {
+           "dataSource": "MEDLINEPLUS",
+           "id": "INV001605"
+          },
+          {
+           "dataSource": "MSH",
+           "id": "INV001606"
+          },
+          {
+           "dataSource": "MTH",
+           "id": "INV001607"
+          },
+          {
+           "dataSource": "NANDA-I",
+           "id": "INV001608"
+          },
+          {
+           "dataSource": "NCI",
+           "id": "INV001609"
+          },
+          {
+           "dataSource": "NOC",
+           "id": "INV001610"
+          },
+          {
+           "dataSource": "OMIM",
+           "id": "INV001611"
+          },
+          {
+           "dataSource": "RCD",
+           "id": "INV001612"
+          },
+          {
+           "dataSource": "SNM",
+           "id": "INV001613"
+          },
+          {
+           "dataSource": "SNMI",
+           "id": "INV001614"
+          },
+          {
+           "dataSource": "SNOMEDCT_US",
+           "id": "9990016155"
+          },
+          {
+           "dataSource": "WHO",
+           "id": "INV001616"
+          }
+         ]
+        },
+        {
+         "offset": 17,
+         "length": 5,
+         "text": "fever",
+         "category": "SymptomOrSign",
+         "confidenceScore": 1.0,
+         "assertion": {
+          "certainty": "negative"
+         },
+         "name": "Invented finding 2",
+         "links": [
+          {
+           "dataSource": "UMLS",
+           "id": "INV001617"
+          },
+          {
+           "dataSource": "AIR",
+           "id": "INV001618"
+          },
+          {
+           "dataSource": "AOD",
+           "id": "INV001619"
+          },
+          {
+           "dataSource": "BI",
+           "id": "INV001620"
+          },
+          {
+           "dataSource": "CCPSS",
+           "id": "INV001621"
+          },
+          {
+           "dataSource": "CCSR_ICD10CM",
+           "id": "INV001622"
+          },
+          {
+           "dataSource": "CHV",
+           "id": "INV001623"
+          },
+          {
+           "dataSource": "COSTAR",
+           "id": "INV001624"
+          },
+          {
+           "dataSource": "CSP",
+           "id": "INV001625"
+          },
+          {
+           "dataSource": "CST",
+           "id": "INV001626"
+          },
+          {
+           "dataSource": "DXP",
+           "id": "INV001627"
+          },
+          {
+           "dataSource": "GO",
+           "id": "INV001628"
+          },
+          {
+           "dataSource": "HPO",
+           "id": "INV001629"
+          },
+          {
+           "dataSource": "ICD10",
+           "id": "INV001630"
+          },
+          {
+           "dataSource": "ICD10AM",
+           "id": "INV001631"
+          },
+          {
+           "dataSource": "ICD10CM",
+           "id": "INV001632"
+          },
+          {
+           "dataSource": "ICD9CM",
+           "id": "INV001633"
+          },
+          {
+           "dataSource": "ICNP",
+           "id": "INV001634"
+          },
+          {
+           "dataSource": "ICPC",
+           "id": "INV001635"
+          },
+          {
+           "dataSource": "ICPC2EENG",
+           "id": "INV001636"
+          },
+          {
+           "dataSource": "ICPC2ICD10ENG",
+           "id": "INV001637"
+          },
+          {
+           "dataSource": "ICPC2P",
+           "id": "INV001638"
+          },
+          {
+           "dataSource": "LCH",
+           "id": "INV001639"
+          },
+          {
+           "dataSource": "LCH_NW",
+           "id": "INV001640"
+          },
+          {
+           "dataSource": "LNC",
+           "id": "INV001641"
+          },
+          {
+           "dataSource": "MDR",
+           "id": "INV001642"
+          },
+          {
+           "dataSource": "MEDCIN",
+           "id": "INV001643"
+          },
+          {
+           "dataSource": "MEDLINEPLUS",
+           "id": "INV001644"
+          },
+          {
+           "dataSource": "MSH",
+           "id": "INV001645"
+          },
+          {
+           "dataSource": "MTHICD9",
+           "id": "INV001646"
+          },
+          {
+           "dataSource": "NANDA-I",
+           "id": "INV001647"
+          },
+          {
+           "dataSource": "NCI",
+           "id": "INV001648"
+          },
+          {
+           "dataSource": "NOC",
+           "id": "INV001649"
+          },
+          {
+           "dataSource": "OMIM",
+           "id": "INV001650"
+          },
+          {
+           "dataSource": "OMS",
+           "id": "INV001651"
+          },
+          {
+           "dataSource": "PCDS",
+           "id": "INV001652"
+          },
+          {
+           "dataSource": "PDQ",
+           "id": "INV001653"
+          },
+          {
+           "dataSource": "PSY",
+           "id": "INV001654"
+          },
+          {
+           "dataSource": "QMR",
+           "id": "INV001655"
+          },
+          {
+           "dataSource": "RCD",
+           "id": "INV001656"
+          },
+          {
+           "dataSource": "SNM",
+           "id": "INV001657"
+          },
+          {
+           "dataSource": "SNMI",
+           "id": "INV001658"
+          },
+          {
+           "dataSource": "SNOMEDCT_US",
+           "id": "9990016598"
+          },
+          {
+           "dataSource": "WHO",
+           "id": "INV001660"
+          }
+         ]
+        },
+        {
+         "offset": 23,
+         "length": 5,
+         "text": "today",
+         "category": "Time",
+         "confidenceScore": 0.99
+        },
+        {
+         "offset": 34,
+         "length": 6,
+         "text": "mother",
+         "category": "FamilyRelation",
+         "confidenceScore": 1.0,
+         "name": "Invented finding 3",
+         "links": [
+          {
+           "dataSource": "UMLS",
+           "id": "INV001661"
+          },
+          {
+           "dataSource": "AOD",
+           "id": "INV001662"
+          },
+          {
+           "dataSource": "CCPSS",
+           "id": "INV001663"
+          },
+          {
+           "dataSource": "CHV",
+           "id": "INV001664"
+          },
+          {
+           "dataSource": "CSP",
+           "id": "INV001665"
+          },
+          {
+           "dataSource": "HL7V3.0",
+           "id": "INV001666"
+          },
+          {
+           "dataSource": "LCH",
+           "id": "INV001667"
+          },
+          {
+           "dataSource": "LCH_NW",
+           "id": "INV001668"
+          },
+          {
+           "dataSource": "LNC",
+           "id": "INV001669"
+          },
+          {
+           "dataSource": "MSH",
+           "id": "INV001670"
+          },
+          {
+           "dataSource": "NCI",
+           "id": "INV001671"
+          },
+          {
+           "dataSource": "PSY",
+           "id": "INV001672"
+          },
+          {
+           "dataSource": "RCD",
+           "id": "INV001673"
+          },
+          {
+           "dataSource": "SNMI",
+           "id": "INV001674"
+          },
+          {
+           "dataSource": "SNOMEDCT_US",
+           "id": "9990016757"
+          }
+         ]
+        },
+        {
+         "offset": 45,
+         "length": 13,
+         "text": "breast cancer",
+         "category": "Diagnosis",
+         "confidenceScore": 1.0,
+         "assertion": {
+          "association": "other"
+         },
+         "name": "Invented finding 4",
+         "links": [
+          {
+           "dataSource": "UMLS",
+           "id": "INV001676"
+          },
+          {
+           "dataSource": "AOD",
+           "id": "INV001677"
+          },
+          {
+           "dataSource": "BI",
+           "id": "INV001678"
+          },
+          {
+           "dataSource": "CCPSS",
+           "id": "INV001679"
+          },
+          {
+           "dataSource": "CCS",
+           "id": "INV001680"
+          },
+          {
+           "dataSource": "CHV",
+           "id": "INV001681"
+          },
+          {
+           "dataSource": "CSP",
+           "id": "INV001682"
+          },
+          {
+           "dataSource": "ICD10",
+           "id": "INV001683"
+          },
+          {
+           "dataSource": "ICD10AM",
+           "id": "INV001684"
+          },
+          {
+           "dataSource": "ICD10CM",
+           "id": "INV001685"
+          },
+          {
+           "dataSource": "ICPC",
+           "id": "INV001686"
+          },
+          {
+           "dataSource": "LCH_NW",
+           "id": "INV001687"
+          },
+          {
+           "dataSource": "LNC",
+           "id": "INV001688"
+          },
+          {
+           "dataSource": "MDR",
+           "id": "INV001689"
+          },
+          {
+           "dataSource": "MEDCIN",
+           "id": "INV001690"
+          },
+          {
+           "dataSource": "MEDLINEPLUS",
+           "id": "INV001691"
+          },
+          {
+           "dataSource": "MSH",
+           "id": "INV001692"
+          },
+          {
+           "dataSource": "MTHICD9",
+           "id": "INV001693"
+          },
+          {
+           "dataSource": "NCI",
+           "id": "INV001694"
+          },
+          {
+           "dataSource": "OMIM",
+           "id": "INV001695"
+          },
+          {
+           "dataSource": "PDQ",
+           "id": "INV001696"
+          },
+          {
+           "dataSource": "RCD",
+           "id": "INV001697"
+          },
+          {
+           "dataSource": "RCDAE",
+           "id": "INV001698"
+          },
+          {
+           "dataSource": "SNOMEDCT_US",
+           "id": "9990016994"
+          }
+         ]
+        },
+        {
+         "offset": 62,
+         "length": 2,
+         "text": "62",
+         "category": "Age",
+         "confidenceScore": 1.0,
+         "assertion": {
+          "association": "other"
+         }
+        },
+        {
+         "offset": 69,
+         "length": 6,
+         "text": "nausea",
+         "category": "SymptomOrSign",
+         "confidenceScore": 0.99,
+         "assertion": {
+          "conditionality": "hypothetical"
+         },
+         "name": "Invented finding 5",
+         "links": [
+          {
+           "dataSource": "UMLS",
+           "id": "INV001700"
+          },
+          {
+           "dataSource": "AOD",
+           "id": "INV001701"
+          },
+          {
+           "dataSource": "BI",
+           "id": "INV001702"
+          },
+          {
+           "dataSource": "CCC",
+           "id": "INV001703"
+          },
+          {
+           "dataSource": "CCPSS",
+           "id": "INV001704"
+          },
+          {
+           "dataSource": "CHV",
+           "id": "INV001705"
+          },
+          {
+           "dataSource": "COSTAR",
+           "id": "INV001706"
+          },
+          {
+           "dataSource": "CSP",
+           "id": "INV001707"
+          },
+          {
+           "dataSource": "CST",
+           "id": "INV001708"
+          },
+          {
+           "dataSource": "DXP",
+           "id": "INV001709"
+          },
+          {
+           "dataSource": "HPO",
+           "id": "INV001710"
+          },
+          {
+           "dataSource": "ICD10CM",
+           "id": "INV001711"
+          },
+          {
+           "dataSource": "ICNP",
+           "id": "INV001712"
+          },
+          {
+           "dataSource": "ICPC",
+           "id": "INV001713"
+          },
+          {
+           "dataSource": "ICPC2EENG",
+           "id": "INV001714"
+          },
+          {
+           "dataSource": "ICPC2ICD10ENG",
+           "id": "INV001715"
+          },
+          {
+           "dataSource": "ICPC2P",
+           "id": "INV001716"
+          },
+          {
+           "dataSource": "LCH",
+           "id": "INV001717"
+          },
+          {
+           "dataSource": "LCH_NW",
+           "id": "INV001718"
+          },
+          {
+           "dataSource": "LNC",
+           "id": "INV001719"
+          },
+          {
+           "dataSource": "MDR",
+           "id": "INV001720"
+          },
+          {
+           "dataSource": "MEDCIN",
+           "id": "INV001721"
+          },
+          {
+           "dataSource": "MSH",
+           "id": "INV001722"
+          },
+          {
+           "dataSource": "NANDA-I",
+           "id": "INV001723"
+          },
+          {
+           "dataSource": "NCI",
+           "id": "INV001724"
+          },
+          {
+           "dataSource": "NOC",
+           "id": "INV001725"
+          },
+          {
+           "dataSource": "OMIM",
+           "id": "INV001726"
+          },
+          {
+           "dataSource": "PSY",
+           "id": "INV001727"
+          },
+          {
+           "dataSource": "RCD",
+           "id": "INV001728"
+          },
+          {
+           "dataSource": "SNM",
+           "id": "INV001729"
+          },
+          {
+           "dataSource": "SNMI",
+           "id": "INV001730"
+          },
+          {
+           "dataSource": "SNOMEDCT_US",
+           "id": "9990017311"
+          },
+          {
+           "dataSource": "WHO",
+           "id": "INV001732"
+          }
+         ]
+        },
+        {
+         "offset": 99,
+         "length": 11,
+         "text": "ondansetron",
+         "category": "MedicationName",
+         "confidenceScore": 1.0,
+         "assertion": {
+          "certainty": "neutralPossible",
+          "conditionality": "conditional"
+         },
+         "name": "Invented finding 6",
+         "links": [
+          {
+           "dataSource": "UMLS",
+           "id": "INV001733"
+          },
+          {
+           "dataSource": "AOD",
+           "id": "INV001734"
+          },
+          {
+           "dataSource": "ATC",
+           "id": "INV001735"
+          },
+          {
+           "dataSource": "CHV",
+           "id": "INV001736"
+          },
+          {
+           "dataSource": "CSP",
+           "id": "INV001737"
+          },
+          {
+           "dataSource": "DRUGBANK",
+           "id": "INV001738"
+          },
+          {
+           "dataSource": "GS",
+           "id": "INV001739"
+          },
+          {
+           "dataSource": "LNC",
+           "id": "INV001740"
+          },
+          {
+           "dataSource": "MEDCIN",
+           "id": "INV001741"
+          },
+          {
+           "dataSource": "MMSL",
+           "id": "INV001742"
+          },
+          {
+           "dataSource": "MSH",
+           "id": "INV001743"
+          },
+          {
+           "dataSource": "MTHSPL",
+           "id": "INV001744"
+          },
+          {
+           "dataSource": "NCI",
+           "id": "INV001745"
+          },
+          {
+           "dataSource": "NDDF",
+           "id": "INV001746"
+          },
+          {
+           "dataSource": "PDQ",
+           "id": "INV001747"
+          },
+          {
+           "dataSource": "RCD",
+           "id": "INV001748"
+          },
+          {
+           "dataSource": "RXNORM",
+           "id": "INV001749"
+          },
+          {
+           "dataSource": "SNOMEDCT_US",
+           "id": "9990017503"
+          },
+          {
+           "dataSource": "USP",
+           "id": "INV001751"
+          },
+          {
+           "dataSource": "USPMG",
+           "id": "INV001752"
+          },
+          {
+           "dataSource": "VANDF",
+           "id": "INV001753"
+          }
+         ]
+        },
+        {
+         "offset": 111,
+         "length": 4,
+         "text": "4 mg",
+         "category": "Dosage",
+         "confidenceScore": 1.0
+        },
+        {
+         "offset": 116,
+         "length": 13,
+         "text": "every 8 hours",
+         "category": "Frequency",
+         "confidenceScore": 1.0
+        },
+        {
+         "offset": 130,
+         "length": 9,
+         "text": "as needed",
+         "category": "Frequency",
+         "confidenceScore": 0.98
+        },
+        {
+         "offset": 145,
+         "length": 5,
+         "text": "cough",
+         "category": "SymptomOrSign",
+         "confidenceScore": 1.0,
+         "name": "Invented finding 7",
+         "links": [
+          {
+           "dataSource": "UMLS",
+           "id": "INV001754"
+          },
+          {
+           "dataSource": "AOD",
+           "id": "INV001755"
+          },
+          {
+           "dataSource": "BI",
+           "id": "INV001756"
+          },
+          {
+           "dataSource": "CCPSS",
+           "id": "INV001757"
+          },
+          {
+           "dataSource": "CHV",
+           "id": "INV001758"
+          },
+          {
+           "dataSource": "COSTAR",
+           "id": "INV001759"
+          },
+          {
+           "dataSource": "CSP",
+           "id": "INV001760"
+          },
+          {
+           "dataSource": "CST",
+           "id": "INV001761"
+          },
+          {
+           "dataSource": "DXP",
+           "id": "INV001762"
+          },
+          {
+           "dataSource": "HPO",
+           "id": "INV001763"
+          },
+          {
+           "dataSource": "ICD10",
+           "id": "INV001764"
+          },
+          {
+           "dataSource": "ICD10AM",
+           "id": "INV001765"
+          },
+          {
+           "dataSource": "ICD10CM",
+           "id": "INV001766"
+          },
+          {
+           "dataSource": "ICD9CM",
+           "id": "INV001767"
+          },
+          {
+           "dataSource": "ICNP",
+           "id": "INV001768"
+          },
+          {
+           "dataSource": "ICPC",
+           "id": "INV001769"
+          },
+          {
+           "dataSource": "ICPC2EENG",
+           "id": "INV001770"
+          },
+          {
+           "dataSource": "ICPC2ICD10ENG",
+           "id": "INV001771"
+          },
+          {
+           "dataSource": "ICPC2P",
+           "id": "INV001772"
+          },
+          {
+           "dataSource": "LCH",
+           "id": "INV001773"
+          },
+          {
+           "dataSource": "LCH_NW",
+           "id": "INV001774"
+          },
+          {
+           "dataSource": "LNC",
+           "id": "INV001775"
+          },
+          {
+           "dataSource": "MDR",
+           "id": "INV001776"
+          },
+          {
+           "dataSource": "MEDCIN",
+           "id": "INV001777"
+          },
+          {
+           "dataSource": "MEDLINEPLUS",
+           "id": "INV001778"
+          },
+          {
+           "dataSource": "MSH",
+           "id": "INV001779"
+          },
+          {
+           "dataSource": "NANDA-I",
+           "id": "INV001780"
+          },
+          {
+           "dataSource": "NCI",
+           "id": "INV001781"
+          },
+          {
+           "dataSource": "NOC",
+           "id": "INV001782"
+          },
+          {
+           "dataSource": "OMIM",
+           "id": "INV001783"
+          },
+          {
+           "dataSource": "OMS",
+           "id": "INV001784"
+          },
+          {
+           "dataSource": "QMR",
+           "id": "INV001785"
+          },
+          {
+           "dataSource": "RCD",
+           "id": "INV001786"
+          },
+          {
+           "dataSource": "SNM",
+           "id": "INV001787"
+          },
+          {
+           "dataSource": "SNMI",
+           "id": "INV001788"
+          },
+          {
+           "dataSource": "SNOMEDCT_US",
+           "id": "9990017896"
+          },
+          {
+           "dataSource": "WHO",
+           "id": "INV001790"
+          }
+         ]
+        },
+        {
+         "offset": 172,
+         "length": 15,
+         "text": "viral infection",
+         "category": "Diagnosis",
+         "confidenceScore": 1.0,
+         "assertion": {
+          "certainty": "neutralPossible"
+         },
+         "name": "Invented finding 8",
+         "links": [
+          {
+           "dataSource": "UMLS",
+           "id": "INV001791"
+          },
+          {
+           "dataSource": "AOD",
+           "id": "INV001792"
+          },
+          {
+           "dataSource": "BI",
+           "id": "INV001793"
+          },
+          {
+           "dataSource": "CCPSS",
+           "id": "INV001794"
+          },
+          {
+           "dataSource": "CCS",
+           "id": "INV001795"
+          },
+          {
+           "dataSource": "CCSR_ICD10CM",
+           "id": "INV001796"
+          },
+          {
+           "dataSource": "CHV",
+           "id": "INV001797"
+          },
+          {
+           "dataSource": "COSTAR",
+           "id": "INV001798"
+          },
+          {
+           "dataSource": "CSP",
+           "id": "INV001799"
+          },
+          {
+           "dataSource": "CST",
+           "id": "INV001800"
+          },
+          {
+           "dataSource": "GO",
+           "id": "INV001801"
+          },
+          {
+           "dataSource": "ICD10",
+           "id": "INV001802"
+          },
+          {
+           "dataSource": "ICD10AM",
+           "id": "INV001803"
+          },
+          {
+           "dataSource": "ICD10CM",
+           "id": "INV001804"
+          },
+          {
+           "dataSource": "ICPC2ICD10ENG",
+           "id": "INV001805"
+          },
+          {
+           "dataSource": "ICPC2P",
+           "id": "INV001806"
+          },
+          {
+           "dataSource": "LCH",
+           "id": "INV001807"
+          },
+          {
+           "dataSource": "LCH_NW",
+           "id": "INV001808"
+          },
+          {
+           "dataSource": "MDR",
+           "id": "INV001809"
+          },
+          {
+           "dataSource": "MEDCIN",
+           "id": "INV001810"
+          },
+          {
+           "dataSource": "MEDLINEPLUS",
+           "id": "INV001811"
+          },
+          {
+           "dataSource": "MSH",
+           "id": "INV001812"
+          },
+          {
+           "dataSource": "MTH",
+           "id": "INV001813"
+          },
+          {
+           "dataSource": "MTHICD9",
+           "id": "INV001814"
+          },
+          {
+           "dataSource": "NANDA-I",
+           "id": "INV001815"
+          },
+          {
+           "dataSource": "NCI",
+           "id": "INV001816"
+          },
+          {
+           "dataSource": "OMIM",
+           "id": "INV001817"
+          },
+          {
+           "dataSource": "PDQ",
+           "id": "INV001818"
+          },
+          {
+           "dataSource": "PSY",
+           "id": "INV001819"
+          },
+          {
+           "dataSource": "RCD",
+           "id": "INV001820"
+          },
+          {
+           "dataSource": "SNM",
+           "id": "INV001821"
+          },
+          {
+           "dataSource": "SNMI",
+           "id": "INV001822"
+          },
+          {
+           "dataSource": "SNOMEDCT_US",
+           "id": "9990018237"
+          },
+          {
+           "dataSource": "WHO",
+           "id": "INV001824"
+          }
+         ]
+        },
+        {
+         "offset": 189,
+         "length": 9,
+         "text": "Pneumonia",
+         "category": "Diagnosis",
+         "confidenceScore": 1.0,
+         "assertion": {
+          "certainty": "negativePossible"
+         },
+         "name": "Invented finding 9",
+         "links": [
+          {
+           "dataSource": "UMLS",
+           "id": "INV001825"
+          },
+          {
+           "dataSource": "AOD",
+           "id": "INV001826"
+          },
+          {
+           "dataSource": "BI",
+           "id": "INV001827"
+          },
+          {
+           "dataSource": "CCPSS",
+           "id": "INV001828"
+          },
+          {
+           "dataSource": "CHV",
+           "id": "INV001829"
+          },
+          {
+           "dataSource": "COSTAR",
+           "id": "INV001830"
+          },
+          {
+           "dataSource": "CSP",
+           "id": "INV001831"
+          },
+          {
+           "dataSource": "CST",
+           "id": "INV001832"
+          },
+          {
+           "dataSource": "DXP",
+           "id": "INV001833"
+          },
+          {
+           "dataSource": "HPO",
+           "id": "INV001834"
+          },
+          {
+           "dataSource": "ICD10",
+           "id": "INV001835"
+          },
+          {
+           "dataSource": "ICD10AM",
+           "id": "INV001836"
+          },
+          {
+           "dataSource": "ICPC",
+           "id": "INV001837"
+          },
+          {
+           "dataSource": "ICPC2EENG",
+           "id": "INV001838"
+          },
+          {
+           "dataSource": "ICPC2ICD10ENG",
+           "id": "INV001839"
+          },
+          {
+           "dataSource": "ICPC2P",
+           "id": "INV001840"
+          },
+          {
+           "dataSource": "LCH",
+           "id": "INV001841"
+          },
+          {
+           "dataSource": "LCH_NW",
+           "id": "INV001842"
+          },
+          {
+           "dataSource": "LNC",
+           "id": "INV001843"
+          },
+          {
+           "dataSource": "MDR",
+           "id": "INV001844"
+          },
+          {
+           "dataSource": "MEDCIN",
+           "id": "INV001845"
+          },
+          {
+           "dataSource": "MEDLINEPLUS",
+           "id": "INV001846"
+          },
+          {
+           "dataSource": "MSH",
+           "id": "INV001847"
+          },
+          {
+           "dataSource": "NCI",
+           "id": "INV001848"
+          },
+          {
+           "dataSource": "NOC",
+           "id": "INV001849"
+          },
+          {
+           "dataSource": "OMIM",
+           "id": "INV001850"
+          },
+          {
+           "dataSource": "PSY",
+           "id": "INV001851"
+          },
+          {
+           "dataSource": "RCD",
+           "id": "INV001852"
+          },
+          {
+           "dataSource": "SNM",
+           "id": "INV001853"
+          },
+          {
+           "dataSource": "SNMI",
+           "id": "INV001854"
+          },
+          {
+           "dataSource": "SNOMEDCT_US",
+           "id": "9990018552"
+          },
+          {
+           "dataSource": "WHO",
+           "id": "INV001856"
+          }
+         ]
+        }
+       ],
+       "relations": [
+        {
+         "confidenceScore": 0.99,
+         "relationType": "TimeOfCondition",
+         "entities": [
+          {
+           "ref": "#/results/documents/0/entities/0",
+           "role": "Condition"
+          },
+          {
+           "ref": "#/results/documents/0/entities/2",
+           "role": "Time"
+          }
+         ]
+        },
+        {
+         "confidenceScore": 0.99,
+         "relationType": "TimeOfCondition",
+         "entities": [
+          {
+           "ref": "#/results/documents/0/entities/1",
+           "role": "Condition"
+          },
+          {
+           "ref": "#/results/documents/0/entities/2",
+           "role": "Time"
+          }
+         ]
+        },
+        {
+         "confidenceScore": 1.0,
+         "relationType": "DosageOfMedication",
+         "entities": [
+          {
+           "ref": "#/results/documents/0/entities/7",
+           "role": "Medication"
+          },
+          {
+           "ref": "#/results/documents/0/entities/8",
+           "role": "Dosage"
+          }
+         ]
+        },
+        {
+         "confidenceScore": 1.0,
+         "relationType": "FrequencyOfMedication",
+         "entities": [
+          {
+           "ref": "#/results/documents/0/entities/7",
+           "role": "Medication"
+          },
+          {
+           "ref": "#/results/documents/0/entities/9",
+           "role": "Frequency"
+          }
+         ]
+        },
+        {
+         "confidenceScore": 1.0,
+         "relationType": "FrequencyOfMedication",
+         "entities": [
+          {
+           "ref": "#/results/documents/0/entities/7",
+           "role": "Medication"
+          },
+          {
+           "ref": "#/results/documents/0/entities/10",
+           "role": "Frequency"
+          }
+         ]
+        }
+       ],
+       "warnings": []
+      }
+     ],
+     "errors": [],
+     "modelVersion": "2023-04-01"
+    }
+   }
+  ]
+ }
+}

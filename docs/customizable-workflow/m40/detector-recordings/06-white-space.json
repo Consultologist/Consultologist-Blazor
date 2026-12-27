@@ -1,0 +1,38 @@
+{
+ "jobId": "recorded",
+ "lastUpdatedDateTime": "2026-12-27T22:34:37Z",
+ "createdDateTime": "2026-12-27T22:34:36Z",
+ "expirationDateTime": "2026-12-28T22:34:36Z",
+ "status": "succeeded",
+ "errors": [],
+ "tasks": {
+  "completed": 1,
+  "failed": 0,
+  "inProgress": 0,
+  "total": 1,
+  "items": [
+   {
+    "kind": "HealthcareLROResults",
+    "lastUpdateDateTime": "2026-12-27T22:34:37.5758985Z",
+    "status": "succeeded",
+    "results": {
+     "documents": [],
+     "errors": [
+      {
+       "id": "1",
+       "error": {
+        "code": "InvalidArgument",
+        "message": "Invalid Document in request.",
+        "innererror": {
+         "code": "InvalidDocument",
+         "message": "Document text is empty."
+        }
+       }
+      }
+     ],
+     "modelVersion": "2023-12-01"
+    }
+   }
+  ]
+ }
+}

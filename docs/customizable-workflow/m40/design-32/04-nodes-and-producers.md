@@ -486,7 +486,7 @@ model version (`design-rulings.md`, R73):
         "inputs": { "text": { "title": "Text", "description": null, "format": "string" } },
         "format": "health_findings",
         "limits": ["Measured on eight fictional notes; misses a hedge far from the drug name."],
-        "timeoutSeconds": 120,
+        "timeoutSeconds": 300,
         "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } }
       }
     }

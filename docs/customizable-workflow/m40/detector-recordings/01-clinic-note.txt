@@ -1,0 +1,32 @@
+**Medical Oncology Consultation**
+
+**Patient:** Margaret Okafor, 58 (fictional)
+**Referring physician:** Dr A. Fictional, General Surgery
+
+**Reason for referral.** Adjuvant systemic therapy after surgery for left breast cancer.
+
+**History of present illness.** Mrs Okafor is a 58-year-old woman who noticed a lump in the left
+breast in August. Mammogram and ultrasound showed a 1.8 cm mass at two o'clock. Core biopsy
+showed invasive ductal carcinoma, grade 2, oestrogen receptor positive (8/8), progesterone
+receptor positive (6/8), HER2 negative. She had a left lumpectomy and sentinel node biopsy on 14
+October. Final pathology: 1.9 cm tumour, margins clear, 0 of 3 nodes involved. Her last menstrual
+period was six years ago.
+
+**Past medical history.** Hypertension. Hypothyroidism. No history of blood clots or stroke.
+
+**Medications.** Ramipril 5 mg daily. Levothyroxine 75 mcg daily. She does not take hormone
+replacement therapy.
+
+**Allergies.** Sulfa (rash).
+
+**Assessment.** Stage IA, hormone receptor positive, HER2 negative breast cancer in a
+postmenopausal woman. Her Oncotype DX recurrence score is 11, so chemotherapy is not recommended.
+Tamoxifen was discussed as an alternative, but I do not favour it given that she is
+postmenopausal.
+
+**Plan.**
+1. Radiation oncology will see her next week for whole-breast radiation.
+2. Start letrozole 2.5 mg daily after radiation is complete, for at least five years.
+3. Baseline bone mineral density before starting.
+4. Calcium 1200 mg and vitamin D 1000 IU daily.
+5. Follow-up in three months.

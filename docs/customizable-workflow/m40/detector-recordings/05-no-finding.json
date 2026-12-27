@@ -1,0 +1,33 @@
+{
+ "jobId": "recorded",
+ "lastUpdatedDateTime": "2026-12-27T22:34:35Z",
+ "createdDateTime": "2026-12-27T22:34:33Z",
+ "expirationDateTime": "2026-12-28T22:34:33Z",
+ "status": "succeeded",
+ "errors": [],
+ "tasks": {
+  "completed": 1,
+  "failed": 0,
+  "inProgress": 0,
+  "total": 1,
+  "items": [
+   {
+    "kind": "HealthcareLROResults",
+    "lastUpdateDateTime": "2026-12-27T22:34:35.1722579Z",
+    "status": "succeeded",
+    "results": {
+     "documents": [
+      {
+       "id": "1",
+       "entities": [],
+       "relations": [],
+       "warnings": []
+      }
+     ],
+     "errors": [],
+     "modelVersion": "2023-12-01"
+    }
+   }
+  ]
+ }
+}

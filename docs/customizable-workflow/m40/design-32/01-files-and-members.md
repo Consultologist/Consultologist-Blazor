@@ -2014,7 +2014,7 @@ A detector entry has eight members of its own, beside `title` and `description`
         "inputs": { "text": { "title": "Text", "description": null, "format": "string" } },
         "format": "health_findings",
         "limits": ["Measured on eight fictional notes; misses a hedge far from the drug name."],
-        "timeoutSeconds": 120,
+        "timeoutSeconds": 300,
         "retry": { "error": { "attempts": null }, "capacity": { "waitMinutes": null } }
       }
     }

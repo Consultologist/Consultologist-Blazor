@@ -1864,7 +1864,7 @@ below 32 ended at Resume, and the refusal's sentence put beside its earlier draf
 **State after the second read, 2026-12-27.** It replaces the second save's paragraph of the
 same day. Area 20 is committed as `b727fceb` on `m40-planning`, pushed (area 18 `238ac745`,
 area 19 `a4093b13`, the second save `f8e4c668`); the second read's work is committed and pushed with this paragraph. No agent is running. Nothing of
-this session's work is posted on GitHub. The rulings run from R1 to R886. **All forty-seven
+this session's work is posted on GitHub. The rulings run from R1 to R888. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1879,8 +1879,13 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
 - **Ruled after a reply from the other agent:** who republishes the third package in use
   (R780); how the one account's own 31 package reaches 32 (R820). Plan 44's first task
   blocks on the same reply.
-- **Owed by the agent, each on the owner's word:** the detector's recordings and its time (R505, R523); a
-  draft of the advisory, in conversation only (R752).
+- **Owed by the agent, on the owner's word:** a draft of the advisory, in conversation
+  only (R752).
+- **The detector's recordings are made** (R505, R523; 2026-12-27, on the owner's word):
+  seven fictional texts in `detector-recordings/`, names and ids invented. The job's time
+  is measured (3 to 4 seconds for a note; 83 to 130 at 125,000 characters) and the reply's
+  size (1 MiB passed between 25,000 and 60,000 characters). **R887:** `timeoutSeconds` is 300. **R888:** the
+  detector's final answer is capped at 8 MiB. Both are in plan 16 and the design's examples.
 - **The extraction check's sixth day** (R89, R263; 2026-12-27, 21:33 UTC, on the owner's
   word): all six file-and-model pairs gave the hash of every earlier run, five runs each,
   30 calls, none failed (`design-rulings.md`).

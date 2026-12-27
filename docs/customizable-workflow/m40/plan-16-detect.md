@@ -78,7 +78,7 @@ It has the shared members of part 01 § 6 and no body (R4). Rows the first plan 
 | `inputs` | object keyed by argument, each `{ title, description, format }` | no | one argument, `text`, format `string` |
 | `format` | a format, written as a node writes it | no | `health_findings` |
 | `limits` | array of lines, at least one | no | the measured misses, from `docs/research/Findings-Detected-Producer.md`, and two lines of this plan: the language is English only (R521); an abbreviation with a full stop ends a sentence (R516) |
-| `timeoutSeconds` | integer, 1 or more | yes | **a marked placeholder until measured** (D14) |
+| `timeoutSeconds` | integer, 1 or more | yes | `300`, ruled after the job's time was measured (R887; D14) |
 | `retry` | `{ error { attempts }, capacity { waitMinutes } }` | no | both `null`; a number is refused (R490, R514) |
 | `maxCharacters` | integer, 1 or more | yes; `null` means the engine checks no size | `125000`, counted in code points of the text as sent (R509, R524) |
 
@@ -158,7 +158,7 @@ The one closed set of plan-15 is used. `too_long` is added to it if 31's set lac
 | Kind | Cause on a `detect` | Tried again under `retry` |
 |---|---|---|
 | `capacity` | a 429 | yes |
-| `server_error` | a 5xx; a reply that cannot be read as the service's; a polled job that ends `failed` | yes |
+| `server_error` | a 5xx; a reply that cannot be read as the service's; a polled job that ends `failed`; a final answer over 8 MiB (D18) | yes |
 | `timeout` | a time-out or a 408; a job not done in `timeoutSeconds` | yes |
 | `connection` | no connection | yes |
 | `access` | 401 or 403 | no |
@@ -196,14 +196,15 @@ An **invalid reply** is not a failure kind: it fails the node at once, with one 
 | D11 | A job that ends `succeeded` with the one document in its `errors` is `rejected`, final. The row keeps the error's code and never its message. | part 04 § 4.5; plan |
 | D12 | **A reported model version other than the pinned one is an invalid reply:** the node fails at once, with one attempt, and `invalid.reason` names `modelVersion` and the rule, with neither version's text beyond the pinned one the entry already shows. `model.reported` is still recorded. | R522, R525 |
 | D13 | **Invented content in a recording.** A finding's `name` is `Invented finding <n>`. A `links` id whose `dataSource` begins `SNOMEDCT` is `999` followed by digits, with a last digit that fails SNOMED's check digit (Verhoeff). An id of any other source is `INV` followed by digits. `RecordingsTests.EveryNameAndId_IsInvented` checks each rule. | R505, R523 |
-| D14 | **`timeoutSeconds` is a marked placeholder.** The planning folder's `detector-recordings/timeout.md` holds `TIMEOUT-NOT-MEASURED` until the planning agent has measured the job's time and the owner has ruled the number (R505). `RecordingsTests.TheTimeout_IsRuled` fails on the placeholder: a **block**. | R505; as R496 |
+| D14 | **`timeoutSeconds` is 300 (R887).** The job's time was measured in planning: 3 to 4 seconds for a note, 83 to 130 seconds at 125,000 characters (`detector-recordings/timeout.md`). `RecordingsTests.TheTimeout_IsRuled` reads the number that stands alone in backticks on that file's third line and fails if it is not the entry's: a **block**. | R505, R887 |
+| D18 | **The detector's final answer is capped at 8 MiB (8,388,608 bytes),** read as a stream and stopped at the cap, as plan-15's D8 does at 1 MiB for a lookup; a larger answer is `server_error`. Each single request, a poll included, has 30 seconds (R520). Measured: 3.3 million bytes at 125,000 characters of fictional notes. `HealthTextClientTests.AnAnswerOverTheCap_IsAServerError_AndIsNotReadFurther`. | R520, R888 |
 | D15 | New sentences are drafts until slice 6's review, each listed in the pull request: `dependsOn.model` `false` on a `detect`; the start's refusals for the detector's address and its model's version; one set of failure sentences naming the detector by its entry's `title`, `too_long` among them. | part 04 § 4.5; K44 |
 | D16 | The Web draws a `detect` row with the node row it has, among the leaf rows (R515), and shows the detector with its version, and the model, where it shows an agent's. `NodeRow31.razor:73` calls a `detect` row "detected by a model", never "computed from model text". | R25, R515 |
 | D17 | Two example packages are added: `tests/Fixtures/Packages32/findings-only/`, with one `detect` node, and `lookup-and-findings/`, with one node of each kind. Plan-15's `lookup-only/` is left as it is. | plan-15, D16 |
 
 ## Owner actions (not tasks)
 
-1. **Before approval:** the planning agent's recordings and the measured time are in `docs/customizable-workflow/m40/detector-recordings/`, and the owner has ruled `timeoutSeconds` (R505).
+1. **Before approval:** the planning agent's recordings and the measured time are in `docs/customizable-workflow/m40/detector-recordings/`, and the owner has ruled `timeoutSeconds` (R505). **Done 2026-12-27:** seven recordings, and R887 rules 300.
 2. **Confirm the Language resource:** Canada East, on a paid tier (R508).
 3. Approve the plan once it is on `main` and the first pull request of area 08 is merged: `sudo factoryctl add area m40 <id>`, then `sudo factoryctl add plan m40 <id> <this file's path>`. The id is not chosen.
 4. After the merge, on dev: set `Detectors__health_text__Address` and `Models__health_text_model__Version` to `1`; give the app's identity the role the Language resource needs; deploy; delete dev's 32 records; publish `lookup-and-findings` and read one run.
@@ -228,7 +229,7 @@ An **invalid reply** is not a failure kind: it fails the node at once, with one 
 - Create: `tests/Fixtures/Catalogue32/detector/` — the recordings and lists, copied from the planning folder, with `.gitattributes` (`* -text`); `tests/V32Scaffold/RecordingsTests.cs`
 
 - [ ] **Step 1:** Write the files. Run each repository's check script. Push; do not move a pin.
-- [ ] **Step 2:** Copy the recordings in, byte for byte. Tests: `NoRecording_HoldsAHostAKeyOrACarriageReturn`; `EveryNameAndId_IsInvented` (D13); `TheTimeout_IsRuled` (D14, a **block** on the placeholder); `EveryRecording_NamesThePinnedModelVersion_ButTheOneMadeToDiffer`. Full suite. Commit and push.
+- [ ] **Step 2:** Copy the recordings in, byte for byte. Tests: `NoRecording_HoldsAHostAKeyOrACarriageReturn`; `EveryNameAndId_IsInvented` (D13); `TheTimeout_IsRuled` (D14); `EveryRecording_NamesThePinnedModelVersion_ButTheOneMadeToDiffer`. Full suite. Commit and push.
 
 ### Task 2: The entry's new member, and the node's own checks, not called
 
@@ -261,7 +262,7 @@ An **invalid reply** is not a failure kind: it fails the node at once, with one 
 - Produces: `HealthTextClient.DetectAsync(DetectorEntry entry, ModelEntry model, string storedText, CancellationToken ct) : DetectResult` (`Reply(string RawJson, string? Reported)`, or `Failed(ModelFailure, int? Status)`); `ServedDetectors.Check(RunPlan plan) : IReadOnlyList<StartRefusal>`.
 
 - [ ] **Step 1:** The probe (D4): six tests, one for each thing the library must show, against a stub transport. Record the result. If any fails, remove the package and take the plain HTTP path.
-- [ ] **Step 2:** Tests, against a stub transport: every row of the request table; *Review Focus* 1 and 2; one test for each row of the failures table; `ATextOverMaxCharacters_IsTooLong_AndNothingIsSent`, counted in code points with an astral character at the edge; `AJobNotDoneInTime_IsATimeout`; `AFailedJob_IsAServerError`; `ASucceededJob_WithTheDocumentInErrors_IsRejected_AndKeepsTheCodeOnly` (D11); `ARedirect_IsNotFollowed` on the registered handler, as plan-15's D9; for `ServedDetectors`, one test for each refusal, and `ARefusal_NeverShowsASettingsValue`. Run: fail.
+- [ ] **Step 2:** Tests, against a stub transport: every row of the request table; *Review Focus* 1 and 2; one test for each row of the failures table; `ATextOverMaxCharacters_IsTooLong_AndNothingIsSent`, counted in code points with an astral character at the edge; `AJobNotDoneInTime_IsATimeout`; `AnAnswerOverTheCap_IsAServerError_AndIsNotReadFurther` (D18); `AFailedJob_IsAServerError`; `ASucceededJob_WithTheDocumentInErrors_IsRejected_AndKeepsTheCodeOnly` (D11); `ARedirect_IsNotFollowed` on the registered handler, as plan-15's D9; for `ServedDetectors`, one test for each refusal, and `ARefusal_NeverShowsASettingsValue`. Run: fail.
 - [ ] **Step 3:** Implement. Full suite. Commit.
 
 ### Task 5: The run's path for a `detect`, written and not wired
@@ -319,10 +320,10 @@ An **invalid reply** is not a failure kind: it fails the node at once, with one 
 ## Not verified while planning (the builder reports, and stops where noted)
 
 - `Azure.AI.TextAnalytics`: its newest stable version, its dependencies against the solution's `Azure.Core`, and the six things of D4. Task 4's first step decides.
-- That the service's offsets, asked for as `Utf16CodeUnit`, count a character outside the Basic Multilingual Plane as two. The recording made for that case shows it; if it does not, that is a **block**.
-- What the reply names its model version in, and that it names one on every answer.
+- ~~That the service's offsets, asked for as `Utf16CodeUnit`, count a character outside the Basic Multilingual Plane as two.~~ **Shown 2026-12-27** by the recording `04-astral-and-combining`.
+- ~~What the reply names its model version in, and that it names one on every answer.~~ **Shown 2026-12-27:** `tasks.items[0].results.modelVersion`, on all seven recordings, the one with the document in `errors` included.
 - The unit of the service's own 125,000 limit (R524 rules the engine's count; the service's was not read).
-- What the service answers for a text of white space only; the recording made for D11 shows it.
+- ~~What the service answers for a text of white space only.~~ **Shown 2026-12-27** by `06-white-space`: a succeeded job, no document, and the document in `errors` with `InvalidArgument` and the inner code `InvalidDocument`.
 - Whether 31's failure set already holds `too_long`.
 - Whether the 1 MiB ceiling on a row bears on a findings value of a long note (part 08 § 15.3).
 - How the V32 code looks after plan-15; the lines cited are 31's.
@@ -342,3 +343,12 @@ An **invalid reply** is not a failure kind: it fails the node at once, with one 
 | `maxCharacters` | code points of the text as sent, with its null rule (finding 19; R509, R524) |
 | R495 | the publish note covers a detector's model (finding 19) |
 | The Web | a `detect` row is never called "computed from model text" (finding 11) |
+
+## Revisions (2026-12-27, after the recordings were made)
+
+| What | Change |
+|---|---|
+| The recordings | made: seven fictional texts in `detector-recordings/`, names and ids invented (R505, R523) |
+| `timeoutSeconds` | 300 (R887); D14's test compares the entry with the planning file |
+| The final answer's size | capped at 8 MiB, a new D18 (R888); R520's 30 seconds for each request is stated |
+| Not verified while planning | three points are shown by the recordings and struck |

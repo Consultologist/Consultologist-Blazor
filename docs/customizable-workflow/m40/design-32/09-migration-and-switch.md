@@ -1657,7 +1657,7 @@ list 32 as supported), 15 (the first record at storage 13), 19 (the first public
 23 (Resume), 25 (the messages to account owners) and 33 (the two agents deleted, the MCP app
 stopped), and the last point of return for clinicians is before step 21, when `general` is
 tagged. The 32 copies of the edge tests live in `tests/Fixtures/V32EdgeTests/`, made by
-`../plan-17-quoted-and-evidence.md`. Then R886 adds a closing sentence to the engine's marker sentence after two trials (`../model-trials.md`). Before it, R871 to R885 rule fifteen points the revisions left: a larger trial before the owner chooses on the instruction's old line (R871), the guard's two additions (R872), the four refused rule forms (R874), a stale stored plan refused on dev (R877), the sweep's second look for a release reason (R880), and the scenario of the eleven fixtures with no default (R882).
+`../plan-17-quoted-and-evidence.md`. Then R887 and R888 rule the detector's time limit, 300 seconds, and its 8 MiB cap, once its recordings were made. Before them, R886 adds a closing sentence to the engine's marker sentence after two trials (`../model-trials.md`). Before it, R871 to R885 rule fifteen points the revisions left: a larger trial before the owner chooses on the instruction's old line (R871), the guard's two additions (R872), the four refused rule forms (R874), a stale stored plan refused on dev (R877), the sweep's second look for a release reason (R880), and the scenario of the eleven fixtures with no default (R882).
 
 ### 9.3 The six slices as they now stand
 
