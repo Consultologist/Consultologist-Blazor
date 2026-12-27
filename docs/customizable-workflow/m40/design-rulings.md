@@ -2663,7 +2663,7 @@ repository); the publish report's `notes` is R215's. All four as recommended.
   named to the wrong source is not found and goes to `onInvalid`. The engine writes nothing
   into the author's body. Measured: 6 of 12 sources right with nothing between two texts,
   12 of 12 with a label before each. Not ruled: the note's name and its sentence.
-- **R254. The engine's two marker sentences (K35).** How to write a marker: "Each marker above is text in double braces. Write each one exactly as it is shown, braces included, once, at the place its instruction gives. Do not write the text a marker stands for; it is filled in afterwards." The order
+- **R254. The engine's two marker sentences (K35).** How to write a marker: "Each marker above is text in double braces. Write each one exactly as it is shown, braces included, once, at the place its instruction gives. Do not write the text a marker stands for; it is filled in afterwards. Say nothing else in the reply about what a marker stands for." (the last of these sentences was added by R886 on 2026-12-27) The order
   sentence: "Write the markers in the order in which they are shown above." The order sentence follows the first, in the same paragraph, whenever
   `ordered` is `true` and at least one marker is offered, one marker included. Measured as
   harmless, 144 of 144; not measured as better than any other wording.
@@ -6208,6 +6208,25 @@ out, and the stripping is done on the source before the render without grid tabl
   runbook says so.
 - **R885. The lost-answer window in the pin script stays open and is said,** with a
   `--skip` option for the operator.
+
+### The engine's marker sentence, after a further trial (R886)
+
+Ruled 2026-12-27, as recommended. Facts: the R871 trial gave text written twice in 4 of 40
+letters by the rule (3 of 40 by reading) with the sentence as drafted, and the marker left
+out with 31's line whenever the instruction's own condition is false, which 32 refuses
+(R664); measured. A further trial of two stronger wordings, 80 calls on fictional notes,
+gave 0 of 40 and 0 of 40 by the rule and by reading, with the marker written every time;
+measured (`model-trials.md`). The two wordings did not differ; the choice between them is
+the agent's judgement.
+
+- **R886. The engine's first marker sentence gains a closing sentence:** "Say nothing else
+  in the reply about what a marker stands for." It changes R254's wording and nothing else
+  of R254. It stays a draft until the sentences sitting (R85). Step 49 still removes 31's
+  line (R653, R871's question is closed), and the reading-list line `text_written_twice`
+  stays, since forty replies do not show it never happens.
+
+Not tried: the new sentence with `ordered: true` or with more than one marker; shape 3; any
+other model; a real note.
 
 The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10). A point
 about today's Markdig was told to the owner and is not written here. Not checked: 32's

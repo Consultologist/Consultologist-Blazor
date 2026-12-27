@@ -49,7 +49,7 @@ On the 25 fixtures **in 31's shape with 31's hand edits laid over**, by the plan
 
 **What the two measurements say together:** step 49 takes "do not write that content yourself" out from beside the marker, and the engine's sentence says the same once, at the end of the prompt. In this small sample the content was written twice only with the new wording (1 of 8, 1 of 4, against none). It shows a direction and no rate. So a reader of a migrated package's first run on dev looks for it (Owner action 2; R201's reading list).
 
-**Under review (R871).** Step 49's removal of "do not write that content yourself" stays as ruled in this plan until a larger trial is read: the eight notes five times in each of three arms, about 120 calls to the stand-in on fictional notes. The owner then chooses between removing the line and keeping it. If the owner keeps it, step 49's table and the 22 files' expected bytes change, and this plan is revised before it is built.
+**Closed (R871, R886).** The larger trial ran: 144 calls to the stand-in on fictional notes. With the sentence as drafted, text was written twice in 4 of 40 letters by the rule (3 of 40 by reading); with 31's line, in none of 35, but that line leaves the marker out whenever the instruction's own condition is false (5 of 5), and 32 refuses a reply that lacks an offered macro's marker (R664). A further trial of two stronger wordings of the engine's sentence gave 0 of 40 each, with the marker written every time. The owner ruled the shorter one (R886): the engine's first sentence ends "Say nothing else in the reply about what a marker stands for." Step 49 removes 31's line as ruled, and the reading-list line stays. Not tried: `ordered: true`, more than one marker, the third shape beyond one run, another model, a real note (`model-trials.md`).
 
 **What the R658 trial does not show:** the deployed drafting agent; any open-weight model; a real note; more than one macro; an ordered node; whether a retry makes the model place the marker after all. Its test of a false condition for the first shape is thin, one note of eight; in a real job that case does not arise for the three placed instructions, since each macro is offered only when its classifier answers yes.
 
@@ -82,9 +82,9 @@ On the 25 fixtures **in 31's shape with 31's hand edits laid over**, by the plan
 | An agent node's row | | `markerSentence`: `engine`, `author` or `not_sent` | R260 |
 | `resolve.json` | | `prompt.markers` as the header writes it, and nothing more | R259 |
 
-### The engine's sentences (R254, word for word)
+### The engine's sentences (R254 and R886, word for word)
 
-> Each marker above is text in double braces. Write each one exactly as it is shown, braces included, once, at the place its instruction gives. Do not write the text a marker stands for; it is filled in afterwards.
+> Each marker above is text in double braces. Write each one exactly as it is shown, braces included, once, at the place its instruction gives. Do not write the text a marker stands for; it is filled in afterwards. Say nothing else in the reply about what a marker stands for.
 
 With `ordered: true`, in the same paragraph, one space after: "Write the markers in the order in which they are shown above." It is sent with one marker offered too. "The order in which they are shown" is `plan-28`'s order: the position of each offered marker in the text sent.
 
@@ -311,4 +311,5 @@ Before and after, for `macros/follow_up.md`:
 | Finding 7 | `SnippetLookup` is replaced by the copy's `SourceIndex<SourceTextEntry>`; `SourcePrompt` is `plan-26`'s, and a node's `prompt` is read from the header |
 | Finding 10; R851 | `markerSentence: not_sent` is the reason for an unsent sentence's snippet; no decision is written (D6) |
 | Finding 12 | The six "otherwise nothing" files are among the 22, so step 49 edits their wording line and leaves their clause (D5); `Raised.From31` and `_` folders is settled |
-| R871, R877 | Step 49's removal of the old line is under review: a larger trial runs and the owner chooses after it (R871). D10's refusal at a job's start is ruled (R877) |
+| R871, R877 | The larger trial ran (144 calls): text written twice in 4 of 40 letters with the sentence as drafted, none in 35 with 31's line, which leaves the marker out when its own condition is false and so would be refused at 32 (R664). D10's refusal at a job's start is ruled (R877) |
+| R886 | The engine's first sentence gains "Say nothing else in the reply about what a marker stands for." after a further trial (0 of 40 written twice). Step 49 removes 31's line as ruled; the reading-list line stays |

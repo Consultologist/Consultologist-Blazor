@@ -441,3 +441,37 @@ one task line. Not shown: shape 3 beyond one run; the deployed drafting agent; a
 open-weight model; a real note; more than one macro; a second reader (the reading was by
 the agent alone); whether the engine's sentence, worded otherwise, would do what the old
 line does.
+
+## The engine's marker sentence, worded more strongly (2026-12-27, after R871)
+
+Run on the owner's word, after the R871 trial. The stand-in `gpt-5.6-sol`, fictional notes
+only, 80 calls, none failed. Shape 1 in arm A's form (the instruction's line, then the
+numbered marker alone on its line, then the engine's sentence), eight notes, five runs,
+two wordings of the engine's sentence. The scoring rule is the R871 trial's, unchanged and
+fixed before any reply was read. The script is `sentence_trial.py` in the scratch folder
+outside the repository.
+
+| Wording | The engine's sentence |
+|---|---|
+| D | The sentence as drafted (R254), with one sentence added at the end: "Say nothing else in the reply about what a marker stands for." |
+| E | "Each marker above is text in double braces. It stands for text that is filled in afterwards. Write each one exactly as it is shown, braces included, once, at the place its instruction gives. The filled-in text is the only place in the reply where its subject is stated: do not state that subject anywhere else, in your own words or in the note's." |
+
+| Wording | Text written twice, by the rule | By reading | Marker once when the "If" is true | Marker when it is false | Valid |
+|---|---|---|---|---|---|
+| The sentence as drafted (arm A of the R871 trial) | 4 of 40 | 3 of 40 | 35 of 35 | 5 of 5 | 40 of 40 |
+| D | 0 of 40 | 0 of 40 | 35 of 35 | 5 of 5 | 40 of 40 |
+| E | 0 of 40 | 0 of 40 | 35 of 35 | 5 of 5 | 40 of 40 |
+
+- **The reading:** every sentence outside the marker that names a review, a visit or an
+  interval was read. Each is another matter: a test, a mammogram, another clinic's visit,
+  a yearly gynaecology review. None is the follow-up visit said a second time.
+- **By chance:** 0 of 40 against 4 of 40 is about 1 in 17 by an exact one-sided test for
+  each wording alone, and 0 of 80 against 4 of 40 about 1 in 90 for the two together.
+- **D and E do not differ** on any measure. The owner ruled D the draft (R886).
+- **The task line itself asks for the follow-up** ("Cover the diagnosis, the treatment
+  advice and the follow-up"), in every arm of this trial and of R871's. Neither wording
+  made the model leave out other planned tests or visits.
+
+Not shown: shape 3; the deployed drafting agent; any open-weight model; a real note; more
+than one macro; a second reader; whether a letter loses something it should have said
+because of the added sentence, beyond the reading above.

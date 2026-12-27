@@ -1864,7 +1864,7 @@ below 32 ended at Resume, and the refusal's sentence put beside its earlier draf
 **State after the second read, 2026-12-27.** It replaces the second save's paragraph of the
 same day. Area 20 is committed as `b727fceb` on `m40-planning`, pushed (area 18 `238ac745`,
 area 19 `a4093b13`, the second save `f8e4c668`); the second read's work is committed and pushed with this paragraph. No agent is running. Nothing of
-this session's work is posted on GitHub. The rulings run from R1 to R885. **All forty-seven
+this session's work is posted on GitHub. The rulings run from R1 to R886. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1903,8 +1903,11 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   40 letters with the new wording (3 of 40 read by hand) against 0 of 35 with 31's line, a
   difference chance gives about once in 7 to 13; with 31's line the marker is left out
   whenever the instruction's own condition is false (5 of 5), which 32 refuses (R664). The
-  owner has not yet chosen; a further trial of a stronger engine sentence is offered and
-  not run. The plans stay as ruled. No third read has been made of the plans as revised.
+  owner then ordered a further trial of two stronger wordings of the engine's own sentence
+  (80 calls, fictional): text written twice in 0 of 40 and 0 of 40, by the rule and by
+  reading, with the marker still written every time (`model-trials.md`). **R886**
+  (2026-12-27): the shorter of the two becomes the draft, written into R254, part 06 and
+  plan 29; step 49 and the reading-list line stay as ruled. Committed and pushed. No third read has been made of the plans as revised.
   Condensed reports are in `/home/factory/Projects/M40/scratch-second-read/`.
 - **The agent's errors this session, each recorded where it was made:** area 13 called
   "the macros"; R634; the "otherwise nothing" count after the R658 trial; the ground of

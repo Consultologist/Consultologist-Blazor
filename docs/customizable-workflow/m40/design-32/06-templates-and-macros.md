@@ -764,7 +764,7 @@ point give these numbers.
 - **Not ruled:** the engine's two sentences, word for word; whether the order sentence is sent
   when exactly one placement is offered; and how `resolve.json` and the record show the sentence
   (`macros-round.md`, "Left to that plan").
-  **Ruled 2026-12-25:** the first sentence is "Each marker above is text in double braces. Write each one exactly as it is shown, braces included, once, at the place its instruction gives. Do not write the text a marker stands for; it is filled in afterwards." The order sentence is "Write the markers in the order in which they are shown above." It follows the first whenever `ordered` is `true` and a
+  **Ruled 2026-12-25:** the first sentence is "Each marker above is text in double braces. Write each one exactly as it is shown, braces included, once, at the place its instruction gives. Do not write the text a marker stands for; it is filled in afterwards. Say nothing else in the reply about what a marker stands for." (its last sentence added 2026-12-27, R886, after a trial) The order sentence is "Write the markers in the order in which they are shown above." It follows the first whenever `ordered` is `true` and a
   marker is offered, one marker included (`design-rulings.md`, R254). `resolve.json` shows
   `prompt.markers` as the header writes it and nothing more; the engine's sentences are not
   copied into it (`design-rulings.md`, R259). An agent node's row in the record has
