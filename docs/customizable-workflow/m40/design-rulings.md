@@ -5777,3 +5777,176 @@ and `-19b`; `NoStore`; `RecordLibrary` and `LibraryFor`; `AdmittedVersionsNote`;
 whether the answer builders can be called without a host (plan 43 blocks on it); the
 corpus's size, the test time and the bundle's growth; any browser's cache behaviour.
 Neither plan has had a second independent read since its revision.
+
+## Area 20, turning 32 on, ruled 2026-12-27 (R810 onward)
+
+### Sixteen points of the first draft, each as recommended (R810 to R825)
+
+The draft is in a scratch folder, `plan-44-turning-32-on.md` (333 lines, nine tasks in
+four parts, with a 24-step runbook for the owner), and not in the repository. No service
+or model was called, and nothing on dev or in production was read. Most of the area is
+the owner's work: the draft is build tasks, and a runbook with a precondition, a check and
+a way back for each step.
+
+| Fact | Basis |
+|---|---|
+| An account's stored pin is used first; the default only when the account has no usable pin | read, `WorkflowPackagePinResolver.cs:36-66` |
+| So an account whose stored pin is `general@latest` does not follow the default, which R161 assumed | follows from the row above |
+| A preview setting that lists a version the build already admits stops the host | read, `SpecVersionAdmission.cs:79-84` |
+| Dev and production share the public registries | read by the drafter, `docs/CONFIGURATION.md:33-35` |
+| No route today reports an account's stored pin on a public package | searched by the drafter |
+| Plan 40's door refuses a `from` that is not at 32 | read by the drafter, plan 40 |
+| The drain's flag survives a deploy | read by the drafter, `engine-v31.md` |
+| The Profile card previews through a constant, 31 | read, `LetterDetailsCard.razor:118` |
+| `Terminology__InfoUrl` is read by one check today, the terminology attestation | read, `TerminologyAttestation.cs:20-41` |
+
+Two steps of the runbook cannot be undone: tagging the public packages at 32 (accounts on
+`latest` run 32 from the first tag), and deleting the two agents and stopping the MCP app.
+
+Not checked: anything on 32's code; any production or dev fact;
+`consultologist-workflows` and its CI; the release workflow, which is in a protected
+folder; the 31 orchestrator's schedule path; factoryctl's branch names.
+
+- **R810. The switch has its own operator route pair, `Operator/PublicPins`:** one lists
+  stored pins on public packages, one moves exact pins between a 31 public version and its
+  32 version, either way. It is an exception to A9's one door.
+- **R811. The switch records each stored `latest` pin, and going back writes it as the
+  exact 31 version,** with the record keeping that it was `latest`. It corrects R161: a
+  stored `latest` pin does not follow `WorkflowPackages__Default`. The default still serves
+  an account with no pin.
+- **R812. A pin is set back only when it is exactly what the switch wrote.**
+- **R813. Area 20 is four pull requests, each with its own plan,** in this order: the pins
+  and the public packages' source; the wordings and the Profile preview; 32 in the lists,
+  the contracts and the release document; the refusal below 32. The plans are then
+  forty-seven.
+- **R814. A builder opens the content pull request in `consultologist-workflows` as a
+  draft,** never merged or tagged by the build.
+- **R815. On dev a public package is tried as a fictional account's own package,** since
+  dev and production share the public registries.
+- **R816. With no sitting held, the wordings' task blocks and the other parts go on.**
+- **R817. The Profile card's preview uses 32 when both versions are admitted.**
+- **R818. The last step's refusal is a setting that takes only the value 32.**
+- **R819. The last step waits until no 31 job is scheduled.**
+- **R820. How the one account's own 31 package reaches 32 is ruled after the other
+  agent's reply** (R780). The plan's working choice is that its owner imports and
+  publishes it.
+- **R821. The builder reads what needs `Terminology__InfoUrl` at 32, and blocks if
+  anything does.**
+- **R822. The two deleted agents' definitions stay in the agents repository as history.**
+- **R823. The owner says at go or no-go whether the switch comes before or after the
+  edition move** (R227).
+- **R824. A rerun of a job below 32 after the last step gets the same refusal.**
+- **R825. The Web is deployed before the engine.**
+
+### After an independent check of area 20's draft, nine points, each as recommended (R826 to R834)
+
+The check (2026-12-27, a reviewer that did not write the draft; read only, nothing on dev
+or in production): not ready to cut, sixteen findings. The agent read the code behind five.
+
+| Fact | Basis |
+|---|---|
+| Resume schedules a parked job by its orchestrator's name and never passes the starter | read, `EngineDrain.cs:241-254` |
+| Reschedule cancels and ends the old job first, then calls the starter | read, `ConsultGenerationTransport.cs:499-519` |
+| A stored pin that is a name alone does not parse, so it follows the default | read, `WorkflowPackageManifest.cs:1436-1450` |
+| The script that shows active jobs names the 5 to 30 and 31 orchestrators only | read, `scripts/show-active-jobs.sh:94-95` |
+| The vendored public packages are at 30, not 31 | counted, 13 manifests |
+| During a drain every door parks the job, so as drafted no 32 job could run in production before the tags | read by the reviewer, `EngineDrain.cs:215-233` |
+| A version published by the content repository carries no migration report | read by the reviewer, by search of the two scripts |
+| Three public example packages have no 31 version; their newest is at 30 | read by the reviewer, plan 39 |
+| Earlier plans set 32's model, service, detector and converter settings on dev only; a missing one refuses each 32 job that needs it and does not stop the host | read by the reviewer, plans 06, 13, 15, 16, 19 |
+| Foundry is shared by dev and production, so deleting the two agents also ends 31 on dev | read by the reviewer, `docs/CONFIGURATION.md:33-34` |
+
+**Corrected with no ruling,** since a source decides each: a first release with 32 off is
+added to the runbook, with Parts A, B and D in it, and the pin record taken after it;
+production's settings and roles for 32 as a precondition step, with plan 37's mailbox
+check; the last step's order turned (the setting first, then wait until no 31 job is
+scheduled, in flight or parked, then every account's resolved pin checked); the refusal in
+the shared starter before either older path, Resume refusing a parked job below 32, and
+Reschedule checking before it cancels; once real patient data is processed the setting is
+never unset; four more steps marked as not undoable (the contracts' release, the first
+Resume, the messages to account owners, the first record at storage 13); the record file
+names its engine and time, the script writes its intent before each call, and account ids
+never go to the screen; the public packages' 32 source made from the content checkout at
+each tag; every preview list of the provenance contract moved, node hash definition 8
+among them; the jobs script learns the 32 orchestrator's name; the refusal's sentence on
+plan 41's list before the sitting, with an id (R250); what stays in production stores when
+31 retires, and that the last step ends 31 on dev too; stale text and tests that could
+not fail.
+
+- **R826. A pin move takes a list of `{ account, the pin expected, the pin to write }`
+  from the record,** each written only if the stored pin is still the one expected. It
+  replaces the draft's move of every pin at a version, which could hold neither R811 nor
+  R812.
+- **R827. The switch uses two drains, with one fictional 32 job run in production between
+  them.** First drain: the engine deployed with 32 on, then resume. Between: one fictional
+  32 job on the operator's own-account package. Second drain: an example package tagged
+  first, `test/general` next, `general` last; the pins moved; resume. The last point of
+  return is just before the `general` tag.
+- **R828. The route proves a 32 version is a package's own by the registry alone:** the
+  same name, `from` the newest version below 32, `to` the oldest at 32, both exist and
+  `to` loads. A pin on an older version is listed and left for the owner. The three
+  example packages with no 31 version go from 30 to 32 on `latest`.
+- **R829. The contract repositories are merged after go,** not before the dev run. Dev
+  runs on branch pins.
+- **R830. After the last step, Create shows the refusal when the page loads:** the shared
+  route that names the current package carries it.
+- **R831. The list route gives every account's stored pin, its resolved pin and that
+  package's version.** It serves the pin record, the list of owners to tell, and the check
+  before the last step. It widens R810.
+- **R832. After the first public tag, going back is by pins only and the build is fixed
+  forward.** A rerun of a 32 job, a scheduled 32 job and every 32 record stay as they are;
+  the plan says so and adds no cancel step.
+- **R833. The refusal's plan is built on `m40-build` without Part C, and Part C is rebased
+  last.** R813's numbering stays.
+- **R834. The route moves the operator's own pin like any other exact pin.** Only the
+  default is set by hand.
+
+The pin route's task blocks on the reply to `message-switch-facts.md`, which also decides
+whether the route treats the third package as public. Not checked: anything on 32's code;
+any dev or production fact; `consultologist-workflows` and its CI; the release and deploy
+workflows; whether an owner can import a 32 folder through the app (R820's working
+choice).
+
+### Eight points the revision of area 20's plans left, ruled 2026-12-27, each as recommended (R835 to R842)
+
+| Fact | Basis |
+|---|---|
+| At 31 the contracts were released first and `m39-build` released with 31 off; the package-format release that listed 31 as supported came later, under a new version number, with the build's pin moved to the released commit | read, `engine-v31.md:1314-1323` |
+| Resume schedules a parked job by its orchestrator's name and never passes the starter | read, `EngineDrain.cs:241-254` |
+| `clinician-sentences.md` already held a draft for the refusal below 32, added 2026-12-25 | read, after the owner's answer |
+
+The revision resolved two things with no ruling: R812's guard is split (the route checks
+the expected pin and R828's pair; the script sends a back entry only for a row of its own
+record), and a forward move is refused on a host with 32 off.
+
+- **R835. The contracts' `m40-build` is merged to their `main` before the first release,
+  with 32 still a preview, and the "32 supported" change is released after go.** It is
+  31's way, and R829 holds since a preview entry can still change.
+- **R836. The pin route has a third direction, `restore_latest`,** beside forward and
+  back: it writes `latest` again on a pin the record says was `latest`.
+- **R837. A job below 32 still parked when the refusal is set is ended as failed at
+  Resume, with the refusal's sentence, and counted.**
+- **R838. The refusal set on a host that does not admit 32 stops the host.**
+- **R839. The refusal's sentence is in front of the owner at the sitting.** The agent's
+  question was short of a fact: `clinician-sentences.md` already held a draft for it. Plan
+  47's wording is added to that row as a second candidate, and no row is added.
+- **R840. The owner tries publishing the fictional 32 package on dev at the dev run,** and
+  the builder reports whether the engine's doors allow an operator to import and publish a
+  32 package. R827 and R820 both rest on it.
+- **R841. The builder proposes each public package's 32 version number in the draft
+  content pull request, and the owner names it.**
+- **R842. A sitting held after plan 45's pull request has merged makes the wordings a
+  pull request of their own.**
+
+The runbook is in `plan-46-lists-contracts-and-release.md`, 31 steps. Steps that cannot be
+undone: the contracts' release (7); the first record at storage 13 (14); the first public
+tag at 32 (17); Resume and the messages to account owners (21, 22); the two agents deleted
+and the MCP app stopped (30). The last point of return for clinicians is just before
+`general` is tagged (19). From the confirmation of R683's condition (29) the setting is
+never unset. Names the revision invented, none checked against factoryctl: the branches
+`m40-area-20` to `-20d`; `Operator/PublicPins` and its two functions; the words `forward`,
+`back`, `restore_latest`; `switch-pins-v32.cs` and its files; `migrate-public-packages-v32.cs`;
+`Jobs__MinimumSpecVersion`; `dev-run-checklist.md`; seven sentences as drafts. Not checked:
+anything on 32's code; any dev or production fact; `consultologist-workflows`, its CI and
+its tag form; the release and deploy workflows; whether an existing Create status fits the
+refusal. None of the four plans has had a second independent read since its revision.

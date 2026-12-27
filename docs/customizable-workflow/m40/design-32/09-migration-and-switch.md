@@ -1612,6 +1612,33 @@ other routes stay without the header; the log read only for a run with a blocked
 deliverable; the picker's line after a failed read; an unknown version prints one line;
 the corpus's `job.json`, its six files and the preview test's own text.
 
+**Area 20** (ruled 2026-12-27, `design-rulings.md`, R810 to R825): four pull requests, which
+makes forty-seven plans (R813): the pins and the public packages' 32 source; the ruled
+wordings and the Profile preview; 32 in the compiled-in lists, the contracts and the
+release document; the refusal below 32. A route pair for public pins (R810); a stored
+`latest` pin recorded and set back as exact (R811, correcting R161) under a guard (R812);
+the content pull request as a draft (R814); a public package tried on dev as an account's
+own (R815); the last step as a setting, after no 31 job is scheduled (R818, R819); the one
+account's own package after the other agent's reply (R820); the Web before the engine
+(R825). Two steps cannot be undone: the first public tag at 32, and deleting the two
+agents with the MCP app stopped. After an independent check (R826 to R834): the pin move
+by account from the record (R826); two drains with one fictional 32 job in production
+between them, and `general` tagged last (R827); the registry as the proof of a package's
+32 version (R828); the contracts merged after go (R829); Create shows the refusal on load
+(R830); one list for the whole runbook (R831); fix forward after the first tag (R832); the
+refusal's plan built without Part C (R833); the operator's pin moved by the route (R834).
+Found by the check and corrected with no ruling: a first release with 32 off; production's
+settings for 32 as a precondition; the refusal reaching Resume and Reschedule; four more
+steps that cannot be undone (the contracts' release, the first Resume, the messages, the
+first record at storage 13). The revised plans are `../plan-44-public-pins-and-packages.md`
+(four tasks), `../plan-45-wordings-and-profile-preview.md` (two),
+`../plan-46-lists-contracts-and-release.md` (three; it holds the owner's runbook, 31 steps)
+and `../plan-47-refusal-below-32.md` (four), not approved. Then R835 to R842: the
+contracts merged with 32 still a preview before the first release, as 31 did; a third
+direction that writes `latest` again; a job parked below 32 ended as failed at Resume; the
+refusal's sentence in `clinician-sentences.md` with its earlier draft; the fictional 32
+package tried on dev; version numbers proposed by the builder and named by the owner.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first
@@ -1735,6 +1762,17 @@ refused.
   new version. Going back for those is setting each pin from the record, by a script slice
   6's plan writes. For an account on `latest` or with no pin, going back is setting
   `WorkflowPackages__Default` to the exact 31 version (`design-rulings.md`, R161).
+- **Corrected 2026-12-27** (`design-rulings.md`, R810 to R812): an account's stored pin is
+  used before the default (read, `WorkflowPackagePinResolver.cs:36-66`), so a stored
+  `latest` pin does not follow `WorkflowPackages__Default`. The switch records each stored
+  `latest` pin too, and going back writes it as the exact 31 version. A pin is set back
+  only when it is exactly what the switch wrote. The pins are listed and moved through an
+  operator route pair of the switch's own, `Operator/PublicPins`.
+- **Ruled since** (R826 to R834): a move takes a list of `{ account, expected, to }` from
+  the record, each written only if the stored pin is still the one expected; the list gives
+  every account's stored and resolved pin; a 32 version is a package's own by the registry
+  alone (the newest below 32 to the oldest at 32); after the first public tag going back is
+  by pins only and the build is fixed forward.
 - **Going back is setting a pin,** since 31 keeps running (`migration-round.md`, A9). 31's
   code is frozen and stays as built (`plan-01-scaffold.md`, the freeze).
 - **A 32 record made while 32 is on dev need not stay valid.** The record's one storage version

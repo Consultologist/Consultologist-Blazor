@@ -1838,7 +1838,27 @@ the totals written since area 17 were each one too high (three added for area 17
 were due); they are corrected here, in `design-rulings.md` and in `milestone-size.md`.
 **R803 to R809** rule what the revision left: five other routes stay without `no-store`, the
 picker reads a log only for a run with a blocked deliverable, and an unknown version
-prints one line. Owed by the agent: the detector's recordings
+prints one line. **Area 20's first draft** (2026-12-27, on the owner's word, in a scratch
+folder, 333 lines, nine tasks, a 24-step runbook for the owner). Read for it: a stored
+`latest` pin is used before the default, so R161's way back does not reach it. **R810 to
+R825** rule its sixteen points: a route pair for public pins, stored `latest` pins recorded
+and set back as exact, four pull requests (forty-seven plans), the last step as a setting.
+A message for the other agent asks the production facts the switch needs
+(`message-switch-facts.md`, not sent). **The independent check came back:** not ready to
+cut, sixteen findings. The pin route as drafted could hold neither R811 nor R812; the
+runbook called a route production did not yet have; nothing proved 32 in production before
+the tags; a parked or rescheduled job could pass or be destroyed by the last step's
+refusal. **R826 to R834** rule nine points: the pin move by account from the record, two
+drains with a fictional 32 job between them and `general` tagged last, the registry as the
+proof of a package's 32 version, the contracts merged after go, and fix forward after the
+first tag. **The plans are in the folder:** `plan-44-public-pins-and-packages.md` (275
+lines, four tasks), `plan-45-wordings-and-profile-preview.md` (134, two),
+`plan-46-lists-contracts-and-release.md` (233, three; the owner's runbook of 31 steps is
+here) and `plan-47-refusal-below-32.md` (192, four), not approved. **All forty-seven plans
+of the milestone are written.** **R835 to R842** rule what the revision left: the contracts
+merged with 32 still a preview before the first release, `restore_latest`, a job parked
+below 32 ended at Resume, and the refusal's sentence put beside its earlier draft in
+`clinician-sentences.md`. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **State at the save of 2026-12-27.** Area 18 is committed as `238ac745` on `m40-planning`, pushed;
