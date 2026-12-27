@@ -1879,9 +1879,11 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
 - **Ruled after a reply from the other agent:** who republishes the third package in use
   (R780); how the one account's own 31 package reaches 32 (R820). Plan 44's first task
   blocks on the same reply.
-- **Owed by the agent, each on the owner's word:** the extraction check for the session
-  (R263; not run on 2026-12-27); the detector's recordings and its time (R505, R523); a
+- **Owed by the agent, each on the owner's word:** the detector's recordings and its time (R505, R523); a
   draft of the advisory, in conversation only (R752).
+- **The extraction check's sixth day** (R89, R263; 2026-12-27, 21:33 UTC, on the owner's
+  word): all six file-and-model pairs gave the hash of every earlier run, five runs each,
+  30 calls, none failed (`design-rulings.md`).
 - **The owner's runbook for the switch** is in `plan-46-lists-contracts-and-release.md`, 34
   steps since the second read. Not undoable: the contracts' release, the first record at storage 13, the first
   public tag at 32, the first Resume and the messages to account owners, the two agents

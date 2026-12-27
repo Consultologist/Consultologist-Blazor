@@ -6228,6 +6228,14 @@ the agent's judgement.
 Not tried: the new sentence with `ordered: true` or with more than one marker; shape 3; any
 other model; a real note.
 
+- **The extraction check, sixth day** (R89, R263; 2026-12-27, 21:33 UTC, 5.8 days after
+  the first), on the owner's word. The same two fictional files, five runs of each:
+  Document Intelligence `prebuilt-read` and `prebuilt-layout` (API 2024-11-30), and Content
+  Understanding `prebuilt-layout` (API 2025-11-01, `processingLocation=geography`). All 30
+  calls succeeded. All six file-and-model pairs gave the hash of every earlier run: one
+  distinct result for each pair since the first day, 15 results for each pair in all.
+  Not shown: any other file, any other API version, a longer span than six days.
+
 The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10). A point
 about today's Markdig was told to the owner and is not written here. Not checked: 32's
 code; any host or browser behaviour; any dev or production fact; whether Durable restarts
