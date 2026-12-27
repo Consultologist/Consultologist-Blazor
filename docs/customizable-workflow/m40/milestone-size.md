@@ -83,8 +83,11 @@ the placement forms; repeated placements and the numbered marker; the marker sen
 makes thirty-five, and area 15 is three (R669: the record's names; what is kept; the rerun
 comparison), which makes thirty-seven, and area 16 is three (R701: the log, the copy and the zip;
 the release; the Web's screens), which makes thirty-nine, and area 17 is three (R729: the publish
-rules; the delivery row and messages; grid tables), which makes forty-two, and area 18 is three (R759:
-step 62 and the proof; the bulk publish door; the sentence list), which makes forty-four; area 11 is built before
+rules; the delivery row and messages; grid tables), which makes forty-one, and area 18 is three (R759:
+step 62 and the proof; the bulk publish door; the sentence list), which makes forty-three, and area 19
+is two (R787: the picker, the record check and the notes; the corpus and the proof), which makes
+forty-four (the last three totals were each one too high until 2026-12-27: three were added
+for area 17 where two were due); area 11 is built before
 area 10 (R551); it builds nothing for a file on Create, so its title is "the doors for a file
 (email, forms) and the extraction rows" (R412). The table above is as first written.
 

@@ -5324,7 +5324,7 @@ file and the Web", and no Word file is made anywhere in the product.
 
 - **R729. Area 17 is three pull requests, each with its own plan,** in this order: the
   publish rules and a deliverable's `onEmpty`; the delivery row, messages, Sent Items and
-  the footer; grid tables. The plans are then forty-two.
+  the footer; grid tables. The plans are then forty-one (first written as forty-two: the agent added three for area 17 where two were due; counted again 2026-12-27 from the plan files).
 - **R730. Publish refuses a check that takes its whole result from another node's value.**
   Otherwise a `message` another node built from data would be kept for life. It narrows
   R237.
@@ -5500,7 +5500,7 @@ the draft sentences one by one.
 
 - **R759. Area 18 is three pull requests, each with its own plan,** in this order: step 62
   and the proof over the fixtures; the bulk publish door; the list of drafted sentences.
-  The plans are then forty-four.
+  The plans are then forty-three (first written as forty-four, by the same miscount).
 - **R760. The sentence list is gathered in area 18, as its third pull request.** The owner
   rules the wordings at a sitting of the owner's choosing (R85, R87), and the ruled
   wordings are applied in area 20. Sentences that area 19 adds are added to the list by
@@ -5635,3 +5635,145 @@ functions `OperatorRepublishPackages` and `OperatorRepublishPackagesList`;
 stamp schema's shape; the settings store's write under two writers; how long a republish
 takes; what the rewriter leaves in the three packages at 32. None of the three plans has
 had a second independent read since its revision.
+
+## Area 19, Create and History at 32, ruled 2026-12-27 (R787 onward)
+
+### Eleven points of the first draft, each as recommended (R787 to R797)
+
+The draft is in a scratch folder, `plan-42-create-and-history-at-32.md` (252 lines, five
+tasks in two parts), and not in the repository. No service or model was called for it. The
+area is small: R25 keeps History's work the smallest, the Web's gates are `>= 31` (plan
+01, D10), and plans 01 to 38 each made their own Web change. Of sixteen items carried
+here (first written as fifteen), three are this area's (the picker of R713, the sentences of R760, the proof), eleven
+are built by earlier plans and two are area 20's (R757; applying the ruled wordings).
+
+| Fact | Basis |
+|---|---|
+| The previous-run picker lists only rows whose `state` is exactly `released` | read, `PreviousRunPicker.razor:201-210` |
+| The Api offers a blocked row of a 32 run when the log holds a release and the chain holds | read by the drafter, plan 34 |
+| The log's route answers 500 for a broken chain | read by the drafter, plan 35 |
+| The browser's Verify button uses 31's replay and 31's hashing, for any job | read, `RecordCheck31.cs:4-5, 88, 101` |
+| ~~No plan from 01 to 41 names that file~~ **False:** plan 07 changes a sentence in it (`plan-07-extraction-rows.md`, lines 70 and 220). No plan changes which library it uses | corrected after the independent check |
+| Help shows its model-errors section only when the engine admits 31, under a note that names 31 | read, `Help.razor:89, 180` |
+| Two Profile cards say "Only specVersion 31 workflows use …" | read, `TimeZoneCard.razor:16`, `LetterDetailsCard.razor:15` |
+| The service worker stores nothing it fetched, and the Web writes no run text to local storage | read by the drafter |
+
+Not checked: anything on 32's code (every line number is 31's); whether the row route
+serves a hand-released row's text for the picker's read; the corpus's size and the time of
+the tests over 25 records; the Web bundle's growth with both replay libraries;
+factoryctl's branch names.
+
+- **R787. Area 19 is two pull requests, each with its own plan,** in this order: the
+  picker, the record check and the three notes; the corpus and the proof. The plans are
+  then forty-four (first written as forty-five, by the same miscount).
+- **R788. The picker lists a deliverable released by hand in the same words as one
+  released by its checks.**
+- **R789. For a run whose log cannot be read, the picker lists that run's check-released
+  deliverables only, and says the log could not be read.**
+- **R790. The browser's record check uses 32's own replay and hashing for a 32 job,**
+  chosen by the job's version.
+- **R791. The three notes that say 31 are changed in area 19** (Help's model-errors note
+  and its gate, the time-zone card, the letter-details card), as draft sentences added to
+  plan 41's list. The letter preview itself stays area 20's (R757).
+- **R792. A corpus of the 25 fixtures at 32 is kept in the repository for the Web's
+  tests,** written by an engine test behind an export variable, as goldens are.
+- **R793. The plan keeps a test that no screen says "31" for a 32 job,** with exclusions
+  for ids, hashes and dates.
+- **R794. 32's job, rows, record and log answers set `Cache-Control: no-store`.** Where
+  the header is set in shared code it reaches 31's jobs too, and the plan names that as a
+  shared change, as R741 does.
+- **R795. When the proof fails, a builder may fix in the Web only a crash, a false
+  statement on screen, or a wrongly blocked Start,** each listed in the pull request.
+  Anything else is a block.
+- **R796. History says nothing more on a 32 job that is a rerun.** The verdict line waits
+  for Milestone 41 (R25, R159).
+- **R797. The Rerun button on a 32 job whose file the sweep dropped stays as it is:** the
+  Api's refusal is shown after the press. A button that knows beforehand is Milestone
+  41's.
+
+### After an independent check of area 19's draft, five points, each as recommended (R798 to R802)
+
+The check (2026-12-27, a reviewer that did not write the draft; read only, no service,
+nothing built or run): not ready to cut, fifteen findings. The agent read the code behind
+four of them.
+
+| Fact | Basis |
+|---|---|
+| The row route offers a deliverable's text whenever it hashes right, with no test of whether it was released | read, `V31/RecordRoutes.cs:167-200` |
+| The account is checked on that route, and Create sends the Api a reference, not the text, so the gate at Start is the real one | read by the reviewer, `RecordRoutes.cs:239-246`, `Consults.razor:4111` |
+| By plan 34, reading a run's log also schedules any release whose send is still owed | read, `plan-34-release.md`, lines 135 and 273 |
+| Profile draws both cards only when the engine admits 31 | read, `Profile.razor:890, 1282, 1656` |
+| The three notes' exact words are pinned by three existing Web tests | read by the reviewer |
+| The rows and record answers are built in 31's frozen folder; plan 01's shared shell wraps them | read by the reviewer; plan 01, Task 3 |
+| The events stream sets `no-cache` | read by the reviewer, `ConsultGenerationTransport.cs:2693-2708` |
+| Two real SNOMED ids with their terms are in the public fixtures already, in 21 files | counted |
+| The Web's tests link the engine's goldens; no engine test writes into the Web tests' folder | read by the reviewer |
+| A corpus with texts would be about 2.5 to 5.5 MB in 150 to 175 files | the reviewer's estimate from 31's sizes; not measured |
+
+**The agent's errors in the first round:** the fact that no plan names the browser's
+record check (plan 07 does; corrected in place above), and the count of carried items.
+
+**Corrected with no ruling,** since a source decides each: R794 becomes a task of the
+first pull request, with tests, the header set in the shared shell and on refusals too;
+the three existing tests that pin the notes are listed as turned, and each new sentence is
+appended to plan 41's list in the task that adds it; the corpus holds each deliverable's
+composed text, and the check's proof shows a hash line and a replay line true for each;
+the corpus follows the goldens (the engine's golden folder, `GOLDEN_UPDATE_V32`, linked by
+the Web's tests, failing when a file is missing); the picker's log read has its own error
+handling, a failed read is tried again at the next expand, and the false line after a
+failed fetch is replaced; a test that an unlisted blocked row's text is never fetched and
+that no release reason reaches the page; Profile's gate changed with Help's; R793's test
+reads text only and covers Profile; tests that could not fail replaced; tests for the
+preview call sites (R751) and the run diagram; each plan with its own browser run,
+documents and verification.
+
+- **R798. `no-store` is also set on the events stream and on the record's zip.** On the
+  stream it replaces `no-cache`, a shared change reaching every version. It widens R794.
+- **R799. Expanding a run in the picker reads its log, and so can schedule a send that a
+  recorded release still owes** (R720). That is accepted, and the plan says so.
+- **R800. The words of the three notes follow what the engine admits:** today's sentence
+  for 31 only, "31 and 32" for both, "32" for 32 only. It completes R791.
+- **R801. The browser's check verifies a record of exactly 31 or exactly 32, and for any
+  other version prints that this page cannot check it,** never a green line. The version
+  is read from the record's own bytes. It completes R790.
+- **R802. The two real SNOMED ids already in the fixtures are accepted in the corpus,**
+  with an allow-list of exactly those two; the test fails on a third. The licence's terms
+  for the two were not read.
+
+Not checked by the reviewer or the agent: anything on 32's code; any browser's cache
+behaviour; whether .NET's stream answer overrides the header; the Web bundle's size;
+factoryctl's branch names.
+
+### Seven points the revision of area 19's plans left, ruled 2026-12-27, each as recommended (R803 to R809)
+
+| Fact | Basis |
+|---|---|
+| The success answers of Start, Cancel, Reschedule, Rerun and Links hold job ids, a status word, a time, and the list of runs that used this one; none holds run text, and four of the five are POSTs | read, `ConsultGenerationTransport.cs:297, 390, 546, 649, 778` |
+| The three tests that pin today's notes run with an engine that admits 31 only, so under R800 they stay unchanged | read by the revision |
+| After a failed fetch the picker shows "This run lists no deliverables." | read, `PreviousRunPicker.razor:219-222` |
+
+The revision resolved three things with no ruling: those three tests are not turned;
+`no-store` is set at the outermost exit of eight functions, and neither the shared helper
+nor the sign-in refusals are touched; the picker's line stays for a run with nothing
+released, where it is true.
+
+- **R803. Start, Cancel, Reschedule, Rerun and Links stay without `no-store`.**
+- **R804. The picker reads a run's log only when the run has a blocked deliverable.**
+- **R805. "This run could not be read." shows after a failed read for a run of any
+  version.** It is the one named exception to "a 31 run is drawn exactly as today".
+- **R806. For a record of an unknown version the check prints its one line and nothing
+  else,** the hash line included. It completes R801.
+- **R807. The corpus's `job.json` is written by the test,** and a second test holds it to
+  the record.
+- **R808. The corpus keeps six files for each fixture,** and its size is read in the pull
+  request.
+- **R809. The grid-table preview test uses its own hand-written fictional text.**
+
+Plan 42 holds nine draft sentences, each joining plan 41's list in the task that adds it.
+Names the revision invented, none checked against factoryctl: the branches `m40-area-19`
+and `-19b`; `NoStore`; `RecordLibrary` and `LibraryFor`; `AdmittedVersionsNote`;
+`tests/V32WebCorpus/` and its six file names; every test name. Not checked: anything on
+32's code; whether .NET's stream answer overrides the header (plan 42 blocks on it);
+whether the answer builders can be called without a host (plan 43 blocks on it); the
+corpus's size, the test time and the bundle's growth; any browser's cache behaviour.
+Neither plan has had a second independent read since its revision.

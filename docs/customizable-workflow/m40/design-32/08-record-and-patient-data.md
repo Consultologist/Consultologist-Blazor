@@ -1150,6 +1150,14 @@ record meanwhile (`design-rulings.md`, R25).
 - **Also waiting for Milestone 41:** a "check this file" page, in-app editing, the Editor's
   marks and every other screen (`review-delivery.md`, rulings 8, 9 and 15; `producers.md`,
   round 7).
+- **Built in area 19** (`design-rulings.md`, R788 to R791, R796, R797): the previous-run
+  picker lists a deliverable released by hand in the same words as one released by its
+  checks, and for a run whose log cannot be read it lists the check-released ones and says
+  so; the browser's record check uses 32's own replay and hashing for a 32 job, and says it
+  cannot check a record of any version but 31 and 32 (R801); the three notes that said 31
+  follow what the engine admits (R800); expanding a run in the picker reads its log and so
+  can schedule a send a release still owes (R799). A 32 rerun's verdict line and a Rerun button that knows
+  a file was dropped wait for Milestone 41.
 - **History keeps opening records of every version** (`triage.md`, "Moved to Milestone 41").
 - **Not ruled:** how History orders and draws rows of the new kinds. 31's History orders
   sections by kind, and both it and the diagram need rows for `detect` and `retrieve`
@@ -1357,6 +1365,7 @@ here places the macro and then the part, as part 06 § 9's example does.
 | no hash in the engine's own three log lines (attempt, row, render) | yes | no: the lines are in frozen code and stay. **Condition: no real patient data is processed while a 31 job can still start** | `design-rulings.md`, R683 |
 | the prompt's hash no longer sent to telemetry | yes | no: R108 names a 32 job only | `design-rulings.md`, R108 |
 | sent messages no longer saved to Sent Items | yes | yes: the change is in shared code | `review-delivery.md`, ruling 5 |
+| `Cache-Control: no-store` on the job, rows, record and log answers, the events stream and the record's zip | yes | yes, where the header is set in shared code (the job answer, the shell over rows and record, the stream); the log and the zip are 32's alone | `design-rulings.md`, R794, R798 |
 | the job id in a PDF's footer | yes | yes: PDFs are made in shared code | `review-delivery.md`, ruling 14; `open-decisions-proposals.md`, E68 |
 
 Until ruling 5 is built, the service mailbox keeps every sent message with its attachments,

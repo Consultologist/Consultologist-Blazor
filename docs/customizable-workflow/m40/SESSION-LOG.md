@@ -1776,7 +1776,7 @@ plans were then written. Committed and pushed as `76e5b470`.
 parts. Read for it: the Sent Items flag and the PDF footer are each in shared code that
 31's frozen channel calls, so both claims in part 08 § 13 hold; a check skipped by its own
 `if` releases its deliverable, so R727 does not work. **R729 to R743** rule its fifteen
-points, among them: three pull requests (forty-two plans), a check may not take its whole
+points, among them: three pull requests (forty-one plans), a check may not take its whole
 result from another node, Sent Items off for every message, and a failed 32 job's message.
 R743's own remedy for R727, a division by zero, was read after the ruling and does not
 work either (it gives `null`); the agent asked before reading, and the point is back with
@@ -1798,11 +1798,11 @@ with and without grid tables leaves none. **The plans are in the folder:**
 guard that compares, the whole document goes without grid tables when it trips, a table
 that does not fit the page is drawn stacked, `failWith: null` for a check that reads
 another, the Profile card's preview left at 31, and no log entry for a failed job with no
-address. Thirty-eight of forty-two plans are written; every plan of slices 1 to 5 is
+address. Thirty-eight of forty-one plans are written; every plan of slices 1 to 5 is
 written. **Area 18's first draft** (2026-12-27, in a scratch folder, 432 lines, nine
 tasks: step 62 and the proof over the 25 fixtures, the bulk publish door, the list of
 drafted sentences). **R759 to R771** rule its thirteen points: three pull requests
-(forty-four plans); the door publishes no public package, formats first, takes one package
+(forty-three plans); the door publishes no public package, formats first, takes one package
 for each call and records a run in the script's file; three choices of 31's notes stand;
 how a pin is set back is area 20's; steps 57c and 63 are in part 09's table. **The
 independent check came back:** not ready to cut, twenty findings. The publisher the door
@@ -1814,18 +1814,37 @@ swap runs inside a drain. A message for the other agent asks how the third packa
 is stored (`message-third-package-storage.md`, not sent). **The plans are in the folder:**
 `plan-39-last-steps-and-proof.md` (266 lines, four tasks), `plan-40-republish-door.md`
 (319 lines, five tasks) and `plan-41-sentence-list.md` (168 lines, one task), not approved.
-Forty-one of forty-four plans are written. Read after R774: with a public container
+Forty-one of forty-three plans are written. Read after R774: with a public container
 configured, the code reads every name outside `acct-` from the public container alone, so
 by R774 the third package in use is public too. **R780 to R786** rule what the revision
 left: the third package waits for the other agent's reply, R772 compares source after
 formatting, the migration report is carried, the script refuses a write run outside a
-drain, the `to` call is on substitutes until area 20, and `republishedFrom` is optional. Owed by the agent: the detector's recordings
+drain, the `to` call is on substitutes until area 20, and `republishedFrom` is optional.
+**Area 19's first draft** (2026-12-27, on the owner's word, in a scratch folder, 252 lines,
+five tasks): the previous-run picker for a hand-released deliverable, the browser's record
+check on 32's own library, three notes that say 31, a corpus of the 25 fixtures at 32 and
+the proof over them. **R787 to R797** rule its eleven points: two pull requests (forty-four
+plans), `no-store` on the job, rows, record and log answers, and a rerun's line and the
+Rerun button left to Milestone 41. **The independent check came back:** not ready to
+cut, fifteen findings. R794 was not in the draft; the check's own proof could pass with
+nothing checked; Profile's gate was missed; one fact the agent gave was false (plan 07
+does name the record check). **R798 to R802** rule five points: `no-store` on the stream
+and the zip, the picker's log read may schedule an owed send, the notes follow what the
+engine admits, a record of another version is not checked, and two SNOMED ids are allowed
+in the corpus. **The plans are in the folder:** `plan-42-picker-check-and-notes.md` (342
+lines, five tasks) and `plan-43-web-corpus-and-proof.md` (237 lines, three tasks), not
+approved. Forty-three of forty-four plans are written; only area 20 has none. **A miscount corrected:**
+the totals written since area 17 were each one too high (three added for area 17 where two
+were due); they are corrected here, in `design-rulings.md` and in `milestone-size.md`.
+**R803 to R809** rule what the revision left: five other routes stay without `no-store`, the
+picker reads a log only for a run with a blocked deliverable, and an unknown version
+prints one line. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **State at the save of 2026-12-27.** Area 18 is committed as `238ac745` on `m40-planning`, pushed;
 this paragraph was added at the save and committed after it. No agent is running. Nothing of this
 session's work is posted on GitHub. The rulings run from R1 to R786. Forty-one of
-forty-four plans are written (01 to 41), none approved; areas 19 (Create and History at 32)
+forty-three plans are written (01 to 41), none approved; areas 19 (Create and History at 32)
 and 20 (turning 32 on) have no plan and are not ordered. Drafts and reviewers' scripts are
 in scratch folders outside the repository (`/home/factory/Projects/M40/scratch-plans`,
 `scratch-area18`, `scratch-area18-review`).

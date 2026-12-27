@@ -1578,7 +1578,7 @@ null` for a check that reads another; the Profile card's preview at 31; no log e
 failed job with no address.
 
 **Area 18** (ruled 2026-12-27, `design-rulings.md`, R759 to R771): three pull requests,
-which makes forty-four plans (R759): step 62 and the proof over all 25 fixtures; the bulk
+which makes forty-three plans (R759): step 62 and the proof over all 25 fixtures; the bulk
 publish door; the list of every drafted sentence, for the owner's sitting (R760). The door
 does not publish a public package (R761), formats before it publishes (R764), takes one
 package for each call (R767), and records a run in the script's file (R765). Three choices
@@ -1595,6 +1595,22 @@ tasks) and `../plan-41-sentence-list.md` (one task), not approved. Then R780 to 
 package waits for the other agent's reply; the source test of R772 after formatting; the
 migration report carried; the script refuses a write run outside a drain; the `to` call on
 substitutes until area 20; `republishedFrom` optional; the test that every step is built.
+
+**Area 19** (ruled 2026-12-27, `design-rulings.md`, R787 to R797): two pull requests, which
+makes forty-four plans (R787): the picker, the browser's record check and the three notes
+that say 31; a corpus of the 25 fixtures at 32 and the proof over them. A hand-released
+deliverable in the picker (R788, R789); 32's own replay in the browser (R790); the notes
+(R791); the corpus in the repository (R792); no screen says "31" for a 32 job (R793);
+`no-store` on the job, rows, record and log answers (R794); what a builder may fix (R795);
+a rerun's line and the Rerun button left to Milestone 41 (R796, R797). After an independent
+check (R798 to R802): `no-store` on the stream and the zip too; the picker's log read can
+schedule an owed send; the notes follow what the engine admits; a record of another
+version is not checked; two SNOMED ids allowed in the corpus. The revised plans are
+`../plan-42-picker-check-and-notes.md` (five tasks) and
+`../plan-43-web-corpus-and-proof.md` (three tasks), not approved. Then R803 to R809: five
+other routes stay without the header; the log read only for a run with a blocked
+deliverable; the picker's line after a failed read; an unknown version prints one line;
+the corpus's `job.json`, its six files and the preview test's own text.
 
 ### 9.3 The six slices as they now stand
 
