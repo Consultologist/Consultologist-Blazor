@@ -649,7 +649,10 @@ list (31 part 03 § 5.1).
 - **A value that is `null` as a whole is empty, and not invalid.** The node's `onEmpty` then
   acts: `accept` keeps the `null`, and `fail` fails the node with the sentence
   (`design-rulings.md`, R67; `open-decisions-proposals.md`, E33; part 01 § 7.1). Inside a rule
-  an absent list stays distinct from an empty one (§ 5.3).
+  an absent list stays distinct from an empty one (§ 5.3). **Ruled 2026-12-27**
+  (`design-rulings.md`, R843): this holds for `first` and `last` of an empty list too. The
+  whole `null` goes to `onEmpty`; R585's failure is of a `null` inside a value, such as a
+  list element or an object's member, in a place the format does not let be `null`.
 - **A `computed` node's `onEmpty` says what an empty value does:** `accept` or `fail`
   (part 01 § 7.1). Empty is blank text or an empty list (`quick-rulings.md`, #1593), or an object
   whose every member is `null`, blank text or an empty list; a boolean, number or choice is never
@@ -885,7 +888,11 @@ refuses any other spelling and names the formatter (`producers.md`, the decision
   means, so publish still refuses them (`producers.md`, the decisions of 2026-12-06).
 - **One case it will not decide.** When a pasted native path starts with a root's name and the
   element's format has a member of that name, the formatter changes nothing and reports both
-  spellings for the author to pick (`producers.md`, the decisions of 2026-12-06).
+  spellings for the author to pick (`producers.md`, the decisions of 2026-12-06). **Ruled
+  2026-12-27** (`design-rulings.md`, R844): a path that starts `item.value`, `item.parent` or
+  `item.accumulator` is always the stored form and is never reported, though an element of
+  `.items` has a member named `item`. An undecided path never changes the script's exit code
+  and never refuses a publish.
 
 An example. An author pastes this into a `computed` node whose format is an enum of `adult` and
 `other`:
@@ -956,7 +963,8 @@ to `true`. Published without that step, the file is refused.
 - The script's name, its arguments and what it prints.
 - The full list of what "the one stored form" covers beyond § 11.1 and § 11.2: JSON white space
   and member order, `var`'s array form and default, an `if` with no else, a `\n` literal (§ 10).
-  The notes name only the four rewrites and the derived members.
+  The notes name only the four rewrites and the derived members. (Ruled below: `var`'s array
+  form, its default and an `if` with no else are other spellings, left as written, R185.)
 - Which slice gives the formatter its rule rewrites. The formatter is slice 2's
   (`package-questions.md`, P42) and the operations it rewrites are slice 3's (`triage.md`, the
   slices table).

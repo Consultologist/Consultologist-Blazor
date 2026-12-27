@@ -631,8 +631,9 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
   (`patient-data.md`, ruling 7). History shows it from Milestone 41; until then the value is in
   the downloaded record (§ 11; `design-rulings.md`, R25).
 - **31 already keeps some numbers derived from patient data:** a check's `passed` and `total`
-  stay for life (31 part 08 § 6). At 32 the built-in `check_result` marks `passed` and `total`
-  with `"x-patientData": false`, so both still stay for life (`design-rulings.md`, R32).
+  stay for life (31 part 08 § 6). At 32 both still stay for life (`design-rulings.md`, R32).
+  **Corrected 2026-12-27:** the built-in `check_result` format's file carries no mark; it is
+  left as it is, which meets R32 and moves no format hash (R698).
 - **A check's `message` is kept for life, as at 31.** It is an exception to the leaf rule: by
   the table it is a text leaf and would never be kept. It is kept because it is always the
   author's own fixed sentence, and publish refuses a `message` built from data
@@ -682,8 +683,9 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
 - **An input's kept leaves stay on the input's record for life:** booleans, enums, and a number
   or date the author marked. Everything else is dropped after seven days, as at 31
   (`patient-data.md`, ruling 8).
-- **Ruled:** an input's header entry, and each element of a list input, carries the same
-  `leaves` member as a node's row (§ 7.3; `design-rulings.md`, R179).
+- **Ruled:** an input's header entry carries the same `leaves` member as a node's row
+  (§ 7.3; `design-rulings.md`, R179). **Changed 2026-12-27:** an element of a list input
+  keeps nothing (R853). So a multi-file input does not record each file's media type.
 
 ### 7.5 The retention table at 32
 
@@ -785,8 +787,12 @@ claim on `standard_year`.
   of a small value, such as a computed yes or no, is the value in disguise.
 - **For a 32 job the three lines carry no hash;** lengths stay (area 15's second plan).
 - **For a 31 job the three lines stay as they are, in frozen code, on one condition:** real
-  patient data is not processed until R250's step is done and no 31 job can start
-  (`design-rulings.md`, R683; § 13). Under that condition the lines only ever hold hashes of
+  patient data is not processed until R250's step is done and no job below 32 can start
+  (`design-rulings.md`, R683; § 13). **Worded "below 32" since 2026-12-27,** as R250 is:
+  versions 5 to 30 also log input and output hashes, from shared code
+  (`Jobs/RunComputedNodeActivity.cs`, `Jobs/RunPromptNodeActivity.cs`; read by a reviewer).
+  A record's hash, a row's and a package's stay in log lines at every version: the rule is
+  of hashes of values (R854). Under that condition the lines only ever hold hashes of
   fictional values. A logging filter in shared code could drop the lines without touching
   frozen code (read, not run); it was not chosen, since it also drops the delivery line and
   the lengths.
@@ -875,6 +881,10 @@ is hashed once (31 part 08 § 1.2).
   record, which is never reopened (§ 9.1). The same sweep removes it, seven days after the
   job. The clock is the job's, in line with R35: a release does not start a new seven days.
   The hash, who and when stay for life in the entry (`design-rulings.md`, R107 and R35).
+- **The daily sweep looks again.** For two days after a job's text is dropped it deletes
+  the job's text prefix once more, so a reason written while the sweep was already at work
+  on that job does not outlive it. The read route also serves no reason once the text is
+  dropped (`design-rulings.md`, R880; `../plan-34-release.md`).
 - **The job's owning account may read the reason's text** while it exists
   (`design-rulings.md`, R107). Not said by the ruling: the screen that shows it.
 - **The clinician is told "until 7 days after the job finished"** in the drafted sentence
@@ -1050,7 +1060,9 @@ it the mark would never be checked while the agents run on the stand-in
 
 - **One rule for every kind: a node is compared only when what it read is the same** and the
   engine version is the same. For an agent that means the same sent text
-  (`producers.md`, round 11).
+  (`producers.md`, round 11). **Ruled 2026-12-27** (R852): an agent row's output is compared
+  only when its `inputHash` is equal on both sides. A prompt that differs, by the date it
+  places for example, gives "cannot compare", as R696 has it for a computed row.
 - **Only the value the node finally accepted is compared.** Retries are recorded and not
   compared, and the same seed is used on every attempt (`producers.md`, round 11).
 - **A value that depends on run facts is compared on its run-neutral hash**
@@ -1362,10 +1374,11 @@ here places the macro and then the part, as part 06 § 9's example does.
 | kept leaves, per-leaf hashes, the rerun comparison | yes | no; a 31 job's rerun verdict is `null` | `producers.md`, rounds 7 and 11 |
 | macro rows for each placement, `skipReason`, the extraction row | yes | no | §§ 4 to 6 |
 | the reply's hash no longer logged by the shared model caller | yes | yes: the change is in shared code | `patient-data.md`, ruling 14 |
-| no hash in the engine's own three log lines (attempt, row, render) | yes | no: the lines are in frozen code and stay. **Condition: no real patient data is processed while a 31 job can still start** | `design-rulings.md`, R683 |
+| no hash in the engine's own three log lines (attempt, row, render) | yes | no: the lines are in frozen code and stay. **Condition: no real patient data is processed while a job below 32 can still start** | `design-rulings.md`, R683 |
 | the prompt's hash no longer sent to telemetry | yes | no: R108 names a 32 job only | `design-rulings.md`, R108 |
 | sent messages no longer saved to Sent Items | yes | yes: the change is in shared code | `review-delivery.md`, ruling 5 |
 | `Cache-Control: no-store` on the job, rows, record and log answers, the events stream and the record's zip | yes | yes, where the header is set in shared code (the job answer, the shell over rows and record, the stream); the log and the zip are 32's alone | `design-rulings.md`, R794, R798 |
+| the events stream's success answer | .NET's own `no-cache,no-store`, already; only the stream's refusals gain the header | the same | `design-rulings.md`, R866, correcting R798 |
 | the job id in a PDF's footer | yes | yes: PDFs are made in shared code | `review-delivery.md`, ruling 14; `open-decisions-proposals.md`, E68 |
 
 Until ruling 5 is built, the service mailbox keeps every sent message with its attachments,

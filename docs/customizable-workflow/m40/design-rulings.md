@@ -1862,6 +1862,8 @@ that is not yet released; what History shows for a link to a release that does n
   The reading list's ids are nine, one for each line of R201: `numbered_markers`,
   `generated_classifiers`, `judgement_evidence`, `derived_gates`, `concept_nodes`,
   `transcript_reading`, `converter`, `item_names` and `empty_object_deliverable`.
+  **Added 2026-12-27 (R850):** a tenth line, text written twice (`text_written_twice` in
+  plan 39; the id's name is the agent's).
 
 ## The SNOMED server's key: the browser page and the documentation, ruled 2026-12-24 (R218 and R219)
 
@@ -4471,8 +4473,9 @@ formats or the stored form is frozen at release.
 - **R600. Run-time cases part 03 did not list:** an operand that is not a list gives what a
   `null` list gives; a `reduce` whose start or rule gives `null` gives `null`; a
   `missing_some` minimum above its path count is refused at publish. Part 03 § 4.4 says so.
-- **R601. A file path written in the machine's own form is "unformatted",** and the
-  sentence names the script.
+- **R601. A native JSON Logic path is "unformatted",** and the
+  sentence names the script. (First written as "a file path written in the machine's own
+  form"; the wording is corrected by R845.)
 - **R602. The rewriter's derived-members step stays.** The formatting step, 46, runs after
   it and before the final line-ending write, and a test holds that it then changes no
   derived member on the rewriter's output.
@@ -4635,6 +4638,9 @@ prints when it is `null`.
   its own `value`; `!= null` only in any other body, where a bare test, `== true` and
   `== false` stay refused as tests of a data value. It fixes how R615 reads against the
   dialect. The rewriter of R621 touches renderers' bodies only.
+  **Corrected 2026-12-27:** the fact given for this ruling was wrong. The template
+  checker's presence guard accepts only an object, so `!= null` on an answer could not
+  pass outside a renderer. R846 keeps the ruling and widens the guard.
 
 Names the revision invented, none checked against factoryctl or part 09's numbering: step
 57c for the template rewrite; the branch `m40-area-12b`; the test folders, classes and
@@ -5113,6 +5119,9 @@ of its own before the switch, with a values map; the items carried by plans 22, 
   R689 together and moves no format hash.
 - **R699. `whole` is carried by node rows and input entries only.**
 - **R700. A rerun is sealed when it finishes,** not on first read.
+  **Corrected 2026-12-27:** its ground was wrong. A job that ran is already sealed at its
+  end, best-effort; only a cancel, a failed start or a failed seal is lazy. The ruling
+  stands; what is missing is the verdict when a seal fails.
 
 Names the revision invented, none checked against factoryctl: the branches `m40-area-15`,
 `-15b`, `-15c`; the header's `rerun: { verdict, counted, missing }`; the log category
@@ -5729,6 +5738,8 @@ documents and verification.
 
 - **R798. `no-store` is also set on the events stream and on the record's zip.** On the
   stream it replaces `no-cache`, a shared change reaching every version. It widens R794.
+  **Corrected 2026-12-27 (R866):** the stream already answers `no-cache,no-store`, written
+  by .NET's stream result; nothing replaces it.
 - **R799. Expanding a run in the picker reads its log, and so can schedule a send that a
   recorded release still owes** (R720). That is accepted, and the plan says so.
 - **R800. The words of the three notes follow what the engine admits:** today's sentence
@@ -5739,6 +5750,8 @@ documents and verification.
 - **R802. The two real SNOMED ids already in the fixtures are accepted in the corpus,**
   with an allow-list of exactly those two; the test fails on a third. The licence's terms
   for the two were not read.
+  **Corrected 2026-12-27 (R867):** nine real ids are public in the fixtures, not two. The
+  corpus draws the two the scenarios hold.
 
 Not checked by the reviewer or the agent: anything on 32's code; any browser's cache
 behaviour; whether .NET's stream answer overrides the header; the Web bundle's size;
@@ -5938,7 +5951,10 @@ record), and a forward move is refused on a host with 32 off.
 - **R842. A sitting held after plan 45's pull request has merged makes the wordings a
   pull request of their own.**
 
-The runbook is in `plan-46-lists-contracts-and-release.md`, 31 steps. Steps that cannot be
+The runbook is in `plan-46-lists-contracts-and-release.md`, 31 steps. (After the second
+read of 2026-12-27 it is 34 steps; those that cannot be undone are 9, 15, 19, 23, 25 and 33,
+and the last point of return is before step 21. The numbers in this paragraph are the first
+runbook's.) Steps that cannot be
 undone: the contracts' release (7); the first record at storage 13 (14); the first public
 tag at 32 (17); Resume and the messages to account owners (21, 22); the two agents deleted
 and the MCP app stopped (30). The last point of return for clinicians is just before
@@ -5950,3 +5966,251 @@ never unset. Names the revision invented, none checked against factoryctl: the b
 anything on 32's code; any dev or production fact; `consultologist-workflows`, its CI and
 its tag form; the release and deploy workflows; whether an existing Create status fits the
 refusal. None of the four plans has had a second independent read since its revision.
+
+## The second independent read of plans 20 to 47, ruled 2026-12-27 (R843 to R870)
+
+Ten readers, one for each area from 11 to 20, each of whom wrote no plan and saw no
+earlier review. Read only; no service; nothing on dev or in production. A condensed copy
+of each report is outside the repository, in `/home/factory/Projects/M40/scratch-second-read/`.
+
+| Area | Plans | Verdict |
+|---|---|---|
+| 11 | 20, 21 | sound with corrections |
+| 12 | 22, 23 | sound with corrections |
+| 13 | 24, 25 | sound with corrections |
+| 13 | 26 | not buildable at one task's interfaces |
+| 14 | 27, 28, 29 | sound with corrections |
+| 15 | 30, 31 | sound with corrections |
+| 15 | 32 | not buildable: the rerun's reason and the verdict's stamp |
+| 16 | 33, 34, 35 | sound with corrections |
+| 17 | 36, 37 | sound with corrections |
+| 17 | 38 | not buildable: the guard |
+| 18 | 39, 40, 41 | sound with corrections |
+| 19 | 42 | not buildable: where the header is set |
+| 19 | 43 | sound with corrections |
+| 20 | 44, 47 | sound with corrections |
+| 20 | 45 | sound; nothing to correct |
+| 20 | 46 | tasks buildable; the runbook not safe as written |
+
+**The agent's errors the readers found,** each corrected where it was written:
+
+| Ruling | What the agent told the owner | What the code or the files say |
+|---|---|---|
+| R626 | `!= null` on an answer outside a renderer is reachable | the template checker's presence guard accepts only an object (read, `SourceTemplates.cs:652-662`) |
+| R700 | a record is sealed lazily, on first read | a job that ran is sealed at its end, best-effort; only a cancel, a failed start or a failed seal is lazy (read, `ConsultGenerationOrchestratorV31.cs:233-234, 304`) |
+| R798 | the stream answers `no-cache` | .NET's stream result writes `no-cache,no-store` itself (read, the string in the installed `Microsoft.AspNetCore.Http.Results.dll` 10.0.16) |
+| R802 | two real SNOMED ids are in the public fixtures | nine are: seven more in `tests/Fixtures/ByteEquivalence/renderers/concept-renderers.json` (counted) |
+| R835 | recorded | not carried into the runbook's steps |
+
+| Fact | Basis |
+|---|---|
+| A computed value that is `null` as a whole skips validation | read, `PlanRunner.cs:427` |
+| A `case` that matches nothing, with no `else`, fails the job today | read, `PlanRunner.Flow.cs:385-398` |
+| `host.json` sets nothing about restarting a finished instance | read |
+| The word-comparison guard passes text whose symbols were repeated | measured by the reader and run again by the agent ("(+) →" printed twice) |
+| A numbered list inside a grid table's cell trips the guard | measured by the reader |
+| Resume never passes the starter | read, `EngineDrain.cs:241-254` |
+| An account with no usable pin follows the default, which falls back to `general@latest` | read, `WorkflowPackagePinResolver.cs` |
+| The R658 trial recorded "text written twice": one letter of eight also wrote the follow-up in its own words | read by the reader, `model-trials.md` |
+| Engines at 30 and below log input and output hashes from shared code | read by the reader, `Jobs/RunComputedNodeActivity.cs:80`, `RunPromptNodeActivity.cs:328, 358, 409`; not read by the agent |
+
+**Corrected with no ruling,** about ninety findings, since a source decides each. The ones
+that matter most: plan 25's clause that would skip a `case` matching nothing is deleted
+(R175: it stays a failure); plan 32 computes the rerun's reason in the run, after the
+header, and puts the verdict in the header before the record is assembled, stamped with
+the record's hash in one operation; plan 34 never serves a reason after the text was
+dropped, never falls back to today's address, and its writer refuses when the job is gone;
+plan 33's job route compares the account on its fallback, and `Deliverable` may be `null`
+on a delivery entry; plan 42 sets the header before the body is written, with a proof on a
+real host; plan 46's runbook applies R835, sets the operator's pin back before the pin
+record, covers accounts on the default when going back, makes its two list checks
+answerable and runs the jobs script with a seven-day window; plan 47's Reschedule checks
+the version the new start would resolve, the refusal gets its status, and Resume gets a way
+to end a parked job as failed; the 32 copies of the edge tests get a named folder; R683's
+condition says "below 32" and names the shared lines, as R250 does; types that no plan or
+code produces are defined; about twenty tests that could not fail are replaced; stale text
+and counts are fixed (the fixtures' leaves are 68 at 32, not 59).
+
+**Area 11**
+
+- **R843. R67 holds for `first` of an empty list:** a value that is `null` as a whole goes
+  to `onEmpty`. R585's failure applies only to a `null` inside a value. It narrows R585.
+- **R844. A path that starts `item.value`, `item.parent` or `item.accumulator` always
+  counts as the stored form,** and "undecided" never changes the formatter script's exit
+  code or refuses a publish.
+- **R845. R601 reads "a native JSON Logic path",** not "a file path written in the
+  machine's own form". The wording is corrected.
+
+**Area 12**
+
+- **R846. R626 stands, and 32's presence guard is widened to accept a `judgement`
+  answer,** so `!= null` on an answer passes outside a renderer.
+- **R847. Three notices are written:** the `not_repeatable` note on a `detect` node that
+  claims `repeatable: true` on a closed-weight model; step 57a's rewrite extended, with a
+  notice, to `!(answer === true)` and to `missing` naming an answer; a rewriter notice on
+  each object-format agent node with a 31 `failIfEmpty` sentence, which could never fire
+  at 31 and is live at 32.
+
+**Area 13**
+
+- **R848. Step 54 runs before step 29a, on 31's names,** with a test of a wrapper around
+  a loop. Part 09 § 5 says so.
+- **R849. The gate deriver reads a public read model,** not the internal graph.
+
+**Area 14**
+
+- **R850. The reading list for the dev run gains a line for text written twice, and the
+  agent runs the same eight fictional notes with the old wording as a baseline,** on the
+  stand-in model, about 32 calls.
+- **R851. An instruction that step 49 leaves unchanged gets no notice, and
+  `markerSentence: not_sent` is the reason R290 asks for.**
+
+**Area 15**
+
+- **R852. A rerun compares an agent node's output only when the sent text is the same.**
+  Another day's prompt gives "cannot compare", as R696 has it for computed rows.
+- **R853. An element of a list input keeps nothing.** Part 08 § 7.4 is corrected. It
+  changes R179: a multi-file input no longer records each file's media type.
+- **R854. Record and package hashes stay in log lines.** R683's rule is of hashes of
+  values.
+
+**Area 16**
+
+- **R855. A release first reads the log and skips every kind that already has a delivery
+  entry, and the entry's write is retried and does not fail the run.**
+- **R856. Reading a log schedules no send while the engine is draining.**
+
+**Area 17**
+
+- **R857. The grid-table guard compares every character that is not a space, outside rule
+  lines and cell pipes,** and is measured again with symbols and with lists in cells. It
+  replaces R753's comparison of words. If it still trips on the converter's own tables the
+  point returns to the owner.
+- **R858. The stacked form of R755 applies to every table at 32, pipe tables too, and to
+  no older version.**
+- **R859. No failed-job message is sent once any document of that job was accepted for
+  sending.**
+- **R860. When documents are released only to the EMR and one held or blocked has a mail
+  kind, the link-only message is sent.**
+
+**Area 18**
+
+- **R861. The door reuses a republished version only when it is the package's latest and
+  was published against the models and editions the host serves now.** It narrows R775.
+- **R862. The door's list carries `republishedFrom`, and the script skips a version it
+  made itself.**
+- **R863. Resume checks the model version again** for a job parked or asleep across a
+  model swap.
+- **R864. Four small points:** the door carries the migration report as a byte copy of
+  the stored file (R782); the republish script prints no account id; step 51 runs in plan
+  26's place, after 57c, and part 09 § 5 is corrected; the dev-run checklist is filled
+  from the reviews file.
+
+**Area 19**
+
+- **R865. Existing tests whose records carry no version have their fixtures changed to
+  say 31, and are listed as turned.**
+- **R866. The stream's `no-cache,no-store` is accepted as it is.** It corrects R798.
+- **R867. The corpus's allow-list stays at the two ids the scenarios hold, and the test
+  also scans composed text for a concept's printed id.** Nine real ids are public in the
+  repository's fixtures, not two; they stay until Infoway answers (R264). The licence's
+  terms were not read.
+- **R868. Each fixture has one named scenario for its corpus record, and a successful log
+  read in the picker is not repeated until the picker is opened again.**
+
+**Area 20**
+
+- **R869. When the list has changed, the pin script goes on row by row and reports each
+  pin it left.** R826's check on each pin protects each account.
+- **R870. The back move does not require the 32 version to load.**
+
+Not checked by any reader: 32's code, since none exists; any host or browser behaviour;
+any dev or production fact; the content repository; the release workflows.
+
+### After the revisions of the second read, fifteen points, each as recommended (R871 to R885)
+
+All ten areas' plans were revised in place on 2026-12-27; each finding was checked against
+the code before it was applied, all were applied and none was found wrong. A last pass
+corrected the design's text and made the plans agree with each other. The runbook in
+`plan-46-lists-contracts-and-release.md` is 34 steps.
+
+**Measured for R850** (2026-12-27; 32 calls to the stand-in `gpt-5.6-sol`, none failed,
+fictional notes only, called as the R658 trial called it; the entry is in
+`model-trials.md`). Text written twice:
+
+| Shape | New wording, as step 49 leaves it (R658 trial) | Old wording, as 31 sent it | Old wording inside a 32 prompt |
+|---|---|---|---|
+| 1 | 1 of 8 | 0 of 7 | 0 of 7 |
+| 3 | 1 of 4 | 0 of 3 | 0 of 3 |
+
+One run of each, read by one agent: a direction, not a rate.
+
+**Measured for R857** (2026-12-27; a throwaway project,
+`/home/factory/Projects/M40/scratch-second-read/area17/guard/`; Markdig 0.41.3 from the
+local cache; generated fictional text; no service). The ruled wording needed two additions
+to work: a cell's leading list marker and its trailing hard-break backslash are also left
+out, and the stripping is done on the source before the render without grid tables.
+
+| Measure | Result |
+|---|---|
+| The reader's three faults and two repeat cases | trips on all |
+| 8,000 generated texts with symbols | an independent measure calls 2,256 faulty; the guard trips on 2,253; the other 3, read by hand, are false alarms of the measure |
+| 3,000 well-formed tables | passes 2,932; trips on 68 |
+| Of those, 2,358 with no table inside a cell | Markdig rendered 34 unfaithfully; the guard trips on exactly those 34 |
+| A numbered list in a cell | never the cause of a trip |
+| One decision on 50,101 characters | 4.5 ms on the server; the browser was not measured |
+
+- **R871. A larger trial runs before the owner chooses between keeping the instruction's
+  old line and removing it:** the eight notes five times in each of three arms, about 120
+  calls to the stand-in model on fictional notes. Until then the plans stay as ruled, with
+  the reading-list line.
+- **R872. The guard also leaves out a cell's leading list marker and its trailing
+  hard-break backslash.** The cost: a dropped cell that held only a list marker is not
+  seen. It completes R857.
+- **R873. Three points of plan 38 stand:** the guard's test on the writer's own tables
+  blocks when more than 2 in 100 trip; R754's log line is one for each drawing; a cell
+  whose `+` falls on a spanned column's edge is not planned for and is asked again with
+  the first real converted files.
+- **R874. Migrated rules that 32 newly refuses:** `!(answer === true)` is rewritten to
+  `=== false` and `!(answer === false)` to `=== true`, each with a notice; `missing`
+  naming an answer is left, with a notice; `!` over `=== null` is left as a refusal. It
+  narrows R847 for `missing`.
+- **R875. The `not_repeatable` note on a `detect` node is written only on a closed-weight
+  model.**
+- **R876. Two cases the gate rewriter leaves by hand:** in a package with a file whose
+  body cannot be read until its hand edits are made, step 56 removes no `if` and the
+  builder repeats the comparison by hand; a wrapper whose one child is itself an `if` node
+  that stays is left, with a hand-edit notice.
+- **R877. A job on a 32 package published on dev before a later plan changed its stored
+  form is refused at its start,** and "publish again" is the owner's action on dev.
+- **R878. Three points of plan 32 stand:** a rerun's extraction rows are written by the
+  run, in a step after the header (R691 as ruled); a failed seal of a rerun is not
+  retried, and the verdict shows `null` until the record is next read; the log line that
+  holds a row's hash on a write conflict stays (R854).
+- **R879. A release whose send went and whose log entry could never be written ends with
+  an operator alert and no delivery entry,** after five tries with a doubling wait from 5
+  seconds. The document is never sent a second time.
+- **R880. The daily sweep looks again and deletes any release reason whose job's text is
+  already dropped.** It completes R107 for the timing the second read found.
+- **R881. Three races and limits are accepted and written down:** a release that read the
+  job just before an account closure deleted it can still send once or write one stray
+  entry; a pin still on the old version after two model swaps is moved by hand; two
+  recorded owners of one package name make the door refuse the package.
+- **R882. For the eleven fixtures with no default scenario, the corpus takes the first
+  scenario by name that composes a deliverable,** and the eleven are listed in the pull
+  request. It changes R868.
+- **R883. The `no-store` proof on a real host moves to the owner's agent on dev when a
+  builder's machine cannot start the host.** The block on the scheduled job's re-check
+  stands, and returns to the owner if it fires.
+- **R884. The builder proposes the fictional 32 package for the runbook's dev and
+  production runs,** one that uses the model, the search service and the lookup, and the
+  owner names it. The detector and the converter stay unproved by that job, and the
+  runbook says so.
+- **R885. The lost-answer window in the pin script stays open and is said,** with a
+  `--skip` option for the operator.
+
+The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10). A point
+about today's Markdig was told to the owner and is not written here. Not checked: 32's
+code; any host or browser behaviour; any dev or production fact; whether Durable restarts
+an instance scheduled twice (plan 34 blocks on it); whether a builder's guard will match
+the measured one.

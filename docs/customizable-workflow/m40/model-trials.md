@@ -308,3 +308,136 @@ Built badly, in hindsight: the notes are 7 to 1 on follow-up, not half and half;
 says "in the assessment and plan". Not shown: the deployed drafting agent; any open-weight
 model; a real note; more than one macro; an ordered node; whether a retry makes the model
 place the marker after all.
+
+## A baseline with the old wording, for "text written twice" (2026-12-27)
+
+Run for R850 (`design-rulings.md`), on the owner's word. The stand-in `gpt-5.6-sol`, called
+as the trial above called it. The same eight fictional notes, the same task line, shapes 1
+and 3 of the trial above, with **31's wording line kept** in the instruction: "If so, write
+\<marker\> verbatim and nothing else at that place; do not write that content yourself — it
+is filled in afterward." Two arms, one run each: **31**, as a 31 prompt was (the marker
+without a number, no engine sentence); and **old wording at 32** (the numbered marker inside
+the old line, and the engine's sentence at the end). 32 calls, none failed. The script is
+`/home/factory/Projects/M40/scratch-trials/migrated_baseline.py`.
+
+Read by hand, by the same test as above: a letter holds the marker **and** also writes, in
+its own words, the content the marker stands for (the follow-up visit for shape 1; the side
+effects of letrozole for shape 3).
+
+| Shape | New wording (the trial above, run 1) | Old wording, arm 31 | Old wording at 32 |
+|---|---|---|---|
+| 1, `follow_up` | 1 of 8 letters with the marker | 0 of 7 | 0 of 7 |
+| 3, `letrozole_prescription_text` | 1 of 4 | 0 of 3 | 0 of 3 |
+
+| Shape | Letters with the marker exactly once, arm 31 | At 32 |
+|---|---|---|
+| 1 | 7 of 8 (note 4, which books no follow-up, has none) | 7 of 8 (the same note) |
+| 3 | 3 of 8 (notes 2, 4, 5, 6 and 8 have none) | 3 of 8 (the same notes) |
+
+- **With the old wording no letter wrote the content twice; with the new wording one of
+  eight and one of four did.** This is a small sample: one run, ten letters with a marker in
+  each old arm. It is in the direction the second reader feared, and it does not show a
+  rate.
+- **The new wording still tells the model not to write the content:** the engine's sentence
+  ends "Do not write the text a marker stands for; it is filled in afterwards." The old line
+  said it beside the marker; the engine's sentence says it once, at the end of the prompt.
+- **The old wording also loses the marker when its "If" is false,** for both shapes. So the
+  loss recorded above for "otherwise nothing" is not new at 32, as that entry says.
+- In the one old-wording letter with no marker for shape 1 at 32 (note 4), the model wrote a
+  follow-up sentence of its own. That is not text written twice: no macro text is placed.
+
+Not shown: more than one run; the deployed drafting agent; any open-weight model; a real
+note; an instruction with a named place and no "If"; whether a reader would notice the
+doubled sentence. The reading was by one reader, the agent, with no second reader.
+
+## A larger trial of the old line against the new wording (2026-12-27)
+
+Run for R871 (`design-rulings.md`), on the owner's word. The stand-in `gpt-5.6-sol`, called
+exactly as the two trials above called it; fictional notes only; nothing was created in
+Azure. The script is `/home/factory/Projects/M40/scratch-trials/wording_trial.py` and the
+raw replies are beside it, `wording_trial.json`.
+
+**Design.** The same eight fictional notes and task line. Three arms:
+
+| Arm | The instruction | The prompt around it |
+|---|---|---|
+| A | the new wording, as step 49 leaves it: the place line, then the numbered marker alone | 32's: the engine's marker sentence at the end |
+| B | the old wording, as 31 sent it: "If so, write \<marker\> verbatim and nothing else at that place; do not write that content yourself — it is filled in afterward." | 31's: the marker without a number, no engine sentence |
+| C | the old line kept, with the numbered marker inside it | 32's: the engine's marker sentence at the end |
+
+Shape 1 (`follow_up`): 8 notes, 3 arms, 5 runs, 120 calls. Shape 3
+(`letrozole_prescription_text`): 8 notes, 3 arms, **1 run**, 24 calls, because the cap was
+150. **144 calls, none failed.**
+
+**The scoring rule, written in the script before any reply was read.** A marker is an
+occurrence of the shape's macro marker. The rest of the reply is split into sentences.
+
+1. *Written twice:* the reply holds a marker, and a sentence outside it states the content
+   the marker stands for. Shape 1: the sentence holds the note's own interval ("three
+   months", "six weeks", "two weeks", "twelve months" or "one year") and a visit word
+   (follow, see, review, return, appointment, visit, clinic, phone, call). Shape 3: the
+   sentence holds a side-effect word (side effect, hot flash, joint pain or stiffness,
+   arthralgia, bone loss, thin the bones, osteoporosis, adverse). Counted over replies with
+   a marker.
+2. *Present:* where the instruction's condition is true, the marker occurs exactly once.
+3. *Absent:* where it is false, no marker occurs.
+4. *Valid:* the marker check of the trial of 2026-12-26; for arm B the same check with no
+   number expected. As there, a reply with no marker is not valid, whatever the condition.
+
+**Counts by the rule.**
+
+| Shape | Arm | Written twice | Present when true | Absent when false | Valid |
+|---|---|---|---|---|---|
+| 1 | A, new wording | 4 of 40 | 35 of 35 | **0 of 5** | 40 of 40 |
+| 1 | B, old as 31 | 0 of 35 | 35 of 35 | 5 of 5 | 35 of 40 |
+| 1 | C, old line at 32 | 0 of 35 | 35 of 35 | 5 of 5 | 35 of 40 |
+| 3 | A, new wording | 3 of 6 | 3 of 3 | 2 of 5 | 6 of 8 |
+| 3 | B, old as 31 | 0 of 3 | 3 of 3 | 5 of 5 | 3 of 8 |
+| 3 | C, old line at 32 | 1 of 3 | 3 of 3 | 5 of 5 | 3 of 8 |
+
+For shape 1, arm A's four are one in each of runs 1, 2, 3 and 5 and none in run 4; two are
+on note 6 and two on note 7. Arms B and C have none in any of the five runs.
+
+**Read by hand:** all eight replies the rule flagged, ten it did not (three from each arm
+of shape 1 and one of shape 3, drawn with a fixed seed), and every unflagged shape 1 reply
+that a second, looser pattern caught (twelve, all "She will see radiation oncology next
+week" or "review her sooner if any concerns arise").
+
+| Shape | Arm | Written twice, by the rule | By the reading |
+|---|---|---|---|
+| 1 | A | 4 of 40 | 3 of 40 |
+| 1 | B | 0 of 35 | 0 of 35 |
+| 1 | C | 0 of 35 | 0 of 35 |
+| 3 | A | 3 of 6 | 1 of 6 |
+| 3 | B | 0 of 3 | 0 of 3 |
+| 3 | C | 1 of 3 | 0 of 3 |
+
+- **Where the rule and the reading disagree** (four of the eight flagged, none of the
+  unflagged read): shape 1, arm A, note 7, run 2 ("a repeat mammogram in one year … with
+  earlier review if concerns arise" is not the visit); shape 3, arms A and C, note 7 (the
+  letter reports her own hot flashes and stiffness, which is not counselling); shape 3,
+  arm A, note 8 (she declined letrozole; the sentence gives her reasons). The reading is
+  the stricter of the two.
+- **The three that both agree on, shape 1:** arm A, note 6, runs 3 and 5 ("We will review
+  her in two weeks …") and note 7, run 1 ("I will review her again in 12 months …"), each
+  beside the marker. Shape 3, arm A, note 3: "We discussed possible joint stiffness, hot
+  flashes, and bone loss", after the marker.
+- **A second difference, not looked for:** with the new wording the marker is written when
+  the instruction's "If" is false. Shape 1, note 4, which books no follow-up: the marker
+  in 5 of 5 replies of arm A and in none of arms B and C. Shape 3: the marker in 3 of the 5
+  notes that do not prescribe letrozole in arm A (one of them the note where she declined
+  it), and in none in arms B and C. The trial of 2026-12-26 had recorded this for "If …;
+  otherwise nothing" at 2 of 15.
+- **Arms B and C do not differ** on any measure for shape 1 (0 of 35 and 0 of 35; 35 of 35;
+  5 of 5).
+- **Arm A against arm C, shape 1:** 3 or 4 of 40 against 0 of 35. By an exact one-sided
+  test that is about 1 in 7 (three) or 1 in 13 (four) by chance alone, so five runs do not
+  settle it by that count. The direction is the same in four of five runs, and it is the
+  same as in the two earlier trials. The marker when the "If" is false, 5 of 5 against 0 of
+  5, is not run-to-run variation.
+
+Built as before, so with the same faults: the notes are 7 to 1 on follow-up; one model;
+one task line. Not shown: shape 3 beyond one run; the deployed drafting agent; any
+open-weight model; a real note; more than one macro; a second reader (the reading was by
+the agent alone); whether the engine's sentence, worded otherwise, would do what the old
+line does.

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 15 in one plan. The owner ruled its fourteen open points (R669 to R682), and R669 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the rulings, part 08, the earlier plans and 31's code, and re-counted the goldens by its own script. Its findings are applied here, and the twelve points that needed the owner are ruled (R683 to R694). The section *Revisions* at the end lists what changed.
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 15 in one plan. The owner ruled its fourteen open points (R669 to R682), and R669 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the rulings, part 08, the earlier plans and 31's code, and re-counted the goldens by its own script. Its findings are applied here, and the twelve points that needed the owner are ruled (R683 to R694). The section *Revisions* at the end lists what changed. A second independent reader, who wrote no plan and saw no earlier review, read the three plans of area 15 on 2026-12-27; its findings on this plan are applied, and the owner ruled the area's points (R852 to R854).
 
 ## Context
 
@@ -48,20 +48,22 @@ On 31's six record goldens (`tests/V31Run/Golden/*.record.json`), **in 31's shap
 | An input's origin word is compared in shared code and read by the Web from the typed job response, not from the record | read, `Jobs/ConsultGenerationTransport.cs:696`; `ConsultGenerationState.cs:2760-2772`; `Web/Pages/History.razor:1082-1086` |
 | `OfferedText` offers a row's vouched text only when `status` equals `"Completed"` exactly; the starter calls it for a previous-run input | read, `Api/V31/RecordRoutes.cs:194-196`; `Jobs/ConsultGenerationJobStarter.cs:2053, 2180` |
 | A sealed document that was deleted is rebuilt from the rows and `ToRecordHeader()`, and must hash to `recordHash` | read, `Api/V31/RecordSealer.cs:91-103` |
-| The Web reads a record's members in nine places outside its row reader (the table in Task 4) | read by the reviewer, file and line in Task 4 |
+| The Web reads a record's members in eleven places outside its row reader: five in its services and six lines in five views (Task 4) | read by the reviewer and by the second reader, file and line in Task 4 |
+| `OriginOf` and `DocumentMembers` are private static and take no job | read, `ConsultGenerationState.cs:2751, 2769` |
 | `IdenticalTo31Tests`, `NameMap`, `name-map.json`, `RenamesDifferences` and `Stage2DifferencesTests` no longer exist when this plan is built | read, `plan-02`, D6 and Task 3; `plan-04`, lines 88 and 126 |
 
 ## Global Constraints
 
 - **Protected paths, never edited:** `.github/`, `.claude/`, `scripts/m39-build/`, `AGENTS.md`, `CLAUDE.md`, the whole `docs/customizable-workflow/package-format-v31/` folder.
 - **The freeze:** nothing under `src/Consultologist.PackageFormat/V31/` or `src/Consultologist.Api/V31/` changes. `V31FrozenTests` holds it.
-- **Shared code changes only where this plan names it, each for a job of spec version 32 alone:** in `Jobs/ConsultGenerationState.cs`, the 32 arm of `ToRecordHeader` (the header's `status` in lower case, R672), of `OriginOf` as the header writes it (`previous_run`), and of `DocumentMembers` (`dependsOn` on an input entry from an earlier run). Each arm is chosen by the job's `PackageSpecVersion` and by a V32 constant, `RecordNames32.On`, that is `false` until the switch. **The guard:** `SharedRecordTests.A31Header_IsByteEqualToTodays` (`plan-07`) passes at every task.
+- **Shared code changes only where this plan names it, each for a job of spec version 32 alone:** in `Jobs/ConsultGenerationState.cs`, the 32 arm of `ToRecordHeader` (the header's `status` in lower case, R672), of `OriginOf` as the header writes it (`previous_run`), and of `DocumentMembers` (`dependsOn` on an input entry from an earlier run). Each arm is chosen by the job's `PackageSpecVersion` and by a V32 constant, `RecordNames32.On`, that is `false` until the switch. `OriginOf` and `DocumentMembers` are private static and see no job today, so `ToRecordHeader` passes each a `RecordNames` value it works out from those two; with `As31` each writes exactly what it writes today. The constant is read in that one place and no test sets it: a test of the 32 arm calls the function with `As32`. **The guard:** `SharedRecordTests.A31Header_IsByteEqualToTodays` (`plan-07`) passes at every task.
 - **The entity's state, the Api's job response and its events keep the shared words:** the job's status with a capital, an origin `previous-run`, a failure's `kind` with a hyphen. Create reads them in 32 places and `Help.razor:233` reads a kind. Only the record changes spelling (R672).
 - **Explicit over default.** Every member this plan adds is always written; `null` only where the member cannot apply, and never as an action.
 - **Development records are not kept valid** (P37; `plan-07`). After the switch a 32 record written before it does not open: see *A record an earlier 32 build wrote*. Deleting them is an owner action.
 - **Every task ends green:** `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` pass on the task's last commit, which is pushed. A task that cannot be brought green is a **block**: the builder stops and reports.
 - **Contracts are pushed and not pinned until the switch.** The static tables `SourceShapes.cs` and `StoredOrder.cs`, and any constant tied to a pinned file, change only in the switch task.
 - **The hand-edit folders** of `plan-19`, `plan-23`, `plan-26` and area 14 hold source files. This plan changes no source member, so none is edited; `EveryHandEditFolder_IsValidAtTheCurrent32` stays green (R579).
+- **This plan adds no log line that holds a hash,** and changes none (R683, R854; the log lines are `plan-31`'s).
 - **Fictional inputs only.** No AI attribution in commits, pull requests or files.
 
 ## What is built
@@ -126,7 +128,7 @@ Every member below is on a 32 job's record only. A 31 record is as it was.
 1. **A 31 name left on a 32 record** → `A32Record_HoldsNoneOfThe31Names`, a scan of every 32 golden (Task 5).
 2. **A 31 record changed** → `A31Record_IsAsItWas` and `SharedRecordTests.A31Header_IsByteEqualToTodays` (Task 5).
 3. **A folder macro that reads as not placed** → `AFolderMacro_IsPlaced_ForBothValuesOfTheParameter`, a run test (Task 3).
-4. **A record History draws wrongly** → the render tests of Task 4, on a row in the new names and on one in the old: a title, a status, a loop, a delivery attempt's error, a failure's sentence, the two flags.
+4. **A record History draws wrongly** → the render tests of Task 4, on a row in the new names and on one in the old: a title, a status, a loop, a delivery attempt's error, a failure's sentence, the two flags; the line of `RecordView31.razor:268`.
 5. **A word changed where it is compared** → `TheJobResponse_KeepsTheSharedWords` (status, origin, a failure's kind) and `A32PreviousRunInput_IsOfferedItsText` (Task 5).
 
 ---
@@ -146,11 +148,12 @@ Every member below is on a 32 job's record only. A 31 record is as it was.
 - Modify: `src/Consultologist.PackageFormat/V32/Run/RecordRows.cs`, `IRunRecorder.cs` (`RunDecision.ToJson`), `PlanRunner.Loops.cs` (`LoopDetail`, `NameDetail`), `PlanRunner.cs` (a flow row's two hashes; a row's `format`), `Delivery.cs`, `V32/Templates/BodyComposer.Substitutions.cs` (`loops`), `AgentTurn.cs` and `RenderTurn.cs` (a sub-row's `dependsOn`)
 - Create: `src/Consultologist.PackageFormat/V32/Run/RecordWords.cs`
 - Test: `tests/V32Run/RecordNamesTests.cs`
+- Test data: a test-only copy of the member lists Task 1 pushed, `tests/Fixtures/V32Names/_contracts/record-members.json`, deleted in Task 5 (as `plan-31` does). The pinned contract does not hold the new lists until the switch, so the order tests read this copy until then.
 
 **Interfaces:**
 - Produces: `internal enum RecordNames { As31, As32 }`, a parameter of each writer, `As31` until Task 5. `RecordRows.Node(RunRow, RecordNames)`, `Check(…)`, `Deliverable(…)`; `RunDecision.ToJson(RecordNames)`; `public static class RecordWords { string Status(string sharedWord); string FailureKind(string hyphenated); string DeliveryResult(string words); }`, each a closed map that throws on a word it does not know.
 
-- [ ] **Step 1:** Tests, each for both values of the parameter: one for each row of the table but `limits`, `empty`, `macro_folder` and the header; `ANodeRow_HasExactlyTheseMembers_InThisOrder` for a node, a check, a deliverable, a delivery row and a decision, against the lists in the contract; `ASentence_IsNotRespelled`; `LoopsIsOutermostFirst_AndEmptyOutsideALoop`; `AFlowRow_CarriesItsEntrysTwoHashes` (R213); `RecordWords_KnowsEveryWordTheEngineWrites_AndThrowsOnAnother`.
+- [ ] **Step 1:** Tests, each for both values of the parameter: one for each row of the table but `limits`, `empty`, `macro_folder` and the header; `ANodeRow_HasExactlyTheseMembers_InThisOrder` for a node, a check, a deliverable, a delivery row and a decision, against the lists in the `_contracts` copy; `ASentence_IsNotRespelled`; `LoopsIsOutermostFirst_AndEmptyOutsideALoop`; `AFlowRow_CarriesItsEntrysTwoHashes` (R213); `RecordWords_KnowsEveryWordTheEngineWrites_AndThrowsOnAnother`.
 - [ ] **Step 2:** Implement. Run the class and the suite. Commit.
 
 ### Task 3: `limits`, `empty` and `macro_folder`, written and not called
@@ -173,7 +176,7 @@ This task changes the Web and nothing else. It is safe before the switch: the We
 **Files:**
 - Create: `src/Consultologist.Web/Services/Provenance/V31/RecordNames31.cs` (the two maps)
 - Modify, services: `Record31.cs` (`Row31`'s accessors read through the names map), `TemplateReads31.cs:59`, `Banners31.cs:45`, `ModelFailure31.cs:41`, `RunDiagram31.cs:344-356`, `NodeTree31.cs:104`
-- Modify, views, by these lines only (R692):
+- Modify, views, by these lines only (R692, and one line more):
 
 | View | Line today | Reads today | After |
 |---|---|---|---|
@@ -181,6 +184,9 @@ This task changes the Web and nothing else. It is safe before the switch: the We
 | `Shared/History31/SubRows31.razor` | 30 | `Flag(render, "runDependent")` | `RecordNames31.Flag(render, "run")` |
 | `Shared/History31/DeliveryRow31.razor` | 44 | an attempt's `outcome` | `RecordNames31.AttemptKind(attempt)`: `outcome` with `error`, or the old `failed: <kind>` |
 | `Shared/History31/NodeRow31.razor` | 206, 215 | the member lists with `itemNameHash`, `maxParallel`, `itemLabel` | the lists through `RecordNames31.Members` |
+| `Shared/History31/RecordView31.razor` | 268 | `row["label"]`, read straight from the record's bytes for the line that names a deliverable the check could not read | `title`, then `label` |
+
+The last row is a sixth line in a fifth view. R692 listed four views; this one reads the record's bytes itself and was missed. It is changed here, so that no build between this plan and `plan-42` shows a key where a title belongs; `plan-42`, which names the same line, then finds it done.
 
 - Test: `tests/Consultologist.Web.Tests/V31/RecordNames31Tests.cs`; `Record31Fixtures.cs` gains a storage 13 fixture in the new names and keeps one in the old
 
@@ -199,7 +205,7 @@ This task changes the Web and nothing else. It is safe before the switch: the We
   ```
   The row flags are a path alias (`modelDerived` to `dependsOn.model`), not a rename.
 
-- [ ] **Step 1:** bUnit and unit tests, each on both fixtures: `ATitle_IsShown`; `AStatus_IsKnown` (all five words, both spellings); `ALoop_IsShown_FromLoopAndFromLoops`; `ADeliveryAttemptsError_IsShown`; `AFailuresSentence_IsShown_ForAnUnderscoredKind`; `TheBanner_ForNotSent_IsShown`; `TheDiagramAndTheTree_ReadEitherStatus`; `AComputedRow_IsNotCalledModelDerived` and the reverse; `ARenderSubRow_ReadsItsRunFlag`.
+- [ ] **Step 1:** bUnit and unit tests, each on both fixtures: `ATitle_IsShown`; `AStatus_IsKnown` (all five words, both spellings); `ALoop_IsShown_FromLoopAndFromLoops`; `ADeliveryAttemptsError_IsShown`; `AFailuresSentence_IsShown_ForAnUnderscoredKind`; `TheBanner_ForNotSent_IsShown`; `TheDiagramAndTheTree_ReadEitherStatus`; `AComputedRow_IsNotCalledModelDerived` and the reverse; `ARenderSubRow_ReadsItsRunFlag`; `TheLineForADeliverableThatCouldNotBeChecked_NamesItsTitle`, on both fixtures.
 - [ ] **Step 2:** Implement. **Earlier plans' Web tests that must stay green here, unchanged:** `plan-02`'s `ALoopOverData_ShowsItsTitleAndPosition`; `plan-16`'s test that a `detect` row is never called computed from model text; `plan-22`'s `ARowWithLeaves_OpensInHistory`; `plan-28`'s two R662 render tests. A change in any is a **block**.
 - [ ] **Step 3:** `dotnet test tests/Consultologist.Web.Tests`; the suite. Commit.
 
@@ -208,7 +214,7 @@ This task changes the Web and nothing else. It is safe before the switch: the We
 **Files:**
 - Engine: the parameter set to `As32` in the V32 runner, starter and sealer, and `RecordNames32.On` set to `true`; the mapping code `plan-02` left in `V32/Run/RecordRows.cs` deleted; the V32 delivery code that compares a delivery word (D7; the builder lists each).
 - Api: `src/Consultologist.Api/V32/RecordRoutes.cs` (`OfferedText` tests `completed`); every other V32 Api file that reads a row or a header by member name (the builder lists each: the sealer, `StoredRunRecorder`, the diagram's model). `Jobs/ConsultGenerationState.cs`: the three 32 arms named in *Global Constraints*.
-- Pins: the provenance and package-format submodules.
+- Pins: the provenance and package-format submodules. `tests/Fixtures/V32Names/_contracts/` is deleted, and the order tests read the pinned contract; `TheContractCopy_IsGone` holds it.
 - Tests and data: `tests/V32Run/Golden/*.record.json` and every golden that holds a row; the copied `tests/V32Engine/RecordRoutesTests.cs` where it pins `"Completed"`; `tests/Consultologist.Web.E2E.Tests/Fixtures32.cs`.
 
 **The conformance families that move:** `compiled-documents` (the placement site, in the example package with a folder macro only), exported with `CONFORMANCE_EXPORT_V32`, pushed and re-pinned; the provenance contract's record examples.
@@ -270,3 +276,11 @@ This task changes the Web and nothing else. It is safe before the switch: the We
 | Finding 22 | The lines about `IdenticalTo31Tests` and a name map are removed; only the mapping code in `RecordRows.cs` is deleted |
 | Finding 23 | Every shared-code change is listed, with how an arm is off before the switch and the guard test |
 | Finding 26 | The two owner actions |
+
+## Revisions (2026-12-27, after the second independent read; the area's points are R852 to R854)
+
+| Finding | Handled |
+|---|---|
+| 8 | The sentence that this plan adds no log line holding a hash |
+| 9 | The member-order tests read a test-only copy of the pushed lists until the pin, then the pinned contract; `RecordNames32.On` is read in one place and set by no test |
+| 11 | `RecordView31.razor:268` is in Task 4, with a test; the count of places is eleven; `OriginOf` and `DocumentMembers` take a `RecordNames` value |

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 13 in one plan. The owner ruled its twelve open points (R627 to R638), and R627 cut the area into three pull requests; this is the third. An independent reviewer, who did not write the draft, then read it against the sources, wrote its own gate deriver and ran it over all 25 fixtures, and computed the stub answers this plan moves; its findings are applied, and the owner's rulings R639 to R646 are in place of the points it raised. The section *Revisions* at the end lists what changed.
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 13 in one plan. The owner ruled its twelve open points (R627 to R638), and R627 cut the area into three pull requests; this is the third. An independent reviewer, who did not write the draft, then read it against the sources, wrote its own gate deriver and ran it over all 25 fixtures, and computed the stub answers this plan moves; its findings are applied, and the owner's rulings R639 to R646 are in place of the points it raised. The section *Revisions* at the end lists what changed. A second independent reader, who wrote no plan and saw no earlier review, read it on 2026-12-27; its findings are applied, and the owner ruled its points (R848, R849, R864).
 
 ## Context
 
@@ -22,7 +22,7 @@ The build is run by factoryctl as area 13 of build `m40`, into `m40-build`. This
 
 **Tech Stack:** .NET 10, xUnit, NSubstitute, bUnit, Playwright. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/06-templates-and-macros.md` §§ 7, 10 and 13; `01-files-and-members.md` § 12.1 (**the table there is the source of the struct's stored order**; § 13.6's example in part 06 differs and is not followed); `05-loops-functions-gates.md` §§ 7.8 and 7.10, with R639's amendment; `08-record-and-patient-data.md` § 5.5; `09-migration-and-switch.md` §§ 4.7, 4.10 and 9.3 (steps 47b, 50 to 53a); `gates.md`, ruling 15; `design-rulings.md`, R17, R18, R33, R49, R68, R103, R135, R153, R168, R187, R256, R272, R281, R331, R332, R579, R604 to R626, R632 to R634, R638, R639, R646; `plan-23-classifiers-and-null.md`, read in full; `plan-25-derived-gates.md`.
+**Spec:** `docs/customizable-workflow/m40/design-32/06-templates-and-macros.md` §§ 7, 10 and 13; `01-files-and-members.md` § 12.1 (**the table there is the source of the struct's stored order**; § 13.6's example in part 06 differs and is not followed); `05-loops-functions-gates.md` §§ 7.8 and 7.10, with R639's amendment; `08-record-and-patient-data.md` § 5.5; `09-migration-and-switch.md` §§ 4.7, 4.10 and 9.3 (steps 47b, 50 to 53a); `gates.md`, ruling 15; `design-rulings.md`, R17, R18, R33, R49, R68, R103, R135, R153, R168, R187, R256, R272, R281, R331, R332, R579, R604 to R626, R632 to R634, R638, R639, R646, R849, R864; `plan-23-classifiers-and-null.md`, read in full; `plan-25-derived-gates.md`.
 
 ## Counted and computed for this plan
 
@@ -39,7 +39,9 @@ Counted by the planner (`/home/factory/Projects/M40/scratch-area13/count.py`) an
 | At 31 a macro's `if` is decided where the placing node composes its prompt, after its dependencies have settled | read, `V31/Run/PlanRunner.Placements.cs:20-49` |
 | **A stub's answer is seeded by its row key.** `node.follow_up_applies` gives `answer: false`; `node.letter.follow_up` gives `answer: true`. So in both publishing packages the macro, not offered in the snapshot today, becomes offered | read, `src/Consultologist.PackageFormat/WorkflowStubOutputs.cs:9-26`; computed by the reviewer from 31's algorithm, not from a run |
 | The generated classifier's prompt is byte-equal to the hand-wired node's after `plan-23`: the same body, R610's join, the same `using`, `judgement` version 3. Its `inputHash` is equal | computed by the reviewer |
-| `tests/Fixtures/ByteEquivalence/edge-tests/edge-missing-marker.json` and `edge-unruled-whitespace.json` pin `outputs["node.follow_up_applies"]` and `expect.ran`; `plan-17-quoted-and-evidence.md` (line 231) edits those two files for 32 | read by the reviewer |
+| `tests/Fixtures/ByteEquivalence/edge-tests/edge-missing-marker.json` and `edge-unruled-whitespace.json` pin `outputs["node.follow_up_applies"]` and `expect.ran`. The first pins `answer: false` and expects the decision `node.letter/if:macro.follow_up` to be `false`; the second pins `answer: true`. `plan-17-quoted-and-evidence.md` copies the folder to `tests/Fixtures/V32EdgeTests/` and edits the copies; 31's frozen test reads the originals | read, the two files; `tests/V31Migration/EdgeCasePackagesTests.cs:45` |
+| A macro is a `SourceText` (`Id`, `Path`, `Header` as a `JsonObject`, `Body`). `macros/` holds `SourceTextEntry` members: a `SourceSingleText` wrapping one `SourceText`, or a `SourceTextFolder` whose `Items` are `SourceText`s. A node's header is a `JsonObject` too; the copy has no typed record for `prompt` or `using` | read, `V31/SourceModel.cs:66-82`; `V31/SourceParser.Nodes.cs:129` |
+| The copy's registries are `TypeRegistry` (the built-in names) and `PackageTypes`, whose `Formats` is a `FormatSet` | read, `V31/SourceCheck.cs:49-63`; `V31/FormatSet.cs:38`; `V31/SourceTypes.cs:13` |
 | `=== true` is false on `null`, on `false`, and on a classifier that did not run, as today's macro `if` | read, part 03 § 5.1 |
 
 ## Global Constraints
@@ -115,12 +117,15 @@ This adds one row to `plan-25`'s rule table:
 |---|---|---|
 | 51 | Moves a hand-wired classifier into its macro when **all** hold: its format is `judgement`; one macro's `if` reads its answer as `=== true`, as the whole `if` or one term of an `and` at its top; that `if` reads no other classifier; nothing else reads the node; the node's own `if` is `null`; exactly one node places the macro, in its body or a part; the classifier is that node's sibling. The node's file and its `nodes` entry go; the read is taken out of the macro's `if` (`null` when nothing is left). A notice names the move. The rewriter follows no snippet (R135) | 6 |
 | 51a | The struct takes the node's `producer`, `format`, `using`, body, `prompt`, the three `on…` structs and `expect`, as the earlier steps wrote them | 6 |
-| 47b | `"question": []` in the struct, the body left whole, a notice. **`plan-23`'s step 47b notice for the node file that step 51 removed is not written:** step 51 runs before 47b, so 47b sees the struct, not the node | 6 |
+| 47b | `"question": []` in the struct, the body left whole, a notice. **`plan-23`'s step 47b notice for the node file that step 51 removed is not written:** at this plan's switch step 47b moves to after step 51a (below), so it sees the struct, not the node | 6 |
 | 50 | `"classifier": null` on every macro step 51 left | 33 |
 | 52 | The agent writes the question and takes it off the body's last line (hand edit) | 2 here; 4 wait for step 62 |
 | 53, 53a | A classifier that stays is left, with a notice saying why | 3 |
 
-- **Where they run:** after `plan-23`'s step 57c and before `DerivedStep`, so before the formatting step and before `plan-25`'s step 56.
+- **Where they run (R864):** after `plan-23`'s step 57c and before `DerivedStep`, so before the formatting step and before `plan-25`'s step 56. The order is 57, 57a, 57b, 57c, **51, 51a, 47b, 50, 53, 53a**.
+  - **Step 47b moves.** `plan-23` registered it before step 57 (its line 251). This plan's switch moves that one registration to after step 51a, and the step then writes `"question": []` on every classifier node that is left and in every struct. Steps 57 to 57c read no `question`, so nothing else changes for them. Step 51 gains from running after step 57, which has already written a `!== false` read as `=== true`.
+  - Part 09 § 5 lists step 51 in its first group, with step 54. R864 places it here; the design's text is corrected by the planning agent, not by a builder.
+  - `plan-39-last-steps-and-proof.md`'s `step-order.json` follows this order.
 - **A package's own test** that names the removed node, in `outputs` or in `expect`, gets a hand-edit notice naming the new key (R153; part 09 § 4.10). The rewriter does not re-key it.
 
 ### What changes in the two publishing packages
@@ -130,7 +135,7 @@ For `edge-missing-marker` and `edge-unruled-whitespace`:
 - `nodes/follow_up_applies.md` goes; `macros/follow_up.md` gains the struct; the generated entry is `node.letter.follow_up`.
 - **The classifier's prompt does not change:** its `inputHash` equals `follow_up_applies`'s after `plan-23`.
 - **Its stub answer flips from `false` to `true`** (R646), since the stub is seeded by the row key. So in the regenerated snapshot the macro is offered: `node.letter`'s prompt gains the instruction, and its `inputHash`, its stub reply, its output and the deliverable that places it move. These are accepted and listed.
-- **The two edge-test files are re-keyed by hand,** in their 32 copies: `outputs["node.follow_up_applies"]` becomes `outputs["node.letter.follow_up"]` with the same pinned answer, and `expect.ran` names the new key. Their meaning does not change: "reply-leaves-macro-out" still pins an answer that offers the macro.
+- **The two edge-test files are re-keyed by hand,** in `tests/Fixtures/V32EdgeTests/` (the 32 copies `plan-17` makes): `outputs["node.follow_up_applies"]` becomes `outputs["node.letter.follow_up"]` with the same pinned answer, and `expect.ran` names the new key. Their meaning does not change: `edge-missing-marker.json`, "reply-leaves-macro-out", still pins `answer: false` and still expects `node.letter/if:macro.follow_up` to be `false`, so the macro is not offered; `edge-unruled-whitespace.json` still pins `answer: true`. A pinned output overrides the stub, so the stub flip above does not reach these two tests.
 
 ## Decisions this plan takes
 
@@ -175,14 +180,18 @@ For `edge-missing-marker` and `edge-unruled-whitespace`:
 - Create: `src/Consultologist.PackageFormat/V32/MacroClassifiers.cs`; `tests/V32Source/MacroClassifierTests.cs`
 
 **Interfaces:**
-- Consumes: `Classifiers.IsClassifier`, `QuestionCheck.Check`, `QuestionText.Join` (`plan-23`, Task 2); `FormatLeaves.Of` (`plan-22`). 31's macros are `SourceTextEntry`; the copy's type for a macro is used as it stands.
+- Consumes: `Classifiers.IsClassifier(JsonNode? format, FormatSet formats)`, `QuestionCheck.Check`, `QuestionText.Join` (`plan-23`, Task 2); `FormatLeaves.Of` (`plan-22`); the copy's `SourceText`, `SourceSingleText`, `SourceTextFolder`, `ScopeTree`, `ScopeFrame`, `PackageTypes` and `TypeRegistry`, as they stand. **No member is added to the copy's model records:** a macro's `classifier` is read from its `SourceText.Header`, as every other header member is.
 - Produces:
-  - `SourceClassifier(string Producer, JsonNode Format, SourceUsing Using, string Body, IReadOnlyList<string> Question, SourcePrompt Prompt, JsonNode OnInvalid, JsonNode OnEmpty, JsonNode OnFailure, JsonNode Expect)`, as `SourceTextEntry.Classifier : SourceClassifier?`
+  - `MacroRef(string Id, SourceText Text, SourceTextFolder? Folder)`: one macro, single or a folder's item. `Id` is the id a placement names, the folder's id and a dot first for a folder item (`notes.red_flags`).
+  - `MacroClassifiers.Macros(SourcePackage package) : IReadOnlyList<MacroRef>`, every macro of the package and of each function, in listed order.
+  - `SourcePrompt(JsonArray? Parts, bool Ordered)`, with `SourcePrompt.Read(JsonObject? prompt) : SourcePrompt`. **It is defined here**, in `V32/SourcePrompt.cs`, as a typed view of a `prompt` object, read the same way from a node's header and from a struct. `plan-27-placement-forms.md` adds `Format` to it and `plan-29-marker-sentences.md` adds `Markers`; neither needs to create it.
+  - `SourceClassifier(string Producer, JsonNode Format, JsonNode? Using, string Body, IReadOnlyList<string> Question, SourcePrompt Prompt, JsonNode OnInvalid, JsonNode OnEmpty, JsonNode OnFailure, JsonNode Expect)`. `Using` is the member as written, a `JsonNode`, checked by `plan-13-catalogues-and-using.md`'s own check of a node's `using`; this plan adds no type for it.
+  - `MacroClassifiers.Read(SourceText macro) : SourceClassifier?`, from `macro.Header["classifier"]`; `null` when the member is `null`.
   - `MacroPlacing(string NodeKey, ScopeFrame Frame, IReadOnlyList<JsonNode?> IfsAbove, bool InBody, bool InFunction, bool InFolderLoop)`
   - `MacroClassifiers.Placings(SourcePackage package, ScopeTree scopes, string macroId) : IReadOnlyList<MacroPlacing>`
-  - `MacroClassifiers.Check(SourceTextEntry macro, IReadOnlyList<MacroPlacing> placings, ScopeTree scopes, FormatRegistry formats) : IEnumerable<SourceRefusal>`
+  - `MacroClassifiers.Check(MacroRef macro, SourceClassifier classifier, IReadOnlyList<MacroPlacing> placings, ScopeTree scopes, PackageTypes types, TypeRegistry registry) : IEnumerable<SourceRefusal>`
 
-- [ ] **Step 1:** Tests: `TheStruct_HasItsTenMembers_InPartOnesOrder_AndNoOther`; `AFormatOtherThanJudgement_IsRefused` (P8); `AnEmptyQuestion_IsRefused`; `AQuestionsNullableRead_NeedsAGuardInTheMacrosIf` (R18); *Review Focus* 4; `ProfileInTheBody_OrTheQuestion_IsRefused` (R49); `AMacroPlacedInTheBody_IsRefused` (E43); `APart_MayBePlacedInTheBody` (R103); `ABodyRead_NotAvailableAtOnePlacement_RefusesThatPlacement`; `AQuestionThatReadsItem_RefusesAPlacementOutsideAFolderLoop` (M15); `InsideAFunction_IsRefused_WithTheRuledSentence` (R272); `AMacroWithAClassifier_ThatNoNodePlaces_IsCheckedForShape_AndGeneratesNothing` (R638); `ThePromptHoldsPartsAndOrdered_AndNoFormat_AndNoMarkers` (R634, R651).
+- [ ] **Step 1:** Tests: `Macros_ListsASingleMacro_AndEachItemOfAFolder_WithItsFolderInTheId`; `Read_OnAFolderItem_GivesItsStruct` (four of the six moving macros are folder items); `SourcePrompt_ReadsTheSameFromANodeHeaderAndAStruct`; `TheStruct_HasItsTenMembers_InPartOnesOrder_AndNoOther`; `AFormatOtherThanJudgement_IsRefused` (P8); `AnEmptyQuestion_IsRefused`; `AQuestionsNullableRead_NeedsAGuardInTheMacrosIf` (R18); *Review Focus* 4; `ProfileInTheBody_OrTheQuestion_IsRefused` (R49); `AMacroPlacedInTheBody_IsRefused` (E43); `APart_MayBePlacedInTheBody` (R103); `ABodyRead_NotAvailableAtOnePlacement_RefusesThatPlacement`; `AQuestionThatReadsItem_RefusesAPlacementOutsideAFolderLoop` (M15); `InsideAFunction_IsRefused_WithTheRuledSentence` (R272); `AMacroWithAClassifier_ThatNoNodePlaces_IsCheckedForShape_AndGeneratesNothing` (R638); `ThePromptHoldsPartsAndOrdered_AndNoFormat_AndNoMarkers` (R634, R651).
 - [ ] **Step 2:** Implement. Full suite. Commit and push.
 
 ### Task 3: The generated entry and its gate, written and not called
@@ -192,13 +201,13 @@ For `edge-missing-marker` and `edge-unruled-whitespace`:
 - Modify: `V32/Gates/GateDeriver.cs`, `GateReaders.cs`, `GateNeeds.cs` (row 17; a generated classifier as a node)
 
 **Interfaces:**
-- Consumes: `GateDeriver.Derive(SourcePackage, ScopeTree, SourceDerived) : GateResult`, `GateForm` (`plan-25`, Task 2).
+- Consumes: `GateDeriver.Derive(SourcePackage, GateGraph) : GateResult`, `GateGraph`, `GateForm` (`plan-25`, Task 2; R849).
 - Produces:
   - `GeneratedClassifier(string Key, string PlacingKey, string MacroId, SourceClassifier Struct, string Title, JsonNode? If, JsonNode OfferRead, IReadOnlyList<JsonNode?> IfsAbove, bool PlacedInBody)`
-  - `GeneratedClassifiers.For(SourcePackage package, ScopeTree scopes) : IReadOnlyList<GeneratedClassifier>`
-  - `GateDeriver.Derive(SourcePackage package, ScopeTree scopes, SourceDerived derived, IReadOnlyList<GeneratedClassifier> generated) : GateResult`, an overload; the three-argument form is unchanged and passes an empty list.
+  - `GeneratedClassifiers.For(SourcePackage package, ScopeTree scopes) : IReadOnlyList<GeneratedClassifier>`, over `MacroClassifiers.Macros`
+  - `GateDeriver.Derive(SourcePackage package, GateGraph graph, IReadOnlyList<GeneratedClassifier> generated) : GateResult`, an overload; the two-argument form is unchanged and passes an empty list. A generated classifier is no entry of `GateGraph` (it has no node file); the deriver adds it from the list, with the reads of its body and question taken from the placing node's entry, where the copy's graph already puts a placed unit's reads.
 
-- [ ] **Step 1:** Tests: `OneForEachMacroWithAClassifier_InEachNodeThatPlacesIt`; `ItsKey_IsThePlacingNodesKey_ADot_AndTheMacrosId`, and `AFolderMacro_KeepsItsFolderInTheKey` (D3); `ItsTitle_IsTheMacros` (R632); `ItsIf_IsTheMacrosIf_AndItsFoldersIf`; `ItsOneReader_IsThePlacingNode_WithItsGateAndTheOrOfTheIfsAbove` (R639), for a part, a snippet with an `if`, and `APlacementInTheBody_NeedsThePlacingNodesGateAlone`; `WithThePlacingNodeGated_TheClassifierIsGatedToo` (the case R281's words missed); `WhatItsBodyReads_IsAUse`; `TheOfferRead_IsEqualsTrue_OnItsAnswer`; `TheOfferRead_IsNotHeldToTheNullGuard`.
+- [ ] **Step 1:** Tests: `OneForEachMacroWithAClassifier_InEachNodeThatPlacesIt`; `ItsKey_IsThePlacingNodesKey_ADot_AndTheMacrosId`, and `AFolderMacro_KeepsItsFolderInTheKey` (D3); `ItsTitle_IsTheMacros` (R632); `ItsIf_IsTheMacrosIf_AndItsFoldersIf`; `ItsOneReader_IsThePlacingNode_WithItsGateAndTheOrOfTheIfsAbove` (R639), for a part, a snippet with an `if`, and `APlacementInTheBody_NeedsThePlacingNodesGateAlone`; `WithThePlacingNodeGated_TheClassifierIsGatedToo` (the case R281's words missed); `WhatItsBodyReads_IsAUse`, on a struct whose body reads a node that nothing else reads (if the copy's graph does not put a struct's body reads on the placing node, the test fails and the read is added in `GateReaders.cs`); `TheOfferRead_IsEqualsTrue_OnItsAnswer`; `TheOfferRead_IsNotHeldToTheNullGuard`.
 - [ ] **Step 2:** Implement. Full suite. Commit and push.
 
 ### Task 4: Steps 50 to 53a and 47b, and the hand edits, not wired
@@ -207,26 +216,26 @@ For `edge-missing-marker` and `edge-unruled-whitespace`:
 - Create: `src/Consultologist.PackageFormat/Migration32/MacroClassifierSteps.cs` (`MoveClassifierStep` for 51 and 51a, `MacroQuestionStep` for 47b, `ClassifierNullStep` for 50, `StayingClassifierNoticeStep` for 53 and 53a; each an `IRewriterStep`); `tests/V32Renames/RewriterTests.MacroClassifiers.cs`
 - Create, under `tests/Fixtures/V32HandEdits/_macro_questions/<package>/files/` for `edge-missing-marker` and `edge-unruled-whitespace`: `macros/follow_up.md`, in the stored form, with the struct's `question` written and the question line and the blank line before it taken off its body; the `notices.json` entries as `{ file, text }`
 
-- [ ] **Step 1:** Tests: `Step51_MovesEveryClassifierTheRuleNames_AndNoOther` (the six and the three are in a data file beside the test); *Review Focus* 5 (a second classifier, another reader, an `if` on the node, two placing nodes, a placement through a snippet, a read under an `or`, a read of `=== false`); `TheRead_IsTakenOutOfTheMacrosIf_AndWhatIsLeft_Stays`; `Step51a_CarriesTheNodesMembers`, with a node that has parts and an `onEmpty` sentence; `Step47b_WritesAnEmptyQuestion_InTheStruct_AndLeavesTheBody`, and `…WritesNoNoticeForTheRemovedNodeFile`; `Step50_WritesNull_OnEveryMacroLeft`; `Steps53_53a_WriteTheirNotices_ForEachThatStays`; `ATestThatNamesAMovedNode_GetsAHandEditNotice_AndIsNotRewritten` (R153); `RaisedFrom31_DoesNotReadTheMacroQuestionsFolder` (if it does, a **block**: the folder moves outside `V32HandEdits/`).
+- [ ] **Step 1:** Tests: `Step51_MovesEveryClassifierTheRuleNames_AndNoOther` (the six and the three are in a data file beside the test); *Review Focus* 5 (a second classifier, another reader, an `if` on the node, two placing nodes, a placement through a snippet, a read under an `or`, a read of `=== false`); `TheRead_IsTakenOutOfTheMacrosIf_AndWhatIsLeft_Stays`; `Step51a_CarriesTheNodesMembers`, with a node that has parts and an `onEmpty` sentence; `Step47b_WritesAnEmptyQuestion_InTheStruct_AndLeavesTheBody`, and `…WritesNoNoticeForTheRemovedNodeFile`, both run with the steps in the order 51, 51a, 47b; `Step51_AfterStep57_MovesAClassifierReadAsNotEqualFalse`; `Step50_WritesNull_OnEveryMacroLeft`; `Steps53_53a_WriteTheirNotices_ForEachThatStays`; `ATestThatNamesAMovedNode_GetsAHandEditNotice_AndIsNotRewritten` (R153); `RaisedFrom31_DoesNotReadTheMacroQuestionsFolder` (if it does, a **block**: the folder moves outside `V32HandEdits/`).
 - [ ] **Step 2:** Implement and write the two hand edits. Full suite. Commit and push.
 
 ### Task 5: The switch
 
 **Files:**
-- Modify: `V32/SourceShapes.cs` and `V32/Format/StoredOrder.cs` (`classifier` and the struct, in the schema's order); `ResolveCompiler.Entries.cs` and `ResolveCompiler.Graph.cs` (the generated entries; `generatedFrom` on every entry; the placement rule's offer read); `V32/Templates/AgentTurn.cs` (`Classifier`, D5; a turn prepared from a struct); `V32/CallEstimates.cs`; `Run/RunPlan.cs`; `Diagram/`; `Harness/OfflineHost.cs` (a stub by the generated key); `src/Consultologist.Api/V32/` wherever an agent's turn is prepared from a node file (the builder lists each, as `plan-23` did); `WorkflowPackageMigration31To32.cs` (the steps, where *The rewriter* says); `macroClassifier` on; the pin; `tests/V32Catalogue/sent-before.json`; the 32 copies of `edge-tests/edge-missing-marker.json` and `edge-unruled-whitespace.json`, **by hand**; goldens, snapshots, conformance
+- Modify: `V32/SourceShapes.cs` and `V32/Format/StoredOrder.cs` (`classifier` and the struct, in the schema's order); `ResolveCompiler.Entries.cs` and `ResolveCompiler.Graph.cs` (the generated entries; `generatedFrom` on every entry; the placement rule's offer read); `V32/Templates/AgentTurn.cs` (`Classifier`, D5; a turn prepared from a struct); `V32/CallEstimates.cs`; `Run/RunPlan.cs`; `Diagram/`; `Harness/OfflineHost.cs` (a stub by the generated key); `src/Consultologist.Api/V32/` wherever an agent's turn is prepared from a node file (the builder lists each, as `plan-23` did); `WorkflowPackageMigration31To32.cs` (the steps, where *The rewriter* says; `plan-23`'s registration of step 47b moves to after step 51a); `macroClassifier` on; the pin; `tests/V32Catalogue/sent-before.json`; `tests/Fixtures/V32EdgeTests/edge-missing-marker.json` and `edge-unruled-whitespace.json`, **by hand**; goldens, snapshots, conformance
 - Move: the two folders of `_macro_questions/` into `tests/Fixtures/V32HandEdits/<package>/`
 - Delete: `plan-23`'s `files/nodes/follow_up_applies.md` from both hand-edit folders, with its `notices.json` entry replaced by the move's; `tests/Fixtures/V32Gates/_contracts/`; `tests/Fixtures/V32HandEdits/_macro_questions/`
 - Create: `tests/V32Gates/GeneratedClassifierRunTests.cs`; an example package `tests/Fixtures/V32/macro-classifier/` (a macro with a `quoted` classifier; one placed in a part with an `if`; one whose own `if` reads another node; one in a placing node inside a loop; one inside a loop over a snippet folder whose question places `item.title`). A macro inside another macro's instruction is a member of `plan-28`'s example package, not this one (R652)
 
 **Earlier plans' tests this task turns:**
-- `plan-23`: `IsClassifier_OverTheFixturesAsRaised_Finds17` (six are structs now), `Step47b_WritesAnEmptyQuestion_OnThe17`, `TheThreeJudgementNodesThatPublish_ResolveToVersion3` (one node and two generated entries), `EachOfTheTenPendingFolders_HasNoEmptyQuestion`, `TheThreeJudgementBodies_LoseOnlyTheirQuestionAndTheBlankLineBeforeIt` (two of its three files are deleted; the two macro files take their place), and `QuestionJoinTests.TheThreeJudgementNodes_SendTheSameBytes` (keyed by the old nodes; re-keyed to the generated entries, with the same bytes).
+- `plan-23`: `IsClassifier_OverTheFixturesAsRaised_Finds17` (six are structs now), `Step47b_WritesAnEmptyQuestion_OnThe17_AndLeavesEveryBody` (eleven nodes and six structs), any test of its that pins step 47b's place before step 57, `TheThreeJudgementNodesThatPublish_ResolveToVersion3` (one node and two generated entries), `EachOfTheTenPendingFolders_HasNoEmptyQuestion`, `TheThreeJudgementBodies_LoseOnlyTheirQuestionAndTheBlankLineBeforeIt` (two of its three files are deleted; the two macro files take their place), and `QuestionJoinTests.TheThreeJudgementNodes_SendTheSameBytes` (keyed by the old nodes; re-keyed to the generated entries, with the same bytes).
 - `plan-17`: `TheNineJudgementNodes_StayGenerated_AndGetNoTrailingSchema` (nine source nodes become three nodes and six structs).
 - `plan-13`: `SentBytesTests`, for the two packages only. The two classifiers' entries move to their new keys with **equal** `inputHash`; `node.letter`'s entry is replaced in both (the stub flip, R646). Any other changed entry is a **block**.
 - `plan-01`: `APackageRefusedAt31_IsRefusedAt32_WithTheSameSentences` (the two example packages are refused for four structs and two nodes).
 - `plan-19`'s `EveryHandEditFolder_IsValidAtTheCurrent32`; `plan-21`'s `StoredOrderTests.TheOrders_MatchTheSchemas` and its `stored-form` family.
 - `plan-25`'s expected data file for step 56, where a moved node carried no `if` nothing changes; the builder confirms.
 
-- [ ] **Step 1:** Failing tests: *Review Focus* 1 to 3; `TheMacroRowsClassifier_HoldsTheGeneratedRowsKey`, and `…WhenTheMacrosOwnIfReadsAnotherNode` (D5); `InALoop_ThereIsOneRowForEachItem_AndEachOfferReadsItsOwn`; `AQuotedClassifier_HasItsQuotesChecked`; `TheGeneratedRow_HoldsItsQuestion_ItsLeaves_AndTheMacrosTitle`; `AGeneratedEntry_HasNoNodeFile_AndItsTurnIsPreparedFromTheStruct`; `ItCounts_InTheCallEstimates`; `ATestStubsIt_ByItsKey`; `TheTwoEdgeTests_PassWithTheirPinsReKeyed`; `ARecordWithAGeneratedClassifiersRow_Opens` (render and browser; expected: no change to the Web, and a failure that needs one is a **block**).
+- [ ] **Step 1:** Failing tests: *Review Focus* 1 to 3; `TheMacroRowsClassifier_HoldsTheGeneratedRowsKey`, and `…WhenTheMacrosOwnIfReadsAnotherNode` (D5); `InALoop_ThereIsOneRowForEachItem_AndEachOfferReadsItsOwn`; `AQuotedClassifier_HasItsQuotesChecked`; `TheGeneratedRow_HoldsItsQuestion_ItsLeaves_AndTheMacrosTitle`; `AGeneratedEntry_HasNoNodeFile_AndItsTurnIsPreparedFromTheStruct`; `ItCounts_InTheCallEstimates`; `ATestStubsIt_ByItsKey`; `TheTwoEdgeTests_PassWithTheirPinsReKeyed`, which also asserts that in `edge-missing-marker` the macro is not offered and in `edge-unruled-whitespace` it is; `TheStepList_Runs51_51a_47b_After57c_AndBeforeTheDerivedStep`; `ARecordWithAGeneratedClassifiersRow_Opens` (render and browser; expected: no change to the Web, and a failure that needs one is a **block**).
 - [ ] **Step 2:** Move the pin; edit the two static tables; turn the parameter on; wire; move the hand edits; re-key the two edge tests. Regenerate, and read the diff against this list. **What moves:**
   - `classifier` on every macro header (`null` on 33, a struct on 6);
   - `generatedFrom` on every entry;
@@ -259,7 +268,9 @@ For `edge-missing-marker` and `edge-unruled-whitespace`:
 - **The stub flip at 32.** It is computed from 31's algorithm in shared code, not from a run. If the regenerated snapshot shows the macro not offered, the list of what moves is shorter; that is reported, not a block.
 - **What 31 does with a macro that nothing places.** R638 rules 32; the copied code may refuse or warn first. A refusal there is a **block**.
 - **Whether the copied composer can decide a placement rule that reads an entry with no node file.** The offer read is an ordinary read of an entry; if the composer resolves reads through node files, the builder lists the change in the pull request.
-- **Whether a V32 test reads the 31 fixtures' `edge-tests/` folder directly.** The 31 files are frozen; the 32 copies are what is edited.
+- **Which V32 tests read the edge tests.** `plan-17` points each at `tests/Fixtures/V32EdgeTests/`; the copies there are what is edited.
+- **Whether the copied derived graph puts a struct's body and question reads on the placing node.** It does so for a macro's instruction and body today; a struct is new. Task 3's `WhatItsBodyReads_IsAUse` decides, and says where the read is added if not.
+- **Whether `plan-13`'s check of a node's `using` can be called on a `JsonNode` taken from a struct.** If it takes a node, the builder lists the change; it is in V32 code.
 - **Production packages** were not read: how many hand-wired classifiers would move.
 - Not read in full: parts 02, 03, 04 and 07; part 06 beyond §§ 7, 10 and 13; `producers.md` round 8 beyond a search; `macros-round.md`, `package-questions.md` and `open-decisions-proposals.md`, read through the design parts' citations; the Web.
 
@@ -283,3 +294,13 @@ For `edge-missing-marker` and `edge-unruled-whitespace`:
 | The unruled choices | The folder is kept in the key (D3); the offer read shares a derived rule's exemptions |
 | R651, R652 (2026-12-26, after area 14's draft and its independent review) | The struct's `prompt` holds `parts` and `ordered` before area 14, and the shape test is renamed `ThePromptHoldsPartsAndOrdered_AndNoFormat_AndNoMarkers`; the test `AnInnerMacro_WaitsForTheOuterAnswer` and the example package's macro inside a macro's instruction move to `plan-28-numbered-placements.md`, since that nesting is refused until then |
 | R668 (2026-12-26) | The test `AMacroPlacedTwiceInOneNode_HasOne` is built in `plan-28`, Task 4: 32 refuses a macro placed twice in one node until that plan's switch, so it cannot be made through a package here |
+
+## Revisions (2026-12-27, after the second independent read)
+
+| Source | Change |
+|---|---|
+| Finding 3; R849 | Task 2's types fit the copy's model: a macro is a `SourceText`, reached through `MacroRef` for a single macro or a folder's item, and its struct is read from its header. `SourceUsing` and `FormatRegistry` are gone (`JsonNode`; `PackageTypes` and `TypeRegistry`). `SourcePrompt` is defined here, and plans 27 and 29 add to it. `Derive`'s overload takes `GateGraph` |
+| Finding 8; R864 | The order is 57 to 57c, then 51, 51a, 47b, 50, 53, 53a; `plan-23`'s registration of step 47b moves to after 51a at this plan's switch; a test pins it |
+| Finding 9 | `edge-missing-marker.json` pins `answer: false` and expects the macro not offered; the false sentence is corrected, and the re-keyed test asserts both files' outcomes |
+| Finding 10 | The edge tests are edited in `tests/Fixtures/V32EdgeTests/`, which `plan-17` creates |
+| Finding 12 | The `plan-23` test is cited by its full name |

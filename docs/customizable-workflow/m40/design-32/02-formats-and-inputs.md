@@ -242,9 +242,15 @@ and `mailto`, and a single line ending not a break (`input-kinds.md`, § Text fo
   followed by a line that does not begin with `|`, makes the next line appear twice; a row
   with more cells than the opening rule loses the extra cell's text. The newest
   Markdig, 1.8.0, cures the first and not the second (measured), so the library stays at 0.41.3
-  and a guard compares: a 32 document uses grid tables only when the words it renders with
-  them equal the words it renders without them (R753). When the guard trips, the whole
-  document goes without grid tables (R754).
+  and a guard compares: a 32 document uses grid tables only when what it renders with
+  them equals what it renders without them. R753 compared words. **Replaced 2026-12-27**
+  (R857): the guard compares every character that is not white space, outside rule lines and
+  cell pipes, and also outside a cell's leading list marker and a trailing hard-break
+  backslash (R872; `../plan-38-grid-tables.md` holds the definition). A dropped cell that
+  held only a list marker is not seen. Words missed text made only of symbols, such as a cell holding "↑↑" (measured).
+  When the guard trips, the whole document goes without grid tables (R754). A table that
+  does not fit the page is drawn stacked (R755), and that holds for every table at 32, pipe
+  tables too, and for no older version (R858).
 - **32 adds grid tables to the pipeline.** 31's pipeline leaves them out, and the pipeline is
   picked by spec version, so 31's bytes do not change. What 32 must build: the PDF walker drawing
   merged cells and blocks inside a cell, a new version of `plain()`, and goldens for the Web and

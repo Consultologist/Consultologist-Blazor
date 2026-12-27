@@ -76,7 +76,8 @@ A check takes the same two structs as every node (`names.md`, H2). Part 01 § 10
   part 08 § 7.2, by which a text leaf is never kept. The `message` is always the author's own
   fixed sentence, and publish refuses one built from data (`design-rulings.md`, R106).
   **Not checked:** whether 31 already refuses that; if it does not, the refusal is new at 32.
-  **Ruled 2026-12-25:** a `message` is a literal, `null`, or an `if` whose branches are literals
+  **Ruled 2026-12-25, and since overridden for a check built with `object`** (R746: there
+  `message` is a literal string or `null`, with no `if`)**:** a `message` is a literal, `null`, or an `if` whose branches are literals
   or `null`; choosing between fixed sentences is not "built from data", and `cat` or a read is
   (`design-rulings.md`, R237). Read the same day: 31 has no rule that refuses a `message` built
   in an `object`, so the refusal is new at 32.

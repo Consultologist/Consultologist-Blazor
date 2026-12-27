@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 14 in one plan. The owner ruled its twelve open points (R650 to R661), and R650 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources and counted the fixtures with its own scripts; its findings are applied, and the three points it left for the owner are ruled (R662 to R664). The section *Revisions* at the end lists what changed.
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 14 in one plan. The owner ruled its twelve open points (R650 to R661), and R650 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources and counted the fixtures with its own scripts; its findings are applied, and the three points it left for the owner are ruled (R662 to R664). **A second independent reader, who wrote no plan and saw no earlier review, read it on 2026-12-27; its findings are applied and the owner ruled its points (R850, R851).** The section *Revisions* at the end lists what changed.
 
 ## Context
 
@@ -78,9 +78,10 @@ Counted by the planning scripts (`/home/factory/Projects/M40/scratch-area14/`) a
 | Step | What it does | On the fixtures (31's shape) |
 |---|---|---|
 | 44 | `"format": "plaintext"` in every agent node's `prompt` and in every `classifier` struct's | 120 nodes |
-| 48 | Each bare `{{ macro.<id> }}` becomes `{{ macro.<id>.instruction }}` and each bare `{{ part.<id> }}` becomes `{{ part.<id>.text }}`, the `~` kept, wherever a template may hold one: a body, a part's text, a snippet's body | 29 and 14 |
+| 48 | Each bare `{{ macro.<id> }}` becomes `{{ macro.<id>.instruction }}` and each bare `{{ part.<id> }}` becomes `{{ part.<id>.text }}`, the `~` kept, wherever a template may hold one: a node's body, a part's text, a snippet's body, **and a `classifier` struct's body and its parts' text** | 29 and 14; none in a struct |
 
 - **Where they run:** after `plan-26`'s steps 50 to 53a, so a struct exists when step 44 looks for it, and before `DerivedStep`.
+- **A struct is a site because step 51 moves a classifier's body and its parts into it unchanged** (part 09, step 51a; part 06 § 13.2; `plan-26`'s `APart_MayBePlacedInTheBody`), and steps 44 and 48 run after it. No fixture classifier has parts, so the fixtures show nothing there; a production package with one would otherwise be refused for a bare form the rewriter should have named.
 - **Neither writes a notice** (R661). They change nothing a model is sent, and 163 notices on the fixtures would hide the others.
 - **Step 48 does not touch** `macro.<id>.content`, nor a read that is neither form, such as `macro.<id>.fixed_text`: publish refuses that as it does today.
 - **The counts above are on 31's shape.** What each step meets after `plan-19`, `plan-23` and `plan-26` is counted by the builder into `tests/V32Renames/data/placement-steps.json`.
@@ -104,8 +105,8 @@ Counted by the planning scripts (`/home/factory/Projects/M40/scratch-area14/`) a
 
 ## Review Focus
 
-1. **A model sent something else when only a form was renamed** → `SentBytesTests` passes unchanged at the switch (Task 4).
-2. **A bare form left in a place the rewriter does not look** → `Step48_NamesEveryBareForm_AndKeepsTheTilde` over a body, a part's text and a snippet's body, and `EveryFixture_PublishesWithTheNamedForms` (Tasks 3 and 4).
+1. **A model sent something else when only a form was renamed** → `SentBytesTests` passes unchanged at the switch (Task 4). It sees only what the stubbed run places, so `TheNamedForms_PlaceWhatTheBareFormsPlaced` (Task 2) also composes each of the ten nodes that have parts with every part's `if` held true, and the five nodes that place a macro.
+2. **A bare form left in a place the rewriter does not look** → `Step48_NamesEveryBareForm_AndKeepsTheTilde` over a node's body, a part's text, a snippet's body, a struct's body and a struct's part's text; `ABareForm_InAStructsBody_OrItsPart_IsRefused` (Task 2); and `EveryFixture_PublishesWithTheNamedForms` (Tasks 2, 3 and 4).
 3. **A marker or another read mistaken for a bare form** → `Step48_LeavesAMarker_AndAReadThatIsNeitherForm` (Task 3).
 4. **A hand-written 32 package refused after the switch for want of `prompt.format`** → each is named in Task 4 and published by `EveryHandWritten32Package_PublishesAfterTheSwitch`.
 5. **An inline format on a prompt** → `PromptFormat_Inline_IsRefused` (Task 2).
@@ -127,9 +128,10 @@ Draft sentences (D4): "Node '<id>' places macro '<m>' as `{{ macro.<m> }}`. Writ
 - Create: `tests/V32Templates/PlacementFormTests.cs`, `PromptFormatTests.cs`
 
 **Interfaces:**
-- Produces: `SourcePrompt.Format : JsonNode` (a new member of the copy's prompt record, on a node and on a struct); `PlacementForms.Named(string unit) : string?`, which gives `part.<id>.text` or `macro.<id>.instruction` (the folder kept) for a bare unit and `null` otherwise. The check's sentence and step 48 both call it.
+- Consumes: `SourcePrompt`, the record of a `classifier` struct's `prompt`, which `plan-26` Task 2 defines with the struct (it holds `Parts` and `Ordered` there, R651). The copy has **no** prompt record for a node: a node's header is a `JsonObject` (`V31/SourceModel.cs:109`; its parts are read at `V31/SourceParser.Nodes.cs:129`), and it stays one.
+- Produces: `SourcePrompt.Format : JsonNode`, a new member of that record; on a node the reader and the checks read `header["prompt"]["format"]`, and no record is added. `PromptFormat.Of(JsonObject prompt) : JsonNode?` is the one reader both call. `PlacementForms.Named(string unit) : string?`, which gives `part.<id>.text` or `macro.<id>.instruction` (the folder kept) for a bare unit and `null` otherwise. The check's sentence and step 48 both call it.
 
-- [ ] **Step 1:** Tests: `ABarePart_IsRefused_AndTheSentenceGivesTheNamedForm`; `ABareMacro_IsRefused`, alone and in a folder; `TheNamedForms_PlaceWhatTheBareFormsPlaced`, comparing the composed text of each of the five placing nodes that publish, before and after; `TheBlockForm_IsKept`; `AMarker_IsStillMacroContent`; `AReadThatIsNeitherForm_IsRefusedAsToday`; `PromptFormat_IsRequired`, on a node and in a struct; `PromptFormat_Inline_IsRefused`; `PromptFormat_AnInlineSchema_IsRefused`; `AMarkdownPrompt_WarnsOnASingleLineEnding_InTheBodyAndInAPart`; `AMarkdownPrompt_IsNotJudgedForABlockRead` (E48); `APlaintextPrompt_GetsNoWarning`.
+- [ ] **Step 1:** Tests: `ABarePart_IsRefused_AndTheSentenceGivesTheNamedForm`; `ABareMacro_IsRefused`, alone and in a folder; `TheNamedForms_PlaceWhatTheBareFormsPlaced`, comparing the composed text, before and after, of each of the five placing nodes that publish and of each of the ten nodes that have parts (14 parts), the second group composed with every part's `if` held true so no part is skipped by chance; `ABareForm_InAStructsBody_OrItsPart_IsRefused`, with the named form in the sentence; `TheBlockForm_IsKept`; `AMarker_IsStillMacroContent`; `AReadThatIsNeitherForm_IsRefusedAsToday`; `PromptFormat_IsRequired`, on a node and in a struct; `PromptFormat_Inline_IsRefused`; `PromptFormat_AnInlineSchema_IsRefused`; `AMarkdownPrompt_WarnsOnASingleLineEnding_InTheBodyAndInAPart`; `AMarkdownPrompt_IsNotJudgedForABlockRead` (E48); `APlaintextPrompt_GetsNoWarning`.
 - [ ] **Step 2:** Implement. Full suite. Commit and push.
 
 ### Task 3: Steps 44 and 48, and the hand edits, not wired
@@ -138,7 +140,7 @@ Draft sentences (D4): "Node '<id>' places macro '<m>' as `{{ macro.<m> }}`. Writ
 - Create: `src/Consultologist.PackageFormat/Migration32/PlacementSteps.cs` (`PromptFormatStep` for 44, `NamedFormsStep` for 48; each an `IRewriterStep` over `RewriterPackage`, as `plan-02` D7 defines them); `tests/V32Renames/RewriterTests.Placements.cs`; `tests/V32Renames/data/placement-steps.json`
 - Create, under `tests/Fixtures/V32HandEdits/_forms/<package>/files/`: a copy of every agent node file and macro file of the hand-edit folders, with `prompt.format` written and each bare form named, in the stored form. The builder lists them; by `plan-19`, `plan-23` and `plan-26` they are the `…_choice` and `…_terms` nodes, the classifier nodes that stay, and the two `macros/follow_up.md` with their `classifier` structs.
 
-- [ ] **Step 1:** Tests: `Step44_WritesPlaintext_OnEveryAgentNode_AndEveryStruct`; *Review Focus* 2's first and 3; `TheStepsWriteNoNotice` (R661); `RaisedFrom31_DoesNotReadTheFormsFolder` (if it does, a **block**: the folder moves outside `V32HandEdits/`). The counts of each step over the fixtures as raised go in the data file.
+- [ ] **Step 1:** Tests: `Step44_WritesPlaintext_OnEveryAgentNode_AndEveryStruct`; *Review Focus* 2's first and 3; `Step48_NamesABareForm_InAStructsBody_AndInAStructsPartsText`, on a package built in the test whose classifier has a part (no fixture has one); `TheStepsWriteNoNotice` (R661); `RaisedFrom31_DoesNotReadTheFormsFolder` (if it does, a **block**: the folder moves outside `V32HandEdits/`). The counts of each step over the fixtures as raised go in the data file.
 - [ ] **Step 2:** Implement and write the hand edits. Full suite. Commit and push.
 
 ### Task 4: The switch
@@ -178,7 +180,8 @@ Draft sentences (D4): "Node '<id>' places macro '<m>' as `{{ macro.<m> }}`. Writ
 ## Not verified while planning (the builder reports, and stops where noted)
 
 - **Every count is on 31's shape.** The builder counts on `Raised.From31`'s output into the data file.
-- **Whether `Raised.From31` reads a folder whose name begins with `_`.** A test in Task 3; if it does, the folder moves.
+- `Raised.From31` does not read a folder whose name begins with `_`: `plan-23` D8 and `plan-39` rest on it, and Task 3's test holds it for `_forms`.
+- **Whether a node with parts can be composed with every part's `if` held true through the copy's composer,** for Task 2's test. If it needs a seam the copy lacks, the builder adds it in `V32` and lists it.
 - **How many test files build a package with an agent node in code.** The builder lists each it converts.
 - **Whether the contract repository's check refuses a schema instance or an index entry before its folder exists.** If so, the entry moves to Task 4's export.
 - **Production packages** were not read: how many hold a bare form in a place the three kinds of template do not cover.
@@ -196,3 +199,12 @@ Draft sentences (D4): "Node '<id>' places macro '<m>' as `{{ macro.<m> }}`. Writ
 | Finding 14 | A macro folder's site stays `macro-folder` until area 15 (D6); the contracts folder is deleted at the switch |
 | Finding 15 | "Nothing sent changes" is confirmed by the reviewer's computation on all 43 tags; the one thing that may move, a column in `escapes` or `runSpots`, is stated |
 | The unruled choice | The dialect's version 2.0.0 here and changed in place after is kept (D1); the reviewer judged it to need no ruling |
+
+## Revisions (2026-12-27, after the second independent read)
+
+| Source | Change |
+|---|---|
+| Finding 5 | A `classifier` struct's body and its parts' text are sites of step 48, of Task 2's check and of the tests |
+| Finding 7 | `SourcePrompt` is `plan-26`'s record of a struct's `prompt`; a node has no prompt record and its `prompt` is read from the header |
+| Finding 9 | The proof that nothing sent changes is extended to the ten nodes with parts, each part's `if` held true |
+| Finding 12 | `Raised.From31` and a folder beginning `_` is settled by `plan-23` D8 and `plan-39` |

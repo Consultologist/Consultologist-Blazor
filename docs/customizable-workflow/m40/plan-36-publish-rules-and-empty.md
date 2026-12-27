@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 17 in one plan. The owner ruled its fifteen open points (R729 to R743), and R729 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources and made its own measurements; its findings are applied, and the owner ruled the nine points it raised (R744 to R752). The section *Revisions* at the end lists what changed.
+> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 17 in one plan. The owner ruled its fifteen open points (R729 to R743), and R729 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources and made its own measurements; its findings are applied, and the owner ruled the nine points it raised (R744 to R752). A second independent reader, who wrote none of it and saw no earlier review, read it on 2026-12-27; its findings are applied, and the owner ruled the area's points (R857 to R860, none of them this plan's). The section *Revisions* at the end lists what changed.
 
 ## Context
 
@@ -32,7 +32,7 @@ Counts are on 31's shape (the planning script, and the reviewer's own script, wh
 
 | Fact | Basis |
 |---|---|
-| 25 fixture packages hold 64 deliverables, all on `markdown_block`. `whenEmpty` is `release` on 62, `hold` on 1 (`example-nested-note`), `fail` on 1 (`test/general`). Neither of those two packages has a record golden | counted twice |
+| 25 fixture packages hold 64 deliverables, all on `markdown_block`. `whenEmpty` is `release` on 62, `fail` on 1 (`example-nested-note`, `deliverables/note.md`), `hold` on 1 (`test/general`, `deliverables/consult.md`). Neither of those two packages has a record golden | counted twice |
 | 4 checks in two packages (`composer-gates`, `example-v12-constructs`), all `terms_subset` with a literal `failWith`. None is built with `object` | counted twice |
 | **A check's row does not keep the value's `message`.** It writes `failWith`, which is the literal in the `failWith` position of `all_pass`, `count_pass` or `terms_subset` when `pass` is `false`, and `null` otherwise. The code's comment: "Never the value's own `message`: the record is kept for life, and a value that types as `check_result` may carry model-written text." So for a check built with `object` the row's `failWith` is `null` today | read, `V31/Run/RecordRows.cs:168-205` |
 | A check's row keeps `passed` and `total` by name, for life | read, `RecordRows.cs:179-180`; R32 |
@@ -42,7 +42,8 @@ Counts are on 31's shape (the planning script, and the reviewer's own script, wh
 | At 31 an object-format deliverable is never empty | read, `V31/Run/PlanRunner.Deliverables.cs:54-59` |
 | A held deliverable's row reason is `held: empty`; a failed one's is the job's sentence | read, `V31/Run/RunSentences.cs:68-72` |
 | One conformance package lists both kinds: `v31/conformance/compiled-documents/checked-note`, folder `deliverables/patient` | searched twice |
-| That package's origin is inline in the tests: `tests/V31Resolve/ResolveFixture.cs:540`, `CheckedNote`, with `["email","pdf"]`, used by about twenty test classes in `V31Resolve`, `V31Publish` and `V31Engine` | read |
+| That package's origin is inline in the tests: `tests/V31Resolve/ResolveFixture.cs:540`, `CheckedNote`, with `["email","pdf"]`, used by about twenty test classes in `V31Resolve`, `V31Publish`, `V31Engine`, `V31Run` and `V31Migration` | read |
+| Tests that assert `email` and `pdf` together on that package, and so are rewritten at 32 and not regenerated: `tests/V31Engine/OrchestratorV31Tests.cs:861` (the two sends), `:932` (the retry order `email, pdf, email, email`), `:1014` (the `"email, pdf"` row of a theory); `tests/V31Engine/RecordSealerTests.cs:275` (the two delivery keys); `tests/V31Run/DeliverableRowTests.cs:47`; `tests/V31Run/RecordDocumentTests.cs:58`. Tests whose goldens move: `tests/V31Run/RunGoldenTests.cs:105`, `tests/V31Migration/OfflineRunTests.cs:134` | read by the second reader; the first four lines opened again |
 | `tests/V31Resolve/ResolveCompilerTests.cs:479-488` asserts `["email","pdf"]` with `bundle: zip`; `tests/V31Source/SourceDeliverablesTests.cs:133` asserts that `["email","pdf","emr","zip"]` publishes | read |
 | The six record goldens hold 8 deliverable rows: 5 released, 2 blocked, 1 held (`checked-note-outcomes`), none failed | counted by the reviewer |
 | The refusal family is one folder for each sentence id, with `valid/` and `invalid/` | read, `v31/conformance/refusal-packages/` |
@@ -105,7 +106,7 @@ A check is a `computed` leaf under `checks/`, or a body leaf of a check loop. Pu
 
 - **Publish refuses it,** in V32's `SourceDeliverables`, beside S06-026. Draft sentence 4: "Deliverables folder '<path>' lists both email and pdf. The pdf message already carries the link that email sends; list one."
 - **A migrated 31 package that lists both** has `email` taken out of that folder by a new rewriter step, `EmailAndPdfStep`, with a notice: "Folder '<path>' listed both email and pdf. 32 allows one; email was taken out, since the pdf message carries the same link." No fixture package has the case; the conformance package `checked-note` does.
-- **The step's number** is the next free one in part 09's table; area 18's plan records it there (*Carried*).
+- **The step's number is 63** (R770; part 09 § 4.9).
 
 ## An object-format deliverable that is empty (R24, R67, R623)
 
@@ -140,7 +141,7 @@ The deliverable's row gains one member, always written:
 | D4 | `message` is a literal string or `null`; an `if` between sentences is not allowed inside `object` | R746 |
 | D5 | The four other members are the literal `null` | R747 |
 | D6 | A read of another check is accepted; of anything else refused | R730, R748 |
-| D7 | The row's `failWith` is read from the rule for `object` too; `null` for a read and for an `if` | R746; judgement for the last two |
+| D7 | The row's `failWith` is read from the rule for `object` too; `null` for a read and for an `if` | R746; R756 for the last two |
 | D8 | `empty: { action, sentence }` on a deliverable's row | R46, R732 |
 | D9 | The engine's own two sentences are `clinician-sentences.md`'s drafts until slice 6 | the review's finding 16 |
 | D10 | One new rewriter step, with a notice | R731 |
@@ -148,7 +149,7 @@ The deliverable's row gains one member, always written:
 
 ## Choices this plan makes
 
-- **A check that is a read of another check, or an `if`, has `failWith: null` on its own row.** Publish cannot know which branch a run takes, and the row writer never reads the value. The check that was read has its own row with its own sentence. It is an open point (R756).
+- **A check that is a read of another check, or an `if`, has `failWith: null` on its own row.** Publish cannot know which branch a run takes, and the row writer never reads the value. The check that was read has its own row with its own sentence. Ruled: R756.
 
 ## Owner actions (not tasks)
 
@@ -205,7 +206,7 @@ The deliverable's row gains one member, always written:
 - Regenerate: the 32 conformance export; every 32 record golden
 
 **What moves, and nothing else:**
-- the 32 copy of `checked-note`: its source (one line), `resolve.json`, `lock.json`, `publish.json`, and its run goldens, from which the `email` delivery row leaves; every golden of the about twenty test classes in `tests/V32Resolve`, `tests/V32Publish` and `tests/V32Engine` that build on `CheckedNote`;
+- the 32 copy of `checked-note`: its source (one line), `resolve.json`, `lock.json`, `publish.json`, and its run goldens, from which the `email` delivery row leaves; every golden of the about twenty test classes in `tests/V32Resolve`, `tests/V32Publish`, `tests/V32Engine`, `tests/V32Run` and the offline-run tests that build on `CheckedNote`;
 - every 32 record golden: each deliverable row gains `empty`. Of the 8 deliverable rows in the six goldens, 7 gain `null` and 1, the held one in `checked-note-outcomes`, gains the struct; every `recordHash`;
 - the conformance families `refusal-packages` (four new folders) and `compiled-documents` (`checked-note`);
 - **Does not move:** any prompt; any `resolveHash` but `checked-note`'s; `sent-before.json` (`plan-13-catalogues-and-using.md`); any 31 golden; any check's row in the fixtures (all four are operations).
@@ -213,7 +214,8 @@ The deliverable's row gains one member, always written:
 **Earlier plans' tests this task turns:**
 - `plan-30-record-names.md`'s member-list test for a deliverable row (the contract's list gains `empty`);
 - the V32 copies of `V31ContractsTests.TheRecordContract_NamesEveryMemberTheEngineWrites` and `EveryFileKind_HasItsSchema`, if they read the pinned folders;
-- every V32 test class built on `CheckedNote` (named above; the builder lists each class in the pull request);
+- every V32 test class built on `CheckedNote` (the builder lists each class in the pull request). **Rewritten by hand, since each asserts `email` and `pdf` together:** the V32 copies of `OrchestratorV31Tests.cs:861`, `:932` and `:1014`, `RecordSealerTests.cs:275`, `DeliverableRowTests.cs:47` and `RecordDocumentTests.cs:58`. The retry-order test (`:932`) keeps its meaning with the one kind the folder now lists: a failed `pdf` send is tried again in order. **Regenerated:** the goldens of the V32 copies of `RunGoldenTests.TheCheckedNoteOutcomes_AreWhatTheRunnerGives` and `OfflineRunTests.AnOfflineRun_GivesWhatTheComposingHostGives_OnCheckedNote`;
+- the six record goldens then hold 4 delivery rows, not 6: the two `email` rows of `checked-note` leave (`plan-37` counts from there);
 - `plan-34-release.md`'s example package `tests/Fixtures/V32/release/`: its check is built with `object`, so it joins `EveryFixture_PublishesWithTheCheckRule`, and its row now holds its literal. If it was written before this plan with a `message` that is not a literal, or a member that is not `null`, it is corrected here by hand, in the stored form.
 - `DeliveryRunnerTests` and `DeliveryChannelsTests` build sends directly and publish nothing; they stay.
 
@@ -227,7 +229,7 @@ The deliverable's row gains one member, always written:
 
 - **`plan-37-delivery-row-and-messages.md` and `plan-38-grid-tables.md`:** the rest of area 17.
 - **Slice 6, the sentence review (#1483):** the four refusal sentences; the engine's two sentences for an empty deliverable; the step's notice.
-- **Area 18:** the number of `EmailAndPdfStep` in part 09's table; step 62; the bulk publish door.
+- **Area 18:** step 62; the bulk publish door. `EmailAndPdfStep`'s number is 63, written in part 09 § 4.9 (R770).
 - **Area 19:** History at 32; a deliverable's `empty` is drawn only from Milestone 41 (R25).
 - **Area 20:** the dev run reads a check's `failWith` on the `release` fixture's row.
 
@@ -263,3 +265,5 @@ The deliverable's row gains one member, always written:
 | Finding 9 | The rule is a test of form, in `SourceChecks`, and wins over a typing refusal |
 | Finding 10 | 8 deliverable rows: 7 gain `null`, 1 the struct; the refusal family is one folder for each sentence id |
 | Finding 16 | The engine's two sentences are `clinician-sentences.md`'s drafts; `onEmpty.sentence` is copied unrendered |
+| The second read, finding 9 | The tests the `["pdf"]` change turns are listed in full: six rewritten by hand, two whose goldens are regenerated; the record goldens hold 4 delivery rows after it |
+| The second read, finding 12 | `fail` is on `example-nested-note` and `hold` on `test/general` (they were swapped); the step's number is 63 (R770); R756 is cited as ruled |

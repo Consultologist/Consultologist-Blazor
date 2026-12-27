@@ -20,7 +20,7 @@ of it, beside version 1 (which 31 uses) and version 2 (area 09's, with `evidence
 3. **Later, on the owner's word, once the contracts are merged:** deploy the third version
    from `agents/v32/definitions/judgement@3.yaml` in `consultologist-agents`, and say the
    version number it became. Versions 1 and 2 stay deployed. The file differs from version
-   2's in three places: `version`, the schema's `answer` (it may be `null`), and one
-   sentence of the instructions.
+   2's in four places (R619): `version`, the schema's `answer` (it may be `null`), that
+   member's description, and the whole second paragraph of the instructions.
 
 Send no patient text and no reply's content.

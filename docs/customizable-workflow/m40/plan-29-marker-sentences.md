@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 14 in one plan. The owner ruled its twelve open points (R650 to R661), and R650 cut the area into three pull requests; this is the third. A trial of the instructions the rewriter leaves was run on the stand-in model (R658; `model-trials.md`). An independent reviewer, who did not write the draft, then read it against the sources and applied the rewriter's rule by hand to all 22 instructions; its findings are applied, and the three points it left for the owner are ruled (R662 to R664). The section *Revisions* at the end lists what changed.
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 14 in one plan. The owner ruled its twelve open points (R650 to R661), and R650 cut the area into three pull requests; this is the third. A trial of the instructions the rewriter leaves was run on the stand-in model (R658; `model-trials.md`). An independent reviewer, who did not write the draft, then read it against the sources and applied the rewriter's rule by hand to all 22 instructions; its findings are applied, and the three points it left for the owner are ruled (R662 to R664). **A second independent reader, who wrote no plan and saw no earlier review, read it on 2026-12-27; its findings are applied and the owner ruled its points (R850, R851).** A baseline with the old wording was then run (R850; `model-trials.md`). The section *Revisions* at the end lists what changed.
 
 ## Context
 
@@ -18,7 +18,7 @@ The build is run by factoryctl as area 14 of build `m40`, into `m40-build`. This
 
 **Tech Stack:** .NET 10, xUnit, NSubstitute. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/06-templates-and-macros.md` §§ 10 to 12, 17 and 19 to 21; `01-files-and-members.md` §§ 7.2, 12.1 and 18; `08-record-and-patient-data.md` §§ 6 and 12.2; `09-migration-and-switch.md` §§ 4.6, 4.10 and 5 (steps 45, 49, 60, 62); `macros-round.md`, in full; `model-trials.md`, Trial 1 and "Do the instructions step 49 leaves still get their marker?"; `design-rulings.md`, R20, R28, R33, R49, R68, R153, R193, R201, R215, R254, R255, R259 to R261, R290, R331, R332, R486, R547, R561, R579, R610, R650, R653, R656 to R658, R661, R663, R664; `plan-28-numbered-placements.md`, `plan-27-placement-forms.md`, `plan-26-generated-classifier.md`, `plan-23-classifiers-and-null.md`, `plan-17-quoted-and-evidence.md`, `plan-13-catalogues-and-using.md`, `plan-02-renames.md`.
+**Spec:** `docs/customizable-workflow/m40/design-32/06-templates-and-macros.md` §§ 10 to 12, 17 and 19 to 21; `01-files-and-members.md` §§ 7.2, 12.1 and 18; `08-record-and-patient-data.md` §§ 6 and 12.2; `09-migration-and-switch.md` §§ 4.6, 4.10 and 5 (steps 45, 49, 60, 62); `macros-round.md`, in full; `model-trials.md`, Trial 1, "Do the instructions step 49 leaves still get their marker?" and "A baseline with the old wording"; `design-rulings.md`, R20, R28, R33, R49, R68, R153, R193, R201, R215, R254, R255, R259 to R261, R290, R331, R332, R486, R547, R561, R579, R610, R650, R653, R656 to R658, R661, R663, R664, R850, R851; `plan-28-numbered-placements.md`, `plan-27-placement-forms.md`, `plan-26-generated-classifier.md`, `plan-23-classifiers-and-null.md`, `plan-17-quoted-and-evidence.md`, `plan-13-catalogues-and-using.md`, `plan-02-renames.md`.
 
 ## Counted, read and measured for this plan
 
@@ -43,7 +43,13 @@ On the 25 fixtures **in 31's shape with 31's hand edits laid over**, by the plan
 | On the fixtures no node both offers a macro and ends with a schema; a classifier's format is an object, so it places no macro and a question and a marker sentence never meet | counted by the reviewer; read, `plan-23` |
 | No deployed agent's instructions mention a marker or a macro | read, `external/consultologist-agents/agents/*.yaml` |
 | **Measured, Trial 1 (the stand-in, fictional, 416 calls):** with the engine's sentence a numbered marker was copied exactly in 400 of 400 replies outside one scenario; the order sentence for one marker did no harm; where the prompt's order goes against the places the instructions give, 0 of 16 | `model-trials.md`, Trial 1; R254, R255 |
-| **Measured, the R658 trial (the stand-in, fictional, 72 calls, none failed):** an instruction that names a place and then holds the marker alone, 24 of 24 valid; an instruction that is the marker alone, 24 of 24 valid, the marker on the reply's first line; an instruction that says "If …; otherwise nothing", 9 of 9 where its condition held and 2 of 15 where it did not | `model-trials.md` |
+| **Measured, the R658 trial (the stand-in, fictional, 72 calls, none failed):** an instruction that names a place and then holds the marker alone, 24 of 24 valid; an instruction that is the marker alone, 24 of 24 valid, the marker on the reply's first line; an instruction that says "If …; otherwise nothing", 9 of 9 where its condition held and 2 of 15 where it did not. **"Valid" means the marker check passed and nothing more** | `model-trials.md` |
+| **Text written twice, the same trial** (one letter for each note and shape, read by hand): with the first shape one letter of eight held the marker and also wrote the follow-up in its own words; with the third, one of four valid letters also wrote the side effects itself | `model-trials.md`, "Text written twice" |
+| **Measured, the baseline of 2026-12-27 (R850; the stand-in, fictional, 32 calls, none failed), with 31's wording line kept:** no letter wrote the content twice, 0 of 7 and 0 of 3 as a 31 prompt was, and 0 of 7 and 0 of 3 with the numbered marker and the engine's sentence. A small sample: one run, ten letters with a marker in each arm. With the old wording too, the marker is left out when the instruction's "If" is false | `model-trials.md`, "A baseline with the old wording" |
+
+**What the two measurements say together:** step 49 takes "do not write that content yourself" out from beside the marker, and the engine's sentence says the same once, at the end of the prompt. In this small sample the content was written twice only with the new wording (1 of 8, 1 of 4, against none). It shows a direction and no rate. So a reader of a migrated package's first run on dev looks for it (Owner action 2; R201's reading list).
+
+**Under review (R871).** Step 49's removal of "do not write that content yourself" stays as ruled in this plan until a larger trial is read: the eight notes five times in each of three arms, about 120 calls to the stand-in on fictional notes. The owner then chooses between removing the line and keeping it. If the owner keeps it, step 49's table and the 22 files' expected bytes change, and this plan is revised before it is built.
 
 **What the R658 trial does not show:** the deployed drafting agent; any open-weight model; a real note; more than one macro; an ordered node; whether a retry makes the model place the marker after all. Its test of a false condition for the first shape is thin, one note of eight; in a real job that case does not arise for the three placed instructions, since each macro is offered only when its classifier answers yes.
 
@@ -101,14 +107,14 @@ A prompt is, in this order, on every route:
 - **One string, with no line break** (R193). It may hold plain text and `{{ snippet.<id>.content }}` placements of a snippet that has no tag in its body, `"if": null` and the format `plaintext` (M19, M20). Nothing else: no other placement, no read, no pipe, no `profile.*` (R49).
 - **It replaces both of the engine's sentences,** the order sentence included. Publish cannot check its words against `ordered`; the report prints it so a reviewer can (M10, M12).
 - **The report's note (R657):** `{ "node": "node.draft_plan", "note": "own_marker_sentence", "reasons": [ "<the sentence as every run sends it>" ] }`. For a sentence written in a macro's `classifier` struct the note is given once, with `node` the macro, `macro.<id>`, and not once for each generated classifier: the struct is one text, and no classifier sends it.
-- **A snippet placed in it is listed under the node's `placements`** like any other (R259), **last, after the whole of the body** (`plan-28`, *Numbers*, point 3), with its number and `within` `[]`. Its `units` entry on the row has `placed` `true` and its hash when the sentence was sent, and `placed` `false`, `hash` `null`, `sent` `false` when it was not; the row's `markerSentence` of `not_sent` is the reason, and no decision is written for it.
+- **A snippet placed in it is listed under the node's `placements`** like any other (R259), **last, after the whole of the body** (`plan-28`, *Numbers*, point 3), with its number and `within` `[]`. Its `units` entry on the row has `placed` `true` and its hash when the sentence was sent, and `placed` `false`, `hash` `null`, `sent` `false` when it was not. **The row's `markerSentence` of `not_sent` is the reason R290 asks for, and no entry is written in `decisions` for it** (R851): no `if` was decided.
 
 ### The rewriter
 
 | Step | What it does | On the fixtures (31's shape) |
 |---|---|---|
 | 45 | `"markers": { "ordered": <the value today>, "sentence": true }` in every agent node's `prompt` and every struct's; `prompt.ordered` is removed | 120 nodes, all `false` |
-| 49 | Takes the 30-to-31 wording out of each macro's `instruction` (below), with a notice for each file it changes or leaves | 22 files |
+| 49 | Takes the 30-to-31 wording out of each macro's `instruction` (below), with a notice for each file it changes and for each near match it leaves | 22 files |
 
 **Step 49, exactly (R653, R663).** "The wording line" is one line of the instruction equal, byte for byte, to the published sentence of `WorkflowMacroMechanics.Sentence` with **the macro's qualified id** in its marker (`notes.red_flags` for a macro in a folder). "A near match" is a line that holds the macro's marker and either of these fragments, and is not the wording line: "verbatim and nothing else at that place", or "it is filled in afterward".
 
@@ -117,6 +123,7 @@ A prompt is, in this order, on every route:
 | holds the wording line, and its marker nowhere else | the line becomes the marker alone, `{{ macro.<id>.content }}`, inline as it is today; every other line, a blank line before or after included, stays | 21 |
 | holds the wording line, and the same marker on another line too | the whole line is removed, with one blank line before it where there is one (R663) | 1 (`self_read`) |
 | holds a near match | nothing; the notice says the wording was changed by hand and is left | 0 |
+| holds its own marker, no wording line and no near match | nothing, and **no notice** (R851) | 3: `section_intro` and `section_close` in `composer-macros`, `problem_close` in `edge-unruled-whitespace`, each placed by a node in a package that publishes |
 | after the edit, is the marker alone | as the first row; the notice adds that the instruction names no place, so the marker will stand where the model puts it | 5 |
 
 Before and after, for `macros/follow_up.md`:
@@ -141,10 +148,12 @@ Before and after, for `macros/follow_up.md`:
 
 > If this instruction tells the model to write nothing in some case, the reply will be refused in that case: a macro that is offered must have its marker in the reply. Decide whether the macro is offered with its `if` or its question.
 
+- **Step 45 writes no notice** (R851). It changes nothing a model is sent by itself; the added sentence is in part 09 § 4.12 and in R201's reading list.
 - **Why every notice:** a rewriter cannot tell such wording from any other, and the trial measured what it does: 2 valid replies of 15.
 - **The marker's form does not change:** it stays inline, so the reply check asks what it asked before.
 - **Steps 45 and 49 run where steps 44 and 48 run** (`plan-27`): after `plan-26`'s steps 50 to 53a and before `DerivedStep`.
 - **An instruction with no marker of its own** (12 files, and `wrap_up`'s two) is left, with no notice: it is step 62's.
+- **The six "otherwise nothing" files are among the 22** (counted by the second reader and again by the planner: each holds the wording line). So step 49 does edit them: the wording line becomes the marker alone, with a notice. Their "otherwise nothing" clause is not reworded here; that is step 62's (R664).
 - **What a model is sent after this plan,** for a node that offers `follow_up`: the instruction's first line, a blank line, `{{ macro.follow_up.1.content }}`, and after the body the engine's sentence. The R658 trial measured this shape: 24 of 24.
 
 ## Decisions this plan takes
@@ -155,16 +164,19 @@ Before and after, for `macros/follow_up.md`:
 | D2 | An author's sentence is listed in the publish report as the note `own_marker_sentence`; for a struct, once, under the macro. | R657; the struct's `node` is the plan's own |
 | D3 | Step 49 takes out only the exact wording line; a near match, as defined above, is left and reported. | M16; R28; judged sound by the reviewer |
 | D4 | Where the wording line holds a marker that also stands elsewhere, the whole line goes. | R663 |
-| D5 | Every notice of step 49 carries R664's warning. The six "otherwise nothing" files are not reworded here. | R664 |
-| D6 | A snippet a marker sentence places is numbered last and has a `units` entry whether or not the sentence was sent. | R259, R290; finding 5 |
+| D5 | Every notice of step 49 carries R664's warning. The six "otherwise nothing" files are among the 22, so their wording line is edited; their "otherwise nothing" clause is not reworded here. | R664 |
+| D6 | A snippet a marker sentence places is numbered last and has a `units` entry whether or not the sentence was sent. When it was not, `markerSentence: not_sent` is its reason and no decision is written. | R259, R290; R851 |
+| D9 | Step 45 writes no notice; an instruction step 49 leaves unchanged, with no near match, gets none. | R851 |
+| D10 | A stored plan that holds `prompt.ordered` and no `prompt.markers` is refused at a job's start, never run with a guessed sentence. | R877; `plan-28`'s rule for `number` |
 | D7 | New sentences and notices are drafts until slice 6's review, each listed in the pull request. | K44; R339 |
 | D8 | `example-macros` and `example-macros-warnings` stay refused. | part 09, step 62 |
 
 ## Owner actions (not tasks)
 
 1. Approve the plan: `sudo factoryctl add plan …` under area 14.
-2. After this plan's merge, on dev: read one job of `edge-missing-marker` on a fictional note where the macro is offered. The prompt shows the numbered marker and the engine's sentence after the body; the letter holds the macro's text once. This is R201's line "numbered markers and the marker sentence".
-3. Nothing is needed from the other agent: no agent's version or instructions change.
+2. After this plan's merge, on dev: read one job of `edge-missing-marker` on a fictional note where the macro is offered. The prompt shows the numbered marker and the engine's sentence after the body; the letter holds the macro's text once, **and does not also say the same thing in the model's own words** (R850: the trial saw that once in eight letters with the new wording, and never with the old). This is R201's line "numbered markers and the marker sentence", with a line added for text written twice.
+3. **After this plan's merge, publish again every 32 package on dev.** A package published before it holds `prompt.ordered` and no `markers` in its stored `resolve.json`, and its next job is refused at the start with a sentence that says so.
+4. Nothing is needed from the other agent: no agent's version or instructions change.
 
 ## Review Focus
 
@@ -190,7 +202,8 @@ Before and after, for `macros/follow_up.md`:
 - Create: `src/Consultologist.PackageFormat/V32/Templates/MarkerSentenceCheck.cs`; `tests/V32Templates/MarkerSentenceTests.cs`
 
 **Interfaces:**
-- Produces: `SourceMarkers(bool Ordered, JsonNode Sentence)` as `SourcePrompt.Markers`; `MarkerSentenceCheck.Check(string subject, SourceMarkers markers, SnippetLookup snippets, string path) : IEnumerable<SourceRefusal>`; `MarkerSentenceCheck.Known(SourceMarkers markers, SnippetLookup snippets) : string?`, the author's sentence as every run sends it, `null` for `true`; `MarkerSentenceCheck.Placed(SourceMarkers markers) : IReadOnlyList<string>`, the snippet sites the sentence places, which `plan-28`'s list takes last.
+- Consumes: `SourcePrompt`, `plan-26`'s record of a struct's `prompt`, with `plan-27`'s `Format`; a node has no prompt record and its `prompt` is read from the header (`plan-27`, Task 2). The package's snippets as the copy holds them, `SourceIndex<SourceTextEntry>` (`SourcePackage.Snippets`, `V31/SourceModel.cs:68`); no new lookup type.
+- Produces: `SourceMarkers(bool Ordered, JsonNode Sentence)`, as `SourcePrompt.Markers` on a struct and read by `SourceMarkers.Of(JsonObject prompt)` on a node; `MarkerSentenceCheck.Check(string subject, SourceMarkers markers, SourceIndex<SourceTextEntry> snippets, string path) : IEnumerable<SourceRefusal>`; `MarkerSentenceCheck.Known(SourceMarkers markers, SourceIndex<SourceTextEntry> snippets) : string?`, the author's sentence as every run sends it, `null` for `true`; `MarkerSentenceCheck.Placed(SourceMarkers markers) : IReadOnlyList<string>`, the snippet sites the sentence places, which `plan-28`'s list takes last.
 
 - [ ] **Step 1:** Tests: `Markers_IsRequired_OnEveryAgentNode_AndInEveryStruct`; `PromptOrdered_IsRefused_AsAGoneName`; `Sentence_False_IsRefused`, `…_Null_IsRefused`, `…_AnEmptyString_IsRefused`; `ASentence_WithALineBreak_IsRefused` (R193); *Review Focus* 1; `ASentence_MayNotPipe_OrPlaceAPart_OrAMacro` (M19); `Known_GivesTheSentenceWithItsSnippetsFilledIn`; `ASnippetInASentence_IsListedLast_WithAnEmptyWithin`.
 - [ ] **Step 2:** Implement. Full suite. Commit and push.
@@ -214,7 +227,7 @@ Before and after, for `macros/follow_up.md`:
 - Modify: `src/Consultologist.PackageFormat/Migration32/PlacementSteps.cs` (`MarkersStep` for 45, `MarkerWordingStep` for 49, each an `IRewriterStep`); `tests/V32Renames/RewriterTests.Placements.cs`; `tests/V32Renames/data/placement-steps.json`
 - Create, under `tests/Fixtures/V32HandEdits/_markers/<package>/files/`: every agent node file and struct of the hand-edit folders with `markers` in place of `ordered`, and the two `macros/follow_up.md` with the wording line made the marker alone; their `notices.json` entries, `{ file, text }`, with R664's warning. In the stored form.
 
-- [ ] **Step 1:** Tests: `Step45_WritesMarkers_FromTheNodesOrdered_AndRemovesIt`, with a node that is `true`; `Step45_ActsOnAStruct`; *Review Focus* 2 and 3; one test for each row of step 49's table; `Step49_KeepsABlankLineBeforeAndAfter` (`letrozole_prescription_text`); `Step49_RemovesTheWholeLine_WhereASecondMarkerStands` (R663); `ANearMatch_IsLeft_AndReported`, for each of the two fragments; `Step49_WritesANotice_ForEachFileItChanges_AndEachItLeaves_WithTheWarning`; `Step49_LeavesAnInstructionWithNoMarkerOfItsOwn_WithNoNotice`; `Step49_ReadsTheWordingFromTheSharedConstant`; `RaisedFrom31_DoesNotReadTheMarkersFolder`. The files each row meets, on the fixtures as raised, go in the data file.
+- [ ] **Step 1:** Tests: `Step45_WritesMarkers_FromTheNodesOrdered_AndRemovesIt`, with a node that is `true`; `Step45_ActsOnAStruct`; *Review Focus* 2 and 3; one test for each row of step 49's table; `Step49_KeepsABlankLineBeforeAndAfter` (`letrozole_prescription_text`); `Step49_RemovesTheWholeLine_WhereASecondMarkerStands` (R663); `ANearMatch_IsLeft_AndReported`, for each of the two fragments; `Step49_WritesANotice_ForEachFileItChanges_AndEachNearMatchItLeaves_WithTheWarning`; `Step49_LeavesAnInstructionWithItsOwnMarkerAndNoWording_Unchanged_WithNoNotice` (the three files named in the table); `Step45_WritesNoNotice` (R851); `Step49_EditsTheSixOtherwiseNothingFiles_AndLeavesTheirClause`; `Step49_LeavesAnInstructionWithNoMarkerOfItsOwn_WithNoNotice`; `Step49_ReadsTheWordingFromTheSharedConstant`; `RaisedFrom31_DoesNotReadTheMarkersFolder`. The files each row meets, on the fixtures as raised, go in the data file.
 - [ ] **Step 2:** Implement and write the hand edits. Full suite. Commit and push.
 
 ### Task 5: The switch
@@ -232,9 +245,9 @@ Before and after, for `macros/follow_up.md`:
 - `plan-13`: `SentBytesTests`. The `inputHash` of each node that offers a macro in the stubbed run is replaced again: the sentence is added and, for `follow_up` and `letrozole_prescription_text`, the wording goes. A changed `inputHash` on a node that offers no macro, or any moved output or deliverable hash, is a **block**.
 - `plan-23`: `QuestionJoinTests` **must pass unchanged**. `plan-13`'s route test **must pass unchanged**.
 
-- [ ] **Step 1:** Failing tests: `ANodeThatOffersAMacro_SendsTheSentenceAfterItsBody`; *Review Focus* 4; `AnOrderedNode_IsTold`; `EveryAgentRow_HasMarkerSentence`; `ARetry_KeepsTheSentence_Once`; `TheMigratedInstructions_StillPublishAndPlace`; `EveryHandWritten32Package_PublishesAfterTheSwitch`.
+- [ ] **Step 1:** Failing tests: `AStoredPlanWithOrderedAndNoMarkers_IsRefusedAtItsStart` (D10); `AnUnsentSentencesSnippet_HasNoDecision_AndTheRowSaysNotSent` (R851); `ANodeThatOffersAMacro_SendsTheSentenceAfterItsBody`; *Review Focus* 4; `AnOrderedNode_IsTold`; `EveryAgentRow_HasMarkerSentence`; `ARetry_KeepsTheSentence_Once`; `TheMigratedInstructions_StillPublishAndPlace`; `EveryHandWritten32Package_PublishesAfterTheSwitch`.
 - [ ] **Step 2:** Move the pin; edit the two static tables; turn the parameter on; wire; move the hand edits; edit the hand-written packages. Regenerate, and read the diff. **What moves:** `prompt` on every agent node header and entry and in every struct; 22 macro files' `instruction`; the `inputHash` and the seven-day text of each node that offers a macro; `markerSentence` on every agent row; the publish report's schema, with no note on any fixture; `sourceHash`, `resolveHash` and `lockHash` of every package. **What must not move:** a stub reply (the marker is unchanged since `plan-28`, and a stub is seeded by its row key); any output or deliverable hash; the `inputHash` of a node that offers no macro. Anything else is a **block**. Export conformance, push, re-pin.
-- [ ] **Step 3:** Documents: `package-format-v32/index.md`, `engine-v32.md` (an ordered node's macros must be placed in the order of the places their instructions give, R255; R664's warning). Full suite; `.github/scripts/run-e2e.sh`. Open the pull request into `m40-build`, listing every notice of step 49 and each prompt whose bytes changed, shown before and after.
+- [ ] **Step 3:** Documents: `package-format-v32/index.md`, `engine-v32.md` (an ordered node's macros must be placed in the order of the places their instructions give, R255; R664's warning). Full suite; `.github/scripts/run-e2e.sh`. Open the pull request into `m40-build`, listing every notice of step 49 and each prompt whose bytes changed, shown before and after; what the trial and the baseline found on text written twice, with their sizes; and Owner actions 2 and 3.
 
 ---
 
@@ -245,7 +258,7 @@ Before and after, for `macros/follow_up.md`:
   - the 12 instructions that hold no marker, and `wrap_up`'s two, are written;
   - the two example packages' deliverables.
 - **Slice 6's review of sentences:** every sentence and notice drafted here; that a retry speaks of "placement <n> of macro '<id>'", a word the model never sees; that no trial has measured a retry.
-- **R201's reading list:** on each migrated public package, an instruction that tells the model to write nothing in some case.
+- **R201's reading list:** on each migrated public package, an instruction that tells the model to write nothing in some case; **and a letter that holds a macro's text and also says the same thing in the model's own words** (R850). The list's data is `plan-39`'s and the dev-run checklist is `plan-46`'s; each takes the line.
 - **Area 15:** the record's other members and names at storage 13.
 - **Milestone 41:** how History words a marker sentence (R25).
 - **Every later plan** edits the hand-edit folders by hand (R579).
@@ -256,14 +269,15 @@ Before and after, for `macros/follow_up.md`:
 1. The build, the suite and the browser suite are green on each pushed head; `V31FrozenTests` passes with its hash unchanged.
 2. `SentBytesTests` differs only on nodes that offer a macro, as listed; `QuestionJoinTests` is unchanged.
 3. `scripts/migrate-workflow-package.cs --to 32 --hand-edits` on `edge-missing-marker`, then `check-workflow-package-v32.cs`, exits 0; its node `letter` has `prompt.markers` `{ "ordered": false, "sentence": true }`, and its `macros/follow_up.md` ends with the marker alone.
-4. The owner's, on dev: Owner action 2.
+4. The owner's, on dev: Owner actions 2 and 3.
 
 ## Not verified while planning (the builder reports, and stops where noted)
 
 - **Every count is on 31's shape.** What steps 45 and 49 meet after `plan-19`, `plan-23`, `plan-26` and `plan-27` is counted by the builder into the data file.
 - **Which fixture nodes offer a macro in the stubbed run.** The bound is the five placing nodes.
-- **Whether the six "otherwise nothing" files are among the 22 or among those with no marker.** It does not change this plan: none is reworded here.
-- **Whether `Raised.From31` reads a folder whose name begins with `_`.** A test in Task 4.
+- `Raised.From31` does not read a folder whose name begins with `_` (`plan-23` D8; `plan-39`); Task 4's test holds it for `_markers`.
+- **How often a model writes a macro's content twice.** Two small measurements point one way; neither gives a rate, and neither is on the deployed agent.
+- **Whether any 32 package is published on dev** when this plan merges. If none is, Owner action 3 is empty.
 - **Whether a model places the marker on a retry** after it left one out. Not measured.
 - **Production packages** were not read: how many carry the wording changed by hand, how many say "otherwise nothing", how many are ordered.
 - Not read in full: parts 02 to 05 and 07 of the design; `plan-02`, `plan-13`, `plan-17` and `plan-23`, read by search; the trial's replies beyond the 24 read by hand.
@@ -286,3 +300,15 @@ Before and after, for `macros/follow_up.md`:
 | The unruled choice | Step 49 takes out only an exact match (D3); the reviewer judged it to need no ruling |
 
 **Ruled after the revision (2026-12-26):** the publish note for an author's sentence in a macro's `classifier` struct is given once, naming the macro, and not once for each generated classifier (R666).
+
+## Revisions (2026-12-27, after the second independent read and the baseline)
+
+| Source | Change |
+|---|---|
+| Finding 2; R850 | "24 of 24 valid" is said to mean the marker check only; the trial's "text written twice" and the baseline with the old wording are stated with their sizes; Owner action 2 and R201's reading list gain the line |
+| Finding 3 | A stored plan with `prompt.ordered` and no `markers` is refused at a job's start (D10); publishing again on dev is Owner action 3 |
+| Finding 6; R851 | Step 49's table gains the row for an instruction with its own marker and no wording, three files, no notice; step 45 writes no notice (D9) |
+| Finding 7 | `SnippetLookup` is replaced by the copy's `SourceIndex<SourceTextEntry>`; `SourcePrompt` is `plan-26`'s, and a node's `prompt` is read from the header |
+| Finding 10; R851 | `markerSentence: not_sent` is the reason for an unsent sentence's snippet; no decision is written (D6) |
+| Finding 12 | The six "otherwise nothing" files are among the 22, so step 49 edits their wording line and leaves their clause (D5); `Raised.From31` and `_` folders is settled |
+| R871, R877 | Step 49's removal of the old line is under review: a larger trial runs and the owner chooses after it (R871). D10's refusal at a job's start is ruled (R877) |

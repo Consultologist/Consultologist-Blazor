@@ -1853,7 +1853,7 @@ drains with a fictional 32 job between them and `general` tagged last, the regis
 proof of a package's 32 version, the contracts merged after go, and fix forward after the
 first tag. **The plans are in the folder:** `plan-44-public-pins-and-packages.md` (275
 lines, four tasks), `plan-45-wordings-and-profile-preview.md` (134, two),
-`plan-46-lists-contracts-and-release.md` (233, three; the owner's runbook of 31 steps is
+`plan-46-lists-contracts-and-release.md` (233, three; the owner's runbook of 31 steps, then 34 after the second read, is
 here) and `plan-47-refusal-below-32.md` (192, four), not approved. **All forty-seven plans
 of the milestone are written.** **R835 to R842** rule what the revision left: the contracts
 merged with 32 still a preview before the first release, `restore_latest`, a job parked
@@ -1861,10 +1861,10 @@ below 32 ended at Resume, and the refusal's sentence put beside its earlier draf
 `clinician-sentences.md`. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
-**State at the second save of 2026-12-27.** It replaces the first save's paragraph of the
+**State after the second read, 2026-12-27.** It replaces the second save's paragraph of the
 same day. Area 20 is committed as `b727fceb` on `m40-planning`, pushed (area 18 `238ac745`,
-area 19 `a4093b13`); this paragraph was added at the save and committed after it. No agent is running. Nothing of
-this session's work is posted on GitHub. The rulings run from R1 to R842. **All forty-seven
+area 19 `a4093b13`, the second save `f8e4c668`); the second read's work is committed and pushed with this paragraph. No agent is running. Nothing of
+this session's work is posted on GitHub. The rulings run from R1 to R885. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1879,17 +1879,33 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
 - **Ruled after a reply from the other agent:** who republishes the third package in use
   (R780); how the one account's own 31 package reaches 32 (R820). Plan 44's first task
   blocks on the same reply.
-- **Owed by the agent, each on the owner's word:** a second independent read of plans 20
-  to 47, which have had none since their revisions; the extraction check for the session
+- **Owed by the agent, each on the owner's word:** the extraction check for the session
   (R263; not run on 2026-12-27); the detector's recordings and its time (R505, R523); a
   draft of the advisory, in conversation only (R752).
-- **The owner's runbook for the switch** is in `plan-46-lists-contracts-and-release.md`, 31
-  steps. Not undoable: the contracts' release, the first record at storage 13, the first
+- **The owner's runbook for the switch** is in `plan-46-lists-contracts-and-release.md`, 34
+  steps since the second read. Not undoable: the contracts' release, the first record at storage 13, the first
   public tag at 32, the first Resume and the messages to account owners, the two agents
   deleted with the MCP app stopped.
 - **Not checked by anyone, across the plans:** anything on 32's code, since none exists;
   any dev or production fact; the content repository and its CI; the release and deploy
   workflows; every branch name against factoryctl.
+- **The second independent read of plans 20 to 47** (2026-12-27, on the owner's word): ten
+  readers, one for each area. Twelve plans sound with corrections, plan 45 sound, and five
+  not buildable or not safe as written (26, 32, 38, 42, and plan 46's runbook). **R843 to
+  R870** rule twenty-eight points; about ninety more are corrected with no ruling. **All
+  ten areas' plans are revised in place,** each finding checked against the code first;
+  the runbook in plan 46 is 34 steps. **Measured for R850** (32 calls to the stand-in,
+  fictional): text written twice in 1 of 8 and 1 of 4 letters with the new wording, against
+  0 of 7 and 0 of 3 with 31's line kept. **Measured for R857:** the guard, with two
+  additions, trips on every fault and on 34 of 2,358 well-formed tables, exactly those the
+  library rendered unfaithfully. **R871 to R885** rule fifteen further points; the larger
+  trial (R871) made 144 calls to the stand-in on fictional notes: text written twice in 4 of
+  40 letters with the new wording (3 of 40 read by hand) against 0 of 35 with 31's line, a
+  difference chance gives about once in 7 to 13; with 31's line the marker is left out
+  whenever the instruction's own condition is false (5 of 5), which 32 refuses (R664). The
+  owner has not yet chosen; a further trial of a stronger engine sentence is offered and
+  not run. The plans stay as ruled. No third read has been made of the plans as revised.
+  Condensed reports are in `/home/factory/Projects/M40/scratch-second-read/`.
 - **The agent's errors this session, each recorded where it was made:** area 13 called
   "the macros"; R634; the "otherwise nothing" count after the R658 trial; the ground of
   R678; R727 and R743 asked before the code was read; area 16's first finding overstated;

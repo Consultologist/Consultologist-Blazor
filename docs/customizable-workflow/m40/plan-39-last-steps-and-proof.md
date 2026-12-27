@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 18 in one plan. The owner ruled its thirteen points (R759 to R771), and R759 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources; its findings are applied, and the owner ruled the eight points it raised (R772 to R779). The section *Revisions* at the end lists what changed.
+> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 18 in one plan. The owner ruled its thirteen points (R759 to R771), and R759 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources; its findings are applied, and the owner ruled the eight points it raised (R772 to R779). The section *Revisions* at the end lists what changed. A second independent reader, who wrote no plan and saw no earlier review, read it on 2026-12-27; its findings are applied, and the owner ruled its points (R861 to R864; R864 is the one that touches this plan).
 
 ## Context
 
@@ -43,7 +43,7 @@ Counts are on 31's shape, with 31's hand edits laid over. Nothing of 32 exists.
 | `example-nested-note`'s one open edit is a loop bound: 120,814 steps against 10,000. R136 rules 16 and 16 | read; R136 |
 | `example-nested-note/nodes/refine/judge.md` is a classifier (format `verdict`). `plan-23`'s step 47b writes it `"question": []`, and its question is written as a new sentence | read, `plan-23`, the facts table and D6 |
 | 6 more classifiers, all on `judgement`, are in the two macro packages, 3 in each | read, `plan-23`, the facts table |
-| The rewriter's order, as the plans state it: steps that change which nodes exist first (5a, 29a, 34, 51, 54); then the rest by number; steps 47b and 57 to 57c after step 40; `plan-26`'s steps after 57c; step 63 (`EmailAndPdfStep`); then `DerivedStep`; 59a; 59b; step 46, the formatter; `plan-25`'s steps 56 to 59; the last `\r\n` write | read, `plan-02` D7, `plan-21` D10, `plan-23` Task 5, `plan-25` "Where they run", `plan-26` "Where they run", `plan-36` Task 4 |
+| The rewriter's order, as the plans state it: steps that change which nodes exist first (5a, 54, 29a, 34, with 54 before 29a by R848); then the rest by number; steps 47b and 57 to 57c after step 40; `plan-26`'s steps after 57c, **step 51 among them** (R864: part 09 § 5 named 51 in the first group, and is corrected by the planning agent; where `plan-26`'s revision moves 47b after its step 51a, that plan's statement is the order); step 63 (`EmailAndPdfStep`); then `DerivedStep`; 59a; 59b; step 46, the formatter; `plan-25`'s steps 56 to 59; the last `\r\n` write | read, `plan-02` D7, `plan-21` D10, `plan-23` Task 5, `plan-25` "Where they run", `plan-26` "Where they run", `plan-36` Task 4 |
 | Steps 57c and 63 are in part 09 § 4.9 | read; R770 |
 
 ## Global Constraints
@@ -114,18 +114,19 @@ A reader of a migrated package's first run on dev is told what to look for. The 
   "wrong": [] }
 ```
 
-- **The nine ids are R217's.** `ReadingList.For(files)` writes `not_in_this_package` where the package cannot show the line (no macro placed; no macro with a `classifier`; no `judgement`; no node with an `if` and no reader with one; no `detect` or `retrieve`; no transcript input; no input with `source.extract`; no loop; no object-format deliverable) and `null` elsewhere.
+- **The ids are ten: R217's nine and `text_written_twice`** (R850: a letter that holds a marker and also writes that macro's text in its own words; `not_in_this_package` where no node places a macro). **The nine are R217's.** `ReadingList.For(files)` writes `not_in_this_package` where the package cannot show the line (no macro placed; no macro with a `classifier`; no `judgement`; no node with an `if` and no reader with one; no `detect` or `retrieve`; no transcript input; no input with `source.extract`; no loop; no object-format deliverable) and `null` elsewhere.
 - **A value in `changes` is one of R211's three words, or `null`.** `null` means not read yet, or the run could not be read (R779). `ReadingList.For` never writes `seen` or `wrong`: those are a reader's words.
 - **`outcome` is one of 31's three words,** `close enough`, `needs a hand edit` or `ask the owner`, and `null` until a run is read (E92). A line marked `wrong` that a hand edit cannot put right makes it `ask the owner` (R201).
-- **Where it is kept (R777).** A published version cannot change (R145), so the entry is not in the report a version holds. It is kept in a file in the reader's folder, `migration-reviews.json`: a list of `{ "package", "version", "review" }`. `scripts/migrate-workflow-package.cs --to 32 … --review-out <file>` adds the package's starting entry to that file; the reader fills it. The file is outside this repository: it holds job ids of runs on dev.
+- **Where it is kept (R777).** A published version cannot change (R145), so the entry is not in the report a version holds. It is kept in a file in the reader's folder, `migration-reviews.json`: a list of `{ "package", "version", "review" }`. `scripts/migrate-workflow-package.cs --to 32 … --review-out <file>` adds the package's starting entry to that file; the reader fills it. The file is outside this repository: it holds job ids of runs on dev. **It is the one record of the reading** (R864): area 20's dev-run checklist (`plan-46`) is filled from this file, entry by entry, and holds no second copy of an outcome.
 - **In the contract,** `v32/schemas/migration-report.schema.json` gains `review` as an optional member, so one schema describes the entry; a new `v32/schemas/migration-reviews.schema.json` describes the file. No stored report gains the member, so no report golden and no vector of an earlier plan moves.
 
 ## The proof over the fixtures (part 09 § 7, § 14.3)
 
-- **`EveryFixture_RunsEveryStep_Publishes_AndRuns`:** for each of the 25, `Raised.From31` (every step in the rewriter's order, then the hand-edit folder, then the stored form), publish offline, run offline on the fixture's scenario, and compare with its snapshot. This is the one walk part 09 § 14.3 says was never made.
-- **`TheOrderOfTheSteps_IsTheRewritersOwn`** pins the order as a data file, `tests/V32Renames/data/step-order.json`, in the order the facts table gives. The builder writes the file from the rewriter's own step list as built and compares it with that row; a difference is reported in the pull request and is a **block** only where two plans' statements cannot both hold.
+- **`EveryFixture_RunsEveryStep_Publishes_AndRuns`:** for each of the 25, `Raised.From31` (every step in the rewriter's order, then the hand-edit folder, then the stored form), publish offline, run offline on the fixture's scenario (the one `plan-43-web-corpus-and-proof.md`'s table names for that fixture, R868: `default` where the fixture has one), and compare with its snapshot. This is the one walk part 09 § 14.3 says was never made.
+- **`TheOrderOfTheSteps_IsTheRewritersOwn`** pins the order as a data file, `tests/V32Renames/data/step-order.json`. **The file is written in Task 3, from the facts table's row and before the builder reads the rewriter's step list,** so the test compares the plans' statement with the code and not the code with itself. A difference found then is reported in the pull request, with the plan each side rests on, and is a **block** only where two plans' statements cannot both hold. The file pins; it proves no order right.
 - **`NoFixture_HasAnOpenHandEdit`:** after the lay-over, each of the rewriter's notices that needs an edit names a file the folder holds.
-- **`EveryNumberedStep_IsBuilt`:** each step number of part 09 § 4 that is a rewriter step has a class in the step list, read from a data file the builder writes from the table. This is R60's "whatever rewriter steps the earlier slices left"; by the reviewer's search every numbered step is named in some plan.
+- **`EveryNumberedStep_IsBuilt`:** each step number of part 09 § 4 that is a rewriter step has a class in the step list, read from a data file, `step-numbers.json`, that the builder writes in Task 3 from part 09 § 4's tables alone (the numbers of every row whose kind is Mechanical or Hand edit, 57c and 63 among them), with the count of rows in the commit message. This is R60's "whatever rewriter steps the earlier slices left"; by the reviewer's search every numbered step is named in some plan.
+- **`TheTwentyTwo_AreAsPinned`:** `tests/V32Renames/data/published-22.json` holds, for each of the 22 fixtures that publish before this plan, the SHA-256 of each published file, of its snapshot and of its migration report. The file is written in Task 3, before anything is laid over, and the test is green there. It must stay green through Task 4 with the file unchanged, whatever `GOLDEN_UPDATE_V32=1` regenerates. This is the baseline that "what must not move" is read against.
 - **`EveryHandEditFolder_IsValidAtTheCurrent32`** (`plan-19`) covers the three new folders.
 - **What the proof does not show,** said in the pull request: nothing about a model's replies; nothing about 31 (A7).
 
@@ -144,15 +145,15 @@ A reader of a migrated package's first run on dev is told what to look for. The 
 
 ## Owner actions (not tasks)
 
-1. **After this plan's merge and a dev deploy** (dev's 32 records deleted and the raised fixtures published again, as after every slice): the owner starts an agent, with a fictional account, that reads one run of each of the 13 public packages on dev and fills each entry of `migration-reviews.json` (R201, R771). This is R201's once-on-dev run, and the reading R60 puts before go or no-go. It is not a task of the build.
+1. **After this plan's merge and a dev deploy** (dev's 32 records deleted and the raised fixtures published again, as after every slice): the owner starts an agent, with a fictional account, that reads one run of each of the 13 public packages on dev and fills each entry of `migration-reviews.json` (R201, R771). Area 20's dev-run checklist is filled from that file (R864). This is R201's once-on-dev run, and the reading R60 puts before go or no-go. It is not a task of the build.
 2. **The owner reads** the entries marked `ask the owner`, and the questions of D4, with those runs (R763).
 3. **Not this area's, listed so they are not lost** (area 20): the content releases; the pin record before the switch (R161) and how a pin is set back (R768); R683's condition confirmed before R250's step is called done; telling each account's owner by email (R61).
 
 ## Review Focus
 
 1. **A hand edit that tells a model to write nothing** → `NoInstruction_TellsTheModelToWriteNothing`, over the instructions of every 32 fixture and nothing else (Task 3).
-2. **A package of the 22 that moves** → the switch task's "what must not move", read in the diff (Task 4).
-3. **A stored report that gains a member** → `AReportWithNoReview_WritesNoReviewMember`; `NoGoldenReport_Moved` (Tasks 2, 4).
+2. **A package of the 22 that moves** → `TheTwentyTwo_AreAsPinned`, against hashes pinned in Task 3 (Tasks 3, 4).
+3. **A stored report that gains a member** → `AReportWithNoReview_WritesNoReviewMember`; `TheTwentyTwo_AreAsPinned`, whose pinned hashes include each report's (Tasks 2, 3, 4).
 4. **A notice of the rewriter left with no edit** → `NoFixture_HasAnOpenHandEdit` (Task 4).
 5. **A step in the wrong place, or never built** → `TheOrderOfTheSteps_IsTheRewritersOwn`, `EveryNumberedStep_IsBuilt` (Task 4).
 
@@ -161,7 +162,7 @@ A reader of a migrated package's first run on dev is told what to look for. The 
 ### Task 1: The contracts, pushed and not pinned
 
 **Files:**
-- Submodule, pushed and not pinned: `external/consultologist-package-format` on `m40-build`: `v32/schemas/migration-report.schema.json` gains `review`, optional, with its nine ids, R211's three words or `null`, and 31's three words for `outcome`; a new `v32/schemas/migration-reviews.schema.json`; `v32/conformance/migration-vectors/` gains two reviews files, one for a package with a macro and one without.
+- Submodule, pushed and not pinned: `external/consultologist-package-format` on `m40-build`: `v32/schemas/migration-report.schema.json` gains `review`, optional, with its ten ids (R217's nine and `text_written_twice`, R850), R211's three words or `null`, and 31's three words for `outcome`; a new `v32/schemas/migration-reviews.schema.json`; `v32/conformance/migration-vectors/` gains two reviews files, one for a package with a macro and one without.
 - Create: `tests/Fixtures/V32HandEdits/_review_contracts/` (the pushed schemas, for Task 2's tests; deleted in Task 4).
 
 - [ ] **Step 1:** Write the schema change, the new schema and the two vectors; run `scripts/check-v32.py` in the submodule; confirm every existing report vector still fits. Push. Do not move the pin.
@@ -175,38 +176,40 @@ A reader of a migrated package's first run on dev is told what to look for. The 
 - Test: `tests/V32Renames/ReadingListTests.cs`
 
 **Interfaces:**
-- Produces: `ReadingList.For(IReadOnlyDictionary<string, byte[]> files) : JsonObject` (the entry above); `ReadingList.Ids` (the nine, in R217's order); `ReadingList.AddTo(JsonArray reviews, string package, string version, JsonObject review)`, which refuses a second entry for the same package and version.
+- Produces: `ReadingList.For(IReadOnlyDictionary<string, byte[]> files) : JsonObject` (the entry above); `ReadingList.Ids` (R217's nine in its order, then `text_written_twice`, R850); `ReadingList.AddTo(JsonArray reviews, string package, string version, JsonObject review)`, which refuses a second entry for the same package and version.
 
-- [ ] **Step 1:** Tests: one pair for each id, on an inline package that can show the line and one that cannot (`NumberedMarkers_AreNull_WhenANodePlacesAMacro`, `…NotInThisPackage_WhenNone`, and so on for the nine); `For_NeverWritesSeenOrWrong`; `TheEntry_FitsItsSchema` and `TheFile_FitsItsSchema` against `_review_contracts/`; `AReportWithNoReview_WritesNoReviewMember`. Run: fail.
+- [ ] **Step 1:** Tests: one pair for each id, on an inline package that can show the line and one that cannot (`NumberedMarkers_AreNull_WhenANodePlacesAMacro`, `…NotInThisPackage_WhenNone`, and so on for the ten); `For_NeverWritesSeenOrWrong`; `TheEntry_FitsItsSchema` and `TheFile_FitsItsSchema` against `_review_contracts/`; `AReportWithNoReview_WritesNoReviewMember`. Run: fail.
 - [ ] **Step 2:** Implement from the parsed headers; no publish, no run.
 - [ ] **Step 3:** Run the class, then the full suite. Commit.
 
 ### Task 3: The three packages, written and not laid over
 
 **Files:**
+- Create: `tests/V32Renames/data/published-22.json`, `step-order.json`, `step-numbers.json` (Step 4).
 - Create: `tests/Fixtures/V32HandEdits/_step62/example-nested-note/`, `…/example-macros/`, `…/example-macros-warnings/` (each `files/`, marks, `notices.json`, `README.md`). `Raised.From31` does not read a folder whose name begins `_` (as `plan-19`'s `_contracts` and `plan-23`'s `_questions` rest on; if it does, **block**).
 - Test: `tests/V32Run/Step62Tests.cs`
 
 - [ ] **Step 1:** List the rewriter's notices for the three packages at 32 and put the list in the commit message.
 - [ ] **Step 2:** Tests, each laying a `_step62` folder over the rewriter's output itself: `ExampleNestedNote_PublishesWith16And16`, which asserts that the number in the folder's notice equals the count publish reports; `ExampleNestedNote_ItsClassifierHasAQuestion`; `ExampleMacros_Publishes`; `ExampleMacrosWarnings_Publishes_WithItsWarnings`; `NoInstruction_TellsTheModelToWriteNothing`, which reads each macro's `instruction` member only (a manifest's description may hold the phrase: `edge-missing-marker`'s does) and fails on the phrase or on an instruction whose only sentence begins "If" and holds no marker; `EveryNotice_NamesAFileInTheFolder`; `TheTwoMacroPackages_DifferOnlyWhereListed`. Run: fail.
 - [ ] **Step 3:** Write the three folders by the tables above, in the stored form (`scripts/format-workflow-package.cs --write` on a scratch copy, then copied in). Every choice is a notice.
-- [ ] **Step 4:** Run the class and the full suite: green, the 22 unchanged. Commit, with the notices and every question listed for the pull request.
+- [ ] **Step 4:** Write `tests/V32Renames/data/published-22.json`, `step-order.json` and `step-numbers.json` as *The proof over the fixtures* says, each before reading what it will be compared with, and the test `TheTwentyTwo_AreAsPinned`.
+- [ ] **Step 5:** Run the class and the full suite: green, the 22 as pinned. Commit, with the notices and every question listed for the pull request.
 
 ### Task 4: The switch
 
 **Files:**
 - Move: the three `_step62` folders to `tests/Fixtures/V32HandEdits/<package>/`; delete `_step62/` and `_review_contracts/`.
 - Modify: `scripts/migrate-workflow-package.cs` (`--to 32 --review-out <file>` adds the package's starting entry through `ReadingList.AddTo`, and prints the lines a reader must look for). `WorkflowPackageMigration31To32.Migrate` is not changed: it sets no `Review`.
-- Create: `tests/V32Renames/data/step-order.json`, `tests/V32Renames/data/step-numbers.json`; three snapshots through `scripts/snapshot-workflow-package-v32.cs`.
+- Create: three snapshots through `scripts/snapshot-workflow-package-v32.cs`.
 - Modify, tests: every test that holds the three as refused is turned to "all 25 publish"; `tests/V32Scaffold/Raised.cs`'s list of fixtures that publish.
 - Modify, docs: `docs/customizable-workflow/engine-v32.md` (the reviews file and the script's option).
 - Submodule: export conformance with `CONFORMANCE_EXPORT_V32` (the three packages join `compiled-documents` and `migration-vectors`), push, move the pin.
 
 **Earlier plans' tests this task turns.** The builder finds each by search, since not every name is given: `APackageRefusedAt31_IsRefusedAt32_WithTheSameSentences` (`plan-23`; its set becomes empty and the test is deleted, with a line in the pull request); `EveryFixture_PublishesWithItsGates` (`plan-25`), `EveryMigratedFixture_IsFormatted` (`plan-21`), `EveryHandEditFolder_IsValidAtTheCurrent32` (`plan-19`) and `SentBytesTests` (`plan-13`) each take three more packages; what `plan-26` D8, `plan-27` D5, `plan-29` D8 and `plan-30` rest on for the two macro packages.
 
-**What moves:** three new snapshots; three new `resolve.json`, `lock.json` and diagram goldens; `sent-before.json` gains the three. **What must not:** any byte of the 22 fixtures' published files, snapshots or reports. A moved one is a **block**.
+**What moves:** three new snapshots; three new `resolve.json`, `lock.json` and diagram goldens; `sent-before.json` gains the three. **What must not:** any byte of the 22 fixtures' published files, snapshots or reports, held by `TheTwentyTwo_AreAsPinned`; `published-22.json` is not edited in this task. A moved one is a **block**.
 
-- [ ] **Step 1:** Write the failing tests: `EveryFixture_RunsEveryStep_Publishes_AndRuns` over 25; `TheOrderOfTheSteps_IsTheRewritersOwn`; `EveryNumberedStep_IsBuilt`; `NoFixture_HasAnOpenHandEdit`; `NoGoldenReport_Moved`; `ReviewOut_AddsOneEntry_AndRefusesASecond`.
+- [ ] **Step 1:** Write the failing tests: `EveryFixture_RunsEveryStep_Publishes_AndRuns` over 25; `TheOrderOfTheSteps_IsTheRewritersOwn`; `EveryNumberedStep_IsBuilt`; `NoFixture_HasAnOpenHandEdit`; `ReviewOut_AddsOneEntry_AndRefusesASecond`. `TheTwentyTwo_AreAsPinned` is already green and stays so.
 - [ ] **Step 2:** Make the moves and edits; make the three snapshots and the goldens with `GOLDEN_UPDATE_V32=1`; read the diff against "what must not".
 - [ ] **Step 3:** Full build and suite; `.github/scripts/run-e2e.sh`. Open the pull request into `m40-build` with: every notice of the three packages; R762's three choices and R776's one, as told; every question written (D4); the steps `example-nested-note` counts at 32; any difference found in the step order; what the proof does not show; Owner actions 1 and 2.
 
@@ -247,7 +250,7 @@ Not checked: whether anything else outside these reads a package or a record (a 
 
 ## Names this plan invents
 
-`ReadingList`, `ReadingList.AddTo`, `--review-out`, `migration-reviews.json`, `migration-reviews.schema.json`, `_step62`, `_review_contracts`, `step-order.json`, `step-numbers.json`, `macros/counselling_offered.md`, every test name, and the branch `m40-area-18`. None is checked against factoryctl or against what earlier plans' builds named.
+`ReadingList`, `ReadingList.AddTo`, `--review-out`, `migration-reviews.json`, `migration-reviews.schema.json`, `_step62`, `_review_contracts`, `step-order.json`, `step-numbers.json`, `macros/counselling_offered.md`, `published-22.json`, every test name, and the branch `m40-area-18`. None is checked against factoryctl or against what earlier plans' builds named.
 
 ## Revisions
 
@@ -264,3 +267,7 @@ Not checked: whether anything else outside these reads a package or a record (a 
 | The check, finding 12 | No report golden moves: `Migrate` sets no `Review`, and a null one is omitted |
 | The check, finding 13 | The step order as plans 21, 23, 25, 26 and 36 state it |
 | The check, finding 20 | `wrap_up` is one of the seven, not two; no count of hand-edit folders is given; the bound's test asserts the notice's number; the "otherwise nothing" test reads instructions only; `EveryNumberedStep_IsBuilt` added; R201's run in the owner actions |
+| R864 | Step 51 is in `plan-26`'s place, after 57c, in the order row; `migration-reviews.json` is the one record of the reading, and area 20's checklist is filled from it |
+| R848 | Step 54 before 29a in the order row |
+| The second read, finding 10 | Hashes of the 22 fixtures' published files, snapshots and reports are pinned in Task 3; `TheTwentyTwo_AreAsPinned` is Review Focus 2's test and replaces `NoGoldenReport_Moved`, which had no baseline; the two step files are written before the code they are compared with, and are said to pin, not prove |
+| R850, R868, after the second read | The reading list has ten ids, with `text_written_twice`; the proof's scenario for each fixture is the one `plan-43`'s table names |

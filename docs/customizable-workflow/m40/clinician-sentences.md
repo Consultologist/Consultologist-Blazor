@@ -265,6 +265,8 @@ passage that makes the sentence necessary; none of the wordings is in the design
 | new | after a copy that could not be recorded | *"The text was copied, but the copy couldn't be recorded. This page will keep trying."* | a copy goes ahead when its recording fails, with a visible warning (`design-32/07-checks-deliverables-delivery.md` § 7) |
 | new | the answer to a copy by another account | **Withdrawn 2026-12-26 (R714).** The answer is "not found", the same as for a job that does not exist (R166); this sentence would tell another account that the job exists. It read: *"Only the account that ran this job can copy this document."* | `design-rulings.md`, R37 |
 
+**A note for the sitting (2026-12-27).** The first two drafts above say "it is sent to … now". `plan-35-release-and-log-screens.md` (D3, D10) does not use "now" and promises no arrival, since the page cannot know whether the job started with an address; its own draft is "Releasing sends it to: *PDF by email*. The log below shows what was sent." The drafts are left as written for the owner to choose.
+
 ### History and the record
 
 | Id | Where the clinician sees it | The proposed 32 wording | Why |
@@ -286,7 +288,9 @@ Each point names what the right wording depends on.
    14 `A` rows here are extra.
 2. **S04-005, a `while` that reaches its bound.** What a `while` does at `stop.max` is not
    stated as 32's rule and is left to slice 6's plan (`design-32/10-open-and-unmeasured.md`,
-   K42). The sentence is kept as 31's until then. A plainer wording, if the rule stays:
+   K42). **Stale since 2026-12-24:** R194 ruled it; a `while` at `stop.max` does what it does
+   at 31 (it completes, `.stopped` reads `bound`, the row carries the reason sentence). No
+   plan needs to hold it. The sentence is kept as 31's. A plainer wording, if the rule stays:
    *"stopped after 3 passes, the most allowed; its condition still held"*.
 3. **The five migration notices (S10-005, A11-015, A11-018, A11-019, A11-020).** They are
    proposed retired because each speaks of the 30 to 31 migration by number, and R61 says the

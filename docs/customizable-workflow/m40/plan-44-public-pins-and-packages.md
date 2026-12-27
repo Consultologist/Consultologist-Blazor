@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 20 in one plan. The owner ruled its sixteen points (R810 to R825), and R813 cut the area into four pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources; its findings are applied, and the owner ruled the nine points it raised (R826 to R834). The section *Revisions* at the end lists what changed. Nothing of 32's code exists, so every line number is 31's, read on `m40-planning`.
+> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 20 in one plan. The owner ruled its sixteen points (R810 to R825), and R813 cut the area into four pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources; its findings are applied, and the owner ruled the nine points it raised (R826 to R834). A second independent reader, who wrote no plan and saw no earlier review, read it on 2026-12-27, and the owner ruled the points that reading raised (R869, R870). The section *Revisions* at the end lists what changed. Nothing of 32's code exists, so every line number is 31's, read on `m40-planning`.
 
 ## Context
 
@@ -29,7 +29,7 @@ The branch is written as `m40-area-20`, into `m40-build`; the name is not checke
 
 **Tech Stack:** .NET 10, Azure Functions isolated worker, xUnit, NSubstitute; file-based C# scripts; python3 inside `scripts/show-active-jobs.sh`. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/09-migration-and-switch.md` §§ 2, 10.2, 11.2; `design-rulings.md` R30, R60, R161, R768, R774, R780, R810 to R815, R820, R826 to R828, R831, R832, R834; `migration-round.md` A8, A9, A19.
+**Spec:** `docs/customizable-workflow/m40/design-32/09-migration-and-switch.md` §§ 2, 10.2, 11.2; `design-rulings.md` R30, R60, R161, R768, R774, R780, R810 to R815, R820, R826 to R828, R831, R832, R834, R836, R841, R869, R870; `migration-round.md` A8, A9, A19.
 
 ## Read for this plan (2026-12-27)
 
@@ -43,7 +43,11 @@ The branch is written as `m40-area-20`, into `m40-build`; the name is not checke
 | The settings store has a read with the row's tag and a write that succeeds only if the tag is unchanged | read, `src/Consultologist.Api/Auth/AccountSettingsStore.cs:24, 31` |
 | 31's restore door is by account: it takes the owner and writes one pin | read, `src/Consultologist.Api/V31/RestorePin.cs:93-150` |
 | No route today reports an account's stored pin on a public package | searched |
-| Every pair of functions on one route puts `options` on exactly one of them | read, `plan-33-events-log-and-copy.md`, line 52 |
+| No operator route today lists `options`: the drain's pair is `post` and `get` | read, `src/Consultologist.Api/Jobs/AdminDrain.cs:36, 55` |
+| The resolver logs the account id and the pin for a malformed pin and for a pin on another account's package, and answers no reason | read, the resolver, `:44-59` |
+| Pin health walks every account with `IAccountStore.ListAsync` | read, `src/Consultologist.Api/Workflow/PinHealthReporter.cs:55`; `Auth/AccountStore.cs:61` |
+| With no usable pin and no default set, the resolver falls back to `general@latest` | read, the resolver, `:20, 61-68` |
+| `migrated/<name>/notices.json`, and `hand-edits/<name>/README.md`, `options.json` and `keys.json`, are not package files; a `<path>.deleted` file removes `<path>` | read, `tests/Fixtures/ByteEquivalence/README.md`, about lines 307 and 342 to 351 |
 | The vendored public packages are thirteen, all at specVersion 30 | counted, `tests/Fixtures/ByteEquivalence/vendored/index.json` and its 13 manifests |
 | The in-repo 31 shape of each is `tests/Fixtures/ByteEquivalence/migrated/<name>` with `hand-edits/<name>` laid over; the 32 hand edits are `tests/Fixtures/V32HandEdits/<name>` | read; `plan-39-last-steps-and-proof.md`, line 235 |
 | Three of the thirteen (`example-macros`, `example-macros-warnings`, `example-nested-note`) do not publish at 31; their newest public version is at 30 | read, `plan-39`, its facts table |
@@ -68,14 +72,14 @@ The branch is written as `m40-area-20`, into `m40-build`; the name is not checke
 
 ## The two routes (R810, R826, R831)
 
-Both sit under the operator gate, in shared code, and answer `Cache-Control: no-store` with CORS as the drain routes do. `options` is on the GET's function only. Neither needs 32 to be admitted, except where said: the list and the back move must work on a host with 32 off.
+Both sit under the operator gate, in shared code, and answer `Cache-Control: no-store` with CORS as the drain routes do. Neither function lists `options`, as no operator route does today. Neither needs 32 to be admitted, except where said: the list, the back move and `restore_latest` must work on a host with 32 off.
 
-**`GET Operator/PublicPins`** changes nothing. It answers:
+**`GET Operator/PublicPins[?package=<name>…]`** changes nothing. It answers:
 
 ```json
 { "engine": "<host name>", "readAtUtc": "…", "admits32": false,
   "default": { "asSet": "general@latest", "resolved": "general@v2026.12.1", "specVersion": 31 },
-  "packages": [ { "name": "general", "newestBelow32": "v2026.12.1", "oldestAt32": null } ],
+  "packages": [ { "name": "general", "newestBelow32": "v2026.12.1", "oldestAt32": null, "oldestAt32Loads": null } ],
   "accounts": [ { "appUserId": "…", "stored": "general@latest", "kind": "latest",
                   "followsDefaultBecause": null,
                   "resolved": "general@v2026.12.1", "specVersion": 31, "registry": "public" } ] }
@@ -85,13 +89,16 @@ Both sit under the operator gate, in shared code, and answer `Cache-Control: no-
 - **`kind`** is one of `exact`, `latest`, `default`, `none`. `default` means a stored pin that the resolver does not use, and `followsDefaultBecause` says why: `malformed` (a name alone is one) or `foreign_package`. `none` means no stored pin.
 - **`stored` is the pin as written,** white space included. `resolved` is what the resolver answers, as an exact reference, and `specVersion` is that version's.
 - **`registry`** is `public` or `account`, as `WorkflowPackageBlobContainerFactory.GetContainersFor` answers for the resolved name (R774).
-- **`packages`** lists each public package any account resolves to: its newest version below 32 and its oldest at 32 (R828), either `null` when there is none.
+- **`packages`** lists each public package any account's stored or resolved pin names, the default's package, and each name given in a `package` query member, so a package no account uses can be read too (`plan-46`'s runbook reads an example package this way). For each: its newest version below 32 and its oldest at 32 (R828), either `null` when there is none.
+- **`oldestAt32Loads`** is `true` or `false` on a host that admits 32, by loading that version as a job start would, and `null` on a host that does not admit 32 or when there is no version at 32. Nothing else in the list loads a package.
+- **`default.asSet`** is the setting as written, `null` when it is unset; the resolver then falls back to `general@latest`, and `resolved` shows what that names.
+- **The list is read without the resolver's log lines.** `ResolvePinAsync` logs the account id and the pin for a malformed or foreign pin. The list uses a new read beside it, `DescribePinAsync`, which answers the stored pin, its kind, the reason it follows the default and the resolved reference, and logs nothing. `ResolvePinAsync` keeps its behaviour and its log lines.
 - **An operator sees account ids here,** as pin health already shows them (`Workflow/PinHealth.cs`).
 
 **`POST Operator/PublicPins`** takes `{ "direction", "write", "moves": [ { "appUserId", "expected", "to" } ] }` and nothing else (R826). `direction` is `forward`, `back` or `restore_latest`. It publishes nothing. For each entry, in order:
 
 1. **The stored pin is read with its tag.** It must equal `expected`, compared as parsed references, so stray white space does not hide a match. Otherwise the entry is `left`, with the pin as found.
-2. **The pair must be the package's own** (R828): the name is public; `from` is that package's newest version below 32; `to32` is its oldest version at 32; both exist and `to32` loads. The pair each direction allows:
+2. **The pair must be the package's own** (R828): the name is public; `from` is that package's newest version below 32; `to32` is its oldest version at 32; both exist. **For `forward`, `to32` must also load.** `back` and `restore_latest` do not ask that (R870): a host with 32 off cannot load it, and they write only the 31 pin or `latest`. The pair each direction allows:
 
    | Direction | `expected` | `to` |
    |---|---|---|
@@ -111,15 +118,18 @@ Both sit under the operator gate, in shared code, and answer `Cache-Control: no-
 - **An account's own package is always `refused`.** What counts as an account's own is the registry's answer; the reply to `message-switch-facts.md` decides whether the third package in use is one (R780).
 - **The three example packages with no 31 version have no pair.** On `latest` they go from 30 to 32 with the tag; no account uses them by the other agent's read.
 - **The route holds R828's guard; the script holds R812's.** The route cannot know what the switch wrote. The script sends a `back` entry only for a row of its own record.
+- **The walk over accounts is this plan's own,** in shared code: `IAccountStore.ListAsync`, as pin health uses it. It does not use `plan-40`'s door, which sits under `V32/` behind admission and lists only packages at 32.
 
 ## The script and its record (R161, R811, R812)
 
-`scripts/switch-pins-v32.cs <operator folder> --engine <address> [--package <name>] [--write] [--back | --restore-latest]`.
+`scripts/switch-pins-v32.cs <operator folder> --engine <address> [--package <name>] [--list] [--write] [--back | --restore-latest] [--skip <row>…]`.
 
 - **It refuses a folder inside a git work tree,** and prints counts and package names only, never an account id.
-- **`pins-before-switch.json` is written by the first run and never overwritten.** It holds the engine's address, the time, and the whole list. A run against another engine is refused. A new attempt at the switch needs a new folder.
-- **A write run is refused when the list no longer matches the record,** for the package it was asked to move: an account added, or a stored pin changed. The answer names how many rows differ, and the owner takes a new record in a new folder.
-- **`pins-moves.jsonl` gets one line of intent before each POST** (the account, the pin expected, the pin to write) and one line of outcome after it. So after a lost answer a rerun reads its own intent: a pin found at the target with an intent and no outcome is the script's own write, and is recorded as moved.
+- **`pins-before-switch.json` is written by the first run and never overwritten.** It holds the engine's address, the time, and the whole list. A run against another engine is refused. A new attempt at the switch, after one was abandoned, needs a new folder.
+- **`--list` reads the list again and changes no file but `pins-read-<time>.json`,** which it writes beside the record: the whole list as it is now. It prints, for each package, the two versions of its pair and whether the 32 one loads, and counts by kind and by resolved spec version. `plan-46`'s runbook uses it to see a tag land and to make the list of owners to tell. A run with no `--write`, `--back` or `--restore-latest` in a folder that already holds a record is a preview of the forward move and writes nothing.
+- **A list that has changed since the record does not stop a run** (R869). The script goes on row by row. A row whose stored pin is no longer the one the record holds is sent as recorded, the route leaves it (its compare-and-swap, R826), and the script reports it with the pin found. An account that is in the list and not in the record is sent nothing and is reported as `not in the record`. The counts of both are printed, and the exit code is 1.
+- **Before a package's 32 version exists, a preview finds no pair for it.** That is reported as `no pair yet`, and it is not a failure: the first run, which only makes the record, exits 0 with it.
+- **`pins-moves.jsonl` gets one line of intent before each POST** (the account, the pin expected, the pin to write) and one line of outcome after it. After a lost answer a rerun reads its own intent: a pin found at the target with an intent and no outcome is recorded as `moved, answer lost`. **A window is left open and said:** if the script's write failed and the account's owner wrote the same target pin before the rerun, that pin is taken for the script's own, and `--back` would set it back. The route cannot tell the two apart. The switch runs inside a drain and takes minutes, and the record marks such a row, so the owner can leave it out of a back run with `--skip <row>`.
 - **Forward** sends each exact pin on `name@from`. A row whose `kind` is `latest` is recorded with `wasLatest: true` and sent nothing.
 - **`--back`** sends an entry only for a row of the record: a pin the script moved, back to `name@from`; and a `wasLatest` row, from `name@latest` to `name@from` (R811). A pin that is no longer what the switch wrote or left is `left` by the route, and reported (R812).
 - **`--restore-latest`** sends, for each `wasLatest` row that `--back` wrote, `name@from` back to `name@latest`.
@@ -141,7 +151,7 @@ No step cancels a scheduled 32 job. The release document says so (`plan-46`).
 1. "'<expected>' to '<to>' is not this package's own move. The switch moves a pin only between '<from>' and '<to32>'."
 2. "Package '<name>' belongs to an account. The switch does not move its pin."
 3. "This engine does not admit specVersion 32, so no pin is moved to it."
-4. "The pins have changed since the record was made (<n> rows differ). Make a new record in a new folder."
+4. "<n> pins are not as the record holds them and were left. <m> accounts are not in the record."
 5. "The record was made for another engine."
 6. "The folder is inside a git work tree. Choose a folder outside every repository."
 
@@ -159,6 +169,9 @@ No step cancels a scheduled 32 job. The release document says so (`plan-46`).
 | D8 | The public packages' 32 source is made from the content checkout at each package's tag, and the script stops on a difference from the in-repo source | R814; A8 |
 | D9 | The builder opens the content pull request as a draft, never merged or tagged; the owner names each 32 version | R814 |
 | D10 | After the first public tag going back is by pins only | R832 |
+| D11 | A list that has changed does not stop the script: it goes on row by row and reports each pin it left | R869 |
+| D12 | `back` and `restore_latest` do not need the 32 version to load | R870 |
+| D13 | The list reads pins through a new read beside the resolver that logs nothing, and walks accounts itself | the second read, finding 8; area 18's reader, finding 8 |
 
 ## Owner actions (not tasks)
 
@@ -172,7 +185,7 @@ The runbook is in `plan-46`. This plan's own:
 1. **A pin moved that should not be** → `APinThatIsNotTheOneExpected_IsLeft_AndReported`, `APinChangedBetweenReadAndWrite_IsLeft`, `APairThatIsNotThePackagesOwn_IsRefused`, `AnAccountsOwnPackage_IsRefused`, `APinOnAnOlderVersion_HasNoPair`, `AForwardMove_OfALatestPin_IsRefused` (Task 1).
 2. **Going back that does not go back, or goes too far** → `Back_SendsOnlyRowsOfItsOwnRecord`, `Back_WritesALatestPin_AsTheExact31Version`, `RestoreLatest_WritesOnlyRowsThatWereLatest`, `APinItsOwnerChangedSince_IsLeft` (Tasks 1 and 2).
 3. **A caller who is not an operator** → `WithNoAccount_401`, `AnAccountNotListed_403_AndNothingIsRead`, for both functions (Task 1).
-4. **A record that misleads** → `TheBeforeFile_IsNeverOverwritten`, `ARecordForAnotherEngine_IsRefused`, `AListThatNoLongerMatches_RefusesAWriteRun`, `AfterALostAnswer_ARerunReadsItsOwnIntent`, `NoAccountId_IsPrinted` (Task 2).
+4. **A record that misleads** → `TheBeforeFile_IsNeverOverwritten`, `ARecordForAnotherEngine_IsRefused`, `APinChangedSinceTheRecord_IsLeftAndReported_AndTheRunGoesOn`, `AnAccountNotInTheRecord_IsSentNothing_AndReported`, `ARerunAfterItsOwnMoves_IsNotStoppedByThem`, `AfterALostAnswer_ARerunReadsItsOwnIntent`, `NoAccountId_IsPrinted` (Task 2).
 5. **The public packages' 32 source drifting from the content repository** → `AContentCheckoutThatDiffers_StopsTheScript_NamingTheFile`, `AMissingTag_StopsTheScript` (Task 3).
 
 ---
@@ -188,20 +201,20 @@ The runbook is in `plan-46`. This plan's own:
 - Test: `tests/V32Engine/PublicPinsTests.cs`, `tests/V32Engine/OperatorPublicPinsTests.cs`
 
 **Interfaces:**
-- Consumes: `AdminDrain.OperatorRefusalAsync`; `IAccountSettingsStore.GetVersionedAsync` and `SaveIfUnchangedAsync`; `WorkflowPackagePinResolver.ResolvePinAsync`; `WorkflowPackageRef.TryParse`; `WorkflowPackageBlobContainerFactory.GetContainersFor`; `WorkflowPackageManifestJson.TryReadSpecVersion`; `SpecVersionAdmission.Admits`; `plan-40`'s walk over accounts.
-- Produces: `PublicPins.ListAsync(CancellationToken) : Task<JsonObject>`; `PublicPins.MoveAsync(PublicPinsRequest request, CancellationToken) : Task<JsonObject>`; `PublicPinsRequest(string Direction, bool Write, IReadOnlyList<PublicPinMove> Moves)`; `PublicPinMove(string AppUserId, string Expected, string To)`.
+- Consumes: `AdminDrain.OperatorRefusalAsync`; `IAccountStore.ListAsync`; `IAccountSettingsStore.GetVersionedAsync` and `SaveIfUnchangedAsync`; `WorkflowPackageOwnership.CanAccessAsync`; `WorkflowPackageRef.TryParse`; `WorkflowPackageBlobContainerFactory.GetContainersFor` and `GetPublicContainer`; `WorkflowPackageManifestJson.TryReadSpecVersion`; `SpecVersionAdmission.Admits`.
+- Produces: `PublicPins.ListAsync(CancellationToken) : Task<JsonObject>`; `PublicPins.MoveAsync(PublicPinsRequest request, CancellationToken) : Task<JsonObject>`; `PublicPinsRequest(string Direction, bool Write, IReadOnlyList<PublicPinMove> Moves)`; `PublicPinMove(string AppUserId, string Expected, string To)`; in `WorkflowPackagePinResolver.cs` (shared, not frozen), `DescribePinAsync(string appUserId, CancellationToken) : Task<PinDescription>` with `PinDescription(string? Stored, string Kind, string? FollowsDefaultBecause, WorkflowPackageRef Resolved)`, which logs nothing; `PublicPackageVersions.ListAsync(string name, CancellationToken) : Task<IReadOnlyList<(string Version, int SpecVersion)>>`, a lister over the public container. **No version lister was found in today's code by search;** the builder reads how the registry sweep lists the public container and builds this one beside it, and blocks if the registry cannot be listed by name.
 
-- [ ] **Step 1:** Tests on substitutes (construct first, override after, as `AGENTS.md` says): Review Focus 1 and 3, and the route's half of 2; `TheList_HoldsEveryAccount_WithStoredKindAndResolved`; `ANameAlone_IsKindDefault_Malformed`; `AForeignPackagePin_IsKindDefault_ForeignPackage`; `AStoredPinWithWhiteSpace_MatchesItsParsedForm`; `TheList_WorksOnAHostThatDoesNotAdmit32`; `Back_WorksOnAHostThatDoesNotAdmit32`; `Forward_OnAHostThatDoesNotAdmit32_IsRefused`; `WithoutWrite_NothingIsWritten`; `ABodyWithAnotherMember_Is400`; `TheDoorsOwnAnswers_AreNoStore_AndCarryCors`; `NoLogLine_HoldsAnAccountId`.
+- [ ] **Step 1:** Tests on substitutes (construct first, override after, as `AGENTS.md` says): Review Focus 1 and 3, and the route's half of 2; `TheList_HoldsEveryAccount_WithStoredKindAndResolved`; `ANameAlone_IsKindDefault_Malformed`; `AForeignPackagePin_IsKindDefault_ForeignPackage`; `AStoredPinWithWhiteSpace_MatchesItsParsedForm`; `TheList_WorksOnAHostThatDoesNotAdmit32`; `Back_WorksOnAHostThatDoesNotAdmit32`; `Forward_OnAHostThatDoesNotAdmit32_IsRefused`; `WithoutWrite_NothingIsWritten`; `ABodyWithAnotherMember_Is400`; `TheDoorsOwnAnswers_AreNoStore_AndCarryCors`; `Back_DoesNotLoadThe32Version` and `Forward_ToAVersionThatDoesNotLoad_IsRefused` (R870); `APackageNamedInTheQuery_IsListed_ThoughNoAccountUsesIt`; `OldestAt32Loads_IsNull_OnAHostThatDoesNotAdmit32`; `AnUnsetDefault_IsShownAsNull_AndResolvesToTheFallback`; `DescribePin_AnswersTheKindAndTheReason_ForEachOfTheSixKindsOfStoredPin`; **`TheList_OverAMalformedAndAForeignPin_WritesNoLogLine`, run on the real resolver class with a capturing logger, not on a substitute** (on a substitute it could not fail); `ResolvePin_StillLogsAsToday` (a guard).
 - [ ] **Step 2:** Implement, unwired. Run; full suite. Commit.
 
 ### Task 2: The script and its record, then the switch
 
 **Files:**
 - Create: `scripts/switch-pins-v32.cs`, `src/Consultologist.PackageFormat/SwitchPinsScript.cs` (its logic, testable without a host)
-- Modify: `OperatorPublicPins.cs` (the two `[Function]` attributes, `OperatorPublicPinsList` with `get` and `options`, `OperatorPublicPins` with `post`), `src/Consultologist.Api/ApiServices.cs` (registered on every host), `tests/FunctionRegistrationTests.cs`; the package-format submodule (sentences 4 to 6), then pinned; `sentence-review.md`
+- Modify: `OperatorPublicPins.cs` (the two `[Function]` attributes, `OperatorPublicPinsList` with `get`, `OperatorPublicPins` with `post`; no `options`), `src/Consultologist.Api/ApiServices.cs` (registered on every host), `tests/FunctionRegistrationTests.cs`; the package-format submodule (sentences 4 to 6), then pinned; `sentence-review.md`
 - Test: `tests/V32Publish/SwitchPinsScriptTests.cs`
 
-- [ ] **Step 1:** Tests: Review Focus 4 and the script's half of 2; `AFolderInsideAGitWorkTree_IsRefused`; `AForwardRun_SendsExactPins_AndRecordsLatestOnes`; `OneIntentLine_IsWrittenBeforeEachPost`; exit codes 0, 1, 2; `EveryFunctionName_IsRegisteredOnce` gains the two names; `NoHttpRoute_BeginsWithAReservedSegment` stays green.
+- [ ] **Step 1:** Tests: Review Focus 4 and the script's half of 2; `AFolderInsideAGitWorkTree_IsRefused`; `AForwardRun_SendsExactPins_AndRecordsLatestOnes`; `List_WritesOnlyItsOwnReadFile`; `APreviewBeforeAnyTag_ReportsNoPairYet_AndExitsZero`; `Skip_LeavesARowOutOfABackRun`; `OneIntentLine_IsWrittenBeforeEachPost`; exit codes 0, 1, 2; `EveryFunctionName_IsRegisteredOnce` gains the two names; `NoHttpRoute_BeginsWithAReservedSegment` stays green.
 - [ ] **Step 2:** Implement; wire the two functions. Run; full suite. Commit.
 
 ### Task 3: The public packages' source at 32
@@ -210,13 +223,16 @@ The runbook is in `plan-46`. This plan's own:
 - Create: `scripts/migrate-public-packages-v32.cs`, `src/Consultologist.PackageFormat/PublicPackagesScript.cs`
 - Test: `tests/V32Migration/PublicPackagesAt32Tests.cs`
 
-`migrate-public-packages-v32.cs <content checkout> <versions file> <out folder>` does this for each of the thirteen packages:
+`migrate-public-packages-v32.cs <content checkout> <versions file> <out folder>` does this for each of the thirteen packages.
+
+**The versions file** is JSON, one entry for each of the thirteen names and no other member: `{ "<name>": { "fromTag": "<the tag of the version in use>", "to32": "<the 32 version>" } }`. A name missing, a name that is not one of the thirteen, or an empty value stops the script before it reads anything. The builder writes the file with proposed `to32` values; the owner names them in the content pull request (R841).
+
 
 1. **It reads the package from the content checkout at the tag the versions file names** (`git show <tag>:packages/<name>/…`), and stops when the tag is not there.
-2. **It compares that source with the in-repo source,** file by file, apart from the manifest's `version`: `migrated/<name>` with `hand-edits/<name>` laid over for the ten at 31, and `vendored/<name>` for the three at 30. **On any difference it stops and names the file.** It never skips.
+2. **It compares that source with the in-repo source,** file by file, apart from the manifest's `version`. The in-repo source is built as `MigrationFixture.Edited` builds it: `migrated/<name>` with `hand-edits/<name>` laid over for the ten at 31, and `vendored/<name>` for the three at 30. **These are not package files and are left out of the comparison:** `migrated/<name>/notices.json`; `hand-edits/<name>/README.md`, `options.json` and `keys.json`; and each `<path>.deleted` file, which removes `<path>` and is not itself compared. **On any other difference it stops and names the file.** It never skips.
 3. **It runs `WorkflowPackageMigration31To32.Migrate`,** lays `tests/Fixtures/V32HandEdits/<name>` over the result, formats it (`plan-21`), sets the manifest's `version` from the versions file, and runs the check of `scripts/check-workflow-package-v32.cs`. For the three at 30 the source is `plan-39`'s step 62 result. A package with an open hand edit stops the script.
 
-- [ ] **Step 1:** Tests: Review Focus 5, on a throwaway git repository the test makes in a temporary folder; `APackageWithAnOpenHandEdit_StopsTheScript`; `EachPublicPackage_FromTheInRepoSource_EqualsItsFixtureAt32` over the thirteen, **a guard that the pipeline is the one `plan-39` proved, not a test of drift**.
+- [ ] **Step 1:** Tests: Review Focus 5, on a throwaway git repository the test makes in a temporary folder **from the in-repo source as `MigrationFixture.Edited` builds it**, so the files that are not package files are present on one side and the test would fail if they were compared; `AVersionsFileMissingAName_StopsTheScript_BeforeAnyRead`; `APackageWithAnOpenHandEdit_StopsTheScript`; `EachPublicPackage_FromTheInRepoSource_EqualsItsFixtureAt32` over the thirteen, **a guard that the pipeline is the one `plan-39` proved, not a test of drift**.
 - [ ] **Step 2:** Implement. Run; full suite. Commit.
 
 **The content pull request (R814).** With the script's output the builder opens a **draft** pull request in `consultologist-workflows`, on a branch of its own. It holds the thirteen packages at 32; the CI's move to `scripts/check-workflow-package-v32.cs`; the repository's README; and a note of the app's Help page and the spec's own examples, which `plan-39`'s readers table lists for the content release. The version numbers in it are the builder's proposals; the owner names each. It is never merged or tagged by the build.
@@ -244,7 +260,8 @@ The runbook is in `plan-46`. This plan's own:
 
 - Anything of 32's code; every line number is 31's.
 - How the third package in use is stored (Task 1 is blocked on it).
-- Whether `plan-40`'s walk over accounts can be reused for every account, not only those on a 32 package.
+- How the public container is listed by package name: no lister was found by search (Task 1 blocks if there is none to build on).
+- Whether loading a version "as a job start would" can be asked of the store without starting anything.
 - How `consultologist-workflows` and its CI are laid out; that repository is not on the planning machine. If its tags are not of the form `vendored/index.json` shows (`<name>-<version>`), Task 3 is a **block**.
 - Whether the settings store's conditional write holds under two writers; read as 31 documents it, not run.
 - How long the list takes over every account against the host's request limit.
@@ -252,7 +269,7 @@ The runbook is in `plan-46`. This plan's own:
 
 ## Names this plan invents
 
-`Operator/PublicPins`, `OperatorPublicPins`, `OperatorPublicPinsList`, `PublicPins`, `PublicPinsRequest`, `PublicPinMove`, the answers' members and the words `forward`, `back`, `restore_latest`, `moved`, `would_move`, `left`, `refused`, `malformed`, `foreign_package`; `switch-pins-v32.cs`, `SwitchPinsScript`, `--package`, `--back`, `--restore-latest`, `pins-before-switch.json`, `pins-moves.jsonl`, `wasLatest`; `migrate-public-packages-v32.cs`, `PublicPackagesScript`, the versions file; six draft sentences; every test name; the branch `m40-area-20`. None is checked against factoryctl.
+`Operator/PublicPins`, `OperatorPublicPins`, `OperatorPublicPinsList`, `PublicPins`, `PublicPinsRequest`, `PublicPinMove`, the answers' members and the words `forward`, `back`, `restore_latest`, `moved`, `would_move`, `left`, `refused`, `malformed`, `foreign_package`; `switch-pins-v32.cs`, `SwitchPinsScript`, `--package`, `--back`, `--restore-latest`, `pins-before-switch.json`, `pins-moves.jsonl`, `pins-read-<time>.json`, `--list`, `--skip`, `wasLatest`, `DescribePinAsync`, `PinDescription`, `PublicPackageVersions`, `oldestAt32Loads`, the `package` query member, the outcome words `not in the record`, `no pair yet` and `moved, answer lost`; `migrate-public-packages-v32.cs`, `PublicPackagesScript`, the versions file; six draft sentences; every test name; the branch `m40-area-20`. None is checked against factoryctl.
 
 ## Revisions
 
@@ -274,3 +291,12 @@ The runbook is in `plan-46`. This plan's own:
 | The check, finding 11 | The jobs script learns 32's orchestrator |
 | The check, finding 13 | The record names its engine and time; intent before each call; a write run refused when the list has changed; no account id printed; `no-store`, CORS and the `options` rule; Task 1 blocked on the reply |
 | R836, R841 | Ruled after the revision, as the plan already had them: `restore_latest` as a third direction; the builder proposes each public package's 32 version and the owner names it |
+| R869 | The script no longer refuses a write run when the list has changed: it goes on row by row and reports each pin left and each account not in the record. Sentence 4 reworded |
+| R870 | `back` and `restore_latest` do not need the 32 version to load; `forward` still does |
+| The second read, finding 4 (`plan-46`'s runbook) | `packages` also lists the default's package and each name asked for; `oldestAt32Loads`; the script's `--list` mode, which writes its own read file |
+| The second read, finding 8 | A read beside the resolver that logs nothing and answers the reason; the log test run on the real class; a version lister in *Produces*, with a block |
+| The second read, finding 9 | A preview before any tag reports `no pair yet` and exits 0; a rerun is not stopped by the script's own moves |
+| The second read, finding 10 | The files that are not package files listed and left out of the comparison; the versions file's shape defined; the test built from the in-repo source |
+| The second read, finding 11 | The window after a lost answer said, with `--skip` |
+| Area 18's reader, finding 8 | No `options` on either function (the fact taken from `plan-33` was false); the walk over accounts is this plan's own, in shared code, working with 32 off |
+| R885 | Ruled: the lost-answer window stays open and is said, with `--skip` for the operator |

@@ -96,6 +96,7 @@ The seven built-ins of 31 stay, each pure and versioned: `string.upcase`, `strin
 | the state of an item or a node | `s.state == "completed"`, with `completed`, `skipped` or `not_run` | 31 part 05 § 2.5 |
 | whether a check passed | `check.coverage.value.pass` | 31 part 05 § 2.5 |
 | whether an object that can be `null` is there | `input.intake.value`, or the same with `!= null` | 31 part 05 § 2.5 |
+| whether a `judgement`'s answer is settled, outside a renderer's body | `node.x.value.answer != null` only | `design-rulings.md`, R626, R846: 32's presence guard is widened for a `judgement` answer; 31's accepts only an object |
 
 - **Testing anything else is refused:** a data value, an input, a node's text, a run fact. The
   author moves the test to a header: a part's `if`, a snippet's `if` or a macro's `if`

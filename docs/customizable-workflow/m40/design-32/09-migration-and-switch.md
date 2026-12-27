@@ -614,9 +614,10 @@ exists, and otherwise leaves a hand edit with a notice** (`migration-round.md`, 
 | # | Rule broken | What the rewriter does | Kind | Built in | Ruling |
 |---|---|---|---|---|---|
 | 57 | `!== false` on a `judgement`'s answer, which 32 refuses | writes `=== true`; exact, since at 31 the answer is never `null` | Mechanical | slice 3 (#1416) | `migration-round.md`, A12; `producers.md`, round 8 |
-| 57a | a bare `!` on a `judgement`'s answer, or `!== true` on it, which 32 refuses | writes `=== false`; exact, since at 31 the answer is never `null` | Mechanical | not ruled; step 57 is slice 3's | `design-rulings.md`, R65; `migration-round.md`, A12 |
+| 57a | a bare `!` on a `judgement`'s answer, or `!== true` on it, which 32 refuses | writes `=== false`; exact, since at 31 the answer is never `null` | Mechanical | not ruled; step 57 is slice 3's | `design-rulings.md`, R65; `migration-round.md`, A12; **widened 2026-12-27** (R847): `!(answer === true)` is rewritten to `=== false` with a notice, and `missing` naming an answer is left, with a notice, since it has no exact equivalent; **R874:** `!(answer === false)` is rewritten to `=== true` with a notice, and `!` over `=== null` is left as a refusal |
 | 57b | a bare read of a `judgement`'s answer, alone as a condition or as an operand of `and`, `or` or `!`, which 32 refuses | writes `=== true`; exact, since at 31 the answer is never `null` | Mechanical | not ruled; step 57 is slice 3's | `design-rulings.md`, R65; `open-decisions-proposals.md`, E1 |
 | 57c | in a renderer's body, a bare test of a `judgement`'s answer: `{{ if value.answer }}` or `!= false`; `!value.answer` or `!= true` | writes `== true` for the first pair and `== false` for the second, with a notice for each; exact, since at 31 the answer is never `null` | Mechanical | slice 3, `../plan-23-classifiers-and-null.md` | `design-rulings.md`, R621, R770 |
+| 57d | an object-format agent node with a 31 `failIfEmpty` sentence, which could never fire at 31 and is live at 32 (R623) | leaves it, with a notice on each such node | Mechanical (nothing changes) | slice 3, `../plan-23-classifiers-and-null.md` | `design-rulings.md`, R847; the number is given here |
 | 63 | a folder deliverable that lists both `email` and `pdf`, which 32 refuses | takes `email` out, with a notice | Mechanical | slice 5, `../plan-36-publish-rules-and-empty.md` | `design-rulings.md`, R731, R770 |
 | 58 | a node for which publish can derive no gate | leaves it, with a notice. The agent may then write `alwaysRun` with its reason, recorded in the notice | Hand edit | slice 4 | `migration-round.md`, A12; `design-rulings.md`, R16 |
 | 58a | a node that nothing reads, which 32 refuses unless it carries `alwaysRun` with its reason | leaves it, with a notice. The agent may then write `alwaysRun` with its reason, recorded in the notice. Inside a `while` body `alwaysRun` is not accepted (R117); 31 already refuses such a node, so no migrated package has one | Hand edit | not ruled; step 58 is slice 4's | `design-rulings.md`, R53 and R16; `migration-round.md`, A12 |
@@ -770,6 +771,11 @@ each package's reading list (`design-rulings.md`, R201; § 7).
 
 - **First, the steps that change which nodes exist:** unwrapping an `if` flow node (step 54)
   and moving a hand-wired classifier into its macro (step 51) (`migration-round.md`, A18).
+  **Ruled 2026-12-27:** steps 54 and 55 run after 5a and before 29a, on 31's names, so a
+  wrapper around a loop keeps its headings (`design-rulings.md`, R848;
+  `../plan-24-flow-node-if.md`). Step 51 is not in this first group: it runs after 57c, with
+  51a, and step 47b runs after them (R864; `../plan-26-generated-classifier.md`). Both still
+  run before the formatter's members (step 46) and the gate comparison (step 56).
 - **Three more steps change which nodes exist or what they are called, and belong in that
   first group by A18's own reason:** step 29a adds a heading node after a loop, step 34 adds
   a `computed` node that flattens a transcript, and step 5a renames an id. Each must run
@@ -1632,12 +1638,26 @@ settings for 32 as a precondition; the refusal reaching Resume and Reschedule; f
 steps that cannot be undone (the contracts' release, the first Resume, the messages, the
 first record at storage 13). The revised plans are `../plan-44-public-pins-and-packages.md`
 (four tasks), `../plan-45-wordings-and-profile-preview.md` (two),
-`../plan-46-lists-contracts-and-release.md` (three; it holds the owner's runbook, 31 steps)
+`../plan-46-lists-contracts-and-release.md` (three; it holds the owner's runbook, 31 steps
+when first written and 34 since the second read)
 and `../plan-47-refusal-below-32.md` (four), not approved. Then R835 to R842: the
 contracts merged with 32 still a preview before the first release, as 31 did; a third
 direction that writes `latest` again; a job parked below 32 ended as failed at Resume; the
 refusal's sentence in `clinician-sentences.md` with its earlier draft; the fictional 32
 package tried on dev; version numbers proposed by the builder and named by the owner.
+
+**The second independent read of plans 20 to 47** (2026-12-27, `design-rulings.md`, R843 to
+R870): ten readers, one for each area from 11 to 20. Five plans were not buildable or not
+safe as written: `../plan-26-generated-classifier.md` (one task's types),
+`../plan-32-rerun-comparison.md` (the rerun's reason and the verdict's stamp),
+`../plan-38-grid-tables.md` (the guard), `../plan-42-picker-check-and-notes.md` (where the
+header is set) and the runbook of `../plan-46-lists-contracts-and-release.md`. All ten areas
+are revised. The runbook is now 34 steps; those that cannot be undone are 9 (the contracts
+list 32 as supported), 15 (the first record at storage 13), 19 (the first public tag at 32),
+23 (Resume), 25 (the messages to account owners) and 33 (the two agents deleted, the MCP app
+stopped), and the last point of return for clinicians is before step 21, when `general` is
+tagged. The 32 copies of the edge tests live in `tests/Fixtures/V32EdgeTests/`, made by
+`../plan-17-quoted-and-evidence.md`. Then R871 to R885 rule fifteen points the revisions left: a larger trial before the owner chooses on the instruction's old line (R871), the guard's two additions (R872), the four refused rule forms (R874), a stale stored plan refused on dev (R877), the sweep's second look for a release reason (R880), and the scenario of the eleven fixtures with no default (R882).
 
 ### 9.3 The six slices as they now stand
 
@@ -1748,6 +1768,12 @@ the list above:
 - **An exact deployment default is not moved by the door:** it is an app setting, and the
   answer says to move it by hand.
 - **A model swap and the door's run happen inside a drain** (R778).
+- **Ruled 2026-12-27** (R861 to R863): the door reuses a republished version only when it is
+  the package's latest and was published for the models and editions the host serves now;
+  the door's list carries `republishedFrom`, and the script skips a version it made itself;
+  Resume, and a schedule's timer in a 32 job's own run, check the model version again, so a
+  job parked or asleep across a swap does not run an old version against a new model
+  (`../plan-40-republish-door.md`, `../plan-47-refusal-below-32.md`).
 
 An example. A model swap leaves three 32 packages in use: two public and one account's own.
 The owner starts the door. Two publish as new versions and their pins move. The third fails
@@ -1795,6 +1821,10 @@ refused.
 - **The contract repositories carry 32 as preview** on their own branches, with `supported`
   ending at 31 (`plan-01-scaffold.md`, D12 and Task 4).
 - **Packages on dev are published again after each slice** (`migration-round.md`, A15).
+- **A job on a 32 package that was published on dev before a later plan changed its stored
+  form is refused at its start,** never run with a missing member read as a default; the
+  owner publishes it again (`design-rulings.md`, R877; `../plan-28-numbered-placements.md`,
+  `../plan-29-marker-sentences.md`, `../plan-30-record-names.md`).
 - **The slices are tried on dev through the Api and scripts.** The Web work of Milestone 40 is
   the smallest that lets a release be tried (`package-questions.md`, "Not questions after
   all"; `review-delivery.md`, ruling 9; `design-rulings.md`, R25).
@@ -1855,8 +1885,9 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
   the app is stopped in Milestone 40, in the last step below.
 - **Until then 31 keeps running,** from its frozen code, and a package left at 31 keeps its
   version and its pin (`migration-round.md`, A8 and A9).
-- **Real patient data is not processed until that last step is done and no 31 job can
-  start** (`design-rulings.md`, R683). 31's own log lines write hashes of replies and small
+- **Real patient data is not processed until that last step is done and no job below 32
+  can start** (`design-rulings.md`, R683; worded "below 32" since 2026-12-27, as R250 is:
+  versions 5 to 30 log such hashes too, from shared code). 31's own log lines write hashes of replies and small
   values to telemetry, and they stay in frozen code on this condition. It is confirmed by
   the owner before the step is called done.
 - **Slice 6 ends with a last step, after the switch and on the owner's word**

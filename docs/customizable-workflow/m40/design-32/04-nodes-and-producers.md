@@ -1214,7 +1214,7 @@ Part 01 § 7.2 gives the member's shape and what it may place. In behaviour:
   ```
 
   This is text a model sees. The join and the place after the body have not been tried on a
-  model. Not decided: whether trailing blank lines of a body are trimmed before the join.
+  model. Decided 2026-12-26 (`design-rulings.md`, R610): the body's trailing line endings are dropped, then one blank line, the question, one line ending. The result equals 31's bytes only when the last placed value has no trailing line ending.
 - **Not measured:** the question before the body against after it. It is to be added to #1598
   as a measurement, in a later milestone (`producers.md`, round 8).
 

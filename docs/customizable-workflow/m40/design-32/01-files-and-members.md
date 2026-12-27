@@ -644,7 +644,7 @@ A classifier:
   body, then one blank line, then the question's lines, joined as a part's lines are. No marker
   sentence is ever sent to a classifier, so the two never meet (`open-decisions-proposals.md`,
   E41; `macros-round.md`, M13). The join and the place after the body have not been tried on a
-  model (N2). Not decided: whether trailing blank lines of a body are trimmed before the join.
+  model (N2). Decided 2026-12-26 (`design-rulings.md`, R610): the body's trailing line endings are dropped, then one blank line, the question, one line ending. The result equals 31's bytes only when the last placed value has no trailing line ending (part 04 § 7.4).
 - **A question may place package text and any kept leaf:** a snippet, the `item` of a loop over
   a snippet folder, a closed input, a closed node output, and a number or date leaf marked
   `"x-patientData": false`. Simple placements only (`producers.md`, round 8;

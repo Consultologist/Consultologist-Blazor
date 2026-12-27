@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 16 in one plan. The owner ruled its sixteen open points (R701 to R716), and R701 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the rulings, the design and 31's code; its findings are applied here and the owner ruled the seven points they raised (R717 to R723). Nothing was run by the reviewer; every finding is from reading. The section *Revisions* at the end lists what changed.
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 16 in one plan. The owner ruled its sixteen open points (R701 to R716), and R701 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the rulings, the design and 31's code; its findings are applied here and the owner ruled the seven points they raised (R717 to R723). Nothing was run by the reviewer; every finding is from reading. A second independent reader read it on 2026-12-27; its findings are applied, and the owner ruled the points it raised for this area (R855, R856, both in `plan-34`). The section *Revisions* at the end lists what changed.
 
 ## Context
 
@@ -43,13 +43,13 @@ Counts are on 31's shape. Nothing of 32 exists. The reviewer re-made the counts 
 
 | Fact | Basis |
 |---|---|
-| Rows are one table entity each in `ConsultGenerationRecordRows`, partition the job id; an insert of a taken key answers `Conflict` unless the stored row has the same hash (`AlreadyThere`) | read, `Api/V31/RecordRowStore.cs:78-90, 155, 219-250` |
+| Rows are one table entity each in `ConsultGenerationRecordRows`, partition the job id; an insert of a taken key answers `Conflict` unless the stored row has the same hash (`AlreadyThere`). **On a conflict the row store logs the stored hash and the written hash** | read, `Api/V31/RecordRowStore.cs:78-90, 155, 219-250`; the log line at `:242-244` |
 | The sealer restores a deleted document from every row of the job's partition, and `RecordDocument.Assemble` throws on a section it does not know. So the log cannot sit in that partition | read, `Api/V31/RecordSealer.cs:84-105`; `V31/Run/RecordDocument.cs:19, 66` |
-| A terminal job is sealed lazily, on first read of its record; `plan-32` seals a rerun when it finishes (R700) | read, `RecordSealer.cs:120-128` |
-| The record's routes answer 401 with no account, 403 for an account that may not use the app, and one 404 with one sentence for a job that does not exist, another account's job and an older storage, as `{ "error": sentence }` | read, `Api/V31/RecordRoutes.cs:222-259` |
+| A job that ran is sealed at its end by the orchestration, best-effort and with no retry. A job is sealed on first read of its record only when that did not happen: a cancel, a failed start, a failed seal (R700, as corrected 2026-12-27) | read, `ConsultGenerationOrchestratorV31.cs:233-234, 304`; `RecordSealer.cs:120-128` |
+| The record's routes answer 401 with no account, 403 for an account that may not use the app, and one 404 with one sentence for a job that does not exist, another account's job and an older storage, as `{ "error": sentence }`. The check takes the routes' `IAccountAuthorizer` and `IAccountStore`, tests `AccountAuthorizer.CanUseApp(AppAccount)`, and tests the job's `SchemaVersion`, not its spec version | read, `Api/V31/RecordRoutes.cs:30-36, 212-250`; `Auth/AccountAuthorizer.cs:93-104` |
 | `GET ConsultGenerationJobs/{jobId}/events` exists: the progress stream, function `GetConsultGenerationJobEvents` | read, `Jobs/ConsultGenerationTransport.cs:998-1000` |
 | **When no entity exists for an id, `GetJobResponseAsync` builds a response from the orchestration instance of that id, with no owner test.** It is reached by `GET ConsultGenerationJobs/{jobId}` and the progress stream. Its own comment says the path "carries no ownership evidence at all" | read, `Jobs/ConsultGenerationTransport.cs:348-352, 986, 1051, 1201, 1729-1781`; not run |
-| Every pair of functions on one route puts `options` on exactly one of them | read, `Account.cs:213, 386, 752-929`; `Jobs/AdminDrain.cs:36, 55` |
+| The account's pairs of functions on one route put `options` on exactly one of them. The operator's pair on `Operator/Drain` carries it on neither, and no operator route lists `options` | read, `Account.cs:213, 386, 752-929`; `Jobs/AdminDrain.cs:36, 55` (corrected 2026-12-27) |
 | The record route sets `Access-Control-Expose-Headers` for `X-Record-Hash` | read, `RecordRoutes.cs:252-259` |
 | Account closure knows a job by its index row, which holds `RecordStorage`; it deletes each job's partition of rows, the account's blobs by the prefix `{appUserId}/`, the job's instance and its entity | read, `Auth/AccountClosure.cs:114-200` |
 | An account's `Email` may be `null` | read, `Auth/AccountModels.cs:295-298` |
@@ -60,7 +60,7 @@ Counts are on 31's shape. Nothing of 32 exists. The reviewer re-made the counts 
 - **Protected paths, never edited:** `.github/`, `.claude/`, `scripts/m39-build/`, `AGENTS.md`, `CLAUDE.md`, the whole `docs/customizable-workflow/package-format-v31/` folder.
 - **The freeze:** nothing under `src/Consultologist.PackageFormat/V31/` or `src/Consultologist.Api/V31/` changes. `V31FrozenTests` holds it.
 - **R683's condition stands:** real patient data is not processed until R250's step is done and no 31 job can start.
-- **32 jobs only** (P38). A 31 job's Copy stays unrecorded, and every new route answers 404 for it. The door tests `PackageSpecVersion >= 32`; closure, which has only the index row, tests `RecordStorage >= 13`.
+- **32 jobs only** (P38). A 31 job's Copy stays unrecorded, and every new route answers 404 for it. The door tests the job's storage as the V32 copy of the record routes does (`SchemaVersion >= 13`), which is the same set as spec version 32 or more by `plan-07`, D1; closure, which has only the index row, tests `RecordStorage >= 13`.
 - **What is kept, from part 08, word for word:**
   - "The record as a whole is handled as patient data for its life." (§ 7.1)
   - "A hash of a small value is patient data. … The hash of a partly copied selection (§ 9.3) and of a release reason fall under it too." (§ 7.3)
@@ -69,7 +69,7 @@ Counts are on 31's shape. Nothing of 32 exists. The reviewer re-made the counts 
 - **An entry never holds text a clinician, a patient or a model wrote.** It holds ids, numbers, times, hashes, and the account's id and email. No log line holds an entry.
 - **Who may act, and in what order.** On every route here: no account, 401; an account that may not use the app (`CanUseApp`), 403; then the job. A job that does not exist, another account's job, a job below 32 and an id that is not a job id answer 404 with one body, byte for byte, **before anything else about the job is read or said.** No refusal code of the tables below is ever given to a caller who does not own the job.
 - **One refusal body:** `{ "error": "<sentence>", "code": "<code>" }`, built as a `JsonObject` (the casing trap in `AGENTS.md`). The 401, 403 and 404 keep the record routes' body, `{ "error": sentence }`, with no `code`.
-- **`[Function("…")]` names, routes and activity names are deployed contracts.** No route begins with `Admin`. Every HTTP function applies `FunctionCors` on every answer, refusals included. **One function for each route carries `options`.** No `[Function]` attribute is written before Task 6.
+- **`[Function("…")]` names, routes and activity names are deployed contracts.** No route begins with `Admin`. Every HTTP function applies `FunctionCors` on every answer, refusals included. **One function for each route of this plan carries `options`,** as the account's routes do; these are routes a browser calls. No `[Function]` attribute is written before Task 6.
 - **Shared code changes only where D12 names it.** The guard `SharedRecordTests.A31Header_IsByteEqualToTodays` passes at every task.
 - **Storage stays 13** (R217). The log has no storage version of its own.
 - **Explicit over default.** Every member of an entry is always written; `null` only where it cannot apply.
@@ -88,7 +88,7 @@ Seven common members (R703, which corrects R284's "eight"), then one struct for 
 | `kind` | `release`, `delivery`, `copy` or `copy_partial` | no |
 | `atUtc` | the server's clock when the entry was written, in the record's clock form (`RecordRows.Clock`; D3) | no |
 | `account` | `{ "id", "email" }` of who acted; `email` is `null` for an account with none (R36); the whole member is `null` on a `delivery` entry, which the engine made | no. The email is the clinician's own data |
-| `deliverable` | the deliverable's row key | no: an author's id |
+| `deliverable` | the deliverable's row key. `null` only on a `delivery` entry that belongs to the job and no deliverable: the failed job's message of `plan-37` (R749). Never `null` on a `release`, `copy` or `copy_partial` | no: an author's id |
 | `previousHash` | the `hash` of the entry before; for entry 1, the record's `recordHash` | no |
 | `hash` | `CanonicalJson.Hash` of the entry without its `hash` member (R285) | no |
 | `release` | `{ "block", "check", "reasonHash" }`, or `null` (`plan-34` writes it) | no. `reasonHash` is a hash of free text; it is handled as patient data |
@@ -100,13 +100,14 @@ Exactly one of `release`, `delivery`, `copy` is not `null`, the one its `kind` n
 ### The chain, and what it cannot show
 
 - **Each entry's stored `hash` is compared with the hash computed from its other members, and its `previousHash` with the entry before,** for every entry, the last and an only one included.
-- **The chain is checked on every read.** A fault answers 500 with the record's "not available" sentence and logs the job and the number, never an entry.
+- **The chain is checked on every read, and by the writer before it appends:** an entry is never added to a broken chain. A fault answers 500 with the record's "not available" sentence and logs the job and the number, never an entry.
 - **What a chain cannot detect,** written in the contract: entries deleted from the end, and a rewrite of the whole log from entry 1, since the hash has no key (`patient-data.md`, ruling 5). It detects a change to one entry and a deletion from the middle.
 
 ### The log's store
 
 - **A row in `ConsultGenerationRecordRows`, in the partition `<jobId>|events`** (R704), keyed by the number as six digits (`000001`), with section `event`.
-- **One writer.** `IRecordEventStore.AppendAsync` lists the partition, hands the entries to `decide`, which returns the next entry's content or a refusal, and inserts it under the next number. On `Conflict`, and on `AlreadyThere`, it lists again and asks `decide` again, up to five times; then it answers `Busy`. So a rule that reads the log holds under two requests at once.
+- **One writer.** `IRecordEventStore.AppendAsync` lists the partition, hands the entries to `decide`, which returns the next entry's content or a refusal, and inserts it under the next number. On `Conflict`, and on `AlreadyThere`, it lists again and asks `decide` again, up to five times; then it answers `Busy`. So a rule that reads the log holds under two requests at once. Before it asks `decide` it checks the chain of what it listed; on a fault it writes nothing and answers `Broken` with the number.
+- **The insert logs no hash.** The copied row store logs the stored and the written hash on a conflict; an entry's hash is not to be in a log line. So the event store inserts through a method of `V32/RecordRowStore.cs` that logs the job and the key only (Task 3 adds it; the rows' own line is `plan-31`'s to judge, R854).
 - **A bound of 1,000 entries for a job** (R710). The number is the insert-only key, so the bound has no race. At the bound a `copy` or `copy_partial` is refused; a `release` and a `delivery` are still written.
 
 ### The routes
@@ -152,7 +153,7 @@ Body `{ "kind": "copy", "deliverable": "…" }` or `{ "kind": "copy_partial", "d
 `plan-34` gives a release's orchestration the id `<jobId>|release|<n>|<try>`. Today any signed-in account could ask `GET ConsultGenerationJobs/<that id>` and be answered from the orchestration, with no owner test (the facts table). Two changes, both here so the hole never opens:
 
 - **Every job route refuses an id that is not a job id before any read.** `JobIds.IsJobId(string)` is true only for the form the starter gives a job id; the builder reads that form and writes it down. Any other id, one holding `|` among them, answers the route's own "not found".
-- **The orchestration fallback answers nothing unless the instance is a job's:** `instance.Name` must be one of the job orchestrators (the 5 to 30 orchestrator, `ConsultGenerationOrchestratorV31`, `ConsultGenerationOrchestratorV32`), held in one named set, `JobOrchestrators.Names`. That set is not the drain's, which `plan-34` widens.
+- **The orchestration fallback answers nothing unless the instance is a job's, and the caller's:** `instance.Name` must be one of the job orchestrators (the 5 to 30 orchestrator, `ConsultGenerationOrchestratorV31`, `ConsultGenerationOrchestratorV32`), held in one named set, `JobOrchestrators.Names`; and the `AppUserId` of the instance's input must equal the caller's. Each of the three inputs holds that member (`ConsultGenerationState.cs:1523-1525`; `ConsultGenerationOrchestratorV31.cs:25-27`; the V32 copy). An instance whose input cannot be read answers nothing. So another account that holds a job's id gets the route's "not found" in the window too (R714). That set is not the drain's, which `plan-34` widens.
 
 ### Account closure (shared code)
 
@@ -172,7 +173,7 @@ For a job whose index row has `RecordStorage >= 13`, closure also deletes the pa
 | D8 | No such deliverable is 404 with a code, after the owner test, on the copy door and on `plan-34`'s release door alike | the review's finding 20; judgement |
 | D9 | One refusal body, `{ "error", "code" }`; `Busy` is 503 | the review's finding 10; judgement for the status |
 | D10 | Another account's request answers 404 on every route, and the two drafted "Only the account that ran this job…" sentences are withdrawn | R166, R714 |
-| D11 | Every job route refuses an id that is not a job id, and the orchestration fallback answers only for a job's orchestrator | the review's finding 1 |
+| D11 | Every job route refuses an id that is not a job id, and the orchestration fallback answers only for a job's orchestrator whose input names the caller's account | the review's finding 1; the second read's finding 3; R714 |
 | D12 | Shared code changed: `Jobs/ConsultGenerationTransport.cs` (D11, at each job route and at the fallback); `Auth/AccountClosure.cs` (the log); `Api/V32/RecordRoutes.cs` (its account check lifted into `JobDoor`, behaviour unchanged); the shared function shells for the three routes | read |
 | D13 | The sentences this plan adds take the next free ids in `v32/sentences.json`, by that file's own numbering; the pull request lists them | the review's finding 28 |
 
@@ -184,9 +185,9 @@ For a job whose index row has `RecordStorage >= 13`, closure also deletes the pa
 ## Review Focus
 
 1. **Another account must learn nothing.** → `AnotherAccountsJob_AnswersAsAJobThatDoesNotExist_OnEveryRoute`, comparing status, body and headers byte for byte, for the three functions; `A31Job_Answers404`; `ADisabledAccount_Answers403_BeforeTheJobIsRead`; `NoRefusalCode_IsGivenToACallerWhoDoesNotOwnTheJob`, one case for each row of the copy table.
-2. **An id that is not a job id is nobody's.** → `AnIdThatIsNotAJobId_AnswersAsAJobThatDoesNotExist_OnEveryJobRoute`, over every existing route under `ConsultGenerationJobs/{jobId}` and the three new ones, with a stubbed `DurableTaskClient` that holds an instance of that id and no entity; `TheFallback_AnswersOnlyForAJobsOrchestrator`.
+2. **An id that is not a job id is nobody's.** → `AnIdThatIsNotAJobId_AnswersAsAJobThatDoesNotExist_OnEveryJobRoute`, over every existing route under `ConsultGenerationJobs/{jobId}` and the three new ones, with a stubbed `DurableTaskClient` that holds an instance of that id and no entity; `TheFallback_AnswersOnlyForAJobsOrchestrator`; `TheFallback_AnswersAnotherAccount_AsAJobThatDoesNotExist`, with an instance whose input names account A and a caller who is account B.
 3. **The chain is real.** → `ChangingAnyMemberOfAnyEntry_BreaksTheChain`, the last and an only entry included; `TheFirstEntry_HoldsTheRecordsHash`; `ABrokenChain_Answers500_AndNamesNoEntry`.
-4. **No entry in a log line.** → `NoLogLine_HoldsAnEntryOrAHash`, over a capturing logger, with a marker hash as a `copy_partial`'s `textHash`.
+4. **No entry in a log line.** → `NoLogLine_HoldsAnEntryOrAHash`, over a capturing logger, with a marker hash as a `copy_partial`'s `textHash`; `AConflict_LogsTheJobAndTheKey_AndNoHash`, on a forced conflict, asserting that neither the stored entry's `hash` nor the written one's is in any line.
 5. **The sealed record is not touched.** → `AfterACopy_TheSealedBytesStillHashToRecordHash`, also after the document is deleted and restored from the rows.
 
 ---
@@ -213,13 +214,13 @@ For a job whose index row has `RecordStorage >= 13`, closure also deletes the pa
   public sealed record EventAccount(string Id, string? Email);
   public sealed record ReleaseEvent(string Block, string Check, string ReasonHash);   // Block: "check_failed" | "check_not_run"
   public sealed record CopyEvent(string TextHash);
-  public sealed record RecordEvent(int Number, string Kind, DateTime AtUtc, EventAccount? Account, string Deliverable,
+  public sealed record RecordEvent(int Number, string Kind, DateTime AtUtc, EventAccount? Account, string? Deliverable,   // null only on a delivery entry (R749)
       string PreviousHash, ReleaseEvent? Release, JsonObject? Delivery, CopyEvent? Copy)
   {
       public string ComputedHash { get; }               // D4, over every member but "hash"
       public string StoredHash { get; init; }           // what Parse read; ComputedHash for an entry built in code
       public JsonObject ToJson();                       // every member, in D1's order, with "hash"
-      public static RecordEvent Parse(JsonObject json); // refuses a missing, extra or misplaced member; keeps "hash"
+      public static RecordEvent Parse(JsonObject json); // refuses a missing, extra or misplaced member, and a null "deliverable" on any kind but "delivery"; keeps "hash"
   }
   public static class RecordEventChain
   {
@@ -227,7 +228,7 @@ For a job whose index row has `RecordStorage >= 13`, closure also deletes the pa
   }
   ```
 
-- [ ] **Step 1:** Tests: `ToJson_WritesEveryMember_InOrder_WithTwoStructsNull`; `Hash_CoversEveryMemberButItself`; `Parse_RefusesAnExtraMember`, `…_TwoStructs`, `…_AStructThatIsNotItsKinds`; `Parse_KeepsTheStoredHash`; `ADeliveryEntry_HasAccountNull`; `AnAccountWithNoEmail_WritesNull` (R36); *Review Focus* 3's first two; `ADeletedTail_IsNotAFault` (pinning what the chain cannot detect); `EveryEntry_FitsItsSchema`, against the test copy. Run: fail.
+- [ ] **Step 1:** Tests: `ToJson_WritesEveryMember_InOrder_WithTwoStructsNull`; `Hash_CoversEveryMemberButItself`; `Parse_RefusesAnExtraMember`, `…_TwoStructs`, `…_AStructThatIsNotItsKinds`; `Parse_KeepsTheStoredHash`; `ADeliveryEntry_HasAccountNull`; `ADeliveryEntry_MayHaveDeliverableNull_AndNoOtherKindMay` (R749); `AnAccountWithNoEmail_WritesNull` (R36); *Review Focus* 3's first two; `ADeletedTail_IsNotAFault` (pinning what the chain cannot detect); `EveryEntry_FitsItsSchema`, against the test copy. Run: fail.
 - [ ] **Step 2:** Implement.
 - [ ] **Step 3:** The class and the full suite. Commit.
 
@@ -235,6 +236,7 @@ For a job whose index row has `RecordStorage >= 13`, closure also deletes the pa
 
 **Files:**
 - Create: `src/Consultologist.Api/V32/RecordEventStore.cs`
+- Modify: `src/Consultologist.Api/V32/RecordRowStore.cs` (one insert that logs the job and the key on a conflict, and no hash; the rows' own write is not changed)
 - Test: `tests/V32Events/RecordEventStoreTests.cs`
 
 **Interfaces:**
@@ -243,8 +245,9 @@ For a job whose index row has `RecordStorage >= 13`, closure also deletes the pa
   ```csharp
   public abstract record Appended { public sealed record Written(RecordEvent Entry) : Appended;
                                     public sealed record Refused(int Status, string Code, string Sentence) : Appended;
-                                    public sealed record Busy : Appended; }
-  public sealed record NextEntry(string Kind, EventAccount? Account, string Deliverable, ReleaseEvent? Release, JsonObject? Delivery, CopyEvent? Copy);
+                                    public sealed record Busy : Appended;
+                                    public sealed record Broken(int Number) : Appended; }   // the chain did not hold; nothing was written
+  public sealed record NextEntry(string Kind, EventAccount? Account, string? Deliverable, ReleaseEvent? Release, JsonObject? Delivery, CopyEvent? Copy);
   public interface IRecordEventStore
   {
       Task<IReadOnlyList<RecordEvent>> ListAsync(string jobId, CancellationToken ct);
@@ -255,8 +258,8 @@ For a job whose index row has `RecordStorage >= 13`, closure also deletes the pa
   public const int MaxEntries = 1000;   // R710
   ```
 
-- [ ] **Step 1:** Tests on an in-memory `IRecordTable`: `TheFirstEntry_IsNumberOne_UnderTheRecordsHash`; `AConflict_ReadsAgain_AndAsksTheRuleAgain`; `AlreadyThere_IsTreatedAsAConflict`; `AfterFiveConflicts_AnswersBusy`; `TheLog_IsInItsOwnPartition_AndTheJobsRowsListWithoutIt`; `AtTheBound_ACopyIsRefused_AndAReleaseAndADeliveryAreWritten`; `Delete_RemovesEveryEntry`; `APartitionKeyWithABar_IsAccepted` (on the table client's own key rule; if `|` is refused, **block** and report). Run: fail.
-- [ ] **Step 2:** Implement. No log line holds an entry or a hash; a conflict logs the job and the number.
+- [ ] **Step 1:** Tests on an in-memory `IRecordTable`: `TheFirstEntry_IsNumberOne_UnderTheRecordsHash`; `AConflict_ReadsAgain_AndAsksTheRuleAgain`; `AlreadyThere_IsTreatedAsAConflict`; `AfterFiveConflicts_AnswersBusy`; `ABrokenChain_IsNotAppendedTo` (the writer answers `Broken` and inserts nothing); *Review Focus* 4's second test; `TheLog_IsInItsOwnPartition_AndTheJobsRowsListWithoutIt`; `AtTheBound_ACopyIsRefused_AndAReleaseAndADeliveryAreWritten`; `Delete_RemovesEveryEntry`; `APartitionKeyWithABar_IsAccepted` (on the table client's own key rule; if `|` is refused, **block** and report). Run: fail.
+- [ ] **Step 2:** Implement. No log line holds an entry or a hash; a conflict logs the job and the number, through the new insert.
 - [ ] **Step 3:** The class and the full suite. Commit.
 
 ### Task 4: An id that is not a job id, in shared code
@@ -265,10 +268,11 @@ This task changes live routes. It is safe ahead of the rest: today every orchest
 
 **Files:**
 - Create: `src/Consultologist.Api/Jobs/JobIds.cs` (`IsJobId`), `src/Consultologist.Api/Jobs/JobOrchestrators.cs` (`Names`)
-- Modify: `src/Consultologist.Api/Jobs/ConsultGenerationTransport.cs` (each route under `ConsultGenerationJobs/{jobId}` tests `JobIds.IsJobId` before any read; the fallback at `:1762-1780` answers `null` unless `instance.Name` is in `JobOrchestrators.Names`)
+- Modify: `src/Consultologist.Api/Jobs/ConsultGenerationTransport.cs` (each route under `ConsultGenerationJobs/{jobId}` tests `JobIds.IsJobId` before any read; the fallback at `:1762-1780` answers `null` unless `instance.Name` is in `JobOrchestrators.Names` and the instance's input, read with its inputs, names the caller's `appUserId`)
 - Test: `tests/JobIdTests.cs`
 
-- [ ] **Step 1:** Read how the starter makes a job id and write the form in `JobIds`. Tests: `AJobIdTheStarterMade_IsAJobId`; `AnIdWithABar_IsNot`; *Review Focus* 2, for the existing routes; `AJobWithAnInstanceAndNoEntity_StillAnswersItsOwner_AsToday` (the fallback's own purpose is kept). Run: fail.
+- [ ] **Step 1:** Read how the starter makes a job id and write the form in `JobIds`. Tests: `AJobIdTheStarterMade_IsAJobId`; `AnIdWithABar_IsNot`; *Review Focus* 2, for the existing routes; `AJobWithAnInstanceAndNoEntity_StillAnswersItsOwner_AsToday`, with an instance whose input names the caller (the fallback's own purpose is kept); `TheFallback_AnswersAnotherAccount_AsAJobThatDoesNotExist`; `AnInstanceWhoseInputCannotBeRead_AnswersNothing`. Run: fail.
+- [ ] **Step 1a:** If the client in use cannot give a job instance's input to the route (the fallback reads without inputs today, `:1736`), **block** and report.
 - [ ] **Step 2:** Implement.
 - [ ] **Step 3:** The class, `SharedRecordTests`, the existing transport tests, and the full suite. Commit.
 
@@ -285,16 +289,17 @@ This task changes live routes. It is safe ahead of the rest: today every orchest
   public static class JobDoor
   {
       // 401, 403 and 404 are answered here, before any other read of the job; the caller gets the job only when it is the account's 32 job.
-      public static Task<(ConsultGenerationJobState? Job, string? AppUserId, HttpResponseData? Refusal)> OpenAsync(
-          HttpRequestData req, DurableTaskClient client, string jobId, Func<AccountStanding, bool> standing, CancellationToken ct);
-      public static HttpResponseData Refuse(HttpRequestData req, Appended.Refused refusal);   // { "error", "code" }, with FunctionCors
+      public static Task<(HttpResponseData? Refusal, ConsultGenerationJobState? Job, AppAccount? Account, DurableRecordJobs? Jobs)> OpenAsync(
+          HttpRequestData req, DurableTaskClient client, IAccountAuthorizer authorizer, IAccountStore accounts,
+          string jobId, Func<AppAccount, bool> standing, CancellationToken ct);
+      public static Task<HttpResponseData> RefuseAsync(HttpRequestData req, Appended.Refused refusal, CancellationToken ct);   // { "error", "code" }, with FunctionCors
   }
   public static class RecordArchive
   {
       public static void Write(Stream to, string recordJson, IReadOnlyList<RecordEvent> entries, DateTime completedAtUtc);
   }
   ```
-  `standing` is `CanUseApp` for every route of this plan; `plan-34` passes `CanStartConsults` (R717).
+  `standing` is `AccountAuthorizer.CanUseApp` for every route of this plan; `plan-34` passes `AccountAuthorizer.CanStartConsults` (R717). Both take an `AppAccount` today (`Auth/AccountAuthorizer.cs:93, 103`). The signature is the copied record routes' own check (`RecordRoutes.cs:212-250`) with the standing passed in: the same authorizer and account store, the same preflight, the same three refusals, the job read through `DurableRecordJobs`, and the same storage test. A route's `Broken` answer is the read's 500.
 
 - [ ] **Step 1:** Tests: *Review Focus* 1, 4 and 5; one test for each row of the copy table, in the table's order (`TheOwnerTest_ComesBeforeTheBodyIsRead`); `ACopy_WritesTheRowsComposedHash`; `APartialCopy_KeepsTheBodysHash`; `ACopyInAFailedJob_OfAReleasedDeliverable_IsRecorded` (R721); `ATerminalJob_IsSealedOnDemand_BeforeItsFirstEntry`; `Busy_Answers503_WithItsCode`; `EveryRefusal_HasErrorAndCode_InThatCasing`; `TheArchive_HoldsTheSealedBytesUnchanged_AndEventsJson_AndNoText`; `AnEmptyLog_StillGivesEventsJson`; `TheArchive_ExposesXRecordHash`; `Closure_DeletesA32JobsLog`; `Closure_OfAJobBelowStorage13_ReadsNoEventStore`. Run: fail.
 - [ ] **Step 2:** Implement.
@@ -336,7 +341,7 @@ This task changes live routes. It is safe ahead of the rest: today every orchest
 
 - Anything on 32's shape: the V32 copies' names, what `plan-30` left of the delivery row's members, where the shared shells sit after `plan-01`.
 - The form of a job id. Task 4 reads it; if job ids have no fixed form, `IsJobId` refuses any id that holds `|`, and the builder says so.
-- Read after the revision, see the note at the end: a job can have an orchestration and no entity for a short window after it starts, and the fallback then answers a caller who holds the job's id. Task 4 closes the path for an id that is not a job's; it keeps the path for the owner.
+- Read after the revision, see the note at the end: a job can have an orchestration and no entity for a short window after it starts, and the fallback then answers a caller who holds the job's id. Task 4 closes the path for an id that is not a job's, and for a caller whose account the instance's input does not name; it keeps the path for the owner. Not verified: that the route can read a job instance's input (Task 4, Step 1a).
 - Whether `|` is accepted in a table partition key by the client in use. **Block** in Task 3.
 - What the Functions host does when two functions on one route both carry `options`; the plan avoids the case.
 - Whether the V32 copies of the two contract tests read the pinned folders.
@@ -366,4 +371,18 @@ This task changes live routes. It is safe ahead of the rest: today every orchest
 | Finding 28 | The two contract tests named in Task 6; sentence ids by D13 |
 | Findings 2 to 8, 12 to 14, 16, 23, 24, 26, 27 | In `plan-34-release.md` and `plan-35-release-and-log-screens.md` |
 
-**Read after the revision (2026-12-26), for Task 4:** a job id is `Guid.NewGuid().ToString("N")`, 32 lower-case hex digits (`Jobs/ConsultGenerationJobStarter.cs:320`), so "is a job id" is that form. The orchestration fallback with no owner check answers today only while an orchestration exists for the id and no entity does: the entity is signalled before the orchestration is scheduled (`V31/V31JobStarter.cs:247, 280`), and a signal is not instant, so there can be a short window. In it the answer holds a runtime status and a cleaned failure stage and no text. A caller needs the job's id, which cannot be guessed. Task 4's change closes that window too. Not verified: whether an entity's own instance id reaches the same path.
+**Read after the revision (2026-12-26), for Task 4:** a job id is `Guid.NewGuid().ToString("N")`, 32 lower-case hex digits (`Jobs/ConsultGenerationJobStarter.cs:320`), so "is a job id" is that form. The orchestration fallback with no owner check answers today only while an orchestration exists for the id and no entity does: the entity is signalled before the orchestration is scheduled (`V31/V31JobStarter.cs:247, 280`), and a signal is not instant, so there can be a short window. In it the answer holds a runtime status and a cleaned failure stage and no text. A caller needs the job's id, which cannot be guessed. **Corrected 2026-12-27:** the orchestrator's name alone did not close that window for another account; Task 4 now also compares the account in the instance's input. Not verified: whether an entity's own instance id reaches the same path.
+
+## Revisions (2026-12-27, after a second independent read)
+
+A reader who wrote none of the three plans and saw no earlier review read them against the sources. Each finding was checked against the cited code before it was applied.
+
+| Finding | Handled |
+|---|---|
+| 3 | The fallback also compares the account in the instance's input; a test for another account; a block if the input cannot be read; lines on the window corrected |
+| 7 | `Deliverable` may be `null`, on a `delivery` entry only (`plan-37`'s job-level entry, R749); `Parse` refuses it on any other kind; a test |
+| 8 | `JobDoor.OpenAsync` takes `IAccountAuthorizer`, `IAccountStore` and a `Func<AppAccount, bool>`, as the copied check does; the storage test said as it is; `RefuseAsync` |
+| 12 | The fact on `options` corrected (`Operator/Drain` carries none); the row store's conflict line named, and an insert that logs no hash added, with a test; the writer checks the chain before it appends (`Broken`) |
+| From area 15's read | "Sealed lazily" corrected: a job that ran is sealed at its end; only a cancel, a failed start or a failed seal is lazy |
+| Findings 1, 2, 4, 5, 6, 9 | In `plan-34-release.md` |
+| Findings 10, 11 | In `plan-35-release-and-log-screens.md` |

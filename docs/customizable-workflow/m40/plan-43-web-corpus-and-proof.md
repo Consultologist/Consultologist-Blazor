@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 19 in one plan. The owner ruled its eleven points (R787 to R797), and R787 cut the area into two pull requests; this is the second. An independent reviewer, who did not write the draft, then read it against the sources; its findings are applied, and the owner ruled the five points it raised (R798 to R802). The section *Revisions* at the end lists what changed.
+> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 19 in one plan. The owner ruled its eleven points (R787 to R797), and R787 cut the area into two pull requests; this is the second. An independent reviewer, who did not write the draft, then read it against the sources; its findings are applied, and the owner ruled the five points it raised (R798 to R802) and three the revision left (R807 to R809). A second independent reader, who wrote no plan and saw no earlier review, read this plan on 2026-12-27; its findings are applied, and the owner ruled its points (R865 to R868). The two sections *Revisions* at the end list what changed.
 
 ## Context
 
@@ -20,7 +20,7 @@ Its branch is written as `m40-area-19b`, into `m40-build`, after `plan-42`'s; th
 
 **Tech Stack:** xUnit, bUnit, Playwright browser tests (`.github/scripts/run-e2e.sh`, run and never edited). No new package.
 
-**Spec:** `design-32/08-record-and-patient-data.md` § 11; `design-32/09-migration-and-switch.md` §§ 3, 7; `design-rulings.md` R25, R404, R662, R751, R792, R793, R795, R802; `plan-01-scaffold.md` (D13); `plan-38-grid-tables.md` ("The Web's three call sites"); `plan-39-last-steps-and-proof.md` (the offline run of every fixture); `plan-42-picker-check-and-notes.md`.
+**Spec:** `design-32/08-record-and-patient-data.md` § 11; `design-32/09-migration-and-switch.md` §§ 3, 7; `design-rulings.md` R25, R404, R662, R751, R792, R793, R795, R802, R807 to R809, R867, R868; `plan-01-scaffold.md` (D13); `plan-38-grid-tables.md` ("The Web's three call sites"); `plan-39-last-steps-and-proof.md` (the offline run of every fixture); `plan-42-picker-check-and-notes.md`.
 
 ## Facts
 
@@ -33,8 +33,13 @@ Its branch is written as `m40-area-19b`, into `m40-build`, after `plan-42`'s; th
 | The browser's check gives no true line for a deliverable whose text it was not given | read, `Web/Services/Provenance/V31/RecordCheck31.cs:82-85, 99-103` |
 | The check is green only when something was compared and nothing failed | read, the same file, `:112` |
 | The job answer is built from the durable entity, which an offline run does not have | read by the reviewer; `ConsultGenerationTransport.cs:944-996` |
-| Two real SNOMED CT ids are in the public fixtures already: `44054006` in 21 files and `372567009` in 20, under `captures/` and `scenarios/` of `composer-gates` and `example-v12-constructs`, and in `renderers/concept-renderers.json` | counted |
-| No record or row schema exists in either contract, and plans 01 to 41 add only the event's | read by the reviewer |
+| **Nine** real SNOMED CT ids are in the public fixtures already, not two (R867). Two are in what a run reads: `44054006` in 21 files and `372567009` in 20, under `captures/` and `scenarios/` of `composer-gates` and `example-v12-constructs`. Seven more are only in `renderers/concept-renderers.json`: `73211009`, `75367002`, `254837009`, `195967001`, `87522002`, `404684003`, `38341003`; that file also holds `44054006` | counted by script over `tests/Fixtures/ByteEquivalence/` |
+| The concept renderers print a concept inside text as "<term> - <id>", as in "Diabetes mellitus (disorder) - 73211009" | read, `renderers/concept-renderers.json:54-55` |
+| A stub reply holds an all-digit run that is not a concept id, as in "Stub reply for section_draft:overview (41745024)." | read, `captures/example-problem-list/default.json:21` |
+| The 25 fixtures have 88 scenario files between them; 20 fixtures have more than one, and 11 have no `default.json` | counted by script over `scenarios/` (the second reader counted 85 and 19) |
+| History's rows each carry `id="row-<key>"`: node, check, deliverable, delivery and decision rows | read, `Web/Shared/History31/NodeRow31.razor:15`, `CheckRow31.razor:13`, `DeliverableRow31.razor:17`, `DeliveryRow31.razor:11`, `Decision31.razor:9` |
+| A decision row and a delivery row have no title of their own | read by the second reader, the same two files |
+| No record or row schema exists in either contract, and plans 01 to 42 add only the event's | read by the reviewer |
 | Create's markup holds `input31__…` class names, and Help's holds `applies-31-note` | read, `Web/Shared/Create31/Input31.razor`; `Web/Pages/Help.razor:89` |
 | `plan-38` makes two call sites pass the job's or the package's own version to the preview | read, `plan-38-grid-tables.md`, lines 151-152 |
 | `plan-39` lists the run diagram and the Markdown preview on 32 for area 19 | read, `plan-39-last-steps-and-proof.md`, line 225 |
@@ -44,7 +49,7 @@ Its branch is written as `m40-area-19b`, into `m40-build`, after `plan-42`'s; th
 
 - **Protected paths, never edited:** `.github/`, `.claude/`, `scripts/m39-build/`, `AGENTS.md`, `CLAUDE.md`, `docs/customizable-workflow/package-format-v31/`.
 - **31 is frozen** in the format library and the Api (`tests/V31FrozenTests.cs`). Every existing Web test stays green unchanged.
-- **The corpus is fictional and holds nothing licensed beyond R802's two ids.** It is made only from a fixture's own files, its test inputs and its stub replies, by the engine's offline run. No patient text, no address, no token, no real account id.
+- **The corpus is fictional and holds nothing licensed beyond the two ids of R802 and R867.** It is made only from a fixture's own files, its test inputs and its stub replies, by the engine's offline run. No patient text, no address, no token, no real account id.
 - **A test never skips for a missing file.** A missing corpus file fails with a sentence that names the variable (`AGENTS.md`, the trap of #1229).
 - **What a builder may fix in the Web** when a proof fails is only a crash, a false statement on screen, or a wrongly blocked Start, each listed in the pull request. Anything else is a **block** (R795).
 - **Every sentence this plan adds is a draft** and is appended to `plan-41`'s list in the task that adds it (R760). None is planned.
@@ -66,6 +71,26 @@ Its branch is written as `m40-area-19b`, into `m40-build`, after `plan-42`'s; th
 | `texts.json` | each composed deliverable's text, by row key | that run's composed texts, in the stored form |
 | `job.json` | the job answer | **written by the test itself,** from the run's header and a fixed fictional job id, account id and times. An offline run has no durable entity, so this file is not what a host made |
 
+- **One named scenario for each fixture** (R868). `record.json`, `rows.json` and `texts.json` come from one run, of the scenario the table below names. The table is a constant in `WebCorpusGoldenTests` (`CorpusScenarios`), and a test holds it to the folders. The rule that made it: `default.json` where the fixture has one, otherwise the first scenario file by ordinal name. A builder does not change a choice; a choice that cannot be run at 32 is a **block**.
+
+  | Fixture | Scenario | Fixture | Scenario |
+  |---|---|---|---|
+  | `composer-gates` | `clinician-checks-pass` | `example-conditional-sections` | `default` |
+  | `composer-macros` | `empty-body` | `example-macros` | `default` |
+  | `composer-sources` | `awkward-texts` | `example-macros-warnings` | `default` |
+  | `edge-answer-outside-set` | `answer-in-set` | `example-nested-note` | `default` |
+  | `edge-flag` | `reply-does-not-fit` | `example-prior-letters` | `default` |
+  | `edge-gated-leaf` | `branch-taken` | `example-problem-list` | `default` |
+  | `edge-items-not-run` | `third-problem-not-run` | `example-structured-intake` | `default` |
+  | `edge-missing-marker` | `reply-holds-macro` | `example-two-documents` | `default` |
+  | `edge-no-branch` | `plan-included` | `example-v12-constructs` | `default` |
+  | `edge-source-no-branch` | `branch-taken` | `general` | `default` |
+  | `edge-unruled-whitespace` | `default` | `test/general` | `default` |
+  | `edge-unset-object` | `intake-unset` | | |
+  | `example-classifier-scope` | `default` | | |
+  | `example-conditional-documents` | `default` | | |
+
+  **The eleven are chosen by R882: the first scenario by name that composes a deliverable.** Read on 2026-12-27 from 31's stored captures (`captures/<fixture>/<scenario>.json`, a `deliverables` entry with `state: composed` and a `text`): for each of the eleven, the first scenario by name already holds one, so the table above is unchanged. `edge-flag`'s one scenario, `reply-does-not-fit`, completes with its deliverable composed; `composer-macros`' `empty-body` composes 10 of 11. That is 31's run; the test holds the rule on 32's. An earlier text of this plan said some of the eleven fail or compose nothing; the captures do not bear that out. So that the check's proof is not empty, the corpus test writes down, as a floor it asserts, how many of the 25 records hold at least one composed deliverable.
 - **As goldens are:** with `GOLDEN_UPDATE_V32=1` the test writes; without it the test compares bytes and fails on a difference, and fails when a file is missing, with "…is missing: run with GOLDEN_UPDATE_V32=1, then read it."
 - **The Web's test project and the browser project link the folder** (`LinkBase="Golden\V32WebCorpus"`), as line 35 of the first links 31's resolve goldens. Nothing is written into either project's folder.
 - **The reader** is `Corpus32` in the Web's test project: `Corpus32.All`, `Corpus32.Of(name)`, each fixture's six files as the Web's own response types.
@@ -79,7 +104,10 @@ Its branch is written as `m40-area-19b`, into `m40-build`, after `plan-42`'s; th
 | `FiveFiles_AreWhatTheEngineMakes` | the byte compare, for every file but `job.json` |
 | `TheJobFile_IsTheTestsOwn_AndAgreesWithTheRecord` | `job.json`'s spec version, storage version, job id and `recordHash` equal the record's; every other member is one of the test's fixed fictional values |
 | `NoCorpusFile_HoldsAnAddressATokenOrARealAccount` | no string of any file matches an email address, a bearer token's shape (`eyJ…`) or a JWT; every account id is the one fixed fictional id |
-| `TheOnlyConceptIds_AreTheTwoAlreadyPublic` | every JSON string value that is 6 to 18 digits and nothing else is `44054006` or `372567009` (R802). A third fails, with the file and the value |
+| `TheOnlyConceptIds_AreTheTwoAlreadyPublic` | two scans of every file, `texts.json` and each composed text inside the others among them (R802, R867). **Whole values:** every JSON string value that is 6 to 18 digits and nothing else is `44054006` or `372567009`. **Printed ids:** inside any string value, every run of 6 to 18 digits that follows " - " (space, hyphen, space), which is how a concept renderer prints a concept, is one of the two. A third fails, with the file and the value. A digit run in another place, such as a stub reply's "(41745024)", is not read as a concept id |
+| `TheConceptScan_FindsAPrintedId_AndPassesAStubReply` | on two hand-written strings: "Metformin - 372567009; Asthma - 195967001" fails for `195967001`; "Stub reply for x (41745024)." passes. It shows the scan above can fail |
+| `TheScenarioTable_NamesOneScenarioOfEachFixture` | `CorpusScenarios` has 25 entries, each a file that exists under `scenarios/<fixture>/`; each is `default` where the fixture has one; **each of the other eleven is the first by name whose 32 record holds a composed deliverable (R882)**, checked against the run's own record |
+| `TheCorpus_HoldsComposedDeliverables_InAtLeastTheCountWritten` | the number of records with at least one composed deliverable is not below the floor the builder wrote in Task 1 |
 | `EveryComposedDeliverable_HasItsText` | for each deliverable row with a `composedHash`, `texts.json` holds a text that hashes to it |
 
 The fixture-text test of the draft is gone: a corpus is mostly hashes, engine sentences and composed text, none of which is a fixture's own string.
@@ -92,9 +120,9 @@ Eight bUnit tests, each over all 25 fixtures unless it says otherwise.
 |---|---|
 | `EveryFixture_OpensInTemplates_ReadOnly` | the package view draws with its publish report and its diagram; nothing throws; no edit control is enabled |
 | `EveryFixture_DrawsOnCreate` | every input has a widget or the "cannot be filled in here" sentence; Start is blocked exactly where an input is unsupported or a required one is empty; a default is shown (R404) |
-| `EveryFixturesRecord_OpensInHistory` | nothing throws, and **every row of the record is drawn:** for each row key of `rows.json`, History's markup holds one element that carries that key and the row's title |
+| `EveryFixturesRecord_OpensInHistory` | nothing throws, and **every row of the record is drawn:** for each row key of `rows.json`, History's markup holds one element whose id is `row-<key>`. Its title is asserted inside that element **only where the row's kind has one**: a node, check or deliverable row. A decision row and a delivery row have none, and are found by the id alone |
 | `EveryRowKind_IsDrawnByItsOwnComponent` | `RowDrawings32` maps each row kind and each status word to the CSS class its component writes, or to "plain row until Milestone 41" (R25). For every row of the corpus the element found above carries the class its kind maps to. The test fails for a kind or a status the table lacks, and names each table entry that no fixture exercises |
-| `EveryFixturesRecord_ChecksInTheBrowser` | `RecordCheck31.Check(recordHash, record, texts)` is Ok, **and** for every composed deliverable the `composedHash` line and the `replay` line are each `true`. Without the texts the check would pass having compared one hash |
+| `EveryFixturesRecord_ChecksInTheBrowser` | `RecordCheck31.Check(recordHash, record, texts)` is Ok, **and** for every composed deliverable the `composedHash` line and the `replay` line are each `true`. Without the texts the check would pass having compared one hash. A record with no composed deliverable is asserted Ok on its `recordHash` line alone, and the floor of § 1 keeps that from being every record |
 | `ATamperedCorpusText_FailsTheCheck` | on one fixture, one changed character of one text makes the check not Ok. It shows the test above can fail |
 | `NoScreenText_Says31_ForA32Job` | with an engine that admits 32 and not 31: the **text content** of Create, History, Help and Profile on each fixture holds no whole word `31` once job ids, `sha256:` hashes, dates and times are removed (R793). Class names, element ids and attributes are not read |
 | `TheRunDiagram_DrawsEveryFixturesRecord` | the run diagram's text is made for each record with one node for each row the record view draws, and nothing throws |
@@ -116,7 +144,7 @@ This plan adds no sentence. If a fix R795 allows needs one, it is a draft and is
 | Question | Answer |
 |---|---|
 | Is anything real in the corpus? | no: fixture files, test inputs and stub replies, all fictional by `tests/Fixtures/ByteEquivalence/`'s own rule; `job.json` is the test's own, with fixed fictional ids |
-| Licensed content | two SNOMED CT ids with their terms, already public in the fixtures, are accepted (R802). The test fails on a third id. A licensed **term** with no id beside it cannot be found by a test; the corpus adds no source of text beyond the fixtures. The licence's terms for the two were not read |
+| Licensed content | two SNOMED CT ids with their terms, already public in the fixtures, are accepted (R802, R867). Nine are public in the fixtures today; the seven others sit only in the renderers file, which no run of the corpus reads. The test fails on a third id, as a whole value or printed inside a text. A licensed **term** with no id beside it cannot be found by a test; the corpus adds no source of text beyond the fixtures. The licence's terms for the two were not read |
 | A secret | a test fails on an address, a token's shape or an account id other than the fictional one |
 | Where the corpus lives | in the public repository, under `tests/`; the Static Web App's deploy ignores `tests/**` |
 
@@ -130,19 +158,20 @@ This plan adds no sentence. If a fix R795 allows needs one, it is a draft and is
 | D4 | The proof runs over all 25 fixtures in bUnit and over two in a browser. | judgement: the browser suite's time |
 | D5 | The row-kinds test proves a drawing from the corpus's own rows; no schema is read, since none exists. | the reviewer's finding 9 |
 | D6 | The "31" test reads text content only, and covers Profile. | R793 |
-| D7 | Exactly two concept ids are allowed. | R802 |
+| D7 | Exactly two concept ids are allowed, as a whole value or printed after " - " inside a text. | R802, R867 |
+| D9 | One named scenario for each fixture: `default` where there is one, otherwise the first by name that composes a deliverable. | R868, changed by R882 |
 | D8 | A builder fixes in the Web only what R795 allows. | R795 |
 
 ## Owner actions (not tasks)
 
-1. **Read the corpus's size** in the pull request, and the list of row kinds that no fixture exercises.
+1. **Read the corpus's size** in the pull request, the list of row kinds that no fixture exercises, and the scenario table: eleven fixtures have no `default`; each takes the first scenario by name that composes a deliverable (R882), and the eleven are listed in the pull request.
 2. **After the dev deploy** (R771): the owner's agent, with a fictional account, opens one 32 package in Templates, fills Create, reads the run and opens History.
 
 ## Review Focus
 
-1. **A proof that passes having checked nothing** → `EveryFixturesRecord_ChecksInTheBrowser`'s two true lines for each composed deliverable; `ATamperedCorpusText_FailsTheCheck`; `EveryComposedDeliverable_HasItsText` (Tasks 1, 2).
+1. **A proof that passes having checked nothing** → `EveryFixturesRecord_ChecksInTheBrowser`'s two true lines for each composed deliverable; `ATamperedCorpusText_FailsTheCheck`; `EveryComposedDeliverable_HasItsText`; `TheCorpus_HoldsComposedDeliverables_InAtLeastTheCountWritten` (Tasks 1, 2).
 2. **A corpus that drifts from what the engine makes, or goes missing** → `FiveFiles_AreWhatTheEngineMakes`; the missing-file failure; `TheJobFile_IsTheTestsOwn_AndAgreesWithTheRecord` (Task 1).
-3. **Something real or licensed entering a public repository** → `NoCorpusFile_HoldsAnAddressATokenOrARealAccount`; `TheOnlyConceptIds_AreTheTwoAlreadyPublic` (Task 1).
+3. **Something real or licensed entering a public repository** → `NoCorpusFile_HoldsAnAddressATokenOrARealAccount`; `TheOnlyConceptIds_AreTheTwoAlreadyPublic`, with `TheConceptScan_FindsAPrintedId_AndPassesAStubReply` (Task 1).
 4. **A row the Web has never seen, drawn as nothing** → `EveryFixturesRecord_OpensInHistory`; `EveryRowKind_IsDrawnByItsOwnComponent` (Task 2).
 5. **A screen that names 31 on a 32 job** → `NoScreenText_Says31_ForA32Job`, on Profile too (Task 2).
 
@@ -156,7 +185,7 @@ This plan adds no sentence. If a fix R795 allows needs one, it is a draft and is
 - Modify: `tests/Consultologist.Web.Tests/Consultologist.Web.Tests.csproj` and `tests/Consultologist.Web.E2E.Tests/Consultologist.Web.E2E.Tests.csproj` (one `<None Include="..\V32WebCorpus\Golden\**" LinkBase="Golden\V32WebCorpus" CopyToOutputDirectory="PreserveNewest" />` each)
 
 **Interfaces:**
-- Consumes: `plan-39`'s offline run of every fixture at 32 and its published packages; the description, content and rows builders the Api's routes use.
+- Consumes: `plan-39`'s offline run of a fixture at 32 on a named scenario (`plan-39` speaks of one run for each fixture and names no scenario; this plan's table does) and its published packages; the description, content and rows builders the Api's routes use.
 - Produces:
   ```csharp
   public sealed record Corpus32Fixture(string Name, WorkflowPackageDescriptionResponse Description,
@@ -170,8 +199,8 @@ This plan adds no sentence. If a fix R795 allows needs one, it is a draft and is
   ```
   The response type names are the Web's own as built; the builder uses those it finds.
 
-- [ ] **Step 1:** Failing tests: the six of *What guards the corpus*, and `Corpus32_ReadsAll25`.
-- [ ] **Step 2:** Implement; make the corpus with `GOLDEN_UPDATE_V32=1`; read the diff once, file by file for one fixture; write its size and file count in the task's notes. **If a route's builder cannot be called without a host, that is a block,** not a hand-written file: only `job.json` is the test's own.
+- [ ] **Step 1:** Failing tests: the ten of *What guards the corpus*, and `Corpus32_ReadsAll25`.
+- [ ] **Step 2:** Implement; make the corpus with `GOLDEN_UPDATE_V32=1`; read the diff once, file by file for one fixture; write its size and file count in the task's notes, and write the floor of records with a composed deliverable into its test. **If a route's builder cannot be called without a host, that is a block,** not a hand-written file: only `job.json` is the test's own.
 - [ ] **Step 3:** The suite, with the variable unset. Commit.
 
 ### Task 2: The proof
@@ -192,7 +221,7 @@ This plan adds no sentence. If a fix R795 allows needs one, it is a draft and is
 
 - [ ] **Step 1:** The browser tests of § 2. Full build and suite; `.github/scripts/run-e2e.sh`.
 - [ ] **Step 2:** Write the two documents.
-- [ ] **Step 3:** Open the pull request into `m40-build` with: the corpus's size and file count; `RowDrawings32` as a table, with the kinds no fixture exercises; each Web source change made under R795 (none is expected); the two concept ids and where they come from; the bUnit time; Owner actions.
+- [ ] **Step 3:** Open the pull request into `m40-build` with: the corpus's size and file count; `RowDrawings32` as a table, with the kinds no fixture exercises; each Web source change made under R795 (none is expected); the two concept ids and where they come from, and that nine are public in the fixtures; the scenario table; the floor of records with a composed deliverable; the bUnit time; Owner actions.
 
 ---
 
@@ -207,18 +236,19 @@ This plan adds no sentence. If a fix R795 allows needs one, it is a draft and is
 ## Not verified while planning (the builder reports, and stops where noted)
 
 - Anything of 32's code or of plans 01 to 42 as built: none exists.
+- Whether each of the 25 named scenarios runs at 32, and how many of their records hold a composed deliverable.
 - Whether the description, content and rows builders can be called from a test without a host (Task 1 blocks on it).
 - Whether `plan-39`'s offline run exposes each composed text and the sealed bytes to another test class.
 - The corpus's size, its file count, and the bUnit time over 25 records.
 - Whether any fixture's text holds a grid table; the preview test uses its own text for that reason.
-- Whether every row element in History carries its row key in markup today; if not, `EveryFixturesRecord_OpensInHistory` needs an attribute the Web lacks, which is a **block** and not an R795 fix.
+- Whether every row kind 32 adds (an extraction row, a `retrieve` or `detect` row, a macro row for each placement) carries `id="row-<key>"` as 31's five do; if one does not, `EveryFixturesRecord_OpensInHistory` needs an attribute the Web lacks, which is a **block** and not an R795 fix.
 - Which row kinds and status words 32 has when built; `RowDrawings32` is written from V32's code then.
-- Whether the 32 scenarios keep the two concept ids, and whether any fixture's reply holds another all-digit string of 6 to 18 digits that is not a concept id.
+- Whether the 32 scenarios keep the two concept ids; whether any composed text holds " - " followed by a digit run that is not a concept id (a date range or a dose written that way), which the printed-id scan would then report and the builder would bring to the owner.
 - factoryctl's branch names.
 
 ## Names invented
 
-`tests/V32WebCorpus/`, `WebCorpusGoldenTests`, `CorpusJob`, the six file names, `Corpus32`, `Corpus32Fixture`, `RowDrawings32`, the seven test classes of Task 2, every test name, the link base `Golden\V32WebCorpus`, the branch `m40-area-19b`. None is checked against factoryctl.
+`tests/V32WebCorpus/`, `WebCorpusGoldenTests`, `CorpusJob`, the six file names, `Corpus32`, `Corpus32Fixture`, `RowDrawings32`, `CorpusScenarios`, the seven test classes of Task 2, every test name, the link base `Golden\V32WebCorpus`, the branch `m40-area-19b`. None is checked against factoryctl.
 
 ## Revisions (2026-12-27, after the owner's rulings and the independent review)
 
@@ -236,3 +266,13 @@ This plan adds no sentence. If a fix R795 allows needs one, it is a draft and is
 | The check, finding 11 | This plan's own browser run, documents and verification |
 | The check, finding 12 | Tests for the preview's version and the run diagram |
 | R807 to R809 | Ruled after the revision, as the plan already had them: `job.json` is the test's own, held to the record by a second test; six files for each fixture, the size read in the pull request; the grid-table preview test uses its own fictional text |
+
+## Revisions (2026-12-27, after the second independent read)
+
+| Source | Change |
+|---|---|
+| The second read, finding 5; R867 | The fact corrected: nine real ids are public in the fixtures, seven of them only in the renderers file. The allow-list stays at two; the test also scans text for an id printed after " - ", and a test shows the scan can fail and passes a stub reply |
+| The second read, finding 6; R868 | One named scenario for each of the 25 fixtures, in a table held by a test; a floor on records with a composed deliverable |
+| The second read, finding 11 | A row is found by `id="row-<key>"`; its title is asserted only where the kind has one |
+| The second read, finding 12 | The header note and the Spec line name R807 to R809 and R867, R868; "plans 01 to 41" is "01 to 42" |
+| R882 | The eleven fixtures with no `default` take the first scenario by name that composes a deliverable. Read from 31's captures: the first by name already does for all eleven, so the table is unchanged; the test holds the rule on 32's records; the eleven are listed in the pull request |

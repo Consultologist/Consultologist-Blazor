@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 20 in one plan. The owner ruled its sixteen points (R810 to R825), and R813 cut the area into four pull requests; this is the second. An independent reviewer, who did not write the draft, then read it against the sources; its findings are applied, and the owner ruled the nine points it raised (R826 to R834). The section *Revisions* at the end lists what changed. Nothing of 32's code exists, so every line number is 31's, read on `m40-planning`.
+> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 20 in one plan. The owner ruled its sixteen points (R810 to R825), and R813 cut the area into four pull requests; this is the second. An independent reviewer, who did not write the draft, then read it against the sources; its findings are applied, and the owner ruled the nine points it raised (R826 to R834). A second independent reader, who wrote no plan and saw no earlier review, read it on 2026-12-27, and the owner ruled the points that reading raised (R869, R870). The section *Revisions* at the end lists what changed. Nothing of 32's code exists, so every line number is 31's, read on `m40-planning`.
 
 ## Context
 
@@ -95,7 +95,7 @@ The runbook is in `plan-46`. This plan's own:
 **Files:**
 - Submodule: `external/consultologist-package-format` on `m40-build`, `v32/sentences.json` (pushed and not pinned first; pinned in this task's last commit)
 - Modify: each constant, markup file and golden that `sentence-review.json` names for a row with a ruled wording; `sentence-review.md` and its index (each applied row marked as built with its new text)
-- Test: `tests/V32Engine/SentenceReviewTests.cs` (`plan-41`)
+- Test: `tests/V32Scaffold/SentenceReviewTests.cs` (`plan-41`, Task 1's file list)
 
 - [ ] **Step 1:** **Block if any row the owner ruled "change" has no ruled text,** naming the rows. A row ruled "clear" is left.
 - [ ] **Step 2:** Failing tests: Review Focus 3 and 4. `EveryRuledWording_IsWhatTheCodeSays` reads each ruled text from the list and finds it in the file the index names.
@@ -133,3 +133,4 @@ The parameter `PreviewSpecVersion`; `EveryRuledWording_IsWhatTheCodeSays`, `NoRo
 | The check, finding 15 | `AnEngineAdmitting31Only_PreviewsAt31` labelled a guard |
 | The check, finding 9 | The refusal's sentence of `plan-47` is on `plan-41`'s list like any other; this plan applies it only if the sitting ruled it |
 | R842 | Ruled after the revision, as the plan already had it: a sitting held after this pull request has merged makes the wordings a pull request of their own |
+| The second read (area 18's reader, finding 12) | `SentenceReviewTests` is in `tests/V32Scaffold/`, where `plan-41` puts it. The second read of this plan found nothing else to correct |

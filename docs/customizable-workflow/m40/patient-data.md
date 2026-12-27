@@ -34,7 +34,9 @@ read.
 - The 31 engine's own activities log no output hash; they log the package's `resolveHash`.
   **Corrected 2026-12-26: this line is false.** Three of 31's log lines write hashes of
   replies, values and rendered text for every job (`design-rulings.md`, R683, with the files
-  and lines). Ruling 14 below was made without knowing it.
+  and lines). R683's condition is that no real patient data is processed while a job below
+  32 can start; versions 5 to 30 log such hashes too, from shared code
+  (`Jobs/RunComputedNodeActivity.cs`, `Jobs/RunPromptNodeActivity.cs`; worded so 2026-12-27). Ruling 14 below was made without knowing it.
 - **The shared model caller logs the length and SHA-256 of every prompt and every reply**
   (`Agents/AgentSectionGenerator.cs`, through `PromptDiagnostics.Describe`; #245). The 31 engine
   calls models through it. So a reply that is one enum value or one date has a reversible hash

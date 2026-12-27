@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 12 in one plan. The owner ruled its fifteen open points (R604 to R618), and R604 cut the area into two pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources and counted the fixtures with scripts of its own; its findings are applied, and the owner's rulings R619 to R623 are in place of the points it raised. The section *Revisions* at the end lists what changed.
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 12 in one plan. The owner ruled its fifteen open points (R604 to R618), and R604 cut the area into two pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources and counted the fixtures with scripts of its own; its findings are applied, and the owner's rulings R619 to R623 are in place of the points it raised. The section *Revisions* at the end lists what changed. A second independent reader, who had seen neither the draft nor the first review, read it on 2026-12-27; its findings are applied and the owner ruled its points (R846 and R847, of which R847's first part is this plan's).
 
 ## Context
 
@@ -23,7 +23,7 @@ The build is run by factoryctl as area 12 of build `m40`, into `m40-build`. This
 
 **Tech Stack:** .NET 10, xUnit, NSubstitute, bUnit, Playwright. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/04-nodes-and-producers.md` §§ 8.1, 10.3 and 13; `01-files-and-members.md` §§ 6 and 7.2; `08-record-and-patient-data.md` §§ 5.5, 7.1 to 7.3, 7.5 and 12.2; `09-migration-and-switch.md` § 4.5 (step 40); `producers.md`, rounds 7 and 11; `design-rulings.md`, R2, R34, R119, R167, R168, R169, R179, R186, R215, R239, R278, R407, R517, R579, R588 and R604 to R623 (of which this plan applies R604 to R608 and R622).
+**Spec:** `docs/customizable-workflow/m40/design-32/04-nodes-and-producers.md` §§ 8.1, 10.3 and 13; `01-files-and-members.md` §§ 6 and 7.2; `08-record-and-patient-data.md` §§ 5.5, 7.1 to 7.3, 7.5 and 12.2; `09-migration-and-switch.md` § 4.5 (step 40); `producers.md`, rounds 7 and 11; `design-rulings.md`, R2, R34, R119, R167, R168, R169, R179, R186, R215, R239, R278, R407, R517, R579, R588, R604 to R623 (of which this plan applies R604 to R608 and R622) and R847 (the note on a `detect` node).
 
 ## Counted and read for this plan
 
@@ -32,7 +32,7 @@ Counted by script over the 25 fixtures (`/home/factory/Projects/M40/scratch-area
 | Fact | Basis |
 |---|---|
 | 120 agent nodes, 44 `rendered`, 2 `computed`, 4 checks, 55 flow nodes. Every agent node has `reproducible: false`; every `rendered`, `computed` and check has `true` | counted twice |
-| 45 agent nodes have an object format, with 59 leaves in all: 22 `concept_list` (one leaf, a list), 9 `judgement`, 14 on a package's own format. No format nests an object in an object, and none holds a union | counted twice |
+| 45 agent nodes have an object format: 22 `concept_list` (one leaf, a list), 9 `judgement`, 14 on a package's own format (19 leaves). No format nests an object in an object, and none holds a union. **On 31's shape that is 59 leaves** (a `judgement` has two, `answer` and `reason`). **As step 40 meets them it is 68:** `plan-17`'s step 37 has run, so each of the 9 `judgement` nodes has three leaves, the narrowed `evidence` among them (22 + 27 + 19) | the 59 counted three times; the 68 by arithmetic from the row below on `plan-17`, since no 32 format exists to count |
 | No `rendered`, `computed` or flow node has an object format. The 4 checks have `check_result`, 6 leaves | counted twice |
 | Step 40 changes 49 headers as `Raised.From31` takes the fixtures (31's `hand-edits/` laid over): 45 agent nodes and 4 checks. On `migrated/` alone it is 48: 44 agent nodes and 4 checks | counted by the reviewer |
 | At 31 the member is the flat `reproducible`; `expect.reproducible` exists only after `plan-02-renames.md`'s steps | read |
@@ -86,7 +86,7 @@ Counted by script over the 25 fixtures (`/home/factory/Projects/M40/scratch-area
 
 | Kind | Who writes it | Value |
 |---|---|---|
-| `agent`, `detect` | the author | each leaf `true` or `false` (R608) |
+| `agent`, `detect` | the author | each leaf `true` or `false` (R608). A `true` gets the publish note of D3 |
 | `retrieve` | the formatter | each leaf `true` (P27; built in `plan-15`) |
 | `computed`, `rendered`, a check | the formatter | each leaf `true` |
 | a flow node, `call` | the formatter | the derived value (R239), written on each leaf where its format is an object |
@@ -99,6 +99,8 @@ Counted by script over the 25 fixtures (`/home/factory/Projects/M40/scratch-area
 - for a leaf that is not kept and is claimed `true`, `{ "hash": "<its hash>" }`;
 - for a leaf that is not kept and not claimed, nothing (R606);
 - for a nested object that is `null` at the run, `null` under that member's name.
+
+**Where the member sits:** `leaves` is the last member of a node row and of a check row, after every member 31 writes. The copy of `RecordRows.Check` writes a fixed list of members; `leaves` (always `null` there, D4) is added to the end of that list, and the contract's member list for a check row says so (Task 1).
 
 **"Claimed" includes what the formatter writes** (R622; part 08 § 7.3). So every leaf of a `computed`, `rendered` and `retrieve` node has an entry: a value where kept, a hash otherwise. `plan-19`'s four `match` nodes therefore keep for life a plain hash of each concept's `id`, `term`, `type`, `source` and `support`; the owner ruled this knowing that an id's hash can be reversed by trying the dictionary.
 
@@ -116,7 +118,7 @@ An example, a migrated `judgement` node after this plan (every leaf `false`, as 
 |---|---|---|
 | D1 | `FormatLeaves` is one pure class in the format library, `V32/FormatLeaves.cs`, and the only place that names a format's leaves. Its table above is the whole rule. | round 7; plan |
 | D2 | `ExpectReproducible.Read` replaces `CallNodeExpect.Read`'s own walk; `CallNodeExpect` calls it, so `plan-15`'s and `plan-16-detect.md`'s tests pass unchanged. | R517; plan |
-| D3 | The copy of 31's rule that an agent node's `reproducible` is `false` is removed for `agent`; the rule for `computed` and `rendered` stays, per leaf. The publish note is one entry for each agent node that expects `true`, **bare on a text format or on any leaf**: `{ node, note: "not_repeatable", reasons }`. In Milestone 40 `reasons` always holds `no_seed` and `no_decoding_settings`, since no definition holds either, and `closed_weight` when the pinned model entry's `weights.open` is `false`. | R608; R186, R215; round 11 |
+| D3 | The copy of 31's rule that an agent node's `reproducible` is `false` is removed for `agent`; the rule for `computed` and `rendered` stays, per leaf. The publish note is one entry for each agent node that expects `true`, **bare on a text format or on any leaf**: `{ node, note: "not_repeatable", reasons }`. In Milestone 40 `reasons` always holds `no_seed` and `no_decoding_settings`, since no definition holds either, and `closed_weight` when the pinned model entry's `weights.open` is `false`. **A `detect` node that claims `true`, bare or on any leaf, gets the same entry when its detector's pinned model entry has `weights.open` `false`, with `reasons` holding `closed_weight` alone;** on an open-weight model it gets none (R847; `producers.md`, round 11; part 04 § 8.1). `plan-16-detect.md`'s `health_text_model` has `weights.open` `false`, so its fixture node gets the note if it claims `true`. | R608; R186, R215; R847; round 11 |
 | D4 | A check's `expect.reproducible` is per leaf, six leaves, all `true`. A check has `leaves: null` on its row **and on its `resolve.json` entry**: its verdict's members are on the row by name, as at 31, and the leaf table's labels would misstate what that row keeps. | R607; part 08 § 7.2; the review |
 | D5 | `resolve.json`'s `leaves` is on every node entry: `null` where the format is not an object, else nested as the format nests, each leaf `{ "class", "kept", "keptBecause" }` with `keptBecause` `closed_type` or `null`. `author_claim` arrives with slice 5's mark. | round 7; R119, R278, R607 |
 | D6 | Step 40 is `PerLeafStep : IRewriterStep`, with `Apply(RewriterPackage package, RewriterReport report)` as `plan-02-renames.md` (D7) gives every step. It runs after step 39 and before `DerivedStep` and step 46, on a package whose member is already `expect.reproducible` (`plan-02`'s steps have run). It reports one line with its count. | R169, R602; `plan-02`, D7 |
@@ -133,9 +135,9 @@ An example, a migrated `judgement` node after this plan (every leaf `false`, as 
 ## Review Focus
 
 1. **A leaf's value kept for life that should not be** → `FormatLeavesTests.TheTable`, one row for each row of the leaf table, the null-only member among them, and `RowLeavesTests.ANumber_ADate_AndAText_AreNeverAValue` (Task 2).
-2. **A migrated package claiming more than its author did** → `Step40Tests.AnAgentNode_GetsFalse_OnEveryLeaf` over the 45 fixture nodes, and `NoMigratedAgentNode_GetsTheNote` (Tasks 3, 4).
+2. **A migrated package claiming more than its author did** → `RewriterTests.Step40_AnAgentNode_GetsFalse_OnEveryLeaf` (the partial class of `tests/V32Renames/RewriterTests.PerLeaf.cs`) over the 45 fixture nodes, and `NoMigratedAgentNode_GetsTheNote` (Tasks 3, 4).
 3. **A hash kept where R606 keeps none** → `RowLeavesTests.AnUnclaimedLeafThatIsNotKept_HasNoEntry`, for a text, a number and a date (Task 2).
-4. **A kept value or a short value's hash leaking off the row** → `NoLog_NoReport_NoException_HoldsAMarkerWord`, with a kept enum whose value is a marker word (Task 4).
+4. **A kept value or a short value's hash leaking off the row** → `NoLog_NoReport_NoException_HoldsAMarkerWord_OrALeafsHash`, with a kept enum whose value is a marker word and a claimed text leaf: the test computes that leaf's hash string and asserts that neither the word nor the hash string is in any log line, publish report or exception message (Task 4). A hash never holds the marker word, so the word alone would not show a hash leaking.
 5. **Something sent to a model changing** → `plan-13-catalogues-and-using.md`'s `SentBytesTests`, which must pass unchanged (Task 4).
 
 ---
@@ -153,13 +155,13 @@ An example, a migrated `judgement` node after this plan (every leaf `false`, as 
 
 **Files:**
 - Create: `src/Consultologist.PackageFormat/V32/FormatLeaves.cs`, `V32/ExpectReproducible.cs`, `V32/Run/RowLeaves.cs`; `tests/V32Types/FormatLeavesTests.cs`, `ExpectReproducibleTests.cs`, `tests/V32Run/RowLeavesTests.cs`
-- Modify: `src/Consultologist.PackageFormat/V32/CallNodeExpect.cs` (calls `ExpectReproducible.Read`, D2)
+- Modify: `src/Consultologist.PackageFormat/V32/CallNodeExpect.cs` (calls `ExpectReproducible.Read`, D2; takes the format set), its two call sites, and `tests/V32Types/CallNodeExpectTests.cs` with `plan-16`'s tests that call it (the added argument only)
 
 **Interfaces:**
 - Produces:
   ```csharp
   public enum LeafClass { Exact, Open }
-  public sealed record FormatLeaf(string Path, LeafClass Class, bool Kept, string? KeptBecause, bool IsText);
+  public sealed record FormatLeaf(string Path, LeafClass Class, bool Kept, string? KeptBecause, bool IsText, bool IsList);
   public static class FormatLeaves
   {
       public static IReadOnlyList<FormatLeaf>? Of(JsonNode? format, FormatSet formats);   // null: not an object
@@ -175,9 +177,10 @@ An example, a migrated `judgement` node after this plan (every leaf `false`, as 
       public static JsonObject? Of(JsonNode? value, IReadOnlyList<FormatLeaf>? leaves, IReadOnlyDictionary<string, bool>? claimed);
   }
   ```
-  `Faults` names each of: a missing leaf, an unknown leaf, a bare boolean on an object format, an object on another format, a value that is not a boolean. `plan-23` and area 13 read `FormatLeaves.Of` for "is a classifier".
+  `Faults` names each of: a missing leaf, an unknown leaf, a bare boolean on an object format, an object on another format, a value that is not a boolean. `IsList` is `true` for a list's one leaf: a list of enums and an enum are both `Exact`, kept and `closed_type`, and a reader must tell them apart without walking the format again. `plan-23` and area 13 read `FormatLeaves.Of` for "is a classifier" (a list leaf makes a format no classifier), and `plan-26` and `plan-31` consume the record. `plan-23` adds `FormatLeaves.Single` for a closed value that is a node's or an input's whole format; this plan's `Of` gives `null` for it.
+  `CallNodeExpect.Read` gains the format set: `Read(JsonNode? reproducible, FormatReference format, FormatSet formats)`. `plan-15` gave it no `FormatSet`, and `FormatLeaves.Of` needs one. Its two call sites (the `retrieve` and `detect` publish checks) pass the set they already hold, and `plan-15`'s `CallNodeExpectTests` and `plan-16`'s tests pass the set too: an added argument and no changed assertion.
 
-- [ ] **Step 1:** Tests: *Review Focus* 1 and 3; `ANullableMember_FollowsItsOtherArm`; `AMemberThatIsOnlyNull_IsOpen_AndNotKept`; `AJudgementNarrowedToNoEvidence_HasThreeLeaves_AndEvidenceIsNotKept` (R119); `AFormatWhoseRootIsAUnion_GivesNull`; `AList_IsOneLeaf_AndNothingInsideItIsNamed` (R119); `AListOfEnums_IsKept_AndAListOfObjects_IsNot` (R34); `AListOfObjects_IsOpen_WhenAnyMemberIs` (R167); `ANestedObject_IsNamedByPath`; `AReferencedObjectFormat_IsWalkedInto`; `ATextFormat_IsNotAnObject_AndGivesNull`; `TheLeaves_OfEveryFixtureFormat_AreThe59` (the counts of *Counted*); `Labels_WriteKeptBecause_AlwaysAndNullWhenNotKept` (R278); the five faults of `Read`, one test each; `Read_OnRetrieveAndDetect_IsAsPlan15Had`; `RowLeaves_AKeptLeaf_IsItsValue_ClaimedOrNot`; `…AClaimedTextLeaf_IsItsHash`; `…AKeptNull_IsValueNull`; `…ANestedObjectThatIsNull_IsNullUnderItsName`; `…AList_HasOneHash_OverItsValuesInOrder`; `…TheHash_EqualsTheOutputHash_OfThatLeafAlone`; `…NoValue_GivesNull`.
+- [ ] **Step 1:** Tests: *Review Focus* 1 and 3; `ANullableMember_FollowsItsOtherArm`; `AMemberThatIsOnlyNull_IsOpen_AndNotKept`; `AJudgementNarrowedToNoEvidence_HasThreeLeaves_AndEvidenceIsNotKept` (R119); `AFormatWhoseRootIsAUnion_GivesNull`; `AList_IsOneLeaf_AndNothingInsideItIsNamed` (R119); `AListOfEnums_IsKept_AndAListOfObjects_IsNot` (R34); `AListOfObjects_IsOpen_WhenAnyMemberIs` (R167); `ANestedObject_IsNamedByPath`; `AReferencedObjectFormat_IsWalkedInto`; `ATextFormat_IsNotAnObject_AndGivesNull`; `TheLeaves_OfEveryFixtureFormat_AreThe68` (the counts of *Counted*, on the formats as raised: 22, 27 and 19); `AList_IsMarkedIsList_AndAnEnumIsNot`; `Labels_WriteKeptBecause_AlwaysAndNullWhenNotKept` (R278); the five faults of `Read`, one test each; `Read_OnRetrieveAndDetect_IsAsPlan15Had`; `RowLeaves_AKeptLeaf_IsItsValue_ClaimedOrNot`; `…AClaimedTextLeaf_IsItsHash`; `…AKeptNull_IsValueNull`; `…ANestedObjectThatIsNull_IsNullUnderItsName`; `…AList_HasOneHash_OverItsValuesInOrder`; `…TheHash_EqualsTheOutputHash_OfThatLeafAlone`; `…NoValue_GivesNull`.
 - [ ] **Step 2:** Implement. Full suite. Commit and push.
 
 ### Task 3: Step 40, the formatter's per-leaf form and the note, not yet wired
@@ -187,15 +190,15 @@ An example, a migrated `judgement` node after this plan (every leaf `false`, as 
 - Modify: `src/Consultologist.PackageFormat/V32/Format/DerivedMembers.cs` and `StoredOrder.cs` (D7), behind the parameter `perLeaf`, `false` until Task 4; `V32/PublishNotes.cs` (`NotRepeatable`, not called); `tests/V32Format/DerivedMembersTests.cs`
 
 **Interfaces:**
-- Produces: `internal sealed class PerLeafStep : IRewriterStep` (D6), constructed and called only by its tests until Task 4; `PublishNotes.NotRepeatable(string node, ModelEntry model) : JsonObject`.
+- Produces: `internal sealed class PerLeafStep : IRewriterStep` (D6), constructed and called only by its tests until Task 4; `PublishNotes.NotRepeatable(string node, ModelEntry model) : JsonObject` for an agent node, and `PublishNotes.NotRepeatableDetect(string node, ModelEntry model) : JsonObject?` for a `detect` node (`null` when the model is open weight; R847).
 
-- [ ] **Step 1:** Tests: *Review Focus* 2's first; `Step40_OnTheFixturesAsRaised_Changes49Headers` (45 agent nodes, 4 checks; the package taken after `plan-02`'s steps, with 31's hand edits) and `Step40_OnMigratedAlone_Changes48`; `Step40_ACheck_GetsSixLeaves_AllTrue`; `Step40_ANodeOnATextFormat_IsUntouched`; `Step40_ReportsOneLine_WithItsCount` (R169); `TheFormatter_WithPerLeaf_WritesTrueOnEveryLeaf_OfAComputedAndARenderedNode`; `…WritesTheDerivedValue_OnEachLeaf_OfAFlowNodeAndACall`; `…ReordersAnAgentNodesLeaves_AndChangesNoValue`; `…WithPerLeafOff_IsAsPlan21Had`; `TheNote_HoldsNoSeed_AndNoDecodingSettings_AndClosedWeight_ForTheStandIn`.
+- [ ] **Step 1:** Tests: *Review Focus* 2's first; `Step40_OnTheFixturesAsRaised_Changes49Headers` (45 agent nodes, 4 checks; the package taken after `plan-02`'s steps, with 31's hand edits) and `Step40_OnMigratedAlone_Changes48`; `Step40_ACheck_GetsSixLeaves_AllTrue`; `Step40_ANodeOnATextFormat_IsUntouched`; `Step40_ReportsOneLine_WithItsCount` (R169); `TheFormatter_WithPerLeaf_WritesTrueOnEveryLeaf_OfAComputedAndARenderedNode`; `…WritesTheDerivedValue_OnEachLeaf_OfAFlowNodeAndACall`; `…ReordersAnAgentNodesLeaves_AndChangesNoValue`; `…WithPerLeafOff_IsAsPlan21Had`; `TheNote_HoldsNoSeed_AndNoDecodingSettings_AndClosedWeight_ForTheStandIn`; `TheNote_ForADetectNode_HoldsClosedWeightAlone` (R847).
 - [ ] **Step 2:** Implement. Full suite. Commit and push.
 
 ### Task 4: The switch
 
 **Files:**
-- Modify, reader and publish: `V32/SourceShapes.cs` (`expect.reproducible` a boolean or an object), `SourceTypes.Nodes.cs` (the shape by `ExpectReproducible.Read`; D3), `SourceChecks.cs`, `SourceDerived.Flags.cs` (a flow node's and a call's derived value against each leaf), `ResolveCompiler.Entries.cs` (the per-leaf `expect.reproducible`; `leaves`, D4, D5), `Publish/PackagePublish.cs` (the note), `FormatSentences.cs`, `ResolveSentences.cs`, `Format/DerivedMembers.cs` (`perLeaf` on)
+- Modify, reader and publish: `V32/SourceShapes.cs` (`expect.reproducible` a boolean or an object), `SourceTypes.Nodes.cs` (the shape by `ExpectReproducible.Read`; D3), `SourceChecks.cs`, `SourceDerived.Flags.cs` (a flow node's and a call's derived value against each leaf), `ResolveCompiler.Entries.cs` (the per-leaf `expect.reproducible`; `leaves`, D4, D5), `Publish/PackagePublish.cs` (the note, for an agent node and for a `detect` node), `FormatSentences.cs`, `ResolveSentences.cs`, `Format/DerivedMembers.cs` (`perLeaf` on)
 - Modify, run: `V32/Run/RecordRows.cs` (`leaves` on every node row), `Harness/OfflineHost.cs`; `src/Consultologist.Api/V32/` wherever a row is assembled (the builder lists each file in the pull request)
 - Modify: `WorkflowPackageMigration31To32.cs` (step 40, D6); the pins; `tests/V32ContractsTests.cs`; under `files/` in `plan-19`'s five hand-edit folders (R579), every hand-written node on an object format: the 22 final `concept_list` nodes and the 4 `match` nodes (each leaf `true`), the 8 `…_choice` and 4 `…_terms` agent nodes (each leaf `false`), kept in the stored form; every `tests/V32*` folder that writes an object-format node inline, `plan-17`'s `tests/Fixtures/V32/quoted-judgement/` among them, their goldens and the 22 snapshots
 - Create: `tests/V32Run/LeavesRunTests.cs`; an example package `tests/Fixtures/V32/per-leaf/` (an agent node on a format with an enum, a date and a text, claiming the enum; a check)
@@ -207,7 +210,7 @@ An example, a migrated `judgement` node after this plan (every leaf `false`, as 
 - `plan-19`'s `EveryHandEditFolder_IsValidAtTheCurrent32`: red until the files above are edited.
 - `plan-13`'s `SentBytesTests` must pass **unchanged**: nothing sent moves. A change there is a **block**.
 
-- [ ] **Step 1:** Write the failing tests. `ABareBoolean_OnAnObjectFormat_IsRefused_OnEveryKind`; `AnObject_OnATextFormat_IsRefused`; `AnAgentNode_MayExpectTrue_AndGetsTheNote`, per leaf and bare on a text format (D3); *Review Focus* 2's second and 4; `AComputedNode_WithALeafFalse_IsRefused_NamingTheFormatter`; `TheEntry_HoldsLeaves_NestedAsTheFormat`; `ACheckEntry_And_ACheckRow_HaveLeavesNull` (D4); `ARow_KeepsItsKeptLeafsValue` and `…AfterTheSevenDaySweep` (the sweep leaves the row alone); `ARow_OfAFailedNode_HasLeavesNull`; `ARetrieveRow_HasItsCandidatesHash` and `AMatchRow_HasAHashForEachLeaf` (R622).
+- [ ] **Step 1:** Write the failing tests. `ABareBoolean_OnAnObjectFormat_IsRefused_OnEveryKind`; `AnObject_OnATextFormat_IsRefused`; `AnAgentNode_MayExpectTrue_AndGetsTheNote`, per leaf and bare on a text format (D3); `ADetectNode_ClaimingTrue_OnAClosedWeightModel_GetsTheNote_WithClosedWeightAlone` and `…OnAnOpenWeightModel_GetsNone` (R847); *Review Focus* 2's second and 4; `AComputedNode_WithALeafFalse_IsRefused_NamingTheFormatter`; `TheEntry_HoldsLeaves_NestedAsTheFormat`; `ACheckEntry_And_ACheckRow_HaveLeavesNull` (D4); `ARow_KeepsItsKeptLeafsValue` and `…AfterTheSevenDaySweep` (the sweep leaves the row alone); `ARow_OfAFailedNode_HasLeavesNull`; `ARetrieveRow_HasItsCandidatesHash` and `AMatchRow_HasAHashForEachLeaf` (R622).
 - [ ] **Step 2:** Move the pins. Change the reader and publish; build. Change the run; build. Wire step 40. Edit the hand-written files.
 - [ ] **Step 3:** Convert the inline test packages. Regenerate the snapshots, then the goldens with `GOLDEN_UPDATE_V32=1`, and read the diff: the per-leaf `expect.reproducible` on each object-format header and entry; `leaves` on every entry and every row; the three package hashes. **Does not move:** any `inputHash`, `sentFormatHash`, `outputHash`, render or deliverable hash. A change of another kind is a **block**.
 - [ ] **Step 4:** Export conformance with `CONFORMANCE_EXPORT_V32`, push, re-pin. Full suite. Commit and push.
@@ -258,3 +261,15 @@ An example, a migrated `judgement` node after this plan (every leaf `false`, as 
 | Findings 6, 14 | `quoted-judgement` is among the inline packages converted; hand-written files sit under `files/` |
 | Finding 15 | The unpinned contracts are read from `tests/Fixtures/V32Leaves/_contracts/` until the switch |
 | Finding 17 | "after area 10"; the Api files are listed by the builder; stale open-point text removed |
+
+## Revisions (2026-12-27, after the second independent read)
+
+| From | Change |
+|---|---|
+| R847 | A `detect` node that claims `true` on a closed-weight model gets the `not_repeatable` note, with `closed_weight` alone (D3, Tasks 3 and 4) |
+| The second read, finding 3 | The leaves are 68 as step 40 meets them, since step 37 has run; 59 is 31's shape. The test is renamed |
+| The second read, finding 7 | `FormatLeaf` gains `IsList`; `CallNodeExpect.Read` takes the format set, and its tests gain the argument |
+| The second read, finding 2 | `Of` gives `null` for a closed value that is a whole format; `plan-23` adds `FormatLeaves.Single` for it, and `plan-31` reuses that |
+| The second read, finding 10 | Review Focus 4's test also asserts that a leaf's hash string is nowhere off the row |
+| The second read, finding 12 | Where `leaves` sits on a node row and on a check row; the test class is `RewriterTests`, in `RewriterTests.PerLeaf.cs` |
+| R875 | Confirmed: the `not_repeatable` note on a `detect` node is written only on a closed-weight model, with `closed_weight` alone; none on an open-weight one (D3) |
