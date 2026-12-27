@@ -156,7 +156,7 @@ Then, in this order:
 
 ### The example package `release` (R716, R201)
 
-`tests/Fixtures/V32/release/`, in the stored form: two yes/no inputs, `finding_present` and `run_check`; one check built with `object` from `finding_present`, which passes or fails with it; the check's own `if` reads `run_check`, so with `false` the check is skipped and the gate does not complete; one deliverable gated by the check; delivery `["pdf"]`. So a test makes `check_failed` or `check_not_run` at will, with no model's help.
+`tests/Fixtures/V32/release/`, in the stored form: two yes/no inputs, `finding_present` and `run_check`; one check built with `object`, with no `if` of its own. Its `pass` is taken with `first` from a one-element list that holds the answer made from `finding_present`, filtered so that the list is empty when `run_check` is `false` (R744). With `run_check` on, the check passes or fails with `finding_present`. With it off, `first` gives `null`, the value does not fit the check result format (`pass` is `true` or `false`, never `null`), the check fails on its own and the gate does not complete (read, `V31/Run/PlanRunner.cs:405-428`, `PlanRunner.Deliverables.cs:102-105`; R585). The check's `message` is a literal string and its `passed`, `total`, `uncovered` and `untested` are `null`, as `plan-36-publish-rules-and-empty.md` requires (R746, R747). One deliverable gated by the check; delivery `["pdf"]`. So a test makes `check_failed` or `check_not_run` at will, with no model's help. The exact rule is written against `plan-20`'s checker; `first` and `filter` are area 11's, built before this plan.
 
 ## Decisions this plan takes
 
@@ -174,7 +174,7 @@ Then, in this order:
 | D10 | The address is the one read when the job started; for an emailed job, the sender | R706, R722 |
 | D11 | A `delivery` entry is written once: the activity's rule refuses a second | the review's finding 7 |
 | D12 | Closure ends and purges release instances by id prefix, then deletes the log | `review-delivery.md`, ruling 19; the review's finding 5 |
-| D13 | The example package makes `check_not_run` by the check's own `if` | R716; R727; the review's finding 16 |
+| D13 | The example package makes `check_not_run` by a `pass` taken with `first` from a list `run_check` can leave empty. A check's own `if` is not used: a check skipped by its `if` releases its deliverable | R716; R743; R744 |
 | D14 | Shared code changed: `Auth/AccountClosure.cs` (D12); `Jobs/AdminDrain.cs` (the orchestrator's name in the producing set); `Jobs/ConsultGenerationJobStarter.cs` (P41's arm); `Jobs/ConsultGenerationState.cs` (`ConsultGenerationActivityNames`: `load-release-v32`, `deliver-release-v32`, `write-release-delivery-v32`, and the orchestrator's name, beside the others); `Jobs/ConsultGenerationRecordEventFunctions.cs` (the release function) | read |
 | D15 | The sentences this plan adds take the next free ids in `v32/sentences.json`; the pull request lists them | `plan-33`, D13 |
 
@@ -286,9 +286,9 @@ Then, in this order:
 
 **What moves:** nothing recorded in an earlier golden. New: the example package's own goldens. The pins move.
 
-**Earlier plans' tests this task turns:** `plan-33`'s `OneFunctionForEachRoute_CarriesOptions` and `NoTwoFunctions_ShareARouteAndAVerb` now cover the release route; the V32 copies of the two contract tests `plan-33` names, if they read the pinned folders. If a `plan-24` or `plan-25` test holds that a check carries no `if`, **block** and report (D13).
+**Earlier plans' tests this task turns:** `plan-33`'s `OneFunctionForEachRoute_CarriesOptions` and `NoTwoFunctions_ShareARouteAndAVerb` now cover the release route; the V32 copies of the two contract tests `plan-33` names, if they read the pinned folders.
 
-- [ ] **Step 1:** Tests: `TheReleasePackage_Publishes`; `WithTheFindingPresent_ItsNoteIsBlocked_CheckFailed`; `WithRunCheckOff_ItsNoteIsBlocked_CheckNotRun`; `Released_ItIsSent_AndTheLogHoldsAReleaseAndADelivery`, end to end on the offline harness with stubbed channels, for both blocks. Run: fail. If a skipped check does not block with S08-008, **block** and report.
+- [ ] **Step 1:** Tests: `TheReleasePackage_Publishes`; `WithTheFindingPresent_ItsNoteIsBlocked_CheckFailed`; `WithRunCheckOff_ItsNoteIsBlocked_CheckNotRun`; `Released_ItIsSent_AndTheLogHoldsAReleaseAndADelivery`, end to end on the offline harness with stubbed channels, for both blocks. Run: fail. If the check with `run_check` off does not end failed, or its deliverable is not blocked with S08-008, **block** and report (R744 is read in the code and ruled, not run).
 - [ ] **Step 2:** Wire. Full build and suite; `.github/scripts/run-e2e.sh`.
 - [ ] **Step 3:** Open the pull request into `m40-build`, with Owner action 2 written out and the sentence ids taken (D15).
 
@@ -314,7 +314,7 @@ Then, in this order:
 - Whether an activity can read the input of the job's own orchestration instance. The reviewer read that `[DurableClient]` is used in activities and the input holds pointers only; not run. **Block** in Task 4.
 - Whether `|` is accepted in a Durable instance id, and what the installed extension does when an id is scheduled twice. **Block** in Task 4.
 - Whether instances can be queried by id prefix in the client in use. If not, closure reads the log first and the plan's order is kept by ending instances before the partition is deleted; the builder reports which.
-- Whether a check may carry its own `if`, and whether a skipped check blocks its deliverable with S08-008. **Block** in Task 6.
+- Whether `first` over a filtered one-element list types under `plan-20`'s checker as the rule is written, whether a `filter`'s inner rule may read an input outside its list, and whether a `pass` of `null` ends the check failed and blocks with S08-008. **Block** in Task 6. Read and not run: a check skipped by its own `if` releases (`PlanRunner.Deliverables.cs:98-101`), and a division by zero gives `null` and fails nothing (`V31/JsonLogicFunctions.cs:104`), so neither of the two earlier ways works.
 - How the door learns that a drain is on; the builder reads `Jobs/EngineDrain.cs` and uses what the job starter uses.
 - The text account's lifecycle rule, and whether it would bound a stray reason blob.
 - Whether the Functions host bounds a request's body below the reason's bound.
@@ -343,7 +343,7 @@ Then, in this order:
 | Finding 8 | What a `Failed` or `Terminated` instance does; "already exists" caught; the read route said to start a send |
 | Finding 12 | `not_sealed` for a job not yet terminal; `job_failed` only for a failed or cancelled one |
 | Finding 14 | The drain's producing set; D14 |
-| Finding 16 | The check's own `if` makes `check_not_run` |
+| Finding 16 | First the check's own `if` (R727), which does not work; now `first` over a list that can be empty (R744) |
 | Finding 17 | No `[Function]` attribute before Task 6 |
 | Finding 19 | `RecordStorage >= 13` in closure |
 | Finding 22 | `reasonHash` defined, naming `plan-03`'s line-ending rule |
@@ -352,4 +352,6 @@ Then, in this order:
 | Findings 1, 9, 10, 15, 18, 20, 21, 28 | In `plan-33-events-log-and-copy.md` |
 | Findings 11, 13, 23, 24 | In `plan-35-release-and-log-screens.md` |
 
-**Ruled after the revision (2026-12-26):** the example package makes "the check did not run" by a second yes/no input read by the check's own `if`, and the builder stops if a check cannot carry an `if` or a skipped check does not block (R727); a release's send is one orchestration for each try, with the id `<jobId>|release|<the entry's number>|<try>` (R728).
+**Ruled after the revision (2026-12-26):** the example package was to make "the check did not run" by a second yes/no input read by the check's own `if` (R727; **withdrawn 2026-12-27**, see below); a release's send is one orchestration for each try, with the id `<jobId>|release|<the entry's number>|<try>` (R728).
+
+**Corrected 2026-12-27 (R743, R744).** R727's way does not work: by the code a check skipped by its own `if` releases its deliverable. R743's first remedy, a division by zero, does not work either: it gives `null` and fails no rule. The fixture now makes "the check did not run" by taking the check's `pass` with `first` from a list the second input can leave empty (R744): the section on the example package, D13, Task 6's step 1 and its tests, and the *Not verified* line are changed. The area 17 review also found that the fixture's check, built with `object`, must have a literal `message` and `null` for its four other members (R746, R747).

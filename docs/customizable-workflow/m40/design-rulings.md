@@ -5281,3 +5281,195 @@ Names the revision invented, none checked against factoryctl: the branches `m40-
 `-16b`, `-16c`; the routes and function names; four refusal codes; seven draft sentences
 for slice 6. None of the three plans has had a second independent read since its revision.
 
+### Fifteen points of the plan for area 17, delivery, ruled 2026-12-27, each as recommended (R729 to R743)
+
+Raised by the draft of area 17's plan
+(`/home/factory/Projects/M40/scratch-plans/plan-36-delivery.md`). Read first, in full:
+`milestone-size.md`'s table and notes; `review-delivery.md`; part 07 §§ 1.1, 1.3, 2.5, 2.7,
+3, 5, 6.3, 9 to 13; R24, R41, R43 to R46, R106, R166, R177, R188 to R191, R237, R299, R377,
+R405; `DeliveryChannels.cs`, `DeliverV31Activity.cs`, `DurableDeliveryHost.cs`,
+`Delivery.cs`; `GraphMailClient.SendMailAsync`; `ConsultDocumentPdf.Render`;
+`EmailIntakeReply.Compose`; `DeliveryRow31.razor`; Microsoft Learn on `sendMail` (Graph was
+not called). By search: every plan for "area 17"; plans 05, 20, 23, 30, 31, 33 to 35;
+`DeliveryRunner.cs`, the PDF walker's table code, `PlainConversion.cs`; parts 02 and 03.
+Not checked: anything on 32's shape; whether a footer moves body text in the PDF library,
+or how it lays out a table across pages; the mailbox's own copy setting; parts 01, 08 and
+10 beyond searches.
+
+By `milestone-size.md` area 17 is "delivery: email, PDF, the `form` origin"; nothing of
+the `form` origin is left for it (R405). It holds: publish's refusal of a check's `message`
+built from data, of a folder listing both `email` and `pdf`, an object-format deliverable
+that can be empty and a deliverable's `onEmpty` on its row (R106 with R237, R191, R24,
+R46); `bodyHash` and `attachments`, what a message says of a blocked deliverable and a
+failed job, Sent Items off, the PDF footer and the hashes in History (R188, R190, R189;
+#1443); grid tables in the PDF and the Web's preview (R377). Eight items carried by plans
+05 to 07 and 30 to 35 hold, but plans 05 and 06 say grid tables go "in the PDF, the Word
+file and the Web", and no Word file is made anywhere in the product.
+
+| Fact | Basis |
+|---|---|
+| The fixtures hold 64 deliverables, all on `markdown_block`; all 25 delivery lists are `["pdf"]`; none is bundled | counted by script |
+| 4 checks, all `terms_subset` with a literal sentence; none builds a `message` from data | counted |
+| One conformance package, `checked-note`, lists both `email` and `pdf` in a folder | searched |
+| 31 has no rule against a `message` built in an `object` | read |
+| A check skipped by its own `if` releases its deliverable; only a check that failed to run blocks. So R727's way does not make the fixture block | read, `V31/Run/PlanRunner.Deliverables.cs:98-105`; part 07 § 2.7 |
+| Division by zero in a rule gives `null`; it does not fail the rule | read after this round was ruled, `V31/JsonLogicFunctions.cs:104`; part 03 line 558 |
+| The Sent Items flag is one flag in the one function all eight senders call, 31's frozen channel among them | read, `Email/GraphMailClient.cs:488` |
+| Graph saves to Sent Items by default; a mailbox set to always keep a copy of mail sent on another's behalf keeps it whatever the flag says | read, Microsoft Learn |
+| A message body is fixed text, titles and the History link, and holds no document text | read |
+| A PDF is made afresh at each attempt, encrypted with a new key | read, `ConsultDocumentPdf.cs:171-178` |
+| The PDF maker takes the job id from its caller; 31's frozen channel and the 5 to 30 reply both pass it | read |
+| The PDF maker picks its standard path by testing for 31's pipeline exactly | read, `ConsultDocumentPdf.cs:154` |
+| No fixture has a line that begins like a grid table | searched |
+
+- **R729. Area 17 is three pull requests, each with its own plan,** in this order: the
+  publish rules and a deliverable's `onEmpty`; the delivery row, messages, Sent Items and
+  the footer; grid tables. The plans are then forty-two.
+- **R730. Publish refuses a check that takes its whole result from another node's value.**
+  Otherwise a `message` another node built from data would be kept for life. It narrows
+  R237.
+- **R731. A rewriter step takes `email` out of a migrated folder that lists both `email`
+  and `pdf`,** with a notice.
+- **R732. A deliverable's row has `empty: { action, sentence }`,** `null` when the
+  deliverable was not empty.
+- **R733. Every attempt records its hashes, and the row carries the accepted attempt's.**
+- **R734. A bundle is hashed as the one zip** (R188).
+- **R735. `bodyHash` is of the body with `\r\n` line endings;** the plan says a receiver
+  may not be able to reproduce it.
+- **R736. Sent Items is off for every message,** operator alerts and the address-check
+  message among them.
+- **R737. A PDF of a job at versions 5 to 30 carries the job id in its footer too.**
+- **R738. Every delivery message of a job names a blocked or held deliverable; a release's
+  message names nothing else** (R190, R44).
+- **R739. A failed 32 job's message goes to any job with an address and emailing on,** and
+  is recorded as a delivery row with no deliverable.
+- **R740. Text that looks like a grid table becomes a table at 32.**
+- **R741. Sent Items off and the footer reach production's 31 and older jobs at the deploy
+  that carries the second plan,** before 32 is on.
+- **R742. History's lines for the hashes are the plan's drafts,** reviewed in slice 6.
+- **R743. R727's way is withdrawn: a check skipped by its own `if` releases, by the code.**
+  As ruled, the example package `release` was to make "the check did not run" by a second
+  input the check's rule divides by. **Read the same hour, after the ruling: a division by
+  zero gives `null` and does not fail a rule, so this way does not work either.** The
+  planning agent asked before reading; the point goes back to the owner.
+
+### Nine points from the independent check of area 17's draft, ruled 2026-12-27, each as recommended (R744 to R752)
+
+An independent reviewer who did not write the draft read it against the sources and ran
+two measurements of its own, offline: Markdig 0.41.3 with 31's extensions with and without
+grid tables, on about 60 texts; and PDFsharp-MigraDoc 6.2.4 with the repository's fonts and
+margins. Its verdict: not ready to cut. Sixteen findings are decided by the sources. No
+service was called.
+
+| Fact | Basis |
+|---|---|
+| With grid tables on, a line of only `+` and `-` that begins `+-`, followed by a line that does not begin with `|`, makes the next line appear twice, in the HTML and in `plain()`. "Dose:" / `+----------+` / "Metformin 500 mg twice daily" gives the dose line twice | measured, Markdig 0.41.3 |
+| A row with more cells than the opening rule loses the extra cell's text | measured |
+| The search behind R740 looked for `+--` and `+==`; the trigger is `+-`. No fixture, test or contract file has a line beginning `+-`, `+=` or `+:` | searched again |
+| A check's row does not keep the value's `message`. It keeps `failWith`, read as a literal from the rule, "never the value's own `message`", since a value may carry model-written text. So the risk stated under R715 does not exist in the row writer | read, `V31/Run/RecordRows.cs:168-205` |
+| A check built with `object` has `failWith: null` on its row | read |
+| A check's row keeps `passed` and `total` by name, for life | read, `RecordRows.cs:179-180` |
+| Three Web call sites pass the constant 31 to the Markdown preview | read, `RunView31.razor:68`, `MarkdownInput.razor:28`, `LetterDetailsCard.razor:119` |
+| The PDF library does not split a table row across pages; a tall row runs off the page, and a test that looks only for the words still passes | measured |
+| A footer line moves no body text and adds no page, on a 7-page document of paragraphs | measured |
+| A record is sealed when a job is finalized and never reopened | read |
+| `plain()` runs two paragraphs in one cell together with nothing between, and joins a paragraph after a table to the table's last line | measured |
+| Every send goes to the address read at the start; no caller's value reaches an address, a subject, a body or a file name; nothing reads Sent Items | read |
+| A check blocks as "could not run" only when it ends failed: its `if` or rule fails at run time, or its value does not fit the check result format | read, `PlanRunner.Deliverables.cs:102-105`, `PlanRunner.cs:393, 423, 429` |
+
+Not checked: anything on 32's shape; whether a newer Markdig fixes either fault; the
+mailbox; production packages.
+
+- **R744. The example package `release` makes "the check did not run" by taking the
+  check's `pass` with `first` from a list a second yes/no input can leave empty.** `pass`
+  is then `null`, the value does not fit the check result format, the check fails on its
+  own and the deliverable is blocked. It replaces R727 and R743's remedy. Not run; plan 34
+  still stops the builder if the fixture does not block.
+- **R745. 32's document pipeline never drops or repeats a line, held by a test.** The
+  planning agent measures the newest Markdig first. If the fault remains, a guard before
+  parsing stops a `+-` line from opening a table unless a `|` line follows, and stops a
+  table whose row has more cells than its rule. It amends R740.
+- **R746. A check's row keeps `failWith` as a literal read from the rule, never from the
+  value, for a check built with `object` too.** Publish requires that check's `message`
+  member to be a literal string or `null`. This is what R106 with R237 guards.
+- **R747. In a check built with `object`, `passed`, `total`, `uncovered` and `untested`
+  must be `null`.**
+- **R748. A check may read another check's result.** It narrows R730 to nodes that are not
+  checks.
+- **R749. A failed 32 job is finalized first and its message sent after;** the send is
+  recorded as a `delivery` entry in the log, not as a row. It amends R739.
+- **R750. `plain()` puts a line break between two blocks in one cell and after a table.**
+- **R751. The Web's three call sites pass the job's own spec version,** so the screen and
+  the PDF use one pipeline. It is a fourth small exception to R25.
+- **R752. A point about today's email intake code stays out of this plan.** The reviewer
+  found it by reading; the owner was told and decides whether to open an issue. Its
+  detail is not written here, since this repository is public and the code is in use.
+
+**Corrected in the plans with no ruling:** the table test compares each word's place with
+the page, and the walker's behaviour is stated for a row taller than a page, a span taller
+than a page and a word wider than its column; the escape function needs no change; every
+lock moves by `plain_conversion`'s new version; the tests the first plan turns red are
+named; the publish rule on a check is a test of the rule's form; 32's channel hashes before
+it sends and catches the timeout itself; a blocked deliverable that no mail kind delivers
+is not announced; types placed in the right project; `docs/CONFIGURATION.md` on Sent Items;
+8 deliverable rows in the goldens, 7 gaining `null` and 1 the struct; "the Word file"
+removed from plans 05 and 06, since no Word file is made.
+
+**For the owner to confirm, not ruled:** Sent Items on the production mailbox after the
+deploy. Microsoft's pages describe a mailbox setting that keeps a copy whatever the flag
+says, for mail sent on another's behalf, and do not say whether it applies to how the
+engine sends.
+
+**Measured for R745** (2026-12-27; a throwaway project,
+`/home/factory/Projects/M40/scratch-area17/markdig-latest/`; 31's thirteen extensions with
+grid tables added; fictional text; the only network use was a package restore). The newest
+stable Markdig is 1.8.0.
+
+| Case | 0.41.3 | 1.8.0 |
+|---|---|---|
+| A `+-` rule line followed by ordinary text (the dose case, a numbered list, in a block quote, in a list item) | the next line appears twice | not repeated |
+| A row with more cells than the opening rule | the extra cell's text is lost | lost |
+| A well-formed table, a column span, a row span | sound | sound |
+| 500 generated texts, grid tables off | 0 faulty | 0 faulty |
+| 500 generated texts, grid tables on | 66 faulty (lost in 28, repeated in 42) | 24 faulty (lost in 24) |
+| The same, with a guard that compares | 0 faulty | 0 faulty |
+
+So a guard is needed on either version: 1.8.0 cures the repeated line and still loses
+text. With grid tables off the two versions differ on 1 of 700 generated texts, so a move
+to 1.8.0 would change 31's bytes. A pre-pass that escapes a bad rule line was tried and
+fails inside a block quote, and writes a visible backslash inside a code fence. Not read:
+Markdig's release notes; any version between the two. The texts are generated: no real
+model reply or converted file was measured.
+
+### Six points the revision of area 17's plans left, ruled 2026-12-27, each as recommended (R753 to R758)
+
+The facts are those of "Measured for R745" above, and:
+
+| Fact | Basis |
+|---|---|
+| A pre-pass that escapes a bad rule line fails inside a block quote, and writes a visible backslash inside a code block | measured |
+| A comparison of the words rendered with and without grid tables costs about 33 ms on a 49,000-character document | measured |
+| The Profile card's letter preview shows no job and no package | read, `LetterDetailsCard.razor:119` |
+| A rule that reads another check, or chooses between checks, holds no literal sentence of its own | read |
+
+- **R753. Markdig stays at 0.41.3, and the guard of R745 is a comparison:** a 32 document
+  uses grid tables only when the words it renders with them equal the words it renders
+  without them. It replaces the guard R745 described.
+- **R754. When the guard trips, the whole document goes without grid tables,** with one
+  log line and nothing said on screen. It is looked at again with the first real
+  converted files.
+- **R755. A table that does not fit the page is drawn stacked:** each row a short block,
+  each cell a paragraph led by its column's heading.
+- **R756. The row of a check that reads another check, or chooses between checks, has
+  `failWith: null`.**
+- **R757. The Profile card's letter preview stays at 31 until area 20.** R751's three
+  sites are two in this area.
+- **R758. A failed job with no address, or with emailing off, leaves no log entry.**
+
+Names the revision invented, none checked against factoryctl: the branches `m40-area-17`,
+`-17b`, `-17c`; the activity `write-job-failed-delivery-v32`; four refusal sentences and two
+log lines as drafts; several class and parameter names. Not checked: whether the Word
+converter's own tables pass the guard; whether the PDF library lets the walker measure a
+table before drawing it; whether R744's rule types under plan 20's checker. None of the
+three plans has had a second independent read since its revision.
+

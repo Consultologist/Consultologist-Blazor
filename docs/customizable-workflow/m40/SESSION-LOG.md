@@ -1769,7 +1769,37 @@ six tasks) and `plan-35-release-and-log-screens.md` (232 lines, three tasks), no
 **R724 to R728** rule what the revision left: the retry's count, which hand selections are
 recorded, the line for an account that cannot yet release, how the example package makes a
 check not run, and one orchestration for each try of a send. Thirty-five of thirty-nine
-plans are written. Owed by the agent: the detector's recordings
+plans were then written. Committed and pushed as `76e5b470`.
+
+**The plan for area 17, delivery, is drafted** (2026-12-27, on the owner's word), in
+`/home/factory/Projects/M40/scratch-plans/plan-36-delivery.md`: fourteen tasks in three
+parts. Read for it: the Sent Items flag and the PDF footer are each in shared code that
+31's frozen channel calls, so both claims in part 08 § 13 hold; a check skipped by its own
+`if` releases its deliverable, so R727 does not work. **R729 to R743** rule its fifteen
+points, among them: three pull requests (forty-two plans), a check may not take its whole
+result from another node, Sent Items off for every message, and a failed 32 job's message.
+R743's own remedy for R727, a division by zero, was read after the ruling and does not
+work either (it gives `null`); the agent asked before reading, and the point is back with
+the owner. **The independent check came back,** with two measurements of its own: not
+ready to cut. Markdig's grid tables print a line twice in one case and drop a cell's text in
+another; a check's row keeps a literal `failWith` and never the value's `message`, so the
+risk stated under R715 was not real; the Web would draw a 32 note with 31's pipeline.
+Sixteen findings corrected with no ruling, and **R744 to R752** rule nine: the fixture's
+check made to fail with `first`, a pipeline that never drops or repeats a line, a literal
+`failWith` for a check built with `object`, a failed job's message after the seal as a log
+entry, and the Web's three call sites. A point about today's intake code was told to the
+owner and is not written in this public repository (R752). **Measured for R745:** the
+newest Markdig, 1.8.0, cures the repeated line and still loses a cell's text; 24 of 500
+generated texts lose a word, against 66 on 0.41.3; a guard that compares the words rendered
+with and without grid tables leaves none. **The plans are in the folder:**
+`plan-36-publish-rules-and-empty.md` (265 lines, four tasks),
+`plan-37-delivery-row-and-messages.md` (308 lines, six tasks) and `plan-38-grid-tables.md`
+(288 lines, five tasks), not approved. Plan 34's fixture is changed for R744. **R753 to R758** rule what the revision left: Markdig stays at 0.41.3 with a
+guard that compares, the whole document goes without grid tables when it trips, a table
+that does not fit the page is drawn stacked, `failWith: null` for a check that reads
+another, the Profile card's preview left at 31, and no log entry for a failed job with no
+address. Thirty-eight of forty-two plans are written; every plan of slices 1 to 5 is
+written. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to

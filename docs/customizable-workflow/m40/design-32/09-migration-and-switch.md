@@ -1556,6 +1556,25 @@ The revised plans are `../plan-33-events-log-and-copy.md` (six tasks), `../plan-
 R728: the retry's count; which hand selections are recorded; the line for an account that
 cannot yet release; the example package's second input; one orchestration for each try.
 
+**The plan for area 17, delivery, ruled 2026-12-27** (`design-rulings.md`, R729 to R743).
+One new rewriter step: `email` taken out of a folder that lists both `email` and `pdf`
+(R731). Three pull requests (R729); a check may not take its whole result from another node
+(R730); a deliverable's `empty` on its row (R732); hashes of each attempt (R733), a bundle
+(R734) and the body (R735); Sent Items off for every message (R736); the footer on older
+jobs' PDFs (R737); what a message names (R738); a failed 32 job's message (R739); grid
+tables (R740); two shared changes reaching today's jobs (R741); History's lines (R742);
+R727's way withdrawn (R743). After an independent check (R744 to R752): the fixture's check
+fails with `first` (R744); the pipeline never drops or repeats a line (R745); a literal
+`failWith` for a check built with `object` (R746) and its other members `null` (R747); a
+check may read another check (R748); a failed job's message after the seal, as a log entry
+(R749); `plain()` and a table's blocks (R750); the Web's three call sites (R751).
+The revised plans are `../plan-36-publish-rules-and-empty.md` (four tasks),
+`../plan-37-delivery-row-and-messages.md` (six tasks) and `../plan-38-grid-tables.md` (five
+tasks), not approved. Then R753 to R758: Markdig stays at 0.41.3 with a guard that compares;
+the whole document without grid tables when it trips; a table drawn stacked; `failWith:
+null` for a check that reads another; the Profile card's preview at 31; no log entry for a
+failed job with no address.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first

@@ -244,7 +244,7 @@ One task (D17).
 
 - **The service route:** a PDF, a scan, an image file, the text layer, the recordings, the client, the delete of results, the live check. The second pull request (`plan-06-converter-service.md`).
 - **The extraction row,** `extractions`, storage 13, the limits in the header, the doors, and steps 31, 32, 32a, 32b and 33d: area 05 (R360, R362).
-- **Drawing a grid table** in the PDF, the Word file and the Web, and `Pipeline32` for a 32 job's documents: area 17 (R377).
+- **Drawing a grid table** in the PDF and the Web, and `Pipeline32` for a 32 job's documents: area 17 (R377). (Corrected 2026-12-27: this said "the PDF, the Word file and the Web"; no Word file is made anywhere in the product.)
 - **Images as inputs,** EXIF removal, transcripts, the spreadsheet door: the plan after area 05 (R361, R371, R372).
 - **History showing how a file was read:** Milestone 41 (R25).
 

@@ -246,7 +246,7 @@ One task (D19).
 
 - **The model, the writer and the Word route:** the first pull request (`plan-05-converter-word.md`).
 - **The extraction row,** `extractions`, storage 13, the limits in the header, the doors, and steps 31, 32, 32a, 32b and 33d: area 05 (R360, R362).
-- **Drawing a grid table** in the PDF, the Word file and the Web, and `Pipeline32` for a 32 job's documents: area 17 (R377).
+- **Drawing a grid table** in the PDF and the Web, and `Pipeline32` for a 32 job's documents: area 17 (R377). (Corrected 2026-12-27: this said "the PDF, the Word file and the Web"; no Word file is made anywhere in the product.)
 - **Images as inputs,** EXIF removal, transcripts, the spreadsheet door: the plan after area 05 (R361, R371, R372).
 - **`prebuilt-read` for `plaintext`** stays as it is, but for the delete and its log lines.
 - **A packaged PDF converter** and a rule that rebuilds a list from a PDF: #1565, a later milestone.

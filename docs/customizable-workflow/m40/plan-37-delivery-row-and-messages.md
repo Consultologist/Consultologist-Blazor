@@ -1,0 +1,310 @@
+# specVersion 32 what a delivery records and says: hashes, messages, Sent Items and the PDF's footer Implementation Plan (Milestone 40, area 17, second pull request)
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 17 in one plan. The owner ruled its fifteen open points (R729 to R743), and R729 cut the area into three pull requests; this is the second. An independent reviewer, who did not write the draft, then read it against the sources and made its own measurements; its findings are applied, and the owner ruled the nine points it raised (R744 to R752). The section *Revisions* at the end lists what changed.
+
+## Context
+
+Area 17 is the last area of slice 5 (#1609); it is three pull requests (R729). This plan follows `plan-36-publish-rules-and-empty.md` and is followed by `plan-38-grid-tables.md`. It is built on area 16: the log and its `delivery` entry (`plan-33-events-log-and-copy.md`), the release's send and the runner's `TextDeleted` outcome (`plan-34-release.md`), and the log's lines in History (`plan-35-release-and-log-screens.md`); and on `plan-30-record-names.md`, which already respelled the delivery values (R670), so nothing is respelled here.
+
+Its branch is written as `m40-area-17b`, into `m40-build`; the name is not checked against factoryctl. The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
+
+**What it holds:** `bodyHash` and `attachments` on a delivery row, on each attempt and in a `delivery` log entry (R188, R733 to R735; #1443); what a message names while a deliverable is blocked or held (R190, R738); a failed 32 job's message, sent after the job is final and recorded in the log (R739, R749); sent messages no longer saved to Sent Items (`review-delivery.md`, ruling 5; R736); the job id in every PDF's footer (R189, R737); the hashes shown in History (ruling 15; R742).
+
+**Two of its changes are in shared code and reach every spec version at the deploy that carries this pull request, before 32 is on (R741):** Sent Items off, and the footer.
+
+**Not this plan's:** the publish rules (`plan-36`); grid tables (`plan-38`). **Slice 6:** every sentence's wording (#1483); History and Create at 32 (area 19); turning 32 on (area 20). **Milestone 41:** a "check this file" page. **Milestone 42:** the unencrypted PDF's hash (#1540).
+
+**Goal:** a 32 job's delivery records a hash of each thing it handed to the mail service at each attempt, tells the receiver about a blocked or held document and about a failed job, leaves no copy in Sent Items, and prints the job id on every PDF page.
+
+**Architecture:** the pieces are written first and unreached, the contracts pushed and not pinned, then one task switches them on (R331, R332). The hashes are computed inside the send activity, on the message it has composed and before it sends, and travel back in the send's outcome, so they survive a timeout. A failed job is finalized first; its message is sent after, and recorded as an entry in the log, which takes entries after the seal.
+
+**Tech Stack:** .NET 10, Azure Functions isolated worker, Durable Functions, PDFsharp-MigraDoc 6.2.4, PdfPig 0.1.15 (tests), xUnit, NSubstitute, bUnit. No new package.
+
+**Spec:** `docs/customizable-workflow/m40/review-delivery.md`; `design-32/07-checks-deliverables-delivery.md` §§ 5, 6.3, 9 to 13; `08-record-and-patient-data.md` §§ 7, 8, 9 and 13; `design-rulings.md`, R41, R43, R44, R128, R166, R168, R188 to R190, R331, R332, R670, R683, R706, R719, R720, R722, R728, R729 to R758; `clinician-sentences.md`; `plan-30-record-names.md`, `plan-33-events-log-and-copy.md`, `plan-34-release.md`, `plan-35-release-and-log-screens.md`, `plan-09-locale.md` (the dev rule for jobs in flight), `plan-03-line-endings.md`, `plan-01-scaffold.md`.
+
+## Counted and read for this plan (2026-12-27)
+
+Nothing of 32 exists; every code fact is 31's or shared.
+
+| Fact | Basis |
+|---|---|
+| The six record goldens hold 6 delivery rows, in 3 of them, with the members `key`, `deliverable`, `kind`, `result`, `reason`, `atUtc`, `attempts` | counted twice |
+| Every mail the product sends goes through one function, which writes `"saveToSentItems": true`. Eight call sites: the 31 delivery channel, the 5 to 30 reply, the address-check message, the cancel message, operator alerts and the weekly summary, and three intake replies | read, `Email/GraphMailClient.cs:451-493` (the flag at `:488`); the count confirmed by the reviewer |
+| Nothing reads Sent Items: no code, test, script or operator step. Replies are fresh messages with no threading; the intake lists only the Inbox and its child folders | read by the reviewer |
+| Graph: "Specify it only if the parameter is false; default is true." The pages describe a mailbox setting that keeps a copy whatever the flag says, for mail a delegate sends. The engine sends app-only, as the mailbox itself (`/users/{mailbox}/sendMail`); the pages do not say whether that setting applies then | read, Microsoft Learn, `user-sendmail` and "Send Outlook messages from another user"; Graph was not called |
+| No test builds a `GraphMailClient` or reads `saveToSentItems` | searched by the reviewer |
+| A message's body is plain text the engine composes: fixed text, the documents' titles and the History link. It holds no document text. A deliverable's title is a header literal, never built from data | read, `Email/SendEmailIntakeReplyActivity.cs:224-289`; `Api/V31/DeliveryChannels.cs:60-70` |
+| Subjects are fixed. An attachment's name is `<deliverable id>-<first 8 of the job id>.pdf`, or `<folder>-<first 8>.zip` for a bundle | read, `DeliveryChannels.cs:213-219` |
+| Every send goes to the address in the orchestration's input: the account's verified delivery address for app, reschedule and Forms starts, and the message's own sender for the email door (R722). No request member reaches an address, a subject, a body or an attachment's name | read by the reviewer, `ConsultGenerationTransport.cs:269-272, 507-514`; `Forms/FormsIntake.cs:262-275` |
+| PDFs are made at each attempt and encrypted with the account's password under a fresh key (AES-256); never stored | read, `Email/ConsultDocumentPdf.cs:171-178` |
+| The PDF has no header or footer. `Render` takes an optional context with the job id; both callers pass it: the 5 to 30 reply and 31's frozen channel | read, `ConsultDocumentPdf.cs:85-154`; `SendEmailIntakeReplyActivity.cs:191-195`; `Api/V31/DeliveryChannels.cs:216` |
+| **A footer line moves nothing.** On a 7-page document of plain paragraphs, a 7 pt line in `section.Footers.Primary` with the code's 2 cm bottom margin: the same page count, no body word moved, the footer at about 37 pt from the bottom and the lowest body line at about 70 pt | measured by the reviewer, MigraDoc 6.2.4 with the repository's fonts |
+| Not measured: the footer with the walker's tables, or through the encrypted `Render` itself | the reviewer |
+| The footer and the flag turn no existing test red: `tests/V31Engine/DeliveryChannelsTests.cs:179-181` uses `Contains`; `SendEmailIntakeReplyAttachmentTests` reads only `%PDF`; the two `PdfRenderContext` uses in `ConsultDocumentPdfTests.cs:196-218` read the logger; the 31 PDF tests (`:317, :385`) and `Pdf30GoldenTests.cs:83` pass no context | searched by the reviewer |
+| An attempt's own two-minute bound leaves the channel as an `OperationCanceledException`, and the activity answers `Failed, "timeout"` with nothing else. An activity that died gives `Failed, "error"` in the host. Only the HTTP client's 30-second timeout is caught inside the channel | read, `Api/V31/DeliveryChannels.cs:101-104`; `DeliverV31Activity.cs:55-60`; `DurableDeliveryHost.cs:28-31`; `GraphMailClient.cs:509` |
+| 31's "nothing released" message names only blocked or held deliverables that a mail kind delivers | read, `V31/Run/Delivery.cs`, `Blocked()` |
+| At 31 a message names a blocked or held deliverable only when nothing was released | read, `Delivery.cs:150-160, 229-239` |
+| A failed 31 job sends nothing. A 5 to 30 job finalizes first and then sends "Your consult run did not complete" to any job with an address and emailing on | read, `ConsultGenerationOrchestratorV31.cs:174-178`; `Jobs/ConsultGenerationEngine.cs:2990, 3030-3065` |
+| 31's orchestrator fails a job at four places: the plan not loading (127-131), the inputs not loading (137-141), the run failing (173-178), and the `catch` (181 on). The first two have no recorder | read, `ConsultGenerationOrchestratorV31.cs` |
+| The record is sealed when a job is finalized and never reopened | read |
+| A job's own send carries each document's text as the activity's input; only a release's send is ids-only | read, `DeliverV31Activity.cs:14`; `plan-34-release.md`, D7 |
+| History groups delivery rows by deliverable key: `Shared/History31/Deliverables31.razor:70` through `Record31.DeliveriesOf(deliverableKey)` (`Record31.cs:163`); banners at `Banners31.cs:41-52` | read by the reviewer |
+| `docs/CONFIGURATION.md:413-426` names Sent among the mailbox's folders and "mailbox copies … for a short debugging window" | read by the reviewer |
+| `host.json` does not turn on tracing of activity inputs and outputs. 31's delivery log line holds no hash | read by the reviewer |
+
+## Global Constraints
+
+- **Protected paths, never edited:** `.github/`, `.claude/`, `scripts/m39-build/`, `AGENTS.md`, `CLAUDE.md`, the whole `docs/customizable-workflow/package-format-v31/` folder.
+- **The freeze is never broken:** nothing under `src/Consultologist.PackageFormat/V31/` or `src/Consultologist.Api/V31/` changes. `V31FrozenTests` holds it. `Email/GraphMailClient.cs` and `Email/ConsultDocumentPdf.cs` are outside both folders (read).
+- **31's three log lines stay as they are, on one condition (R683):** real patient data is not processed until R250's step is done and no 31 job can start (part 08 §§ 8 and 13; part 09 § 10). No log line this plan adds holds a hash of a document, a body or an attachment.
+- **What is kept, from part 08, word for word:**
+  - "`kept` means 'the value cannot hold free text'. It does not mean 'the value says nothing about the patient'." (§ 7.1)
+  - "The record as a whole is handled as patient data for its life." (§ 7.1)
+  - "Retained text is never in a row: it is in the job's text blobs, and the row holds a hash." (§ 1.1)
+  - "The sweep deletes text blobs and never rewrites a row." (§ 7.5)
+  - "A hash of a small value is patient data. A hash of a boolean, a date, a number or an enum can be reversed by trying every value." (§ 7.3)
+  - "No kept value and no per-leaf hash is sent to telemetry." (§ 8)
+- **No message body holds a document's text, and no path lets a caller choose an address.** A send is caused only by a job ending or by a release; the address is the one read when the job started (R706, R722). A test holds each.
+- **A message names a deliverable by its title and a state word only.** Never the check's `message`, never a row's reason.
+- **Shared code changes only where this plan names it** (D12), each with its guard test and its effect on 31 and 5 to 30 jobs stated from the code.
+- **Explicit over default.** Every member this plan adds is always written; `null` only where it cannot apply.
+- **Every task ends green:** `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` pass on the task's last commit, which is pushed. A task that cannot be brought green is a **block**.
+- **Contracts are pushed and not pinned until the switch.** No `[Function]` attribute is added before Task 6; the one activity this plan adds takes its attribute there.
+- **The Web changes only what a ruling allows:** the hashes shown in History (`review-delivery.md`, ruling 15; part 07 § 10; R742), and the log's line for a failed job's message (R749, in `plan-35`'s `EventLog32`).
+- **Fictional inputs only.** No Graph call, no mailbox read, no production read in any test.
+
+## The hashes (R188, R733 to R735)
+
+A send's outcome carries what the engine handed to the mail service at that attempt:
+
+| Member | What it is | Kept for life; can it hold free text or name a patient? |
+|---|---|---|
+| `bodyHash` | SHA-256 of the message's text body in the stored `\r\n` form, UTF-8, written `sha256:<hex>` (R735) | No. The body is fixed text, the documents' titles (header literals) and the History link with the job id. The record and the package already give all of it, so the hash adds nothing |
+| `attachments` | `[{ "name", "hash" }]`, one for each attachment as sent: the encrypted PDF, or the one `.zip` of a bundle (R734). `[]` for a link-only message | `name` is package text and eight characters of a random id. `hash` is of bytes encrypted under a fresh random key at each attempt; it differs at every attempt and cannot be turned back into the text |
+
+- **Where they sit (R733):** on each entry of the row's `attempts`, for an attempt that composed a message, sent or not; and on the row itself, the hashes of the attempt that was accepted. Both are `null` on a row or an attempt with no message: a kind with no channel, an address not set, emailing off.
+- **Why each attempt:** a PDF is made again at each try, so three tries give three different files. A try that timed out may still have been delivered, and its file would match no hash if only the last were kept.
+- **The channel composes and hashes before it sends, and catches the attempt's bound itself.** 32's channel builds the message, computes the hashes, then sends inside a `try` that turns the bound's cancellation into `Failed`/`timeout` **with the hashes**. At 31 that cancellation leaves the channel with nothing (read); R733 was ruled for exactly this case.
+- **An attempt whose activity never answered has `null`.** The host gives `Failed`/`error` and knows no hash; the contract says so. A release's try whose orchestration failed (R720, R728) leaves no attempt and no hash.
+- **In a `delivery` log entry** (`plan-33`'s entry, `plan-34`'s writer): the same two members, under the same names (R188, R168).
+- **Types:** `SentAttachment(string Name, string Hash)` sits in `src/Consultologist.PackageFormat/V32/Run/`, beside `DeliverySendOutcome`, `DeliveryAttempt` and `DeliveryRow`, since the format library does not reference the Api. The helper that computes them from a Graph message, `SentHashes`, sits in `src/Consultologist.Api/V32/` and returns that type.
+- **What goes into a history:** a send's outcome gains two hashes and file names, and no text. A job's own send still carries each document's text as the activity's input, as at 31; only a release's send is ids-only (`plan-34`). This plan does not change that.
+- **What a holder can do:** compute the SHA-256 of the file received and compare it with History. **What `bodyHash` shows:** what the engine asked Graph to send. A mail system may change line endings or add text, so a receiver may not be able to reproduce it (R735).
+- **Not hashed (R188):** the plain-text form; the unencrypted PDF.
+
+## What a message names (R190, R738)
+
+| Case | At 31 | At 32 |
+|---|---|---|
+| Something was released, and another deliverable is blocked or held | the message does not mention it | every delivery message of the job gains one line for each such deliverable **that a mail kind delivers**: its title and that it was not sent |
+| Nothing was released | one link-only message naming them | unchanged |
+| After a release (`plan-34`) | no release | an ordinary delivery message for that one document; it names nothing else (R44) |
+
+- **The filter is 31's:** a blocked or held deliverable in a folder whose kinds are `[]` or `["emr"]` is not announced, since no message would ever have carried it.
+- **`DeliverySend` (V32) gains `Withheld`:** `[{ deliverable, title, state }]`, package text and a state word.
+- **Draft lines, for slice 6:** "<title> was not sent: it is blocked. Open it in History." and "<title> was not sent: it is held. Open it in History."
+
+## A failed 32 job's message (R739, R749)
+
+**The job is finalized first. The message is sent after, and recorded as a `delivery` entry in the log, not as a row.**
+
+| Where the job fails | A recorder exists | The message | The log entry |
+|---|---|---|---|
+| The plan does not load | no | sent | written |
+| The inputs do not load | no | sent | written |
+| The run fails | yes | sent | written |
+| The orchestrator's `catch` | may not | sent | written |
+
+- **In all four:** the orchestrator finalizes the job, which seals the record, and then, when the job's start read an address and emailing was on, schedules one send of kind `email` with the flag `JobFailed`, through 32's runner: up to three tries in the window, and the operator's alert as for any failed delivery. The job is final the whole time; nothing waits on mail.
+- **The log does not need a recorder:** `plan-33`'s store takes an entry for any sealed 32 job. The entry is a `delivery` entry with `deliverable` `null`, `account` `null`, the kind `email`, the result, and the two hashes. `event.schema.json` allows `deliverable: null` on a `delivery` entry from this plan on.
+- **With no address, or emailing off: no send and no entry.** Nothing happened that the log could record.
+- **The message is the one 5 to 30 already send** for a job that did not complete (`EmailIntakeReply.Compose`), link-only, until slice 6 reviews it.
+- **Who receives it:** the job's own delivery address as read at its start; for an emailed job, the message's sender (R722). No caller supplies an address.
+- **The rows `not_sent` with "the job failed" for each released deliverable stay as at 31.**
+- **A 32 orchestration in flight across this deploy** would replay with one more activity. On dev, jobs are let finish before the deploy (`plan-09-locale.md`, its dev rule). 32 is not in production.
+
+## Sent Items (`review-delivery.md`, ruling 5; R128, R736)
+
+- **Today:** every message the product sends is saved in the service mailbox's Sent Items with its attachments. The mailbox's retention tag deletes it after one to eight days (`docs/CONFIGURATION.md`).
+- **After this plan's switch:** the flag is `false` for every message of every spec version: a delivery, the 5 to 30 reply, the address-check message, the cancel message, an operator alert, the weekly summary, the three intake replies.
+- **Read in the code, as R683 taught:** "the change is in shared code, so it applies to 31 jobs too" is true. 31's frozen channel calls `IGraphMailClient.SendMailAsync` (`Api/V31/DeliveryChannels.cs:98`), and the flag is inside that function. No frozen file changes. Nothing an in-flight 31 job replays changes, since a send's outcome does not depend on the flag.
+- **What the flag does not cover,** and the code cannot see: a mailbox setting that keeps a copy whatever the flag says; a non-delivery report returning to the Inbox with the original message; the tenant's own message trace; any journal or transport rule. These are the owner's to look at (Owner actions 1 and 2).
+- **Nothing replaces Sent Items** for tracing a sent message (R128). At 32 the delivery row and its hashes are the trace.
+
+## The footer (R189, R737)
+
+- **Every page, bottom left, 7 pt:** `Consultologist job <the full job id>`. Nothing else is added to the page.
+- **Drawn by the shared `ConsultDocumentPdf.Render` whenever its context holds a job id.** Both callers pass one today, so a 31 job's PDF carries it with no frozen edit, and a 5 to 30 job's does too (R737). A render with no context, as the 5 to 30 golden test makes, has none.
+- **Is the job id patient data?** No. It is a random 128-bit id. The message already holds it in the History link, and the file's name holds its first eight characters. With the id alone nobody reads anything: History needs a sign-in, and another account's job answers "not found" (R166). A patient who is handed the page sees the id.
+- **Layout:** measured on paragraphs, the footer moves no word and adds no page. Not measured with tables or through the encrypted render; a test compares each page's body words before and after on a document with a table, and a moved word is a **block**.
+
+## The hashes in History (ruling 15; R742)
+
+- `DeliveryRow31.razor`: under a destination, "Message body: <bodyHash>" and, for each attachment, "<name>: <hash>", shown when the row has them; each attempt's hashes beside that attempt; and once beside them `clinician-sentences.md`'s draft, "To check a file you received, compare its SHA-256 with the one shown here."
+- `EventLog32` (`plan-35`): the same lines under a `delivery` entry; and for a `delivery` entry with no deliverable, a line of its own by result, drafts: "The job failed. A message saying so was sent to <destination> on <date and time>." / "…could not be sent."
+- A row or entry written before this pull request has neither member; nothing is drawn and nothing fails.
+- The words are drafts for slice 6. No "check this file" page (Milestone 41).
+
+## Decisions this plan takes
+
+| # | Decision | Source |
+|---|---|---|
+| D1 | The channel composes and hashes before it sends, and returns the hashes on a timeout | R733; the review's finding 11 |
+| D2 | Each attempt carries its hashes; the row carries the accepted attempt's; an attempt whose activity never answered has `null` | R733 |
+| D3 | A bundle is one attachment, the zip | R734 |
+| D4 | `bodyHash` is of the body in `\r\n` form; 32's channel converts the body through `plan-03`'s `LineEndings` before it hashes and sends | R735 |
+| D5 | The attachment's type is in the format library; the hashing helper in the Api | the review's finding 14 |
+| D6 | Every delivery message names a blocked or held deliverable that a mail kind delivers; a release's names nothing else | R738; finding 13 |
+| D7 | A failed job is finalized first; its message is sent after and recorded as a `delivery` entry with `deliverable: null` | R749 |
+| D8 | With no address or emailing off, a failed job sends nothing and writes no entry | judgement (*Choices*) |
+| D9 | Sent Items is off for every kind of message | R736 |
+| D10 | The footer is drawn from the render's context, in shared code, for every spec version | R189, R737 |
+| D11 | The two shared changes reach 31 and 5 to 30 jobs at this pull request's deploy | R741 |
+| D12 | Shared code changed: `Email/GraphMailClient.cs` (the flag); `Email/ConsultDocumentPdf.cs` (the footer); `Jobs/ConsultGenerationState.cs` (`ConsultGenerationActivityNames`: `write-job-failed-delivery-v32`); `Web/Shared/History31/DeliveryRow31.razor` and `plan-35`'s `EventLog32`. Guards: `SharedRecordTests.A31Header_IsByteEqualToTodays`; `Pdf30GoldenTests` unchanged; `V31FrozenTests`; `FunctionRegistrationTests` | read |
+
+## Choices this plan makes
+
+- **A failed job with no address, or with emailing off, leaves no entry (D8).** The other choice writes a `not_sent` entry; then every failed job of an account that never set an address would carry a line about a message nobody asked for.
+- **One new activity, `write-job-failed-delivery-v32`,** writes the entry through `plan-33`'s store, with `plan-34`'s rule that a second run writes nothing.
+
+## Owner actions (not tasks)
+
+1. **Read the dev mailbox's settings for keeping a copy of sent mail** (`MessageCopyForSentAsEnabled`, `MessageCopyForSendOnBehalfEnabled`). If either is on, Sent Items may still be filled whatever the engine asks. The agent does not read the mailbox.
+2. **After the deploy that carries this pull request, look at the production mailbox too:** its Sent Items, and its settings. `EmailIntake:MailboxAddress` is set for each environment, so dev's answer is not production's. Microsoft's pages do not say whether the copy setting applies to how the engine sends.
+3. After the switch on dev: delete the dev 32 records written before it and publish the dev packages again (`plan-07-extraction-rows.md`, P37).
+4. After the deploy, on dev: run one fictional 32 job with a document password; check that the PDF's footer holds the job id, that History shows the body's and the attachment's hash, that the SHA-256 of the received file equals the attachment's hash, and that Sent Items is empty. Then make one fictional 32 job fail, and read the message and the log's line.
+5. `AGENTS.md` is a protected path. If its text on telemetry or mail no longer fits after this plan, correcting it is the owner's.
+
+## Review Focus
+
+1. **Text in an outcome, a log line or a message body** → `TheSendsOutcome_HoldsHashesAndNoText`; `NoLogLine_HoldsAHash`; `NoMessageBody_HoldsAMarkerWordOfAnyDocument`; `AMessage_NamesATitleAndAState_NeverACheckMessage`.
+2. **A send to an address nobody set** → `TheAddress_IsNeverTakenFromARequest`; `AFailedJob_SendsNothing_WhenEmailingWasOff`, `…WhenNoAddress`.
+3. **Hashes lost in the case they were ruled for** → `AnAttemptThatTimedOut_StillCarriesItsHashes`; `AnAttemptWhoseActivityNeverAnswered_HasNull`.
+4. **31 and 5 to 30 changed beyond the two things ruled** → `Pdf30GoldenTests`; `V31FrozenTests`; `A31JobsPdf_HasTheFooter_AndNoFrozenFileChanged`; `A31JobsMessageBody_IsByteEqualToTodays`.
+5. **A failed job left not final while mail is down** → `AFailedJob_IsFinal_BeforeItsMessageIsTried`.
+
+---
+
+### Task 1: The contracts, pushed and not pinned
+
+**Files:**
+- `external/consultologist-provenance` (`m40-build`): `provenance-record.md`, storage 13: a delivery row's `bodyHash` and `attachments`, an attempt's the same, and that an attempt whose activity never answered has `null`; `event.schema.json`: the `delivery` entry's two members, and `deliverable: null` allowed on a `delivery` entry; `hash-definitions.md`: `bodyHash` (which text, `\r\n`, UTF-8, naming `plan-03`'s line-ending rule) and an attachment's `hash` (the bytes as sent)
+- `external/consultologist-package-format` (`m40-build`): `v32/sentences.json` (the two R190 lines; History's lines; the two log lines), next free ids
+- `tests/Fixtures/V32Delivery/_contracts/` (a test-only copy, deleted in Task 6)
+
+- [ ] **Step 1:** Write and push; no pin moves. Full build and suite. Commit.
+
+### Task 2: The footer and the hashing helper, written and not called
+
+**Files:**
+- Create: `src/Consultologist.Api/Email/PdfFooter.cs` (`internal static void Add(Section section, string jobId)`); `src/Consultologist.PackageFormat/V32/Run/SentAttachment.cs`; `src/Consultologist.Api/V32/SentHashes.cs` (`Of(string body, IReadOnlyList<GraphMailAttachment>? attachments) : (string BodyHash, IReadOnlyList<SentAttachment> Attachments)`)
+- Test: `tests/PdfFooterTests.cs`, `tests/V32Engine/SentHashesTests.cs`
+
+- [ ] **Step 1:** Tests: `EveryPage_HasTheLine_BottomLeft` (a three-page fictional note); `TheBodyWords_OfEachPage_AreUnchanged_OnParagraphs`; `…_OnADocumentWithATable` (PdfPig words with their boxes, with and without the footer; a moved word is a **block**); `TheLine_IsTheFullJobId`; `BodyHash_IsOfTheCrlfForm`; `AnAttachmentsHash_IsOfItsBytes`; `ALinkOnlyMessage_HasAnEmptyList`; `TwoRendersOfOnePdf_GiveDifferentHashes` (states the fact; not a promise). Run: fail.
+- [ ] **Step 2:** Implement. Full suite. Commit.
+
+### Task 3: The outcome, the row and the entry carry the hashes, behind a parameter
+
+**Files:**
+- Modify: `src/Consultologist.PackageFormat/V32/Run/Delivery.cs` (`DeliverySendOutcome` gains trailing optional `BodyHash`, `Attachments`; `DeliveryAttempt` and `DeliveryRow` gain the same; `ToJson` writes them when `deliveryHashes` is on), `V32/Run/DeliveryRunner.cs` (`Land` copies the accepted attempt's), `src/Consultologist.Api/V32/DeliveryChannels.cs` (composes, hashes, then sends inside a `try` that returns `Failed`/`timeout` with the hashes), `src/Consultologist.Api/V32/DeliverV32Activity.cs` (passes them on), `plan-34`'s release writer (the entry's two members)
+- Test: `tests/V32Run/DeliveryRunnerTests.cs`, `tests/V32Engine/DeliveryChannelsTests.cs`, `plan-34`'s release tests (tests added)
+
+- [ ] **Step 1:** Tests: `ASentAttempt_CarriesItsHashes_AndTheRowCopiesThem`; `AFailedAttemptThatComposed_CarriesItsOwn`; `AnAttemptThatTimedOut_StillCarriesItsHashes`; `AnAttemptWhoseActivityNeverAnswered_HasNull`; `AnAttemptWithNoMessage_HasNull`; `AKindWithNoChannel_HasNullOnTheRow`; `ABundle_HasOneAttachment_TheZip`; `NoPassword_IsLinkOnly_WithAnEmptyList`; `TheSendsOutcome_HoldsHashesAndNoText` (the activity's output is serialised and searched for a marker word of the fictional note); `NoLogLine_HoldsAHash` (a capturing logger); `AnOutcomeWrittenBeforeThis_ReadsNull` (replay); `AReleasesDeliveryEntry_CarriesTheSameTwoMembers`; `WithTheParameterOff_TheRowIsAsPlan30LeftIt`. Run: fail.
+- [ ] **Step 2:** Implement. Full suite. Commit.
+
+### Task 4: What a message names, and the failed job's send, written and not wired
+
+**Files:**
+- Modify: `V32/Run/Delivery.cs` (`DeliverySend.Withheld`, filtered by mail kinds as `Blocked()` is; `DeliverySend.JobFailed`; `DeliveryPlan.JobFailedSend`), `Api/V32/DeliveryChannels.cs` (the lines; the failed-job message), behind `bool tellOfWithheld` and `bool tellOfFailure`, `false` until Task 6
+- Create: `src/Consultologist.Api/V32/WriteJobFailedDeliveryV32Activity.cs`, **with no `[Function]` attribute until Task 6**; its rule refuses when the log already holds a `delivery` entry with no deliverable for that kind
+- Test: `tests/V32Engine/DeliveryMessagesTests.cs`, `tests/V32Engine/JobFailedDeliveryTests.cs`
+
+- [ ] **Step 1:** Tests: `OneReleasedOneBlocked_EveryMessageNamesTheBlockedOne`; `OneHeld_IsNamedAsHeld`; `ABlockedDeliverableNoMailKindDelivers_IsNotNamed`; `NothingReleased_IsThe31Message_Unchanged`; `AReleasesMessage_NamesNothingElse`; `AMessage_NamesATitleAndAState_NeverACheckMessage`; `AFailedJob_SendsOneLinkOnlyMessage_ToTheStartsAddress`; `AFailedJob_SendsNothing_WhenEmailingWasOff`, `…WhenNoAddress`, and neither writes an entry; `TheEntry_HasNoDeliverable_NoAccount_AndTheHashes`; `TheWriteActivityRunTwice_WritesOneEntry`; `NoMessageBody_HoldsAMarkerWordOfAnyDocument`; `TheAddress_IsNeverTakenFromARequest`. Run: fail.
+- [ ] **Step 2:** Implement. Full suite. Commit.
+
+### Task 5: The Web reads the hashes and the new log line, before the switch
+
+**Files:**
+- Modify: `src/Consultologist.Web/Shared/History31/DeliveryRow31.razor`; `plan-35`'s `EventLog32` (the hashes under a `delivery` entry; the line for one with no deliverable)
+- Not changed: `Shared/History31/Deliverables31.razor` and `Record31.DeliveriesOf`. Rows are still fetched by deliverable key, and this plan writes no row without one (R749)
+- Test: `tests/Consultologist.Web.Tests/` beside the existing delivery tests
+
+- [ ] **Step 1:** bUnit tests: `ARowWithHashes_ShowsBodyAndEachAttachment_AndTheSentence`; `AnAttemptsHashes_AreShownBesideIt`; `ARowWithoutThem_DrawsAsBefore`; `ADeliveryEntry_ShowsItsHashes`; `ADeliveryEntryWithNoDeliverable_SaysTheJobFailed_ByResult` (sent, failed). Run: fail.
+- [ ] **Step 2:** Implement. Full suite. Commit.
+
+### Task 6: The switch
+
+**Files:**
+- Modify: `Email/GraphMailClient.cs` (`"saveToSentItems": false`); `Email/ConsultDocumentPdf.cs` (calls `PdfFooter.Add` when the context has a job id); the three parameters on in V32's runner and channel; `src/Consultologist.Api/V32/ConsultGenerationOrchestratorV32.cs` (after the finalize at each of the four failed endings: the send, then the entry); `WriteJobFailedDeliveryV32Activity.cs` takes its `[Function]` attribute; `Jobs/ConsultGenerationState.cs` (the activity's name); `tests/FunctionRegistrationTests.cs`; `docs/CONFIGURATION.md` (lines 413 to 426: no copy is kept in Sent)
+- The provenance and package-format pins move; `_contracts/` deleted
+- Regenerate: every 32 record golden and every 32 `delivery` entry golden
+
+**What moves, and nothing else:**
+- every 32 delivery row and attempt: `bodyHash` and `attachments` (in a golden, the stub channel's fixed hashes); every `recordHash`; a `delivery` entry's hash and the chain after it;
+- a failed 32 job's log golden: one `delivery` entry with no deliverable, where its start read an address;
+- every 32 delivery message's body golden where a job has both a released and a blocked or held deliverable that a mail kind delivers;
+- existing tests of shared code turned red by the footer or the flag: **none** (searched by the reviewer; the list is in the facts table). `SendMail_AsksNotToSaveToSentItems` is the mail client's first test;
+- **Does not move:** `tests/Golden/Pdf30/page-texts.json` (no context); any 31 record golden; any 31 or 5 to 30 message body; any prompt.
+
+**What changes for a 31 job and a 5 to 30 job at this deploy, from the code (R741):**
+
+| | 31 | 5 to 30 |
+|---|---|---|
+| Sent Items | no copy kept | no copy kept |
+| A PDF | every page gains the footer line; no other byte of text or layout is meant to move (Task 2's tests) | the same |
+| A message's body, subject, address, attachments' names | unchanged | unchanged |
+| The record | unchanged: 31's row has no new member | unchanged |
+| A job in flight across the deploy | replays unchanged: a send's outcome does not depend on the flag or the footer | the same |
+
+**Earlier plans' tests this task turns:** `plan-30`'s member-list test for a delivery row; `plan-33`'s `event.schema.json` tests and its chain goldens; `plan-34`'s `write-release-delivery-v32` tests; `plan-35`'s log-line tests where they pin a `delivery` entry's JSON; the V32 copies of the two contract tests `plan-33` names, if they read the pinned folders.
+
+- [ ] **Step 1:** Write the failing tests: `SendMail_AsksNotToSaveToSentItems` (the request body, on a stub handler); `APdfRenderedWithAJobId_HasTheFooter`, `…WithNoContext_HasNone`; `A31JobsPdf_HasTheFooter_AndNoFrozenFileChanged`; `A31JobsMessageBody_IsByteEqualToTodays`; `AFailedJob_IsFinal_BeforeItsMessageIsTried`, once for each of the four endings; `TheNewActivity_IsRegisteredOnce`.
+- [ ] **Step 2:** Wire, move the pins, regenerate. Read the diff against the list; anything else is a **block**.
+- [ ] **Step 3:** Full build and suite; `.github/scripts/run-e2e.sh`. Open the pull request into `m40-build`. **Its first paragraph says that two changes reach every spec version on deploy: no copy in Sent Items, and a footer on every PDF.**
+
+---
+
+## Carried
+
+- **`plan-38-grid-tables.md`:** grid tables; the footer measured again on a page with a table the walker draws.
+- **Slice 6, the sentence review (#1483):** the two R190 lines; the failed job's message, and whether its wording suits a job stopped by its time limit; History's lines for the hashes; the log's two lines.
+- **Area 19:** History at 32.
+- **Area 20:** Owner action 4's run joins the dev run; R201's release run reads the footer and the hashes. Owner action 2 is on the checklist for turning 32 on.
+- **Milestone 41:** a "check this file" page. **Milestone 42:** #1540.
+
+## Verification (end to end)
+
+1. `dotnet build Consultologist.sln`, the suite without E2E, and `.github/scripts/run-e2e.sh` are green.
+2. The switch's golden diff holds only its "what moves" list.
+3. On dev, Owner action 4.
+
+## Not verified while planning (the builder reports, and stops where noted)
+
+- Anything on 32's shape. Every code fact is 31's or shared.
+- The footer with a table, and through the encrypted render. **Block** if a body word moves.
+- Whether an outcome with the two new members replays cleanly for an orchestration started before this plan (`DurablePayloadReplayTests`).
+- Whether `plan-33`'s store and chain accept a `delivery` entry with `deliverable: null` without a change beyond the schema; whether `plan-33`'s `RecordCheck`-style reader in the Web minds one.
+- Whether the orchestrator's `catch` can always reach the address in its own input. **Block** if not.
+- What the mailboxes' copy settings are; whether a non-delivery report, the tenant's message trace or a transport rule keeps a copy. These are the owner's.
+- Whether the failed-job wording suits a job stopped by its time limit.
+- `docs/ASYNC_DELIVERY.md` in full; parts 01 and 10 beyond searches.
+
+## Revisions (2026-12-27, after the owner's rulings and the independent review)
+
+| Finding or ruling | Handled |
+|---|---|
+| R729 | Cut from the draft's Part B; one switch |
+| R733; finding 11 | The channel hashes before it sends and catches the bound; an activity that never answered has `null` |
+| R738; finding 13 | The mail-kind filter on what a message names |
+| R739, R749; finding 12; O5 | The draft recorded a failed job's message as a row with `deliverable: null`, sent before the seal. Now: finalize first, send after, a `delivery` entry in the log; the four endings in a table |
+| R741 | The table of what changes for 31 and 5 to 30 |
+| R742 | History's lines, with the drafted sentence the draft had missed |
+| Finding 14 | The attachment's type in the format library; no row without a deliverable; the Web's real file names |
+| Finding 15 | Moot: there is no row with no deliverable. The log's line says what happened |
+| Finding 16 | "None" for the shared tests turned red; `docs/CONFIGURATION.md`; the history test renamed for the outcome; the dev rule for a job in flight |
+| O8 | Owner actions 1 and 2: dev and production mailboxes, and what the flag does not cover |
+| The footer | The reviewer's measurement on paragraphs stated; tables and the encrypted render still to test |
+
+**Ruled after the revision (2026-12-27):** a failed job with no address, or with emailing off, leaves no log entry (R758).
