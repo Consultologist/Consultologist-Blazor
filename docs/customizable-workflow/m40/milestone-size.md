@@ -81,7 +81,8 @@ and the `null` answer), which makes thirty-one, and area 13 is three (R627: the 
 the derived gate; the generated classifier), which makes thirty-three, and area 14 is three (R650:
 the placement forms; repeated placements and the numbered marker; the marker sentences), which
 makes thirty-five, and area 15 is three (R669: the record's names; what is kept; the rerun
-comparison), which makes thirty-seven; area 11 is built before
+comparison), which makes thirty-seven, and area 16 is three (R701: the log, the copy and the zip;
+the release; the Web's screens), which makes thirty-nine; area 11 is built before
 area 10 (R551); it builds nothing for a file on Create, so its title is "the doors for a file
 (email, forms) and the extraction rows" (R412). The table above is as first written.
 

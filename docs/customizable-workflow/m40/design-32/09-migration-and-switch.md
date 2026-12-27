@@ -1540,6 +1540,22 @@ The revised plans are `../plan-30-record-names.md`, `../plan-31-kept-values.md` 
 inside node hash definition 8; a run-dependent `computed` or check row; a failed rerun; the
 `check_result` file unmarked; where `whole` is carried; a rerun sealed when it finishes.
 
+**The plan for area 16, the log, release and the recorded copy, ruled 2026-12-26**
+(`design-rulings.md`, R701 to R716). No rewriter step falls here. Three pull requests
+(R701); the log's route `RecordEvents` (R702, which amends R286); seven common members
+(R703); a partition of its own (R704); the zip as a new route (R705); the address read when
+the job started (R706); a reason's stored form, length and reader (R707 to R709); a bound of
+1,000 entries (R710); a copy recorded twice accepted (R711); how long the page retries
+(R712); the previous-run picker in area 19 (R713); "not found" for another account (R714);
+area 17 takes R106 with R237, R46 and R24 (R715); the example package `release` (R716). After
+an independent check (R717 to R723): who may release (R717); a release during a drain
+(R718); a send whose text is gone (R719); a failed send retried (R720); a copy in a failed
+job (R721); an emailed job's release (R722); the "7 days" sentences (R723).
+The revised plans are `../plan-33-events-log-and-copy.md` (six tasks), `../plan-34-release.md`
+(six tasks) and `../plan-35-release-and-log-screens.md` (three tasks), not approved. Then R724 to
+R728: the retry's count; which hand selections are recorded; the line for an account that
+cannot yet release; the example package's second input; one orchestration for each try.
+
 ### 9.3 The six slices as they now stand
 
 32 is one version, built in ordered slices. It is publishable on the dev app from the first

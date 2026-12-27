@@ -1741,7 +1741,35 @@ stamped at the seal, and four History views may change. Part 08 §§ 8 and 13,
 rule what the revision left: R685 inside hash definition 8, a run-dependent computed row
 compared only on equal run facts, a failed rerun as `cannot_compare`, the `check_result`
 file left unmarked, where `whole` is carried, and a rerun sealed when it finishes.
-Thirty-two of thirty-seven plans are written. Owed by the agent: the detector's recordings
+Thirty-two of thirty-seven plans were then written. Committed and pushed as `8284e0be`.
+
+**The plan for area 16, the log, release and the recorded copy, is drafted** (2026-12-26, on
+the owner's word), in
+`/home/factory/Projects/M40/scratch-plans/plan-33-events-release-and-copy.md`: thirteen
+tasks in three parts. Found for it: R286's path for the log is the progress stream's today;
+the sealer rebuilds a record from every row in the job's partition, so the log needs its
+own; three rulings no plan builds (R106 with R237, R46, R24). **R701 to R716** rule its
+sixteen points, among them: three pull requests (thirty-nine plans), the route
+`RecordEvents` (amending R286), a release sent to the address read when the job started, a
+reason of at most 2,000 code points kept only as a hash after the sweep, "not found" for
+another account with two drafted sentences withdrawn, and area 17 taking the three unbuilt
+rulings. **The independent check came back:** not ready to cut. Two high findings: a
+release's orchestration id would be readable by any signed-in account through an existing
+job route with no owner check, and a reason's text could outlive the sweep. Twenty-eight
+findings corrected with no ruling, and **R717 to R723** rule seven: a release needs the
+standing to start a job, the door refuses during a drain, a send whose text is gone is
+final, a failed send is retried up to three times, a released deliverable in a failed job
+can be copied, an emailed job's release goes to the sender, and "7 days" sentences go to
+slice 6. The agent then read today's shared code for the first finding: a job id is a
+random 128-bit value, so the path with no owner check answers only to a caller who already
+holds the id, in a short window after a job starts; the agent had told the owner "any
+signed-in account" without that limit, and corrected it. **The plans are in the folder:**
+`plan-33-events-log-and-copy.md` (367 lines, six tasks), `plan-34-release.md` (353 lines,
+six tasks) and `plan-35-release-and-log-screens.md` (232 lines, three tasks), not approved.
+**R724 to R728** rule what the revision left: the retry's count, which hand selections are
+recorded, the line for an account that cannot yet release, how the example package makes a
+check not run, and one orchestration for each try of a send. Thirty-five of thirty-nine
+plans are written. Owed by the agent: the detector's recordings
 (R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
 
 **R250** (2026-12-25): the owner meant "by the end of Milestone 40". A last step is added to

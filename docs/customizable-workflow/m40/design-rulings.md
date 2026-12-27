@@ -5121,3 +5121,163 @@ composer exposes every value a body read with a hash for each (R685 needs it); w
 validator checks a date's form on the input path; whether the row store has a point read.
 None of the three plans has had a second independent read since its revision.
 
+### Sixteen points of the plan for area 16, the log, release and the recorded copy, ruled 2026-12-26, each as recommended (R701 to R716)
+
+Raised by the draft of area 16's plan
+(`/home/factory/Projects/M40/scratch-plans/plan-33-events-release-and-copy.md`). Read first,
+in full: `milestone-size.md`'s table and notes; `review-delivery.md`; part 07 §§ 5 to 13;
+part 08 §§ 7, 9 and 11; part 09 § 9.3; R23 to R46 on this topic, R107, R166, R188 to R191,
+R201, R217, R237, R284 to R289, R295, R301; `clinician-sentences.md`'s two sections; 31's
+`RecordRoutes.cs`, `RecordSealer.cs`, `DeliverV31Activity.cs`, `DurableDeliveryHost.cs`. By
+search: every plan for "area 16" and "slice 5"; part 07 §§ 1 to 4; parts 01 and 10; plans
+30 to 32; `AccountClosure.cs`, `TextRetentionSweep.cs`, `ConsultGenerationState.cs`; the
+Web's History and Create. Not checked: anything on 32's shape; whether an activity can read
+the job's own orchestration input; whether `|` is accepted in a partition key; what the
+clipboard gives in Firefox and Safari; `DeliveryChannels.cs` in full; production records,
+settings and the mailbox.
+
+By `milestone-size.md` area 16 is "review, release, the recorded copy and the log". No
+rewriter step falls here. It holds: the log `events`, the recorded copy, "Download record"
+as a zip and the log on account closure (#1446); the release of a blocked deliverable
+(#1524); the Web's smallest screens for both. Six items carried by plans 03, 07, 08, 25, 27
+and 30 to 32 were checked and hold. Three rulings were carried by no plan from 01 to 32:
+R106 and R237 (publish refuses a check's `message` built from data), R46 (a deliverable's
+`onEmpty` sentence on its row) and R24 (an object-format deliverable that can be empty).
+
+| Fact | Basis |
+|---|---|
+| The 25 fixtures hold 4 checks, all `terms_subset`, in two packages, and 64 deliverables, 4 with a check; two of the six record goldens hold a blocked deliverable | counted by script, 31's shape |
+| `GET ConsultGenerationJobs/{jobId}/events` exists today: it is the progress stream. R286 gave the log the same path | read, `Jobs/ConsultGenerationTransport.cs:998-1000` |
+| The sealer rebuilds a deleted record from every row in the job's partition and fails on an unknown section | read, `Api/V31/RecordSealer.cs:84-103`; `RecordDocument.cs:19, 66` |
+| The delivery address is held only in the job's orchestration input | read, `ConsultGenerationOrchestratorV31.cs:25-49` |
+| The sweep deletes the job's `text/` blobs and purges only the instance whose id is the job id | read, `Jobs/TextRetentionSweep.cs:99-131` |
+| The record's routes answer one 404 for a missing job, another account's job and an older storage | read, `Api/V31/RecordRoutes.cs:222-253` |
+| Account closure deletes each job's partition of rows, its blobs, its instance and its entity | read, `Auth/AccountClosure.cs:114-200` |
+| R284 says "eight common members" and names seven | read |
+| Two drafted sentences ("Only the account that ran this job can release/copy…") would tell another account that a job exists | read, `clinician-sentences.md` lines 261, 266 |
+
+As the draft has security and patient data: only the job's own account may act, on every
+route, with one byte-equal 404 for a missing job, another account's or a 31 job; what is
+kept for life is an entry's number, kind, time, deliverable key, two hashes, the block's
+kind, the check's key, the reason's hash, a copy's text hash and the account's id and
+email, none of which can hold free text; the reason's text sits in a text blob of the job
+and goes with the job's own sweep (R107), never in a row, a log line, an activity's input
+or a history.
+
+- **R701. Area 16 is three pull requests, each with its own plan,** in this order: the
+  log, the copy and the zip; the release; the Web's screens. The plans are then
+  thirty-nine.
+- **R702. The log's route is `ConsultGenerationJobs/{jobId}/RecordEvents`.** It amends
+  R286, whose path is the progress stream's.
+- **R703. An entry has seven common members.** It corrects R284's "eight".
+- **R704. The log has a partition of its own in the record's table,** at the cost of one
+  added line in the shared account-closure code.
+- **R705. The zip is a new route;** the record's JSON route stays as it is.
+- **R706. A release sends to the address read when the job started.**
+- **R707. A reason's line endings are made `\r\n`, its ends trimmed, and its hash taken of
+  what is stored.**
+- **R708. A reason is at most 2,000 code points.**
+- **R709. The Api gives a reason's text to the job's own account while it exists;** no
+  screen shows it in Milestone 40.
+- **R710. A job's log holds at most 1,000 entries.** At the bound a copy is still made and
+  is not recorded, and the page says so. A release is never refused for the bound.
+- **R711. A copy may be recorded twice** when an answer was lost and the page tries again.
+- **R712. The page keeps trying to record a copy every 5 seconds, then every 30, until it
+  is closed.**
+- **R713. The previous-run picker's change waits for area 19.** Until then a released
+  deliverable is named as an input through the Api only.
+- **R714. Another account's request answers "not found" (R166),** and the two drafted
+  sentences that begin "Only the account that ran this job can…" are withdrawn.
+- **R715. Area 17 takes the three rulings no plan builds** (R106 with R237; R46; R24), the
+  first built first: until it is, a check's `message` made by joining text with a
+  patient's value would be kept for life. No fixture does so.
+- **R716. The fixture for the release run is a new example package, `release`,** whose
+  check is built from a yes/no input (R201).
+
+### Seven points from the independent check of area 16's draft, ruled 2026-12-26, each as recommended (R717 to R723)
+
+An independent reviewer who did not write the draft read it against the sources: not ready
+to cut. Two high findings broke the draft's own guarantees. Twenty-eight findings are
+decided by the sources. Nothing was run; every finding is from reading.
+
+| Fact | Basis |
+|---|---|
+| When no job entity exists for an id, the job route builds its answer from the orchestration of that id, with no owner check. A release orchestration has no entity, so its id (`<job id>|release|<n>`) would tell any signed-in account that the job exists and was released | read, `Jobs/ConsultGenerationTransport.cs:1729-1781`; the comment at `:348-352`; not run |
+| The sweep deletes a job's text once and never lists the job again, so a reason written just after the delete would outlive it | read, `V31/RecordRetention.cs:36-55`, `Jobs/TextRetentionSweep.cs:110, 176-179` |
+| A retried release with the same reason shares the winner's blob key and would delete it | read, the draft's step 1 |
+| The blob store accepts two kinds of part and deletes only by whole prefix | read, `V31/RecordBlobStore.cs:119-147` |
+| Closure purges only the orchestration whose id is the job id | read, `Auth/AccountClosure.cs:181` |
+| The delivery runner, reused unchanged, would send "No document could be sent" for a blocked deliverable | read, `V31/Run/Delivery.cs:155-183` |
+| Only `Sent` and `NotSetUp` are final outcomes of a send | read, `V31/Run/DeliveryRunner.cs:190-222` |
+| The four new routes are sound on disclosure; the log's own partition keeps the record's rebuild intact; the bound of 1,000 has no race; the zip holds no text; closure deletes the reason blobs | read |
+| The deciding check for every new route admits an unverified account; starting and rerunning need a stricter one | read, `Auth/AccountAuthorizer.cs:95-98`, `ConsultGenerationTransport.cs:194, 594` |
+| The sweep's clock is the account's own setting | read, `TextRetentionSweep.cs:208, 348-362` |
+
+Not checked: nothing was built or run; whether `|` is accepted in an orchestration id and a
+partition key; anything on 32's shape; the storage account's lifecycle rule; whether the
+path with no owner check discloses anything in today's code, where every orchestration id
+is a job id.
+
+- **R717. A release needs the same standing as starting a job** (`CanStartConsults`), so
+  an unverified account cannot release. Reading the log and recording a copy need only the
+  standing to use the app.
+- **R718. During a drain the release door refuses with a sentence** asking the clinician
+  to try again shortly.
+- **R719. A send whose text is gone is a final outcome of its own,** recorded once, with
+  no further try. 32's copy of the delivery runner gains that outcome.
+- **R720. A release whose send failed or never started is scheduled again when the log is
+  next read, up to three times,** and then recorded as failed with an alert to the
+  operator.
+- **R721. A released deliverable in a failed job can be copied, and its copy recorded.**
+  R43's "a failed job gives nothing out" is read as being about delivery.
+- **R722. A release on a job that came in by email goes to the message's sender** (R706).
+- **R723. Sentences that say "7 days" go to slice 6's review;** every rule in the plan
+  uses the account's own setting.
+
+**Corrected in the plans with no ruling:** every job route refuses an id that is not a job
+id before any read, and the fallback answers nothing unless the orchestration is a job's,
+with a test over the existing job routes as well as the new ones; after writing a reason
+the door reads the job again and, if the text is gone, deletes the reason and writes no
+entry; a losing request deletes its reason only when it differs from the recorded one; the
+blob store gains a delete of one blob; closure ends and purges release orchestrations by id
+prefix before it deletes the log; one made-up released outcome is passed to the delivery
+runner with the "no document" message off, and the host sends ids only; the writing
+activity refuses a second delivery entry; each entry's stored hash is compared with the
+computed one, and the contract says a chain cannot detect a deleted tail or a rewrite of
+the whole log; one body for every refusal; the page stops retrying on answers that cannot
+succeed; a job still delivering answers "not sealed"; three log lines by a send's result;
+the release orchestrator counted by a drain; one function for each route carries the
+preflight; the fixture's check can fail to run; 404 for no such deliverable on both doors.
+
+### Five points the revision of area 16's plans left, ruled 2026-12-26, each as recommended (R724 to R728)
+
+| Fact | Basis |
+|---|---|
+| R712 says "every 5 seconds, then every 30" and gives no count | read |
+| R288 and R301 do not cover a hand selection that runs across two notes or beyond a note | read |
+| The 403 for an account that cannot yet release comes before the job is read | read, plan 34's order of checks |
+| R716 names a yes/no input for a failing check only | read |
+| Whether a check may carry an `if`, and whether a skipped check blocks its deliverable | not verified; plan 34 stops the builder if not |
+| A job id is `Guid.NewGuid().ToString("N")`. The job route's fallback with no owner check answers only while an orchestration exists for an id and no entity does; the entity is signalled before the orchestration is scheduled, so a short window can exist, in which the answer holds a runtime status and no text | read after the check, `Jobs/ConsultGenerationJobStarter.cs:320`, `Jobs/ConsultGenerationTransport.cs:1729-1781`, `V31/V31JobStarter.cs:247, 280` |
+
+The last fact corrects how the planning agent first reported the review's first finding:
+it said "any signed-in account" could learn of a release. A caller needs the job's id,
+which cannot be guessed. The correction in plan 33 stands and also closes today's window.
+Not verified: whether an entity's own instance id reaches the same path.
+
+- **R724. A copy's retry is tried 12 times at 5 seconds, then every 30 seconds.** It
+  completes R712.
+- **R725. Only a hand selection that lies wholly inside one released note is recorded.**
+  Any other is still copied by the browser and not recorded, and the page says so.
+- **R726. An account that cannot yet release is told the draft line "Your account can't
+  release documents yet.",** reviewed in slice 6.
+- **R727. The example package `release` makes "the check did not run" by a second yes/no
+  input read by the check's own `if`.** The builder stops if a check cannot carry an `if`
+  or a skipped check does not block. It adds to R716.
+- **R728. A release's send is one orchestration for each try,** with the id
+  `<job id>|release|<entry number>|<try>`.
+
+Names the revision invented, none checked against factoryctl: the branches `m40-area-16`,
+`-16b`, `-16c`; the routes and function names; four refusal codes; seven draft sentences
+for slice 6. None of the three plans has had a second independent read since its revision.
+
