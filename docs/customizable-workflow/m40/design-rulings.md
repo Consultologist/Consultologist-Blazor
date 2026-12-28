@@ -6679,9 +6679,10 @@ outside the repository). The app itself was not run.
 - **R975. The owner opens the advisory for R752 by hand, as a private advisory.** Opened
   by the owner on 2026-12-28 as the draft advisory GHSA-h7f9-8vrm-g8h3; its detail is in
   the advisory and not here. The session's token is not given the permission. The fix is a change of its own in shared
-  code, made before the switch. **Published 2026-12-28:** the fix was merged as PR #1620
-  and released as v2026.12.5, and the owner published the advisory with v2026.12.5 as
-  its patched version (`SESSION-LOG.md`, Session 18, The advisory).
+  code, made before the switch. **Published 2026-12-28:** on the owner's word the other
+  agent merged the fix through public PR #1620 (the advisory's fork could not merge it),
+  released it as v2026.12.5, checked production, and published the advisory with
+  v2026.12.5 as its patched version (`SESSION-LOG.md`, Session 18, The advisory).
 
 ### After the other agent's replies of 2026-12-28, five points, each as recommended (R976 to R980)
 

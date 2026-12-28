@@ -1973,10 +1973,22 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   `docs/ASYNC_DELIVERY.md` and `docs/CONFIGURATION.md`. The full Api suite passed (13,016
   tests). This session could not reach the advisory's private fork: the global git
   rewrite rule sends that address to the main repository's deploy key, and the token
-  cannot see the fork. The owner merged the fix through PR #1620 (`0bf80fcc`, the same
-  tree as the agent's commit), released v2026.12.5, and published the advisory at
-  23:23 UTC with v2026.12.5 as its patched version. The agent did not check the Function
-  App's deploy. Its worktree and branch were then removed.
+  cannot see the fork. The other agent, on the owner's word, applied the patch unchanged
+  and signed it with the owner's key `333983ABC7132E90` (`0bf80fcc`, the same tree as this
+  agent's commit). It pushed it to the fork as `advisory-fix-1` and opened the fork's PR
+  #1. A pushed branch alone does not show on the advisory page; only a pull request inside
+  the fork does (this agent had said otherwise). The fork's PR could not be merged: the
+  `main` ruleset requires the `test` check, Actions do not run in an advisory's private
+  fork, and the ruleset has no bypass. On the owner's word the other agent then carried
+  the same commit through public PR #1620 (`test` and e2e passed), merged it as
+  `2794220d`, checked that no job was running, and cut v2026.12.5 (deploy finished
+  23:18 UTC). It then checked production: `Public/Engine` reports v2026.12.5 at
+  `2794220d`, the probe answers 204, 11 requests with 0 failures and 0 exceptions. It
+  closed the fork's PR #1 unmerged, because GitHub refuses to publish while the fork has
+  an open pull request, set the ecosystem to "other", and published the advisory at
+  23:23 UTC with v2026.12.5 as its patched version and a cleaned description. GitHub
+  deleted the branch of #1620 on merge. This agent's worktree, branch and patch file were
+  then removed.
 - **Owed by the agent, on the owner's word:** the real publish of `example-nested-note` at 32 when a 32 publisher exists
   (R136); the extraction check in the next session (R263). The sixteen converter recordings (R380) and the detector's (R505) are made; nothing is
   owed under either.
