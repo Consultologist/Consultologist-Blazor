@@ -1,7 +1,8 @@
 # Message for the other agent: how the Web and the release deploy
 
-Written 2026-12-28 in planning (`design-rulings.md`, R984). It is not sent. The owner
-forwards it. The planning agent does not open `.github/`, so these facts are asked of the
+Written 2026-12-28 in planning (`design-rulings.md`, R984). **Forwarded and answered the
+same day** (`other-agent-replies-2026-12-28.md`, "To `message-web-deploy.md`"). The text as
+sent follows. The planning agent does not open `.github/`, so these facts are asked of the
 agent that may read it.
 
 **Why it is asked.** Milestone 40's switch to specVersion 32 is a runbook the owner follows

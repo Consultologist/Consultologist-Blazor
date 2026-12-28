@@ -6780,7 +6780,7 @@ Read for it (2026-12-28; `.github/` not opened): the engine's production deploy 
 release-driven (`main_canada-east-ai-function.yml`) and dev's is by hand
 (`docs/CONFIGURATION.md`, Environments); the Function App deploys only on
 `src/Consultologist.Api/**` and the Web's deploy ignores api, tests, docs and markdown
-(`AGENTS.md`); the Web writes its commit into its build and Profile shows it beside the
+(`AGENTS.md`; the first half is out of date, R991); the Web writes its commit into its build and Profile shows it beside the
 engine's (`CONFIGURATION.md`, `Build:Commit`, #412); an open tab keeps the old Web until
 its user clicks Reload (`CONFIGURATION.md`, "How a new build reaches an open tab"). Not
 written anywhere the agent may read: what starts the Web's production deploy, and whether
@@ -6802,3 +6802,43 @@ the release workflow drains and resumes by itself.
 
 The decisions that rest on the reply wait for it: where the Web reaches production,
 whether R825's order holds, and whether step 4's own drain is numbered.
+
+### After the workflows were read, six points, each as recommended (R987 to R992)
+
+Read by the other agent on 2026-12-28 (`other-agent-replies-2026-12-28.md`, "To
+`message-web-deploy.md`"; the planning agent did not open `.github/`): the Web's production
+deploy runs on every push to `main` outside `src/Consultologist.Api/**`, `tests/**`,
+`docs/**`, `*.md` and `tests.yml`, and by hand, never on a release; a submodule pointer is
+not ignored; every published release, and every start by hand, deploys the engine whatever
+it changes, and a start by hand stamps only the commit; the release workflow neither drains
+nor resumes, though `engine-v31.md` says it must.
+
+- **R987. Runbook step 4 is one step in four parts, in this order:** the merge of
+  `m40-build` into `main` (the Web deploys; Profile checked), a drain by hand, the release
+  (the engine deploys; probe, attestation on every instance, Profile), Resume. Way back:
+  the previous release inside a drain for the engine, a revert commit on `main` for the
+  Web. One number, so no later step or ruling moves. Basis: read for the triggers; the
+  order is the agent's judgement (jobs are parked only for the engine's deploy).
+- **R988. The Web deploys at the merges of steps 4 and 11,** each before the release that
+  follows (steps 4 and 13), so R825 holds as read. Step 11's merge moves the three
+  submodule pointers and always deploys the Web; that Web holds what merged into
+  `m40-build` since step 4 and meets step 4's engine, with 32 off, until step 13. Basis:
+  read.
+- **R989. From step 3 to the end,** no release is published but the runbook's and a fix
+  forward, each inside a drain by hand; the engine's workflow is never started by hand in
+  production; nothing is pushed to `main` outside the ignored paths but the runbook's
+  merges and a fix forward. The "if the workflow drains by itself" passages are removed.
+  Basis: read for the triggers and the stamp; the rule is the agent's judgement.
+- **R990. A release is redeployed by re-running its workflow run,** which keeps its release
+  event and tag, inside a drain; if it can no longer be re-run, by a start by hand on the
+  release's tag, whose attestation then names the commit only, accepted for that redeploy.
+  Basis: the agent's judgement; that a re-run keeps its event, and GitHub's 30-day limit on
+  re-runs, are the agent's knowledge, not checked, and plan 46's "Not verified" says so.
+- **R991. The notes' wrong fact is corrected:** plan 42 no longer says its change deploys
+  because of its path, and the facts paragraph of R984 to R986 notes that `AGENTS.md`'s
+  Function App filter is out of date. `AGENTS.md` is a protected path and is left as it
+  is; the point is told to the owner, to correct by hand if wanted. Basis: read.
+- **R992. The release workflow's missing drain is an ordinary public issue,** outside
+  Milestone 40, drafted by the agent in conversation and posted only on the owner's word.
+  Nothing in `.github/` is changed by the agent; the runbook drains by hand either way.
+  Basis: read (`engine-v31.md`; the other agent's read).

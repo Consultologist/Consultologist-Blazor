@@ -135,7 +135,7 @@ Every answer of the functions below carries a `Cache-Control` that holds `no-sto
 - **The proof on a real host is a step of Task 1,** since a fake answer cannot show a header refused after the body. **Where the host cannot be started on the builder's machine, the proof moves to the owner's agent on dev (R883),** read before anything else there, and the pull request says it was not run. If the host answers 500, or an answer lacks the header, that is a **block**.
 - **The stream's 403 becomes a plain 403** (R912). Today it is a `ForbidResult`, which throws when executed with no authentication services, and the Api registers none. This task replaces that one line (`ConsultGenerationTransport.cs:1042`) with `new StatusCodeResult(StatusCodes.Status403Forbidden)`, after the same `FunctionCors.Apply`. The intent is unchanged: an account that may not use the app is refused. The unit test executes the result on a `DefaultHttpContext` and reads status 403 and the header. It is a shared change and reaches every version; the answer goes from what is most likely a 500 to the 403 the code meant.
 - **It is a shared change, named as R741 names its own:** from the deploy that carries it, a 31 or older job's answer, rows and record carry the header too, as do the stream's refusals.
-- `FunctionCors` is not changed. The change is under `src/Consultologist.Api/**`, so it deploys the Function App.
+- `FunctionCors` is not changed. The change reaches production at the next release, since every published release deploys the Function App whatever it changes (R991; `other-agent-replies-2026-12-28.md`, "To `message-web-deploy.md`").
 
 ### 2. The previous-run picker at 32 (R713, R788, R789, R799)
 
@@ -447,3 +447,4 @@ The words follow what the engine admits.
 | `plan-30` | One *Not verified* line is answered: `Text("label")` answers `title` through `RecordNames31` |
 | R929 | Already in the plan (D8): "until the picker is opened again" is until Create is opened again |
 | Cross-plan pass after the fourth read (2026-12-28) | The log's read already carries `no-store` from `plan-33`'s shell (R935); this plan's mechanism takes that statement over. The plan lists no answer codes, so `seal_failed` and `package_unavailable` need no line here |
+| R991 | "Not changed": the stream's change reaches production at the next release, since every release deploys the engine; the path it is under does not decide it |

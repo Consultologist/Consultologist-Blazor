@@ -1,6 +1,6 @@
 # The other agent's replies of 2026-12-28
 
-Four of the planning agent's messages were forwarded by the owner on 2026-12-28. The other
+The planning agent's messages below were forwarded by the owner on 2026-12-28, four in the morning and the rest as they were written. The other
 agent answered them reading only and changed nothing. No reply holds an account id or any
 terminology content. This file records the facts; the rulings they lead to are in
 `design-rulings.md`.
@@ -118,3 +118,62 @@ and its SHA-256 matches.
    (reading it back gives 404). `judgement` still has only version 1, and the next version
    made is 2.
 3. Nothing was deployed.
+
+## To `message-web-deploy.md`
+
+Read only, the workflows under `.github/workflows/` on `main` at `2794220d`, the same files
+v2026.12.5 deployed from. Nothing changed or run. No secret, credential name or id quoted.
+The planning agent did not open `.github/`; this is the other agent's read.
+
+**Six workflow files:** the clinician Web's Static Web App deploy
+(`azure-static-web-apps-gentle-desert-09697700f.yml`), the admin app's
+(`azure-static-web-apps-admin.yml`), the engine's production and dev deploys
+(`main_canada-east-ai-function.yml`, `dev_canada-east-ai-function.yml`), `tests.yml` and
+`swa-staging-sweep.yml`.
+
+1. **The Web's production deploy** (`azure-static-web-apps-gentle-desert-09697700f.yml`).
+   - Started by a `push` to `main`, by any `pull_request` against `main` (a preview; a
+     `closed` event closes it), and by `workflow_dispatch`. **No `release` and no tag
+     trigger.**
+   - On `push`, `paths-ignore`: `src/Consultologist.Api/**`, `tests/**`, `docs/**`, `*.md`
+     and `.github/workflows/tests.yml`; no path is required. So any push to `main` that
+     touches another file deploys the Web, including `src/Consultologist.PackageFormat/**`,
+     `src/Consultologist.UI/**`, a submodule pointer under `external/` and other workflow
+     files. A pull request filters no path.
+   - `Azure/static-web-apps-deploy`, `action: "upload"`, no environment name: a push to
+     `main` goes to production, a pull request to a preview.
+   - **A release by itself never deploys the Web.** The Web reaches production when the
+     merge lands on `main`, before any release, unless that push touched only ignored
+     paths.
+2. **The engine's release** (`main_canada-east-ai-function.yml`).
+   - Started by `release: types: [published]` and `workflow_dispatch`; no `push` trigger
+     and no path filter. **Any published release deploys the Function App, whatever its
+     commit changes.** The documents' "deploys only on changes to
+     `src/Consultologist.Api/**`" is out of date: that filter belongs to no workflow that
+     deploys the engine.
+   - One job, `build-and-deploy`, bound to the `production` environment: check out with
+     submodules; set up .NET; `dotnet build` stamped with the commit and the release tag;
+     sign in to Azure; `Azure/functions-action` to the `Production` slot.
+   - **No drain.** It calls no `Operator/` route, runs no `scripts/show-active-jobs.sh`, and
+     checks no instance replacement; no workflow on `main` mentions the drain. **The drain
+     is the owner's by hand.** For v2026.12.5 none was needed: the script said "No job is
+     running" and "Safe to release" before the release was cut.
+3. **Anything else.**
+   - The admin app's deploy runs on a push to `main` or a pull request touching
+     `src/Consultologist.Admin/**`, `src/Consultologist.UI/**` or its own file, and uploads
+     to a second Static Web App only if that app's deployment token is configured
+     (otherwise it builds and skips; its comment calls it inert). Whether the token is
+     configured now was not checked. Its `workflow_dispatch` does nothing (its job's `if`
+     admits only `push` and `pull_request`). A change under `src/Consultologist.UI/**`
+     starts both Web deploys.
+   - The dev engine's deploy is `workflow_dispatch` only.
+   - `swa-staging-sweep.yml`: Mondays 09:00 UTC and `workflow_dispatch`; deletes stale
+     preview environments. It deploys nothing but changes Azure.
+   - `tests.yml`: `push` and `pull_request` to `main` and `m39-build`, and
+     `workflow_dispatch`; builds and tests only (its `publish` is local, no upload).
+   - No workflow here publishes a package or touches the content repositories, which
+     publish from their own workflows.
+4. **By hand.** The Web: yes, a dispatch of its workflow on `main` uploads to production.
+   The engine: yes, a dispatch of `main_canada-east-ai-function.yml`; it carries no
+   release tag, so the build stamps only the commit and job records fall back to it. The
+   dev engine and the sweep can be dispatched; the admin app's dispatch is inert.
