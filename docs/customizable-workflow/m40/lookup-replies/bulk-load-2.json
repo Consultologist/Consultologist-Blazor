@@ -1,0 +1,306 @@
+[
+ {
+  "conceptId": "9990000218",
+  "active": true,
+  "definitionStatus": "STAND_IN",
+  "moduleId": "9990000013",
+  "effectiveTime": "20260101",
+  "released": true,
+  "releasedEffectiveTime": 20260101,
+  "fsn": {
+   "term": "Invented condition gamma (disorder)",
+   "lang": "en"
+  },
+  "pt": {
+   "term": "Invented condition gamma",
+   "lang": "en"
+  },
+  "descriptions": [
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000220",
+    "term": "Invented condition gamma (disorder)",
+    "conceptId": "9990000218",
+    "typeId": "9990000021",
+    "acceptabilityMap": {
+     "9990000055": "PREFERRED",
+     "9990000066": "PREFERRED"
+    },
+    "type": "FSN",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000239",
+    "term": "Affection inventée gamma (trouble)",
+    "conceptId": "9990000218",
+    "typeId": "9990000021",
+    "acceptabilityMap": {
+     "9990000078": "PREFERRED"
+    },
+    "type": "FSN",
+    "lang": "fr",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000241",
+    "term": "Invented condition gamma",
+    "conceptId": "9990000218",
+    "typeId": "9990000032",
+    "acceptabilityMap": {
+     "9990000055": "PREFERRED",
+     "9990000066": "PREFERRED"
+    },
+    "type": "SYNONYM",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000256",
+    "term": "Invented gamma",
+    "conceptId": "9990000218",
+    "typeId": "9990000032",
+    "acceptabilityMap": {
+     "9990000055": "ACCEPTABLE"
+    },
+    "type": "SYNONYM",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000265",
+    "term": "Affection inventée gamma",
+    "conceptId": "9990000218",
+    "typeId": "9990000032",
+    "acceptabilityMap": {
+     "9990000078": "PREFERRED"
+    },
+    "type": "SYNONYM",
+    "lang": "fr",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   }
+  ],
+  "relationships": [],
+  "classAxioms": [],
+  "gciAxioms": [],
+  "alternateIdentifiers": [],
+  "annotations": [],
+  "validationResults": []
+ },
+ {
+  "conceptId": "9990000111",
+  "active": true,
+  "definitionStatus": "STAND_IN",
+  "moduleId": "9990000013",
+  "effectiveTime": "20260101",
+  "released": true,
+  "releasedEffectiveTime": 20260101,
+  "fsn": {
+   "term": "Invented condition beta (disorder)",
+   "lang": "en"
+  },
+  "pt": {
+   "term": "Invented condition beta",
+   "lang": "en"
+  },
+  "descriptions": [
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000124",
+    "term": "Invented condition beta (disorder)",
+    "conceptId": "9990000111",
+    "typeId": "9990000021",
+    "acceptabilityMap": {
+     "9990000055": "PREFERRED",
+     "9990000066": "PREFERRED"
+    },
+    "type": "FSN",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000135",
+    "term": "Affection inventée bêta (trouble)",
+    "conceptId": "9990000111",
+    "typeId": "9990000021",
+    "acceptabilityMap": {
+     "9990000078": "PREFERRED"
+    },
+    "type": "FSN",
+    "lang": "fr",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000148",
+    "term": "Invented condition beta",
+    "conceptId": "9990000111",
+    "typeId": "9990000032",
+    "acceptabilityMap": {
+     "9990000055": "PREFERRED",
+     "9990000066": "PREFERRED"
+    },
+    "type": "SYNONYM",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000153",
+    "term": "Beta condition, invented",
+    "conceptId": "9990000111",
+    "typeId": "9990000032",
+    "acceptabilityMap": {
+     "9990000055": "ACCEPTABLE"
+    },
+    "type": "SYNONYM",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000169",
+    "term": "Invented beta",
+    "conceptId": "9990000111",
+    "typeId": "9990000032",
+    "acceptabilityMap": {
+     "9990000055": "ACCEPTABLE"
+    },
+    "type": "SYNONYM",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000176",
+    "term": "Affection inventée bêta",
+    "conceptId": "9990000111",
+    "typeId": "9990000032",
+    "acceptabilityMap": {
+     "9990000078": "PREFERRED"
+    },
+    "type": "SYNONYM",
+    "lang": "fr",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000182",
+    "term": "Bêta inventée",
+    "conceptId": "9990000111",
+    "typeId": "9990000032",
+    "acceptabilityMap": {
+     "9990000078": "ACCEPTABLE"
+    },
+    "type": "SYNONYM",
+    "lang": "fr",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": false,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000190",
+    "term": "Old invented beta",
+    "conceptId": "9990000111",
+    "typeId": "9990000032",
+    "acceptabilityMap": {},
+    "type": "SYNONYM",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000202",
+    "term": "An invented condition written for a test.",
+    "conceptId": "9990000111",
+    "typeId": "9990000040",
+    "acceptabilityMap": {
+     "9990000055": "PREFERRED"
+    },
+    "type": "TEXT_DEFINITION",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   }
+  ],
+  "relationships": [],
+  "classAxioms": [],
+  "gciAxioms": [],
+  "alternateIdentifiers": [],
+  "annotations": [],
+  "validationResults": []
+ }
+]

@@ -95,7 +95,43 @@ and axioms. Every request answered 200 with every id returned; the server showed
 its own. (The 100-id figure is as the other agent gave it; it is not twice the 50-id one,
 and what the two sets held was not said.)
 
-## Not given
+## The words of a description (the other agent's second read, 2026-12-28)
 
-The literal words `type` takes for a synonym and for a full name, and the words in
-`acceptabilityMap`. The plan's map needs the first; it is asked of the other agent again.
+Read from one bulk-load reply of 50 concepts and 224 descriptions, on the same dated
+path, with the key; two read requests, both answered 200. No id and no term is given here.
+
+| Member | The words it takes |
+|---|---|
+| `type` | `FSN` (the full name), `SYNONYM` (a synonym), `TEXT_DEFINITION` (a third kind, neither) |
+| `acceptabilityMap`'s values | `PREFERRED`, `ACCEPTABLE` |
+| `lang` | `en`, `fr` |
+
+- **Each `type` has one `typeId` and each `typeId` one `type`.** The `typeId` values are
+  concept ids, so they are not written here; the `type` word alone tells the kinds apart.
+- **`acceptabilityMap`'s keys** are ids of language reference sets, four in all, and are
+  not written here. An active description has one, two or three keys. An `FSN` and a
+  `TEXT_DEFINITION` carry only `PREFERRED`; a `SYNONYM` carries either.
+- **A description that is not active is in the list,** with `active` `false` and an empty
+  `acceptabilityMap`: 24 of the 224, in 13 of the 50 concepts.
+- **The description whose `term` equals `pt.term` is a `SYNONYM`.** In all 50 concepts
+  exactly one active description had that term; its `type` was `SYNONYM` and its
+  acceptability `PREFERRED`. It has no type of its own.
+- **In each concept exactly one active `FSN` description has the term of `fsn.term`.**
+- **The edition holds two languages.** Of the active descriptions, 50 `FSN` are `en` and
+  45 `fr`; 56 `SYNONYM` are `en` and 46 `fr`. So 45 of the 50 concepts have two active
+  `FSN` descriptions, one for each language, and the synonyms include French ones. The
+  reply's top-level `fsn.term` matched the English `FSN` in every concept.
+
+## The engine's rules on these words (R981, R982)
+
+- **A synonym** is a description that is active, whose `type` is `SYNONYM` and whose
+  `lang` is `en`, other than the one whose `term` equals `pt.term`. A `TEXT_DEFINITION` is
+  never a synonym, and a French description is never one.
+- **The preferred term** `pt.term` must be the `term` of an active English `SYNONYM`
+  description of the same concept. A reply where it is not is an invalid reply.
+- **The full name** is the concept's top-level `fsn.term`.
+
+## Asked again
+
+The `lang` of the description that matches `pt.term` in the 50 concepts read
+(`message-synonym-words.md`, a sixth item). R982 holds whatever the answer.

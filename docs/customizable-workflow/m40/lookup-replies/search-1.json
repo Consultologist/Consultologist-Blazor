@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "conceptId": "9990000084",
+   "active": true,
+   "definitionStatus": "STAND_IN",
+   "moduleId": "9990000013",
+   "effectiveTime": "20260101",
+   "fsn": {
+    "term": "Invented sign alpha (finding)",
+    "lang": "en"
+   },
+   "pt": {
+    "term": "Invented sign alpha",
+    "lang": "en"
+   },
+   "id": "9990000084",
+   "idAndFsnTerm": "9990000084 | Invented sign alpha (finding) |"
+  }
+ ],
+ "total": 1,
+ "limit": 5,
+ "offset": 0,
+ "searchAfter": "STAND_IN",
+ "searchAfterArray": [
+  1
+ ]
+}

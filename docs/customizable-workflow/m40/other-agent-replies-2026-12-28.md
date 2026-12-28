@@ -59,6 +59,15 @@ terminology content. This file records the facts; the rulings they lead to are i
 The member names and types, the request's body, the server's three behaviours and the
 sizes are in [`lookup-replies/reply-members.md`](lookup-replies/reply-members.md).
 
+## To `message-synonym-words.md`
+
+Read only, two requests with the key, on the dated path. The words and counts are in
+[`lookup-replies/reply-members.md`](lookup-replies/reply-members.md), "The words of a
+description". In short: `type` takes `FSN`, `SYNONYM` and `TEXT_DEFINITION`; the preferred
+term's own description is a `SYNONYM`; descriptions that are not active are in the list;
+and **the edition holds two languages, `en` and `fr`**, so `FSN` alone does not pick one
+full name and the synonyms include French ones.
+
 ## To `message-judgement-version-3.md`
 
 1. **Versions.** Only version 1 of `judgement` is deployed (created 2026-12-04, with the

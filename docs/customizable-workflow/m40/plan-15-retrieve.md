@@ -28,7 +28,7 @@ The build is run by factoryctl as area 08 of build `m40`, on branch `m40-area-08
 
 **Tech Stack:** .NET 10, xUnit, NSubstitute, bUnit, Playwright. `System.Net.Http` (in the SDK; MIT) for a service. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/04-nodes-and-producers.md` §§ 2.5, 3.1, 3.3 to 3.5, 5, 6, 10, 11 and 12; `01-files-and-members.md` §§ 1.2, 7.7 and 17.3; `05-loops-functions-gates.md` § 2.1; `08-record-and-patient-data.md` §§ 5.2, 5.3, 7.3, 7.5, 8, 11 and 12.2; `producers.md`, rounds 4, 5, 6, 10 and 11 and the decisions of 2026-12-06; `design-rulings.md`, R4, R11, R39, R52, R74 to R76, R104, R114, R124 to R126, R130, R137 to R140, R154, R176 to R178, R196, R206, R221, R223, R224, R226, R227, R229 to R232, R235, R256, R321, R409, R483, R490, R503, R504, R506, R511 to R515, R517 to R520, R976, R980; `lookup-replies/reply-members.md` and `other-agent-replies-2026-12-28.md`; `package-questions.md`, P24, P27 and P32.
+**Spec:** `docs/customizable-workflow/m40/design-32/04-nodes-and-producers.md` §§ 2.5, 3.1, 3.3 to 3.5, 5, 6, 10, 11 and 12; `01-files-and-members.md` §§ 1.2, 7.7 and 17.3; `05-loops-functions-gates.md` § 2.1; `08-record-and-patient-data.md` §§ 5.2, 5.3, 7.3, 7.5, 8, 11 and 12.2; `producers.md`, rounds 4, 5, 6, 10 and 11 and the decisions of 2026-12-06; `design-rulings.md`, R4, R11, R39, R52, R74 to R76, R104, R114, R124 to R126, R130, R137 to R140, R154, R176 to R178, R196, R206, R221, R223, R224, R226, R227, R229 to R232, R235, R256, R321, R409, R483, R490, R503, R504, R506, R511 to R515, R517 to R520, R976, R980 to R982; `lookup-replies/reply-members.md` and `other-agent-replies-2026-12-28.md`; `package-questions.md`, P24, P27 and P32.
 
 ## Global Constraints
 
@@ -105,11 +105,12 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 | `term` | reply 2, `pt.term` | no | copied |
 | `full_name` | reply 2, `fsn.term` | no | copied |
 | `type` | `full_name` | no | the text inside the last pair of round brackets of `full_name`, as stated engine code: `Chest pain (finding)` gives `finding` (R519). A full name with no closing bracket at its end is an invalid reply |
-| `synonyms` | reply 2, the concept's `descriptions[]` | no; may be `[]` | the `term` of each description whose `active` is `true` and whose `type` is the synonym's word, in the reply's order, without the one equal to `term`. **The word `type` takes for a synonym is still waiting** (R980, below) |
+| `synonyms` | reply 2, the concept's `descriptions[]` | no; may be `[]` | the `term` of each description whose `active` is `true`, whose `type` is `SYNONYM` and whose `lang` is `en`, in the reply's order, without the one equal to `term` (R981). A `TEXT_DEFINITION` and a French description are never synonyms |
 | `is_active` | reply 2, the concept's `active` | no | copied |
 
 - **The member names of the two replies are confirmed** (R504; 2026-12-28). The list is the file `docs/customizable-workflow/m40/lookup-replies/reply-members.md`, written in planning from the other agent's reply, with names and types only. Task 1 copies it, and `ReplyMembersTests.TheMemberList_IsConfirmed` passes on it; the test still fails on a file that holds `MEMBERS-NOT-CONFIRMED`.
-- **One thing is still waiting: the literal words a description's `type` takes** for a synonym and for a full name (R980; `message-synonym-words.md`). The reply gave the member and not its words. The file's last section says so, and `ReplyMembersTests.TheSynonymWord_IsGiven` fails while that section stands: a **block** on those words only. Nothing else of this plan waits on them.
+- **The words of a description are given** (the other agent, 2026-12-28; `lookup-replies/reply-members.md`, "The words of a description"): `type` is `FSN`, `SYNONYM` or `TEXT_DEFINITION`; `lang` is `en` or `fr`. **The edition holds two languages,** so the map keeps English synonyms only (R981). `ReplyMembersTests.TheSynonymWord_IsGiven` passes when that section holds `SYNONYM`; it no longer blocks.
+- **The preferred term must be English** (R982): `pt.term` is the `term` of an active `SYNONYM` description of the concept whose `lang` is `en`. A reply where it is not is an invalid reply; the `invalid.reason` names `pt.term` and the rule, never the term. Test: `APreferredTermThatIsNoEnglishSynonym_IsAnInvalidReply`, on `search-french-preferred-term.json` and `bulk-load-french-preferred-term.json`.
 - **The order of reply 2 is not the order asked for** (measured by the other agent: fifty ids came back in another order). The map never relied on it: the candidates are written in the order of reply 1's ids, each found in reply 2 by its `conceptId`.
 - **A reply 2 that is an empty list** (the server's answer to a malformed id, with status 200) omits every id sent, so by the next rule it is an invalid reply for `snomed_search`.
 - **An id of reply 1 that reply 2 omits is an invalid reply.** The `invalid.reason` names the member and the rule, never the id.
@@ -166,7 +167,7 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 | D12 | New sentences are drafts until slice 6's review, each listed in the pull request: a node on a package's own format; an `onInvalid` on either kind; either kind inside a function; a `null` argument with no guard; a bare boolean in `expect.reproducible`; the start's five refusals (address missing, address not allowed, key, edition, no code for the entry); an empty value with `sentence: true`; one set of failure sentences naming the service by its entry's `title`. | part 04 §§ 3.1, 5.4, 10.5; K44 |
 | D13 | **Stubs.** An in-package test stubs a `retrieve` node under its row key in `outputs`, with the value; with no stub the test fails with S07-008's sentence. The offline harness has no address, key or edition setting and checks none. | R196 |
 | D14 | The Web draws a `retrieve` row with the node row it has, among the other leaf rows in run order (R515), and shows the service with its version and edition where it shows an agent's. `NodeRow31.razor:73` must not label a `retrieve` row as computed from model text unless its `dependsOn.model` says so. Nothing else is built for History (R25). | R25, R515 |
-| D15 | The hand-written replies live in the planning folder `docs/customizable-workflow/m40/lookup-replies/`: one search reply and one bulk-load reply for each of three invented terms, an empty search, and a bulk-load that omits an id. Every id is invented: it is `999` followed by digits, with a last digit that fails SNOMED's check digit (Verhoeff); every term is invented text. **They are written by the planning agent when the words of `type` are back** (R980); until then the folder holds `reply-members.md` alone, and Task 1's Step 2 blocks on the missing replies. `FixtureRepliesTests.EveryId_IsInvented` holds the id rule. Plan-16 uses the same rule for its recordings. Task 1 copies them, byte for byte. | R504, R523 |
+| D15 | The hand-written replies live in the planning folder `docs/customizable-workflow/m40/lookup-replies/`: one search reply and one bulk-load reply for each of three invented terms, an empty search, and a bulk-load that omits an id. Every id is invented: it is `999` followed by digits, with a last digit that fails SNOMED's check digit (Verhoeff); every term is invented text. **Written by the planning agent on 2026-12-28**, after the words of `type` came back (R980): `search-1`, `-2`, `-3` and `bulk-load-1`, `-2`, `-3` for three invented searches of one, two and three concepts; `search-empty`; `bulk-load-omits-an-id` (for `search-3`); and `search-` and `bulk-load-french-preferred-term` (R982). Between them they hold descriptions in both languages, a description that is not active, a `TEXT_DEFINITION`, acceptable synonyms, a concept that is not active, and bulk-load replies in an order other than the search's. A member whose words the other agent did not give, and that the engine never reads, holds the stand-in `STAND_IN`; every date is `20260101`. `FixtureRepliesTests.EveryId_IsInvented` holds the id rule. Plan-16 uses the same rule for its recordings. Task 1 copies them, byte for byte. | R504, R523 |
 | D16 | The example package of this pull request is `tests/Fixtures/Packages32/lookup-only/`, with one `retrieve` node. The second plan adds its own package, `findings-only/`, and one that holds both, `lookup-and-findings/`. | plan |
 
 ## Owner actions (not tasks)
@@ -196,7 +197,7 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 - Create: `tests/Fixtures/Catalogue32/lookup/` — the replies of D15 and `reply-members.md`, with `.gitattributes` (`* -text`); `tests/V32Scaffold/FixtureRepliesTests.cs`, `ReplyMembersTests.cs`
 
 - [ ] **Step 1:** Write the files. Run each repository's check script. Push; do not move a pin.
-- [ ] **Step 2:** Copy the replies and the member list in from the planning folder. Tests: `NoReply_HoldsAHostAKeyOrACarriageReturn`; `EveryId_IsInvented` (D15); `TheMemberList_IsConfirmed` — fails while the file holds `MEMBERS-NOT-CONFIRMED`, which is a **block** (the file is confirmed since 2026-12-28); `TheSynonymWord_IsGiven` — fails while the file's section "Not given" stands, a **block** on the words of `type` alone (R980); `EveryMemberTheMapReads_IsInTheList`. Full suite. Commit and push.
+- [ ] **Step 2:** Copy the replies and the member list in from the planning folder. Tests: `NoReply_HoldsAHostAKeyOrACarriageReturn`; `EveryId_IsInvented` (D15); `TheMemberList_IsConfirmed` — fails while the file holds `MEMBERS-NOT-CONFIRMED`, which is a **block** (the file is confirmed since 2026-12-28); `TheSynonymWord_IsGiven` — passes when the file's section "The words of a description" holds `SYNONYM` (R980); `EveryMemberTheMapReads_IsInTheList`. Full suite. Commit and push.
 
 ### Task 2: The catalogue's reader for both entry kinds, not called
 
@@ -291,8 +292,8 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 
 ## Not verified while planning (the builder reports, and stops where noted)
 
-- ~~The real shape of the two SNOMED replies.~~ **Given 2026-12-28** by the other agent, names and types only (`lookup-replies/reply-members.md`). Not given: the words of `type` (R980).
-- Which word marks a description as a synonym (R980; asked). ~~Whether the bulk-load reply keeps the order asked for.~~ **It does not** (measured by the other agent, 2026-12-28); the map does not rely on that order.
+- ~~The real shape of the two SNOMED replies.~~ **Given 2026-12-28** by the other agent, names and types only (`lookup-replies/reply-members.md`). The words of `type` and `lang` were given in a second read (R980).
+- ~~Which word marks a description as a synonym.~~ **`SYNONYM`** (the other agent, 2026-12-28). The language of the description that matches `pt.term` is asked again; R982 holds whatever the answer. ~~Whether the bulk-load reply keeps the order asked for.~~ **It does not** (measured by the other agent, 2026-12-28); the map does not rely on that order.
 - **The reply's size against the 1 MiB cap (D8), measured by the other agent:** about 23,000 bytes for each concept in this form of the route, 1,140,058 bytes for fifty ids. `snomed_search` asks for 5 concepts, so its second reply is about 115,000 bytes, well inside the cap. The lookup by ids is `plan-19`'s, capped at 25 ids a request (R976).
 - What the Web's node tree and diagram do with a kind they do not know (`Services/Provenance/V31/NodeTree31.cs`, `RunDiagram31.cs`); no throw was seen in the lines read. A throw is a **block**.
 - Whether `SnapshotTest.cs` and the harness's expected-differences code switch on a node's kind; a switch found there is added to Task 6 and listed.
@@ -329,3 +330,12 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 | The reply to `message-terminology-reply-shape.md` | The member names are confirmed and written in: `items[].conceptId`, the body member `conceptIds`, a reply 2 that is a list, `pt.term`, `fsn.term`, `active`, `descriptions[]` with `term`, `type`, `active`. R125's gate is passed (Owner action 1). The reply's order is not kept; an empty list is an invalid reply for `snomed_search`. The measured sizes are stated against D8's cap |
 | R980 | The words `type` takes are still waiting: one block on those words, `TheSynonymWord_IsGiven`; the hand-written replies of D15 are written by the planning agent when they are back |
 | R976 | The lookup by ids sends at most 25 ids in one request; it is `plan-19`'s |
+
+## Revisions (2026-12-28, after the words of a description)
+
+| Source | Change |
+|---|---|
+| The other agent's second read; R980 | The words of `type` and `lang` are given; `TheSynonymWord_IsGiven` no longer blocks |
+| R981 | A synonym is an active English `SYNONYM` description, other than the preferred term's |
+| R982 | A preferred term that is no active English synonym is an invalid reply, with a test |
+| D15 | The hand-written replies are written, in the planning folder, with what each holds |

@@ -6726,6 +6726,30 @@ where the text does not settle the question, on a separate throwaway agent that 
 deleted. `judgement`'s numbering is untouched, so plan 17's version is 2 and plan 23's is
 3. Plan 23's `anyOf` fallback and its block are gone. No ruling was needed. Not checked by the planning agent: any of the other agent's reads.
 
+### After the words of a description, two points, each as recommended (R981, R982)
+
+Ruled 2026-12-28. Facts, from the other agent's second read of one bulk-load reply of 50
+concepts, read only: `type` takes `FSN`, `SYNONYM` and `TEXT_DEFINITION`; the preferred
+term's own description is a `SYNONYM`; descriptions that are not active are in the list;
+the edition holds two languages, `en` and `fr`, and 45 of the 50 concepts have an active
+full name in each; the top-level `fsn.term` matched the English full name in all 50.
+Read: plan 15 took as synonyms every active description of the synonym's `type`; its
+search asks for English only; the detector's language is English only (R521). Not given:
+the language of the description that matches `pt.term`.
+
+- **R981. A synonym is a description that is active, whose `type` is `SYNONYM` and whose
+  `lang` is `en`,** other than the one equal to the preferred term. A `TEXT_DEFINITION` is
+  never a synonym.
+- **R982. The preferred term must be the `term` of an active English `SYNONYM`
+  description** of its concept; a reply where it is not is an invalid reply. The other
+  agent is asked which language that description had in the 50 concepts.
+
+The hand-written lookup replies (R504) are written in `lookup-replies/`: invented ids,
+each `999` and digits that fail SNOMED's check digit, invented English and French terms,
+and every case plan 15's map meets. Checked by a script: every id is of the invented
+form; the map's rules give the expected candidates for the three searches and refuse the
+reply that omits an id and the reply whose preferred term is French.
+
 The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10). A point
 about today's Markdig was told to the owner and is not written here. Not checked: 32's
 code; any host or browser behaviour; any dev or production fact; whether Durable restarts

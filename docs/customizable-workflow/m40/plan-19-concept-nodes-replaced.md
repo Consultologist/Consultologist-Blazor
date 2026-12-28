@@ -262,10 +262,10 @@ The sentence "You are connected to an MCP server for SNOMED concepts", the rule 
 
 ## Owner actions (not tasks)
 
-**Needed before this plan is approved (R580).** Two of the three are answered (2026-12-28); the first still waits on the other agent, and the words of `type` (R980) wait with it, through plan-15.
+**Needed before this plan is approved (R580).** Two of the three are answered (2026-12-28); the first still waits on the other agent (`message-text-writer-version.md`).
 
 1. `text_writer`'s new version number. Forward a message to the other agent: deploy `text_writer`'s new version with the instructions above and no tool, and report the number the service gave it (R489's pattern). It replaces `TEXT-WRITER-VERSION-NOT-DEPLOYED`.
-2. ~~The terminology reply's member names.~~ **Answered 2026-12-28:** `lookup-replies/reply-members.md`. Still asked: the words of a description's `type` (`message-synonym-words.md`, R980).
+2. ~~The terminology reply's member names.~~ **Answered 2026-12-28:** `lookup-replies/reply-members.md`. The words of a description's `type` were given the same day (R980; R981, R982 in plan-15).
 3. ~~The cap on ids.~~ **Ruled 2026-12-28:** 25 (R976), from the measured reply for fifty ids.
 
 **Then:**

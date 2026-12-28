@@ -1872,7 +1872,7 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R980. **All forty-seven
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R982. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1950,7 +1950,12 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   plan 19's first owner action; the agent had told the owner that question was already
   asked, and no message for it existed. The strict-mode check is back: both schema forms are accepted and
   `null` is answered, on a throwaway agent that is deleted; `judgement`'s numbering is
-  untouched, and plan 23's fallback and its block are gone. Committed and pushed.
+  untouched, and plan 23's fallback and its block are gone. Committed and pushed. The synonym words are back
+  (a second read): `type` is `FSN`, `SYNONYM` or `TEXT_DEFINITION`, and the edition holds
+  English and French. **R981, R982:** synonyms are English only, and a preferred term that
+  is no English synonym is an invalid reply. The agent wrote the hand-written lookup
+  replies (R504) and lifted plan 15's last block. Plan 19 waits only on the text-writer
+  version. Committed and pushed.
 - **The advisory** (R752) was drafted in conversation on the owner's word. Opening it
   through the API was refused: the session's token lacks the permission. The owner opened
   it by hand the next day (GHSA-h7f9-8vrm-g8h3).
