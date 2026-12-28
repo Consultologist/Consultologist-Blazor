@@ -97,7 +97,7 @@ The runbook is in `plan-46`. This plan's own:
 
 - [ ] **Step 1:** Failing tests: Review Focus 1, with a fictional signature that holds a grid table; `ACardRenderedAlone_PreviewsAt31`. Review Focus 2's guard is listed and left as it is.
 - [ ] **Step 2:** Implement. Run; full suite; `run-e2e.sh`.
-- [ ] **Step 3:** Open the pull request into `m40-build`. It says: Task 2 is blocked until the sitting, if it is; and D2. Commit.
+- [ ] **Step 3:** Open the pull request into `m40-build`. It says: Task 2 is blocked until the sitting, if it is; and D2. **It also reports what the Web on `main` before Milestone 40 shows for a 32 package and a 32 job** (R986), since a tab open since before the runbook's step 4 keeps that Web: the builder runs `plan-01`'s three Web tests (Task 12: `A32Package_OpensReadOnly`, `A32Input_IsDrawnFromItsFormat`, `A32Run_ShowsItsRecord`) against `main`'s Web in a scratch worktree, changing nothing there, and lists each result. A failure is reported to the owner, not patched. Commit.
 
 ### Task 2: The ruled wordings applied
 
@@ -164,3 +164,4 @@ The parameter `PreviewSpecVersion`; the columns `Ruling` and `Ruled wording` and
 | R945 | `plan-46` is built last; a Task 2 merged after it is taken in by its runbook's step 6. This plan cites the runbook's steps 3, 6 and 10 |
 | The other findings of the fourth read | None bears on this plan |
 | R961 | The two contract releases this plan is placed against keep their steps (3 and 10); only the provenance contract's numbers changed, which this plan does not name |
+| R986 | Task 1's pull request reports what `main`'s Web before Milestone 40 shows for a 32 package and a 32 job, by `plan-01`'s three Web tests run against it (`plan-46`, step 13 and "Not verified") |

@@ -6768,8 +6768,37 @@ on dev (the other agent's telemetry read).
   the retry is a change of its own to shared code in use, outside Milestone 40; it is not
   planned. Plan 19's R580 points are all answered.
 
-The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10). A point
+The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10); asked of the other agent by R984. A point
 about today's Markdig was told to the owner and is not written here. Not checked: 32's
 code; any host or browser behaviour; any dev or production fact; whether Durable restarts
 an instance scheduled twice (plan 34 blocks on it); whether a builder's guard will match
 the measured one.
+
+### How the Web deploys, three points, each as recommended (R984 to R986)
+
+Read for it (2026-12-28; `.github/` not opened): the engine's production deploy is
+release-driven (`main_canada-east-ai-function.yml`) and dev's is by hand
+(`docs/CONFIGURATION.md`, Environments); the Function App deploys only on
+`src/Consultologist.Api/**` and the Web's deploy ignores api, tests, docs and markdown
+(`AGENTS.md`); the Web writes its commit into its build and Profile shows it beside the
+engine's (`CONFIGURATION.md`, `Build:Commit`, #412); an open tab keeps the old Web until
+its user clicks Reload (`CONFIGURATION.md`, "How a new build reaches an open tab"). Not
+written anywhere the agent may read: what starts the Web's production deploy, and whether
+the release workflow drains and resumes by itself.
+
+- **R984. The workflows are read by the other agent, not the planning agent.** The
+  planning agent writes `message-web-deploy.md` (four read-only questions: the Web's
+  trigger and paths, the release's drain, anything else that deploys, deploys by hand);
+  the owner forwards it, and the answers are written into plan 46's steps 4, 11, 13 and
+  14. Basis: the facts are in files the planning agent does not open; the agent's
+  judgement.
+- **R985. Steps 4 and 11 check the Web's commit.** In a freshly loaded tab, Profile shows
+  the Web's full commit as the merge commit of that step, and at step 4 the engine's as
+  the release's. Basis: read (#412); no new code.
+- **R986. A tab open since before step 4 keeps the old Web,** so R825's order holds only
+  for tabs loaded since; step 13 says so and nothing forces a reload. What that Web shows
+  for a 32 package and a 32 job is not verified: `plan-45`'s Task 1 reports it, by
+  `plan-01`'s three Web tests run against `main`'s Web. Basis: read (#412, D10); not tried.
+
+The decisions that rest on the reply wait for it: where the Web reaches production,
+whether R825's order holds, and whether step 4's own drain is numbered.

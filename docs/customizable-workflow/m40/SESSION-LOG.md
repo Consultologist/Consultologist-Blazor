@@ -1872,7 +1872,7 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R983. **All forty-seven
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R986. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1885,8 +1885,12 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   `m40-planning` into `main`; the sentences sitting (R85, R760), where the refusal below
   32 has two candidate wordings in one row (R839), held last, before plan 45's Task 2; to
   confirm R683's condition before R250's step is called done. The agent's recommended
-  first step, not ruled: settle how the Web deploys.
-- **Messages still to go:** `message-synonym-words.md` item 6 (in which language the
+  first step, not ruled: settle how the Web deploys. **R984 to R986** (2026-12-28): the
+  workflows are asked of the other agent (`message-web-deploy.md`, not yet forwarded);
+  steps 4 and 11 check Profile's two commits; a tab open since before step 4 keeps the
+  old Web, and `plan-45`'s builder reports what it shows for 32. Where the Web reaches
+  production, R825's order and step 4's own drain wait for the reply.
+- **Messages still to go:** `message-web-deploy.md` (R984; to forward now); `message-synonym-words.md` item 6 (in which language the
   description matching `pt.term` is; asked, not answered; blocks nothing);
   `message-judgement-version-2.md`, sent only once plan 17 is approved and its contracts
   task has pushed the file; `message-judgement-version-3.md` item 3, only on the owner's
