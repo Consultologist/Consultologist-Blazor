@@ -1937,8 +1937,8 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   account id for the log-line rule; the pipelines' point is an ordinary public issue,
   posted on the owner's word as #1619 (measured first: the fault is in Markdig 0.41.3 and
   not in 1.8.0); the owner opened the advisory by hand on 2026-12-28, as the private draft
-  GHSA-h7f9-8vrm-g8h3 (the id only is written here). Its fix is a change of its own in
-  shared code, not yet planned or scheduled. Calls of 2026-12-28 to outside
+  GHSA-h7f9-8vrm-g8h3. Its fix, a change of its own in shared code, is recorded under
+  **The advisory** below. Calls of 2026-12-28 to outside
   services: three searches of Microsoft's public documentation, nothing else. Reports are in `/home/factory/Projects/M40/scratch-fourth-read/`.
 - **The other agent's replies** (2026-12-28, forwarded by the owner) are recorded in
   `other-agent-replies-2026-12-28.md` and `lookup-replies/reply-members.md`. **R976 to
@@ -1963,6 +1963,20 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
 - **The advisory** (R752) was drafted in conversation on the owner's word. Opening it
   through the API was refused: the session's token lacks the permission. The owner opened
   it by hand the next day (GHSA-h7f9-8vrm-g8h3).
+  **The fix** (2026-12-28, on the owner's word; the one exception to "no code" until
+  building starts, outside Milestone 40): email intake now passes mail from outside the
+  tenant on `dmarc=pass` alone. SPF and DKIM passing for some other domain no longer pass
+  a message, and `dmarc=bestguesspass`, `none` and `temperror` are refused. A domain with
+  no DMARC record cannot use email intake; all four account domains publish one
+  (`p=none` for two, `p=quarantine` for two; a DMARC policy does not change the header's
+  `pass` or `fail`). The change is in `EmailAuthenticationResults.Passes`, its tests,
+  `docs/ASYNC_DELIVERY.md` and `docs/CONFIGURATION.md`. The full Api suite passed (13,016
+  tests). This session could not reach the advisory's private fork: the global git
+  rewrite rule sends that address to the main repository's deploy key, and the token
+  cannot see the fork. The owner merged the fix through PR #1620 (`0bf80fcc`, the same
+  tree as the agent's commit), released v2026.12.5, and published the advisory at
+  23:23 UTC with v2026.12.5 as its patched version. The agent did not check the Function
+  App's deploy. Its worktree and branch were then removed.
 - **Owed by the agent, on the owner's word:** the real publish of `example-nested-note` at 32 when a 32 publisher exists
   (R136); the extraction check in the next session (R263). The sixteen converter recordings (R380) and the detector's (R505) are made; nothing is
   owed under either.
