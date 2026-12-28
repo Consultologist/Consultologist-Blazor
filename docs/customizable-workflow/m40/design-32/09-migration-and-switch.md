@@ -1780,7 +1780,15 @@ the release, with `tries_spent` as a reason word (R964); R949's wider reach and 
 to the other agent (R965); six choices of the formatter's plans (R966); the guard written
 on a heading node (R967); three stated costs (R968); five readings (R969); a history line
 of its own for a 5 to 30 job that Resume ends (R970); the owner opens the content
-repository's draft pull request (R971); and no fifth read of whole plans (R972).
+repository's draft pull request (R971); and no fifth read of whole plans (R972). Then the
+other agent's replies of 2026-12-28 (`../other-agent-replies-2026-12-28.md`) and R976 to
+R980: at most 25 ids in one lookup (R976, closing R564); the third package in use is an
+account's own, republished at a model swap like any other and reaching 32 only by its
+owner's import and publish (R977, closing R780 and R820); the last step deletes only the
+two agents the engine uses, of thirteen that carry the tool (R978); dev refuses below 32
+before production's last step (R979); the words of a description's `type` are asked again
+(R980). No stored rule in production uses arithmetic; no job is in flight; no account
+holds a stored pin on public `test/general`, which is in use through the default.
 
 ### 9.3 The six slices as they now stand
 
@@ -1825,6 +1833,12 @@ slice and refused in production until the last (`producers.md`, round 10; `triag
 ## 10. The operator's door, and going back
 
 ### 10.1 The bulk publish door
+
+- **Ruled 2026-12-28 (R977):** production's third package in use is an account's own (its
+  full name starts with `acct-`, and it is held in an account's registry; the note of
+  2026-12-24 had left the prefix off). The door republishes it at a model swap as it does
+  any account's package. It reaches 32 only when its owner asks, by importing and
+  publishing it; the door migrates nothing. R780 and R820 are closed.
 
 - **32 has one operator door of its own: a bulk publish** (`migration-round.md`, A9). It is
   built in slice 6 (`plan-01-scaffold.md`, the stale list).
@@ -2054,6 +2068,18 @@ sentence, and by P25 its next job is refused.
   (R970); the owner opens the content repository's draft pull request, for which the
   build runbook has no row (R971); going back accepts any 32 version of the same package
   (R969).
+- **As the other agent read production on 2026-12-28**
+  (`../other-agent-replies-2026-12-28.md`): four accounts and three stored pins,
+  `general@latest` twice and one exact pin on an account's own package; one account with
+  no pin; the default is the exact version `test/general@v2026.12.1`; no job in flight,
+  scheduled or parked. So no account holds a stored pin on public `test/general`, which
+  is in use through the default alone: the runbook's step 22 moves no pin for it and step
+  24 moves the default. The runbook stays 36 steps. **Ruled the same day (R977 to R979):**
+  the one account's own package reaches 32 by its owner's import and publish, and steps 30
+  and 33 hold the last step until it has; step 35 deletes only the two agents the engine
+  uses, the owner deciding the other eleven that carry the tool before the MCP app is
+  stopped; steps 31 and 32 are done on dev before production's step 35. These are a day's
+  facts, read again at step 2.
 
 What a clinician sees at the switch: nothing, until the package their account runs is published
 at 32. An account pinned to a public package moves to the 32 version in that step
@@ -2081,7 +2107,17 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
   brought forward. Before it, the one account's own 31 package in use is migrated on request
   (A8). After it, the two deployed agents that carry the tool are deleted from the model
   service, the MCP app is stopped, and `Terminology__InfoUrl` is unset; the SNOMED server
-  stays. So by the end of Milestone 40 no agent has a tool. **The step ends the way back to
+  stays. **Ruled 2026-12-28, after the other agent's read** (`design-rulings.md`, R977 to
+  R979): the one account's own package is `acct-<root>/test/general/general`, and it
+  reaches 32 by its owner's import and publish; until it has, the step is not taken.
+  Thirteen agents' latest versions carry the tool, not two: the step deletes only the two
+  the engine uses (`test-json` and `concept-extraction`), and the other agent lists the
+  other eleven for the owner to decide before the MCP app is stopped, since stopping it
+  breaks every one. The dev app calls through the same two agents, so dev refuses jobs
+  below 32, and has waited out its own, before production's step. On the deployed build
+  `Terminology__InfoUrl` has one reader, which stamps the edition and the server's build
+  on every record; what reads it at 32 is still `../plan-47-refusal-below-32.md`'s to
+  read. So by the end of Milestone 40 no agent has a tool. **The step ends the way back to
   31,** which rested on 31 still running (A9; `design-rulings.md`, R161), so it is taken only
   when the owner says 32 has run long enough; no number of days is fixed. The rest of #1450
   stays in Milestone 41: refusing publish at old versions, removing the old load paths, and

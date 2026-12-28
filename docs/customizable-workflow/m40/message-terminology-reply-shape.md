@@ -1,6 +1,6 @@
 # Message for the other agent: the terminology server's reply shape, and R125's gate
 
-**Written 2026-12-26 by the planning agent, for the owner to forward.** Not sent. It asks
+**Written 2026-12-26 by the planning agent, for the owner to forward.** **Forwarded and answered on 2026-12-28:** the gate is passed, the member names and types are in `lookup-replies/reply-members.md`, and the cap on ids is ruled at 25 (R976). One thing the answer did not give, the literal words a description's `type` takes, is asked in `message-synonym-words.md` (R980). The text below is the message as it was sent. It asks
 for facts only the agent with the server's key can give (`design-rulings.md`, R504, R506).
 The planning agent has no key and makes no request to the server beyond its one public
 route.

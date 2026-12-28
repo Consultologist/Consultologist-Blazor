@@ -29,6 +29,10 @@ has pushed it. It is a copy of `agents/judgement.yaml` with three changes:
 1. Deploy the file as a new version of the `judgement` agent in the model service, with no
    tool attached and the same model as version 1.
 2. Report the version number the service gave it, and confirm that version 1 still answers.
+   (Your read of 2026-12-28: only version 1 is deployed and the service numbers in
+   sequence. This deployment comes before the third version's, so that it is 2. If a
+   throwaway version made for another check has used a number, say which number this one
+   got.)
 3. Report the exact bytes' SHA-256 of the definition file you deployed, so it can be
    compared with the hash the catalogue records.
 

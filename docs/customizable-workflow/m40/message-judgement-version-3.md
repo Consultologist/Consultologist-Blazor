@@ -12,11 +12,15 @@ of it, beside version 1 (which 31 uses) and version 2 (area 09's, with `evidence
 
 1. **Now, a fact only.** What number would the next version of the `judgement` agent get in
    the model service? Is version 2 deployed yet, and under which number? Make read requests
-   only.
+   only. **Answered 2026-12-28** (`other-agent-replies-2026-12-28.md`): only version 1 is
+   deployed; the service numbers versions in sequence, so the next one made is 2 whichever
+   file it comes from. Area 09's version is therefore deployed before this one.
 2. **A check, on fictional text only.** Does the service accept, in an agent's built-in
    strict schema, a member written as `"type": ["boolean", "null"]`? If not, does it accept
    `"anyOf": [ { "type": "boolean" }, { "type": "null" } ]`? Say which you tried and the
    status of each. A throwaway agent version made for this check is deleted afterwards.
+   **Being run on the owner's word, given 2026-12-28.** Also say which number the service
+   gives the next version after the throwaway one is deleted.
 3. **Later, on the owner's word, once the contracts are merged:** deploy the third version
    from `agents/v32/definitions/judgement@3.yaml` in `consultologist-agents`, and say the
    version number it became. Versions 1 and 2 stay deployed. The file differs from version

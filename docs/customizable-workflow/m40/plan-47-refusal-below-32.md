@@ -8,7 +8,7 @@
 
 Area 20 is four pull requests (R813): `plan-44-public-pins-and-packages.md`, `plan-45-wordings-and-profile-preview.md`, `plan-46-lists-contracts-and-release.md` and this plan. **The owner's runbook is in `plan-46`;** this plan builds what its section *The last step* needs.
 
-R250 adds a last step to Milestone 40, after the switch and on the owner's word: no job starts below 32; the one account's own 31 package is migrated first, on its request; the two agents with the tool are deleted; the MCP app is stopped. R683 hangs a condition on it: real patient data is not processed until that step is done and no 31 job can start.
+R250 adds a last step to Milestone 40, after the switch and on the owner's word: no job starts below 32; the one account's own 31 package is migrated first, on its request (R977: its owner imports and publishes it); the two agents the engine uses that carry the tool are deleted, the other eleven that carry it being the owner's to decide (R978); dev refuses below 32 first (R979); the MCP app is stopped. R683 hangs a condition on it: real patient data is not processed until that step is done and no 31 job can start.
 
 This plan builds the first part: **a setting that makes the engine refuse a job below 32, on every way a job can start.** The rest of the step is the owner's and the other agent's.
 
@@ -24,7 +24,7 @@ The branch is written as `m40-area-20d`, into `m40-build`; the name is not check
 
 **Tech Stack:** .NET 10, Azure Functions isolated worker, Durable Functions, Blazor WebAssembly, xUnit, NSubstitute, bUnit, Playwright. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/09-migration-and-switch.md` § 12; `08-record-and-patient-data.md` § 13; `design-rulings.md` R141, R250, R683, R818, R819, R821, R824, R830, R162, R833, R837 to R839, R863, R883, R913, R921, R941 to R943, R945; `package-questions.md` P25; `migration-round.md` A8. Also `design-rulings.md`, R970.
+**Spec:** `docs/customizable-workflow/m40/design-32/09-migration-and-switch.md` § 12; `08-record-and-patient-data.md` § 13; `design-rulings.md` R141, R250, R683, R818, R819, R821, R824, R830, R162, R833, R837 to R839, R863, R883, R913, R921, R941 to R943, R945, R977 to R979; `package-questions.md` P25; `migration-round.md` A8. Also `design-rulings.md`, R970.
 
 ## Read for this plan (2026-12-27)
 
@@ -58,6 +58,8 @@ The branch is written as `m40-area-20d`, into `m40-build`; the name is not check
 | Create asks the shared route `WorkflowPackages/Current` for the account's package, and 31's start checks from frozen code | read, `Workflow/WorkflowPackages.cs:64-66`; `V31/V31StartChecksRoute.cs:34, 65` |
 | An email sender who is refused gets a reply built from the start's sender-safe detail | read, `Email/EmailIntakeProcessor.cs:405` |
 | `Terminology__InfoUrl` is read by the terminology attestation, which the 5 to 30 path calls at two places | read, `Workflow/TerminologyAttestation.cs:28, 41`; `ConsultGenerationJobStarter.cs:1121, 1781` |
+| On the deployed build one thing reads `Terminology__InfoUrl`: `TerminologyAttestationClient`, with which the job starter stamps the edition and the server's build on every record, cached sixty minutes. Its value is the MCP app's public terminology route, so the stamp stops with the app. What reads it on a 32 job's path is still Task 4's to read, with its block (R821) | the other agent's read of 2026-12-28 (`other-agent-replies-2026-12-28.md`); not checked by the planning agent |
+| Production holds no job in flight, scheduled or parked at any specVersion, and 13 agents' latest versions carry the SNOMED tool, two of them the engine's (`test-json`, `concept-extraction`). The dev app calls through the same two | the same read |
 
 ## Global Constraints
 
@@ -278,3 +280,4 @@ The runbook is in `plan-46`, its section *The last step*. This plan's own: none 
 | R945, which changes R833 | Built before `plan-46`, which is built last; "Ending 31" is created here. D9, D13 |
 | `plan-46`'s runbook, now thirty-six steps | The steps this plan cites are 32 (the wait), 34 (R683 confirmed) and 35 (the deletion), where it said 31, 33 and 34 |
 | R970 | A job below 32 that Resume ends gets a history line of its own, a draft for the sitting, in place of "No document applies"; `FailBeforeStart`, one test, one more row of `sentence-review.md`; the *Not verified* line is gone |
+| The other agent's replies (2026-12-28); R977 to R979 | Two fact rows: what reads `Terminology__InfoUrl` on the deployed build, no job in flight, thirteen agents with the tool. The Context names R977, R978 and R979; Task 4's read at 32 and its block are unchanged |

@@ -117,7 +117,7 @@ The build is run by factoryctl as area 09 of build `m40`, on branch `m40-area-09
 ## Owner actions (not tasks)
 
 1. (Done: the three open points are ruled, R547 to R549.)
-2. **Have the other agent deploy `judgement` version 2** in the model service from `agents/v32/definitions/judgement@2.yaml`, once this plan's contracts are merged, and say which service version it became. Version 1 stays deployed for 31 and for 32 packages pinned to it. The planning agent writes the message.
+2. **Have the other agent deploy `judgement` version 2** in the model service from `agents/v32/definitions/judgement@2.yaml`, once this plan's contracts are merged, and say which service version it became. Version 1 stays deployed for 31 and for 32 packages pinned to it. The planning agent writes the message. **The order matters** (the other agent's read, 2026-12-28): only version 1 is deployed today, and the service numbers an agent's versions itself, in sequence. So this plan's file becomes 2 only if it is deployed before `plan-23`'s, which then becomes 3. This deployment comes first; if the service gives another number, the catalogue's entry takes the number given and the pull request says so.
 3. Approve the plan once it is on `main`: `sudo factoryctl add area m40 09`, then `sudo factoryctl add plan m40 09 <this file's path>`.
 4. Create area 09's issue (`M40 build, area 09: quoted, the evidence list and expect.reads`, label `m40-area`).
 5. After the merge and the deployment: deploy dev, publish the raised fixtures again, and run the live check of Task 7 on a fictional note.
@@ -317,3 +317,9 @@ One task, by D19.
 |---|---|
 | The across-plans read, finding 1; R960 | D16: steps 37 and 41 run after step 39 and before the derived-members step, not after 59b; a test of the step list holds it |
 | The across-plans read, finding 7 | The record `SourceLeaf` is renamed `QuoteSourceLeaf`: the copied model has a public `SourceLeaf` (`V31/SourceModel.cs:112`), and two public types of one name in the format library would not compile in one namespace and would be ambiguous across two. No other plan names this record |
+
+## Revisions (2026-12-28, after the other agent's replies)
+
+| Source | Change |
+|---|---|
+| The reply to `message-judgement-version-3.md`, point 1 | Only version 1 of `judgement` is deployed and the service numbers versions in sequence: Owner action 2 says this plan's version is deployed before `plan-23`'s |

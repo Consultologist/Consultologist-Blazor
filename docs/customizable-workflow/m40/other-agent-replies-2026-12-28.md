@@ -1,0 +1,71 @@
+# The other agent's replies of 2026-12-28
+
+Four of the planning agent's messages were forwarded by the owner on 2026-12-28. The other
+agent answered them reading only and changed nothing. No reply holds an account id or any
+terminology content. This file records the facts; the rulings they lead to are in
+`design-rulings.md`.
+
+## To `message-switch-facts.md`
+
+1. **Pins.** Four accounts. Three have a stored pin (the account setting
+   `consult.workflowPackage`): `general@latest` twice, and
+   `acct-<root>/test/general/general@v2026.12.1` once, an exact version. One account has
+   none: a personal, unverified account, which resolves to the default.
+2. **The default.** `WorkflowPackages__Default` is `test/general@v2026.12.1`. The operator
+   list names two accounts, and each has its own pin, `general@latest`, which resolves to
+   `v2026.12.1`.
+3. **Jobs.** None is in flight, scheduled or parked, at any specVersion. All 205 indexed
+   jobs are finished: 187 completed, 11 failed, 7 cancelled. No orchestration is
+   unfinished; the 115 entities the store shows as running are job-state entities, which
+   always read so. Eleven jobs were ever scheduled for later; the latest time was
+   2026-11-08. No drain state and no parked-job blob exists. The index does not record a
+   job's specVersion.
+4. **The SNOMED tool.** **Thirteen** agents' latest versions carry it, not two. The
+   engine's catalogue uses two of them: `test-json` version 48 (format `prose`) and
+   `concept-extraction` version 1 (format `concept_list`). The other eleven are test and
+   spike agents the catalogue does not name. `judgement`, `classification` and
+   `custom-json` do not carry it. **Callers, the last thirty days:** the MCP app's request
+   log shows 2,473 tool calls and 29 reads of the public terminology route. It records no
+   caller address, so calls were matched to job run times within two minutes: all 2,473
+   fall inside a job, 578 inside production jobs and 1,895 inside dev-app jobs. The dev
+   app shares the model endpoint and the agents, so it is a second caller through the same
+   two agents. No call fell outside every job.
+5. **`Terminology__InfoUrl`.** One thing in the deployed engine reads it:
+   `TerminologyAttestationClient`. The job starter uses it to stamp the edition and the
+   server's build on every record, cached for sixty minutes. Its value is the MCP app's
+   public terminology route.
+6. See the next section.
+7. **Arithmetic.** All 182 stored versions were read, at specVersions 1 to 31. **No rule
+   uses arithmetic.** At 31 every rule uses only `var`, `===`, `!==`, `!`, `in`, `>`,
+   `>=`, `and`, `or`, `if` and `terms_subset`. The 46 `min` and `max` keys found are
+   loops' limit members, not operations.
+
+## To `message-third-package-storage.md`
+
+1. **Where it is stored:** an account's registry. **Its full name starts with `acct-`:**
+   `acct-<root>/test/general/general`. The note of 2026-12-24 left the account prefix off.
+   So today's `acct-` rule does class it as an account's own.
+2. **Its ownership row** exists, recorded 2026-12-06. Its owner is the account that pins
+   it. Only the engine's two publishers write that table. The package carries
+   `migration-report.json`, so the engine's 31 migration publish wrote it, not the content
+   repository's CI.
+3. **The pin as stored:** `acct-<root>/test/general/general@v2026.12.1`.
+4. **Other packages in use:** none outside that rule. The others in use are
+   `general@latest` and the default `test/general@v2026.12.1`, both in the content
+   repository.
+
+## To `message-terminology-reply-shape.md`
+
+The member names and types, the request's body, the server's three behaviours and the
+sizes are in [`lookup-replies/reply-members.md`](lookup-replies/reply-members.md).
+
+## To `message-judgement-version-3.md`
+
+1. **Versions.** Only version 1 of `judgement` is deployed (created 2026-12-04, with the
+   schema members `answer` and `reason`). Version 2 is not deployed. **The service numbers
+   versions itself, in sequence,** so the next version created is 2 whichever file it
+   comes from. No deleted version shows.
+2. **Whether strict mode takes an `answer` that may be `null`:** not done in this reply. It
+   needs a throwaway agent version made and deleted in the model service, which is a
+   write. The owner gave the word on 2026-12-28; the result is added here when it is back.
+3. Nothing was deployed.

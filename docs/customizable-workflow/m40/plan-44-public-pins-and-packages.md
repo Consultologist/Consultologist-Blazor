@@ -21,7 +21,7 @@ Most of area 20 is the owner's work. A builder writes code, scripts, tests and d
 
 The branch is written as `m40-area-20`, into `m40-build`; the name is not checked against factoryctl. The build's runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, that runbook wins.
 
-**Not this plan's:** any deploy, setting, tag, drain, publish or pin move on dev or in production; the bulk publish door (`plan-40`); the lists and contracts (`plan-46`); the refusal (`plan-47`); how the one account's own 31 package reaches 32 (R820, after the other agent's reply).
+**Not this plan's:** any deploy, setting, tag, drain, publish or pin move on dev or in production; the bulk publish door (`plan-40`); the lists and contracts (`plan-46`); the refusal (`plan-47`); how the one account's own 31 package reaches 32: its owner imports and publishes it when its owner asks (R977, which closes R820).
 
 **Goal:** before the switch the owner can read every account's pin in one list; at the switch each exact pin on a public package follows its package from 31 to 32; and from the same record each pin the switch wrote can be set back, a stored `latest` pin among them.
 
@@ -29,7 +29,7 @@ The branch is written as `m40-area-20`, into `m40-build`; the name is not checke
 
 **Tech Stack:** .NET 10, Azure Functions isolated worker, xUnit, NSubstitute; file-based C# scripts; python3 inside `scripts/show-active-jobs.sh`. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/09-migration-and-switch.md` §§ 2, 10.2, 11.2; `design-rulings.md` R30, R60, R161, R768, R774, R780, R810 to R815, R820, R826 to R828, R831, R832, R834, R836, R841, R861, R869, R870, R885, R893, R894, R913, R914, R916; `migration-round.md` A8, A9, A19. Also `design-rulings.md`, R969, R971.
+**Spec:** `docs/customizable-workflow/m40/design-32/09-migration-and-switch.md` §§ 2, 10.2, 11.2; `design-rulings.md` R30, R60, R161, R768, R774, R780, R810 to R815, R820, R826 to R828, R831, R832, R834, R836, R841, R861, R869, R870, R885, R893, R894, R913, R914, R916; `migration-round.md` A8, A9, A19. Also `design-rulings.md`, R969, R971, R977; `other-agent-replies-2026-12-28.md`.
 
 ## Read for this plan (2026-12-27)
 
@@ -53,7 +53,7 @@ The branch is written as `m40-area-20`, into `m40-build`; the name is not checke
 | Three of the thirteen (`example-macros`, `example-macros-warnings`, `example-nested-note`) do not publish at 31; their newest public version is at 30 | read, `plan-39`, its facts table |
 | A version published by the content repository carries no migration report | searched, `scripts/check-workflow-package-v31.cs`, `scripts/stamp-workflow-package.cs` |
 | The jobs script names the 5 to 30 and 31 orchestrators only | read, `scripts/show-active-jobs.sh:94-95`; its test is `tests/Scripts/ShowActiveJobsTests.cs` |
-| Production had 4 accounts and 3 distinct pins on 2026-12-24: two on `general@latest`, one exact on `test/general`, one on a copy of its own. **So no account held an exact pin on `general`** | the other agent's read (`design-rulings.md`, about lines 2239 to 2281); not checked by the planning agent |
+| Production has 4 accounts and 3 stored pins (read 2026-12-28): `general@latest` twice, and one exact pin on an account's own package, `acct-<root>/test/general/general@v2026.12.1`. The fourth account has no pin and resolves to the default, `WorkflowPackages__Default` = `test/general@v2026.12.1`. **So no account holds a stored pin on `general` at an exact version, and none holds a stored pin on public `test/general`:** it is in use through the default alone. The read of 2026-12-24 had been taken to mean one exact pin on `test/general` and one on a copy; it was one pin, on the account's own package | the other agent's reads (`other-agent-replies-2026-12-28.md`); not checked by the planning agent |
 | 31's restore script takes the operator's bearer token from the environment variable `ACCESS_TOKEN` | read, `scripts/restore-pins-v31.cs:7` |
 | A 32 job is refused at its start when the host serves another model version, service edition or detector than its package pinned; `plan-40` names that test "a version for this engine" and calls the starter's own function for it on a stored `resolve.json` | read, `plan-13-catalogues-and-using.md`, D9; `plan-15`; `plan-16`; `plan-40-republish-door.md`, "A version for this engine" (R861) |
 | The content repository's CI stamps a public version with its own copy of the check script and catalogues | read, `plan-39-last-steps-and-proof.md`, its readers table |
@@ -120,7 +120,7 @@ Both sit under the operator gate, in shared code, and answer `Cache-Control: no-
 - **A pin on an older version of a public package has no pair.** The list shows it, and it is left for the owner.
 - **A stored `latest` pin gets no forward write.** It follows the registry's pointer by itself.
 - **The operator's own pin is moved like any other exact pin** (R834).
-- **An account's own package is always `refused`.** What counts as an account's own is the registry's answer; the reply to `message-switch-facts.md` decides whether the third package in use is one (R780).
+- **An account's own package is always `refused`.** What counts as an account's own is the registry's answer. The third package in use is one (the reply of 2026-12-28; R977): its full name starts with `acct-` and it is held in an account's registry. The route moves no pin on it, and it reaches 32 by its owner's import and publish.
 - **The three example packages with no 31 version have a pair by the same rule** (R828): `from` is each one's newest version below 32, which is its 30 version, and `newestBelow32` shows it. On `latest` they go from 30 to 32 with the tag; no account uses them by the other agent's read. (This line said "have no pair" until the fourth read, against rule 2 above.)
 - **The route holds R828's guard; the script holds R812's.** The route cannot know what the switch wrote. The script sends a `back` entry only for a row of its own record.
 - **The walk over accounts is this plan's own,** in shared code: `IAccountStore.ListAsync`, as pin health uses it. It does not use `plan-40`'s door, which sits under `V32/` behind admission and lists only packages at 32. **The two doors do different things and neither replaces the other:** `plan-40`'s publishes a new version of an account's own package and, since R894, says for each listed version whether it is for this engine, answering `nothing to do` for a public version that is its package's latest and is for this engine; this route publishes nothing and moves pins on public packages only. They share one thing, the start check's function (R861, R893, R913).
@@ -188,7 +188,7 @@ No step cancels a scheduled 32 job. The release document says so (`plan-46`).
 
 The runbook is in `plan-46`. This plan's own:
 
-1. **Before Task 1 starts:** forward `message-switch-facts.md` and give the builder the reply. Task 1 is blocked without it (R780, R820).
+1. ~~**Before Task 1 starts:** forward `message-switch-facts.md` and give the builder the reply.~~ **Done 2026-12-28:** the reply is `other-agent-replies-2026-12-28.md`, in the planning folder, and Task 1 no longer waits on it (R977).
 2. **In the content pull request:** name each package's 32 version; merge it and tag as `plan-46`'s runbook orders (R914, R948): merged at step 18; the eleven examples tagged at step 19, before the second drain; `test/general` at step 22 and `general` at step 23, inside it.
 3. **The owner opens the draft pull request in `consultologist-workflows`** (R971; D19), from what Task 3 hands over: the thirteen packages at 32 as a folder in the engine's pull request, with the script that made them. The build's runbook names three other repositories a session may push to, and `consultologist-workflows` is not one.
 
@@ -207,7 +207,7 @@ The runbook is in `plan-46`. This plan's own:
 
 ### Task 1: The list and the move, unwired
 
-**Blocked until the owner gives the reply to `message-switch-facts.md`.** How the third package in use is stored decides what `AnAccountsOwnPackage_IsRefused` must build.
+**No longer blocked on the reply to `message-switch-facts.md`** (answered 2026-12-28; R977). `AnAccountsOwnPackage_IsRefused` builds a package whose name starts with `acct-`, held in an account's registry with its ownership row, as production's third package is.
 
 **Files:**
 - Create: `src/Consultologist.Api/Workflow/PublicPins.cs` (the logic), `src/Consultologist.Api/Jobs/OperatorPublicPins.cs` (two methods, no `[Function]` attribute yet: the gate, the body, `FunctionCors`, `Cache-Control: no-store`)
@@ -274,7 +274,7 @@ The runbook is in `plan-46`. This plan's own:
 ## Not verified while planning (the builder reports, and stops where noted)
 
 - Anything of 32's code; every line number is 31's.
-- How the third package in use is stored (Task 1 is blocked on it).
+- ~~How the third package in use is stored.~~ **Given 2026-12-28:** an account's registry, a name that starts with `acct-` (R977).
 - How the public container is listed by package name: no lister was found by search (Task 1 blocks if there is none to build on).
 - Whether loading a version "as a job start would" can be asked of the store without starting anything, and whether `plan-40`'s delegate `StartCheckOnResolve` answers for a stored `resolve.json` alone. **If either cannot, Task 1 is a block:** `oldestAt32Loads` is the switch's only proof before the last point of return (R913), so it is not built weaker.
 - What `consultologist-workflows`' CI does on a merge to its `main` (the owner confirms that it publishes nothing, `plan-46`, runbook step 18).
@@ -348,3 +348,4 @@ The runbook is in `plan-46`. This plan's own:
 | R945 | `plan-46` is built last, after `plan-47`; the table of the four plans says so |
 | R969, R971 | Going back accepts any 32 version of the same package: ruled (D17). The owner opens the content repository's draft pull request and the builder hands its content over; D19, Owner action 3, *The content pull request*; the *Not verified* line is gone |
 | R973 | The log-line rule means the whole account id; a package's name is not one |
+| The other agent's replies (2026-12-28); R977 | The stored pins and the default are as read on 2026-12-28: no account holds a stored pin on public `test/general`, which is in use through the default; the third package is an account's own. Task 1 no longer waits on the reply; R780 and R820 are closed |

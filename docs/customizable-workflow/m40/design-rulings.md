@@ -6681,6 +6681,49 @@ outside the repository). The app itself was not run.
   the advisory and not here. The session's token is not given the permission. The fix is a change of its own in shared
   code, made before the switch.
 
+### After the other agent's replies of 2026-12-28, five points, each as recommended (R976 to R980)
+
+Ruled 2026-12-28. The owner forwarded four messages; the replies are in
+`other-agent-replies-2026-12-28.md` and `lookup-replies/reply-members.md`. Facts: fifty
+ids in one lookup give a reply of 1,140,058 bytes, about 23,000 a concept (measured by the
+other agent); plan 15 caps a lookup's reply at 1 MiB and its search asks for 5 concepts
+(read); R250's last step names "the two agents with the tool" (read); thirteen agents'
+latest versions carry the tool, two of them the engine's, and the dev app calls through
+the same two (the other agent's read); the third package in use is an account's own, with
+a name that starts with `acct-` (the other agent's read).
+
+**Settled by the replies with no ruling.** R125's gate is passed (R506). The member names
+of the two replies and the request body `conceptIds` are confirmed, so plan 15's block on
+`MEMBERS-NOT-CONFIRMED` is lifted. The bulk-load reply does not keep the order asked for
+and leaves out an id the server does not hold. No rule in any of the 182 stored versions
+uses arithmetic, so R949 refuses nothing in production (R965's question is answered). No
+job is in flight, scheduled or parked. No account pins an example package, which was
+R948's ground. The model service numbers an agent's versions in sequence, so plan 17's
+version of `judgement` must be deployed before plan 23's.
+
+**Two assumptions of the agent's corrected.** The third package was taken for a public
+one whose registry was in doubt (R774, R780); it is an account's own, and the note of
+2026-12-24 had dropped its prefix. "The two agents with the tool" (R250, R822) are two of
+thirteen.
+
+- **R976. A lookup by ids sends at most 25 ids in one request.** It closes what R564 left.
+  The reply cap stays 1 MiB.
+- **R977. The one account's own package is republished at a model swap by the bulk door,
+  as any account's package, and reaches 32 only when its owner asks, by importing and
+  publishing it.** It closes R780 and R820. Until then that account's jobs stay at 31 and
+  the last step is not taken.
+- **R978. The last step deletes only the two agents the engine uses.** The other agent
+  lists the other eleven for the owner to decide one by one, before the MCP app is
+  stopped. It refines R250 and R822.
+- **R979. Dev refuses jobs below 32 before production's last step.**
+- **R980. The other agent is asked for the literal words the `type` member takes** in a
+  description (`message-synonym-words.md`). The hand-written lookup replies (R504) are
+  written when the words are back.
+
+Still to come: whether strict mode takes an `answer` that may be `null`
+(`message-judgement-version-3.md`, point 2); the owner gave the word for that check on
+2026-12-28. Not checked by the planning agent: any of the other agent's reads.
+
 The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10). A point
 about today's Markdig was told to the owner and is not written here. Not checked: 32's
 code; any host or browser behaviour; any dev or production fact; whether Durable restarts

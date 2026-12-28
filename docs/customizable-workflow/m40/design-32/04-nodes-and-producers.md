@@ -915,6 +915,15 @@ and the edition are not checked values:
   description of those concepts. It replaces R39's `GET /browser/{branch}/concepts` with
   `conceptIds` in the address. The one-request route of round 9
   (`GET /browser/{branch}/descriptions`) takes the term only in the address and is not used.
+  **Confirmed 2026-12-28 by the other agent, member names and types only**
+  (`../lookup-replies/reply-members.md`; `design-rulings.md`, R504): the first reply holds
+  the ids at `items[].conceptId`; the second request's body is `{ "conceptIds": [ … ] }`;
+  the second reply is a list of concepts, each with `conceptId`, `pt.term`, `fsn.term`,
+  `active` and `descriptions[]`; **it does not keep the order asked for,** and it leaves
+  out an id the server does not hold. The words a description's `type` takes are still
+  asked (R980). **Ruled 2026-12-28 (R976):** a lookup by ids sends at most 25 ids in one
+  request, since fifty gave a reply of 1,140,058 bytes, over the 1 MiB cap on a reply;
+  more ids are sent as several requests (`../plan-19-concept-nodes-replaced.md`).
   **Ruled 2026-12-24:** the first request sends `activeFilter: true`, written in the `body` of
   that request in the service's catalogue entry (R223). Measured twice on 2026-12-24: without it, 5 to 8 of the top 10 results of a
   search by term are retired concepts, and with it none (`design-rulings.md`, R221).
@@ -1023,7 +1032,9 @@ call (`producers.md`, round 9, "Facts found first").
   agents repository's own check for the 32 folder and by the engine when it reads the 32
   catalogue at startup. An entry gets no member that says it has tools (`design-rulings.md`,
   R249). 31's own two agents with the tool are deleted, and the MCP app stopped, in slice 6's
-  last step, so that by the end of Milestone 40 no agent has a tool (`design-rulings.md`,
+  last step (**read 2026-12-28:** thirteen agents' latest versions carry the tool, and the
+  engine uses two of them; the last step deletes only those two, and the owner decides the
+  other eleven before the app is stopped, `design-rulings.md`, R978), so that by the end of Milestone 40 no agent has a tool (`design-rulings.md`,
   R250; part 09 § 12).
 
 **The four `concept_list` nodes** are the same four in `general`, `test/general`,

@@ -1,6 +1,6 @@
 # Message for the other agent: production facts the switch to 32 needs
 
-Written 2026-12-27 in planning. It is not sent. The owner forwards it.
+Written 2026-12-27 in planning. **Forwarded by the owner and answered on 2026-12-28:** every item below has its answer in `other-agent-replies-2026-12-28.md`, and the rulings that follow are R976 to R980 (`design-rulings.md`). The text below is the message as it was sent.
 
 **Why it is asked.** The plan for turning specVersion 32 on (area 20) records every stored
 pin before it moves one, and sets pins back from that record (`design-rulings.md`, R161,
@@ -35,3 +35,9 @@ needs these facts, which the planning agent may not read.
 **What not to do.** Change nothing, delete nothing, stop nothing. A second message will
 ask for the two agents to be deleted and the app stopped, and it is sent only when the
 owner takes that step.
+
+**After the answers (2026-12-28).** Item 4 was asked on a wrong count: thirteen agents carry
+the tool, and the engine uses two of them. The second message will ask for those two to be
+deleted, and for a list of the other eleven for the owner to decide one by one before the
+MCP app is stopped (R978). Item 6's package is an account's own (R977). Item 7's count is
+none.

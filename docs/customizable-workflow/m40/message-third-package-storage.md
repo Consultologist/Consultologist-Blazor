@@ -1,6 +1,6 @@
 # Message for the other agent: how the third package in use is stored
 
-Written 2026-12-27 in planning. It is not sent. The owner forwards it.
+Written 2026-12-27 in planning. **Forwarded by the owner and answered on 2026-12-28** (`other-agent-replies-2026-12-28.md`): the package is held in an account's registry, and its full name starts with `acct-`; the note of 2026-12-24 had left the prefix off, so the last two sentences of the paragraph below rest on a shortened name. R977 rules what follows. The text below is the message as it was sent.
 
 **Why it is asked.** The bulk publish door of specVersion 32 treats a package as public
 when it is held in a public registry, and as an account's own when it is held in an

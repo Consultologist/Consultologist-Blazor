@@ -204,14 +204,14 @@ The assembly, stored (`<loop>` is `node.<id>_lookup`; the second `object` is abr
 | `format` | `concept_candidates` |
 | `edition`, `logsQueries`, `retry`, `keyHeader` | as `snomed_search`'s: `2025-11-30`, `false`, both `null`, `X-Snowstorm-Key` |
 
-- **The ids go in the body** (R104), under the member the other agent's list names (plan-15, D5; **waiting**).
+- **The ids go in the body** (R104), under the member `conceptIds` (confirmed 2026-12-28; `lookup-replies/reply-members.md`). The reply is a list of concepts, not in the order sent; the map writes the candidates in the order the ids were sent, each found by its `conceptId`.
 - **Each distinct id is sent once,** in the order of its first place in the argument (D3).
 - **The reply is mapped by `ConceptCandidatesMap`,** as `snomed_search`'s second reply is, to `{ candidates: [ … ] }` in the order the ids were sent.
-- **An id the reply leaves out is "not held":** it has no candidate, and the reply is valid (R564). Plan-15's `Map` answers `Invalid` for an omitted id, which `snomed_search` needs. So `Map` gains a parameter, `OmittedId` (`Invalid`, the default, or `NotHeld`), in `V32/Retrieve/ConceptCandidatesMap.cs`; Task 2 makes the change and Task 1's conformance vectors cover both modes.
+- **An id the reply leaves out is "not held":** it has no candidate, and the reply is valid (R564). The server does leave such an id out, with status 200, and answers a malformed id with an empty list (the other agent's read, 2026-12-28); an empty list is then every id of the batch not held. Plan-15's `Map` answers `Invalid` for an omitted id, which `snomed_search` needs. So `Map` gains a parameter, `OmittedId` (`Invalid`, the default, or `NotHeld`), in `V32/Retrieve/ConceptCandidatesMap.cs`; Task 2 makes the change and Task 1's conformance vectors cover both modes.
 - **An empty list of ids sends no request** and gives `{ "candidates": [] }`. The runner has already counted the call before the host is asked (plan-15, D4 and line 120), and no runner change is made: an empty list counts one call.
 - **Every batch uses route 0.** `ServiceClient.SendAsync(entry, requestIndex, body, ct)` takes its route from the entry's `requests`; for this entry the host's `RequestIndex` is the batch's number and the route sent is always `requests[0]`. `Carried` holds the candidates mapped so far; the batch's ids are worked out again from the argument and `RequestIndex`.
 - **The argument's hash** (plan-15, D11) is the hash of the list's canonical JSON, as written in the node's row; `ids` is a list and has no text hash.
-- **The cap on ids in one request** is the constant `SnomedConceptsById.MaxIds`. Until it is measured it is `0`, with the comment marker `IDS-CAP-NOT-MEASURED` on its line; `TheCap_IsMeasured` fails on `0`. It stays so until the other agent has measured a reply for 50 ids (`message-terminology-reply-shape.md`, point 5; R564). Above the cap the entry sends several requests, each of at most the cap and each a counted call; the node does not fail for the number of ids (R574). `RetrieveCall`'s `RequestIndex` then runs past one for this entry; plan-15's D5 carries the note. `After` answers "carry on" while ids remain, so the runner counts each request as it counts `snomed_search`'s two.
+- **The cap on ids in one request** is the constant `SnomedConceptsById.MaxIds`, **25** (R976). Measured by the other agent on 2026-12-28: fifty ids gave a reply of 1,140,058 bytes, about 23,000 a concept, which is over plan-15's 1 MiB cap (its D8); 25 is about 570,000 bytes. `TheCap_Is25` holds the number, and `ABatchOf25_OfTheMeasuredSize_IsInsideTheReplyCap` holds 25 times 23,000 under the cap. A batch whose reply still passes the cap is `server_error`, as plan-15's D8 has it. Above the cap the entry sends several requests, each of at most the cap and each a counted call; the node does not fail for the number of ids (R574). `RetrieveCall`'s `RequestIndex` then runs past one for this entry; plan-15's D5 carries the note. `After` answers "carry on" while ids remain, so the runner counts each request as it counts `snomed_search`'s two.
 - **Host settings:** `Services__snomed_concepts_by_id__Address`, `__Key` and `__Edition`, checked at a job's start as plan-15 checks an entry's.
 - **Counted at a run:** one call for each request, and one for an empty list; one instance.
 - **Counted at publish: one call (R578).** `CallEstimates.CallsOf` gives the count of the entry's `requests`, which is 1. A run with more distinct ids than the cap makes more. This is a known limit, and it narrows R138 for this entry: a note carried about 14 distinct codes (measured) against a cap near 50.
@@ -262,11 +262,11 @@ The sentence "You are connected to an MCP server for SNOMED concepts", the rule 
 
 ## Owner actions (not tasks)
 
-**Needed before this plan is approved (R580).** All three wait on the other agent; without them the build stops at Task 1 and again at Task 2.
+**Needed before this plan is approved (R580).** Two of the three are answered (2026-12-28); the first still waits on the other agent, and the words of `type` (R980) wait with it, through plan-15.
 
 1. `text_writer`'s new version number. Forward a message to the other agent: deploy `text_writer`'s new version with the instructions above and no tool, and report the number the service gave it (R489's pattern). It replaces `TEXT-WRITER-VERSION-NOT-DEPLOYED`.
-2. The terminology reply's member names. Forward `message-terminology-reply-shape.md`. Its points 2 to 4 replace plan-15's `MEMBERS-NOT-CONFIRMED`.
-3. The cap on ids. The same message's point 5 gives the measurement; the cap is then set (R564) and replaces `IDS-CAP-NOT-MEASURED`.
+2. ~~The terminology reply's member names.~~ **Answered 2026-12-28:** `lookup-replies/reply-members.md`. Still asked: the words of a description's `type` (`message-synonym-words.md`, R980).
+3. ~~The cap on ids.~~ **Ruled 2026-12-28:** 25 (R976), from the measured reply for fifty ids.
 
 **Then:**
 
@@ -305,13 +305,13 @@ The sentence "You are connected to an MCP server for SNOMED concepts", the rule 
 - Consumes: plan-15's `ServiceClient.SendAsync`, `ServiceEntry`, `StepResult`, `RetrieveCall`, `RetrieveOutcome`.
 - Produces, in plan-15's shape for an entry's code:
   - `ConceptCandidatesMap.Map(IReadOnlyList<string> ids, JsonNode loadReply, OmittedId omitted = OmittedId.Invalid) : MapResult`
-  - `SnomedConceptsById.MaxIds : int` (a `const`; `0` until measured)
+  - `SnomedConceptsById.MaxIds : int` (a `const`, `25`; R976)
   - `SnomedConceptsById.Distinct(IReadOnlyList<string> ids) : IReadOnlyList<string>`
   - `SnomedConceptsById.RequestsFor(int distinctIds) : int` (0 for none)
   - `SnomedConceptsById.BodyOf(ServiceEntry entry, int requestIndex, JsonObject arguments, JsonNode? carried) : JsonObject`
   - `SnomedConceptsById.After(int requestIndex, JsonNode reply, JsonNode? carried) : StepResult`
 
-- [ ] **Step 1:** Tests, on a stub transport and plan-15's hand-written replies: `TheIds_GoInTheBody_EachOnce_InFirstSeenOrder`; `TheReply_IsMappedInTheOrderSent`; `AnIdLeftOut_HasNoCandidate_AndTheReplyIsValid`; `Map_InItsDefaultMode_StillRefusesAnIdLeftOut`; `AnEmptyList_SendsNoRequest_AndGivesNoCandidates`; `MoreIdsThanTheCap_AreSentInBatches_EachOnRouteZero` and `…_TheCandidatesAreCarried_InTheOrderSent` (R574; with a cap passed in by the test); `TheCap_IsMeasured` (fails on `0`: a **block**, owner action 3); `TheKeyHeader_AndEdition_AreTheEntrys`; `NoId_IsInALogOrASentence`. Nothing here counts a call: a stub transport has no counter. The counting tests are Task 5's, in the runner's tests. Run: fail.
+- [ ] **Step 1:** Tests, on a stub transport and plan-15's hand-written replies: `TheIds_GoInTheBody_EachOnce_InFirstSeenOrder`; `TheReply_IsMappedInTheOrderSent`; `AnIdLeftOut_HasNoCandidate_AndTheReplyIsValid`; `Map_InItsDefaultMode_StillRefusesAnIdLeftOut`; `AnEmptyList_SendsNoRequest_AndGivesNoCandidates`; `MoreIdsThanTheCap_AreSentInBatches_EachOnRouteZero` and `…_TheCandidatesAreCarried_InTheOrderSent` (R574; with a cap passed in by the test); `TheCap_Is25` and `ABatchOf25_OfTheMeasuredSize_IsInsideTheReplyCap` (R976); `AnEmptyReplyList_IsEveryIdNotHeld`; `TheKeyHeader_AndEdition_AreTheEntrys`; `NoId_IsInALogOrASentence`. Nothing here counts a call: a stub transport has no counter. The counting tests are Task 5's, in the runner's tests. Run: fail.
 - [ ] **Step 2:** Implement. Full suite. Commit and push.
 
 ### Task 3: The lay-over and step 39's new answer, written and not wired
@@ -486,3 +486,4 @@ A reviewer who wrote neither plan read this one after its revision. Counts were 
 | Source | Change |
 |---|---|
 | The across-plans read, finding 8 | The four rules are typed in plan-20 from this plan's text, since plan-20 is built first; this plan's stored rules must equal what those tests hold, and the builder compares them |
+| The other agent's replies (2026-12-28); R976, R980 | The body member is `conceptIds` and the reply is a list not in the order sent; the cap on ids in one request is 25, with two tests in place of the placeholder; two of the three blocks before approval are answered |

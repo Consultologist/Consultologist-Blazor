@@ -1872,7 +1872,7 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R975. **All forty-seven
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R980. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1940,6 +1940,13 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   GHSA-h7f9-8vrm-g8h3 (the id only is written here). Its fix is a change of its own in
   shared code, not yet planned or scheduled. Calls of 2026-12-28 to outside
   services: three searches of Microsoft's public documentation, nothing else. Reports are in `/home/factory/Projects/M40/scratch-fourth-read/`.
+- **The other agent's replies** (2026-12-28, forwarded by the owner) are recorded in
+  `other-agent-replies-2026-12-28.md` and `lookup-replies/reply-members.md`. **R976 to
+  R980** rule five points: 25 ids in one lookup; the one account's own package reaches 32
+  on its owner's request; the last step deletes only the engine's two agents of thirteen;
+  dev refuses below 32 first; one more message, `message-synonym-words.md`. Plan 15's
+  block on the member list is lifted. Owed by the agent once the words are back: the
+  hand-written lookup replies (R504). Still to come: the strict-mode check.
 - **The advisory** (R752) was drafted in conversation on the owner's word. Opening it
   through the API was refused: the session's token lacks the permission. The owner opened
   it by hand the next day (GHSA-h7f9-8vrm-g8h3).

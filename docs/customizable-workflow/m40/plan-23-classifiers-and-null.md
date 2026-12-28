@@ -193,13 +193,13 @@ The steps run in the order 57, 57a, 57b, 57c, 57d, 57e, 57f. `plan-26`'s steps (
 
 **Needed before this plan is approved (R580's pattern).** Both are asked of the other agent in `docs/customizable-workflow/m40/message-judgement-version-3.md`:
 
-1. The number a third version of the `judgement` agent would get in the model service. Until it is given, `judgement@3.yaml` carries the marker `JUDGEMENT-VERSION-NOT-GIVEN`, which the catalogue's check refuses.
-2. Whether the service's strict mode accepts `"type": ["boolean", "null"]` on `answer` in an agent's built-in schema. The stand-in called directly accepted it (measured); the deployed agent is not shown.
+1. The number a third version of the `judgement` agent would get in the model service. **Answered 2026-12-28:** only version 1 is deployed, and the service numbers versions itself, in sequence. So this plan's file becomes 3 only if `plan-17`'s version is deployed first and became 2; deployed before it, this file would become 2. The number is therefore 3 **on the condition that `plan-17`'s Owner action 2 is done first**, and `judgement@3.yaml` carries the marker `JUDGEMENT-VERSION-NOT-GIVEN`, which the catalogue's check refuses, until the other agent reports that version 2 is deployed.
+2. Whether the service's strict mode accepts `"type": ["boolean", "null"]` on `answer` in an agent's built-in schema. The stand-in called directly accepted it (measured); the deployed agent is not shown. **Being run on the owner's word (2026-12-28):** the other agent makes a throwaway version on fictional text, tries both forms and deletes it; the result is not back.
 
 **After approval:**
 
 3. Approve: `sudo factoryctl add plan …` under area 12.
-4. After the contracts are merged: have the other agent deploy `judgement` version 3 from `agents/v32/definitions/judgement@3.yaml`. Versions 1 and 2 stay deployed.
+4. After the contracts are merged, **and after `plan-17`'s version 2 is deployed**: have the other agent deploy `judgement` version 3 from `agents/v32/definitions/judgement@3.yaml`. Versions 1 and 2 stay deployed. A throwaway version made for the check of point 2 and then deleted may use up a number: the other agent says which number the service then gives, and the catalogue takes it.
 5. After the merge and the deployment: deploy dev, publish the raised fixtures again, and read on dev one migrated `judgement` node and one package-format classifier on a fictional note (R609; Task 7's live check).
 
 ## Review Focus
@@ -419,3 +419,4 @@ The steps run in the order 57, 57a, 57b, 57c, 57d, 57e, 57f. `plan-26`'s steps (
 | The fourth read, finding 12 | "The object arm of" the copied empty test is what is replaced |
 | Cross-plan pass after the fourth read (2026-12-28) | `RewriterReport.Notices` and `RewriterNotice(File, Rule, Text)` have one owner, this plan; `plan-26` consumes them |
 | R969 | The `rule` of a held notice as a JSON pointer, or "the body" for a renderer's test, is ruled |
+| The other agent's replies (2026-12-28) | Owner action 1 is answered: only version 1 of `judgement` is deployed and the service numbers in sequence, so this plan's version is 3 only after `plan-17`'s is deployed. Owner action 2's check is being run on the owner's word. Owner action 4 names the order |
