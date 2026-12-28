@@ -1872,7 +1872,7 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R972. **All forty-seven
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R975. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1933,9 +1933,10 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   the design's parts and `message-switch-facts.md` (a seventh item, on arithmetic in
   production rules). By R972 no fifth read of whole plans is made: every passage changed
   on 2026-12-28 has been read by nobody since. Two of plan 21's own choices stay not
-  ruled and are marked so. Committed and pushed with this note. Still open with the
-  owner, and in no file: an issue for a point about code in use, and whether a package's
-  name counts as an account id for the log-line rule. Calls of 2026-12-28 to outside
+  ruled and are marked so. Committed and pushed with this note. **R973 to R975** (committed after that commit, not pushed): a package's name is not an
+  account id for the log-line rule; the pipelines' point is an ordinary public issue,
+  posted on the owner's word as #1619 (measured first: the fault is in Markdig 0.41.3 and
+  not in 1.8.0); the owner opens the advisory by hand, and it is not posted. Calls of 2026-12-28 to outside
   services: three searches of Microsoft's public documentation, nothing else. Reports are in `/home/factory/Projects/M40/scratch-fourth-read/`.
 - **The advisory** (R752) was drafted in conversation on the owner's word. Opening it
   through the API was refused: the session's token lacks the permission. Nothing is posted.

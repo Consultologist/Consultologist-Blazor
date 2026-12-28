@@ -66,7 +66,7 @@ The branch is written as `m40-area-20`, into `m40-build`; the name is not checke
 - **No account's own package is touched** (R30, A8). The route moves a pin only on a public package, and only between the two versions R828 names.
 - **No claim and no override is set by a tool.**
 - **A record that holds account ids is kept in the operator's folder, outside any git work tree,** and no account id is printed to the screen.
-- **No log line of a call holds an account id,** for both functions: the function's own line and every line written by what it calls. It is `plan-40`'s sentence for its own door, taken here for the list and for the move.
+- **No log line of a call holds an account id,** for both functions: the function's own line and every line written by what it calls. It is `plan-40`'s sentence for its own door, taken here for the list and for the move. **An account id here is the whole id** (R973): a package's name is not one, though an account's package name is made from its id, since the name is what pins, routes, records and this door's own answer carry. The test looks for the whole id.
 - **This repository is public.** No secret, no account id and no production name is written in it.
 - **Fictional inputs only** in every test and fixture.
 - **Signed commits, no AI attribution.** Subjects: `Api|PackageFormat|Scripts|Tests|Docs (M40 area 20): …`.
@@ -347,3 +347,4 @@ The runbook is in `plan-46`. This plan's own:
 | `plan-46`'s runbook, now thirty-six steps | The steps this plan cites are 18 (the content merge), 19 (the eleven examples), 22 (`test/general`) and 23 (`general`), where it said 17, 20, 21 and 22 |
 | R945 | `plan-46` is built last, after `plan-47`; the table of the four plans says so |
 | R969, R971 | Going back accepts any 32 version of the same package: ruled (D17). The owner opens the content repository's draft pull request and the builder hands its content over; D19, Owner action 3, *The content pull request*; the *Not verified* line is gone |
+| R973 | The log-line rule means the whole account id; a package's name is not one |

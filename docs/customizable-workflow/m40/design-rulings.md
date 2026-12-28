@@ -6663,6 +6663,23 @@ Still not ruled: whether a package's name counts as an account id for the log-li
 whether an issue is drafted for a point about code in use. The advisory for R752 is not
 posted. Not read by anyone since these revisions: every passage changed on 2026-12-28.
 
+### Three points left open after the fourth read, each as recommended (R973 to R975)
+
+Ruled 2026-12-28. Measured for R974, on fictional text with the two pipelines built as
+`ConsultMarkdown.cs` builds them, less the app's own link-scheme extension: the fault is
+in Markdig 0.41.3 and is not in 1.8.0 (nine cases, both versions; the scratch project is
+outside the repository). The app itself was not run.
+
+- **R973. For the rule "no log line of a call holds an account id" (plans 40 and 44), an
+  account id is the whole id.** A package's name is not one. Basis: the name is what
+  pins, routes, records and the door's own answer carry; the agent's judgement.
+- **R974. The point about the Markdown pipelines in use is an ordinary public issue,**
+  drafted by the agent in conversation and posted on the owner's word as #1619
+  (2026-12-28). Its detail is written in the issue and not here.
+- **R975. The owner opens the advisory for R752 by hand, as a private advisory.** The
+  session's token is not given the permission. The fix is a change of its own in shared
+  code, made before the switch.
+
 The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10). A point
 about today's Markdig was told to the owner and is not written here. Not checked: 32's
 code; any host or browser behaviour; any dev or production fact; whether Durable restarts

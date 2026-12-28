@@ -66,7 +66,7 @@ Everything is read from 31's code, of which V32's is a copy (`plan-01`, D1). Not
 - **No tool of this area undoes a write run.** A republished version is never deleted; the old version stays; how a pin is set back is area 20's question (R768).
 - **Operator routes are under `Operator/`,** never `Admin` (AGENTS.md). Both functions apply `FunctionCors`. Neither lists `options`: no browser calls them.
 - **32 stays a preview.** No 32 version is published to a public registry. The plan builds and tests; it runs nothing against production.
-- **No log line of a call holds an account id:** the door's own line and every line written by what it calls. The door reads pins through the read beside the resolver that logs nothing (`plan-44`'s `DescribePinAsync`, built here; Task 3).
+- **No log line of a call holds an account id:** the door's own line and every line written by what it calls. The door reads pins through the read beside the resolver that logs nothing (`plan-44`'s `DescribePinAsync`, built here; Task 3). **An account id here is the whole id** (R973): a package's name is not one, though an account's package name is made from its id, since the name is what pins, routes, records and this door's own answer carry. The test looks for the whole id.
 - **Patient data.** The door's answer, its log line and the script's files hold package names, versions, account ids, pins, hashes, file paths and publish's refusal sentences, which never hold a value. They hold no text of a package's files and nothing of a run.
 - **The script's files hold account ids and are never in a repository.** The script refuses a folder inside a git work tree.
 - **Every task ends green:** `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` pass on the task's last commit, which is pushed. New pieces are written and tested unwired; contract files are pushed and not pinned; one switch task (R331, R332). A task that cannot be brought green is a **block**.
@@ -407,3 +407,4 @@ Everything is read from 31's code, of which V32's is a copy (`plan-01`, D1). Not
 | Finding 16 | `notRead` is a read that threw; a malformed or foreign pin is counted by the default |
 | Not applied | The reader's note, given in its reply only, is not ruled: the plan's rule and test on log lines stand as they were |
 | Cross-plan pass after the fourth read (2026-12-28) | The block on the publisher's manifest write goes, since `plan-21` now has the publisher write the stored form; `formatted` carries `plan-21`'s seven kinds of change, by name |
+| R973 | The log-line rule means the whole account id; a package's name is not one |
