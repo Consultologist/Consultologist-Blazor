@@ -121,7 +121,7 @@ For a long prompt such as `scope` (fifteen lines), the builder writes a one-line
   > Answer in the `answer` field: true for yes, false for no, null when the text does not settle the question. Choose the single best-supported answer from the text given. If the text does not settle the question, answer null and say so in the reason. Answer false only when the text shows the answer is no.
 
   Version 2's sentence about `evidence` (R548) follows unchanged. `agents.json` gains version 3 with its `definitionHash`, and `current` becomes 3. Versions 1 and 2 stay listed (R617, R71).
-- **If the service's strict mode refuses the type array** in a built-in schema, the agent's file alone writes `anyOf` of the two types; the registry format stays a type array. If both are refused, a **block**.
+- **The service's strict mode takes the type array** in a built-in schema (shown 2026-12-28, Owner action 2), so the agent's file writes it. The `anyOf` form was accepted too and is not used.
 - **Measured** (R612; `model-trials.md`): on the stand-in, with this paragraph and this schema as a strict schema, `null` on 48 of 48 unsettled questions and on none of 96 settled ones; no settled answer moved. **The question stood before the note in that trial; 32 sends it after. The same trial was run again with the question after the note.** Run 2026-12-27 (R896; `model-trials.md`): 288 calls, the question after the note in this plan's join; `null` on 48 of 48 unsettled questions, `false` on none, no settled answer of 96 moved, and no question differed from the order tried first. The sample is 16 unsettled questions. **Not shown:** the deployed agent, whose schema is built in; any open-weight model; a real note, a long note or one in French; an answer that is only implied, or a note that contradicts itself; a quoting judgement; more than three runs.
 
 ### An empty object on an agent node (R623)
@@ -194,12 +194,12 @@ The steps run in the order 57, 57a, 57b, 57c, 57d, 57e, 57f. `plan-26`'s steps (
 **Needed before this plan is approved (R580's pattern).** Both are asked of the other agent in `docs/customizable-workflow/m40/message-judgement-version-3.md`:
 
 1. The number a third version of the `judgement` agent would get in the model service. **Answered 2026-12-28:** only version 1 is deployed, and the service numbers versions itself, in sequence. So this plan's file becomes 3 only if `plan-17`'s version is deployed first and became 2; deployed before it, this file would become 2. The number is therefore 3 **on the condition that `plan-17`'s Owner action 2 is done first**, and `judgement@3.yaml` carries the marker `JUDGEMENT-VERSION-NOT-GIVEN`, which the catalogue's check refuses, until the other agent reports that version 2 is deployed.
-2. Whether the service's strict mode accepts `"type": ["boolean", "null"]` on `answer` in an agent's built-in schema. The stand-in called directly accepted it (measured); the deployed agent is not shown. **Being run on the owner's word (2026-12-28):** the other agent makes a throwaway version on fictional text, tries both forms and deletes it; the result is not back.
+2. Whether the service's strict mode accepts `"type": ["boolean", "null"]` on `answer` in an agent's built-in schema. The stand-in called directly accepted it (measured); the deployed agent is not shown. **Answered 2026-12-28** (`other-agent-replies-2026-12-28.md`): the other agent tried both forms on a separate throwaway agent, a copy of `judgement` version 1's strict schema, on fictional text. The type array and the `anyOf` were each accepted at creation and honoured at run time: `true` where the text settled the question, `null` where it did not. So the agent's file writes the type array, as the registry format does, and the `anyOf` fallback is not needed.
 
 **After approval:**
 
 3. Approve: `sudo factoryctl add plan …` under area 12.
-4. After the contracts are merged, **and after `plan-17`'s version 2 is deployed**: have the other agent deploy `judgement` version 3 from `agents/v32/definitions/judgement@3.yaml`. Versions 1 and 2 stay deployed. A throwaway version made for the check of point 2 and then deleted may use up a number: the other agent says which number the service then gives, and the catalogue takes it.
+4. After the contracts are merged, **and after `plan-17`'s version 2 is deployed**: have the other agent deploy `judgement` version 3 from `agents/v32/definitions/judgement@3.yaml`. Versions 1 and 2 stay deployed. The check of point 2 used a separate throwaway agent, not a version of `judgement`, so its numbering is untouched: the next version made is 2 (the other agent, 2026-12-28).
 5. After the merge and the deployment: deploy dev, publish the raised fixtures again, and read on dev one migrated `judgement` node and one package-format classifier on a fictional note (R609; Task 7's live check).
 
 ## Review Focus
@@ -327,7 +327,7 @@ The steps run in the order 57, 57a, 57b, 57c, 57d, 57e, 57f. `plan-26`'s steps (
 
 ## Not verified while planning (the builder reports, and stops where noted)
 
-- **Whether the deployed agent's strict mode accepts the type array** (Owner action 2).
+- ~~Whether the deployed agent's strict mode accepts the type array.~~ **Shown 2026-12-28** on a throwaway copy of version 1's schema in the model service: both forms are accepted and `null` is answered. Not shown: the deployed `judgement` agent itself with version 3's instructions, which Owner action 4's deployment and the live check show.
 - **Whether an agent's text reply is trimmed anywhere in the run path.** If it is, the join's one differing case cannot arise from a reply; the test with a stub reply shows it.
 - **Whether `Raised.From31` finds folders by existence or from a fixed list** (Task 5's test).
 - **Whether the catalogue file's version sits in every package's `lock.json`,** which decides if all 22 lock hashes move in Task 6.
@@ -420,3 +420,9 @@ The steps run in the order 57, 57a, 57b, 57c, 57d, 57e, 57f. `plan-26`'s steps (
 | Cross-plan pass after the fourth read (2026-12-28) | `RewriterReport.Notices` and `RewriterNotice(File, Rule, Text)` have one owner, this plan; `plan-26` consumes them |
 | R969 | The `rule` of a held notice as a JSON pointer, or "the body" for a renderer's test, is ruled |
 | The other agent's replies (2026-12-28) | Owner action 1 is answered: only version 1 of `judgement` is deployed and the service numbers in sequence, so this plan's version is 3 only after `plan-17`'s is deployed. Owner action 2's check is being run on the owner's word. Owner action 4 names the order |
+
+## Revisions (2026-12-28, after the strict-mode check)
+
+| Source | Change |
+|---|---|
+| The other agent's reply to `message-judgement-version-3.md`, point 2 | Both schema forms are accepted and `null` is answered; the agent's file writes the type array; the `anyOf` fallback and its block go; `judgement`'s numbering is untouched, so versions 2 and 3 stand |

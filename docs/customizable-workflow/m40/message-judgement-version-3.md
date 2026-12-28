@@ -19,8 +19,9 @@ of it, beside version 1 (which 31 uses) and version 2 (area 09's, with `evidence
    strict schema, a member written as `"type": ["boolean", "null"]`? If not, does it accept
    `"anyOf": [ { "type": "boolean" }, { "type": "null" } ]`? Say which you tried and the
    status of each. A throwaway agent version made for this check is deleted afterwards.
-   **Being run on the owner's word, given 2026-12-28.** Also say which number the service
-   gives the next version after the throwaway one is deleted.
+   **Answered 2026-12-28** (`other-agent-replies-2026-12-28.md`): both forms were
+   accepted and honoured, tried on a separate throwaway agent that is deleted; the next
+   `judgement` version made is still 2.
 3. **Later, on the owner's word, once the contracts are merged:** deploy the third version
    from `agents/v32/definitions/judgement@3.yaml` in `consultologist-agents`, and say the
    version number it became. Versions 1 and 2 stay deployed. The file differs from version

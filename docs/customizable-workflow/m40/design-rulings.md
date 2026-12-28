@@ -6720,9 +6720,11 @@ thirteen.
   description (`message-synonym-words.md`). The hand-written lookup replies (R504) are
   written when the words are back.
 
-Still to come: whether strict mode takes an `answer` that may be `null`
-(`message-judgement-version-3.md`, point 2); the owner gave the word for that check on
-2026-12-28. Not checked by the planning agent: any of the other agent's reads.
+**The strict-mode check is back** (2026-12-28, on the owner's word): the model service
+accepts an `answer` that may be `null` in both schema forms and the model answers `null`
+where the text does not settle the question, on a separate throwaway agent that is
+deleted. `judgement`'s numbering is untouched, so plan 17's version is 2 and plan 23's is
+3. Plan 23's `anyOf` fallback and its block are gone. No ruling was needed. Not checked by the planning agent: any of the other agent's reads.
 
 The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10). A point
 about today's Markdig was told to the owner and is not written here. Not checked: 32's

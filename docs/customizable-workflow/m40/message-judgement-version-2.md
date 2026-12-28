@@ -30,9 +30,9 @@ has pushed it. It is a copy of `agents/judgement.yaml` with three changes:
    tool attached and the same model as version 1.
 2. Report the version number the service gave it, and confirm that version 1 still answers.
    (Your read of 2026-12-28: only version 1 is deployed and the service numbers in
-   sequence. This deployment comes before the third version's, so that it is 2. If a
-   throwaway version made for another check has used a number, say which number this one
-   got.)
+   sequence. This deployment comes before the third version's, so that it is 2. The
+   strict-mode check of 2026-12-28 used a separate throwaway agent, so no number was
+   used up.)
 3. Report the exact bytes' SHA-256 of the definition file you deployed, so it can be
    compared with the hash the catalogue records.
 

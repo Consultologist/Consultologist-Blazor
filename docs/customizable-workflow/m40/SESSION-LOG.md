@@ -1948,7 +1948,9 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   block on the member list is lifted. Owed by the agent once the words are back: the
   hand-written lookup replies (R504). `message-text-writer-version.md` is written for
   plan 19's first owner action; the agent had told the owner that question was already
-  asked, and no message for it existed. Still to come: the strict-mode check.
+  asked, and no message for it existed. The strict-mode check is back: both schema forms are accepted and
+  `null` is answered, on a throwaway agent that is deleted; `judgement`'s numbering is
+  untouched, and plan 23's fallback and its block are gone. Committed and pushed.
 - **The advisory** (R752) was drafted in conversation on the owner's word. Opening it
   through the API was refused: the session's token lacks the permission. The owner opened
   it by hand the next day (GHSA-h7f9-8vrm-g8h3).

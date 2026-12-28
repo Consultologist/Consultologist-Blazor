@@ -65,7 +65,18 @@ sizes are in [`lookup-replies/reply-members.md`](lookup-replies/reply-members.md
    schema members `answer` and `reason`). Version 2 is not deployed. **The service numbers
    versions itself, in sequence,** so the next version created is 2 whichever file it
    comes from. No deleted version shows.
-2. **Whether strict mode takes an `answer` that may be `null`:** not done in this reply. It
-   needs a throwaway agent version made and deleted in the model service, which is a
-   write. The owner gave the word on 2026-12-28; the result is added here when it is back.
+2. **Whether strict mode takes an `answer` that may be `null`:** yes, in both forms. Run on
+   the owner's word on 2026-12-28, on fictional text, with a separate throwaway agent and
+   not a version of `judgement`. The throwaway copied version 1's definition (the same
+   model, `strict: true`), changing only the instructions and the `answer` member, with
+   one schema form in each of its versions.
+
+   | Form of `answer` | Created | The text settles it | The text does not |
+   |---|---|---|---|
+   | `"type": ["boolean", "null"]` | 200 | 200, `true` | 200, `null` |
+   | `"anyOf": [ {"type": "boolean"}, {"type": "null"} ]` | 200 | 200, `true` | 200, `null` |
+
+   Every reply was valid JSON with `answer` and `reason`. The throwaway agent is deleted
+   (reading it back gives 404). `judgement` still has only version 1, and the next version
+   made is 2.
 3. Nothing was deployed.
