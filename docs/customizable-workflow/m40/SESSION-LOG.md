@@ -1958,7 +1958,8 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   version. Committed and pushed. **The text-writer version is deployed** on the owner's
   word as `test-json` version 49, SHA-256 recorded in plan 19; the planning agent read the
   5 to 30 retry without a version first, and **R983** accepts that it now reaches 49.
-  Plans 15 and 19 have nothing left that stops approval. Committed and pushed.
+  Plans 15 and 19 have nothing left that stops approval. Committed and pushed. The
+  deployed file was then kept as `agent-definitions/test-json@49.yaml`, its hash checked.
 - **The advisory** (R752) was drafted in conversation on the owner's word. Opening it
   through the API was refused: the session's token lacks the permission. The owner opened
   it by hand the next day (GHSA-h7f9-8vrm-g8h3).

@@ -264,7 +264,7 @@ The sentence "You are connected to an MCP server for SNOMED concepts", the rule 
 
 **Needed before this plan is approved (R580).** All three are answered (2026-12-28).
 
-1. ~~`text_writer`'s new version number.~~ **Deployed 2026-12-28 as version 49** (`message-text-writer-version.md`), with the SHA-256 `6e0b2448ae111ae2591ad99f160eedb5377b834a2b8e9605ef0687d0870fdf73`. Version 48 is deployed and unchanged, and answered after the deploy. The deployed file was not copied into the repository; this plan's first task writes it and the hash checks it. Still the plan's first task, as the other agent left it: publishing version 49 to the public `agent-definitions` registry (`publish-agent-definition.sh`), which the agents repository's CI does.
+1. ~~`text_writer`'s new version number.~~ **Deployed 2026-12-28 as version 49** (`message-text-writer-version.md`), with the SHA-256 `6e0b2448ae111ae2591ad99f160eedb5377b834a2b8e9605ef0687d0870fdf73`. Version 48 is deployed and unchanged, and answered after the deploy. **The deployed file is in the planning folder,** `agent-definitions/test-json@49.yaml`, 983 bytes, written from the other agent's copy on 2026-12-28 and checked against the hash. This plan's first task copies it byte for byte as `definitions/text_writer@49.yaml`. Still the plan's first task, as the other agent left it: publishing version 49 to the public `agent-definitions` registry (`publish-agent-definition.sh`), which the agents repository's CI does.
 2. ~~The terminology reply's member names.~~ **Answered 2026-12-28:** `lookup-replies/reply-members.md`. The words of a description's `type` were given the same day (R980; R981, R982 in plan-15).
 3. ~~The cap on ids.~~ **Ruled 2026-12-28:** 25 (R976), from the measured reply for fifty ids.
 
@@ -291,7 +291,7 @@ The sentence "You are connected to an MCP server for SNOMED concepts", the rule 
 - `external/consultologist-package-format/v32/schemas/` (only if the services schema needs it), `v32/sentences.json` (D13), `v32/conformance/` (vectors for the map in its `NotHeld` mode: all held, one left out, an empty list; and one left out in the `Invalid` mode, as plan-15's)
 - The hand-written bulk-load replies of plan-15's D15 are reused; nothing new is copied from the planning folder.
 
-- [ ] **Step 1:** Edit, run each `check-v32.py`, push. Do not move a pin. `definitions/text_writer@49.yaml` is written as the section above says, and its SHA-256 must be `6e0b2448ae111ae2591ad99f160eedb5377b834a2b8e9605ef0687d0870fdf73`: a different hash is a **block**. Plan-15's `MEMBERS-NOT-CONFIRMED` is gone (2026-12-28).
+- [ ] **Step 1:** Edit, run each `check-v32.py`, push. Do not move a pin. `definitions/text_writer@49.yaml` is copied byte for byte from the planning folder's `agent-definitions/test-json@49.yaml`, and its SHA-256 must be `6e0b2448ae111ae2591ad99f160eedb5377b834a2b8e9605ef0687d0870fdf73`: a different hash is a **block**. Plan-15's `MEMBERS-NOT-CONFIRMED` is gone (2026-12-28).
 - [ ] **Step 2:** Full suite here, unchanged. Nothing is committed in this repository.
 
 ### Task 2: The lookup by ids, written and not called
@@ -495,3 +495,4 @@ A reviewer who wrote neither plan read this one after its revision. Counts were 
 | The other agent's report | `<n>` is 49; the file's SHA-256 is `6e0b2448ae111ae2591ad99f160eedb5377b834a2b8e9605ef0687d0870fdf73`; the placeholder and its block are gone; the hash is the new block |
 | R983 | The 5 to 30 path's retry without a version now reaches 49; accepted, with its counts |
 | R580 | All three points needed before approval are answered |
+| The other agent's copy of the file | `agent-definitions/test-json@49.yaml` in the planning folder, its hash checked; the first task copies it |

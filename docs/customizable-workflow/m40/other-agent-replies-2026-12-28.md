@@ -93,7 +93,9 @@ instructions. The model, the reasoning effort, the kind and the text format are 
 Version 48 is unchanged and answered one fictional sentence after the deploy. Nothing
 was deleted, no setting changed, nothing committed, and version 49 is not published to
 the public `agent-definitions` registry. **The service's `latest` for `test-json` is now
-49.**
+49.** The other agent then sent the file's text; it is kept as
+[`agent-definitions/test-json@49.yaml`](agent-definitions/test-json@49.yaml), 983 bytes,
+and its SHA-256 matches.
 
 ## To `message-judgement-version-3.md`
 
