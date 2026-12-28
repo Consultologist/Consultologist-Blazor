@@ -1881,21 +1881,25 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   answered (`other-agent-replies-2026-12-28.md`). The advisory for R752 is published
   and its fix released (below), so nothing about code in use is held back from the notes
   any more. No plan is approved and nothing of Milestone 40 is built.
+- **How the Web deploys is settled** (2026-12-28). **R984 to R986:** the workflows were
+  asked of the other agent (`message-web-deploy.md`); steps 4 and 11 check Profile's two
+  commits; a tab open since before step 4 keeps the old Web, and `plan-45`'s builder
+  reports what it shows for 32. The other agent read the workflows the same day: the Web
+  deploys on a push to `main` outside the ignored paths, never on a release; every
+  published release deploys the engine whatever it changes; nothing drains by itself.
+  **R987 to R992:** step 4 is one step in four parts (merge, drain by hand, release,
+  Resume); the Web deploys at steps 4 and 11, so R825 holds; from step 3 no release,
+  start by hand or push but the runbook's; a release is redeployed by re-running its run;
+  plan 42's wrong fact is corrected; the missing drain is a public issue, posted on the
+  owner's word as #1621. Not checked: GitHub's limit on re-runs (R990).
 - **Waiting on the owner:** to approve the plans in build order, 01 to 03 first; to merge
-  `m40-planning` into `main`; the sentences sitting (R85, R760), where the refusal below
-  32 has two candidate wordings in one row (R839), held last, before plan 45's Task 2; to
-  confirm R683's condition before R250's step is called done. The agent's recommended
-  first step, not ruled: settle how the Web deploys. **R984 to R986** (2026-12-28): the
-  workflows are asked of the other agent (`message-web-deploy.md`, not yet forwarded);
-  steps 4 and 11 check Profile's two commits; a tab open since before step 4 keeps the
-  old Web, and `plan-45`'s builder reports what it shows for 32. The other agent read the
-  workflows the same day: the Web deploys on a push to `main`, never on a release; every
-  release deploys the engine; nothing drains by itself. **R987 to R992:** step 4 is one
-  step in four parts (merge, drain by hand, release, Resume); the Web deploys at steps 4
-  and 11, so R825 holds; from step 3 no release, start by hand or push but the runbook's;
-  a release is redeployed by re-running its run; plan 42's wrong fact is corrected and
-  `AGENTS.md`'s is told to the owner; the missing drain is a public issue, posted on the
-  owner's word as #1621.
+  `m40-planning` into `main` (it touches only `docs/**` and `*.md`, so it deploys
+  nothing); the sentences sitting (R85, R760), where the refusal below 32 has two
+  candidate wordings in one row (R839), held last, before plan 45's Task 2; to confirm
+  R683's condition before R250's step is called done. Told to the owner, a protected path
+  and the owner's to edit by hand: `AGENTS.md` says the Function App deploys only on
+  `src/Consultologist.Api/**` changes, and every release deploys it (R991; #1621 says so
+  too).
 - **Messages still to go:** `message-synonym-words.md` item 6 (in which language the
   description matching `pt.term` is; asked, not answered; blocks nothing);
   `message-judgement-version-2.md`, sent only once plan 17 is approved and its contracts
