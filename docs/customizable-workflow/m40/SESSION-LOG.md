@@ -1933,7 +1933,7 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   the design's parts and `message-switch-facts.md` (a seventh item, on arithmetic in
   production rules). By R972 no fifth read of whole plans is made: every passage changed
   on 2026-12-28 has been read by nobody since. Two of plan 21's own choices stay not
-  ruled and are marked so. Committed and pushed with this note. **R973 to R975** (committed after that commit, not pushed): a package's name is not an
+  ruled and are marked so. Committed and pushed with this note. **R973 to R975** (committed as `95f45c43` and pushed): a package's name is not an
   account id for the log-line rule; the pipelines' point is an ordinary public issue,
   posted on the owner's word as #1619 (measured first: the fault is in Markdig 0.41.3 and
   not in 1.8.0); the owner opens the advisory by hand, and it is not posted. Calls of 2026-12-28 to outside
