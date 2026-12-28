@@ -1894,8 +1894,8 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   step in four parts (merge, drain by hand, release, Resume); the Web deploys at steps 4
   and 11, so R825 holds; from step 3 no release, start by hand or push but the runbook's;
   a release is redeployed by re-running its run; plan 42's wrong fact is corrected and
-  `AGENTS.md`'s is told to the owner; the missing drain is a public issue, drafted for the
-  owner's word.
+  `AGENTS.md`'s is told to the owner; the missing drain is a public issue, posted on the
+  owner's word as #1621.
 - **Messages still to go:** `message-synonym-words.md` item 6 (in which language the
   description matching `pt.term` is; asked, not answered; blocks nothing);
   `message-judgement-version-2.md`, sent only once plan 17 is approved and its contracts

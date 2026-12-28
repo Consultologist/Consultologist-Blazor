@@ -6839,6 +6839,7 @@ nor resumes, though `engine-v31.md` says it must.
   Function App filter is out of date. `AGENTS.md` is a protected path and is left as it
   is; the point is told to the owner, to correct by hand if wanted. Basis: read.
 - **R992. The release workflow's missing drain is an ordinary public issue,** outside
-  Milestone 40, drafted by the agent in conversation and posted only on the owner's word.
+  Milestone 40, drafted by the agent in conversation and posted on the owner's word as
+  #1621 (2026-12-28).
   Nothing in `.github/` is changed by the agent; the runbook drains by hand either way.
   Basis: read (`engine-v31.md`; the other agent's read).
