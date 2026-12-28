@@ -1946,7 +1946,9 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   on its owner's request; the last step deletes only the engine's two agents of thirteen;
   dev refuses below 32 first; one more message, `message-synonym-words.md`. Plan 15's
   block on the member list is lifted. Owed by the agent once the words are back: the
-  hand-written lookup replies (R504). Still to come: the strict-mode check.
+  hand-written lookup replies (R504). `message-text-writer-version.md` is written for
+  plan 19's first owner action; the agent had told the owner that question was already
+  asked, and no message for it existed. Still to come: the strict-mode check.
 - **The advisory** (R752) was drafted in conversation on the owner's word. Opening it
   through the API was refused: the session's token lacks the permission. The owner opened
   it by hand the next day (GHSA-h7f9-8vrm-g8h3).
