@@ -1877,13 +1877,20 @@ plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
 
-- **Waiting on the owner:** to forward five messages to the other agent
-  (`message-terminology-reply-shape.md`, `message-judgement-version-2.md`,
-  `message-judgement-version-3.md`, `message-third-package-storage.md`,
-  `message-switch-facts.md`); to approve the plans; to merge `m40-planning` into `main`;
-  the sentences sitting (R85, R760), where the refusal below 32 has two candidate wordings
-  in one row (R839); to confirm R683's condition before R250's step is called done; whether
-  to open a private advisory for the point of R752.
+- **Where it stands at the end of 2026-12-28.** Every message forwarded so far is
+  answered (`other-agent-replies-2026-12-28.md`). The advisory for R752 is published
+  and its fix released (below), so nothing about code in use is held back from the notes
+  any more. No plan is approved and nothing of Milestone 40 is built.
+- **Waiting on the owner:** to approve the plans in build order, 01 to 03 first; to merge
+  `m40-planning` into `main`; the sentences sitting (R85, R760), where the refusal below
+  32 has two candidate wordings in one row (R839), held last, before plan 45's Task 2; to
+  confirm R683's condition before R250's step is called done. The agent's recommended
+  first step, not ruled: settle how the Web deploys.
+- **Messages still to go:** `message-synonym-words.md` item 6 (in which language the
+  description matching `pt.term` is; asked, not answered; blocks nothing);
+  `message-judgement-version-2.md`, sent only once plan 17 is approved and its contracts
+  task has pushed the file; `message-judgement-version-3.md` item 3, only on the owner's
+  word once area 12's contracts are merged.
 - **Ruled after a reply from the other agent:** who republishes the third package in use
   (R780); how the one account's own 31 package reaches 32 (R820). Plan 44's first task
   blocks on the same reply.

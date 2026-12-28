@@ -1,6 +1,6 @@
 # Message for the other agent: the words a description's `type` takes
 
-Written 2026-12-28 in planning. It is not sent. The owner forwards it.
+Written 2026-12-28 in planning. Items 1 to 5 were forwarded and answered the same day; item 6, asked after, is not yet answered.
 
 **Why it is asked.** Your reply of 2026-12-28 gave the member names of the two SNOMED
 replies (`lookup-replies/reply-members.md`). The engine's map takes a concept's synonyms
