@@ -52,7 +52,7 @@ The driver finds your work by these names, so they are exact. Tauheed-Elahee cre
 Work through these steps in order. On a resumed session, start at the first step that does not hold yet.
 
 1. **Orient.** Read the area issue and its comments, the area branch's log, and the pull request with its checks, whichever of them exist. Name the next unfinished step.
-2. **Make the worktree** under `/home/m40-build/Projects/Consultologist-Blazor-worktrees`, on the area branch `m40-area-{area}`, based on the latest `origin/m40-build`, with no upstream: `git worktree add --no-track -b m40-area-{area} /home/m40-build/Projects/Consultologist-Blazor-worktrees/m40-area-{area} origin/m40-build`. Run `git submodule update --init` in it. Work only inside it from here on.
+2. **You start in the area's worktree,** `/home/m40-build/Projects/Consultologist-Blazor-worktrees/m40-area-{area}`, on the area branch `m40-area-{area}`, which the update before your session made or refreshed from `origin/m40-build`. Do not make it yourself. Run `git submodule update --init` in it. Work only inside it.
 3. **Carry out the plan you were given.** Your prompt hands you the plan Tauheed-Elahee approved for this area, in full, and names its file in the checkout. Never change that file, and write no plan of your own. If the prompt says the plan was replaced since an earlier session, compare the branch's work with it and correct it. Build it task by task with `superpowers:subagent-driven-development`, and push after each task, so a lost session loses at most one task.
 4. **Verify** with `superpowers:verification-before-completion`, from the worktree, and read the output of each:
    - `dotnet build Consultologist.sln`;
@@ -133,4 +133,4 @@ The unattended build ends when the last approved area is merged into `m40-build`
 
 ---
 
-Written for factoryctl 0.3.0, from the skeleton `factoryctl runbook` prints. The names and the worktrees folder above are the build's config values as planned (`../m40/factoryctl-m40.toml`); if `factoryctl runbook m40` prints different ones once the config is installed, the config is right and this file is corrected to it before the first run.
+Written for factoryctl 0.3.0, from the skeleton `factoryctl runbook` prints, and brought to 0.4.0 on 2026-12-28 (R995): step 2 no longer makes the worktree, since the update before each session does. The names and the worktrees folder above are the build's config values as planned (`../m40/factoryctl-m40.toml`); if `factoryctl runbook m40` prints different ones once the config is installed, the config is right and this file is corrected to it before the first run.

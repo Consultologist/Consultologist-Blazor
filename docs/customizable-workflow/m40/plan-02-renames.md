@@ -99,8 +99,8 @@ The build is run by factoryctl as area 01 of build `m40`, on branch `m40-area-01
 
 ## Owner actions (not tasks)
 
-1. Approve the plan once it is on `main`: `sudo factoryctl add area m40 01`, then `sudo factoryctl add plan m40 01 <this file's path>`.
-2. Create area 01's issue (`M40 build, area 01: the renames and regroupings`, label `m40-area`).
+1. Approve the plan, with plans 01 and 03, by the one list in `plan-01-scaffold.md`, "Owner actions" (R993): `sudo factoryctl add area m40 01`, then `sudo factoryctl add plan m40 01 docs/customizable-workflow/m40/plan-02-renames.md`. Once pinned, this file changes only on the owner's word (R994).
+2. Create area 01's issue (`M40 build, area 01: the renames and regroupings`, label `m40-area`), in that list's step 4.
 3. After the merge: deploy dev, publish the raised fixtures again (A15), and read one run.
 
 ## Review Focus
@@ -321,3 +321,4 @@ One task, for D14's reason: the reader, the runner and the converted fixtures ch
 | The across-plans read, finding 1; R960 | D7 says where every later plan's step goes: after 37a and before the derived-members step. Nothing this plan builds changes |
 | Cross-plan pass after the fourth read (2026-12-28) | `RewriterReport` gains `Notices` in `plan-23`, consumed by `plan-26` (R950); `RewriterPackage`'s members are said to be this plan's builder's to choose, since no plan defines them |
 | R967 | D8 notes that `plan-24` later has step 29a write a guard on the heading node of a loop that carries an `if`; nothing this plan builds changes |
+| R993, R994 (2026-12-28) | Owner actions point to plan 01's one list; once pinned, this file changes only on the owner's word |

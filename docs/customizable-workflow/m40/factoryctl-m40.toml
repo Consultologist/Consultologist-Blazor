@@ -1,5 +1,5 @@
 # A proposal for factoryctl's config for the Milestone 40 build, written in planning on
-# 2026-12-25 for factoryctl 0.3.0, from the installed sample (/etc/factoryctl/builds/fctest.toml)
+# 2026-12-25 for factoryctl 0.3.0, and brought to 0.4.0 on 2026-12-28 (R995, R996), from the installed sample (/etc/factoryctl/builds/fctest.toml)
 # and factoryctl's documentation (05-configuration.md).
 #
 # This file is only a source. factoryctl reads the root-owned copy on the build server, never
@@ -8,16 +8,16 @@
 # owner's to set, marked OWNER: the ntfy topic, in the server's copy only. The others follow the rulings
 # of 2026-12-16 (SESSION-LOG.md, session 15) or factoryctl's own defaults.
 #
-# Install, once factoryctl 0.4.0 is here (R265) and the topic is set:   sudo factoryctl init config file m40 <this file>
-# Approve area 00's plan, once it is on main:
-#   sudo factoryctl add plan m40 00 docs/customizable-workflow/m40/plan-01-scaffold.md
+# Install and approve by the one list in plan-01-scaffold.md, "Owner actions" (R993): the config
+# with its topic set (sudo factoryctl init config file m40 <this file>), the 0.4.0 steps, then
+# add plan for area 00 and add area / add plan for areas 01 and 02.
 #
 # It holds no secret: tokens and keys go into /etc/factoryctl/credentials/m40/ on the server.
 format = 3
 
 [accounts]
-# The two server accounts (R266). factoryctl 0.3.0 runs one build per server, and this
-# server has the test build installed; 0.4.0's milestone is "Several builds on one server".
+# The two server accounts (R266). Since 0.4.0 several builds may be installed and one runs at a
+# time, under a server lock; this server has the test builds fctest and fctest2 installed.
 build = { user = "m40-build", home = "/home/m40-build" }
 driver = { user = "m40-driver", home = "/home/m40-driver" }
 
@@ -56,7 +56,7 @@ check_minutes = 60
 
 [tamper]
 folder_links = "refuse"
-submodules = "refuse"                                   # the only value in 0.3.0; `doctor` shows whether the three submodules pass
+submodules = "refuse"                                   # still the only value at 0.4.0 (05-configuration.md); `doctor` shows whether the three submodules pass
 
 # The three contract repositories, each with a deploy key of its own (no alias serves two).
 [content_repositories]
@@ -78,6 +78,8 @@ skills_refused = ["superpowers:brainstorming"]
 max_sessions = 8                                        # R266
 wait_minutes = 30                                       # R266
 limit_wait_hours = 192
+claude_version = "2.1.330"                              # R995: the installed version, the one 0.4.0 was tested with; required at 0.4.0
+effort = "high"                                         # R996: required at 0.4.0; never --effort in claude_args
 claude_args = []
 stop_on_skill_choice = false
 

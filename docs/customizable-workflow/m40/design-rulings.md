@@ -6843,3 +6843,32 @@ nor resumes, though `engine-v31.md` says it must.
   #1621 (2026-12-28).
   Nothing in `.github/` is changed by the agent; the runbook drains by hand either way.
   Basis: read (`engine-v31.md`; the other agent's read).
+
+### Approving plans 01 to 03, four points, each as recommended (R993 to R996)
+
+Read for it (2026-12-28): plans 01 to 03 in full, with nothing found that stops their build;
+`factoryctl add plan` pins a plan read from the base branch on GitHub, `main`, where neither
+the plans nor `package-format-v32/` are yet (`m40-planning` is 174 commits ahead, all under
+`docs/`); the m40 build is not installed, and its config lists area 00 only; factoryctl on
+the server is 0.4.0, a breaking release (`/usr/share/doc/factoryctl/docs/08-distribution.md`,
+"Upgrading from 0.3.0 to 0.4.0"): a config needs `[sessions] claude_version` and an effort
+level, and a runbook drops "Make the worktree"; `tests.yml` does not run for `m40-build`
+(the other agent's read); `stop_on_plan_change = true`. Markdig is still 0.41.3, as plan
+03's measurement used.
+
+- **R993. Plans 01 to 03 are approved together, by one ordered list** in plan 01's owner
+  actions: merge `m40-planning` into `main`; add `m40-build` to `tests.yml`; install the
+  build on 0.4.0 and run `doctor` until every row passes; create the parent issue and the
+  three area issues; `add plan` for 00, then `add area` and `add plan` for 01 and for 02.
+  Plans 02 and 03 point to it. The build stops after area 02 until area 03 is approved.
+  Basis: read for the commands and the base branch; together is the agent's judgement.
+- **R994. A pinned plan's file changes only on the owner's word,** with `add plan` run
+  again to replace the pin. A later ruling that bears on it is written into the later plan
+  that builds it; a change to what the pinned plan itself builds goes to the owner first.
+  Basis: read (`stop_on_plan_change`, `add plan`).
+- **R995. The config and the runbook are brought to factoryctl 0.4.0:** the config gains
+  `claude_version = "2.1.330"`, the installed version and the one 0.4.0 was tested with;
+  the runbook's step 2 says the session starts in the area's worktree, made by the update,
+  and no longer makes it; plan 01's list holds the upgrade's server steps. Basis: read.
+- **R996. The sessions' effort level is `high`.** Basis: the agent's judgement, not
+  measured; Milestone 39 passed none. Raised for one area if it stalls.

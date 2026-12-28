@@ -63,11 +63,24 @@ The owner ruled the shape on 2026-12-13:
 
 ## Owner actions (not tasks)
 
-Before the area starts:
+Before the area starts. **This one list approves areas 00, 01 and 02 together** (R993), in this order; plans 02 and 03 point to it. Nothing is run while a build runs.
 
-1. Add `m40-build` to `.github/workflows/tests.yml` on `main`, beside `m39-build` (the `push` and `pull_request` branch lists). A session cannot: `.github/` is protected.
-2. Install the build's config and approve this plan: `sudo factoryctl add plan m40 00 docs/customizable-workflow/m40/plan-01-scaffold.md`, once this file is on `main`. The config's `[content_repositories]` names the three contract repositories, each with its own deploy key.
-3. Create the parent issue and area 00's issue (`M40 build, area 00: the scaffold`, label `m40-area`).
+1. **Merge `m40-planning` into `main`** with a merge commit. It changes only `docs/`, so it deploys nothing (R987 to R992). `add plan` reads a plan from the base branch, `main`, and the runbook must be there before the first run.
+2. **Add `m40-build` to `.github/workflows/tests.yml` on `main`,** beside `m39-build` (the `push` and `pull_request` branch lists). A session cannot: `.github/` is protected. Without it an area's pull request into `m40-build` gets no `test` or `e2e`, and the gate never passes.
+3. **Install the build on factoryctl 0.4.0** (`/usr/share/doc/factoryctl/docs/08-distribution.md`, "Upgrading from 0.3.0 to 0.4.0", and `factoryctl setup m40` for the rest):
+   - the config, with its ntfy topic set: `sudo factoryctl init config file m40 docs/customizable-workflow/m40/factoryctl-m40.toml` (the server's copy holds the topic; it carries `claude_version` 2.1.330 and `effort` `high`, R995, R996);
+   - Claude Code 2.1.330 unpacked under `/opt/factoryctl/claude/`, as `factoryctl setup m40` prints in its step 7;
+   - the driver token given Environments: read;
+   - `sudo factoryctl init settings m40` and `sudo factoryctl init units m40`, then `sudo systemctl daemon-reload`;
+   - `sudo factoryctl doctor m40` until every row passes; it also shows whether the three submodules pass the tamper check;
+   - `factoryctl runbook m40`, compared with `BUILD-RUNBOOK.md`: a name that differs is corrected in the runbook before the first run.
+   The config's `[content_repositories]` names the three contract repositories, each with its own deploy key.
+4. **Create the parent issue and the three area issues** (`M40 build, area 00: the scaffold`, `… area 01: the renames and regroupings`, `… area 02: the line-ending switch`; label `m40-area`).
+5. **Approve this plan:** `sudo factoryctl add plan m40 00 docs/customizable-workflow/m40/plan-01-scaffold.md`.
+6. **Approve plan 02:** `sudo factoryctl add area m40 01`, then `sudo factoryctl add plan m40 01 docs/customizable-workflow/m40/plan-02-renames.md`.
+7. **Approve plan 03:** `sudo factoryctl add area m40 02`, then `sudo factoryctl add plan m40 02 docs/customizable-workflow/m40/plan-03-line-endings.md`.
+
+**Once pinned, an approved plan's file changes only on the owner's word** (R994), and `add plan` is run again to replace the pin, since `stop_on_plan_change` stops the build on any change. A later ruling that bears on this plan is written into the later plan that builds it.
 
 After the area merges:
 
@@ -298,3 +311,4 @@ At the production switch, not now: merge each contract repository's `m40-build` 
 | The scripts | the check script | the check script and the re-render script | `design-rulings.md`, R171 |
 | The renaming rule | rules 1 to 6 | rules 2a and 2b added | `design-rulings.md`, R172 |
 | What follows | the converter | the renames, the line-ending switch, then the converter | `migration-round.md`, A16 and A17 |
+| The owner's actions (2026-12-28) | three steps for area 00 | one ordered list approving areas 00 to 02: the merge into `main`, `tests.yml`, the install on factoryctl 0.4.0, the issues, three `add plan`; a pinned plan changes only on the owner's word | R993 to R996 |

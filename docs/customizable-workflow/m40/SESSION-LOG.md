@@ -1872,7 +1872,7 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R992. **All forty-seven
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R996. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1892,9 +1892,14 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   start by hand or push but the runbook's; a release is redeployed by re-running its run;
   plan 42's wrong fact is corrected; the missing drain is a public issue, posted on the
   owner's word as #1621. Not checked: GitHub's limit on re-runs (R990).
-- **Waiting on the owner:** to approve the plans in build order, 01 to 03 first; to merge
-  `m40-planning` into `main` (it touches only `docs/**` and `*.md`, so it deploys
-  nothing); the sentences sitting (R85, R760), where the refusal below 32 has two
+- **Plans 01 to 03: the approval round** (2026-12-28). **R993 to R996:** approved together
+  by one ordered list in plan 01's owner actions (merge into `main`, `tests.yml`, the install
+  on factoryctl 0.4.0, the issues, three `add plan`); a pinned plan changes only on the
+  owner's word; the config and the runbook brought to 0.4.0 (`claude_version` 2.1.330, the
+  runbook's step 2); effort `high`. Not done yet: any step of the list.
+- **Waiting on the owner:** plan 01's list, from its first step: merge `m40-planning` into
+  `main` (it touches only `docs/**` and `*.md`, so it deploys nothing); then the plans after
+  03 in build order; the sentences sitting (R85, R760), where the refusal below 32 has two
   candidate wordings in one row (R839), held last, before plan 45's Task 2; to confirm
   R683's condition before R250's step is called done. Told to the owner, a protected path
   and the owner's to edit by hand: `AGENTS.md` says the Function App deploys only on

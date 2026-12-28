@@ -111,8 +111,8 @@ File and line are 31's; the V32 copy of each file is the one changed.
 
 ## Owner actions (not tasks)
 
-1. Approve the plan once it is on `main`: `sudo factoryctl add area m40 02`, then `sudo factoryctl add plan m40 02 <this file's path>`.
-2. Create area 02's issue (`M40 build, area 02: the line-ending switch`, label `m40-area`).
+1. Approve the plan, with plans 01 and 02, by the one list in `plan-01-scaffold.md`, "Owner actions" (R993): `sudo factoryctl add area m40 02`, then `sudo factoryctl add plan m40 02 docs/customizable-workflow/m40/plan-03-line-endings.md`. Once pinned, this file changes only on the owner's word (R994).
+2. Create area 02's issue (`M40 build, area 02: the line-ending switch`, label `m40-area`), in that list's step 4.
 3. After the merge: deploy dev, publish the raised fixtures again, and read one run of the named fixture (R201, R211): its delivered document's bytes hash to `composedHash`.
 
 ## Review Focus
@@ -319,3 +319,4 @@ One task, by D14. The order of its steps keeps `dotnet build` passing after each
 | Source | Change |
 |---|---|
 | The across-plans read, finding 1; R960 | D4 says the tail stays last as later plans add steps, with a test of the step list's end. The order as built by this plan is unchanged |
+| R993, R994 (2026-12-28) | Owner actions point to plan 01's one list; once pinned, this file changes only on the owner's word |
