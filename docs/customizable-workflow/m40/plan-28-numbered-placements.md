@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 14 in one plan. The owner ruled its twelve open points (R650 to R661), and R650 cut the area into three pull requests; this is the second. An independent reviewer, who did not write the draft, then read it against the sources, worked the numbering by hand on two fixtures and on the draft's example, and read the Web's code for a macro's row; its findings are applied, and the three points it left for the owner are ruled (R662 to R664). **A second independent reader, who wrote no plan and saw no earlier review, read it on 2026-12-27; its findings are applied and the owner ruled its points (R850, R851).** The section *Revisions* at the end lists what changed.
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 14 in one plan. The owner ruled its twelve open points (R650 to R661), and R650 cut the area into three pull requests; this is the second. An independent reviewer, who did not write the draft, then read it against the sources, worked the numbering by hand on two fixtures and on the draft's example, and read the Web's code for a macro's row; its findings are applied, and the three points it left for the owner are ruled (R662 to R664). **A second independent reader, who wrote no plan and saw no earlier review, read it on 2026-12-27; its findings are applied and the owner ruled its points (R850, R851).** **A third independent reader read the plans as revised, on 2026-12-27; its findings for this plan are applied, each after its source was opened.** The section *Revisions* at the end lists what changed.
 
 ## Context
 
@@ -18,7 +18,7 @@ The build is run by factoryctl as area 14 of build `m40`, into `m40-build`. This
 
 **Tech Stack:** .NET 10, xUnit, NSubstitute, bUnit, Playwright. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/06-templates-and-macros.md` §§ 4 to 12; `08-record-and-patient-data.md` §§ 1.2, 6, 11 and 12.2 (its `placements` example as corrected 2026-12-26); `placements.md`, in full; `design-rulings.md`, R19, R20, R25, R153, R192, R282, R290, R291, R298, R331, R332, R561, R579, R633, R639, R650, R652, R654, R655, R659, R660, R662; `model-trials.md`, Trial 1; `plan-27-placement-forms.md`, `plan-26-generated-classifier.md`, `plan-25-derived-gates.md`, `plan-21-formatter.md`, `plan-13-catalogues-and-using.md`.
+**Spec:** `docs/customizable-workflow/m40/design-32/06-templates-and-macros.md` §§ 4 to 12; `08-record-and-patient-data.md` §§ 1.2, 6, 11 and 12.2 (its `placements` example as corrected 2026-12-26); `placements.md`, in full; `design-rulings.md`, R19, R20, R25, R153, R192, R282, R290, R291, R298, R331, R332, R561, R579, R633, R639, R650, R652, R654, R655, R659, R660, R662, R665, R667, R668, R877; `model-trials.md`, Trial 1; `plan-27-placement-forms.md`, `plan-26-generated-classifier.md`, `plan-25-derived-gates.md`, `plan-21-formatter.md`, `plan-13-catalogues-and-using.md`.
 
 ## Counted and read for this plan
 
@@ -32,18 +32,19 @@ On the 25 fixtures **in 31's shape with 31's hand edits laid over**, by the plan
 | 31's placements list is pre-order: the outer unit, then what it places | read, `SourceTemplates.Macros.cs:76-77` |
 | 31 lists the snippets a macro's body places right after the macro's entry, before the instruction's units | read, `V31/ResolveCompiler.Entries.cs:449-456` |
 | 31 writes one `macro-folder` entry for each pair of a folder and the unit that places from it | read, `ResolveCompiler.Entries.cs:434-439` |
-| The copied composer renders an outer macro's instruction before it adds the outer macro to `Offered`, so an inner macro is recorded first | read, `V31/Templates/BodyComposer.Units.cs:140, 166` |
+| 31's composer and runner key a placement by its site alone: `Request.Placed.TryGetValue(site, …)`, and `placed[placement.Site]` | read, `V31/Templates/BodyComposer.Units.cs:130`; `V31/Run/PlanRunner.Placements.cs:31, 44` |
+| The copied composer renders an outer macro's instruction before it adds the outer macro to `Offered`, so an inner macro is recorded first | read, `V31/Templates/BodyComposer.Units.cs:140, 167` |
 | The reply is scanned once for two exact marker shapes; a segment that starts with a digit is refused by the scanner. Each fault is said once for each id | read, `V31/Templates/MacroReply.cs:23-91, 178-217`, `:61-65`, `:193` |
 | A unit's rule is decided once for each site of a node instance, and only when the unit that places it is placed | read, `V31/Run/PlanRunner.Placements.cs:19-47` |
 | A template places at most 1,000 units | read, `SourceTemplates.Snippets.cs:19, 110-113` (A07-011) |
-| A pinned reply in a test is served exactly as written | read, `V31/Harness/OfflineStubs.cs:13-14` |
+| A pinned reply in a test is served exactly as written. One exception in the same file: a pinned text reply is given the marker of each macro that 30's engine placed, through `OfflineRequest.EnginePlaced`. Its only setter is `Harness/ByteEquivalence.cs`, which `plan-01` D1 leaves out of the copy, so at 32 nothing sets it | read, `V31/Harness/OfflineStubs.cs:13-19`; `OfflineRun.cs:34`; `ExpectedDifferences.cs:1979`; `plan-01-scaffold.md`, D1 |
 | `edge-tests/edge-unruled-whitespace.json` pins three replies with un-numbered markers: `node.letter` (`{{ macro.follow_up.content }}`) and `node.problem_loop.problem_draft:1` and `:2` (`{{~ macro.problem_close.content }}`). `edge-missing-marker.json` pins a reply with no marker | read by the reviewer |
-| Four more pinned un-numbered markers sit in three files under `ByteEquivalence/scenarios/` | searched by the reviewer |
+| Four more pinned un-numbered markers sit in three files under `ByteEquivalence/scenarios/`: `edge-missing-marker/reply-holds-macro.json`, `edge-unruled-whitespace/default.json` and `test/general/letrozole-placeholder-in-reply.json`. The two edge scenarios pin their replies under 30's keys (`letter`, `problem_draft:0`) and hold `macroChoices` | searched by the reviewer; read again 2026-12-27 |
 | The engine draws one diagram box for each macro, keyed `<entry>#macro:<id>`; the Web finds the row by `id == "<row key>/macro:<id>"` | read, `V31/Diagram/DiagramModel.Uses.cs:54`; `src/Consultologist.Web/Services/Provenance/V31/RunDiagram31.cs:296` |
 | History prints "substituted, not sent" whenever a unit's `sent` is `false`, and prints a macro row's site, not its id | read, `src/Consultologist.Web/Shared/History31/SubRows31.razor:86-89, 44` |
-| Nothing else parses a macro row's id: `RowKey31.Parse` calls a macro sub-row's id unparseable today, and the Api passes `macros` through by name | read by the reviewer, `RecordRoutes.cs:45` |
+| Two more places in the Web read a macro row, and neither needs a change: `RunDiagram31.cs:250` takes the prefix of the id before its last `/macro:` to find the macro's own decision, which still works with `:<n>` appended, and two rows of one macro give it the same answer; `RunFacts31.razor:154` lists each macro row under its node's row. Beyond these, `RowKey31.Parse` calls a macro sub-row's id unparseable today, and the Api passes `macros` through by name | read, `src/Consultologist.Web/Services/Provenance/V31/RunDiagram31.cs:250`; `Shared/History31/RunFacts31.razor:154`; `RecordRoutes.cs:45` |
 | A macro body's seven-day text is kept in the job's blob only | read, `V31/Templates/AgentTurn.cs:330-339` |
-| `plan-25`'s row 5: a node read inside a placed unit is needed under the reader's whole gate; the placed thing's own `if` is not joined. Only `plan-26`'s row 17 reads the `if`s above a placement | read, `plan-25-derived-gates.md` line 96 |
+| `plan-25`'s row 5: a node read inside a placed unit is needed under the reader's whole gate; the placed thing's own `if` is not joined. Only `plan-26`'s row 17 reads the `if`s above a placement | read, `plan-25-derived-gates.md`, the readers table, row 5 |
 | **Measured (Trial 1, the stand-in, fictional):** a numbered marker was copied exactly in 400 of 400 replies outside one scenario; a macro placed twice came back as 1 then 2; a lone number 2 stayed 2. No reply in 416 wrote a marker without its number. No retry was measured | `model-trials.md`, Trial 1 |
 
 ## Global Constraints
@@ -53,7 +54,7 @@ On the 25 fixtures **in 31's shape with 31's hand edits laid over**, by the plan
 - **Shared code is not changed,** except the two Web lines R662 names. Any other change in shared code is a **block**.
 - **32 stays a preview.**
 - **The reply is never rendered.** A numbered marker is found by an exact scan and replaced as a string.
-- **A retry never quotes the reply, and a fault's reason never carries anything a model wrote,** a number included (R20; `MacroReply.cs:68`).
+- **A retry never quotes the reply, and no member of a fault carries anything a model wrote,** a number or an unknown id included (R20; `MacroReply.cs:68`). That is every member of the fault record, not its reason alone.
 - **Nothing kept for life holds patient text.** A placement's row, `units` and a fault's reason hold only ids, numbers fixed at publish, hashes and package text.
 - **A static table changes only in the switch task.**
 - **The rewriter never rewrites an author's test** (R153). This plan has no rewriter step.
@@ -99,9 +100,15 @@ On the 25 fixtures **in 31's shape with 31's hand edits laid over**, by the plan
 - **A chain names the numbered ancestor, not only its site.** Each list entry carries the positions, in the same list, of the entries above it; the numbering reads the ancestors' numbers from those positions and never matches by site.
 - **A number is fixed at publish** and is the same in every run, placed or not. The prompt of a run may show a gap; the rows never do.
 - **A macro's number is at most 1,000** (A07-011 bounds the units one template places), so a marker's number has at most four digits and no new bound is added. No bound is stated for another site's number; it is never written in a marker.
+- **How the composer finds the entry of the tag it is rendering.** 31 keys a placement by its site, which no longer names one placement. At 32 the key is the position in the list, found by this rule and no other:
+  - The composer knows the entry of the unit whose text it is rendering: none for the body, the part's, snippet's or macro's own entry otherwise.
+  - **The k-th placement tag of that text, in source order, is the k-th entry, in the list's order, whose `within` ends at that unit's entry (an empty `within` for the body) and whose site is not a `macro-folder`.** Placement tags stand outside any template `if` or `for` (R19), so source order is the same in every run.
+  - A macro has two texts under one entry. **Its body's tags are counted first, then its instruction's,** as the list orders them (point 2). An entry does not say which of the two texts its tag stands in, so the index cannot tell them apart by itself: **the caller passes the number of placement tags in the macro's body** (`bodyTags`), which the composer counts once from the macro's stored body, the text it renders for an offered placement. The instruction's k-th tag is then the entry at count `bodyTags + k` under the macro's entry.
+  - A folder macro's `macro-folder` entry is the nearest entry before it, in the list, with the same `within` and that folder's site.
+  - `PlacementIndex` (Task 3) holds this rule; the composer, the runner's `placed` map and `units` all go through it, and none keeps a map by site.
 - **A number is not an id** (an id starts with a letter), so `macro.<id>.<n>.content` cannot be read as a folder's macro.
 
-The table below is part 06 § 9's example, and part 08 § 12's as corrected: the body places the macro and then the part, and the part's text places the macro again.
+The table below is part 06 § 9's example, and part 08 § 12's as corrected (part 08 names its part `short_visit`; the shape is the same): the body places the macro and then the part, and the part's text places the macro again.
 
 | Placement | `site` | `number` | `within` |
 |---|---|---|---|
@@ -163,7 +170,7 @@ Then, on an ordered node with no fault above:
 
 ### Gates and the generated classifier
 
-- **A node read inside a placed unit** is needed under the placing node's whole gate, whatever stands above the placement (`plan-25`, row 5). Nesting adds nothing there.
+- **A node read inside a placed unit** is needed under the placing node's whole gate, whatever stands above the placement (`plan-25`, the readers table, row 5). Nesting adds nothing there.
 - **A generated classifier** (`plan-26`) is still one for each macro and placing node, with two or more placements: every list entry of the macro carries R633's one rule, with one decision, and the classifier's need is the placing node's gate joined with the `or` over the placements (R639).
 - **An element of `IfsAbove`** (`plan-26`'s `MacroPlacing` and `GeneratedClassifier`) is, for one placement, the `and` of every `if` above it, outermost first, read from `NumberedPlacement.Within`; for a macro inside a macro's instruction the outer macro's offer rule is one of them, so the inner classifier waits for the outer answer (P4). `null` stands for a placement with nothing above it. `MacroClassifiers.Placings` computes them.
 - **`plan-26`'s test `AnInnerMacro_WaitsForTheOuterAnswer` and its example's macro inside a macro's instruction are built here** (R652), since 32 refuses that nesting until this plan's switch. `plan-26`'s `AMacroPlacedTwiceInOneNode_HasOne` can be made through a package only from here too, so **it is built here only, in Task 4 (R668)**, under the name `AMacroPlacedTwiceInOneNode_HasOneClassifier_AndOneDecision`; `plan-26` holds no test of that name.
@@ -182,21 +189,24 @@ Then, on an ordered node with no fault above:
 | D8 | The diagram has one box for each placement, keyed so the Web matches it with no change to its matching code. | finding 8 |
 | D9 | The Web gains two one-line changes and nothing else. | R662, an exception to R25 |
 | D10 | New sentences are drafts until slice 6's review, each listed in the pull request. | K44; R339; R655 |
+| D11 | The composer, the runner and `units` find a placement's entry by its position in the list, through `PlacementIndex`, by the rule under *Numbers*. | third read, finding 5; `BodyComposer.Units.cs:130`; the plan's own |
+| D12 | In `NumberedReplyResult`'s faults the member `Macro` is empty for row 1 (an id that is no macro of the package) and the package's own id for every other row. | R20; third read, finding 9 |
 
 ## Owner actions (not tasks)
 
 1. Approve the plan: `sudo factoryctl add plan …` under area 14.
 2. Nothing is needed from the other agent.
-3. **After this plan's merge, publish again every 32 package on dev.** A package published before it has no numbers in its stored `resolve.json`, and its next job is refused at the start with a sentence that says so.
+3. **After this plan's merge, publish again every 32 package on dev.** A package published before it has no numbers in its stored `resolve.json`, and its next job is refused at the start with a sentence that says so. **Dev is drained before the deploy** (as `plan-37` says for its own switch): the refusal is made when the plan is read for a run, so a 32 job in flight across the deploy would fail part-way with rows written, and not at its start.
 
 ## Review Focus
 
 1. **A marker replaced at the wrong placement** → `NumberedReplyTests.EachMarker_IsReplacedByItsOwnPlacementsBody`, with two hand-built bodies (Task 3).
 2. **A placement offered when an `if` above it was false** → `PlacementRunTests.ANestedPlacement_IsOfferedOnlyWhenEveryIfAboveHolds`, for a macro in a part, a part in a part, a macro in a macro, and a macro in a snippet with an `if` (Task 5).
-3. **Something a model wrote kept for life** → `NumberedReplyTests.AFaultsReason_NeverHoldsANumberTheReplyWrote` and `…AnUnknownId` (Task 3).
-4. **An ordered node failing on every run because two orders disagree** → `Ordered_IsTheOrderOfTheMarkersInTheTextSent`, with the outer marker before the inner instruction and after it (Tasks 3 and 5).
-5. **A diagram box that silently shows "not run"** → `APlacedMacrosBox_ShowsOfferedAndPlaced` (Task 5).
-6. **History saying text was substituted when it was never placed** → `AnUnplacedUnit_SaysNotPlaced` (Task 5).
+3. **Something a model wrote kept for life** → `NumberedReplyTests.NoMemberOfAFault_HoldsANumberTheReplyWrote` and `NoMemberOfAFault_HoldsAnUnknownId`, each asserting over `Id`, `Macro`, `Sentence` and `Reason` of every fault (Task 3; D12).
+4. **A tag rendered with another placement's number** → `NumberedComposeTests.EachRenderedMarker_HasTheNumberResolveJsonGivesItsEntry`, over the example package `placements`, and `ASitePlacedTwiceInOneText_IsFoundByPosition` (Tasks 3 and 5; D11).
+5. **An ordered node failing on every run because two orders disagree** → `Ordered_IsTheOrderOfTheMarkersInTheTextSent`, with the outer marker before the inner instruction and after it (Tasks 3 and 5).
+6. **A diagram box that silently shows "not run"** → `APlacedMacrosBox_ShowsOfferedAndPlaced` (Task 5).
+7. **History saying text was substituted when it was never placed** → `AnUnplacedUnit_SaysNotPlaced` (Task 5).
 
 ---
 
@@ -209,11 +219,11 @@ Then, on an ordered node with no fault above:
 ### Task 2: Publish: nesting, repeats and numbers, behind a parameter
 
 **Files:**
-- Create: `src/Consultologist.PackageFormat/V32/Templates/PlacementNumbers.cs`; `tests/V32Templates/PlacementNumbersTests.cs`, `NestingTests.cs`
+- Create: `src/Consultologist.PackageFormat/V32/Templates/PlacementNumbers.cs`, `PlacementList.cs`; `tests/V32Templates/PlacementNumbersTests.cs`, `NestingTests.cs`
 - Modify: `V32/Templates/SourceTemplates.Parts.cs`, `SourceTemplates.Macros.cs`, `SourceTemplates.Snippets.cs`, `SourceTemplates.PlacedRules.cs`, `SourceTemplates.cs`; behind `numberedPlacements`, `false` until Task 5.
 
 **Interfaces:**
-- Produces: `PlacementRef(string Site, int Number)`; `ListedPlacement(string Site, IReadOnlyList<int> Within, JsonNode? If, string? Form)`, one entry of the list before numbering, in the list's order, body snippets and `macro-folder` entries included, `Within` the positions in the same list of the entries above this one, outermost first; `NumberedPlacement(string Site, int Number, IReadOnlyList<PlacementRef> Within, JsonNode? If, string? Form)`; `PlacementNumbers.Of(IReadOnlyList<ListedPlacement> list) : IReadOnlyList<NumberedPlacement>`, in the same order.
+- Produces: `PlacementRef(string Site, int Number)`; `ListedPlacement(string Site, IReadOnlyList<int> Within, JsonNode? If, string? Form)`, one entry of the list before numbering, in the list's order, body snippets and `macro-folder` entries included, `Within` the positions in the same list of the entries above this one, outermost first; `NumberedPlacement(string Site, int Number, IReadOnlyList<PlacementRef> Within, JsonNode? If, string? Form)`; `PlacementNumbers.Of(IReadOnlyList<ListedPlacement> list) : IReadOnlyList<NumberedPlacement>`, in the same order; **`PlacementList.Of(IReadOnlyList<PlacedUnit> units, Func<string, bool> isFolderMacro) : IReadOnlyList<ListedPlacement>`,** the one producer of the list, from the units the copied `SourceTemplates.Units(declaration, function)` gives for a node. At 31 the list is put together in the compiler (`V31/ResolveCompiler.Entries.cs`, `Templated`): the `macro-folder` entry before a folder's macro and the snippets a macro's body places are added there. `PlacementList.Of` carries that logic out of `Templated`, with the folder keyed on the placing unit's own entry (the rule under *Numbers*), so Task 2's tests have the list from a package before the compiler is touched. **`If` is the unit's rule as written.** Rooting it for the entry's place and working out `plainConverts` stay the compiler's (`Placement(...)` in the same file), which from Task 5 reads this list and writes `number` and `within` beside them; neither is a member of the two records.
 
 - [ ] **Step 1:** Tests: the example table above; `APartPlacedTwice_HasNumbers1And2`; `AMacroReachedThroughAPartPlacedTwice_HasTwoNumbers`; `ASnippetInAMacrosBody_IsListedAfterTheMacro_AndOnceForEachPlacement`; `AFolderMacroPlacedInTheBodyAndInAPart_HasTwoFolderEntries_Numbered1And2`; `AFolderMacroInAPartPlacedTwice_HasAFolderEntryUnderEachPlacementOfThePart`; `AChain_NamesItsAncestorsNumbers_WhenTheAncestorIsPlacedTwice` (the inner entry under the part's second placement has `within` `[ { part, 2 } ]`); `ASharedSnippet_GivesEachPlacingNodeItsOwnNumbers`; `NumbersCountOneSitesPlacements_NotTheNodes` (R192); `EveryFixturePlacement_HasNumber1`, over the fixtures as raised; `APartNeverPlaced_IsStillRefused`, and `APartPlacedOnlyInsideAnotherPart_IsPlaced`; `APartMayPlaceAPart_AMacroMayPlaceAMacro_ASnippetWhatItsHostMay`; `AMacrosInstruction_MayNotPlaceAPart`, `AMacrosBody_PlacesOnlySnippets`, `ARenderedNode_AndADeliverable_PlaceNoMacro`; `APartThatReachesItself_IsRefused_WithTheChain`, also through a snippet and through a macro; `NestingPast15_IsRefused`; `APlacementInsideATemplateIf_IsStillRefused` (R19); `TheNumbersAreTheSame_OnEveryPublish`.
 - [ ] **Step 2:** Implement. If the copied checker's expansion drops a unit reached a second time, change it here and list the change. Full suite. Commit and push.
@@ -221,16 +231,17 @@ Then, on an ordered node with no fault above:
 ### Task 3: The composer, the reply check and the stub, written and not called
 
 **Files:**
-- Create: `src/Consultologist.PackageFormat/V32/Templates/NumberedReply.cs`; `tests/V32Templates/NumberedReplyTests.cs`, `NumberedComposeTests.cs`
-- Modify: `V32/Templates/BodyComposer.Units.cs`, `BodyComposer.cs`, `Composition.cs`, `Harness/OfflineStubs.cs`: new overloads only. `MacroReply.cs` and `MacroReplyResult` are not changed, and the callers keep the old path until Task 5.
+- Create: `src/Consultologist.PackageFormat/V32/Templates/NumberedReply.cs`, `PlacementIndex.cs`; `tests/V32Templates/NumberedReplyTests.cs`, `NumberedComposeTests.cs`, `PlacementIndexTests.cs`
+- Modify: `V32/Templates/BodyComposer.Units.cs`, `BodyComposer.cs`, `Composition.cs`, `Harness/OfflineStubs.cs`: new overloads only. The stub's new overload takes no `enginePlaced`: nothing sets it at 32 (the fact row above), and a pinned reply is served exactly as written. `MacroReply.cs` and `MacroReplyResult` are not changed, and the callers keep the old path until Task 5.
 
 **Interfaces:**
 - Produces:
   - `OfferedPlacement(string MacroId, int Number, string Form, string Body, int SentAt)`, `SentAt` the position of the marker's literal in the composed prompt;
-  - `NumberedReplyResult(string Text, IReadOnlyList<PlacementRef> Placed, IReadOnlyList<ReplyFault> Faults)`, its own record;
+  - `NumberedReplyResult(string Text, IReadOnlyList<PlacementRef> Placed, IReadOnlyList<ReplyFault> Faults)`, its own record; a fault's `Macro` is as D12 says;
+  - `enum PlacementText { Body, Instruction, Text }` (a macro's body, a macro's instruction, the one text of the node's body, a part or a snippet; the name is not `PlacedText`, which the copied `BodyComposer` already holds as a nested record, `BodyComposer.RunSpots.cs`); `PlacementIndex.Of(IReadOnlyList<NumberedPlacement> list) : PlacementIndex`; `PlacementIndex.Find(int? unit, PlacementText text, int ordinal, int bodyTags = 0) : int`, the list position of the `ordinal`-th tag (from 0) of that text of the unit at position `unit` (`null` for the body), by the rule under *Numbers*; `bodyTags` is read only for `Instruction` and is the count of placement tags in that macro's body; `PlacementIndex.Folder(int position) : int?`, the position of a folder macro's `macro-folder` entry;
   - `NumberedReply.Process(string reply, IReadOnlyList<OfferedPlacement> offered, IReadOnlyList<PlacementRef> nodePlacements, IReadOnlyCollection<string> packageMacros, bool ordered) : NumberedReplyResult`.
 
-- [ ] **Step 1:** Tests: *Review Focus* 1, 3 and 4; one test for each of the eight rows of the fault table; `TheFirstRowThatFits_Decides`, for a marker that fits rows 2 and 3; `AMarkerWithNoNumber_StandsInPlaceOfMissing_ForThatMacro`; `RowsOneToThree_AreSaidOnceForEachId`; `ANearMiss_IsNotAMarker` (no spaces, another case, `0`, a leading zero, five digits); `ABlockMarker_LosesItsIndentation_AndKeepsItsLineEnding`, on `\r\n`; `AGapInTheNumbers_IsValid` (only number 2 offered); `TheSameMacro_OfferedAt1_AndNotAt2`, where a marker for 2 is row 4; `AnInnerMacro_WhoseOuterWasNotOffered_IsNotOffered`; `TheInstructionsMarker_RendersWithItsPlacementsNumber`; `ABody_IsRenderedForEachOfferedPlacement`; `TheStub_WritesTheNumberedMarkers_InTheOrderSent`, for both instruction shapes.
+- [ ] **Step 1:** Tests: *Review Focus* 1, 3, 4's second and 5; `PlacementIndexTests`: `TheKthTagOfTheBody_IsTheKthEntryWithAnEmptyWithin`, `AMacrosBodyTags_AreCountedBeforeItsInstructions` (a macro whose body places two snippets and whose instruction places one: `Find(m, Instruction, 0, bodyTags: 2)` is the third entry under the macro, and with `bodyTags` 0 it is the first), `AFolderEntry_IsSkippedInTheCount_AndFoundForItsMacro`, `TheSameSiteUnderAPartPlacedTwice_GivesTwoPositions`; `APinnedReply_IsServedAsWritten_AndGainsNoMarker`; one test for each of the eight rows of the fault table; `TheFirstRowThatFits_Decides`, for a marker that fits rows 2 and 3; `AMarkerWithNoNumber_StandsInPlaceOfMissing_ForThatMacro`; `RowsOneToThree_AreSaidOnceForEachId`; `ANearMiss_IsNotAMarker` (no spaces, another case, `0`, a leading zero, five digits); `ABlockMarker_LosesItsIndentation_AndKeepsItsLineEnding`, on `\r\n`; `AGapInTheNumbers_IsValid` (only number 2 offered); `TheSameMacro_OfferedAt1_AndNotAt2`, where a marker for 2 is row 4; `AnInnerMacro_WhoseOuterWasNotOffered_IsNotOffered`; `TheInstructionsMarker_RendersWithItsPlacementsNumber`; `ABody_IsRenderedForEachOfferedPlacement`; `TheStub_WritesTheNumberedMarkers_InTheOrderSent`, for both instruction shapes.
 - [ ] **Step 2:** Implement. Full suite. Commit and push.
 
 ### Task 4: Gates and the generated classifier over the new chains
@@ -244,6 +255,7 @@ Then, on an ordered node with no fault above:
 
 **Files:**
 - Engine: `ResolveCompiler.Entries.cs` (`placements`); `Run/RunPlan.cs`, `Run/PlanRunner.Placements.cs`, `Run/RecordRows.cs`; `V32/Templates/AgentTurn.cs` (`Macros`, `UnitRows`, `Produced`, the reply through `NumberedReply`, the seven-day text's key), `RenderTurn.cs`, the deliverable composer's `units`; `Harness/OfflineHost.cs`; `V32/Diagram/DiagramModel.Uses.cs` (one box for each placement, keyed `<entry>#macro:<id>:<n>`); `src/Consultologist.Api/V32/` wherever a turn is prepared or a row written (the builder lists each); `numberedPlacements` on; the pin.
+- The browser suite's `Fixtures32.cs`, where a record it holds has a macro row (`plan-26`'s `ARecordWithAGeneratedClassifiersRow_Opens`): that row's id gains `:1`, and the record placed twice for `ARecordWithNumberedRows_Opens` is added there. How that fixture is built was not read; listed under *Not verified*.
 - Web (R662), two lines and no more: `src/Consultologist.Web/Shared/History31/SubRows31.razor`: a unit whose `placed` is `false` prints "not placed" in place of "substituted, not sent"; a macro row prints its placement's number after its site. **The number is read from the row's `id`,** whose last segment is `macro:<id>:<n>` at 32: the digits after the last `:`. A row whose id ends `macro:<id>`, as every 31 record's does, a folder macro's `macro:<folder>.<id>` included, prints no number, so a 31 record's macro line is drawn exactly as today. A record with no `placed` member reads as before. Tests in `tests/Consultologist.Web.Tests/`.
 - Tests and data: `tests/V32Run/PlacementRunTests.cs`; `tests/V32Catalogue/sent-before.json`; goldens, snapshots, conformance; `tests/Fixtures/V32Placements/_contracts/` deleted.
 - `tests/Fixtures/V32EdgeTests/edge-unruled-whitespace.json`, the 32 copy that `plan-17` creates and `plan-26` re-keys, **edited by hand:** its three pinned markers gain `.1`. `tests/Fixtures/V32EdgeTests/edge-missing-marker.json` is not touched. Nothing under `tests/Fixtures/ByteEquivalence/edge-tests/` is edited.
@@ -257,9 +269,9 @@ Then, on an ordered node with no fault above:
 - `plan-25`: the expected data files, where a placement rule's reader is named by its chain; expected unchanged, the builder confirms.
 - `plan-13`: `SentBytesTests`. The `inputHash` of a node that offers a macro in the stubbed run is replaced, in at most the five placing nodes of the four packages. A moved output or deliverable hash is a **block**: the marker is replaced by the same body.
 - `plan-19`'s folder test, if a hand-written file's `resolve.json` golden is pinned.
-- Any V32 test that reads `tests/Fixtures/ByteEquivalence/scenarios/` directly: the builder confirms there is none. If one does, its four pinned un-numbered markers need 32 copies, edited by hand, and the builder lists them.
+- Any V32 test that reads `tests/Fixtures/ByteEquivalence/scenarios/` directly: the builder confirms there is none **when this plan is built**. If one does, its four pinned un-numbered markers need 32 copies, edited by hand, and the builder lists them. **Later plans do run those files at 32** (`plan-39`'s proof over the fixtures, `plan-43`'s corpus); what they need is under *Not in this plan, and carried*.
 
-- [ ] **Step 1:** Failing tests: *Review Focus* 2, 4, 5 and 6; the three cases of a unit's `if` (a part placed twice, both under one decision; a macro whose first placement sits in a part that is not placed and whose second is in the body, decided at the second; a macro whose every placement sits in a part that is not placed, not decided, no classifier asked, each row "not offered"); `ThereIsOneMacroRow_ForEachPlacement_PlacedOrNot`; `ARowsDecisions_ListTheWholeChain`; `Units_MatchTheListsPartAndSnippetEntries_OneForOne`, on an agent row, a `rendered` row and a deliverable row (R291); `ASnippetInAMacrosBody_IsNotSent`; `TheSevenDayText_IsKeptForEachPlacement` (R659); `AMacroPlacedTwice_ShowsItsTwoNumbers` (bUnit, R662); `A31RecordsMacroLine_IsDrawnAsToday`, for a macro and for a folder macro (bUnit; no number, the same markup as before the change); `AStoredPlanWithoutNumbers_IsRefusedAtItsStart_AndNotReadAsNotPlaced`; `ARecordWithNumberedRows_Opens` (render and browser).
+- [ ] **Step 1:** Failing tests: *Review Focus* 2, 4's first, 5, 6 and 7; the three cases of a unit's `if` (a part placed twice, both under one decision; a macro whose first placement sits in a part that is not placed and whose second is in the body, decided at the second; a macro whose every placement sits in a part that is not placed, not decided, no classifier asked, each row "not offered"); `ThereIsOneMacroRow_ForEachPlacement_PlacedOrNot`; `ARowsDecisions_ListTheWholeChain`; `Units_MatchTheListsPartAndSnippetEntries_OneForOne`, on an agent row, a `rendered` row and a deliverable row (R291); `ASnippetInAMacrosBody_IsNotSent`; `TheSevenDayText_IsKeptForEachPlacement` (R659); `AMacroPlacedTwice_ShowsItsTwoNumbers` (bUnit, R662); `A31RecordsMacroLine_IsDrawnAsToday`, for a macro and for a folder macro (bUnit; no number, the same markup as before the change); `AStoredPlanWithoutNumbers_IsRefusedAtItsStart_AndNotReadAsNotPlaced`; `ARecordWithNumberedRows_Opens` (render and browser), on a record whose macro is placed twice and has a classifier, so the run diagram's answer link (`RunDiagram31.cs:250`) and the run's list of rows (`RunFacts31.razor:154`) are drawn for two rows of one macro.
 - [ ] **Step 2:** Move the pin; turn the parameter on; wire. Regenerate, and read the diff. **What moves:** `placements` on every entry that has one (`number`, `within` as a list); every macro row's id; every `units` list; every diagram box of a macro; the `inputHash`, the stub reply and the seven-day text's key of a node that offers a macro; **`tests/migration_snapshot.json` of each package whose node offers a macro in the snapshot's run, which is made again (R153) and holds that node's prompt hash and stub reply, and so that package's `sourceHash`, since `tests/` is source (`V31/SourceHash.cs:13-14`);** `resolveHash` and `lockHash` of every package whose entries hold a placement. **What must not move:** any other source file of a migrated fixture; the `sourceHash` of a package whose snapshot did not move; any output or deliverable hash. The builder lists each snapshot that moved. Anything else is a **block**. Export conformance, push, re-pin.
 - [ ] **Step 3:** Documents: `package-format-v32/index.md`, `engine-v32.md`. Full suite; `.github/scripts/run-e2e.sh`. Open the pull request into `m40-build`, listing each prompt whose bytes changed, each snapshot and `sourceHash` that moved, each draft sentence, the two Web lines, and Owner action 3.
 
@@ -268,6 +280,7 @@ Then, on an ordered node with no fault above:
 ## Not in this plan, and carried
 
 - **`plan-29`:** `prompt.markers`; the engine telling a model the order; what the marker sentence places, last in the numbering.
+- **Every later plan that runs a 31 scenario file at 32** (`plan-39`, `plan-43`): after this plan a pinned reply that holds `{{ macro.<id>.content }}` without its number is row 2 of the fault table, so the node is invalid and composes nothing. The scenario files under `tests/Fixtures/ByteEquivalence/scenarios/` are 31's and are not edited. Such a plan makes a 32 copy of each file it runs whose pinned reply holds a marker, with the marker numbered, and with the keys of `plan-26` where the file pins a classifier's answer, as `plan-17` made `tests/Fixtures/V32EdgeTests/`. Three files hold such a marker today (the fact row above); two of them are scenarios those plans name, `edge-missing-marker/reply-holds-macro.json` and `edge-unruled-whitespace/default.json`. `edge-unruled-whitespace` has no other scenario, and `edge-missing-marker`'s other scenario leaves the marker out.
 - **Area 15:** the record's other members and names at storage 13, the site `macro_folder.<id>` among them; the rerun comparison, which must compare macro rows by `<id>:<n>` and say so when a rerun crosses this change.
 - **Slice 6:** the review of every sentence drafted here, and of the three 31 sentences this plan retires. **For that review:** a retry speaks of "placement <n> of macro '<id>'", a word the model never sees, since the prompt shows only `macro.<id>.<n>.content`; and no trial has measured a retry.
 - **Milestone 41:** History's words beyond R662's two lines (R25); the Editor showing each placement's number.
@@ -290,6 +303,8 @@ Then, on an ordered node with no fault above:
 - **Whether a folder item's body can place units,** and how those would be numbered. If it can, a **block**: the numbering order needs a line for it.
 - **Whether any 32 package is published on dev** when this plan merges. If none is, Owner action 3 is empty.
 - **Whether the snapshot of each macro-offering package holds a prompt hash.** Read by the second reader, not by the planner; if a snapshot does not move, its `sourceHash` does not either, and the builder says which.
+- **How 32's offline run reads a scenario's `macroChoices` and 30-keyed `outputs`** (the two edge scenarios hold both). It is the later plans' question, with their 32 copies.
+- **How the browser suite's `Fixtures32.cs` builds its records,** and so whether `ARecordWithNumberedRows_Opens`' browser half needs more than a new record there. A guess of the fourth read; the builder reports.
 - **Whether a bUnit fixture for `SubRows31` exists to extend.**
 - **Production packages** were not read.
 - Not read in full: parts 02 to 05, 07 and 10 of the design; `plan-02`, `plan-17`, `plan-19`, `plan-21` and `plan-23`, read by search.
@@ -330,3 +345,23 @@ Then, on an ordered node with no fault above:
 | Finding 11 | The Web reads a placement's number from the row's id; a test that a 31 record's macro line is unchanged, a folder macro included |
 | Finding 12 | The placed-twice test is built here only (R668), under this plan's name |
 | R877 | Ruled: a job on a 32 package published on dev before this plan changed the stored form is refused at its start; "publish again" is the owner's action on dev (Owner action 3) |
+
+## Revisions (2026-12-27, after the third independent read)
+
+| Source | Change |
+|---|---|
+| Finding 2 | A later plan that runs a 31 scenario at 32 needs a 32 copy with numbered markers and `plan-26`'s keys; said under *carried* and beside the switch's check. Opened: the three scenario files. The reader's second half, that the two edge scenarios pin `node.follow_up_applies`, was not found: they pin 30's keys and `macroChoices`, and the plan says that instead |
+| Finding 5 | The composer's key from a tag to its list entry is stated (D11), with `PlacementIndex`, its signatures and tests. Opened: `BodyComposer.Units.cs:130`; `PlanRunner.Placements.cs:31, 44` |
+| Finding 8 | Row 5 of `plan-25` is cited by its row, not its line; `Offered.Add` is at line 167; the two more Web readers of a macro row are named and covered by a test; the stub's `enginePlaced` is not carried into the new overload |
+| Finding 9 | No member of a fault holds what a model wrote (D12); the two tests of Review Focus 3 cover every member. Opened: `MacroReply.cs:60-69` |
+| Spec | R665, R667, R668 and R877, which the body uses, are listed |
+
+## Revisions (2026-12-28, after the fourth independent read)
+
+| Source | Change |
+|---|---|
+| Finding 2 | `PlacementIndex.Find` takes `bodyTags`, the count of placement tags in a macro's body, passed by the composer; the rule under *Numbers* says so and the test pins it. The enum is `PlacementText`, since the copy's `BodyComposer` already holds a record `PlacedText`. Opened: `V31/Templates/BodyComposer.RunSpots.cs` (the nested record); `V31/ResolveCompiler.Entries.cs`, `Templated` |
+| Finding 3 | `PlacementList.Of` is the one producer of the list, in `V32/Templates/PlacementList.cs`, created in Task 2; it carries the folder and body-snippet logic out of the compiler's `Templated`. `If` is as written; rooting and `plainConverts` stay the compiler's. Opened: the same function and `Placement(...)` |
+| Finding 11 | The browser suite's `Fixtures32.cs` is in Task 5's files; how it builds a record is a *Not verified* line (a guess, not decided) |
+| Finding 12 | Owner action 3 says dev is drained before the deploy, since the refusal is made when a plan is read for a run |
+| Finding 13 | Part 08's example names its part `short_visit`; said beside the table |

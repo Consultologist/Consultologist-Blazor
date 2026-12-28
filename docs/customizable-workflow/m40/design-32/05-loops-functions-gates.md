@@ -666,6 +666,28 @@ At 31 a node with no `if` runs on every job, even when everything that reads it 
   does not wait for the flow node to finish, and two flow nodes cannot wait on each other
   (#1547, § 1).
 - **What a gate reads is part of the derived graph.** The engine waits for it (#1547, § 2).
+- **Ruled 2026-12-26** (`design-rulings.md`, R630): where a gate would wait on its own
+  node, publish leaves that term out of the gate and refuses nothing. The node then runs a
+  little more often, never less. **Since the third read** (`../plan-25-derived-gates.md`):
+  the same rule is applied again to the `some` that a lift through a loop or a coarse gate
+  adds, where that loop's list is the output of a node that depends on the gated node.
+- **Ruled 2026-12-27** (`design-rulings.md`, R903): a reader's need that fails to evaluate
+  counts as holding. The node runs, and the failure is reported once, on the reader's own
+  row. The node's own `if` that fails still fails the node. **Ruled the same day** (R930):
+  a reader for which no need could be derived is written with `"needs": null`, and a need
+  that fails only in the node's frame, where the reader's own `if` does not fail, writes
+  no log line.
+- **Ruled 2026-12-28** (`design-rulings.md`, R954; `../plan-25-derived-gates.md`): for a
+  read of an earlier pass (`pass.previous.node.<id>`), a node is never its own reader; a
+  reader reached only through such a read gives its own `if` as the need; and those reads
+  stay out of the order and the circle check, and count in R630's "depends". Each rule
+  can only make a node run more. 31's graph gives such a read no key
+  (`V31/SourceDerived.Graph.cs`), so 32's gate graph fills it. The plan's own reading,
+  not ruled: a reader that reaches a node through an earlier pass and also through this
+  pass gives the ordinary row for this pass's read. **Ruled 2026-12-28 (R969):** that
+  reading stands. **Ruled the same day (R968):** a node whose only reader loops over an
+  empty folder gets a gate of `false`; it publishes and never runs, and the report's list
+  names it.
 
 ### 7.4 Readers inside loops
 
@@ -702,6 +724,10 @@ At 31 a node with no `if` runs on every job, even when everything that reads it 
 - **A reader inside nested loops, where the inner list is a field of the outer item:** publish
   derives a `some` inside a `some` (`design-rulings.md`, R69). In the inner rule the outer item
   is `item.parent` (`producers.md`, round 6; § 2.4).
+- **A need carried inwards, to a node inside a loop that the need was written outside of,
+  gains one `parent` on each `item` read for each `for` crossed** (§ 2.4: `item.parent` is
+  the enclosing loop's item; stated by `../plan-25-derived-gates.md` after the third read,
+  2026-12-27). Without it the need would read the inner loop's item in the node's frame.
 - **A reader inside nested loops, where the inner list is made by a node inside the outer
   loop:** publish derives the coarser gate. The node outside is needed whenever the outer loop
   has at least one item (`design-rulings.md`, R69).
@@ -815,6 +841,7 @@ a list.
   condition the author wrote (#1547, § 2; `SESSION-LOG.md`, 2026-11-30).
 - **Publish works it out again for each new version.** Publishing the same source from any door
   gives the same result (#1547, § 2).
+- **Stated 2026-12-28** (the fourth read; `../plan-25-derived-gates.md`, Task 1): `alwaysRun` on a `resolve.json` entry is a member of the closed entry definition and is added to the `resolve` schema with `gate`.
 - **`resolve.json` holds three things for a node:** the `if` the author wrote, unchanged; the one
   combined rule the engine uses, or `null` when there is none; and where each part of the gate
   came from, so History can say why a node was not needed (#1547, § 2).
@@ -869,6 +896,7 @@ placing node was skipped, against § 7.10.
 
 Part 06 has the macro and its `classifier` struct (part 01 § 12.1). What bears on gates:
 
+- **Ruled 2026-12-28** (`design-rulings.md`, R955; `../plan-26-generated-classifier.md`): a generated classifier's entry has `parent` the placing node's enclosing flow node, as for any sibling, and `id` the macro's id with its folder (`notes.red_flags`), the schema's `id` pattern being widened for a generated entry only. The example package gains a folder macro with a classifier.
 - **Publish generates one `judgement` node for each macro with a question, in each node that
   places it.** A macro placed twice in one node still has one classifier
   (`gates.md`, ruling 15).
@@ -1021,6 +1049,8 @@ the owner, over the agent's recommendation to leave them). Part 09 has the migra
   path.
 - **Where the child's id clashes with a sibling, the agent doing the migration chooses a new
   id.** That is a hand edit, recorded in its notice (`migration-round.md`, A1 and A10).
+  **Ruled 2026-12-26** (`design-rulings.md`, R637): the unwrap is not made where the
+  child's id clashes. The wrapper stays, with a hand-edit notice, and no new id is chosen.
 - **The wrapper's `title` and `description` are dropped,** and a notice names each unwrap.
 - **The author can change it afterwards** (`gates.md`, ruling 4).
 - **It is one of the rewriter's first steps,** with the other steps that change which nodes

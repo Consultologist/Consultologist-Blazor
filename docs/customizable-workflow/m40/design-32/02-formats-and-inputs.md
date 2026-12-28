@@ -248,6 +248,14 @@ and `mailto`, and a single line ending not a break (`input-kinds.md`, § Text fo
   cell pipes, and also outside a cell's leading list marker and a trailing hard-break
   backslash (R872; `../plan-38-grid-tables.md` holds the definition). A dropped cell that
   held only a list marker is not seen. Words missed text made only of symbols, such as a cell holding "↑↑" (measured).
+  **Changed 2026-12-27** (R889): the guard takes a lone `+` at a remembered column out only
+  on a line that also holds a rule segment. Under R857's first wording it took such a `+`
+  out of both sides, so a row `| K   + Mg  |` lost its `+` and the guard said "safe"; the
+  generator behind R857 never drew a lone `+`. Measured with the narrower rule: of 20,000
+  generated tables none passes with a lost `+`, and every number measured for R857 holds.
+  Not measured: a line with both a rule segment and a lone content `+`. **Measured 2026-12-28** (the fourth read): on such a line, `+ K   + Mg  +-----+` under a three-column rule, the guard passes and the `+` between the two is not shown; by the grid-table syntax that `+` is the corner of an open rule, so the library reads the line as written (all 14 such passes in 30,000 generated tables). The same line begun with `|` trips. **Ruled 2026-12-28** (`design-rulings.md`, R931): the guard gains two rules. It says "not safe" when the rendering with grid tables holds an empty list item, heading or quote (a `+` or `-` that is the whole of a row's first cell was drawn as an empty bullet while the guard passed, about 109 of 15,337 passing tables), and when a line outside every table region begins a rule and is not a full rule (a repeated line and a dropped cell of the same text had cancelled in the count of characters). A dropped cell that held only an image, or only a pipe in a code span, joins R872's accepted cost. Measured on one reader's generators: no real case then passes. Stated costs: a line holding only `#` anywhere in a document, or a stray `+-` line, costs that document its grid tables, and nothing is lost (that cost is ruled to stand, R968). After the switch each change of the guard is a new `plain_conversion` version, and every package is published again (`../plan-38-grid-tables.md`). Not checked: whether the two rules have holes of their own.
+  **Ruled 2026-12-27** (R890): `ConsultMarkdown.For(32)` gives 31's pipeline; the grid-table
+  pipeline is reached only through the guarded door, the guard itself and tests.
   When the guard trips, the whole document goes without grid tables (R754). A table that
   does not fit the page is drawn stacked (R755), and that holds for every table at 32, pipe
   tables too, and for no older version (R858).

@@ -5953,7 +5953,8 @@ record), and a forward move is refused on a host with 32 off.
 
 The runbook is in `plan-46-lists-contracts-and-release.md`, 31 steps. (After the second
 read of 2026-12-27 it is 34 steps; those that cannot be undone are 9, 15, 19, 23, 25 and 33,
-and the last point of return is before step 21. The numbers in this paragraph are the first
+and the last point of return is before step 21. After the fourth read it is 36 steps (see the note after R960). After the third read it was 35 steps: 9, 15,
+20, 24, 26 and 34, and before step 22. The numbers in this paragraph are the first
 runbook's.) Steps that cannot be
 undone: the contracts' release (7); the first record at storage 13 (14); the first public
 tag at 32 (17); Resume and the messages to account owners (21, 22); the two agents deleted
@@ -6132,7 +6133,7 @@ any dev or production fact; the content repository; the release workflows.
 All ten areas' plans were revised in place on 2026-12-27; each finding was checked against
 the code before it was applied, all were applied and none was found wrong. A last pass
 corrected the design's text and made the plans agree with each other. The runbook in
-`plan-46-lists-contracts-and-release.md` is 34 steps.
+`plan-46-lists-contracts-and-release.md` is 34 steps (35 since the third read, 36 since the fourth; see the notes under R916 and after R960).
 
 **Measured for R850** (2026-12-27; 32 calls to the stand-in `gpt-5.6-sol`, none failed,
 fictional notes only, called as the R658 trial called it; the entry is in
@@ -6261,6 +6262,406 @@ judgement.
 
 Not checked: whether the row's 1 MiB ceiling bears on the findings value of a long note
 (plan 16 lists it); another day, region or tier; several jobs at once; a real note.
+
+### The third independent read of plans 20 to 47, twenty-eight points, each as recommended (R889 to R916)
+
+Ruled 2026-12-27. Ten readers, one for each of areas 11 to 20, read the plans as revised
+after the second read; each read the plans before the second read's findings. 169
+findings. Verdicts: plans 38 and 40 not safe as written; plan 34, plan 43's second task
+and plan 46's first two tasks not buildable as written; plan 46's runbook not yet safe in
+two places; the others sound with corrections. Reports are outside the repository
+(`/home/factory/Projects/M40/scratch-third-read/`).
+
+Facts the agent checked itself before the round: the grid-table guard says "safe" for a
+row `| K   + Mg  |` under a two-column rule while the `+` is lost, and trips with the
+narrower rule; with that rule 0 of 20,000 generated tables pass with a lost `+` (re-run;
+the 8,280 that pass under R857's rule is the reader's count); `Utf8JsonWriter` with the
+encoder plan 21 names cuts a string built in code at a lone surrogate with no error
+(re-run); 31's delivery runner calls `FlushAsync` after every row and writes rows only
+after every send is final (`V31/Run/DeliveryRunner.cs:150-177`, read); the text sweep
+seals first and keeps the text when the seal fails (`Jobs/TextRetentionSweep.cs:99-104`,
+read); the trial behind R619 put the question before the note (`null_answer.py`, read);
+`example-v12-constructs`' `default` scenario ends `Failed` (its capture, read); a nested
+History row is in the markup only while its parent is open (`NodeRow31.razor:44`, read);
+`SpecVersionSetTests.cs:45-51` holds the engine's list equal to the pinned contract's
+(read). Every other finding rests on its reader's citations; each reviser opens the
+source before changing a plan.
+
+**The agent's errors this read found.** The generator behind R857's measurement never drew
+a lone `+`, so it could not show the loss R889 closes. Under R886 the owner was told that
+"the marker is always written" is what 32 requires, and was not told that a migrated
+macro whose condition lived only in its instruction then has its text placed when that
+condition is false (R897).
+
+- **R889. The grid-table guard takes a lone `+` at a remembered column out only on a
+  line that also holds a rule segment.** It changes the definition of R857 and R872.
+  Measured: no generated table passes with a lost `+`, and every number measured for R857
+  holds. Not measured: a line with both a rule segment and a lone content `+`.
+- **R890. `ConsultMarkdown.For(32)` gives 31's pipeline.** The grid-table pipeline is
+  reached only through the guarded door, the guard itself and tests.
+- **R891. 32's delivery runner records a destination's row as soon as its result is
+  final,** so a fault later in delivery leaves the rows and hashes of what went out. The
+  delivery host sets the flag that a send was accepted.
+- **R892. The link-only send made when a document was released only to the chart has a
+  reason of its own,** and its wording goes to the sentences sitting (R860).
+- **R893. The bulk publish door runs the start check on the version it is about to
+  publish,** and publishes nothing and moves no pin when it fails. It completes R861.
+- **R894. The door's list says for each version whether it is for this engine.** The
+  script sends every listed version that is not, and the skip by the script's record
+  (R862's remedy) is withdrawn. A public version that is its package's latest and is for
+  this engine is answered "nothing to do" and counts as done.
+- **R895. `counselling`'s offered macro gets a classifier with the question 31's note
+  gives.** The questions the agent writes in step 62 are nine, where plan 39 said seven.
+- **R896. The trial of R619's wording is run again with the question after the note,**
+  288 calls to the stand-in on fictional notes, before plan 23 is approved.
+- **R897. R664's warning gains a second case:** "or the macro's text is placed although
+  the condition is false". R201's reading list gains a line for it. Measured: 5 of 5
+  (`model-trials.md`, the R871 trial).
+- **R898. The rewriter writes R616's notice for each `=== false` on an answer that it
+  meets** (and `== false` in a renderer), without rewriting it, and one catch-all notice
+  for each other read of an answer that 32 refuses.
+- **R899. A `filter` whose rule is exactly `item.value !== null` gives a list whose
+  element type has `null` removed.** It is the one narrowing in the language, and changes
+  R586's last sentence on that point only. R597 stands.
+- **R900. `onEmpty` on a `call` is asked only when the returned node completed.**
+- **R901. The formatter splits a line of an array that holds a lone line break,** as
+  step 59a does (R356). It narrows R598 for that place.
+- **R902. A number with an `enum` is not kept,** until the owner rules otherwise. A
+  labelled choice written as a `oneOf` of constants is kept, as an enum is.
+- **R903. A reader's need that fails to evaluate counts as holding.** The node runs, and
+  the failure is reported once, on the reader's own row.
+- **R904. A rerun's seal never fails for the comparison.** Where the source's rows or the
+  compiled plan cannot be read, it seals with `cannot_compare` and logs the job id.
+- **R905. In a rendered row's comparison the hash is left out only for a marker spot.** A
+  text spot hashes the read node's run-neutral text; every other read is hashed. It
+  refines R685 and R852.
+- **R906. An extraction row gets an outcome in a rerun and is never counted.**
+- **R907. R692 covers `RecordView31`'s line** as well as the four views it names.
+- **R908. Three points of the release.** An account that was allowed to release and is
+  not verified now may heal that release by reading the log, and the contract says so.
+  Release instances are purged in the sweep's second look (R880). A broken chain has its
+  own code at the copy door, and the page stops on it.
+- **R909. One scenario rule for all 25 fixtures:** `default` where it composes a
+  deliverable, otherwise the first scenario by name that does. It replaces R882 and the scenario half
+  of R868; R868's other half, that a successful log read is not repeated, stands. (The
+  agent first recorded "replaces R868 and R882", which was too wide.)
+  A choice that composes nothing at 32 is a block, and the owner picks.
+- **R910. The Web corpus's `texts.json` holds every row's text the run holds,** and each
+  corpus test gives the page an empty log. The corpus shows no delivery entry, and the
+  plan says so. It widens R808.
+- **R911. A record the page cannot check is headed "Verify: not checked",** a draft for
+  the sitting. Where the log read fails and no row is released, the picker draws only the
+  log's line.
+- **R912. Plan 42 replaces `ForbidResult` with a plain 403 in the shared stream
+  function.** Measured by the reader off the host: the result throws without
+  authentication services.
+- **R913. `oldestAt32Loads` includes 32's start check** of the version's models, services
+  and detectors.
+- **R914. The runbook gains a step before the second drain that merges the content pull
+  request,** the owner confirming that the merge publishes nothing, and a sentence on
+  abandoning before `general` is tagged.
+- **R915. The runbook's fictional package is one of the five concept fixtures,** and its
+  production job is said to prove the detector too. Only the converter stays unproved. It
+  changes R884.
+- **R916. The owner makes the two commits that move the engine's pins** (the runbook's
+  steps 3 and 10). The twelve example packages are tagged first, `test/general` and
+  `general` last. The second drain's expected length is written as not measured.
+  *Corrected after the ruling:* the vendored index holds eleven example packages beside
+  `general` and `test/general`; the agent's question said twelve, and the plans say
+  eleven.
+
+**After the rulings.** Ten revisers applied the findings, each opening a finding's source
+first; plans 20 to 47 are revised in place, and two further passes corrected the design's
+parts and the points between plans. **The runbook is 35 steps** (R914's merge is the new
+step 17, and every later step is one higher): those that cannot be undone are 9, 15, 20,
+24, 26 and 34; the last point of return is before step 22, `general` tagged; the refusal
+is never unset after step 33. **R896's trial ran:** 288 calls, the question after the
+note; `null` on 48 of 48 unsettled questions, `false` on none, no settled answer of 96
+moved, and no question differed from the order tried first (`model-trials.md`). **R897's
+wording**, as plan 29 joins it into R664's warning: "If this instruction tells the model
+to write nothing in some case, the reply will be refused in that case, or the macro's
+text is placed although the condition is false: a macro that is offered must have its
+marker in the reply. Decide whether the macro is offered with its `if` or its question."
+**Found while revising:** no plan could run a fixture's scenario at 32, since all 88
+scenario files are in 30's form and the code that reads one is left out of the 32 copy;
+plan 39 now has the builder write 25 scenario files for 32 by hand
+(`tests/Fixtures/V32Scenarios/`), every change listed. Nine loops in the fixtures are
+skipped whole at 32 where their one reader is not wanted, so those jobs' rows change;
+plan 25 had said none did, and now lists them. Points the revisers could not settle are
+with the owner in a further round.
+
+One point about log lines in code in use was told to the owner and is not written here;
+plan 40 uses the read that plan 44 defines. Not checked: 32's code; any host, dev or
+production behaviour; `.github/`; most findings beyond their reader's citations; whether
+one reader for each area missed anything.
+
+### What the third read's revisions left, fourteen points, each as recommended (R917 to R930)
+
+Ruled 2026-12-27. Facts: after R908's purge a release with no log entry for a kind is
+tried again, finds the text gone and records `failed`, `text_deleted` (read, plan 34 as
+revised); the Rerun door takes a completed source only (`ConsultGenerationTransport.cs:718-720`,
+as plan 32 cites it); an arithmetic result is never nullable for typing
+(`V31/ExpressionChecker.Operations.cs:115`, read); R864 places plan 26's steps "after
+57c" (read). From a reviser's reading and not re-read by the agent: all 88 scenario files
+are in 30's form and the code that reads one is left out of the 32 copy; R863 names
+parked and scheduled jobs only. The remedies of R917 and R921 are the agent's judgement.
+
+- **R917. The sweep purges a job's release instances only where every kind of that
+  release has its log entry.** A release whose document went out and whose entry could
+  never be written (R879) keeps its instance until closure, so the log never says
+  "failed" for it. It narrows R908.
+- **R918. The builder writes the 25 scenario files for 32 by hand,** from 31's own
+  requests, in `tests/Fixtures/V32Scenarios/`, with every change listed.
+- **R919. R909's scenario is chosen on 31's captures and confirmed at 32;** a choice that
+  composes nothing at 32 is a block.
+- **R920. Plan 26's migration steps stand after plan 23's last step,** now 57f. It
+  changes R864's "after 57c".
+- **R921. Every 32 job re-checks its models, services and detectors after the drain wait
+  and before its first node,** and not only a parked or a scheduled one. It widens R863.
+- **R922. `reduce` over a `map` whose rule is arithmetic still passes publish and gives
+  `null` at run time over a list that holds `null`.** It is accepted for now and stated.
+  The builder of area 11 counts how many fixture rules would be refused if arithmetic
+  kept nullability, and the point is asked again with the count.
+- **R923. The formatter rewrites a bare `item.<member>` inside a list operation as a
+  native path.** It widens R844 by one start.
+- **R924. A start that names an earlier job takes any finished source,** where the Rerun
+  door takes a completed one. A row the source lacks is `cannot_compare`.
+- **R925. A check loop's body leaf that reads `item.value` over another check's `.items`
+  is refused.** R748 stands for a read of a check's result.
+- **R926. 32's delivery words are respelled only where a row is written.** The entity's
+  progress keys keep the shared words.
+- **R927. `markerSentence` is `not_sent` on an agent row whose node was skipped or failed
+  before composing.**
+- **R928. An author's sentence in a `classifier` struct may use any placement form a
+  template body may** (R193), and a snippet it places is listed in each generated
+  classifier's `placements`.
+- **R929. In R868, "until the picker is opened again" means until Create is opened
+  again.**
+- **R930. Six choices of the revisers stand:** a reader with no derivable need is written
+  `"needs": null` (plan 25); a need that fails only in the node's frame writes no log
+  line (plan 25); a rerun sealed without its comparison has `missing: null` (plan 32);
+  where a release's kinds cannot be read at a heal, nothing is scheduled and the job id
+  is logged (plan 34); the door, called directly, still republishes a version that is
+  already for this engine, and only the script skips it (plan 40); a 32 copy of the
+  `judgement` contract test compares the catalogue's current version only (plan 23).
+
+Told to the owner with no question: R912 reaches 31's jobs too; the pin resolver (plan
+40) and one 32 template file (plan 17) are two more shared or copied files changed; nine
+new draft sentences go to the sitting; a floor on declared table widths may need a ruling
+once the builder has counted stacked tables. Not checked: 32's code; any host, dev or
+production behaviour. No fourth read has been made of the plans as they now stand.
+
+### The fourth independent read, thirty points, each as recommended (R931 to R960)
+
+Ruled 2026-12-28. The owner ordered every "not checked" item checked. Eleven readers read
+the plans as revised after R889 to R930: one for each of areas 11 to 20, and one across
+all 47 plans. Verdicts: plan 20 (two silent wrong answers), plan 34 (a release that fails
+after a send was accepted), plan 38 (the guard, a third time) and plan 46's runbook (two
+places) not safe as written; plan 39's scenario work, plan 43's first task and plan 47's
+second task not buildable as written; the rest sound with corrections. Across the plans
+every name, file and number tested agrees and all 86 migration steps have one builder;
+the rewriter's stated order holds a cycle. Reports are outside the repository
+(`/home/factory/Projects/M40/scratch-fourth-read/`).
+
+**Checked by the agent.** Read: the 88 scenario files are in 30's form and only
+`V31/Harness/ByteEquivalence.cs`, left out of the copy by plan 01, reads one; R863 names
+a job "parked or asleep"; `edge-flag`'s one scenario fails at 31
+(`tests/V31Migration/EdgeCasePackagesTests.cs:453`); the captures are 30's output (the
+fixtures' README); three packages do not publish at 31 (`HandEditsTests.cs:41-46`); the
+test harness throws for an activity it was not told of
+(`tests/Engine/FakeOrchestrationContext.cs:210`); the build runbook says "ready for
+review (not a draft)" and "push it directly"; the publisher's check returns no
+`resolve.json` (`V31PackagePublisher.cs:241`); the rule checker has seven roots
+(`V31/ExpressionChecker.cs:33`); the run plan collects rule paths with a walker of its
+own (`V31/Run/RunPlan.cs:213-216`); the compiler rewrites `missing` paths and not
+`missing_some` (`V31/ResolveCompiler.Entries.cs:540`). From Microsoft's documentation: a
+bar is allowed in a table key and in an orchestration instance id (the forbidden
+characters are `/`, `\`, `#`, `?` and control characters; an id is at most 100
+characters); synchronous writes to a response body are refused by default on every
+ASP.NET Core server. Re-run: a `+` alone in a row's first cell is drawn as an empty
+bullet while the guard says "safe". A reader's own deriver confirmed plan 25's 39, 14, 9
+and 49 and the nine loops; "12 nodes need R630" and "about 32 nodes and 11 levels" are
+not reproduced, and no gate changes. Every other finding rests on its reader's citations.
+
+**Cannot be checked from the planning session:** 32's code, which does not exist; dev and
+production, which the agent does not read; a real Functions host, which this machine
+lacks.
+
+**The agent's errors this read found.** R919's "31's captures" are 30's. R918 was ruled
+without counting what a 31 request holds (208 replies over the 25 scenarios, 53 of them
+pinned by the scenario files) or noticing that three fixtures have no 31 request. R921
+was ruled without the test harness or the job's ending being read. R917 closed one path
+to a log that says "failed" for a document that went out and left another.
+
+- **R931. The grid-table guard gains two rules:** "not safe" when the rendering with grid
+  tables holds an empty list item, heading or quote; and when a line outside every table
+  region begins a rule and is not a full rule. A dropped cell that held only an image, or
+  only a pipe in a code span, joins R872's accepted cost. Measured on one reader's
+  generators: no real case then passes. After the switch each change of the guard is a
+  new `plain_conversion` version and every package published again, and the plan says so.
+- **R932. A release instance in which any send was accepted never ends failed.** It alerts
+  the operator with the job, the entry's number and each kind with no entry, and ends
+  completed, as R879. The same holds for a try ended by hand. R720's next try serves only
+  a try that sent nothing.
+- **R933. The release door reads the deliverable's kinds before it writes, and refuses
+  with a code of its own when it cannot.** A heal that cannot read them alerts the
+  operator once. It refines R930's fourth point.
+- **R934. In R720, "scheduled again" means an orchestration that failed,** not a send
+  that failed its attempts.
+- **R935. Four points:** a `sent` entry with a reason draws the reason; the `release`
+  example package delivers `email` and `pdf`; the log's read carries `no-store` from plan
+  33's shells; the copy stops retrying on a record that cannot be sealed.
+- **R936. A job counts a send as accepted when an attempt composed a message or never
+  answered.** No "did not complete" message follows a document that may have gone. It
+  widens R859 and R891.
+- **R937. A hand-written 32 scenario file pins only what the 30 scenario file pins,**
+  with each classifier answer and each engine-placed marker those replies need; every
+  other reply is generated. The packages with no 31 request are written from the 30
+  files. *Corrected after the ruling:* they are two, `example-macros` and
+  `example-macros-warnings`; `example-nested-note` is compared as migrated and has a 31
+  report, and the agent's question said three. "31's captures" in R909 and R919 reads "30's captures". It refines R918.
+- **R938. `edge-flag` is the one fixture whose scenario composes nothing.** The floor of
+  the Web's record check is 24.
+- **R939. The Web corpus drives 32's delivery runner on a fake host, and builds the
+  record's header and the job file from one fictional job state** through the engine's
+  own code. It refines R807. The larger choice, the corpus made by 32's copy of the job
+  harness, was offered and not taken; the agent had not read that harness.
+- **R940. In plans 24 to 26 the tests "on every scenario" run over each publishing
+  fixture's snapshot run, the nine edge tests and the plan's example package.** Plan 39
+  runs plan 25's two safety properties again over the 32 scenarios.
+- **R941. `check-start-v32` stands after the header's first call. A job that fails it
+  ends through the orchestration's own failed ending, as a fifth ending with the
+  clinician's message. Resume's gate keeps only the below-32 half.** It changes R863's
+  wording and completes R921.
+- **R942. A 32 job accepted during a model swap's drain ends failed with that message.**
+  The plan says so plainly and the script prints the count.
+- **R943. Three points of plan 47:** it lists the test harness and the copied tests it
+  turns; its replay block is replaced by "dev is drained before the deploy"; with the
+  setting on, the exact reference is handed on. It ends what R883 kept of that block.
+- **R944. The agent adds the row for plan 46 to `BUILD-RUNBOOK.md`:** the pull request is
+  a draft the driver never merges; the contract commits stay on a branch of their own;
+  plan 47 does not wait for it.
+- **R945. Plan 46 is built last, after plan 47.** A later rebase is its own step before
+  the dev run, made by a builder session the owner starts. It changes R833.
+- **R946. The runbook's step 3 is a release of each contract, under numbers the owner
+  chooses,** and the provenance contract's `v2027.01.1` is kept for step 9. Basis: a
+  reader's reading of R262 and plan 01, not re-read by the agent.
+- **R947. The runbook says what to do when `oldestAt32Loads` is false for `test/general`
+  or `general`. The route's 32 version is the oldest at 32 that passes the check.** It
+  changes R828 on that point.
+- **R948. The eleven example packages are tagged before the second drain;** only
+  `test/general` and `general` are tagged inside it. It changes R827 and R916. Basis: no
+  account pins an example, from the other agent's earlier read, not checked again.
+- **R949. Arithmetic over a nullable operand types as nullable at 32.** No fixture rule
+  uses arithmetic, so nothing in the fixtures is refused. It replaces R922. Not read:
+  production packages.
+- **R950. Step 51 re-keys every earlier notice for a node it removes to the macro's
+  file.**
+- **R951. Four points of the formatter:** `item.id`, `item.content` and `item.title`
+  inside a list operation are left out of R923's rewrite and keep their refusal;
+  `producer` is a derived member the formatter repairs; the catch-all notice of R898
+  covers a renderer's body; the script writes each file beside itself and moves it over.
+- **R952. The builder reports a list rule's time multiplied by the job's replays** before
+  the owner rules on deciding such a rule in the host.
+- **R953. A folder's item qualifies for an author's sentence when its body holds no tag.**
+  The `if` and `plaintext` conditions are for a single snippet. It completes R928.
+- **R954. Reads of an earlier pass:** a node is never its own reader; a reader reached
+  only through such a read gives its own `if` as the need; those reads stay out of the
+  order and the circle check and count in R630's "depends".
+- **R955. A generated classifier's entry:** `parent` is the placing node's enclosing flow
+  node, `id` is the macro's id with its folder, and the example package gains a folder
+  macro with a classifier.
+- **R956. In an `if` between checks, a branch that is not a read of a check is refused.**
+- **R957. A read made only for the rerun comparison that fails, fails the job as any row
+  write does.**
+- **R958. A source with no rows is an answer:** `missing` is 0, and only a thrown error is
+  unreadable. It corrects one choice left under R930's third point.
+- **R959. History shows today's words for respelled values until Milestone 41.**
+- **R960. The rewriter's tail stays last:** plans 04, 08, 09, 10 and 17 place their steps
+  before the derived-members step.
+
+**After the rulings.** Eleven revisers applied the findings, each opening a finding's
+source first; plans 02 to 04, 07 to 10 and 17 to 47 are revised in place, and two further
+passes corrected the design's parts and the points between plans. **The runbook is 36
+steps:** the rebase by a build session is the new step 6 (R945); the eleven example
+packages are tagged at step 19, before the second drain at step 20 (R948); `test/general`
+is step 22 and `general` step 23. Those that cannot be undone are 3 (in one respect: a
+released contract version is never withdrawn, R946), 10, 16 (in one respect), 19, 25, 27
+and 35. The last point of return is before step 23; the switch is fixed forward from step
+19; the refusal's way back ends at step 34. **The rewriter's steps have one stated order**
+(part 09 § 5), assembled from the plans' own statements; six relative places in it are
+filled by number only and are not ruled, and step 52 has no stated place. **Plan 34 holds
+the release's states as a table** of eighteen rows: sixteen answer "no" to "sent twice?"
+and to "failed for a sent document?", and two answer "yes" for one and the same stop, a
+send activity that Durable runs a second time before its result was stored, which is
+every job's own at-least-once property and is said in the contract. **Not settled by
+R946:** plan 01's D15 and R262 put `v2027.01.1` on the provenance contract's `m40-build`
+now, and a test holds it; releasing step 3 under another number needs a change to that
+branch and that test which no plan's task holds. It is with the owner. Points the
+revisers could not settle are with the owner in a further round.
+
+Two points about code in use today were told to the owner and are not written here. Not
+ruled: whether a package's name counts as an account id for the log-line rule. Not
+checked: anything the three limits above name; whether the two new guard rules have holes
+of their own; R946's and R948's stated bases.
+
+### What the fourth read's revisions left, twelve points, each as recommended (R961 to R972)
+
+Ruled 2026-12-28. Facts: R262 puts `v2027.01.1` on the provenance contract's build branch
+now, and R203 says there is one contract version for 32 (both read); a release at step 3
+and a "supported" release at step 10 are two different files (from the runbook as
+revised); the release's mark is set before the first send (read, plan 34 as revised).
+From the revisers' reports and not re-derived by the agent: six relative places in the
+rewriter's order rest on no plan's statement and step 52 has no stated place; no fixture
+rule uses arithmetic. Not checked: whether a production package uses arithmetic.
+
+- **R961. The runbook's step 3 releases the provenance contract as `v2027.01.1`,** as plan
+  01 has it, and step 10's "supported" release takes the next number the owner chooses.
+  Plan 46 changes the one test at step 10. It reverses R946 on the number, which the
+  agent had recommended without reading R262. R203's "one contract version for 32" reads
+  "one content, released twice".
+- **R962. A place in the rewriter's order that no plan fixes is filled by step number.**
+  Step 52 stands between 50 and 53. The builder reports any such place that turns out to
+  matter.
+- **R963. R877 covers plans 24 and 26:** a job on a package published before either
+  switch is refused at its start.
+- **R964. Four points of the release.** "A send was accepted" (R932) is built as "a send
+  was started". "Alerts once" from a route uses one more deployed orchestrator name. A
+  send that failed because the text was already deleted raises no operator alert. The
+  `failed` entry written when the tries are spent carries the fixed reason word
+  `tries_spent`, never `null`.
+- **R965. R949's wider reach is accepted and stated:** it may refuse an ordering or a
+  number target fed by arithmetic over a nullable value. The other agent is asked how
+  many production rules use arithmetic (`message-switch-facts.md`).
+- **R966. Six choices of plan 21 stand:** the new sentences are said by the shape check
+  and the parser, and the door adds only "unformatted"; the three-operand rewrite covers
+  `<` and `<=` only; `profile`, `snippet`, `part`, `macro` and `renderer` at a path's
+  start are never rewritten; with `--write` every file read is written; two shared
+  sentences are split for the derived case; a standard operation's own version is
+  `null`, meaning the standard defines it.
+- **R967. The migration step writes the guard on a heading node whose loop an unwrap gave
+  a condition** (plan 24). Basis: the agent's judgement; the code was not read for it.
+- **R968. Three stated costs stand:** a node whose only reader loops over an empty folder
+  publishes and never runs, named in the report's list; a line holding only `#` costs a
+  document its grid tables; a send whose activity died before composing anything, then a
+  fault, sends no "did not complete" message.
+- **R969. Five readings stand:** a reader that reaches a node through an earlier pass and
+  through this pass follows the ordinary rule (plan 25); a notice about a term that step
+  51 then removes is left as it is (plan 26); the rule of a held notice is a JSON
+  pointer, or "the body" (plan 23); the corpus's fictional job state is filled by the
+  engine's own operations, never by hand (plan 43); going back accepts any 32 version of
+  the same package (plan 44).
+- **R970. A 5 to 30 job that Resume ends gets a history line of its own,** a draft for the
+  sitting.
+- **R971. The owner opens the content repository's draft pull request;** the build
+  runbook has no row for it.
+- **R972. No fifth read of whole plans is made.** What remains is left to each builder's
+  blocks and each area's own review at build time. Four reads have each found less in
+  the old text and more in the newest revision.
+
+Still not ruled: whether a package's name counts as an account id for the log-line rule;
+whether an issue is drafted for a point about code in use. The advisory for R752 is not
+posted. Not read by anyone since these revisions: every passage changed on 2026-12-28.
 
 The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10). A point
 about today's Markdig was told to the owner and is not written here. Not checked: 32's

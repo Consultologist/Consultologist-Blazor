@@ -88,6 +88,10 @@ spelling exists for each thing:
 Publish and import refuse any other spelling and name the formatter's script. The formatter (§ 11)
 rewrites the spellings that have an exact stored form, and nothing else
 (`producers.md`, the decisions of 2026-12-06; `package-questions.md`, P42).
+**Narrowed** (`design-rulings.md`, R185; `../plan-21-formatter.md`, D6): the script is named
+only for what it can put right: the layout, a native path, `?:`, a comparison with three
+operands, a lone line break and a derived member. Any other refused spelling is refused
+with its own sentence and no mention of the script.
 
 ## 3. Reads and their paths
 
@@ -287,7 +291,7 @@ New at 32. 31 refused them only because its checker could not type what `var` na
 
 | Operation | Written | Gives | The inner rule | Ruling |
 |---|---|---|---|---|
-| `filter` | `{ "filter": [ list, rule ] }` | a list of the same element type: the elements for which the rule holds | must type as boolean | `producers.md`, round 6 |
+| `filter` | `{ "filter": [ list, rule ] }` | a list of the same element type: the elements for which the rule holds. **One narrowing** (`design-rulings.md`, R899): a `filter` whose rule is exactly `item.value !== null` gives a list whose element type has `null` removed | must type as boolean | `producers.md`, round 6 |
 | `map` | `{ "map": [ list, rule ] }` | a list of the rule's type, one element for each element | any type | `producers.md`, round 6 |
 | `some` | `{ "some": [ list, rule ] }` | a boolean: the rule holds for at least one element | must type as boolean | `producers.md`, round 6 |
 | `all` | `{ "all": [ list, rule ] }` | a boolean: the rule holds for every element | must type as boolean | `producers.md`, round 6 |
@@ -403,7 +407,15 @@ repository. The status of the last medication:
   A list that can hold `null` is filtered first (R597; a guard with an `if` inside the rule
   is no longer enough).
 - **A `reduce` whose list's element type allows `null` is refused at publish** (R597). The
-  author filters the list first. Without this the refusal above caught little, since an
+  author filters the list first. **Ruled 2026-12-27** (`design-rulings.md`, R899): the
+  filter that makes this possible is `{ "filter": [ list, { "!==": [ { "var":
+  "item.value" }, null ] } ] }`, whose result's element type has `null` removed. It is the
+  one narrowing in the language; no other test narrows a type (R586). **Known gap,
+  accepted for now** (`design-rulings.md`, R922 of 2026-12-27; `../plan-20-list-operations.md`,
+  "Not in this plan"; the builder counts the fixture rules a nullable arithmetic would
+  refuse, and the point is asked again with the count): a `reduce` over
+  `map(list, +(item.value, 0))` passes publish, since an arithmetic result is never
+  nullable for typing, and gives `null` at run time over a list that holds `null`. **Replaced 2026-12-28** (`design-rulings.md`, R949): at 32 arithmetic over a nullable operand types as nullable, so R597 reaches this list and the gap is closed. No fixture rule uses an arithmetic operation, so nothing in the fixtures is refused; `../plan-20-list-operations.md` states that the rule may refuse more than the `reduce` case (an ordering's operand, a `number` target) and blocks on a refusal it cannot explain. Not read: production packages. **Ruled 2026-12-28 (R965):** that wider reach is accepted and stated, and the other agent is asked how many production rules use arithmetic (`../message-switch-facts.md`, item 7). Without this the refusal above caught little, since an
   arithmetic operation's result is never nullable for typing.
 - **At run time an operand that is not a list gives what a `null` list gives, and a `reduce`
   whose start or rule gives `null` gives `null`** (R600). A `missing_some` whose minimum is
@@ -617,7 +629,11 @@ Round 6 restates the empty-list answer for `all`, `some` and `none` only.
   `design-rulings.md`, R40). Not checked: R40's own words put "never `null`" on the rule's
   result, not on the operation's. If the owner means that `reduce` itself can never give
   `null`, the answer changes to: publish refuses a `reduce` over a list that can be `null`.
-  Nothing was run; no fixture uses `reduce`.
+  Nothing was run; no fixture uses `reduce`. **Settled 2026-12-26** (`design-rulings.md`,
+  R600): an operand that is not a list gives what a `null` list gives; a `reduce` whose
+  start or rule gives `null` gives `null`; a `missing_some` minimum above its path count is
+  refused at publish. **Run 2026-12-27** by the third reader on a probe (Corvus 5.8.12): a
+  `reduce` on a `null` list gave `null` and on an empty list its start.
 
 ### 5.3 An absent list against an empty one, and `blank`
 
@@ -892,7 +908,19 @@ refuses any other spelling and names the formatter (`producers.md`, the decision
   2026-12-27** (`design-rulings.md`, R844): a path that starts `item.value`, `item.parent` or
   `item.accumulator` is always the stored form and is never reported, though an element of
   `.items` has a member named `item`. An undecided path never changes the script's exit code
-  and never refuses a publish.
+  and never refuses a publish. **Stated 2026-12-27** (`../plan-21-formatter.md`): a native
+  path needs no type. A path inside a list operation whose first segment is no root's name
+  is rewritten whether or not the package types; a path that starts with a root's name is
+  never rewritten, and is reported as undecided only where the list operand can be typed.
+  **Ruled 2026-12-27** (`design-rulings.md`, R923, widening R844 by one start): a bare
+  `item.<member>` inside a list operation, where the member is not `value`, `parent` or
+  `accumulator`, is a native path and is rewritten (`item.status` becomes
+  `item.value.item.status`), since a list operation's `item` has no other member; the
+  roots whose paths are never rewritten are then `node`, `input` and `pass`. **Corrected 2026-12-28** (the fourth read; `../plan-21-formatter.md`): the roots never rewritten are the checker's own seven, `input`, `node`, `check`, `item`, `pass`, `param` and `run`, with `deliverable` under `checks/` (`V31/ExpressionChecker.cs:33, 42`, read); three were named here. **Ruled 2026-12-28** (`design-rulings.md`, R951, narrowing R923): `item.id`, `item.content` and `item.title` inside a list operation are left out of the rewrite and keep their refusal, which names `item.parent`. A native path under `missing` or `missing_some` inside a list operation is read as under `var` (`../plan-20-list-operations.md`). Plan 21's own choices, not ruled: `profile`, `snippet`, `part`, `macro` and `renderer` at a path's start are never rewritten; the three-operand rewrite covers `<` and `<=` only. **Ruled 2026-12-28 (R966):** both stand, with three more of plan 21's choices: the new sentences are said by the shape check and the parser, and the door adds only "unformatted"; with `--write` every file read is written; two shared sentences are split for the derived case. A standard operation's own version is `null`, meaning the standard defines it (`../plan-20-list-operations.md`, D11).
+- **A lone line break inside one line of an array is split in two,** as migration step 59a
+  does, where in any other string a lone `\n` or `\r` is rewritten to `\r\n`
+  (`design-rulings.md`, R901, narrowing R598; R356). A bound passed by the rewrite is then
+  refused for that.
 
 An example. An author pastes this into a `computed` node whose format is an enum of `adult` and
 `other`:
@@ -926,6 +954,7 @@ of `"status"`.
 |---|---|---|
 | `dependsOn.model`, `dependsOn.run`, `dependsOn.profile` | every node and check | `producers.md`, round 11; `names.md`, G2 and G6 |
 | `expect.reproducible` | every kind but `agent` and `detect`; `true` by rule on a `retrieve` node; every leaf `true` on `computed` and `rendered` nodes | `producers.md`, rounds 7 and 11; `names.md`, G15; `package-questions.md`, P27 |
+| `producer` | every kind but `agent`, where it follows from the kind (part 04 § 1). **Ruled 2026-12-28** (`design-rulings.md`, R951): the formatter repairs a wrong or a missing one; this table had left it out | `producers.md`, round 11; part 04 § 1 |
 
 - **On an object format `expect.reproducible` names every leaf,** whoever writes it. A leaf inside
   a nested object is named by its path, and a list is one leaf. No object format takes a bare
@@ -1004,7 +1033,10 @@ has no formatter.
 **Not measured:** the cost for each element of a list operation. A `filter` over a long list runs
 inside the evaluator's lock, and the engine builds a data object for each element
 (`producers.md`, "Facts found on 2026-12-06" and round 6, "Left for the plan"; `reconciliation.md`,
-point 11). **Ruled 2026-12-25** (`design-rulings.md`, R275): Milestone 40 adds no bound on the length of
+point 11). **Stale since `../plan-20-list-operations.md`** (D7): our own compilers hold the
+element on a stack of frames and make no copy of the data for each element. Measured on a
+throwaway probe, not on the engine: a rule over 200 items nested twice took 33 ms, over
+1,000 items nested twice 376 ms. **Ruled 2026-12-25** (`design-rulings.md`, R275): Milestone 40 adds no bound on the length of
 a list a list operation walks, or on how deep list operations nest, beyond the two bounds
 above. The plan for the operations times a rule over a 200-item list, nested twice, and over a
 rows input at the file limit of 10 MB (R296), on the engine's evaluator; a bound returns to the owner only if that is slow.
@@ -1020,7 +1052,11 @@ rows input at the file limit of 10 MB (R296), on the engine's evaluator; a bound
   for the operations. A registered `filter` runs its rule once for each element on a data object
   that holds the usual roots and `item`, so no rewriting step is needed (`producers.md`, "Facts
   found on 2026-12-06"; 31 part 03 § 9). This was read in the library's documentation for 5.8.12
-  and not run.
+  and not run. **Run since, on two throwaway probes** (Corvus 5.8.12;
+  `../plan-20-list-operations.md`): our own compilers for `filter`, `map`, `some`, `all`,
+  `none`, `reduce` and `missing_some` are each taken, and `item.parent` reaches the
+  enclosing element. The plan keeps a stack of frames and does not build a data object for
+  each element. Not run on the engine's own path.
 - **Swapping the evaluator is not in Milestone 40** (#1458, #1459), so that the version that
   grows the rule language does not also change the evaluator (`triage.md`, "Moved to
   Milestone 42").

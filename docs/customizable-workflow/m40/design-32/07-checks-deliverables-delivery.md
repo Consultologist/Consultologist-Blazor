@@ -76,6 +76,8 @@ A check takes the same two structs as every node (`names.md`, H2). Part 01 § 10
   part 08 § 7.2, by which a text leaf is never kept. The `message` is always the author's own
   fixed sentence, and publish refuses one built from data (`design-rulings.md`, R106).
   **Not checked:** whether 31 already refuses that; if it does not, the refusal is new at 32.
+  **Corrected 2026-12-27** (`design-rulings.md`, R746): what the check's row keeps for life
+  is `failWith`, a literal read from the rule, and never the value's `message`.
   **Ruled 2026-12-25, and since overridden for a check built with `object`** (R746: there
   `message` is a literal string or `null`, with no `if`)**:** a `message` is a literal, `null`, or an `if` whose branches are literals
   or `null`; choosing between fixed sentences is not "built from data", and `cat` or a read is
@@ -111,7 +113,9 @@ clinician sees: the check's row in History with its result, and a banner when it
 deliverable (31 part 06 § 5). What the record holds: the check's row, with `pass` kept for the
 life of the record (`producers.md`, round 7), and `passed` and `total` with it
 (`design-rulings.md`, R32), and `message` too, so the banner reads the same after the week
-(`design-rulings.md`, R106).
+(`design-rulings.md`, R106). **Ruled 2026-12-27** (R925): a check loop's body leaf whose rule reads `item.value` over another check's `.items` is refused; R748 stands for a read of a check's whole result. **Corrected 2026-12-27** (R746): the row holds the rule's
+literal `failWith`, which is the sentence the banner reads; the value's `message` is never
+kept. **Ruled 2026-12-28** (`design-rulings.md`, R956): in an `if` between checks, a branch that is not a read of a check is refused, so no check built that way is left with no sentence on any row.
 
 **The built-in `check_result` marks its `passed` and `total` leaves `"x-patientData": false`,**
 so both counts stay for the life of the record, as at 31 (`design-rulings.md`, R32;
@@ -382,7 +386,10 @@ deliverable. It stays flat on the header (`names.md`, H10).
 
 `onEmpty` replaces 31's `whenEmpty`. It is a struct, `{ "action": …, "sentence": … }`, always
 written, with nothing in it `null` (`names.md`, rulings 21, 25 and 29). Part 01 § 7.1 has the
-shared shape.
+shared shape. **Ruled 2026-12-27** (`design-rulings.md`, R732): the deliverable's row has
+`empty: { action, sentence }`, `null` when the deliverable was not empty. A node's row has a
+member of the same name and another shape, `empty: { action, attempts }`
+(`../plan-30-record-names.md`, `../plan-36-publish-rules-and-empty.md`); the two differ.
 
 **Empty means** the composed text is empty after white space is trimmed. The template's own
 fixed text counts as content (31 part 06 § 6.6).
@@ -705,6 +712,15 @@ macro's `question` (`design-rulings.md`, R64). The table above has the row.
 - **Delivery is automatic at the end of a job.** Nothing is delivered until every
   deliverable's state is final and the job has succeeded. A job that fails delivers nothing
   (31 part 06 § 8; `review-delivery.md`, "Read in the code").
+  **Ruled 2026-12-27** (`design-rulings.md`, R749, R859, R860, R891, R892;
+  `../plan-37-delivery-row-and-messages.md`): a failed 32 job is finalized first and its
+  one message is sent after, recorded as a `delivery` entry in the log and not as a row
+  (R749); no such message is sent once any document of that job was accepted for sending
+  (R859). When documents are released only to the chart and one that is held or blocked has
+  a mail kind, the link-only message is sent (R860), with a reason of its own, whose
+  wording goes to the sentences sitting (R892). 32's runner records a destination's row as
+  soon as its result is final, so a fault later in delivery leaves the rows and hashes of
+  what went out (R891). **Ruled 2026-12-28** (R936, widening R859 and R891): a job counts a send as accepted when an attempt composed a message or never answered, so no "did not complete" message follows a document that may have gone; the stated cost is that a send whose activity died before composing anything, followed by a fault, sends no such message, the job still showing as failed in History with the operator's alert (that cost is ruled to stand, R968). A job that fails `plan-47`'s model check, after its header, is a fifth failed ending with the same message (R941).
 - **The job enters `delivering`,** with the document viewable throughout. Delivery runs once
   for each destination of each released deliverable (31 part 09 § 3.8).
 - **Each destination gets its own result:** sent, not sent with a reason, or failed
@@ -792,7 +808,11 @@ ruling 3; `design-rulings.md`, R43).
 
 - **One release path serves every block.** 32 has no "never overridable" member and no levels
   (`review-delivery.md`, ruling 3).
-- **Who:** only the signed-in user of the job's owning account. An organisation role waits
+- **Who:** only the signed-in user of the job's owning account, **with the same standing as
+  starting a job** (`design-rulings.md`, R717): an unverified account cannot release, while
+  reading the log and recording a copy need only the standing to use the app. An account
+  that was allowed to release and is not verified now may heal that release by reading the
+  log (R908). An organisation role waits
   until roles exist (`review-delivery.md`, ruling 2).
 - **How:** the clinician sees the check's result, writes a reason and releases. The reason is
   required (`review-delivery.md`, ruling 3).
@@ -812,6 +832,9 @@ ruling 3; `design-rulings.md`, R43).
   until slice 5's plan names a number (`open-decisions-proposals.md`, E69). **Not checked:** whether the Api
   has a request size limit that would bound the reason, and whether the reason is trimmed before
   it is hashed, which belongs with the log's hashes.
+  **Ruled 2026-12-27** (`design-rulings.md`, R707, R708): a reason is at most 2,000 code
+  points; its line endings are made `\r\n`, its ends trimmed, and its hash taken of what is
+  stored.
 - **A check that could not run:** the deliverable is released the same way, and the screen
   says the check did not run. The log entry says which of the two it was, a failed check or a
   check that did not run, so a stronger warning can be added later
@@ -849,6 +872,41 @@ ruling 3; `design-rulings.md`, R43).
 - **A release's delivery that fails is treated as any delivery:** three tries in the 15-minute
   window, the operator alert, and History's line to copy the note (§ 5.1). There is no second
   Release button. Copy is enabled by the release in any case (`design-rulings.md`, R41).
+- **The send after a release, as ruled 2026-12-26 to 2026-12-28** (`design-rulings.md`;
+  `../plan-34-release.md` holds the table of the release's states):
+  - A release's send is one orchestration for each try, with the id
+    `<job id>|release|<entry number>|<try>` (R728).
+  - A release first reads the log and skips every kind that already has a `delivery`
+    entry; the entry's write is retried and does not fail the run (R855). A release whose
+    send went and whose entry could never be written ends with an operator alert and no
+    `delivery` entry, after five tries with a doubling wait from 5 seconds; the document
+    is never sent a second time (R879).
+  - A send whose text is gone is a final outcome of its own, recorded once, with no
+    further try (R719).
+  - A release whose orchestration failed, or whose send never started, is scheduled
+    again when the log is next read, up to three times, and then recorded as failed with
+    an alert to the operator (R720). **"Scheduled again" means an orchestration that
+    failed, not a send that failed its attempts** (R934): a send that fails its three
+    tries in the window has its `failed` entry and is not tried again.
+  - Reading a log schedules no send while the engine is draining (R856).
+  - **A release instance in which any send was accepted never ends failed** (R932): it
+    alerts the operator with the job, the entry's number and each kind with no entry, and
+    ends completed, as R879 does; the same holds for a try ended by hand. The next try of
+    R720 serves only a try that sent nothing. `../plan-34-release.md` builds "accepted"
+    as "a send was started", its own choice, not ruled. **Ruled 2026-12-28 (R964):** it
+    stands; an alert a route raises once uses one more deployed orchestrator name; a send
+    that failed because the text was already deleted raises no operator alert; and the
+    `failed` entry written when the tries are spent carries the fixed reason word
+    `tries_spent`, never `null`.
+  - **The door reads the deliverable's kinds before it writes, and refuses with a code of
+    its own when it cannot;** a heal that cannot read them alerts the operator once
+    (R933, refining R930).
+  - A `sent` entry with a reason draws the reason, so a send that went as the link-only
+    message is not drawn as a document sent; the `release` example package delivers
+    `email` and `pdf` (R935).
+  - One stop remains where a document can be sent twice, or `failed` recorded for one
+    that went out: the platform running a send activity a second time before its result
+    was stored. It is the job's own "at least once" property, and the contract says so.
 - **The message after a release is an ordinary delivery message,** as for any released
   document. It says nothing of the earlier "no document could be sent" message of § 5.2, and
   nothing of the release (`design-rulings.md`, R44; `review-delivery.md`, ruling 12).
@@ -920,6 +978,8 @@ At 31 Copy note runs in the browser only and makes no call to the Api
 - **A manual copy of part of the text is recorded as a partial copy,** with who, when and the
   hash of the selection. Its entry's kind is `copy_partial`, an event kind of its own too
   (`review-delivery.md`, ruling 17; `names.md`, ruling 17; `design-rulings.md`, R23).
+- **Dropped 2026-12-25** (`design-rulings.md`, R301): the point that follows. Every hand
+  selection is recorded as a partial copy, and only the Copy button records a `copy`.
 - **A manual copy of the whole text is a `copy`.** Ruling 17 makes a partial copy only of "a
   manual copy of part of the text"; the log shows the button and a manual select-and-copy
   alike, and a copy holds the hash of the copied text (`review-delivery.md`, rulings 6, 16
@@ -978,6 +1038,9 @@ slice 5's plan (`review-delivery.md`, "Left to slice 5's plan"), and it decides 
   holds the record's hash (`review-delivery.md`, ruling 7).
 - **An entry holds ids, times and hashes,** and the account's internal id and its email
   (`review-delivery.md`, rulings 7 and 13). The email is the clinician's own data.
+  **Ruled since** (`design-rulings.md`, R284, R749): a `delivery` entry has `account`
+  `null`, since the engine sent it, and the entry for a failed job's message has
+  `deliverable` `null` too.
 - **An entry for an account with no email holds the account's id and `null`**
   (`design-rulings.md`, R36).
 - **Entries are kept for the life of the record** (`review-delivery.md`, ruling 7).
@@ -995,8 +1058,8 @@ The kinds of entry (`names.md`, ruling 17):
 | Kind | Written when | What the rulings say it holds |
 |---|---|---|
 | `release` | a clinician releases a blocked deliverable | the hash of the reason; whether the check failed or could not run (`review-delivery.md`, rulings 3 and 10). The reason's text is not in the entry: it is stored with the job's text and removed seven days after the job (`design-rulings.md`, R107; § 6.1) |
-| `delivery` | a deliverable is delivered after the seal, as a release does | not said beyond the common members |
-| `copy` | the Copy button, or a manual copy of the whole text | who, when, the hash of the copied text (`review-delivery.md`, rulings 6, 16 and 17) |
+| `delivery` | a deliverable is delivered after the seal, as a release does; and the one message of a failed 32 job (R749) | not said beyond the common members. **Ruled since** (R284): one destination, the delivery row's members with `bodyHash` and `attachments`, `account` `null` |
+| `copy` | the Copy button (a manual copy of the whole text was dropped by R301) | who, when, the hash of the copied text (`review-delivery.md`, rulings 6, 16 and 17) |
 | `copy_partial` | a manual copy of part of the text | who, when, the hash of the selection (`review-delivery.md`, ruling 17) |
 
 `edit` joins the kinds with in-app editing, #1616, in Milestone 41 (`names.md`, ruling 17).
@@ -1009,13 +1072,17 @@ The kinds of entry (`names.md`, ruling 17):
   (`src/Consultologist.Api/V31/RecordRoutes.cs`). The downloaded record is the canonical
   document built from the rows, and retained text is never in a row (part 08 § 1.1).
   **Not ruled:** that the log, which is new at 32, is read and downloaded under the same
-  rule. No note names who may read it.
+  rule. No note names who may read it. **Ruled 2026-12-23** (`design-rulings.md`, R166):
+  the log is read and downloaded by the job's owning account only, under the record's
+  rule; another account's request answers 404.
 - **History shows the log** (`review-delivery.md`, ruling 9).
 - **The design is to be looked at again after the move to XML:** #1615, in Milestone 44
   (`review-delivery.md`, ruling 7).
 
 No JSON example of an entry is given: no ruling names an entry's members, so any example would
 be invented. The record's member names are left to slice 5's plan (`names.md`, H1).
+**Ruled 2026-12-25** (`design-rulings.md`, R284 to R287, with R702 and R703): an entry's
+seven common members, its struct for each kind and two examples are in part 08 § 9.3.
 
 ## 9. The hashed stages of a deliverable
 
@@ -1044,7 +1111,9 @@ compare it with the hash History shows for that destination.
 or in a `delivery` entry of `events` for a release), and the members' names.
 **Ruled 2026-12-24:** the hashes sit on the delivery row as `bodyHash` and `attachments: [{
 name, hash }]`, and under the same names in a release's `delivery` entry in `events`
-(`design-rulings.md`, R188).
+(`design-rulings.md`, R188). **Ruled 2026-12-27:** every attempt records its hashes, and the
+row carries the accepted attempt's (R733); the `delivery` entry of a failed job's message
+carries them under the same names (R749).
 
 ## 10. What applies to which jobs, and the Web work
 
@@ -1226,6 +1295,7 @@ Delivery, release, copy and the log:
     (slice 5's plan).
     **Ruled 2026-12-24:** `design-rulings.md`, R190.
 19. **Copy:** whether it copies the plain-text projection or the Markdown (slice 5's plan).
+    (**Dropped since** by `design-rulings.md`, R301: every hand selection is a `copy_partial`.)
     **Corrected:** a manual copy of the whole text is a `copy`; only a copy of part of the text
     is a `copy_partial` (`review-delivery.md`, rulings 6, 16 and 17;
     `open-decisions-proposals.md`, E75; §§ 7 and 8).
@@ -1295,7 +1365,7 @@ Delivery, release, copy and the log:
 - **An object-format deliverable that can be empty** (§ 2.5) was ruled without checking whether
   any package has one that the ruling would now hold or fail (`design-rulings.md`, R24 and "Not
   checked").
-  **Searched 2026-12-24:** all 63 fixture deliverables are on a text format, so the rule reaches
+  **Searched 2026-12-24:** all 63 fixture deliverables (64 by a recount of 2026-12-28 over the migrated fixtures' deliverable files) are on a text format, so the rule reaches
   no fixture; the production packages were not read (`../register-sort.md`, "The 16 checks").
 - **The `null` list from a skipped production loop** (§ 1.3) follows from two rulings read
   together (`gates.md`, ruling 3; `quick-rulings.md`, #1461). No note states the combined

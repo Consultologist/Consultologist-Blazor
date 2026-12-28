@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 13 in one plan. The owner ruled its twelve open points (R627 to R638), and R627 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources, wrote its own gate deriver and ran it over all 25 fixtures; its findings are applied, and the owner's rulings R639 to R646 are in place of the points it raised. The section *Revisions* at the end lists what changed. A second independent reader, who wrote no plan and saw no earlier review, read it on 2026-12-27; its findings are applied, and the owner ruled its points (R848, R849, R864).
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 13 in one plan. The owner ruled its twelve open points (R627 to R638), and R627 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources, wrote its own gate deriver and ran it over all 25 fixtures; its findings are applied, and the owner's rulings R639 to R646 are in place of the points it raised. The section *Revisions* at the end lists what changed. A second independent reader, who wrote no plan and saw no earlier review, read it on 2026-12-27; its findings are applied, and the owner ruled its points (R848, R849, R864, R876). A third independent reader read it the same day; its findings are applied. A fourth independent reader read it on 2026-12-28; its findings are applied, with the owner's ruling R940.
 
 ## Context
 
@@ -24,7 +24,7 @@ The build is run by factoryctl as area 13 of build `m40`, into `m40-build`. This
 
 **Tech Stack:** .NET 10, xUnit, NSubstitute, bUnit, Playwright. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/05-loops-functions-gates.md` §§ 1, 5 and 8; `01-files-and-members.md` § 6.3; `08-record-and-patient-data.md` § 5.5; `09-migration-and-switch.md` §§ 4.6 and 9.3 (steps 38, 54, 55); `gates.md`, rulings 1, 3 and 4; `design-rulings.md`, R120, R153, R168, R175, R331, R332, R579, R627 to R629, R637, R848; `plan-02-renames.md` (D7, the step interface and the order; D8 and line 208, step 29a; lines 51 and 271, the site `condition`).
+**Spec:** `docs/customizable-workflow/m40/design-32/05-loops-functions-gates.md` §§ 1, 5 and 8; `01-files-and-members.md` § 6.3; `08-record-and-patient-data.md` § 5.5; `09-migration-and-switch.md` §§ 4.6 and 9.3 (steps 38, 54, 55); `gates.md`, rulings 1, 3 and 4; `design-rulings.md`, R120, R153, R168, R175, R331, R332, R579, R627 to R629, R637, R848, R876, R940; `plan-02-renames.md` (D7, the step interface and the order; D8 and its Task 5, step 29a's `HeadingNodeStep`; row 11 of its renames table and its *Not in this plan*, the site `condition`). Also `design-rulings.md`, R963, R967.
 
 ## Counted and read for this plan
 
@@ -38,10 +38,10 @@ Counted by the planner's script (`/home/factory/Projects/M40/scratch-area13/coun
 | A stub reply's text holds its row key, so an unwrap changes six stub replies and every prompt, render and document that places one | | read, `example-conditional-sections/tests/migration_snapshot.json`; `src/Consultologist.PackageFormat/WorkflowStubOutputs.cs:9-26` |
 | `tests/Fixtures/ByteEquivalence/edge-tests/edge-no-branch.json` pins `node.plan_gate`, `node.plan_gate.plan_note` and the decision `node.plan_gate/if:self` | | read by the reviewer |
 | At 31 an `if` flow node's decision is its `if`, recorded with the site `self`; a loop, a `while`, a `case` and a `call` have no `if` | | read, `V31/Run/PlanRunner.Flow.cs:333-352`; `PlanRunner.cs:347-376` |
-| The renames plan already renamed the `if` kind's decision member to `condition`, and left flow nodes' own `if` to slice 4 | | read, `plan-02-renames.md`, lines 51 and 271 |
+| The renames plan already renamed the `if` kind's decision member to `condition`, and left flow nodes' own `if` to slice 4 | | read, `plan-02-renames.md`, row 11 of the renames table, and *Not in this plan* ("New values and members that are not renames") |
 | No fixture defines a function or has a `call` | | counted |
-| `plan-02`'s step 29a runs early, on 31's names: it adds `<loop id>_text` after a loop, with the loop's `if` copied, and moves each read of the loop's `.content` to it | Step 54 runs before it (R848, D5) | read, `plan-02-renames.md`, D7, D8 and line 208 |
-| On 31's names an `if` flow node's condition is its member `if`; `plan-02`'s step 11 renames it `condition` later. A 31 loop, `while`, `case` or `call` has no `if` member | Step 54 reads the wrapper's `if` as its condition | read, `migrated/edge-no-branch/nodes/plan_gate/index.json`; `plan-02-renames.md`, line 51 |
+| `plan-02`'s step 29a runs early, on 31's names: it adds `<loop id>_text` after a loop, with the loop's `if` copied, and moves each read of the loop's `.content` to it | Step 54 runs before it (R848, D5) | read, `plan-02-renames.md`, D7, D8 and Task 5 (`HeadingNodeStep.cs`) |
+| On 31's names an `if` flow node's condition is its member `if`; `plan-02`'s step 11 renames it `condition` later. A 31 loop, `while`, `case` or `call` has no `if` member | Step 54 reads the wrapper's `if` as its condition | read, `migrated/edge-no-branch/nodes/plan_gate/index.json`; `plan-02-renames.md`, row 11 of the renames table |
 | 31 refuses two nodes of one id where one's folder path is a strict prefix of the other's (S01-002). So a child whose id equals a sibling of its wrapper cannot be in a 31 package that publishes. A node of the child's id **deeper, under another sibling folder,** is legal at 31 and becomes that refusal once the child moves up | | read, `V31/SourceScopes.cs:106-126` |
 
 ## Global Constraints
@@ -65,18 +65,18 @@ Counted by the planner's script (`/home/factory/Projects/M40/scratch-area13/coun
 | A one-child `if` wrapper with no `else` | the way to gate one node | unwrapped by the rewriter | `gates.md`, ruling 4 |
 
 - **Where `if` sits.** In a flow node's header after `format`, where a leaf has it. Its stored order is the schema's, which Task 1 writes.
-- **A flow node whose `if` is false or `null` settles `skipped`** before it opens any body, with the printed rule as its reason, and opens no body row. Its `.value`, `.items`, `.content`, `.stopped`, `.passes` and `.history` read `null` (E50). A rule that fails to evaluate fails the node with part 03 § 11.3's sentence, as on a leaf.
+- **A flow node whose `if` is false or `null` settles `skipped`** before it opens any body, with the printed rule as its reason, and opens no body row. Its `.value`, `.items`, `.content`, `.stopped`, `.passes` and `.history` read `null` (E50). A rule that fails to evaluate fails the node with 31 part 03 § 11.3's sentence (the section of 31's design the copied code cites, `V31/Run/PlanRunner.cs:380`; in `design-32/03-rule-language.md` § 11.3 is the formatter's), as on a leaf.
 - **Sites.** The decision of a flow node's own `if` has the site `self`. An `if` flow node's choice has the site `condition`, read from `condition`.
 - **Typing.** A flow node with an `if` is a node that may not run, exactly as a leaf with one is: a reader guards it as at 31 (A11-009). A flow node whose `if` is `null` changes nothing.
 - **Step 38, the `if` half:** `"if": null` on every flow node the rewriter sees (49 on the fixtures where it runs, after step 54).
 - **Step 54** unwraps an `if` flow node with exactly one child in `then` and `"else": null`. **It runs on 31's names, before `plan-02`'s step 29a** (R848, D5): there the wrapper's condition is its member `if`, and `then.ret` names what it returns.
   - The child's file or folder moves up one level and keeps its id.
   - The child's `if` becomes the wrapper's own `if`, the wrapper's `condition` and the child's own `if`, joined by `and` in that order, leaving out each that is `null` (D3). On a migrated package the first is always `null`, and on 31's names the second is the wrapper's member `if`.
-  - **A child that is a loop, a `while`, a `case` or a `call`** has no `if` member at 31; step 54 writes one. The steps after it carry the member untouched: step 29a copies it to the loop's `<loop id>_text` node (`plan-02`, line 208), step 11 renames `if` only on an `if` flow node, and step 38 writes `"if": null` only where no `if` is written.
+  - **A child that is a loop, a `while`, a `case` or a `call`** has no `if` member at 31; step 54 writes one. The steps after it carry the member untouched: step 29a copies it to the loop's `<loop id>_text` node (`plan-02`, D8 and Task 5), step 11 renames `if` only on an `if` flow node, and step 38 writes `"if": null` only where no `if` is written.
   - **A wrapper inside a wrapper** is unwrapped innermost first.
   - **A child that is itself an `if` flow node and stays** (it has an `else`, or two children) cannot take an own `if` on 31's names, where its member `if` is its condition. Step 54 unwraps nothing there and leaves the wrapper, with a hand-edit notice; the agent unwraps by hand on 32's names. No fixture has the case.
   - The parent's `nodes` list names the child where it named the wrapper; a `returns` that named the wrapper names the child.
-  - Every read of the wrapper's key, and of the child's old key, **in a rule, a template and a reference string of the package's source** becomes the child's new key.
+  - Every reference that **resolves to** the wrapper, or to the child, **in the scope where it is written**, in a rule, a template and a reference string of the package's source, becomes a reference to the child at its new place. A read is written by id in scope, not by rooted key: in the four loop bodies it is `node.applies.state` and `{{ node.applies.content }}` (`migrated/example-conditional-sections/nodes/standing_sections/applies_stripped.md`), where the rooted key is `node.standing_sections.applies`; a search for the rooted key finds only the two deliverables. The step therefore resolves each reference through the scope tree, with the reference rewriter `plan-02`'s step 5a uses for a renamed id, and does not match text.
   - **Not rewritten:** a package's own test file gets a hand-edit notice naming each key (R153). The snapshot is regenerated by step 60, not rewritten.
   - The wrapper's `title` and `description` are dropped, and one notice names each unwrap.
 - **Step 55** (R637). Where the unwrap would give two nodes of one id that 32 refuses, the rewriter unwraps nothing there and leaves the wrapper, with a hand-edit notice; the package still publishes. The agent then renames and unwraps by hand. No fixture has the case. Two shapes:
@@ -95,18 +95,21 @@ Counted by the planner's script (`/home/factory/Projects/M40/scratch-area13/coun
 | D4 | A `call` node takes `if` as the other four flow kinds do. | R629 |
 | D5 | **Steps 54 and 55 run after `plan-02`'s step 5a and before its stage 2 steps (29, 28, 29b, 29a, 27, 30), on 31's names** (R848). Step 5a comes first so that step 55 judges ids as renamed. Step 38's `if` half runs after the renames, in 32's names, before `DerivedStep` and step 46, and writes `"if": null` only where none is written. | A18; R848; `plan-02`, D7; `plan-21`, D10 |
 | D6 | The new sentences and notices are drafts until slice 6's review, each listed in the pull request. | K44; R339 |
+| D7 | A 32 package published on dev before this plan's switch holds flow entries with no `if` member. A job on it is refused at its start, with a draft sentence that says to publish the package again; a flow entry with no `if` is never run as "no condition". Test, in the switch task: `AStoredPlanWhoseFlowEntryHasNoIf_IsRefusedWhenThePlanIsLoaded`. | R877, R963 |
+| D8 | **Step 29a writes the guard on a heading node whose loop carries an `if`** (R967). Where the loop a `<loop id>_text` node is added after has an `if` (at 31 only step 54's unwrap writes one on a loop), `HeadingNodeStep` writes the node's own `if` as the loop's `if` joined by `and` with `node.<loop id>.state === "completed"`, in 31's names, which the renames then carry. A loop with no `if` gets the node as `plan-02` writes it today. The step is `plan-02`'s (its Task 5); the branch is written here, in Task 3, since no loop has an `if` before step 54 exists. The template check is not changed to exempt the node. | R967; part 09 § 4.2, row 29a |
 
 ## Owner actions (not tasks)
 
 1. Approve this plan: `sudo factoryctl add plan …` under area 13.
 2. Nothing is needed from the other agent, and nothing is read on dev for this pull request.
+3. After the merge, on dev: publish every 32 package again. A job on one published before this switch is refused at its start (R877, R963; D7).
 
 ## Review Focus
 
 1. **A skipped flow node that still opens body rows** → `FlowIfTests.AFlowNodeOfEachKind_WithAFalseIf_IsSkipped_AndOpensNoBodyRow` (Task 2).
 2. **A reader left without a guard** → `FlowIfTests.AReaderOfAFlowNodeWithAnIf_NeedsAGuard_AndOfOneWithout_DoesNot` (Task 2).
 3. **A read of an unwrapped path left behind** → `RewriterTests.Flow.EveryReadOfTheWrapper_AndOfTheChildsOldKey_IsRewritten`, and `NoHandEditFile_NamesAnUnwrappedPath` (Tasks 3 and 4).
-4. **An unwrap that changes what runs** → `TheSixWrappers_AreGone_AndTheirChildrenRunAsBefore`: the same states and the same set of calls on every scenario (Task 4).
+4. **An unwrap that changes what runs** → `TheSixWrappers_AreGone_AndTheirChildrenRunAsBefore`: the same states and the same set of calls **on every run that exists when this plan is built** (R940): the snapshot run of each of the four packages (`plan-03`, D7; all four publish), the edge test `edge-no-branch` in `tests/Fixtures/V32EdgeTests/`, and this plan's own `wrapped-loop-31`. No fixture scenario can be run at 32 before `plan-39` writes the 32 scenario files (R918), so none is run here; `plan-39` runs every fixture's scenario at 32, the four packages' among them (Task 4).
 5. **Two nodes with one id** → `Step55_ACousinOfTheChildsId_LeavesTheWrapper_WithAHandEditNotice`, on a package that publishes at 31 and whose unwrap would be refused by S01-002; `Step55_ASiblingOfTheChildsId_LeavesTheWrapper` (Task 3).
 6. **A document that loses its headings** → `Step54_ThenStep29a_OnAWrapperAroundALoop_KeepsTheHeadings` (Task 3) and `AWrappedLoop_RaisedAndRun_WritesTheHeadings31Wrote` (Task 4).
 
@@ -133,9 +136,11 @@ Counted by the planner's script (`/home/factory/Projects/M40/scratch-area13/coun
 ### Task 3: Steps 38 (the `if` half), 54 and 55, not wired
 
 **Files:**
+- Modify: `src/Consultologist.PackageFormat/Migration32/HeadingNodeStep.cs` (`plan-02`'s step 29a: the guard of D8, R967)
 - Create: `src/Consultologist.PackageFormat/Migration32/FlowSteps.cs` (`FlowIfStep`, `UnwrapStep`; each an `IRewriterStep` over `RewriterPackage`, `plan-02-renames.md` D7); `tests/V32Renames/RewriterTests.Flow.cs`; a hand-made 31 package, fictional, `tests/Fixtures/V32Gates/wrapped-loop-31/`: one `if` wrapper with no `else` around a `for` over data that names an `itemLabel`, and a deliverable that places the wrapper's `.content`
 
-- [ ] **Step 1:** Tests: `Step38_WritesIfNull_OnEveryFlowNode_AndOnNoLeaf`; `Step54_UnwrapsEveryOneChildWrapperOfTheFixtures_AndNoOther` (the six are named in a data file beside the test, not in its name); `AWrapperWithAnElse_OrTwoChildren_Stays`; `TheChildsIf_IsTheCondition_JoinedWithItsOwn` (D3); *Review Focus* 3's first, in a rule, a body, a `returns`, a `nodes` list and a reference string; `ATestThatNamesAnUnwrappedKey_GetsAHandEditNotice_AndIsNotRewritten` (R153); `AChildThatIsAFolder_MovesWhole`; *Review Focus* 5, both; `EachUnwrap_HasOneNotice`; `AWrapperInsideAWrapper_IsUnwrappedInnermostFirst`; `AChildThatIsAnIfNodeThatStays_LeavesTheWrapper_WithAHandEditNotice`; `Step38_LeavesAnIfThatStep54Wrote`; *Review Focus* 6's first, which runs `UnwrapStep` and then `plan-02`'s `HeadingNodeStep` on `wrapped-loop-31` and asserts that the loop carries the wrapper's condition as its `if`, that `<loop id>_text` exists with the same `if`, and that the deliverable reads `node.<loop id>_text.content`; and `InTheOtherOrder_TheReadIsLeftOnTheLoop`, the same two steps reversed, which shows the fault the order prevents.
+- [ ] **Step 1:** Tests: `Step38_WritesIfNull_OnEveryFlowNode_AndOnNoLeaf`; `Step54_UnwrapsEveryOneChildWrapperOfTheFixtures_AndNoOther` (the six are named in a data file beside the test, not in its name); `AWrapperWithAnElse_OrTwoChildren_Stays`; `TheChildsIf_IsTheCondition_JoinedWithItsOwn` (D3); *Review Focus* 3's first, in a rule, a body, a `returns`, a `nodes` list and a reference string; `Step54_RewritesAReadWrittenByIdInScope_InALoopBody`, on the four `…_stripped` readers of the fixtures (each reads `node.applies.state` and `node.applies.content` beside the wrapper, and after the step reads the child by its id in the same scope); `ATestThatNamesAnUnwrappedKey_GetsAHandEditNotice_AndIsNotRewritten` (R153); `AChildThatIsAFolder_MovesWhole`; *Review Focus* 5, both; `EachUnwrap_HasOneNotice`; `AWrapperInsideAWrapper_IsUnwrappedInnermostFirst`; `AChildThatIsAnIfNodeThatStays_LeavesTheWrapper_WithAHandEditNotice`; `Step38_LeavesAnIfThatStep54Wrote`; *Review Focus* 6's first, which runs `UnwrapStep` and then `plan-02`'s `HeadingNodeStep` on `wrapped-loop-31` and asserts that the loop carries the wrapper's condition as its `if`, that `<loop id>_text` exists with the same `if`, and that the deliverable reads `node.<loop id>_text.content`; and `InTheOtherOrder_TheReadIsLeftOnTheLoop`, the same two steps reversed, which shows the fault the order prevents.
+- [ ] **Step 1a (R967):** Tests, on `wrapped-loop-31/`: `Step29a_OnALoopWithAnIf_WritesTheLoopsIfAndTheStateGuard`; `Step29a_OnALoopWithNoIf_WritesTheNodeAsBefore` (every fixture's `<loop>_text` node is byte-equal to what `plan-02` wrote, since no fixture loop has an `if` when step 29a runs unless step 54 unwrapped onto it; the builder lists the fixtures where it did). Run: fail.
 - [ ] **Step 2:** Implement. Full suite. Commit and push.
 
 ### Task 4: The switch
@@ -186,6 +191,7 @@ Counted by the planner's script (`/home/factory/Projects/M40/scratch-area13/coun
 - **How many inline test packages hold a flow node.**
 - **Which V32 tests read the edge tests.** `plan-17` copies them to `tests/Fixtures/V32EdgeTests/` and points each reader there; this plan edits that copy. A V32 test found reading `scenarios/` of the 31 fixtures and needing an edit there is a **block**: those files are read by 31's tests.
 - **Whether a stage 1 step of `plan-02` drops or refuses a member `if` on a 31-named loop, `while`, `case` or `call`.** `Step38_LeavesAnIfThatStep54Wrote` and the wrapped-loop tests hold it; a step that does is listed, and changing `plan-02`'s step is the builder's edit in `Migration32/`, not shared code.
+- **Whether the guard R967 has step 29a write is the form 32's template check accepts** on a `<loop>_text` node whose loop may not run. It is the form 31's readers use and the fixtures' 41 guards have (`node.<id>.state === "completed"`; A11-009, `V31/Templates/DialectSentences.cs:351-357`). `AWrappedLoop_RaisedAndRun_WritesTheHeadings31Wrote` shows it. If 32's check refuses that node with the guard written, that is a **block**; the check is not changed to exempt the node (R967).
 - **Production packages** were not read: how many wrappers they hold, and whether any clashes (step 55).
 
 ## Revisions (2026-12-26, after the owner's rulings and the independent review)
@@ -209,3 +215,23 @@ Counted by the planner's script (`/home/factory/Projects/M40/scratch-area13/coun
 | Finding 10 | The edge test is edited in `tests/Fixtures/V32EdgeTests/`, which `plan-17` creates |
 | Finding 11 | Step 55 covers a cousin of the child's id, the shape a publishing 31 package can hold; the sibling shape is kept as a second test |
 | R876 | Ruled: a wrapper whose one child is itself an `if` node that stays is left, with a hand-edit notice (step 54) |
+
+## Revisions (2026-12-27, after the third independent read)
+
+| Source | Change |
+|---|---|
+| Finding 8 | Step 54 rewrites every reference that resolves to the wrapper or the child in the scope where it is written, through `plan-02`'s reference rewriter of step 5a; the four `…_stripped` readers read by id in scope, not by rooted key. A test holds it |
+| Finding 9 | The sentence for a rule that fails to evaluate is cited as 31 part 03 § 11.3 |
+| Finding 14 | The preamble and the Spec line name R876. The design's stale passages on a clashing id (part 05 § 8; part 09 § 4.8 and § 14.1) are the planning agent's to correct, not a builder's: R637 rules that the wrapper stays |
+
+## Revisions (2026-12-28, after the fourth independent read)
+
+| Source | Change |
+|---|---|
+| Finding 1; R940 | *Review Focus* 4's test runs over the four packages' snapshot runs, the edge test `edge-no-branch` and `wrapped-loop-31`, not "every scenario": no scenario can run at 32 before `plan-39` (R918) |
+| Finding 12 (a guess) | Listed under *Not verified*, with a block: whether a `<loop>_text` node over a loop that may not run needs a guard at 32 (A11-009) |
+| The common instruction, point 8 | `plan-02` is cited by decision, table row, task and section, never by line |
+| The preamble and the Spec line | The fourth read and R940 are named |
+| Cross-plan pass after the fourth read (2026-12-28) | R877 for a package published before this switch: refused at a job's start, never run as "no condition" (D7, Owner action 3, one test) |
+| R963 | R877's refusal for a package published before this switch is ruled, not the pass's reading (D7, Owner action 3) |
+| R967 | Step 29a writes the guard on a heading node whose loop carries an `if`: the loop's `if` and `node.<loop>.state === "completed"`. New D8, a change to `plan-02`'s `HeadingNodeStep.cs` in Task 3 with two tests; the *Not verified* line is now only whether 32's check accepts that form, and the check is never changed to exempt the node |

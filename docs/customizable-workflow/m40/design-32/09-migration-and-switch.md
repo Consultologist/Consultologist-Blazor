@@ -270,7 +270,7 @@ renames line (`design-rulings.md`, R143).
 |---|---|---|---|---|---|
 | 28 | `"title": ""` is written wherever a title is now required and none existed: every `index.json`, every format file and each field in it (a field is a property of an object, at any depth; an array's `items` schema and a `$defs` entry need none: `open-decisions-proposals.md`, E7), every test file, and a folder item with no named field (step 29) | Mechanical | not ruled | the renames plan | `names.md`, H15, H18, H19 and H22 |
 | 29 | A snippet folder item's header becomes `{ "title": …, "value": { … } }`: its fields move under `value` (part 01 § 13.3). The field that a loop's `itemLabel` named is copied into the item's `title`, and the field stays in place under `value` | Mechanical | not ruled | the renames plan | `names.md`, H21 and H22 |
-| 29a | For each loop whose `.content` is read, one `rendered` node is added after the loop. The loop, its body and its `returns` are left alone. The node's body goes over the loop's `.items` and writes, for each item, `## ` and the heading, a blank line, then the item's text (the element's `content`). The heading is the element's `item.value.<field>`, where `<field>` is the field the loop's `itemLabel` named. Where `itemLabel` named none, or the item is a folder's, the heading is the element's `title`. Every reader of the loop's `.content` is pointed at the new node's `.content`. Not tried on a package The node's id is the loop's id with `_text` (a hand edit if taken), and it carries the loop's own `if` | Mechanical | one notice for each node added, naming it and the number of reads moved to it | the renames plan, before step 30 removes `itemLabel` | `design-rulings.md`, R1, R99 and R163 |
+| 29a | For each loop whose `.content` is read, one `rendered` node is added after the loop. The loop, its body and its `returns` are left alone. The node's body goes over the loop's `.items` and writes, for each item, `## ` and the heading, a blank line, then the item's text (the element's `content`). The heading is the element's `item.value.<field>`, where `<field>` is the field the loop's `itemLabel` named. Where `itemLabel` named none, or the item is a folder's, the heading is the element's `title`. Every reader of the loop's `.content` is pointed at the new node's `.content`. Not tried on a package The node's id is the loop's id with `_text` (a hand edit if taken), and it carries the loop's own `if`. **Ruled 2026-12-28 (R967):** where the loop carries an `if` (at 31 only step 54's unwrap writes one), the node's `if` is the loop's `if` joined by `and` with the test that the loop completed, so the node is guarded as any reader of a node that may not run; the template check is not changed to exempt it (`../plan-24-flow-node-if.md`, D8) | Mechanical | one notice for each node added, naming it and the number of reads moved to it | the renames plan, before step 30 removes `itemLabel` | `design-rulings.md`, R1, R99 and R163 |
 | 29b | Where two loops over one snippet folder have `itemLabel`s that name different fields, step 29 copies neither field. The rewriter writes `"title": ""` on each item of that folder. Each loop's heading node (step 29a) reads the element's `item.value.<the field that loop named>`, not its `title`, so each heading is the one step 29a writes for that field. The agent then chooses each item's `title` and records the choice | Hand edit | a notice that names the folder, the two loops and the two fields | not ruled (§ 14.1) | `open-decisions-proposals.md`, E84; `names.md`, H22; `design-rulings.md`, R1 |
 | 30 | `itemLabel` is removed from every loop, after steps 29, 29a and 29b have read it | Mechanical | each loop over data whose `itemLabel` named a field is listed, saying its items are now numbered | the renames plan | `names.md`, H16 and H31 |
 
@@ -439,11 +439,11 @@ renames line (`design-rulings.md`, R143).
 | 39 | Every agent node gets `using`, from the 31 bindings, with no approval step: each format has exactly one agent there. The name written is the 31 agent's name in snake_case (`judgement`, `classification`, `concept_extraction`, `custom_json`), and `text_writer` for 31's `test-json`; R82's check is answered by R134 | Mechanical | not ruled | slice 2 (#1586) | `producers.md`, round 10; `design-rulings.md`, R29, R56 and R82 |
 | 40 | `expect.reproducible` takes its per-leaf form on an object format: an object that names every leaf, a nested leaf by its path, a list as one leaf. On an agent node, a classifier included: the node's 31 value on every leaf. On a `computed` or `rendered` node, a check included: every leaf `true` | Mechanical | one line with the count of nodes changed | slice 3, with the per-leaf record (R169) | `migration-round.md`, A11; `producers.md`, round 7; `design-rulings.md`, R2 |
 | 41 | `"reads": {}` is written in `expect` on every node, check and deliverable. A deliverable's `expect` holds `reads` alone | Mechanical | not ruled | slice 2 (#1478) | `migration-round.md`, A11; `names.md`, G16 |
-| 42 | Every `computed` and `call` node gets `"onEmpty": { "action": "accept", "sentence": false }`. A check gets none: it is a `computed` leaf that carries no `onEmpty` (part 07 § 1.2) | Mechanical | not ruled | slice 3 (#1593) | `migration-round.md`, A11; `design-rulings.md`, R47 |
+| 42 | Every `computed` and `call` node gets `"onEmpty": { "action": "accept", "sentence": false }`. A check gets none: it is a `computed` leaf that carries no `onEmpty` (part 07 § 1.2) | Mechanical | not ruled; `../plan-20-list-operations.md` reports nothing, as its own choice (D14) | slice 2, area 11 (`design-rulings.md`, R583; first written as slice 3, #1593) | `migration-round.md`, A11; `design-rulings.md`, R47 |
 | 43 | Every agent node gets `"onFailure": { "action": "retry", "sentence": true }` | Mechanical | not ruled | the renames plan (the names round, #1595) | `names.md`, G22 |
 | 44 | Every agent node gets `"format": "plaintext"` in `prompt` | Mechanical | not ruled | slice 2 (#1546) | `formats.md`, #1546 |
 | 45 | Every agent node gets `"markers": { "ordered": <the node's value today>, "sentence": true }` in `prompt`. The value is read from `prompt.ordered`, where step 15 put it, and that member is removed | Mechanical | not ruled | slice 5, the placements plan | `macros-round.md`, M10, M17 and M18 |
-| 46 | The formatter's derived members are written: `dependsOn`, and `expect.reproducible` on every kind but `agent` (and `detect`) | Mechanical | not ruled | slice 2 (the formatter, P42) | `migration-round.md`, A18; `producers.md`, round 11; `package-questions.md`, P42 |
+| 46 | The formatter's derived members are written: `dependsOn`, and `expect.reproducible` on every kind but `agent` (and `detect`). **Since R481 and R602 step 46 is the whole formatter:** the stored form's layout and the rule rewrites as well as the derived members (`../plan-21-formatter.md`, D10) | Mechanical | not ruled; `../plan-21-formatter.md` reports nothing, as its own choice (D10) | slice 2 (the formatter, P42) | `migration-round.md`, A18; `producers.md`, round 11; `package-questions.md`, P42 |
 | 47 | A classifier node that stays a node gets its `question`, split out of its body by the agent | Hand edit | the choice, in the notice | slice 3 (#1416) | `producers.md`, round 8, as amended; `migration-round.md`, A2 and A10; `design-rulings.md`, R29 |
 | 47a | **Withdrawn** (`design-rulings.md`, R98) | | | | |
 | 47b | Before the hand edit of step 47 or step 52, the rewriter writes `"question": []` and leaves the body as it was, with the question still on its last line. It does not take the body's last line by rule | Mechanical | a notice that names the file and the member | not ruled; step 47 is slice 3's and step 52 is slice 4's | `open-decisions-proposals.md`, E80; `migration-round.md`, A2; `producers.md`, round 8 |
@@ -506,7 +506,7 @@ renames line (`design-rulings.md`, R143).
 | # | Step | Kind | Reports | Built in | Ruling |
 |---|---|---|---|---|---|
 | 48 | Each bare `{{ macro.<id> }}` becomes `{{ macro.<id>.instruction }}`, and each bare `{{ part.<id> }}` becomes `{{ part.<id>.text }}`, block form kept | Mechanical | not ruled | slice 5, the placements plan | `macros-round.md`, "Following from M2 and M9" |
-| 49 | The 30-to-31 migration's wording on how to write a marker is removed from each macro's `instruction` where it is found; the rest is kept. Wording an author changed is left | Mechanical | each file, as a notice; and each file left because its wording was changed | slice 5, the placements plan | `macros-round.md`, M16; `design-rulings.md`, R28 |
+| 49 | The 30-to-31 migration's wording on how to write a marker is removed from each macro's `instruction` where it is found; the rest is kept. Wording an author changed is left | Mechanical | each file, as a notice; and each file left because its wording was changed. **Ruled 2026-12-26 and 2026-12-27** (`design-rulings.md`, R664, R897): the notice for every instruction the step changes carries the warning "If this instruction tells the model to write nothing in some case, the reply will be refused in that case, or the macro's text is placed although the condition is false: a macro that is offered must have its marker in the reply. Decide whether the macro is offered with its `if` or its question." (`../plan-29-marker-sentences.md`) | slice 5, the placements plan | `macros-round.md`, M16; `design-rulings.md`, R28 |
 | 50 | Every macro gets `"classifier": null`, unless step 51 moves a classifier in | Mechanical | not ruled | slice 4 (#1534) | `migration-round.md`, A11 |
 
 - **Why step 49:** the sentence on how to write a marker is the node's at 32 and is added once
@@ -519,8 +519,8 @@ renames line (`design-rulings.md`, R143).
 
 | # | Step | Kind | Reports | Built in | Ruling |
 |---|---|---|---|---|---|
-| 51 | A hand-wired classifier whose only reader is one macro's `if`, where that `if` reads no other classifier (step 53a), is moved into that macro's `classifier` struct (part 01 § 12.1), with its body unchanged. The classifier node is removed. The read of its answer is removed from the macro's `if`; whatever else the `if` tests stays. The move is made only where the `if` reads the answer as `=== true`, alone or as a term of an `and`, and only when the node's own `if` is `null` and the node sits beside the one node that places the macro (see below). Otherwise it stays a node, with a notice | Mechanical | a notice to the author | slice 4 (#1534) | `gates.md`, ruling 14; `migration-round.md`, A2; `design-rulings.md`, R118 |
-| 51a | The `classifier` struct that step 51 makes gets `onEmpty` and `prompt`, with the values that keep 31: `onEmpty` from the node's `failIfEmpty`, as steps 17 and 18 write it (`null` becomes `accept`); `prompt.format: "plaintext"`, `prompt.parts` with the node's own parts, carried over as they are, and `prompt.markers` with the node's `ordered` and `"sentence": true`. Its `expect` gets `"reads": {}` | Mechanical | not ruled | not ruled; step 51 is slice 4's | `design-rulings.md`, R68 and R103; `open-decisions-proposals.md`, E40 |
+| 51 | A hand-wired classifier whose only reader is one macro's `if`, where that `if` reads no other classifier (step 53a), is moved into that macro's `classifier` struct (part 01 § 12.1), with its body unchanged. The classifier node is removed. The read of its answer is removed from the macro's `if`; whatever else the `if` tests stays. The move is made only where the `if` reads the answer as `=== true`, alone or as a term of an `and`, and only when the node's own `if` is `null` and the node sits beside the one node that places the macro (see below). Otherwise it stays a node, with a notice | Mechanical | a notice to the author | slice 4 (#1534) | `gates.md`, ruling 14; `migration-round.md`, A2; `design-rulings.md`, R118 **Ruled 2026-12-28 (R950):** the step re-keys every earlier notice of the run whose file is the node it removes to the macro's file and the struct's path (`../plan-26-generated-classifier.md`) |
+| 51a | The `classifier` struct that step 51 makes gets `onEmpty` and `prompt`, with the values that keep 31: `onEmpty` from the node's `failIfEmpty`, as steps 17 and 18 write it (`null` becomes `accept`); `prompt.format: "plaintext"`, `prompt.parts` with the node's own parts, carried over as they are, and `prompt.markers` with the node's `ordered` and `"sentence": true`. Its `expect` gets `"reads": {}`. **Corrected 2026-12-27** (`design-rulings.md`, R651): step 51a carries `parts` and `ordered`; `prompt.format` is written by step 44 and `prompt.markers` by step 45, on a struct as on a node (`../plan-27-placement-forms.md`, `../plan-29-marker-sentences.md`) | Mechanical | not ruled | not ruled; step 51 is slice 4's | `design-rulings.md`, R68 and R103; `open-decisions-proposals.md`, E40 |
 | 52 | The moved classifier's `question` is written by the agent | Hand edit | the choice, in the notice | slice 4 | `migration-round.md`, A2 and A10 |
 | 53 | A classifier that something else also reads is left as a node | Mechanical (nothing changes) | a notice | slice 4 | `gates.md`, ruling 14 |
 | 53a | Where a macro's `if` reads more than one hand-wired classifier, the rewriter moves none of them. Each classifier stays a node and gets its `question` by step 47. The macro keeps `"classifier": null`, and its `if` keeps every read | Mechanical (nothing changes) | one notice that names the macro and the classifiers | not ruled; steps 51 to 53 are slice 4's | `open-decisions-proposals.md`, E46; `gates.md`, rulings 14 and 16; `migration-round.md`, A12 |
@@ -593,7 +593,7 @@ renames line (`design-rulings.md`, R143).
 | # | Step | Kind | Reports | Built in | Ruling |
 |---|---|---|---|---|---|
 | 54 | An `if` flow node with exactly one child and no `else` is unwrapped. The child moves up one level and keeps its id. Its `if` becomes the wrapper's decision, joined by `and` with any `if` it had. Every read of the wrapper, or of the child's old path, is rewritten to the child's new path. The wrapper's title and description are dropped | Mechanical | a notice naming each unwrap | slice 4 (#1592) | `gates.md`, ruling 4 and "The unwrap, in detail"; `migration-round.md`, A18 |
-| 55 | Where the unwrapped child's id clashes with a sibling, the agent chooses a new id | Hand edit | the choice, in the notice | slice 4 | `gates.md`, "The unwrap, in detail"; `migration-round.md`, A1 |
+| 55 | Where the unwrapped child's id clashes with a sibling, the agent chooses a new id. **Ruled 2026-12-27** (`design-rulings.md`, R637): the unwrap is not made; the wrapper stays, with a hand-edit notice, and no new id is chosen (`../plan-24-flow-node-if.md`) | Hand edit | the notice that the wrapper stays | slice 4 | `gates.md`, "The unwrap, in detail"; `migration-round.md`, A1 |
 | 56 | A node's `if` is removed only when it equals, in canonical form, the gate publish derives for that node at 32. Every other `if` stays as the author's own | Mechanical | one notice for every `if` on a node, removed or left | slice 4 (#1547) | `gates.md`, ruling 7; `design-rulings.md`, R144 |
 
 - **An `if` flow node with an `else`, or with several children, stays** (`gates.md`, "The
@@ -601,7 +601,9 @@ renames line (`design-rulings.md`, R143).
 - **Step 55: publish reads only the package, never the notice** (`design-rulings.md`, R120).
   So whether a package with this hand edit open publishes depends only on what the rewriter
   wrote. **Not ruled:** what the rewriter writes before the agent chooses the new id; two
-  nodes with one id cannot both be written.
+  nodes with one id cannot both be written. **Ruled 2026-12-26** (`design-rulings.md`,
+  R637): nothing is chosen. An unwrap whose child's id clashes is not made, and the wrapper
+  stays with a hand-edit notice.
 - **Why step 56:** the 30-to-31 migration wrote its gates as ordinary `if`s, and the source
   carries no mark saying which they are (`gates.md`, "Read and counted"). At 32 publish
   derives each gate, so an equal written one says nothing.
@@ -614,10 +616,12 @@ exists, and otherwise leaves a hand edit with a notice** (`migration-round.md`, 
 | # | Rule broken | What the rewriter does | Kind | Built in | Ruling |
 |---|---|---|---|---|---|
 | 57 | `!== false` on a `judgement`'s answer, which 32 refuses | writes `=== true`; exact, since at 31 the answer is never `null` | Mechanical | slice 3 (#1416) | `migration-round.md`, A12; `producers.md`, round 8 |
-| 57a | a bare `!` on a `judgement`'s answer, or `!== true` on it, which 32 refuses | writes `=== false`; exact, since at 31 the answer is never `null` | Mechanical | not ruled; step 57 is slice 3's | `design-rulings.md`, R65; `migration-round.md`, A12; **widened 2026-12-27** (R847): `!(answer === true)` is rewritten to `=== false` with a notice, and `missing` naming an answer is left, with a notice, since it has no exact equivalent; **R874:** `!(answer === false)` is rewritten to `=== true` with a notice, and `!` over `=== null` is left as a refusal |
+| 57a | a bare `!` on a `judgement`'s answer, or `!== true` on it, which 32 refuses | writes `=== false`; exact, since at 31 the answer is never `null` | Mechanical | not ruled; step 57 is slice 3's | `design-rulings.md`, R65; `migration-round.md`, A12; **widened 2026-12-27** (R847): `!(answer === true)` is rewritten to `=== false` with a notice, and `missing` naming an answer is left, with a notice, since it has no exact equivalent; **R874:** `!(answer === false)` is rewritten to `=== true` with a notice, and `!` over `=== null` is left as a refusal **Stated 2026-12-28** (`../plan-23-classifiers-and-null.md`, after the fourth read): a rewrite that keeps the meaning (`!(answer === false)` to `=== true`) takes a plain "rewritten, same meaning" notice, a draft for the sitting; R616's sentence is for a rewrite to `=== false` |
 | 57b | a bare read of a `judgement`'s answer, alone as a condition or as an operand of `and`, `or` or `!`, which 32 refuses | writes `=== true`; exact, since at 31 the answer is never `null` | Mechanical | not ruled; step 57 is slice 3's | `design-rulings.md`, R65; `open-decisions-proposals.md`, E1 |
-| 57c | in a renderer's body, a bare test of a `judgement`'s answer: `{{ if value.answer }}` or `!= false`; `!value.answer` or `!= true` | writes `== true` for the first pair and `== false` for the second, with a notice for each; exact, since at 31 the answer is never `null` | Mechanical | slice 3, `../plan-23-classifiers-and-null.md` | `design-rulings.md`, R621, R770 |
-| 57d | an object-format agent node with a 31 `failIfEmpty` sentence, which could never fire at 31 and is live at 32 (R623) | leaves it, with a notice on each such node | Mechanical (nothing changes) | slice 3, `../plan-23-classifiers-and-null.md` | `design-rulings.md`, R847; the number is given here |
+| 57c | in a renderer's body, a bare test of a `judgement`'s answer: `{{ if value.answer }}` or `!= false`; `!value.answer` or `!= true` | writes `== true` for the first pair and `== false` for the second, with a notice for each; exact, since at 31 the answer is never `null` | Mechanical | slice 3, `../plan-23-classifiers-and-null.md` | `design-rulings.md`, R621, R770 **Stated 2026-12-28:** the bare test rewritten to `== true` takes the plain "rewritten, same meaning" notice, as 57a's |
+| 57d | an object-format agent node with a 31 `failIfEmpty` sentence, which could never fire at 31 and is live at 32 (R623) | leaves it, with a notice on each such node | Mechanical (nothing changes) | slice 3, `../plan-23-classifiers-and-null.md` | `design-rulings.md`, R847; the number is given here. **Corrected 2026-12-27:** a `concept_list` agent node is left out, since step 39 replaces it (`../plan-23-classifiers-and-null.md`) |
+| 57e | `=== false` on a `judgement`'s answer that the author wrote, and `== false` in a renderer's body. At 31 "could not tell" was `false`; at 32 it is `null`, so the test no longer holds for it | leaves it, with R616's notice on each | Mechanical (nothing changes) | slice 3, `../plan-23-classifiers-and-null.md` | `design-rulings.md`, R898; 57e is that plan's working number |
+| 57f | any other read of a `judgement`'s answer that 32 refuses and no step rewrote (the answer read as a value, an `===` against something that is not a literal, `in`, the answer passed to a `boolean` parameter) | leaves it, with one notice on each, naming the file and the rule | Mechanical (nothing changes) | slice 3, `../plan-23-classifiers-and-null.md` | `design-rulings.md`, R898; 57f is that plan's working number **Ruled 2026-12-28 (R951):** it covers a renderer's body too |
 | 63 | a folder deliverable that lists both `email` and `pdf`, which 32 refuses | takes `email` out, with a notice | Mechanical | slice 5, `../plan-36-publish-rules-and-empty.md` | `design-rulings.md`, R731, R770 |
 | 58 | a node for which publish can derive no gate | leaves it, with a notice. The agent may then write `alwaysRun` with its reason, recorded in the notice | Hand edit | slice 4 | `migration-round.md`, A12; `design-rulings.md`, R16 |
 | 58a | a node that nothing reads, which 32 refuses unless it carries `alwaysRun` with its reason | leaves it, with a notice. The agent may then write `alwaysRun` with its reason, recorded in the notice. Inside a `while` body `alwaysRun` is not accepted (R117); 31 already refuses such a node, so no migrated package has one | Hand edit | not ruled; step 58 is slice 4's | `design-rulings.md`, R53 and R16; `migration-round.md`, A12 |
@@ -766,6 +770,7 @@ each package's reading list (`design-rulings.md`, R201; § 7).
 | A job is refused at its start when the deployment serves another model version than the package pinned, or another edition of a service | `package-questions.md`, P25; `design-rulings.md`, R224 |
 | A document bound for Markdown goes through the converter | `input-kinds.md`, § The converter |
 | An object-format deliverable can be empty, when every member is `null`, blank text or an empty list, and its `onEmpty` then acts. At 31 it was never empty, and `whenEmpty` had no effect on it | `package-questions.md`, P32; `design-rulings.md`, R24 |
+| A macro whose condition lived only in its instruction's words ("If …; otherwise nothing") has its marker written, and so its text placed, also where that condition is false, unless its `if` or its question decides the offer. Measured on the stand-in: 5 of 5 (`../model-trials.md`) | `design-rulings.md`, R664, R897 |
 
 ## 5. The order inside the rewriter
 
@@ -773,9 +778,44 @@ each package's reading list (`design-rulings.md`, R201; § 7).
   and moving a hand-wired classifier into its macro (step 51) (`migration-round.md`, A18).
   **Ruled 2026-12-27:** steps 54 and 55 run after 5a and before 29a, on 31's names, so a
   wrapper around a loop keeps its headings (`design-rulings.md`, R848;
-  `../plan-24-flow-node-if.md`). Step 51 is not in this first group: it runs after 57c, with
+  `../plan-24-flow-node-if.md`). Step 51 is not in this first group: it runs after `../plan-23-classifiers-and-null.md`'s last step (57c when R864 was ruled; 57f since R920 of 2026-12-27), with
   51a, and step 47b runs after them (R864; `../plan-26-generated-classifier.md`). Both still
   run before the formatter's members (step 46) and the gate comparison (step 56).
+  **Since 2026-12-27:** the answer steps run 57, 57a, 57b, 57c, 57d, 57e, 57f
+  (`../plan-23-classifiers-and-null.md`; R898). No plan states one full order of every
+  step: `../plan-39-last-steps-and-proof.md` holds the order as pairs ("x before y"), each
+  with the plan and decision it comes from, and its test checks the pairs.
+  **The one order, stated 2026-12-28** (the fourth read found the plans' own statements
+  held a cycle; `design-rulings.md`, R960; assembled from the plans' statements by the
+  cross-plan pass):
+
+  ```text
+  3, 1, 2; 5a; 54, 55; 29, 28 (folder item), 29b, 29a, 27, 30;
+  4, 6 to 24, 26, 28, 43; 37a;
+  31, 32, 32a, 32b, 33d; 34; 33a, 33b, 33c; 5, 60a; 25;
+  35, 35a, 35b; 36; 39; 37, 41; 42; 38 (both halves); 40;
+  47, 57, 57a to 57f; 51, 51a, 47b, 50, 53, 53a; 44, 48, 45, 49; 63;
+  the derived members; 59a; 59b; 46; 56, 58, 58a, 59; the write.
+  ```
+
+  **Ruled (R960):** the tail, from the derived members to the write, stays last as later
+  plans add steps, and plans 04, 08, 09, 10 and 17 place their steps before the derived
+  members. **Fixed by a plan's own statement:** the head; 31 to 33d then 33a to 33c; 34
+  between 33d and 33a; 5 and 60a after 33c; the 35s before 36; 33a before 36 before 39; 25
+  before 39; 37 and 41 after 39; 42 after 34; 40 after 39; 57 onward after 40; 51 onward
+  after 57f (R920); 44, 48, 45, 49 after 53a; 63 before the derived members; the tail.
+  **By number only, not ruled:** 5 and 60a against 25 and the 35s; 25 against 35 and 36; 37
+  and 41 against 42; 42 and 38 against 40; 47 against 57; 63 against 49. **Step 52 has no
+  stated place:** `../plan-26-generated-classifier.md` lists 51, 51a, 47b, 50, 53, 53a.
+  `../plan-39-last-steps-and-proof.md` now takes its pairs from every plan from 01 to 39.
+  Not checked: whether 59a must see what a later step writes; no step was found that
+  writes a literal with a line break.
+  **Ruled 2026-12-28 (R962):** a place in this order that no plan fixes is filled by step
+  number, so the six places above stand as the block gives them. Step 52 is a hand edit
+  and no step of the rewriter (its row in § 4.7); by its number it stands between 50 and
+  53, and plan 26 carries it as the questions written in its `_macro_questions` folder.
+  Plan 39's data file then holds this full order. The builder reports any by-number place
+  that turns out to matter.
 - **Three more steps change which nodes exist or what they are called, and belong in that
   first group by A18's own reason:** step 29a adds a heading node after a loop, step 34 adds
   a `computed` node that flattens a transcript, and step 5a renames an id. Each must run
@@ -1113,6 +1153,10 @@ gate, so it stays as the author's own, and the notice says it was left.
   words. The ids are `numbered_markers`, `generated_classifiers`, `judgement_evidence`,
   `derived_gates`, `concept_nodes`, `transcript_reading`, `converter`, `item_names` and
   `empty_object_deliverable` (`design-rulings.md`, R211, R214 and R217).
+  **Ruled 2026-12-27:** the ids are eleven. `text_written_twice` is the tenth (R850) and
+  `macro_text_where_condition_false` the eleventh (R897;
+  `../plan-39-last-steps-and-proof.md`). The filled entry is kept in a reviews file beside
+  the script's record, and is absent from the report inside a published version (R777).
 - **The snapshot is regenerated at 32 and then guards later slices:** it shows that a later
   slice does not change a result unnoticed. It proves nothing about 31 (`migration-round.md`,
   A20; `audit.md`, "What these facts change").
@@ -1121,7 +1165,9 @@ gate, so it stays as the author's own, and the notice says it was left.
 - **The renames alone have a stronger proof,** an identity check under a name map (§ 9.2).
 
 **What the agent records after reading the run.** For each package, one entry in the
-migration's report (`open-decisions-proposals.md`, E92):
+migration's report (`open-decisions-proposals.md`, E92; **since R777 the filled entry is in
+the reviews file beside the script's record,** and not in the report a published version
+holds):
 
 - the package and its version;
 - the job id of the run on dev, and the date;
@@ -1536,8 +1582,8 @@ telemetry line told the job is a 32 job (R676); `rerunOfJobId` at the Api (R677)
 `rerun` and the verdict in the job response (R678); what "the same engine version" means
 (R679); `cannot_compare` for a row with no partner (R680); `matches` when nothing is counted
 (R681); a per-leaf outcome of `null` (R682). After an independent check (R683 to R694): 31's three log
-lines with hashes stay on the condition that no real patient data is processed while a 31
-job can start (R683); a row not run the same way on both sides matches (R684); a rendered
+lines with hashes stay on the condition that no real patient data is processed while a job
+below 32 can start (R683); a row not run the same way on both sides matches (R684); a rendered
 row's `inputHash` (R685); the number counted, and a missing counted row (R686); a source of
 storage 12 refused (R687); a list of marked values kept (R688); `check_result` on a node
 that is not a check (R689); R679's effect stated (R690); extraction rows first (R691); four
@@ -1588,7 +1634,7 @@ which makes forty-three plans (R759): step 62 and the proof over all 25 fixtures
 publish door; the list of every drafted sentence, for the owner's sitting (R760). The door
 does not publish a public package (R761), formats before it publishes (R764), takes one
 package for each call (R767), and records a run in the script's file (R765). Three choices
-of 31's notes stand (R762); the agent writes each generated classifier's question (R763);
+of 31's notes stand (R762); the agent writes each generated classifier's question (R763; nine questions since R895, with a classifier on `counselling`'s offered macro, where plan 39 first said seven);
 the report's `review` member (R766); how a pin is set back is area 20's (R768); the door is
 tried on dev only (R769); steps 57c and 63 are in § 4 (R770); the runs on dev are read by
 an agent the owner starts (R771). After an independent check (R772 to R779): the pin move
@@ -1632,14 +1678,14 @@ by account from the record (R826); two drains with one fictional 32 job in produ
 between them, and `general` tagged last (R827); the registry as the proof of a package's
 32 version (R828); the contracts merged after go (R829); Create shows the refusal on load
 (R830); one list for the whole runbook (R831); fix forward after the first tag (R832); the
-refusal's plan built without Part C (R833); the operator's pin moved by the route (R834).
+refusal's plan built without Part C (R833; **changed 2026-12-28 by R945:** `../plan-46-lists-contracts-and-release.md` is built last, after `../plan-47-refusal-below-32.md`, and a later rebase of its branch is a runbook step of its own before the dev run, made by a build session the owner starts); the operator's pin moved by the route (R834).
 Found by the check and corrected with no ruling: a first release with 32 off; production's
 settings for 32 as a precondition; the refusal reaching Resume and Reschedule; four more
 steps that cannot be undone (the contracts' release, the first Resume, the messages, the
 first record at storage 13). The revised plans are `../plan-44-public-pins-and-packages.md`
 (four tasks), `../plan-45-wordings-and-profile-preview.md` (two),
 `../plan-46-lists-contracts-and-release.md` (three; it holds the owner's runbook, 31 steps
-when first written and 34 since the second read)
+when first written, 34 after the second read, 35 after the third and 36 since the fourth)
 and `../plan-47-refusal-below-32.md` (four), not approved. Then R835 to R842: the
 contracts merged with 32 still a preview before the first release, as 31 did; a third
 direction that writes `latest` again; a job parked below 32 ended as failed at Resume; the
@@ -1652,12 +1698,89 @@ safe as written: `../plan-26-generated-classifier.md` (one task's types),
 `../plan-32-rerun-comparison.md` (the rerun's reason and the verdict's stamp),
 `../plan-38-grid-tables.md` (the guard), `../plan-42-picker-check-and-notes.md` (where the
 header is set) and the runbook of `../plan-46-lists-contracts-and-release.md`. All ten areas
-are revised. The runbook is now 34 steps; those that cannot be undone are 9 (the contracts
+are revised. The runbook was then 34 steps (35 since the third read, with every step from 17 on one higher; § 11.2 has the numbers as they now stand); those that could not be undone were 9 (the contracts
 list 32 as supported), 15 (the first record at storage 13), 19 (the first public tag at 32),
 23 (Resume), 25 (the messages to account owners) and 33 (the two agents deleted, the MCP app
 stopped), and the last point of return for clinicians is before step 21, when `general` is
 tagged. The 32 copies of the edge tests live in `tests/Fixtures/V32EdgeTests/`, made by
-`../plan-17-quoted-and-evidence.md`. Then R887 and R888 rule the detector's time limit, 300 seconds, and its 8 MiB cap, once its recordings were made. Before them, R886 adds a closing sentence to the engine's marker sentence after two trials (`../model-trials.md`). Before it, R871 to R885 rule fifteen points the revisions left: a larger trial before the owner chooses on the instruction's old line (R871), the guard's two additions (R872), the four refused rule forms (R874), a stale stored plan refused on dev (R877), the sweep's second look for a release reason (R880), and the scenario of the eleven fixtures with no default (R882).
+`../plan-17-quoted-and-evidence.md`. Then R887 and R888 rule the detector's time limit, 300 seconds, and its 8 MiB cap, once its recordings were made. Before them, R886 adds a closing sentence to the engine's marker sentence after two trials (`../model-trials.md`). Before it, R871 to R885 rule fifteen points the revisions left: a larger trial before the owner chooses on the instruction's old line (R871), the guard's two additions (R872), the four refused rule forms (R874), a stale stored plan refused on dev (R877), the sweep's second look for a release reason (R880), and the scenario of the eleven fixtures with no default (R882; replaced by R909, below).
+
+**The third independent read of plans 20 to 47** (2026-12-27, `design-rulings.md`, R889 to
+R916): ten readers again, one for each area, each reading the plans before the second
+read's findings; 169 findings. Plans 38 and 40 were not safe as written; plan 34, the
+second task of plan 43 and the first two tasks of plan 46 were not buildable, and the
+runbook was not yet safe in two places. All ten areas are revised again. The rulings: the
+grid-table guard takes a lone `+` out only on a line with a rule segment (R889), and
+`For(32)` gives 31's pipeline (R890); a delivery row is written as soon as its result is
+final (R891), and the link-only send after a release to the chart has its own reason
+(R892); the door checks the version it is about to publish (R893) and its list says which
+versions are for this engine, in place of the script's skip by record (R894); a ninth
+question in step 62, for `counselling`'s offered macro (R895); R619's words tried with the
+question after the note, with the same answers (R896; `../model-trials.md`); the second
+case of R664's warning (R897); notices for an author's `=== false` and for any other
+refused read of an answer (R898); the one narrowing, a `filter` on `item.value !== null`
+(R899); `onEmpty` on a `call` asked only when the returned node completed (R900); the
+formatter splits an array's line that holds a lone break (R901); a number with an `enum`
+not kept (R902); a need that fails to evaluate counts as holding (R903); a rerun's seal
+that never fails for the comparison (R904), a rendered row's hash left out only for a
+marker spot (R905), an extraction row never counted (R906); R692 read to cover a fifth
+view (R907); three points of the release (R908); **one scenario rule for all 25 fixtures,
+`default` where it composes a deliverable and otherwise the first by name that does,
+replacing R882 and the scenario half of R868** (R909), run from 32 copies of the scenario files that
+`../plan-39-last-steps-and-proof.md` has the builder write; the Web corpus holds every
+row's text and an empty log (R910); "Verify: not checked" (R911); a plain 403 from the
+stream (R912); `oldestAt32Loads` with the start check (R913); the content merge as a step
+(R914); the runbook's package (R915); who makes two commits, and the order of the tags
+(R916). The runbook was then 35 steps (36 since the fourth read; § 11.2). **Then R917 to R930 rule fourteen points the
+revisions left:** release instances are purged only where every kind has its entry
+(R917); the 25 scenario files for 32 are written by hand (R918), chosen on 31's captures
+(**corrected 2026-12-28, R937:** the captures are 30's, held in 31's fixture set) and confirmed at 32 (R919); `../plan-26-generated-classifier.md`'s steps stand after 57f
+(R920); every 32 job checks its models again after its drain wait (R921); a `reduce` over
+a `map` that adds zero is accepted for now and counted (R922; **replaced 2026-12-28 by R949**); a bare `item.<member>` in a
+list operation is rewritten as native (R923); a named start takes any finished source
+(R924); a check loop's leaf over another check's `.items` is refused (R925); delivery
+words are respelled only where a row is written (R926); `markerSentence` on a row that
+never composed is `not_sent` (R927); an author's sentence in a classifier (R928); R868's
+"opened again" is Create opened again (R929); and six choices of the revisers stand
+(R930).
+
+**The fourth independent read** (2026-12-28, `design-rulings.md`, R931 to R960): eleven
+readers, one for each of areas 11 to 20 and one across all 47 plans, after the owner
+ordered every "not checked" item checked. Across the plans every name, file and number
+tested agrees and each of the 86 numbered steps of § 4 has one builder; the rewriter's
+stated order held a cycle, now removed (§ 5; R960). Thirty points are ruled: two more
+rules for the grid-table guard (R931); a release in which a send was accepted never ends
+failed (R932), the door reads the kinds first (R933), "scheduled again" means a failed
+orchestration (R934), and four small points of the release (R935); a possible delivery
+counts as accepted (R936); a 32 scenario file pins only what the 30 file pins, and the
+captures are 30's (R937); `edge-flag` is the one fixture whose scenario composes nothing
+(R938); **the Web corpus drives 32's delivery runner on a fake host, and builds the
+record's header and the job file from one fictional job state, so its records hold
+delivery rows and its floor is 24 composed records** (R939, refining R807); the tests "on
+every scenario" of plans 24 to 26 run over the snapshot runs, the edge tests and each
+plan's example, and plan 39 runs the two gate properties again (R940); the model check
+stands after the header's first call, a failure is a fifth failed ending with the
+clinician's message, and Resume's gate keeps only the below-32 half (R941); a 32 job
+accepted during a swap's drain ends failed (R942); three points of plan 47 (R943); the
+build runbook's section for area 20c (R944); plan 46 built last (R945); the contracts
+released at the runbook's step 3 (R946); the false case of `oldestAt32Loads`, and the
+route's 32 version as the oldest that passes the check (R947); the eleven example
+packages tagged before the second drain (R948); arithmetic keeps nullability (R949,
+replacing R922); step 51 re-keys earlier notices (R950); four points of the formatter
+(R951); a list rule's time reported with the job's replays (R952); a folder's item in an
+author's sentence (R953); reads of an earlier pass (R954); a generated classifier's
+`parent` and `id` (R955); an `if` between checks (R956); a comparison-only read that
+fails (R957); a source with no rows (R958); today's words on screen until Milestone 41
+(R959); the rewriter's tail (R960). The runbook is 36 steps (§ 11.2). Corrected after the
+rulings: the packages with no 31 request are two, not three (R937). Then R961 to R972 rule
+what those revisions left: the provenance contract released as `v2027.01.1` at step 3 and
+under the next number at step 10 (R961, reversing R946 on the number); order places no
+plan fixes filled by step number (R962); R877 for plans 24 and 26 (R963); four points of
+the release, with `tries_spent` as a reason word (R964); R949's wider reach and a question
+to the other agent (R965); six choices of the formatter's plans (R966); the guard written
+on a heading node (R967); three stated costs (R968); five readings (R969); a history line
+of its own for a 5 to 30 job that Resume ends (R970); the owner opens the content
+repository's draft pull request (R971); and no fifth read of whole plans (R972).
 
 ### 9.3 The six slices as they now stand
 
@@ -1770,15 +1893,25 @@ the list above:
 - **A model swap and the door's run happen inside a drain** (R778).
 - **Ruled 2026-12-27** (R861 to R863): the door reuses a republished version only when it is
   the package's latest and was published for the models and editions the host serves now;
-  the door's list carries `republishedFrom`, and the script skips a version it made itself;
-  Resume, and a schedule's timer in a 32 job's own run, check the model version again, so a
+  the door's list carries `republishedFrom`, and the script skips a version it made itself
+  (**withdrawn 2026-12-27** by R894, below);
+  Resume, and a schedule's timer in a 32 job's own run (**since R921 of 2026-12-27, every 32 job after its drain wait and before its first node,** by one more activity for each 32 job; **placed 2026-12-28 by R941:** after the header's first call, a failure ending through the orchestration's own failed ending as a fifth ending with the clinician's message, and Resume's gate keeping only the below-32 half; a 32 job accepted during a swap's drain so ends failed, R942), check the model version again, so a
   job parked or asleep across a swap does not run an old version against a new model
   (`../plan-40-republish-door.md`, `../plan-47-refusal-below-32.md`).
 
-An example. A model swap leaves three 32 packages in use: two public and one account's own.
-The owner starts the door. Two publish as new versions and their pins move. The third fails
-to publish. Its pin stays, the answer lists it with its sentence, and by P25 its next job is
-refused.
+- **Ruled 2026-12-27** (R893, R894; `../plan-40-republish-door.md`): the door runs the
+  start check on the version it is about to publish, and publishes nothing and moves no pin
+  when it fails. The door's list says for each version whether it is for this engine
+  (`forThisEngine`); the script sends every listed version that is not, and the skip by
+  the script's own record is withdrawn. A public version that is its package's latest and
+  is for this engine is answered "nothing to do", and counts as done.
+
+An example, as R761 leaves it. A model swap leaves three 32 packages in use: two public and
+one account's own. The owner tags the two public ones in the content repository, whose CI
+publishes them; the door publishes neither. The owner then starts the script. For each
+public package the door moves each pin that is exactly the old version to the new one. The
+account's own package fails to publish. Its pin stays, the answer lists it with its
+sentence, and by P25 its next job is refused.
 
 ### 10.2 No rollback script
 
@@ -1824,7 +1957,9 @@ refused.
 - **A job on a 32 package that was published on dev before a later plan changed its stored
   form is refused at its start,** never run with a missing member read as a default; the
   owner publishes it again (`design-rulings.md`, R877; `../plan-28-numbered-placements.md`,
-  `../plan-29-marker-sentences.md`, `../plan-30-record-names.md`).
+  `../plan-29-marker-sentences.md`, `../plan-30-record-names.md`). **Ruled 2026-12-28
+  (R963):** the same holds for `../plan-24-flow-node-if.md` and
+  `../plan-26-generated-classifier.md`, each of which adds a member to the stored plan.
 - **The slices are tried on dev through the Api and scripts.** The Web work of Milestone 40 is
   the smallest that lets a release be tried (`package-questions.md`, "Not questions after
   all"; `review-delivery.md`, ruling 9; `design-rulings.md`, R25).
@@ -1868,7 +2003,57 @@ refused.
   that turns the version on, since the engine does not start while the setting lists a version
   the build already admits; the public packages migrate in one pull request in
   `consultologist-workflows`, tagged one for each push, with a live smoke run each (31 part 10
-  § 1.6).
+  § 1.6). **Changed 2026-12-27:** at 32 the tags are made inside the second drain, where no
+  job runs, so there is no smoke run for each. The proof before `general` is tagged is the
+  pin list's `oldestAt32Loads`, which loads the version as a job start would and includes
+  32's start check of its models, services and detectors (`design-rulings.md`, R827, R828,
+  R913; `../plan-44-public-pins-and-packages.md`).
+- **The four-step table above is 31's order and predates the runbook.** The switch as it
+  now stands is the owner's runbook in `../plan-46-lists-contracts-and-release.md`, 35
+  steps since the third read (`design-rulings.md`, R827, R835, R914 to R916). It has two
+  drains with a fictional 32 job between them; the content pull request is merged in a
+  step of its own before the second drain, the owner confirming that the merge publishes
+  nothing (step 17, R914); the eleven example packages are tagged first, `test/general`
+  and `general` last (R916, whose "twelve" counts eleven examples in the vendored index).
+  Steps that cannot be undone: 9 (the contracts list 32 as supported), 15 (the first record
+  at storage 13), 20 (the first public tag at 32), 24 (Resume), 26 (the messages to account
+  owners) and 34 (the two agents deleted, the MCP app stopped). The last point of return
+  for clinicians is before step 22, when `general` is tagged; after step 20 a fault is
+  fixed forward (R832). The runbook's fictional package is one of the five concept
+  fixtures, and its production job proves the detector too; only the converter stays
+  unproved (R915, changing R884). The owner makes the two commits that move the engine's
+  pins (steps 3 and 10), and the second drain's length is not measured (R916).
+- **Since the fourth read (2026-12-28) the runbook is 36 steps,** and the numbers in the
+  bullet above are the third read's (`design-rulings.md`, R944 to R948;
+  `../plan-46-lists-contracts-and-release.md`). What changed: plan 46 is built last
+  (R945), and a new step 6 brings its branch to `m40-build`'s head by a build session
+  the owner starts, before the dev run; the step that follows go then moves pins only.
+  **The eleven example packages are tagged at step 19, before the second drain** (R948,
+  changing R827 and R916), after a read of the pin list that stops if any account's pin
+  names an example; only `test/general` (step 22) and `general` (step 23) are tagged
+  inside the drain, which begins at step 20. **Steps that cannot be undone: 3 (in one
+  respect: a published contract version is never withdrawn), 10, 16 (in one respect), 19,
+  25, 27 and 35.** The last point of return for clinicians is before step 23; a fault is
+  fixed forward from step 19 (R832); the refusal below 32 is never unset from step 34.
+  **Step 3 is a release of each contract under numbers the owner chooses,** with the
+  provenance contract's `v2027.01.1` kept for the release that lists 32 as supported
+  (R946). **Not settled:** `../plan-01-scaffold.md`'s D15 and R262 put `v2027.01.1` on
+  that contract's `m40-build` now, and a test holds it, so releasing at step 3 under
+  another number needs one change there that no plan's task holds; plan 46 lists it for
+  the owner before step 3. **Ruled 2026-12-28 (R961), which settles it and reverses R946
+  on the number:** step 3 releases the provenance contract as `v2027.01.1`, the value
+  plan 01 already put on its `m40-build`, and step 10's "supported" release takes the
+  next number the owner chooses (plan 46 holds the stand-in `v2027.01.2` until go). 32's
+  record is one content released twice, which is how R203's "one contract version for
+  32" now reads. **Where `oldestAt32Loads` is false** for `test/general` or
+  `general`, the runbook says what is done, and the route's 32 version is the oldest
+  version at 32 that passes the check (R947, changing R828 on that point). The build
+  runbook has a section for this plan's area: its pull request is a draft the driver
+  never merges, and its contract commits stay on a branch of their own (R944). **Ruled
+  2026-12-28:** a 5 to 30 job that Resume ends gets a history line of its own, a draft
+  (R970); the owner opens the content repository's draft pull request, for which the
+  build runbook has no row (R971); going back accepts any 32 version of the same package
+  (R969).
 
 What a clinician sees at the switch: nothing, until the package their account runs is published
 at 32. An account pinned to a public package moves to the 32 version in that step
@@ -2071,6 +2256,8 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
     (`design-rulings.md`, R118; § 4.7). Counted 2026-12-23: of 9 fixture macros, six
     move and three stay (R135).
 29. **Step 55:** what the rewriter writes before the agent chooses the new id (§ 4.8).
+    **Ruled 2026-12-27** (`design-rulings.md`, R637): no new id is chosen; the wrapper
+    stays, with a hand-edit notice.
 30. **Ruled:** no placeholder for a struct that a later plan fills; each plan's reader
     requires exactly the members built so far (`design-rulings.md`, R168; § 4.2).
 31. **Ruled:** step 40 is built in slice 3 and reports one line with its count
@@ -2132,7 +2319,7 @@ No disagreement was found between the notes and part 01 on this topic.
     node after the loop (`design-rulings.md`, R99) was not tried on a package.
 11. **R24** was not checked against the packages: whether any has an object-format deliverable
     that would now be held or failed (`design-rulings.md`, "Not checked").
-    **Searched 2026-12-24:** all 63 fixture deliverables are on a text format, so the rule
+    **Searched 2026-12-24:** all 63 fixture deliverables (64 by a recount of 2026-12-28 over the migrated fixtures' deliverable files) are on a text format, so the rule
     reaches no fixture; the production packages were not read (`../register-sort.md`, "The 16
     checks").
 12. **Withdrawn** with step 47a (`design-rulings.md`, R98; § 4.5).

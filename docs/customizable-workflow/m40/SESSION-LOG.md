@@ -1859,12 +1859,20 @@ of the milestone are written.** **R835 to R842** rule what the revision left: th
 merged with 32 still a preview before the first release, `restore_latest`, a job parked
 below 32 ended at Resume, and the refusal's sentence put beside its earlier draft in
 `clinician-sentences.md`. Owed by the agent: the detector's recordings
-(R505) and a message for the other agent (R504). Owed by the agent under R380: sixteen recordings, eight of them of new fictional files.
+(R505) and a message for the other agent (R504). (The sixteen recordings of R380 were made on 2026-12-25, and the detector's on 2026-12-27.)
 
-**State after the second read, 2026-12-27.** It replaces the second save's paragraph of the
-same day. Area 20 is committed as `b727fceb` on `m40-planning`, pushed (area 18 `238ac745`,
-area 19 `a4093b13`, the second save `f8e4c668`); the second read's work is committed and pushed with this paragraph. No agent is running. Nothing of
-this session's work is posted on GitHub. The rulings run from R1 to R888. **All forty-seven
+**(After this paragraph was written: the third independent read and R889 to R930 on 2026-12-27, with 288 more calls to the stand-in for R896; the fourth read and R931 to R972 on 2026-12-28. The rulings run to R972. All of it is committed and pushed in one commit on 2026-12-28.)** **State at the third save of 2026-12-27.** It replaces the second save's paragraph of the
+same day. Committed and pushed on `m40-planning`, each signed: area 18 `238ac745`, area 19
+`a4093b13`, area 20 `b727fceb`, the second save `f8e4c668`, the second read with R843 to
+R885 `e22face6`, the marker sentence's trial with R886 `1e4f4fc9`, the extraction check's
+sixth day `1fb6a2d1`, the detector's recordings with R887 and R888 `c49a0b7d`. This
+paragraph was written at the save and is not committed. No agent is running. Nothing of
+this session's work is posted on GitHub. Calls made this session to outside services, all
+with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for the
+extraction check, 25 to the detector. Nothing was created in Azure. No third independent
+read has been made of the plans as revised after the second read. Scratch folders added
+outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R972. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1879,8 +1887,65 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
 - **Ruled after a reply from the other agent:** who republishes the third package in use
   (R780); how the one account's own 31 package reaches 32 (R820). Plan 44's first task
   blocks on the same reply.
-- **Owed by the agent, on the owner's word:** a draft of the advisory, in conversation
-  only (R752).
+- **The third independent read of plans 20 to 47** (2026-12-27, on the owner's word): ten
+  readers, one for each of areas 11 to 20, each told to read the plans before the second
+  read's findings. 169 findings. Verdicts: plan 38 and plan 40 not safe as written; plan
+  34, plan 43's second task and plan 46's first two tasks not buildable as written; plan
+  46's runbook not yet safe in two places; the rest sound with corrections. The agent
+  opened the code behind the main findings and re-ran two measurements (the grid-table
+  guard on a lone `+`, the JSON writer on a lone surrogate); each held. **R889 to R916** rule twenty-eight
+  points, each as recommended. Ten revisers applied the findings to plans 20 to 47, and two
+  passes corrected the design's parts and the points between plans. The runbook was then 35
+  steps: not undoable 9, 15, 20, 24, 26, 34; last return before step 22. R896's trial ran
+  (288 calls): the question after the note gives the same answers. Found while revising: no
+  plan could run a scenario at 32, so plan 39 has 25 scenario files written by hand; nine
+  loops are skipped whole at 32, which plan 25 now lists. **R917 to R930** rule the fourteen
+  points the revisers left, and are written into the plans and the design's parts. No
+  fourth read has been made of the plans as they now stand. Three things to look at, from
+  the last pass: R921 adds an activity to every 32 job's orchestration (plan 47 blocks if
+  replay breaks); plan 23's notice steps 57e and 57f now run before plan 26's step 51,
+  and whether a notice can name a file step 51 removes is not checked; plan 29 reads R928
+  within M19 and M20's limits. Reports are in
+  `/home/factory/Projects/M40/scratch-third-read/`.
+- **The fourth independent read** (2026-12-28, on the owner's word "check all the not
+  checked items"): eleven readers, one for each of areas 11 to 20 and one across all 47
+  plans. Verdicts: plan 20 (two silent wrong answers), plan 34 (a release that fails after
+  a send was accepted), plan 38 (the guard, a third time) and plan 46's runbook (two
+  places) not safe as written; plan 39's scenario work, plan 43's first task and plan
+  47's second task not buildable as written; the rest sound with corrections. Across the
+  plans: every name, file and number tested agrees, all 86 migration steps have one
+  builder, and the rewriter's stated order holds a cycle in five early plans. Checked by
+  the agent: the scenario files' form and R863's words (read); a bar in a table key and in
+  an instance id, and synchronous writes to a response body (Microsoft's documentation);
+  the code behind the main findings (read); two of the readers' Markdig cases (re-run).
+  Recounted for the first time by a reader: plan 25's gates (39, 14, 9 and 49, nine loops
+  hold; "12" and "32 nodes, 11 levels" do not). Two points about code in use were told to
+  the owner and are not written here. **R931 to R960** rule thirty points, each as
+  recommended. Eleven revisers applied the findings; two passes follow for the design's
+  parts and the points between plans. The runbook is 36 steps: not undoable 3 and 16 (each
+  in one respect), 10, 19, 25, 27, 35; last return before step 23. The rewriter's steps
+  have one stated order. Plan 34 holds the release's states as a table. The build runbook
+  (`package-format-v32/BUILD-RUNBOOK.md`) has a row and a section for plan 46's area
+  (R944). R946 leaves one point with the owner: the provenance contract's number at step
+  3 against plan 01's D15 and R262. Both passes are done: the design's parts carry R931
+  to R960, and twenty-two plans were made to agree on the points between them. **R961 to
+  R972** rule the twelve points the revisers left, and are written into nineteen plans,
+  the design's parts and `message-switch-facts.md` (a seventh item, on arithmetic in
+  production rules). By R972 no fifth read of whole plans is made: every passage changed
+  on 2026-12-28 has been read by nobody since. Two of plan 21's own choices stay not
+  ruled and are marked so. Committed and pushed with this note. Still open with the
+  owner, and in no file: an issue for a point about code in use, and whether a package's
+  name counts as an account id for the log-line rule. Calls of 2026-12-28 to outside
+  services: three searches of Microsoft's public documentation, nothing else. Reports are in `/home/factory/Projects/M40/scratch-fourth-read/`.
+- **The advisory** (R752) was drafted in conversation on the owner's word. Opening it
+  through the API was refused: the session's token lacks the permission. Nothing is posted.
+- **Owed by the agent, on the owner's word:** the real publish of `example-nested-note` at 32 when a 32 publisher exists
+  (R136); the extraction check in the next session (R263). The sixteen converter recordings (R380) and the detector's (R505) are made; nothing is
+  owed under either.
+- **To be asked again by ruling:** a text-layer word in no box (R397); spreadsheet limits
+  (R455, R471); the cap on ids and the lookup's `parallel` (R564, R575); the list
+  operations' bound (R590); the grid-table guard with the first real converted files
+  (R754, R873).
 - **The detector's recordings are made** (R505, R523; 2026-12-27, on the owner's word):
   seven fictional texts in `detector-recordings/`, names and ids invented. The job's time
   is measured (3 to 4 seconds for a note; 83 to 130 at 125,000 characters) and the reply's
@@ -1889,8 +1954,8 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
 - **The extraction check's sixth day** (R89, R263; 2026-12-27, 21:33 UTC, on the owner's
   word): all six file-and-model pairs gave the hash of every earlier run, five runs each,
   30 calls, none failed (`design-rulings.md`).
-- **The owner's runbook for the switch** is in `plan-46-lists-contracts-and-release.md`, 34
-  steps since the second read. Not undoable: the contracts' release, the first record at storage 13, the first
+- **The owner's runbook for the switch** is in `plan-46-lists-contracts-and-release.md`, 36
+  steps since the fourth read (35 after the third). Not undoable: step 3's contract release in one respect, the contracts' release, the first record at storage 13, the first
   public tag at 32, the first Resume and the messages to account owners, the two agents
   deleted with the MCP app stopped.
 - **Not checked by anyone, across the plans:** anything on 32's code, since none exists;

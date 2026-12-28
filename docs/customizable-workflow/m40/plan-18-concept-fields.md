@@ -123,7 +123,7 @@ A hash outside these two classes that moves is a **block**.
 ### Task 3: The switch
 
 **Files:**
-- Modify: `V32/JsonLogicFunctions.cs` (`terms_subset` reads `is_snomed_concept` and `is_active`), `V32/ExpressionChecker.Operations.cs` (only if it names a field), `V32/FormatDialect.cs` (D4), `WorkflowPackageMigration31To32.cs` (step 25 in its place by number); the two pins
+- Modify: `V32/JsonLogicFunctions.cs` (`terms_subset` reads `is_snomed_concept` and `is_active`), `V32/JsonLogicOperations.cs` (`terms_subset`'s `Version` becomes `2.0.0`: since `plan-20-list-operations.md`, D11, which is built before this plan, each operation holds its own version there and the four places that write a version read it), `V32/ExpressionChecker.Operations.cs` (only if it names a field), `V32/FormatDialect.cs` (D4), `WorkflowPackageMigration31To32.cs` (step 25 in its place by number); the two pins
 - Modify, tests: the copies of the test files that hold a concept value inline, about twelve, found by `grep -rln "isSnomedConcept\|isActive" tests/V32*` (`tests/V32Logic/JsonLogicFunctionsTests.cs` among them); the 24 files of `tests/V32Templates/Golden/renderer-goldens/`; `tests/V32BuiltInRenderersTests.cs`; every V32 golden and the 22 snapshots, regenerated; `tests/V32Catalogue/sent-before.json` (the concept nodes' entries)
 - Create: `tests/V32Types/Step25HashesTests.cs`
 
@@ -188,3 +188,9 @@ The second reviewer read `plan-19-concept-nodes-replaced.md` with this plan besi
 |---|---|
 | 1 | Class A moves hashes that `sent-before.json` holds. Task 3 replaces the concept nodes' entries, `SentBytesTests` is named among the earlier tests this task turns, and a prompt or render hash that moves is a block |
 | 14 | The exemption of the definitions folder in `NoV32ContractFile_HoldsAnOldConceptFieldName`, and any limit on a contract test for `concept_extraction`, are lifted by the second plan; `Step25HashesTests` is noted as possibly pinning a value that moves again there |
+
+## Revisions (2026-12-28, after the fourth independent read, across the plans)
+
+| Source | Change |
+|---|---|
+| The fourth read of area 11 (names that cross plans) | Task 3's files gain `V32/JsonLogicOperations.cs`, where `plan-20` D11 puts each operation's version; `constants.json` alone would leave the engine giving `1.0.0` |

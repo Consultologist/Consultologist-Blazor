@@ -155,7 +155,7 @@ Not called by anything yet.
 
 **Files:**
 - Create: `src/Consultologist.PackageFormat/V32/Convert/ConvertedDocument.cs`, `MarkdownWriter.cs`, `MarkdownWriter.Tables.cs`, `ExtractionCounts.cs`
-- Modify, shared: `src/Consultologist.PackageFormat/ConsultMarkdown.cs` (`Pipeline32`: `Pipeline31`'s builder with `UseGridTables()` added after `UsePipeTables()`; `For` is not changed, R377)
+- Modify, shared: `src/Consultologist.PackageFormat/ConsultMarkdown.cs` (`Pipeline32`: `Pipeline31`'s builder with `UseGridTables()` added after `UsePipeTables()`; `For` is not changed, R377. This plan writes no list of extension names for 32: `plan-38` (its Task 5) adds `Extensions32` and builds `Pipeline32` from it, so the pipeline and the list are one thing from then)
 - Create: `tests/V32Convert/WriterTests.cs`, `WriterEscapeTests.cs`, `PackageFormatReferencesTests.cs`; `tests/V32Convert/Golden/.gitattributes` (`* -text`)
 
 **Interfaces:**
@@ -282,3 +282,4 @@ One task (D17).
 | Bounds | a depth of 32, cycle checks, `MaxCharactersInPart`, a DOCTYPE fixture, no external fetch |
 | The version | a hash of the goldens pinned beside the number (R375) |
 | The origin | `Converter` set by the starter after `ExtractionSteps.Of`; `PageCount` null (R374) |
+| Cross-plan pass after the fourth read (2026-12-28) | `Pipeline32` is built here from `Pipeline31`'s builder with no list of its own; `plan-38` adds `Extensions32` and builds the pipeline from it |

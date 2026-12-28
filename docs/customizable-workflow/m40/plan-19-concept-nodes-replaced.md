@@ -427,7 +427,7 @@ The sentence "You are connected to an MCP server for SNOMED concepts", the rule 
 2. How the checker types a member read through a loop item that may be `null`: **it is nullable, and there is no narrowing** (plan-20, D5). The propose assembly is rewritten so that it reads none (R586).
 3. Whether a `computed` node may name a catalogue format: **yes**, settled by the code read with no ruling (`V31/SourceTypes.Nodes.cs:113-128`; plan-20, D15, pinned by a test).
 4. `onEmpty` is built on a `computed` node (R583) and on a `call` node (R587), in plan-20.
-5. Everything else under *What this plan needs from area 11*: met in plan-20 at the places cited there. Plan-20's Task 3 types this plan's rules as stored here (`In_OverAMapsResult`, `ItemParent_AcrossTwoListOperations`, `TheDetectAssembly_Types`, `TheProposeAssembly_Types`); a change to a rule here after that is checked against those tests.
+5. Everything else under *What this plan needs from area 11*: met in plan-20 at the places cited there. Plan-20 is built before this plan (R551), so its Task 3 types these rules as copied from this plan's text, not from files (`In_OverAMapsResult`, `ItemParent_AcrossTwoListOperations`, `TheDetectAssembly_Types`, `TheProposeAssembly_Types`); the hand-edit files do not exist then. **When this plan is built, each rule it stores must equal the rule the matching plan-20 test holds.** The builder compares the four and lists the result in the pull request; a rule that differs is corrected here, or, where the difference is meant, the plan-20 test is turned in this plan's switch and named.
 
 ## Revisions (2026-12-26, after the independent review)
 
@@ -480,3 +480,9 @@ A reviewer who wrote neither plan read this one after its revision. Counts were 
 | Area 11's review, finding 2 | The hand-written files are in the formatter's stored form with derived members; `EveryHandEditFolder_IsValidAtTheCurrent32` also asserts formatted; no `* -text` (R596) |
 | R583, R585, R587; the code read | *What this plan needs from area 11* names plans 20 and 21 and where each line is met; the carried points are marked settled |
 | | The Spec's range is R550 to R599; the nesting depth is about 26, as counted by area 11's reviewer |
+
+## Revisions (2026-12-28, after the fourth independent read, across the plans)
+
+| Source | Change |
+|---|---|
+| The across-plans read, finding 8 | The four rules are typed in plan-20 from this plan's text, since plan-20 is built first; this plan's stored rules must equal what those tests hold, and the builder compares them |

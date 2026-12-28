@@ -554,7 +554,7 @@ struct is `null` (`names.md`, rulings 25, 27 and 29).
 |---|---|---|---|
 | `onInvalid` | `agent` | `retry`, `fail` | `names.md`, ruling 25; `package-questions.md`, P31 |
 | `onEmpty` | `agent` | `accept`, `retry`, `fail` | `names.md`, rulings 21, 25 and 26 |
-| `onEmpty` | `computed`, `call` | `accept`, `fail` | `names.md`, ruling 27; `quick-rulings.md`, #1593 |
+| `onEmpty` | `computed`, `call` | `accept`, `fail`. On a `call` it is asked only when the returned node completed (`design-rulings.md`, R900) | `names.md`, ruling 27; `quick-rulings.md`, #1593 |
 | `onEmpty` | `detect`, `retrieve` | `accept`, `fail` | `names.md`, G19 |
 | `onEmpty` | a deliverable | `release`, `hold`, `fail` | `names.md`, rulings 21 and 25 |
 | `onFailure` | `agent`, `detect`, `retrieve` | `retry`, `fail` | `names.md`, G22 |
@@ -644,7 +644,7 @@ A classifier:
   body, then one blank line, then the question's lines, joined as a part's lines are. No marker
   sentence is ever sent to a classifier, so the two never meet (`open-decisions-proposals.md`,
   E41; `macros-round.md`, M13). The join and the place after the body have not been tried on a
-  model (N2). Decided 2026-12-26 (`design-rulings.md`, R610): the body's trailing line endings are dropped, then one blank line, the question, one line ending. The result equals 31's bytes only when the last placed value has no trailing line ending (part 04 § 7.4).
+  model (N2). Decided 2026-12-26 (`design-rulings.md`, R610): the body's trailing line endings are dropped, then one blank line, the question, one line ending. The result equals 31's bytes only when the last placed value has no trailing line ending and is not empty (an empty value, of a loop with no items or a placed `null`, leaves four line endings before the question at 31 and two at 32; `../plan-23-classifiers-and-null.md`, 2026-12-27) (part 04 § 7.4).
 - **A question may place package text and any kept leaf:** a snippet, the `item` of a loop over
   a snippet folder, a closed input, a closed node output, and a number or date leaf marked
   `"x-patientData": false`. Simple placements only (`producers.md`, round 8;

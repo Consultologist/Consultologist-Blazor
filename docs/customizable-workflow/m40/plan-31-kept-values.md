@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 15 in one plan. The owner ruled its fourteen open points (R669 to R682), and R669 cut the area into three pull requests; this is the second. An independent reviewer, who did not write the draft, then read it against the rulings, part 08, the earlier plans and the code. Its first charge was patient data. Its findings are applied here, and the twelve points that needed the owner are ruled (R683 to R694). The section *Revisions* at the end lists what changed. A second independent reader, who wrote no plan and saw no earlier review, read the three plans of area 15 on 2026-12-27; its findings on this plan are applied, and the owner ruled the area's points (R852 to R854).
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 15 in one plan. The owner ruled its fourteen open points (R669 to R682), and R669 cut the area into three pull requests; this is the second. An independent reviewer, who did not write the draft, then read it against the rulings, part 08, the earlier plans and the code. Its first charge was patient data. Its findings are applied here, and the twelve points that needed the owner are ruled (R683 to R694). The section *Revisions* at the end lists what changed. A second independent reader, who wrote no plan and saw no earlier review, read the three plans of area 15 on 2026-12-27; its findings on this plan are applied, and the owner ruled the area's points (R852 to R854). A third independent reader read the three plans as revised on 2026-12-27; its findings on this plan are applied (the last *Revisions* table).
 
 ## Context
 
@@ -20,7 +20,7 @@ The build is run by factoryctl as area 15 of build `m40`, into `m40-build`. This
 
 **Tech Stack:** .NET 10, xUnit, NSubstitute. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/08-record-and-patient-data.md` §§ 3, 7, 8, 12.2 and 13; `02-formats-and-inputs.md` § 1.7; `01-files-and-members.md` §§ 14.1 and 17; `patient-data.md`; `design-rulings.md`, R27, R31 to R34, R38, R106, R108, R109, R119, R164, R179, R180, R215, R261, R331, R332, R407, R579, R605 to R608, R622, R673 to R676, R683, R688, R689, R694, R698, R699, R852 to R854; `plan-07-extraction-rows.md`, `plan-08-entry-and-doors.md`, `plan-13-catalogues-and-using.md`, `plan-21-formatter.md`, `plan-22-leaves.md`, `plan-23-classifiers-and-null.md`, `plan-30-record-names.md`.
+**Spec:** `docs/customizable-workflow/m40/design-32/08-record-and-patient-data.md` §§ 3, 7, 8, 12.2 and 13; `02-formats-and-inputs.md` § 1.7; `01-files-and-members.md` §§ 14.1 and 17; `patient-data.md`; `design-rulings.md`, R27, R31 to R34, R38, R106, R108, R109, R119, R164, R179, R180, R215, R261, R331, R332, R407, R579, R605 to R608, R622, R673 to R676, R683, R688, R689, R694, R698, R699, R852 to R854, R902; `plan-07-extraction-rows.md`, `plan-08-entry-and-doors.md`, `plan-13-catalogues-and-using.md`, `plan-21-formatter.md`, `plan-22-leaves.md`, `plan-23-classifiers-and-null.md`, `plan-30-record-names.md`.
 
 ## Counted and read for this plan
 
@@ -37,7 +37,11 @@ On the 25 fixtures **in 31's shape**. Nothing of 32 exists; the builder counts a
 | **Three of the engine's own log lines write hashes for every job:** "agent attempt" (`PromptHash`, `RunNeutralHash`, `ReplyHash`, `ValueHash`), "row" (`ValueHash`, `InputHash`, `RunNeutralHash`), "render" (`Hash`, `NeutralHash`). The scaffold copies all three to `Api/V32/` | read, `Api/V31/RunAgentNodeV31Activity.cs:93-112`, `StoredRunRecorder.cs:46-54`, `RenderNodeV31Activity.cs:47-55`; `plan-01-scaffold.md:151` |
 | **31 logs four more hashes, none of a value:** `RecordHash` at the seal and at a restore, a row's `StoredHash` and `WrittenHash` at a conflict, and `ResolveHash` at the start. The scaffold copies them too | read, `Api/V31/RecordSealer.cs:103, 115, 160`, `RecordRowStore.cs:244`, `ConsultGenerationOrchestratorV31.cs:119`, `V31JobStarter.cs:287` |
 | **Engines at 30 and below log `InputHash` and `OutputHash` of a node from shared code,** which is not frozen | read, `Jobs/RunComputedNodeActivity.cs:80`, `Jobs/RunPromptNodeActivity.cs:328-331, 358, 409, 417` |
-| `IAgentAttempts` is implemented by two hand-written fakes in 31's tests, which the scaffold copies, and by one NSubstitute stub | read, `tests/V31Engine/RunAgentNodeV31ActivityTests.cs:329`, `AgentTurnActivityTests.cs:557`, `PlanRefusalLogTests.cs:44` |
+| `IAgentAttempts` is implemented by two hand-written fakes in 31's tests, which the scaffold copies, and by one NSubstitute substitute, which stubs no call | read, `tests/V31Engine/RunAgentNodeV31ActivityTests.cs:329`, `AgentTurnActivityTests.cs:557`, `PlanRefusalLogTests.cs:44` |
+| **A substitute does not run a default interface method.** On NSubstitute 5.3.0, with the old member stubbed, the new overload returns a task whose result is `null`; a hand-written fake does fall through to the old member | measured by the third reader in a scratch project and run again by the reviser, 2026-12-27 |
+| `plan-23` says a classifier's member is "kept by its type (a boolean, an enum, a constant: a leaf whose `keptBecause` is `closed_type`, never one kept by an author's mark, `plan-31`)" or text | read, `plan-23-classifiers-and-null.md`, *The rules*, the `Classifiers.IsClassifier` bullet |
+| The shared startup line says today, with text logging off, "prompt and response lines carry length and SHA-256 only" | read, `Agents/PromptDiagnostics.cs:41-43` |
+| `plan-22`'s leaf table keeps a labelled choice (a string with a `oneOf` of constants) as an enum is kept, and does not keep a number with an `enum` (R902) | read, `plan-22-leaves.md`, the leaf table |
 | A test can capture the shared line by setting `Console.Error` | read, `tests/V31Engine/AgentSectionGeneratorSendTests.cs:337-345` |
 | Every log record reaches Application Insights twice, and traces are excluded from sampling | read, `docs/CONFIGURATION.md:836-850`; `Api/host.json` |
 | The row recorder logs under the plain category `StoredRunRecorder`, which 32's copy shares | read, `StoredRunRecorder.cs:35` |
@@ -61,11 +65,11 @@ On the 25 fixtures **in 31's shape**. Nothing of 32 exists; the builder counts a
   - "A hash of a small value is patient data. A hash of a boolean, a date, a number or an enum can be reversed by trying every value." (§ 7.3)
   - "No kept value and no per-leaf hash is sent to telemetry." (§ 8)
   - "The migration writes no mark. Nothing is claimed that an author did not claim." (§ 7.2)
-- **Kept for the life of the record, and nothing else of a value:** a boolean; a string with an enum; a constant; a number or a date marked `"x-patientData": false`; a list whose elements are one of those (R34, R688). **Dropped seven days after the job, with only a hash kept:** every text, every plain `string`, an unmarked number or date, a list of objects or of text.
+- **Kept for the life of the record, and nothing else of a value:** a boolean; a string with an enum; a labelled choice, which is a string with a `oneOf` of constants (R902); a constant; a number or a date marked `"x-patientData": false`; a list whose elements are one of those (R34, R688). **Dropped seven days after the job, with only a hash kept:** every text, every plain `string`, an unmarked number or date, **a number with an `enum` that carries no mark (R902)**, a list of objects or of text.
 - **A kept value is taken only from a value that passed validation.** A date is a string; an unvalidated "marked date" would be free text kept for life.
 - **Shared code changes only where this plan names it:**
   - `Agents/PromptDiagnostics.cs` and `Agents/AgentSectionGenerator.cs`: the reply's hash leaves the line **for every version** (ruling 14); the prompt's hash is written unless the caller says the job is a 32 job (R676);
-  - `Agents/AgentAttempt.cs:235`, the interface `IAgentAttempts.TryPromptOnceAsync`: an overload that carries "this is a 32 job"; the new member is a **default interface method** that calls the existing one, and `AgentSectionGenerator` overrides it. So no 31 call changes, no NSubstitute stub changes, and the two hand-written fakes (and their V32 copies) compile unedited;
+  - `Agents/AgentAttempt.cs:235`, the interface `IAgentAttempts.TryPromptOnceAsync`: an overload that carries "this is a 32 job"; the new member is a **default interface method** that calls the existing one, and `AgentSectionGenerator` overrides it. So no 31 call changes, and the two hand-written fakes (and their V32 copies) compile unedited and fall through to the old member. **A substitute does not:** NSubstitute does not run a default interface method, so a test that stubs the old member on a substitute and then runs the 32 activity gets a `null` result from the overload and fails far from the stub (the `AGENTS.md` trap). Today's one substitute stubs nothing, so it is unchanged; **a V32 test that stubs `TryPromptOnceAsync` on a substitute must stub the overload**, and the builder lists any it meets;
   - `Jobs/ConsultGenerationJobStarter.cs:38-44`, the record `ConsultGenerationJobOrigin`: one optional member, server-side only;
   - `Jobs/ConsultGenerationState.cs`: the 32 arm of the header's input entries copies three members the starter passed. The arm is chosen by `PackageSpecVersion` and writes nothing when the starter passed nothing, which is the case until the switch.
   - **The guard:** `SharedRecordTests.A31Header_IsByteEqualToTodays` passes at every task.
@@ -87,7 +91,8 @@ On the 25 fixtures **in 31's shape**. Nothing of 32 exists; the builder counts a
 | on a number, an integer or a date leaf in the package's own format file, `{ "type": "number", "x-patientData": false }` | yes (R31) | |
 | in a narrowing, `{ "$ref": "number", "x-patientData": false }` or `"$ref": "date"` | yes (R38) | |
 | on the `items` of a list whose items are a number, an integer or a date | yes (R688) | |
-| on a boolean, a string with an enum, a constant | | "already kept" |
+| on a boolean, a string with an enum, a labelled choice (a string with a `oneOf` of constants, R902), a constant | | "already kept" |
+| on a number or an integer with an `enum` | yes: by R902 it is not kept by its type, so the mark is what keeps it, `keptBecause: "author_claim"` | |
 | on a plain `string`, on any text format, on a list itself, on an object | | "may hold free text" |
 | inside the built-in `number.json` or `date.json`; on a leaf of a catalogue format, by a package | | "a package cannot mark a catalogue format" (R31) |
 | with any value but `false` | | "only `false` exists" |
@@ -97,6 +102,7 @@ On the 25 fixtures **in 31's shape**. Nothing of 32 exists; the builder counts a
 - **Publish lists every claim** (R675): one note, `{ "node": "<where the mark is written>", "note": "patient_data_claim", "reasons": ["<the leaf's path>"] }`, for each place. For a narrowing on a value that is one number or date, the path is the empty string.
 - **A node typed `check_result` that is not a check keeps neither `passed` nor `total`** (R689). The built-in `check_result.json` is left unmarked (D3): a check's own row keeps both by name already (`plan-22`, D4; R32), so no `formatHash` moves and no node inherits a claim no author wrote.
 - **A classifier's question may place a marked number or date** (P9): `plan-23`'s `Classifiers` reads `FormatLeaves`' "kept"; a test pins it.
+- **A mark never makes a format a classifier.** `plan-23` counts a member toward a classifier only when it is kept by its type, "a leaf whose `keptBecause` is `closed_type`, never one kept by an author's mark", or text (its `Classifiers.IsClassifier` bullet); a marked number is kept by the author's claim and is neither. So `Classifiers.IsClassifier` counts a leaf only where `keptBecause` is `closed_type`, and a format of one boolean and one marked number is no classifier, as it was before the switch turned marks on for the two-argument form (R164: a mark changes nothing about which values fit). `AFormatWithAMarkedNumber_IsStillNoClassifier` holds it; `plan-23` states the same rule itself, so this plan changes nothing there and keeps only the test.
 - **The migration writes no mark.**
 
 ### An input's entry
@@ -105,7 +111,7 @@ The V32 starter holds each input's validated value and its format at the start. 
 
 | Member | Holds | Null rule |
 |---|---|---|
-| `leaves` | for an object format: one entry for each leaf, nested as the format nests, `{ "value": … }` for a kept leaf. A file's value gives `{ "media_type": { "value": "image/png" } }` | `null` for a format that is not an object |
+| `leaves` | for an object format: one entry for each **kept** leaf, nested as the format nests, `{ "value": … }`; a leaf that is not kept has no entry (R606; `plan-22`'s `RowLeaves`), and an input has no claimed leaf. A file's value gives `{ "media_type": { "value": "image/png" } }` | `null` for a format that is not an object |
 | `whole` (R673) | for a format that is one closed value, or a list of one: `{ "value": … }` | `null` for an object format, and for a value that is not kept |
 | `equalsDefault` | `true` or `false`: whether the value equals the package's `entry.default`, by canonical JSON | `null` where the input has no default (R674), and **unless every leaf of the value is kept** (R109) |
 
@@ -151,17 +157,18 @@ A node whose whole format is a boolean, an enum, a constant, a marked number or 
 | D5 | The shared line's two changes are made in `PromptDiagnostics.Describe`, by a parameter that says whether to write the hash. | ruling 14; R108, R676 |
 | D6 | The 32 engine's three log lines lose their hash fields in Task 4, with no parameter and no switch. The message templates keep every other field. | R683 |
 | D7 | New sentences are drafts until slice 6's review. | K44 |
+| D8 | **The parameter is passed, not set, piece by piece** (as `plan-32`'s D10). Each of these takes `bool marks`, and its one production call site passes `KeptMarks.On`: `FormatLeaves.Of` and `Single` (D2); the publish check of the mark's four refusals, which with `marks: false` is not run; the note `PublishNotes.PatientDataClaim`, written only with `marks: true`; the compiler's `keptBecause`, which reads `FormatLeaves` and so writes `author_claim` only with `marks: true`; the format hasher, which with `marks: true` keeps the keyword in `formatHash` and drops it from `typeHash`. Task 2's tests pass `true` and read the `_contracts` copy. **Before the switch a package that writes the keyword is treated as the pinned `keywords.json` has it,** which does not hold the keyword yet; what publish then says is the copied code's own answer for a keyword it does not know, and is not changed here. No test sets the constant. | the third read, finding 10 |
 
 ## Owner actions (not tasks)
 
 1. `AGENTS.md` says "telemetry has their lengths and SHA-256s". It is a protected path; after this plan it is true of a 31 job and false of a 32 job. Correcting the sentence is the owner's.
 2. **Before R250's step is called done, confirm that no real patient data has been processed while a job below 32 could start** (R683, R250): 31's three lines, and the node lines of 30 and below named in *Global Constraints*.
-3. After the switch: delete the dev 32 records written before it, and publish the dev packages again (as `plan-30`).
+3. After the switch: delete the dev 32 records written before it, and publish the dev packages again (as `plan-30`). **Dev is drained before the switch's deploy,** as `plan-30`'s Owner action 1 says of its own: a 32 job in flight would get input entries and rows of two shapes.
 
 ## Review Focus
 
-1. **A value kept for life that could hold free text** → `KeptValuesTests.OnlyAClosedValue_IsEverAValue`, over every format in the fixtures and the catalogue: a `value` appears only under a boolean, an enum, a constant, a marked number or date, or a list of those (Task 2).
-2. **A mark that should have been refused** → `PatientDataMarkTests`, one case for each refused row, a text format, a plain `string` and a catalogue format's leaf among them (Task 2).
+1. **A value kept for life that could hold free text** → `KeptValuesTests.OnlyAClosedValue_IsEverAValue`, over every format in the fixtures and the catalogue: a `value` appears only under a boolean, an enum, a labelled choice (R902), a constant, a marked number or date, or a list of those; and never under a number with an `enum` that carries no mark (Task 2).
+2. **A mark that should have been refused** → `PatientDataMarkTests`, one case for each refused row, a text format, a plain `string` and a catalogue format's leaf among them; with `ALabelledChoice_IsKept_AndAMarkOnItIsRefusedAsAlreadyKept` and `ANumberWithAnEnum_IsNotKept_AndAMarkOnItIsAccepted_AsAnAuthorsClaim` (R902) (Task 2).
 3. **A kept input value taken before validation** → `AnInputsKeptValue_IsTakenAfterValidation`: a marked date input given `"soon"` is refused at the start and no entry holds it (Task 3).
 4. **`equalsDefault` on a value with free text** → `AnObjectInputWithATextMember_HasEqualsDefaultNull`; `ATextInput_HasEqualsDefaultNull` (Task 3).
 5. **A hash that reaches telemetry from a 32 job** → `V32LogLinesTests.NoLineAV32ActivityOrRecorderWrites_HoldsAHashOfAValue`, over a capturing logger: a job with a kept enum whose value is a marker word, an agent attempt, a computed boolean row and a render. The test computes the hash of each value in the run (each prompt, reply, node value, render text and leaf) and asserts that none of those strings, and not the marker word, is in any captured line. A line's `RecordHash`, `ResolveHash` or row hash is allowed (R854), and `TheSealLine_KeepsItsRecordHash` pins that it stays (Task 4). `TelemetryLineTests.AReply_HasNoHash_AtAnyVersion`, `A32Prompt_HasNoHash`, `A31Prompt_StillHasItsHash`, each run **through `AgentSectionGenerator` with `Console.Error` captured**, as `AgentSectionGeneratorSendTests.cs:337-345` does, so a call that forgets to pass the flag fails; `PromptDiagnosticsTests` covers `Describe` alone (Task 3).
@@ -185,9 +192,9 @@ A node whose whole format is a boolean, an enum, a constant, a marked number or 
 - Test data: a test-only copy of the pushed contracts in `tests/Fixtures/V32Kept/_contracts/`, deleted in Task 5
 
 **Interfaces:**
-- Produces: `FormatLeaves.Of(JsonNode? format, FormatSet formats, bool marks)`, and the two-argument overload, which passes `KeptMarks.On` (D2); `internal static class KeptMarks { public const bool On = false; }`, set to `true` in Task 5; `FormatLeaves.Single(JsonNode? format, FormatSet formats, bool marks) : FormatLeaf?` (the one leaf of a format that is not an object, or `null`; the two-argument `Single` is `plan-23`'s, D1 there, and this plan adds only the `marks` argument, with the two-argument form passing `KeptMarks.On`); `RowLeaves.Single(JsonNode? value, FormatLeaf? leaf) : JsonObject?` (the `whole` member, or `null`); `PublishNotes.PatientDataClaim(string where, string leafPath) : JsonObject`.
+- Produces (each new piece takes `bool marks`, D8): `FormatLeaves.Of(JsonNode? format, FormatSet formats, bool marks)`, and the two-argument overload, which passes `KeptMarks.On` (D2); `internal static class KeptMarks { public const bool On = false; }`, set to `true` in Task 5; `FormatLeaves.Single(JsonNode? format, FormatSet formats, bool marks) : FormatLeaf?` (the one leaf of a format that is not an object, or `null`; the two-argument `Single` is `plan-23`'s, D1 there, and this plan adds only the `marks` argument, with the two-argument form passing `KeptMarks.On`); `RowLeaves.Single(JsonNode? value, FormatLeaf? leaf) : JsonObject?` (the `whole` member, or `null`); `PublishNotes.PatientDataClaim(string where, string leafPath) : JsonObject`.
 
-- [ ] **Step 1:** Tests: *Review Focus* 1 and 2; `AMarkedNumber_IsKept_BecauseOfTheAuthorsClaim`, and the same for an integer and a date; `TheMark_InANarrowing_IsRead` (R38); `AListOfMarkedNumbers_IsKept_AsTheAuthorsClaim` (R688); `TheMark_MovesFormatHash_AndNotTypeHash` (R31); `AMarkedNumber_FitsWhereANumberIsExpected_AndTheReverse` (R164); `ACheck_KeepsPassedAndTotal`, and `ANodeTypedCheckResult_KeepsNeither` (R689); `PublishListsEveryClaim`, and `AClaimOnAWholeNumber_HasTheEmptyPath`; `AQuestion_MayPlaceAMarkedNumber` (P9); `ASingleBoolean_HasAWhole`, `…Enum…`, `…ListOfEnums…`; `AKeptNull_IsWholeWithValueNull_AndNotWholeNull`; `Whole_NeverHoldsAHash`; `ASingleUnmarkedNumber_ADate_AndAText_HaveWholeNull`; `AListOfObjects_IsNeverAValue` (R34).
+- [ ] **Step 1:** Tests: *Review Focus* 1 and 2; `AMarkedNumber_IsKept_BecauseOfTheAuthorsClaim`, and the same for an integer and a date; `TheMark_InANarrowing_IsRead` (R38); `AListOfMarkedNumbers_IsKept_AsTheAuthorsClaim` (R688); `TheMark_MovesFormatHash_AndNotTypeHash` (R31); `AMarkedNumber_FitsWhereANumberIsExpected_AndTheReverse` (R164); `AFormatWithAMarkedNumber_IsStillNoClassifier` (a boolean and a marked number, with `marks: true`); `ACheck_KeepsPassedAndTotal`, and `ANodeTypedCheckResult_KeepsNeither` (R689); `PublishListsEveryClaim`, and `AClaimOnAWholeNumber_HasTheEmptyPath`; `AQuestion_MayPlaceAMarkedNumber` (P9); `ASingleBoolean_HasAWhole`, `…Enum…`, `…ListOfEnums…`; `AKeptNull_IsWholeWithValueNull_AndNotWholeNull`; `Whole_NeverHoldsAHash`; `ASingleUnmarkedNumber_ADate_AndAText_HaveWholeNull`; `AListOfObjects_IsNeverAValue` (R34).
 - [ ] **Step 2:** Implement. Suite. Commit.
 
 ### Task 3: The input entries and the shared telemetry line
@@ -198,10 +205,10 @@ A node whose whole format is a boolean, an enum, a constant, a marked number or 
 - Test: `tests/V32Engine/InputEntryTests.cs`, `tests/TelemetryLineTests.cs`, `tests/PromptDiagnosticsTests.cs`, `tests/V32Engine/KeptAcrossTheSweepTests.cs`
 
 **Interfaces:**
-- Produces: `record InputKept(JsonObject? Leaves, JsonObject? Whole, bool? EqualsDefault)`; `ConsultGenerationJobOrigin.InputKept : IReadOnlyDictionary<string, InputKept>?` (one for each input; server-side only, never read from a request); `IAgentAttempts.TryPromptOnceAsync(…, bool hashFreeTelemetry, …)` beside the existing member, as a default interface method that calls it; `AgentSectionGenerator` overrides it.
+- Produces: `public sealed record InputKept(JsonObject? Leaves, JsonObject? Whole, bool? EqualsDefault)`, in namespace `Consultologist.Api.Jobs`, in `Jobs/ConsultGenerationJobStarter.cs` beside `ConsultGenerationJobOrigin`; `ConsultGenerationJobOrigin.InputKept : IReadOnlyDictionary<string, InputKept>?` (one for each input; server-side only, never read from a request); the entity's state member that holds them for life, `ConsultGenerationJobState.InputKept`, of the same type, set once at `Initialize` from the origin, `null` for every job below 32 and until the switch, and appended last in the state record (it is serialised state); `IAgentAttempts.TryPromptOnceAsync(…, bool hashFreeTelemetry, …)` beside the existing member, as a default interface method that calls it; `AgentSectionGenerator` overrides it.
 
-- [ ] **Step 1:** Tests: *Review Focus* 3, 4, 5's three shared-line tests, and 6; `ABooleanInput_KeepsItsValue`; `AnEnumInput…`; `AMarkedNumberInput…`; `AnUnmarkedNumber_ADate_AndAText_KeepNothing`; `AFileInput_KeepsItsMediaType_AndNothingElse`; `AnObjectInput_KeepsOnlyItsClosedMembers`; `AListOfEnumsInput_IsOneWhole`; `AListOfObjectsInput_KeepsNothing_AndHasNoMemberOnAnElement`; `EqualsDefault_IsTrue_False_OrNull` (a kept value equal; a kept value not equal; a text; an input with no default; an object with a text member); `EqualsDefault_ComparesCanonicalJson`; `A31Job_HasNoneOfTheThree`; `TheKeptMembers_SurviveDropInputsAndDropText`; `NothingElseOfAnInputsValue_SurvivesTheSweep`; `TheStartupLine_SaysWhatTheLinesCarry`.
-- [ ] **Step 2:** Implement. The reply's hash leaves the shared line in this task, for every version: it is ruling 14's and needs no switch. The three documents are corrected. `SharedRecordTests.A31Header_IsByteEqualToTodays` passes. Suite. Commit.
+- [ ] **Step 1:** Tests: *Review Focus* 3, 4, 5's three shared-line tests, and 6; `ABooleanInput_KeepsItsValue`; `AnEnumInput…`; `AMarkedNumberInput…`; `AnUnmarkedNumber_ADate_AndAText_KeepNothing`; `AFileInput_KeepsItsMediaType_AndNothingElse`; `AnObjectInput_KeepsOnlyItsClosedMembers`; `AListOfEnumsInput_IsOneWhole`; `AListOfObjectsInput_KeepsNothing_AndHasNoMemberOnAnElement`; `EqualsDefault_IsTrue_False_OrNull` (a kept value equal; a kept value not equal; a text; an input with no default; an object with a text member); `EqualsDefault_ComparesCanonicalJson`; `A31Job_HasNoneOfTheThree`; `TheKeptMembers_SurviveDropInputsAndDropText`; `NothingElseOfAnInputsValue_SurvivesTheSweep`; `TheStartupLine_SaysWhatTheLinesCarry` (the sentence below, word for word).
+- [ ] **Step 2:** Implement. **`PromptDiagnostics.StartupLine(false)` changes too:** today's sentence is false once a reply's line carries no hash, so with text logging off it reads "[Diagnostics] Prompt text logging OFF — a response line carries its length only; a prompt line carries its length, and its SHA-256 for a job below specVersion 32" (a draft for an operator, not a clinician; `Agents/PromptDiagnostics.cs:41-43`). The line with text logging on is unchanged. The reply's hash leaves the shared line in this task, for every version: it is ruling 14's and needs no switch. The three documents are corrected. `SharedRecordTests.A31Header_IsByteEqualToTodays` passes. Suite. Commit.
 
 ### Task 4: The 32 engine's own log lines carry no hash
 
@@ -221,7 +228,7 @@ A node whose whole format is a boolean, an enum, a constant, a marked number or 
 **Earlier plans' tests this task turns, each named:** `plan-22`'s `FormatLeavesTests.TheTable` (one more row) and its `resolve.json` goldens for the example package only; `plan-07`'s and `plan-08`'s header goldens (three members on every input entry); `plan-30`'s `ANodeRow_HasExactlyTheseMembers_InThisOrder` (one more member, `whole`); every 32 row golden; `plan-21`'s `StoredOrderTests.TheOrders_MatchTheSchemas`. `plan-13`'s `SentBytesTests` is expected **unchanged**; a change is a **block**. `EveryHandEditFolder_IsValidAtTheCurrent32` stays green with no edit.
 
 - [ ] **Step 1:** Failing tests: `EveryFixtureInput_HasItsThreeMembers`; `NoFixture_AndNoHandEditFolder_HoldsAMark`; `TheExamplePackage_PublishesWithItsClaimsListed`; `EveryNodeRow_HasWhole`.
-- [ ] **Step 2:** Switch; regenerate; export conformance; read the diff. **What moves:** every 32 header golden (the three members on each input entry); `whole` on every node row; every `recordHash`. **What must not move:** `formatHash`, `typeHash`, `resolveHash` or `lockHash` of any fixture (no fixture holds a mark, and `check_result.json` is unchanged); any prompt; any `inputHash` or `outputHash`; a source file of a fixture; any 31 golden. Anything else is a **block**.
+- [ ] **Step 2:** Switch; regenerate; export conformance; read the diff. **What moves:** every 32 header golden (the three members on each input entry); `whole` on every node row; every `recordHash`. **What must not move:** `formatHash`, `typeHash` or `resolveHash` of any fixture (no fixture holds a mark, and `check_result.json` is unchanged), and `lockHash` beyond what a pin's own move changes (`plan-30` lists as not verified whether `lock.json` holds a reference that moves at every pin; if it does, that move alone is expected); any prompt; any `inputHash` or `outputHash`; a source file of a fixture; any 31 golden. Anything else is a **block**.
 - [ ] **Step 3:** Documents: `package-format-v32/index.md`, `engine-v32.md` (what a 32 job's log lines hold, and R683's condition for 31). Full suite; `.github/scripts/run-e2e.sh`. Open the pull request, listing each refusal sentence, the shared line's change (which reaches 31 jobs too), the three 32 log lines, and the three owner actions.
 
 ---
@@ -246,6 +253,8 @@ A node whose whole format is a boolean, an enum, a constant, a marked number or 
 - Everything on 32's shape.
 - Whether the validator asserts `format: date` on the input path as it does on a reply. If it does not, Review Focus 3 fails and the start must validate before the starter keeps anything: a **block** until it does.
 - Whether the format hasher can keep a keyword in `formatHash` and out of `typeHash` with the code `plan-04` and `plan-13` built for `x-layout`, which is in both.
+- What the copied publish says of a keyword the pinned `keywords.json` does not hold, which is the mark's case before the switch (D8).
+- Whether a V32 test copied from 31 or added by plans 13 to 30 stubs `TryPromptOnceAsync` on a substitute; each such stub must name the overload.
 - What `AgentSectionGenerator`'s callers know of the job's spec version.
 - Whether any other 32 log call formats a hash (Task 4's search).
 - Whether the row recorder's category is the plain name passed to `CreateReplaySafeLogger`; the Durable library was not opened.
@@ -280,3 +289,22 @@ A node whose whole format is a boolean, an enum, a constant, a marked number or 
 | Finding 9 | D2 no longer contradicts itself: the two-argument form passes one constant that the switch sets |
 | Finding 10 | The new interface member is a default method, so the hand-written fakes compile; the telemetry tests run through the generator with `Console.Error` captured |
 | Cross-plan, after the second read | `FormatLeaves.Single` in its two-argument form is `plan-23`'s; this plan adds the `marks` argument only |
+
+## Revisions (2026-12-27, after the third independent read)
+
+| Finding | Handled |
+|---|---|
+| 9 | A mark never makes a format a classifier: `IsClassifier` counts a leaf only where `keptBecause` is `closed_type`, by `plan-23`'s own words; a test in Task 2, and an unverified line on `plan-23`'s built code |
+| 10 | D8: the parameter is named for each piece (the leaves, the refusals, the note, the compiler, the hasher), and what holds before the switch is said |
+| 16 | A substitute does not run a default interface method (measured, NSubstitute 5.3.0): the constraint is corrected, and a V32 test that stubs the call must stub the overload |
+| 22 | `lockHash` agrees with `plan-30`'s unverified line; `leaves` holds one entry for each kept leaf (R606); `InputKept` has its file, namespace and the entity's state member |
+
+## Revisions (2026-12-28, after the fourth independent read)
+
+| Finding | Handled |
+|---|---|
+| 6; R902 | A labelled choice is kept for life as an enum is, and a mark on it is refused as "already kept"; a number with an `enum` is not kept by its type, so a mark on it is accepted and makes it an author's claim: the constraint, the mark table, Review Focus 1 and two tests |
+| 9 | `PromptDiagnostics.StartupLine(false)` is named as changed, with its new sentence and a fact row for today's |
+| 10 | `plan-23` is cited by its `Classifiers.IsClassifier` bullet, not by line; the conditional and the *Not verified* line about how `plan-23` tells "kept by its type" are removed, since `plan-23` now states the rule; the test stays |
+| 13 (the reader's guess for plans 30 and 31) | Not decided here: this plan's switch changes only what the starter passes and what a row writes, and Owner action 3 says dev is drained before the switch's deploy, as `plan-30`'s Owner action 1 |
+

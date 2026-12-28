@@ -65,6 +65,10 @@ The rest of this part is what 32 changes.
   the production switch. Each slice's plan writes its part on the contract repository's
   `m40-build` branch, and the contract is released once, before the switch (`design-rulings.md`,
   R203).
+  **Ruled 2026-12-28 (R961):** the contract is released twice with one content for 32: as
+  `v2027.01.1` before the first release, with the four numbers still in `preview` (the
+  runbook's step 3), and under the next number the owner chooses when they move to the
+  main lists (step 10). "One contract version for 32" reads "one content, released twice".
   **Ruled 2026-12-24:** a preview job is stamped with 32's own contract version: on the contract
   repository's `m40-build` branch the file's `version` is the version 32 will be released as,
   from the first change (`design-rulings.md`, R216). Read: `provenanceRef` is that `version`,
@@ -105,13 +109,17 @@ The rest of this part is what 32 changes.
   `not_sent` and `sent_link_only`; an attempt's `failed: <kind>` becomes `outcome: "failed"`
   with `error: "<kind>"`; and a status is `completed`, `skipped`, `failed`, `not_run` or
   `cancelled`. Sentences stay sentences (`reason`, `effect`, `stateReason`), and the operator
-  alert kinds stay as they are (`design-rulings.md`, R195).
+  alert kinds stay as they are (`design-rulings.md`, R195). **Ruled 2026-12-27** (R926): the
+  delivery words are respelled only where a row is written; in memory, and in the job
+  entity's progress keys, 32 keeps the shared words. **Stated 2026-12-28** (the fourth read; `../plan-30-record-names.md`): a log entry's `delivery` struct is written by the same row writer, so it holds the respelled words too; a delivery row's `reason` is a sentence and is never respelled. **Ruled 2026-12-28** (R959): History shows today's words for respelled values (`status`, `result`, a failure's `kind`) until Milestone 41.
 
 ## 3. The header and the inputs
 
 ### 3.1 The header
 
 - **The header keeps 31's members** (31 part 08 § 3).
+  **Ruled 2026-12-26** (`design-rulings.md`, R672): the header's `status` is lower case for
+  a 32 job; the Api's job response keeps the shared words.
 - **`limits` keeps the engine's retry numbers.** A catalogue entry may now pin its own, and the
   node's row states the numbers that were in force for it (§ 5.3) (`names.md`, G24 and G26).
 - **File limits are recorded in the header** beside 31's ten: size, count, pages and image
@@ -176,6 +184,7 @@ Two facts about a default are recorded, and they are different facts.
   (`package-questions.md`, P10). At every other door what is submitted is what is recorded.
 - **Ruled:** the flag is `equalsDefault`: `true` or `false` where R109 allows it, and `null`
   elsewhere; and "the door applied it" is an origin, `default` (`design-rulings.md`, R180).
+  **Ruled 2026-12-26** (R674): `equalsDefault` is `null` for an input with no default.
 
 ### 3.4 An input's value
 
@@ -606,6 +615,8 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
 |---|---|---|---|
 | a boolean | exact | yes: every possible value is the author's | `producers.md`, round 7 |
 | a string with an enum; a constant | exact | yes | `producers.md`, round 7 |
+| a labelled choice, written as a `oneOf` of constants on a string | exact | yes, as an enum is | `design-rulings.md`, R902 |
+| a number with an `enum` | exact | no, until the owner rules otherwise | `design-rulings.md`, R902 |
 | a number or a date | exact | no: it is patient data by default | `patient-data.md`, ruling 4 |
 | a number or a date marked `"x-patientData": false` | exact | yes: the author's recorded claim | `patient-data.md`, ruling 4; `names.md`, ruling 22 |
 | a plain `string`; every text format | open | never; the mark is refused on them | `patient-data.md`, ruling 3 |
@@ -640,6 +651,10 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
   (`design-rulings.md`, R106; part 07 § 1.3). **Not checked:** whether 31 already refuses
   that; if it does not, the refusal is new at 32. **Read 2026-12-25:** 31 does not refuse it;
   the refusal is new at 32 (`design-rulings.md`, R237 and the facts before it).
+  **Corrected 2026-12-27** (`design-rulings.md`, R746): what the row keeps is `failWith`, a
+  literal read from the check's rule, and never the value's `message`; this holds for a
+  check built with `object` too, whose `message` member publish requires to be a literal
+  string or `null`. So no text from a value is kept on a check's row.
 - **The words are "exact", "kept" and "reproducible".** "Verifiable" is not used: an exact
   answer from a model can be compared, not shown to be right (`producers.md`, round 7).
 - **The law was recalled by the agent and not re-read.** The ground for "a number or date cannot
@@ -661,6 +676,11 @@ Every leaf of a format gets two derived labels. Nothing is declared but the auth
 - **An unmarked number or date leaf that is claimed gets its own plain hash, kept for life**
   (`patient-data.md`, ruling 7). This closes round 7's gap.
 - **A list leaf has one hash over its values in order** (`producers.md`, round 7).
+- **Ruled 2026-12-26** (`design-rulings.md`, R673): a single closed value is kept in a
+  member named `whole`, as `"whole": { "value": true }`; the word `leaf` is not used for
+  it, since it already names a path in an evidence entry (R534). `whole` is `null` for an
+  object format and for a value that is not kept, and never holds a hash
+  (`../plan-31-kept-values.md`).
 - **The per-leaf record nests as the format nests:** a group for each object member, each leaf
   in its group with its kept value or its hash, each leaf addressable under its row's key. A
   group carries no status, tokens or retries; those are the call's (`producers.md`, round 8,
@@ -709,7 +729,8 @@ a row (31 part 08 § 1.1).
 - **A deliverable's `onEmpty.sentence` is kept for life too,** on the deliverable's row: it
   is the author's fixed text (`design-rulings.md`, R46).
 - **A check's `message` is in the left column as an exception to the leaf rule** (§ 7.2;
-  `design-rulings.md`, R106).
+  `design-rulings.md`, R106). **Corrected 2026-12-27** (R746): it is there as `failWith`,
+  the literal read from the rule, never as the value's `message`.
 - **A file whose job is refused at its start is deleted in the request that refuses the
   job.** A daily sweep deletes any file bytes more than 24 hours old that belong to no
   started job (`design-rulings.md`, R162). 31 held nothing of a refused start.
@@ -854,7 +875,7 @@ is hashed once (31 part 08 § 1.2).
 |---|---|---|---|
 | `release` | the clinician releases a blocked deliverable | who, when, the hash of the required reason, and which of the two blocks it was: the check failed, or the check could not run. The reason's text is not in the entry | `review-delivery.md`, rulings 3 and 10; `design-rulings.md`, R107 |
 | `delivery` | a delivery after the seal: a released deliverable sent to its declared destinations | ids, times and hashes | `review-delivery.md`, rulings 7 and 11; `names.md`, ruling 17 |
-| `copy` | the Copy button, or a manual copy of the whole text | who, when, and the hash of the copied text | `review-delivery.md`, rulings 6, 16 and 17; `open-decisions-proposals.md`, E75 |
+| `copy` | the Copy button, or a manual copy of the whole text (**dropped 2026-12-25,** `design-rulings.md`, R301: every hand selection is a `copy_partial`, and only the Copy button records a `copy`) | who, when, and the hash of the copied text | `review-delivery.md`, rulings 6, 16 and 17; `open-decisions-proposals.md`, E75 |
 | `copy_partial` | a manual select-and-copy of part of the text | who, when, and the hash of the selection | `review-delivery.md`, ruling 17 |
 
 `edit` joins the kinds with in-app editing, #1616, in Milestone 41 (`names.md`, ruling 17;
@@ -892,6 +913,9 @@ is hashed once (31 part 08 § 1.2).
 - **A reason that is empty or holds only white space is refused,**
   and it has no length limit of its own until slice 5's plan names a number
   (`open-decisions-proposals.md`, E69). **Not checked:** whether the reason is trimmed before it is hashed.
+  **Ruled 2026-12-27** (`design-rulings.md`, R707, R708): a reason's line endings are made
+  `\r\n`, its ends are trimmed, and its hash is taken of what is stored; a reason is at
+  most 2,000 code points.
 - **The hash of a partial copy can be reversed,** since a selection can be one word. It is
   handled as patient data, like every small-value hash (`review-delivery.md`, ruling 17).
 - **A copy goes ahead when its recording fails,** with a visible warning, and the page keeps
@@ -961,11 +985,15 @@ days (`design-rulings.md`, R107). Entries 1 to 3 stay, with the reason's hash in
   **Ruled 2026-12-24:** the log has no storage version of its own; it is part of storage 13
   (`design-rulings.md`, R217). Its storage and its order under two events at once are still the
   plan's.
-- **An entry's member names, and the bytes an entry's hash is taken over.**
+- **An entry's member names, and the bytes an entry's hash is taken over.** **Ruled since**
+  (`design-rulings.md`, R284 and R285, below).
 - **What a `delivery` entry holds; who hashes a copy and what the Web sends for it; and where
   a copy made while the job is still `delivering` is recorded.** Left to slice 5's plan, the
   owner not objecting (`design-rulings.md`, "Left to slice 5's plan"; part 10, K29, K33b and
-  K33c).
+  K33c). **Ruled since** for what a `delivery` entry holds (R284, below).
+  **Ruled 2026-12-27** (`design-rulings.md`, R749): the message of a failed 32 job is sent
+  after the job is finalized and is recorded as a `delivery` entry whose `deliverable` is
+  `null` (and whose `account` is `null`, as for every `delivery` entry).
 - **What `AccountClosure` does to records today,** to be checked against ruling 19
   (`review-delivery.md`, "Left to slice 5's plan").
   **Read 2026-12-24** (`Auth/AccountClosure.cs`): closing an account deletes every record row
@@ -974,7 +1002,7 @@ days (`design-rulings.md`, R107). Entries 1 to 3 stay, with the reason's hash in
 
 **Ruled 2026-12-25** (`design-rulings.md`, R284 to R287):
 
-- **An entry has eight common members** (`number`, `kind`, `atUtc`, `account`, `deliverable`,
+- **An entry has seven common members** ("eight" as first written; corrected by `design-rulings.md`, R703) (`number`, `kind`, `atUtc`, `account`, `deliverable`,
   `previousHash`, `hash`) and one struct for each kind, `release`, `delivery` and `copy`, with
   the others `null`. `release.block` is `check_failed` or `check_not_run`. A `delivery` entry
   is one destination, holds the delivery row's members with `bodyHash` and `attachments`, and
@@ -1005,7 +1033,18 @@ days (`design-rulings.md`, R107). Entries 1 to 3 stay, with the reason's hash in
 - **Each entry is one row in the record's table, keyed by its number.** A writer inserts the
   next number; if another writer took it, the table refuses the insert, and the writer reads
   again and retries. So the order is the order of the writes, and no lock is written.
-  `GET ConsultGenerationJobs/{jobId}/Events` serves the entries (R286).
+  `GET ConsultGenerationJobs/{jobId}/Events` serves the entries (R286). **Amended 2026-12-27**
+  (`design-rulings.md`, R702): the route is `ConsultGenerationJobs/{jobId}/RecordEvents`;
+  `…/Events` is the progress stream's.
+- **Ruled 2026-12-27** (`design-rulings.md`, R908): an account that was allowed to release
+  and is not verified now may heal that release by reading the log; release instances are
+  purged in the sweep's second look (R880); a broken chain has its own code at the copy
+  door, and the page stops on it (`../plan-33-events-log-and-copy.md`,
+  `../plan-34-release.md`, `../plan-35-release-and-log-screens.md`). **Narrowed the same
+  day** (R917): a job's release instances are purged only where every kind of that release
+  has its `delivery` entry. A release whose document went out and whose entry could never
+  be written (R879) keeps its instances until closure, so the log never says `failed` for
+  it because of the purge. **Ruled 2026-12-28** (R932 to R935; part 07 § 6.2 has the send's rules): a release instance in which a send was accepted never ends failed; the door reads the kinds first; "scheduled again" is a failed orchestration; the log's read carries `no-store` from `../plan-33-events-log-and-copy.md`'s shell; and the copy stops retrying on a record that cannot be sealed. **Ruled 2026-12-28 (R964):** a `failed` entry's `reason` is never `null`; the entry written when a release's tries are spent carries the word `tries_spent`, beside `text_deleted`.
 - **"Download record" gives a zip of two files:** `record.json`, the sealed bytes unchanged,
   and `events.json` (R287). The sealed bytes still hash to `recordHash` with any SHA-256 tool.
 
@@ -1068,7 +1107,8 @@ it the mark would never be checked while the agents run on the stand-in
 - **A value that depends on run facts is compared on its run-neutral hash**
   (`producers.md`, round 11; 31 part 08 § 8.2).
   **Corrected 2026-12-26** (`design-rulings.md`, R696): this holds for an agent's and a
-  rendered row. For a `computed` or check row the run-neutral hash is of its input, not of an
+  rendered row (**for a rendered row only, since R852:** an agent row is compared on equal
+  `inputHash` alone, as the first bullet says). For a `computed` or check row the run-neutral hash is of its input, not of an
   output (the provenance contract, § 7.10), so such a row is compared only when its run facts
   were equal, and is `cannot_compare` otherwise.
 - **On an object format the comparison is leaf by leaf,** using each claimed leaf's kept value
@@ -1120,6 +1160,31 @@ hash, same engine version. The account's signature block changed between the two
 
 In the example above, the verdict is `differs`, because of `node.urgency`.
 
+**Ruled 2026-12-26 and 2026-12-27** (`design-rulings.md`, R684 to R687, R691, R693, R697,
+R904 to R906; `../plan-32-rerun-comparison.md`):
+
+- **A row in the same not-run state on both sides is `matches`** when status, skip reason
+  and "not needed by" are equal, and `cannot_compare` when they differ (R684).
+- **A `rendered` row's `inputHash` at 32 is a hash of what it read:** the template's body
+  and its substitutions (R685). The hash of a read is left out only for a marker spot; a
+  text spot hashes the read node's run-neutral text, and every other read is hashed, a
+  run-dependent value an agent produced included (R905). So a rendered row whose upstream
+  text differs by the day is `cannot_compare`, not `differs`.
+- **The job response carries the number of rows counted,** and a counted row the source had
+  and the rerun lacks makes the verdict `cannot_compare` (R686).
+- **A rerun that names a job of storage 12 or below is refused with a sentence** (R687).
+- **Extraction rows are compared before the job-level test on the inputs' hash,** and an
+  agent row can get the reason `profile` (R691). An extraction row gets an outcome and is
+  never counted (R906).
+- **Ruled 2026-12-27** (`design-rulings.md`, R924, R930): a start that names an earlier
+  job takes any finished source, where the Rerun door takes a completed one; a rerun
+  sealed without its comparison has `missing: null`. **Ruled 2026-12-28** (R957, R958): a read made only for the comparison that fails, fails the job as any row write does, and the start's comparison activity never answers `null` for a failed read; a source with no rows is an answer, `missing` is 0, and only a thrown error is unreadable.
+- **The verdict is stamped at the seal,** so it is in the sealed record's header and in the
+  job response (R693). The seal never fails for the comparison: where the source's rows or
+  the compiled plan cannot be read, it seals with `cannot_compare` and logs the job id, so
+  the seven-day sweep is never held by a comparison (R904).
+- **A rerun that failed or was cancelled has the verdict `cannot_compare`** (R697).
+
 **Not ruled, for the comparison:**
 
 - **The seed's value and who sets it** (`producers.md`, round 11, "Left to the plan").
@@ -1145,6 +1210,9 @@ hashes (`design-rulings.md`, R25; `review-delivery.md`, ruling 9).
 | the Copy button calling the Api, with a warning when a copy could not be recorded | `review-delivery.md`, rulings 9 and 16 |
 | the log of events, with each release, and that the check did not run when that was the block | `review-delivery.md`, rulings 9, 10 and 12 |
 | the hashes of the stages | `review-delivery.md`, ruling 15 |
+| "not placed" for an unplaced part or snippet, and a macro placement's number: two one-line changes, made because History would otherwise say something false | `design-rulings.md`, R662; `../plan-28-numbered-placements.md` |
+| the lines the views need to read a record under both sets of names: the four views R692 names and `RecordView31`'s line | `design-rulings.md`, R671, R692, R907; `../plan-30-record-names.md` |
+| "Verify: not checked" for a record the page cannot check, a draft for the sitting | `design-rulings.md`, R911; `../plan-42-picker-check-and-notes.md` |
 
 **What other rounds said History would show waits for Milestone 41,** and is in the downloaded
 record meanwhile (`design-rulings.md`, R25).
@@ -1168,7 +1236,8 @@ record meanwhile (`design-rulings.md`, R25).
   so; the browser's record check uses 32's own replay and hashing for a 32 job, and says it
   cannot check a record of any version but 31 and 32 (R801); the three notes that said 31
   follow what the engine admits (R800); expanding a run in the picker reads its log and so
-  can schedule a send a release still owes (R799). A 32 rerun's verdict line and a Rerun button that knows
+  can schedule a send a release still owes (R799). Where the log read fails and no row is
+  released, the picker draws only the log's line (R911). A log that was read is not read again until Create is opened again (R868, as R929 reads it). A 32 rerun's verdict line and a Rerun button that knows
   a file was dropped wait for Milestone 41.
 - **History keeps opening records of every version** (`triage.md`, "Moved to Milestone 41").
 - **Not ruled:** how History orders and draws rows of the new kinds. 31's History orders
@@ -1238,8 +1307,8 @@ Both stay evidence written at publish, never authored, and the record pins their
   "generatedFrom": { "macro": "follow_up_advice" },
   "leaves": {
     "answer": { "class": "exact", "kept": true, "keptBecause": "closed_type" },
-    "reason": { "class": "open", "kept": false },
-    "evidence": { "class": "open", "kept": false }
+    "reason": { "class": "open", "kept": false, "keptBecause": null },
+    "evidence": { "class": "open", "kept": false, "keptBecause": null }
   }
 }
 ```
@@ -1377,7 +1446,7 @@ here places the macro and then the part, as part 06 § 9's example does.
 | no hash in the engine's own three log lines (attempt, row, render) | yes | no: the lines are in frozen code and stay. **Condition: no real patient data is processed while a job below 32 can still start** | `design-rulings.md`, R683 |
 | the prompt's hash no longer sent to telemetry | yes | no: R108 names a 32 job only | `design-rulings.md`, R108 |
 | sent messages no longer saved to Sent Items | yes | yes: the change is in shared code | `review-delivery.md`, ruling 5 |
-| `Cache-Control: no-store` on the job, rows, record and log answers, the events stream and the record's zip | yes | yes, where the header is set in shared code (the job answer, the shell over rows and record, the stream); the log and the zip are 32's alone | `design-rulings.md`, R794, R798 |
+| `Cache-Control: no-store` on the job, rows, record and log answers, the events stream and the record's zip | yes | yes, where the header is set in shared code (the job answer, the shell over rows and record, the stream); the log and the zip are 32's alone. **Since 2026-12-27:** the recorded copy and the release, in the same shared shell, carry the header too (`../plan-42-picker-check-and-notes.md`'s own addition); and the stream's refusal of an account that may not use the app is a plain 403 in place of `ForbidResult`, which reaches 31's jobs too (R912) | `design-rulings.md`, R794, R798, R912 **Since 2026-12-28 (R935):** the log's read carries the header from `../plan-33-events-log-and-copy.md`'s own shell, before `plan-42` |
 | the events stream's success answer | .NET's own `no-cache,no-store`, already; only the stream's refusals gain the header | the same | `design-rulings.md`, R866, correcting R798 |
 | the job id in a PDF's footer | yes | yes: PDFs are made in shared code | `review-delivery.md`, ruling 14; `open-decisions-proposals.md`, E68 |
 
@@ -1420,7 +1489,7 @@ messages too, and it is about the product as it runs today, not only 32 jobs
 | A list leaf | dropped after seven days | kept for life only when its elements are a closed type; a list of objects or text is dropped, with its hash kept | `design-rulings.md`, R34 |
 | An input's values | dropped after seven days | kept leaves stay for life | `patient-data.md`, ruling 8 |
 | Telemetry | the length and SHA-256 of every prompt and every reply | the reply's hash is no longer logged; for a 32 job the prompt's hash is not sent either, only its length | `patient-data.md`, ruling 14; `design-rulings.md`, R108 |
-| A check's `message` | kept for life (`failWith` sentences) | kept for life, as an exception to the leaf rule; publish refuses one built from data. Read 2026-12-25: 31 does not refuse it, so the refusal is new at 32 | `design-rulings.md`, R106 and R237 |
+| A check's `message` | kept for life (`failWith` sentences) | kept for life, as an exception to the leaf rule; publish refuses one built from data. Read 2026-12-25: 31 does not refuse it, so the refusal is new at 32. Corrected 2026-12-27: the row keeps the rule's literal `failWith`, never the value's `message` (R746) | `design-rulings.md`, R106, R237 and R746 |
 | A value sent to an outside service | no `detect` or `retrieve` node | in the request's body only; nothing from a job is written in an address | `design-rulings.md`, R104 |
 | What an outside service keeps | not stated | each service sent patient text must be known to keep it no longer than it needs to answer; up to 24 hours is acceptable when the engine sets `loggingOptOut`, deletes each result once read, and logs a failed delete | `design-rulings.md`, R105 and R160 |
 | The release reason's text | no release | stored with the job's text, removed seven days after the job, readable by the job's owning account | `design-rulings.md`, R107 |
@@ -1500,7 +1569,9 @@ messages too, and it is about the product as it runs today, not only 32 jobs
     and the schema's new entries, the new `features` spellings (§ 12). **Ruled:** a list is
     one leaf in `leaves` (`design-rulings.md`, R119; § 12.2).
 24. **Ruled:** a check's `message` is kept for life as an exception to the leaf rule, and
-    publish refuses one built from data (`design-rulings.md`, R106; § 7.2).
+    publish refuses one built from data (`design-rulings.md`, R106; § 7.2). **Corrected
+    2026-12-27** (R746): the row keeps the rule's literal `failWith`, never the value's
+    `message`.
 25. **Ruled:** the release reason's text is stored with the job's text, removed by the same
     sweep seven days after the job, and readable by the job's owning account
     (`design-rulings.md`, R107; §§ 7.5 and 9.3). Not said: the screen that shows it.

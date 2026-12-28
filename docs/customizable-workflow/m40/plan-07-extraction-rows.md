@@ -127,8 +127,8 @@ Every member is always written. "Kept" is how long the record holds it.
 | D8 | A form's two ids are written as `sourceFormId` and `sourceResponseId`, the names 31's origin already has in code (`Models/ConsultGenerationRequest.cs:176-177`), in the record's camel case. | P36; R405; R419 |
 | D9 | A door's origins reach the header by a server-side member, `ConsultGenerationJobOrigin.InputOrigins`: a map from input id to `InputOriginFact(string Origin, string? SourceFormId, string? SourceResponseId)`. It is never read from a request. Where it has no entry for an input, `OriginOf` answers as today. `InheritedInputOrigins` (`Jobs/ConsultGenerationJobStarter.cs:42-44`) stays for previous-run origins. | finding 7 |
 | D10 | **R414.** `IDocumentOcr`'s result gains `Pages`, an optional list of `OcrPage(int Number, double MeanConfidence, double MinConfidence)`. `AzureDocumentIntelligenceOcr` fills it from the words it already reads to work out the mean (`:160-190`), for every version. The text, the mean and the gate a caller gets are unchanged. | R414 |
-| D11 | **A rerun of a job that has a file (R415).** The V32 starter, on a rerun: for each input whose value is a file value, copies the blob `{appUserId}/{sourceJobId}/files/{sha256}` to the new job's key (area 03, D8), reads the copy back and checks its SHA-256 against the value's `sha256`. The input is then started through area 03's file route and recorded `file`. An input of the `document` format with an `extract` is read again from the copy and gets a new extraction row. | R415 |
-| D12 | A text input with an `extract` holds no bytes (`plan-04-file-inputs.md`, line 67). On a rerun its held text is replayed as typed text, recorded `typed`, with no extraction row, as R212 has it. | R212, R415 |
+| D11 | **A rerun of a job that has a file (R415).** "A rerun" in D11 to D14 is a rerun through the Rerun door, `POST ConsultGenerationJobs/{jobId}/Rerun`; a start that names an earlier job and gives its inputs again is not one, and `plan-32` tells the two apart (`origin.RerunInputsGiven`). The V32 starter, on a rerun: for each input whose value is a file value, copies the blob `{appUserId}/{sourceJobId}/files/{sha256}` to the new job's key (area 03, D8), reads the copy back and checks its SHA-256 against the value's `sha256`. The input is then started through area 03's file route and recorded `file`. An input of the `document` format with an `extract` is read again from the copy and gets a new extraction row. | R415 |
+| D12 | A text input with an `extract` holds no bytes (`plan-04-file-inputs.md`, *What is built, and what is not*, the row *A document sent to a text input*). On a rerun its held text is replayed as typed text, recorded `typed`, with no extraction row, as R212 has it. | R212, R415 |
 | D13 | Where a copy cannot be made, or its hash differs: every file already copied for the new job is deleted in the same request, nothing is started, and the rerun is refused with a sentence that says the files were deleted and the job must be started again. The check is the blob itself. The shared refusal tests only `InputsDroppedAtUtc` (`ConsultGenerationTransport.cs:718-727`), and a file is also deleted on the text drop (area 03, D9), so a flag alone is not enough. | R410, R415; finding 3 |
 | D14 | The rerun door sends held values as typed inputs (`ConsultGenerationTransport.cs:827-832`), and area 03 refuses a typed object on a file input. The V32 rerun path takes a file input's value from the source's held inputs on the server and never from the request. A rerun of a rerun copies from the rerun's own files. | R415; finding 3 |
 | D15 | `NameVersion` is `record NameVersion(string Name, string Version)`. `ExtractionDropped` is `record ExtractionDropped(int Headers, int Footers, int PageNumbers, int PageBreaks, int TrackedDeletions, int Comments, int Symbols)`. Both are defined in `ExtractionFacts.cs`. | finding 13 |
@@ -198,7 +198,7 @@ What fills each member, for each route:
 | a `.vtt` or `.srt` file on a text input, as at 31 | `engine` | `null` | the parser 31 names (`ExtractionSteps.cs:16-25`) | `null` | `false` | `[]` | all 0 | `null` |
 | an audio file on a text input, as at 31 | `service` | `null` | `null` | the service and version 31's step names (`ExtractionSteps.cs:16-25`) | `false` | `[]` | all 0 | `null` |
 
-- [ ] **Step 1:** Tests. `KeyOf_AnElement_HasItsNumber`; `Build_WritesExactlyTheMembersOfTheTable` (the member names of *An extraction row*, as a set: none missing, none extra); one test for each route's row of the table above; *Review Focus* 2 and 4; `ARow_IsReproducibleTrue_AndProducerExtracted`; `AConvertersVersion_IsWrittenAsAString`; `TextHash_IsTheHashOfTheStoredText`; `GateMinPercent_IsNull_WhenTheGateIsOff_WhenTheEngineRead_AndWhenNoPageIsOcr` (three cases; R381); `TheWordCounts_AreZero_ForAFileThatIsNotWord` (R292); `Symbols_IsInsideDropped` (R399); `InOrder_SortsByInputPlace_ThenElementAsANumber` (elements 2 and 10 of one input; two inputs in the header's order). Run: fail.
+- [ ] **Step 1:** Tests. `KeyOf_AnElement_HasItsNumber`; `Build_WritesExactlyTheMembersOfTheTable` (the member names of *An extraction row*, as a set: none missing, none extra; from `plan-32`'s switch the row gains `rerun` as its last member, `null` on a job that is not a rerun, and `plan-32` turns this test); one test for each route's row of the table above; *Review Focus* 2 and 4; `ARow_IsReproducibleTrue_AndProducerExtracted`; `AConvertersVersion_IsWrittenAsAString`; `TextHash_IsTheHashOfTheStoredText`; `GateMinPercent_IsNull_WhenTheGateIsOff_WhenTheEngineRead_AndWhenNoPageIsOcr` (three cases; R381); `TheWordCounts_AreZero_ForAFileThatIsNotWord` (R292); `Symbols_IsInsideDropped` (R399); `InOrder_SortsByInputPlace_ThenElementAsANumber` (elements 2 and 10 of one input; two inputs in the header's order). Run: fail.
 - [ ] **Step 2:** Implement. Nothing calls `Build` yet.
 - [ ] **Step 3:** Full suite. Commit and push.
 
@@ -300,3 +300,15 @@ One task, by D17. The storage number, the header's arms, the document's section,
 | The History test | asserts `origin` and `hash`, which the view shows (finding 10) |
 | The Web's record check | its sentence names the record's own storage number |
 | Types and scripts | `NameVersion` and `ExtractionDropped` defined; the converter's version written as a string; `check-v32.py`; rows for `.vtt`, `.srt` and audio files; `gateMinPercent`'s third `null` case cites R381 (finding 13) |
+
+## Revisions (2026-12-27, cross-plan pass after the third read)
+
+| Source | Change |
+|---|---|
+| Area 15's third read, findings 5 and 13 | D11 to D14 are said to be the Rerun door's path alone; the member test is noted as turned by `plan-32`, which adds `rerun` last |
+
+## Revisions (2026-12-28, after the fourth independent read, across the plans)
+
+| Source | Change |
+|---|---|
+| The across-plans read, finding 6 | `plan-04` is cited by section and row, not by line |

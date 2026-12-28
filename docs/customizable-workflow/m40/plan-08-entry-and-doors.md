@@ -93,7 +93,7 @@ File and line are 31's or shared code; the V32 copy of a V31 file is the one cha
 
 | # | Decision | Source |
 |---|---|---|
-| D1 | The rewriter's order becomes: area 02's list; 31; 32; 32a; 32b; 33d; 33a; 33b; 33c; the write. Step 33d reads the 31 channel, so it runs before 33c writes `null`, and before step 34 when the plan after area 05 adds it (part 09, line 331). | part 09 § 4; A18 |
+| D1 | The rewriter's order becomes: area 01's list to 37a; 31; 32; 32a; 32b; 33d; 33a; 33b; 33c; then the tail, which is the derived-members step (`DerivedStep`), 59a, 59b and the write (R960; `plan-03-line-endings.md`, D4). Earlier this row put the steps after "area 02's list", so after 59b. Step 33d reads the 31 channel, so it runs before 33c writes `null`, and before step 34 when the plan after area 05 adds it (part 09 § 4.4, the row of step 33d). | part 09 § 4; A18 |
 | D2 | Step 32's test for a macro choice is part 02 § 2.4's, word for word: an optional `boolean`; a macro's or macro folder's `if` reads it; every read of it in the package is `=== true`, or every read is `!== false`. | E82 |
 | D3 | A bare read of an optional boolean is refused at 32 with a new draft sentence. 31's checker accepts it today, so this is a new check in the V32 copy of `ExpressionChecker.cs`, not a rule carried over. | R65; finding 12 |
 | D4 | The check that refuses a default on an `image` input is written and tested on the check function alone. Through publish, an `image` input is refused first (R364), so a test of a whole package can show only that earlier refusal. | E13; R364 |
@@ -153,7 +153,7 @@ Web only. No served description holds `Entry` yet, so no package is drawn differ
 One task, by D17: `default` becomes a required member, so the reader, the rewriter and every test package change together.
 
 **Files:**
-- Modify: `V32/SourceParser.cs` and the input's reader (`entry.default`); `V32/ExpressionChecker.cs` (D3); the publish checks for an input (the default fits; a file input has none, D4; `email_body` once and on a text input); `ResolveCompiler.Entries.cs` (the entry mirrors `entry`); `WorkflowPackageMigration31To32.cs` (D1's order); the package-format pin; `src/Consultologist.Api/Workflow/WorkflowPackageModels.cs` and `V32PackageDescription.cs` (`Entry`, by R152, with area 03's converter so a 31 answer is unchanged)
+- Modify: `V32/SourceParser.cs` and the input's reader (`entry.default`); `V32/ExpressionChecker.cs` (D3); the publish checks for an input (the default fits; a file input has none, D4; `email_body` once and on a text input); `ResolveCompiler.Entries.cs` (the entry mirrors `entry`); `WorkflowPackageMigration31To32.cs` (D1's order, held by the test `TheStepList_Runs31To33d_After37a_Then33aTo33c_AndThenTheDerivedStep` in `tests/V32Renames/RewriterTests.Entry.cs`); the package-format pin; `src/Consultologist.Api/Workflow/WorkflowPackageModels.cs` and `V32PackageDescription.cs` (`Entry`, by R152, with area 03's converter so a 31 answer is unchanged)
 - Modify, tests: every `tests/V32*` package and golden; the 22 snapshots; `tests/V32Scaffold/Raised.cs` if the steps need the hand edits laid over first
 - Create: `tests/V32Source/EntryDefaultTests.cs`, `tests/V32Source/EmailBodyChannelTests.cs`
 
@@ -263,3 +263,10 @@ One task, by D17: `default` becomes a required member, so the reader, the rewrit
 | The email door | the package the reader resolved is passed to the starter; a signature file, a calendar invite and a contact card are ignored by their bytes (R417); more than twenty attachments are refused (R418); two files naming one input are answered with the count and the id (R411) |
 | Forms | `form_response` with the two ids through a listed shared change; a questionnaire file has `null` ids (R405, R416); a 31 job still records `typed` |
 | The record | no member added here; `RecordShapeTests` holds it |
+
+## Revisions (2026-12-28, after the fourth independent read, across the plans)
+
+| Source | Change |
+|---|---|
+| The across-plans read, finding 1; R960 | D1: this plan's steps and 33a to 33c run after 37a and before the derived-members step, not after 59b; a test of the step list holds it |
+| The across-plans read, finding 6 | Part 09 is cited by section and row, not by line |

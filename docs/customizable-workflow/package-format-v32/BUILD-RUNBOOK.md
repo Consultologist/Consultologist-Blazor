@@ -14,6 +14,7 @@ An area is one plan that Tauheed-Elahee approved. Your prompt hands you the plan
 | 01 | the renames and regroupings | 6 (#1610) | Two stages, each with its own proof. Both end before area 02 |
 | 02 | the line-ending switch | 1 (#1605) | It changes every stored hash, on purpose. The snapshot tests are regenerated here for the first time |
 | 03 | the converter | 1 (#1605) | The first plan that sends a file to an outside service. Fictional files only |
+| 20c | 32 in the compiled-in lists, the contracts and the release document | 6 (#1610) | Built last. Its pull request is a draft and is never merged by the driver. Its contract commits go on a branch of their own, never on `m40-build`. The rules below for this area replace steps 5 and *Other repositories* of this runbook |
 
 ### Area 00
 
@@ -104,6 +105,17 @@ The project's own rules:
 - **Commits:** small, grouped by concern, several per pull request. Subject as the history does it: `Tests (#<area issue>): …`, `Api (#…): …`, `Web (#…): …`, `PackageFormat (#…): …`, `Docs (#…): …`.
 - **GitHub writes go through `gh`,** called plainly: never behind a wrapper such as `timeout 60 gh …` or with a variable set in front of it. Edits to issues and pull requests use REST (`gh api -X PATCH …`), as `AGENTS.md` explains. You cannot close an issue or a pull request, remove a label, or change a pull request's base, and no step here asks you to.
 - **Protected paths** change only by Tauheed-Elahee's hand, on `main`: `.github/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md`, `.mcp.json`, this runbook, every approved plan's file, `scripts/m39-build/` and the whole of `docs/customizable-workflow/package-format-v31/`. A pull request that touches one is refused by the driver, and a hook on the server refuses the edit. A trap worth adding to `AGENTS.md` goes in the pull request body under *Decisions made during build*, for Tauheed-Elahee to add.
+
+### Area 20c
+
+The plan that turns 32 on. It is written into this table before its plan is approved, on Tauheed-Elahee's word (`../m40/design-rulings.md`, R944), because three of its rules are the opposite of this runbook's and a session that followed the runbook would turn 32 on in `m40-build`.
+
+- **The pull request is opened as a draft and stays one.** The driver never merges it. Tauheed-Elahee merges it by hand during the production switch.
+- **The contract commits go on a new branch of each content repository,** made from that repository's `m40-build`, and are opened there as draft pull requests. Nothing of this area is pushed to a content repository's `m40-build`. The engine's pins move to those commits on this area's branch only, so the driver's pin rule refuses the merge; that refusal is meant.
+- **No other area waits for it.** Area 20d is built before it and merged as any area is. The unattended build has ended when every other approved area is merged, with this one open.
+- **A rebase of this area's branch** on a later `m40-build` is made by a build session Tauheed-Elahee starts, which runs the three verifications again. It is never made by hand at the switch.
+
+Where this section and the plan differ from the rest of this runbook, this section and the plan rule.
 
 ## Other repositories
 

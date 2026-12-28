@@ -1167,7 +1167,8 @@ Part 01 § 7.2 gives the member's shape and what it may place. In behaviour:
 
   Not checked: whether the block form `{{~ … }}` is allowed in a question line; whether M20's
   other two conditions (no `{{ … }}` in the snippet's body, format `plaintext`) should apply
-  to a question as well.
+  to a question as well. **Ruled 2026-12-26** (`design-rulings.md`, R614): `{{~ … }}` is
+  refused in a question, and a snippet placed in one needs only `"if": null`.
 - **`{{ item.title }}` may be placed wherever a question may place `item`:** inside a loop over
   a snippet folder. There it is the file's own `title`, or the loop's `title` and the
   position: package text, never patient data, and kept for life with the rendered question.
@@ -1202,7 +1203,10 @@ Part 01 § 7.2 gives the member's shape and what it may place. In behaviour:
 - **The engine sends the body, then one blank line, then the question's lines,** joined as a
   part's lines are. This is the text the three edited 31 classifiers send today, so splitting
   the question out of the body changes no prompt, **as long as the last value the body
-  places does not end in a line ending** (R610: the body's trailing line endings are dropped
+  places does not end in a line ending and is not empty** (an empty last value, of a loop
+  with no items or a placed `null`, also changes the bytes: four line endings stood before
+  the question at 31 and two stand at 32; `../plan-23-classifiers-and-null.md`,
+  2026-12-27) (R610: the body's trailing line endings are dropped
   before the blank line; where a placed value ends in one, two line endings stand before the
   question and not three; computed on the three bodies, 2026-12-26)
   (`open-decisions-proposals.md`, E41; `producers.md`, round 8; `migration-round.md`, A2):
@@ -1446,7 +1450,9 @@ R239).
 - **The migration writes the node's 31 value on every leaf** (`migration-round.md`, A11).
 
 **An agent with a tool.** A node whose agent has a tool is refused `true` on any leaf
-(`producers.md`, round 9; `package-questions.md`, P28). Round 11's "publish requires nothing"
+(`producers.md`, round 9; `package-questions.md`, P28). **Dropped from 32's plans 2026-12-26**
+(`design-rulings.md`, R577): R560 takes the only version with a tool out of the 32
+catalogue, so nothing is left to refuse, and `../plan-22-leaves.md` builds no such rule. Round 11's "publish requires nothing"
 is about the model's weights.
 
 **The publish note.** Publish adds a note, without refusing, when a node expects to repeat but
@@ -1646,7 +1652,9 @@ relation is.
   second try is the one it shares with `onInvalid`: an empty reply to a retry made for an
   invalid reply fails the node, with no third call (§ 10.1; `design-rulings.md`, R51).
 - **On `computed` and `call` nodes the test is the agent node's,** so an author gets their own
-  sentence there too (`quick-rulings.md`, #1593).
+  sentence there too (`quick-rulings.md`, #1593). **Ruled 2026-12-27** (`design-rulings.md`,
+  R900): on a `call`, `onEmpty` is asked only when the returned node completed, so `fail`
+  never turns a skipped call into a failed node.
 - **A connection problem is a failure, not an empty value** (`names.md`, G19). An unfinished
   reply is never an empty reply either (31 part 09 § 3.4).
 - **The migration writes** `accept` with `false` for 31's `"failIfEmpty": null`, and `fail` with

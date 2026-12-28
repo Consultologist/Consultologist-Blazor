@@ -475,3 +475,34 @@ outside the repository.
 Not shown: shape 3; the deployed drafting agent; any open-weight model; a real note; more
 than one macro; a second reader; whether a letter loses something it should have said
 because of the added sentence, beyond the reading above.
+
+## The "could not tell" wording with the question after the note (2026-12-27, R896)
+
+Run on the owner's word, after the third read found that the trial behind R619 put the
+question before the note, where 32 sends it after (R609, R610). The stand-in
+`gpt-5.6-sol`, the eight fictional notes, 288 calls, none failed. The 48 questions, their
+kinds, both instruction texts, the strict schema and the scoring are the first trial's,
+unchanged; the scoring rule was fixed before any call. Only the order differs: the note
+with its trailing line ends dropped, one blank line, the question, one line end, which is
+`plan-23`'s join. The script is `null_answer_after.py` in the scratch folder outside the
+repository.
+
+| Measure | Version 2, before | Version 2, after | R619's wording, before | R619's wording, after |
+|---|---|---|---|---|
+| Right against expected | 144 of 144 | 144 of 144 | 144 of 144 | 144 of 144 |
+| Right where the note settles it | 96 of 96 | 96 of 96 | 96 of 96 | 96 of 96 |
+| `null` given where `null` was expected | none, by its own rule | none | 48 of 48 | 48 of 48 |
+| `false` given where `null` was expected | 48 of 48, by its own rule | 48 of 48 | 0 of 48 | 0 of 48 |
+| A settled answer turned into `null` | 0 | 0 | 0 of 96 | 0 of 96 |
+| Sets of three reruns that agree | 48 of 48 | 48 of 48 | 48 of 48 | 48 of 48 |
+
+- **No pair differs between the two orders,** for either wording and any of the 48
+  questions.
+- **The sample is 16 unsettled questions,** since the three reruns of a question always
+  agreed. With 0 of 16, the true rate of `false` for an unsettled question could still be
+  up to about 17 in 100 (a 95% bound).
+
+Not shown: any other model, or the deployed `judgement` agent; a real note; `\r\n` line
+ends; a package format's own classifier question; a reasoning effort other than `low`;
+the hard kinds of the 320-call trial (a relative, a negation, a contradiction), where the
+one earlier difference between the two places was seen; the reasons, which were not read.

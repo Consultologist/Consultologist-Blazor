@@ -475,7 +475,13 @@ own (part 01 § 12.2).
 - **It says what the text is and where it goes** (`macros-round.md`, M6). 31 said "only where".
 - **It never says that a condition was met.** Only macros that apply reach the prompt, so there
   is nothing to state (`macros-round.md`, M6). It also never says "if …, otherwise nothing"
-  (31 part 05 § 8.3).
+  (31 part 05 § 8.3). **Ruled 2026-12-26 and 2026-12-27** (`design-rulings.md`, R664, R897):
+  a migrated instruction that does say it is warned about in step 49's notice, for two
+  cases. If the model writes nothing, the reply is refused, since an offered macro must
+  have its marker in the reply. If the model writes the marker, the macro's text is placed
+  although the instruction's own condition is false; measured 5 of 5 on the stand-in
+  (`../model-trials.md`). Whether the macro is offered is decided by its `if` or its
+  question, never by the instruction's words.
 - **It holds its own macro's marker exactly once,** in the block form or the inline form, and no
   other macro's marker (31 part 05 § 8.4; § 8 below).
 - **It does not say how a marker is written.** That is said once for the prompt, by the node
@@ -769,6 +775,8 @@ point give these numbers.
   `prompt.markers` as the header writes it and nothing more; the engine's sentences are not
   copied into it (`design-rulings.md`, R259). An agent node's row in the record has
   `markerSentence`: `engine`, `author` or `not_sent` (`design-rulings.md`, R260; part 08 § 5).
+  **Ruled 2026-12-27** (R927): on an agent row whose node was skipped, or failed before its
+  prompt was composed, it is `not_sent`.
 
 ### 11.3 The author's own sentence
 
@@ -792,7 +800,11 @@ point give these numbers.
   (part 01 § 7.2).
   **Ruled 2026-12-24:** a snippet is placed as in any template body, `{{ snippet.<id>.content
   }}`; the string holds no line break, and publish refuses one, so more lines come from a placed
-  snippet (`design-rulings.md`, R193).
+  snippet (`design-rulings.md`, R193). **Ruled 2026-12-27** (R928): the placement may be
+  written in either form a template body may write it, inline or `{{~ … }}`, and may name
+  a folder's snippet, the snippet still being plain (M19, M20); and a snippet placed by
+  the sentence of a `classifier` struct is listed in each generated classifier's
+  `placements`, though a classifier never sends the sentence. **Ruled 2026-12-28** (R953, completing R928): a folder's item qualifies when its body holds no tag; the `if` and `plaintext` conditions of M20 are for a single snippet, since a folder's item has no `if` and its content is block Markdown (§ 6.2). **Corrected the same day** (the fourth read; `../plan-29-marker-sentences.md`): the block form `{{~ … }}` is allowed only as the whole string, since § 2.5 refuses it inside a line and a sentence is one line.
 
 ### 11.4 Example
 
@@ -972,11 +984,16 @@ members are in part 01 § 12.1 (`package-questions.md`, P2).
 - **The engine places it after the body** (`producers.md`, round 8; `package-questions.md`, P7).
 - **The engine sends the body, then one blank line, then the question's lines,** joined as a
   part's lines are. This is the text the three edited 31 classifiers send today, so splitting
-  the question out of the body changes no prompt. No marker sentence is ever sent to a
+  the question out of the body changes no prompt (**true only where the last placed value
+  does not end in a line ending and is not empty:** see the ruling below). No marker sentence is ever sent to a
   classifier, so the two never meet (`open-decisions-proposals.md`, E41; `macros-round.md`,
   M13; § 11.2). This is text a model sees: the join and the place after the body have not been
   tried on a model (N2). Not decided: whether trailing blank lines of a body are trimmed before
-  the join.
+  the join. **Ruled 2026-12-26** (`design-rulings.md`, R610): the join is the body with its
+  trailing line endings dropped, one blank line, the question, one line ending; a custom
+  route's schema comes after the question. **Tried 2026-12-27** (R896;
+  `../model-trials.md`): R619's words with the question after the note in this join gave
+  the same answers as with the question before, on the stand-in, 288 calls.
 
   ```text
   {{ input.consult_draft.content }}
