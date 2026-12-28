@@ -1880,7 +1880,11 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
 - **Where it stands at the end of 2026-12-28.** Every message forwarded so far is
   answered (`other-agent-replies-2026-12-28.md`). The advisory for R752 is published
   and its fix released (below), so nothing about code in use is held back from the notes
-  any more. No plan is approved and nothing of Milestone 40 is built.
+  any more. No plan is pinned and nothing of Milestone 40 is built. Plans 01 to 03 are
+  ruled ready to approve (R993 to R996); the approval is plan 01's owner list, which starts
+  with merging `m40-planning` into `main`. Checked at the end of the day: `main`'s two
+  commits since the branch point (the advisory's fix and its merge) touch no file this
+  branch changes, and `git merge-tree` merges the two cleanly.
 - **How the Web deploys is settled** (2026-12-28). **R984 to R986:** the workflows were
   asked of the other agent (`message-web-deploy.md`); steps 4 and 11 check Profile's two
   commits; a tab open since before step 4 keeps the old Web, and `plan-45`'s builder
