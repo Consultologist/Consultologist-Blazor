@@ -1936,10 +1936,13 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   ruled and are marked so. Committed and pushed with this note. **R973 to R975** (committed as `95f45c43` and pushed): a package's name is not an
   account id for the log-line rule; the pipelines' point is an ordinary public issue,
   posted on the owner's word as #1619 (measured first: the fault is in Markdig 0.41.3 and
-  not in 1.8.0); the owner opens the advisory by hand, and it is not posted. Calls of 2026-12-28 to outside
+  not in 1.8.0); the owner opened the advisory by hand on 2026-12-28, as the private draft
+  GHSA-h7f9-8vrm-g8h3 (the id only is written here). Its fix is a change of its own in
+  shared code, not yet planned or scheduled. Calls of 2026-12-28 to outside
   services: three searches of Microsoft's public documentation, nothing else. Reports are in `/home/factory/Projects/M40/scratch-fourth-read/`.
 - **The advisory** (R752) was drafted in conversation on the owner's word. Opening it
-  through the API was refused: the session's token lacks the permission. Nothing is posted.
+  through the API was refused: the session's token lacks the permission. The owner opened
+  it by hand the next day (GHSA-h7f9-8vrm-g8h3).
 - **Owed by the agent, on the owner's word:** the real publish of `example-nested-note` at 32 when a 32 publisher exists
   (R136); the extraction check in the next session (R263). The sixteen converter recordings (R380) and the detector's (R505) are made; nothing is
   owed under either.

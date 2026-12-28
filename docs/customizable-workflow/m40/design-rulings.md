@@ -6676,8 +6676,9 @@ outside the repository). The app itself was not run.
 - **R974. The point about the Markdown pipelines in use is an ordinary public issue,**
   drafted by the agent in conversation and posted on the owner's word as #1619
   (2026-12-28). Its detail is written in the issue and not here.
-- **R975. The owner opens the advisory for R752 by hand, as a private advisory.** The
-  session's token is not given the permission. The fix is a change of its own in shared
+- **R975. The owner opens the advisory for R752 by hand, as a private advisory.** Opened
+  by the owner on 2026-12-28 as the draft advisory GHSA-h7f9-8vrm-g8h3; its detail is in
+  the advisory and not here. The session's token is not given the permission. The fix is a change of its own in shared
   code, made before the switch.
 
 The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10). A point
