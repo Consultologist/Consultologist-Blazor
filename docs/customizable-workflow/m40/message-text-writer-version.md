@@ -1,7 +1,8 @@
 # Message for the other agent: a new version of the `text_writer` agent
 
-Written 2026-12-28 in planning. It is not sent. The owner forwards it, and gives the word
-for the deployment: it is a write in the shared model service.
+Written 2026-12-28 in planning. **Forwarded and done the same day:** the two checks first,
+then the deployment on the owner's word, as version 49 (`other-agent-replies-2026-12-28.md`).
+The text as sent follows.
 
 **Why it is asked.** Milestone 40 takes the SNOMED tool away from the agent that writes
 prose (`design-rulings.md`, R56, R560, R565). The plan that does it needs the number the

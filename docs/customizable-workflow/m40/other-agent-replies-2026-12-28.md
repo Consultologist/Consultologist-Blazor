@@ -68,6 +68,33 @@ term's own description is a `SYNONYM`; descriptions that are not active are in t
 and **the edition holds two languages, `en` and `fr`**, so `FSN` alone does not pick one
 full name and the synonyms include French ones.
 
+## To `message-text-writer-version.md`
+
+**The two checks, read only.** Production runs release v2026.12.4 and the dev app another
+commit; both bundle the same agents catalogue, and neither has a setting that names an
+agent version.
+
+- **specVersion 31** calls `test-json` at version 48, stated, once, and never retries
+  without it.
+- **specVersion 25 to 30** calls 48 through the formats catalogue (production pins it; dev
+  reads the catalogue's latest, which also says 48). **5 to 24** calls 47.
+- **The exception:** the 5 to 30 path retries a prompt with no version, which means the
+  service's latest, after any 400 from the model service
+  (`Agents/AgentSectionGenerator.cs`, `SendPromptAsync`; read by the planning agent too).
+  It fired 0 times in 1,033 production prompt runs in 90 days, and 3 times on dev, all on
+  2026-10-04 within one minute. The last 5 to 30 prompt in production was on 2026-12-06.
+- The service held versions 1 to 48 with no gap.
+
+**The deployment, on the owner's word.** Version **49** of `test-json`: version 48's file
+at `consultologist-agents` 0d9e70d2, checked member for member against the deployed 48
+first, with `version` 49, `tools` and `tool_choice` removed, and the three paragraphs of
+instructions. The model, the reasoning effort, the kind and the text format are version
+48's. **SHA-256 of the file's bytes: `6e0b2448ae111ae2591ad99f160eedb5377b834a2b8e9605ef0687d0870fdf73`** (UTF-8, LF line ends, a final line end).
+Version 48 is unchanged and answered one fictional sentence after the deploy. Nothing
+was deleted, no setting changed, nothing committed, and version 49 is not published to
+the public `agent-definitions` registry. **The service's `latest` for `test-json` is now
+49.**
+
 ## To `message-judgement-version-3.md`
 
 1. **Versions.** Only version 1 of `judgement` is deployed (created 2026-12-04, with the

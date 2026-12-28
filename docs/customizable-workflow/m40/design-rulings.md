@@ -6750,6 +6750,21 @@ and every case plan 15's map meets. Checked by a script: every id is of the inve
 form; the map's rules give the expected candidates for the three searches and refuse the
 reply that omits an id and the reply whose preferred term is French.
 
+### After the text-writer version was deployed, one point, as recommended (R983)
+
+Ruled 2026-12-28. Facts: version 49 of `test-json` is deployed, with no tool, and the
+service's `latest` for it is now 49 (the other agent's report); the specVersion 31 path
+calls version 48 and never retries without it (the other agent's read); the 5 to 30
+path's `SendPromptAsync` sends the prompt again with no version after any 400 (read by the
+planning agent); that retry fired 0 times in 1,033 production runs in 90 days and 3 times
+on dev (the other agent's telemetry read).
+
+- **R983. The 5 to 30 path's retry without a version now reaches version 49, and that is
+  accepted.** Such a prompt is written by the agent with no SNOMED tool. Nothing is lost
+  or leaked, and the retry already ignored the pinned version before 49 existed. Removing
+  the retry is a change of its own to shared code in use, outside Milestone 40; it is not
+  planned. Plan 19's R580 points are all answered.
+
 The owner's fact, not ruled: how the Web deploys (the runbook's steps 4 and 10). A point
 about today's Markdig was told to the owner and is not written here. Not checked: 32's
 code; any host or browser behaviour; any dev or production fact; whether Durable restarts

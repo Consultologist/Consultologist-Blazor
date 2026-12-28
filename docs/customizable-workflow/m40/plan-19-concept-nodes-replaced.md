@@ -228,7 +228,7 @@ No fixture comes near 500 calls or 10,000 instances (counted by the reviewer). T
 
 ### `text_writer`'s new version (R56, R560, R565)
 
-`agents/v32/definitions/text_writer@<n>.yaml` is `agents/test-json.yaml` with `tools` and `tool_choice` removed, `version` set to `"<n>"` (as plan-17's D5 does for `judgement@2`), its header comment about the pin brought up to date, and these instructions. Nothing else changes:
+`agents/v32/definitions/text_writer@49.yaml` (`<n>` is 49, below) is `agents/test-json.yaml` with `tools` and `tool_choice` removed, `version` set to `"<n>"` (as plan-17's D5 does for `judgement@2`), its header comment about the pin brought up to date, and these instructions. Nothing else changes:
 
 ```text
 You are an AI assistant that helps physicians write consult notes.
@@ -238,7 +238,7 @@ STRICT: When writing prose, do not use any formatting except for separating para
 STRICT: When writing standard or draft consults, include placeholders where appropriate.
 ```
 
-The sentence "You are connected to an MCP server for SNOMED concepts", the rule on writing SNOMED concepts and the rule on `search_concepts` are removed. `<n>` is the number the service gives the deployed version (Owner action 1); the placeholder `TEXT-WRITER-VERSION-NOT-DEPLOYED` is a **block**. This text answers all 75 prose nodes of the 25 fixtures.
+The sentence "You are connected to an MCP server for SNOMED concepts", the rule on writing SNOMED concepts and the rule on `search_concepts` are removed. **`<n>` is 49:** the other agent deployed it on the owner's word on 2026-12-28 (`other-agent-replies-2026-12-28.md`). The file is `agents/v32/definitions/text_writer@49.yaml`: `agents/test-json.yaml` at `consultologist-agents` 0d9e70d2 with exactly the three changes above, UTF-8, LF line ends, a final line end, the header comment as it is. **Its SHA-256 is `6e0b2448ae111ae2591ad99f160eedb5377b834a2b8e9605ef0687d0870fdf73`,** the hash of the file the other agent deployed; `TextWritersDefinition_IsTheDeployedBytes` holds it, and a different hash is a **block**. The model service's `latest` for `test-json` is now 49 (R983). This text answers all 75 prose nodes of the 25 fixtures.
 
 **What moves at the switch, in every one of the 22 published fixtures:** `requires.agents` (`text_writer`'s version; `concept_extraction` gone from the five); each prose row's `agent.version`; the definition's hash where a row or the header carries it; `resolveHash`, `lockHash` and the record's hash. **Does not move, in the 17 fixtures with no hand edits:** any prompt's `inputHash` and `sentFormatHash` (instructions are the agent's, not the sent text); `SentBytesTests` passes unchanged for them. **In the five packages `sent-before.json` (plan-13, D13) no longer holds:** 22 agent nodes go and 12 come (8 `_choice`, 4 `_terms`), and the five `concept_context` readers' prompts take hand-written concept values (D6), so their `inputHash` moves. Task 5 replaces the five packages' entries in `sent-before.json`, and the pull request lists them. In the five packages, also: the entries, rows and hashes of every replaced and new node, `requires.kinds`, `requires.services`, `requires.detectors`, `requires.models` and `requires.operations`.
 
@@ -262,9 +262,9 @@ The sentence "You are connected to an MCP server for SNOMED concepts", the rule 
 
 ## Owner actions (not tasks)
 
-**Needed before this plan is approved (R580).** Two of the three are answered (2026-12-28); the first still waits on the other agent (`message-text-writer-version.md`).
+**Needed before this plan is approved (R580).** All three are answered (2026-12-28).
 
-1. `text_writer`'s new version number. Forward a message to the other agent: deploy `text_writer`'s new version with the instructions above and no tool, and report the number the service gave it (R489's pattern). It replaces `TEXT-WRITER-VERSION-NOT-DEPLOYED`.
+1. ~~`text_writer`'s new version number.~~ **Deployed 2026-12-28 as version 49** (`message-text-writer-version.md`), with the SHA-256 `6e0b2448ae111ae2591ad99f160eedb5377b834a2b8e9605ef0687d0870fdf73`. Version 48 is deployed and unchanged, and answered after the deploy. The deployed file was not copied into the repository; this plan's first task writes it and the hash checks it. Still the plan's first task, as the other agent left it: publishing version 49 to the public `agent-definitions` registry (`publish-agent-definition.sh`), which the agents repository's CI does.
 2. ~~The terminology reply's member names.~~ **Answered 2026-12-28:** `lookup-replies/reply-members.md`. The words of a description's `type` were given the same day (R980; R981, R982 in plan-15).
 3. ~~The cap on ids.~~ **Ruled 2026-12-28:** 25 (R976), from the measured reply for fifty ids.
 
@@ -291,7 +291,7 @@ The sentence "You are connected to an MCP server for SNOMED concepts", the rule 
 - `external/consultologist-package-format/v32/schemas/` (only if the services schema needs it), `v32/sentences.json` (D13), `v32/conformance/` (vectors for the map in its `NotHeld` mode: all held, one left out, an empty list; and one left out in the `Invalid` mode, as plan-15's)
 - The hand-written bulk-load replies of plan-15's D15 are reused; nothing new is copied from the planning folder.
 
-- [ ] **Step 1:** Edit, run each `check-v32.py`, push. Do not move a pin. Either placeholder still present (`TEXT-WRITER-VERSION-NOT-DEPLOYED`, plan-15's `MEMBERS-NOT-CONFIRMED`) is a **block**; both are owner actions 1 and 2, needed before approval (R580).
+- [ ] **Step 1:** Edit, run each `check-v32.py`, push. Do not move a pin. `definitions/text_writer@49.yaml` is written as the section above says, and its SHA-256 must be `6e0b2448ae111ae2591ad99f160eedb5377b834a2b8e9605ef0687d0870fdf73`: a different hash is a **block**. Plan-15's `MEMBERS-NOT-CONFIRMED` is gone (2026-12-28).
 - [ ] **Step 2:** Full suite here, unchanged. Nothing is committed in this repository.
 
 ### Task 2: The lookup by ids, written and not called
@@ -487,3 +487,11 @@ A reviewer who wrote neither plan read this one after its revision. Counts were 
 |---|---|
 | The across-plans read, finding 8 | The four rules are typed in plan-20 from this plan's text, since plan-20 is built first; this plan's stored rules must equal what those tests hold, and the builder compares them |
 | The other agent's replies (2026-12-28); R976, R980 | The body member is `conceptIds` and the reply is a list not in the order sent; the cap on ids in one request is 25, with two tests in place of the placeholder; two of the three blocks before approval are answered |
+
+## Revisions (2026-12-28, after the text-writer version was deployed)
+
+| Source | Change |
+|---|---|
+| The other agent's report | `<n>` is 49; the file's SHA-256 is `6e0b2448ae111ae2591ad99f160eedb5377b834a2b8e9605ef0687d0870fdf73`; the placeholder and its block are gone; the hash is the new block |
+| R983 | The 5 to 30 path's retry without a version now reaches 49; accepted, with its counts |
+| R580 | All three points needed before approval are answered |

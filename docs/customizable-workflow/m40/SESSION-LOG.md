@@ -1872,7 +1872,7 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R982. **All forty-seven
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R983. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1955,7 +1955,10 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   English and French. **R981, R982:** synonyms are English only, and a preferred term that
   is no English synonym is an invalid reply. The agent wrote the hand-written lookup
   replies (R504) and lifted plan 15's last block. Plan 19 waits only on the text-writer
-  version. Committed and pushed.
+  version. Committed and pushed. **The text-writer version is deployed** on the owner's
+  word as `test-json` version 49, SHA-256 recorded in plan 19; the planning agent read the
+  5 to 30 retry without a version first, and **R983** accepts that it now reaches 49.
+  Plans 15 and 19 have nothing left that stops approval. Committed and pushed.
 - **The advisory** (R752) was drafted in conversation on the owner's word. Opening it
   through the API was refused: the session's token lacks the permission. The owner opened
   it by hand the next day (GHSA-h7f9-8vrm-g8h3).
