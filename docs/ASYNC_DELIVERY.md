@@ -116,7 +116,9 @@ files: `src/Consultologist.Api/Email/*`, settings in
   SPF/DKIM/DMARC stamps, so the floor accepts
   `X-MS-Exchange-Organization-AuthAs: Internal` (EOP strips that header
   family from external mail — unforgeable) alongside the external
-  `dmarc=pass` / `spf=pass`+`dkim=pass` paths.
+  `dmarc=pass` path. An SPF and a DKIM pass alone are not enough: they can
+  pass for a domain other than the From address's, and only DMARC ties them
+  to it. `dmarc=bestguesspass` (no DMARC record) is not accepted.
 - **Sender matching**: normalized equality against `AppUsers.Email`
   requiring exactly one match with Active status; zero, many, or
   non-Active → silent ignore (logged; no bounce — no backscatter).
@@ -175,7 +177,7 @@ files: `src/Consultologist.Api/Email/*`, settings in
   Microsoft Graph — the Function App holds `Mail.Read`/`Mail.Send` scoped
   to that one mailbox; a Graph change notification fires on new mail.
 - **Identity**: the sender is matched to a registered account's email;
-  **DKIM/SPF verification is the floor**; the activation gate applies
+  **DMARC verification is the floor**; the activation gate applies
   (unregistered or inactive senders are ignored or bounced without
   detail).
 - **Provenance**: the email body becomes the draft; the record stamps

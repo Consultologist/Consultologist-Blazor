@@ -3,21 +3,28 @@ using System.Text.RegularExpressions;
 namespace Consultologist.Api.Email;
 
 /// <summary>
-/// The DKIM/SPF floor for email intake (#158, docs/ASYNC_DELIVERY.md §2):
+/// The authentication floor for email intake (#158, docs/ASYNC_DELIVERY.md §2):
 /// evaluated from the Authentication-Results header that Exchange Online
 /// stamps on delivery. Only the FIRST such header counts — it is the one our
 /// own receiving hop wrote; any later ones came with the message and are
 /// attacker-controllable.
+/// <para>
+/// External mail passes on <c>dmarc=pass</c> alone. DMARC passes only when SPF
+/// or DKIM passes for a domain aligned with the From address, which is the
+/// address the sender gate then matches. An SPF and a DKIM pass on their own
+/// say nothing about the From address: both can pass for a domain the sender
+/// owns while From names another. <c>dmarc=bestguesspass</c> (no DMARC record
+/// published) is not accepted either.
+/// </para>
 /// </summary>
 internal static partial class EmailAuthenticationResults
 {
     internal sealed record Verdict(string? Dmarc, string? Spf, string? Dkim, bool AuthenticatedInternal = false)
     {
+        // Spf and Dkim are kept for the rejection log only; they never pass a message.
         public bool Passes =>
             AuthenticatedInternal
-            || string.Equals(Dmarc, "pass", StringComparison.OrdinalIgnoreCase)
-            || (string.Equals(Spf, "pass", StringComparison.OrdinalIgnoreCase)
-                && string.Equals(Dkim, "pass", StringComparison.OrdinalIgnoreCase));
+            || string.Equals(Dmarc, "pass", StringComparison.OrdinalIgnoreCase);
     }
 
     [GeneratedRegex(@"\b(spf|dkim|dmarc)=([a-z0-9]+)", RegexOptions.IgnoreCase)]

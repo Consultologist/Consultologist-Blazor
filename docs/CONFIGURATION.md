@@ -400,8 +400,10 @@ Posture, in brief:
   (`X-MS-Exchange-Organization-AuthAs: Internal` — unforgeable from outside;
   EOP strips that header family from external mail, and intra-tenant mail
   carries no SPF/DKIM/DMARC stamps at all), OR the first
-  `Authentication-Results` header (our Exchange hop's) showing `dmarc=pass`
-  or `spf=pass` **and** `dkim=pass`.
+  `Authentication-Results` header (our Exchange hop's) showing `dmarc=pass`.
+  SPF and DKIM passes alone are not accepted, and neither is
+  `dmarc=bestguesspass`: a sender domain with no DMARC record cannot use email
+  intake.
 - **Sender gate**: the From address must match **exactly one** account and
   it must be `Active` — emails come from token claims and are not unique,
   so ambiguity is a rejection, never a guess. (A partition scan today; an

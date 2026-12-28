@@ -30,11 +30,43 @@ public class EmailAuthenticationResultsTests
     }
 
     [Fact]
-    public void Parse_SpfAndDkimPass_WithoutDmarc_Passes()
+    public void Parse_SpfAndDkimPass_WithoutDmarc_DoesNotPass()
     {
+        // Was a pass before: SPF and DKIM alone do not tie the message to its From address.
         var verdict = EmailAuthenticationResults.Parse("spf=pass smtp.mailfrom=x; dkim=pass header.d=x");
 
         Assert.Null(verdict.Dmarc);
+        Assert.False(verdict.Passes);
+    }
+
+    [Fact]
+    public void Parse_SpfAndDkimPassForAnotherDomain_DmarcFails_DoesNotPass()
+    {
+        // SPF and DKIM pass for the sender's own domain; From names another, so DMARC fails.
+        var verdict = EmailAuthenticationResults.Parse(
+            "spf=pass smtp.mailfrom=a.example; dkim=pass header.d=a.example; dmarc=fail header.from=clinic.example");
+
+        Assert.Equal("pass", verdict.Spf);
+        Assert.Equal("pass", verdict.Dkim);
+        Assert.False(verdict.Passes);
+    }
+
+    [Theory]
+    [InlineData("spf=pass smtp.mailfrom=clinic.example; dkim=pass header.d=clinic.example; dmarc=bestguesspass action=none header.from=clinic.example")]
+    [InlineData("spf=pass smtp.mailfrom=clinic.example; dkim=pass header.d=clinic.example; dmarc=none header.from=clinic.example")]
+    [InlineData("spf=pass smtp.mailfrom=clinic.example; dkim=pass header.d=clinic.example; dmarc=temperror header.from=clinic.example")]
+    public void Parse_DmarcOtherThanPass_DoesNotPass_EvenWithSpfAndDkim(string header)
+    {
+        Assert.False(EmailAuthenticationResults.Parse(header).Passes);
+    }
+
+    [Fact]
+    public void Parse_DmarcPassWithSpfAndDkimFailing_Passes()
+    {
+        // DMARC needs only one aligned pass; Exchange has already judged it.
+        var verdict = EmailAuthenticationResults.Parse(
+            "spf=fail smtp.mailfrom=b.example; dkim=pass header.d=clinic.example; dmarc=pass action=none header.from=clinic.example");
+
         Assert.True(verdict.Passes);
     }
 
