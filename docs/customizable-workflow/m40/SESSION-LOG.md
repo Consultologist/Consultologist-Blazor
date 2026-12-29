@@ -1939,6 +1939,10 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   owner's screenshot of the file; it did not open the file or the pull request's diff. The
   first "merged" was early (the pull request was still open, ready); the owner merged it
   after. `m40-build` does not exist on GitHub yet (404); the trigger applies once it does.
+- **The two log commits since #1624 opened as #1627** (2026-12-29, on the owner's word to
+  merge): `5d3d28b1` and `890b37cc`, docs only. At this save its checks were still running;
+  it merges once `test` and `e2e` pass (a failed `test` on #1625's flaky wait is re-run by
+  the owner).
 - **Waiting on the owner:** plan 01's list, from its third step: the install on factoryctl
   0.4.0 with `doctor` until every row passes,
   the parent issue and the three area issues, and the three `add plan`; then the plans after
