@@ -1903,6 +1903,19 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   one file. This session's token may not re-run a job (403), so the owner re-ran it, and it
   passed. The test is flaky under load; an issue for it only if it fails again. GitHub again
   deleted the remote `m40-planning` at the merge.
+- **And that entry merged as #1624** (2026-12-29, on the owner's word): `c0626b94`, merged
+  with a merge commit, `2b2bb62e`. Its first `test` run failed the same way on another
+  client render test, `LetterDetailsProfileTests.WhileAReadIsPending_TheInputsAndSaveAreDisabled(pendingRead: 3)`;
+  the owner re-ran it and it passed. `main`'s own push run of the same code had passed a
+  minute before. Read on `main`: both tests wait with bUnit's default, which is 1 second
+  (bUnit 2.8.6's documentation) and never changed in this repository; 196
+  `WaitForAssertion` calls share it, and six classes already pass their own `Settle` of 5
+  or 10 seconds. **Posted on the owner's word as #1625:** set
+  `BunitContext.DefaultWaitTimeout` once for the client render tests, to 10 seconds; tests
+  only; a check that no test relies on a JSInterop call with no result giving up after
+  1 second. The tests came from M39's #1509, which this agent does not post on; #1625 does
+  not name it. Who builds it is the owner's choice (code, so not the planning agent). Until
+  then a failed job is re-run by the owner, since this session's token may not.
 - **How the Web deploys is settled** (2026-12-28). **R984 to R986:** the workflows were
   asked of the other agent (`message-web-deploy.md`); steps 4 and 11 check Profile's two
   commits; a tab open since before step 4 keeps the old Web, and `plan-45`'s builder
