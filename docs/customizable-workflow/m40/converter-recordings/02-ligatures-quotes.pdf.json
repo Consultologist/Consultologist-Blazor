@@ -1,0 +1,701 @@
+{
+ "id": "recorded",
+ "status": "Succeeded",
+ "result": {
+  "analyzerId": "prebuilt-layout",
+  "apiVersion": "2025-11-01",
+  "createdAt": "2026-12-25T21:43:54Z",
+  "stringEncoding": "codePoint",
+  "warnings": [],
+  "contents": [
+   {
+    "path": "input1",
+    "markdown": "# Office note\n\nThe first finding was a flat, firm area on the left flank. She said, \"It does not hurt,\"\nand added that she felt 'fine' - though tired. The range was 3-5 cm; follow-up is in\n6-8 weeks. Her brother's report differs... he recalls an affliction of the official kind.\n",
+    "kind": "document",
+    "startPageNumber": 1,
+    "endPageNumber": 1,
+    "unit": "inch",
+    "pages": [
+     {
+      "pageNumber": 1,
+      "angle": 0.004220474,
+      "width": 8.5,
+      "height": 11,
+      "spans": [
+       {
+        "offset": 0,
+        "length": 279
+       }
+      ],
+      "words": [
+       {
+        "content": "Office",
+        "span": {
+         "offset": 2,
+         "length": 6
+        },
+        "confidence": 0.997,
+        "source": "D(1,0.9883,1.0473,1.7102,1.0495,1.7107,1.2826,0.9893,1.2834)"
+       },
+       {
+        "content": "note",
+        "span": {
+         "offset": 9,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.8093,1.0499,2.3844,1.0527,2.3844,1.2863,1.8097,1.2828)"
+       },
+       {
+        "content": "The",
+        "span": {
+         "offset": 15,
+         "length": 3
+        },
+        "confidence": 0.998,
+        "source": "D(1,0.98,1.4999,1.2726,1.4999,1.2731,1.7019,0.9805,1.7017)"
+       },
+       {
+        "content": "first",
+        "span": {
+         "offset": 19,
+         "length": 5
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.323,1.4999,1.6224,1.4999,1.6228,1.7021,1.3235,1.7019)"
+       },
+       {
+        "content": "finding",
+        "span": {
+         "offset": 25,
+         "length": 7
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.6694,1.4999,2.1873,1.5,2.1878,1.7024,1.6699,1.7021)"
+       },
+       {
+        "content": "was",
+        "span": {
+         "offset": 33,
+         "length": 3
+        },
+        "confidence": 0.998,
+        "source": "D(1,2.2412,1.5,2.5371,1.5,2.5375,1.7026,2.2416,1.7025)"
+       },
+       {
+        "content": "a",
+        "span": {
+         "offset": 37,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,2.5976,1.5,2.6783,1.5,2.6787,1.7027,2.598,1.7027)"
+       },
+       {
+        "content": "flat",
+        "span": {
+         "offset": 39,
+         "length": 4
+        },
+        "confidence": 0.989,
+        "source": "D(1,2.7355,1.5,2.9844,1.5,2.9847,1.7029,2.7359,1.7028)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 43,
+         "length": 1
+        },
+        "confidence": 0.998,
+        "source": "D(1,2.9878,1.5,3.0247,1.5,3.0251,1.7029,2.9881,1.7029)"
+       },
+       {
+        "content": "firm",
+        "span": {
+         "offset": 45,
+         "length": 4
+        },
+        "confidence": 0.997,
+        "source": "D(1,3.0786,1.5,3.3779,1.5001,3.3782,1.703,3.0789,1.703)"
+       },
+       {
+        "content": "area",
+        "span": {
+         "offset": 50,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,3.4384,1.5001,3.7713,1.5001,3.7716,1.703,3.4387,1.703)"
+       },
+       {
+        "content": "on",
+        "span": {
+         "offset": 55,
+         "length": 2
+        },
+        "confidence": 0.995,
+        "source": "D(1,3.8285,1.5001,4.0101,1.5002,4.0104,1.703,3.8288,1.703)"
+       },
+       {
+        "content": "the",
+        "span": {
+         "offset": 58,
+         "length": 3
+        },
+        "confidence": 0.996,
+        "source": "D(1,4.0639,1.5002,4.3128,1.5002,4.313,1.703,4.0642,1.703)"
+       },
+       {
+        "content": "left",
+        "span": {
+         "offset": 62,
+         "length": 4
+        },
+        "confidence": 0.992,
+        "source": "D(1,4.37,1.5002,4.6155,1.5003,4.6157,1.703,4.3702,1.703)"
+       },
+       {
+        "content": "flank",
+        "span": {
+         "offset": 67,
+         "length": 5
+        },
+        "confidence": 0.07,
+        "source": "D(1,4.6659,1.5003,5.0358,1.5003,5.036,1.703,4.6661,1.703)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 72,
+         "length": 1
+        },
+        "confidence": 0.772,
+        "source": "D(1,5.0426,1.5003,5.0762,1.5003,5.0764,1.703,5.0428,1.703)"
+       },
+       {
+        "content": "She",
+        "span": {
+         "offset": 74,
+         "length": 3
+        },
+        "confidence": 0.38,
+        "source": "D(1,5.1334,1.5003,5.4192,1.5004,5.4194,1.7029,5.1336,1.703)"
+       },
+       {
+        "content": "said",
+        "span": {
+         "offset": 78,
+         "length": 4
+        },
+        "confidence": 0.984,
+        "source": "D(1,5.473,1.5004,5.7757,1.5005,5.7758,1.7027,5.4732,1.7029)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 82,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,5.7892,1.5005,5.8262,1.5005,5.8263,1.7027,5.7893,1.7027)"
+       },
+       {
+        "content": "\"",
+        "span": {
+         "offset": 84,
+         "length": 1
+        },
+        "confidence": 0.989,
+        "source": "D(1,5.8867,1.5005,5.9506,1.5005,5.9507,1.7026,5.8868,1.7026)"
+       },
+       {
+        "content": "It",
+        "span": {
+         "offset": 85,
+         "length": 2
+        },
+        "confidence": 0.989,
+        "source": "D(1,5.9708,1.5005,6.0717,1.5005,6.0718,1.7025,5.9709,1.7026)"
+       },
+       {
+        "content": "does",
+        "span": {
+         "offset": 88,
+         "length": 4
+        },
+        "confidence": 0.996,
+        "source": "D(1,6.1187,1.5006,6.4752,1.5006,6.4753,1.7023,6.1188,1.7025)"
+       },
+       {
+        "content": "not",
+        "span": {
+         "offset": 93,
+         "length": 3
+        },
+        "confidence": 0.998,
+        "source": "D(1,6.5324,1.5007,6.7779,1.5007,6.7779,1.7022,6.5325,1.7023)"
+       },
+       {
+        "content": "hurt",
+        "span": {
+         "offset": 97,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,6.8351,1.5007,7.1478,1.5008,7.1478,1.7019,6.8351,1.7021)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 101,
+         "length": 1
+        },
+        "confidence": 0.995,
+        "source": "D(1,7.1445,1.5008,7.1815,1.5008,7.1815,1.7019,7.1445,1.702)"
+       },
+       {
+        "content": "\"",
+        "span": {
+         "offset": 102,
+         "length": 1
+        },
+        "confidence": 0.972,
+        "source": "D(1,7.1916,1.5008,7.2756,1.5008,7.2756,1.7019,7.1916,1.7019)"
+       },
+       {
+        "content": "and",
+        "span": {
+         "offset": 104,
+         "length": 3
+        },
+        "confidence": 0.998,
+        "source": "D(1,0.9852,1.7198,1.2628,1.7199,1.2638,1.9217,0.9862,1.9209)"
+       },
+       {
+        "content": "added",
+        "span": {
+         "offset": 108,
+         "length": 5
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.3279,1.7199,1.7939,1.72,1.7948,1.9232,1.3289,1.9219)"
+       },
+       {
+        "content": "that",
+        "span": {
+         "offset": 114,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.8522,1.72,2.1606,1.72,2.1614,1.9243,1.8531,1.9234)"
+       },
+       {
+        "content": "she",
+        "span": {
+         "offset": 119,
+         "length": 3
+        },
+        "confidence": 0.998,
+        "source": "D(1,2.212,1.7201,2.4793,1.7201,2.4801,1.9252,2.2128,1.9245)"
+       },
+       {
+        "content": "felt",
+        "span": {
+         "offset": 123,
+         "length": 4
+        },
+        "confidence": 0.989,
+        "source": "D(1,2.5341,1.7201,2.7774,1.7202,2.7782,1.9261,2.5349,1.9254)"
+       },
+       {
+        "content": "'",
+        "span": {
+         "offset": 128,
+         "length": 1
+        },
+        "confidence": 0.949,
+        "source": "D(1,2.8288,1.7202,2.8665,1.7202,2.8672,1.9264,2.8295,1.9263)"
+       },
+       {
+        "content": "fine",
+        "span": {
+         "offset": 129,
+         "length": 4
+        },
+        "confidence": 0.918,
+        "source": "D(1,2.8802,1.7202,3.1578,1.7202,3.1585,1.9272,2.8809,1.9264)"
+       },
+       {
+        "content": "'",
+        "span": {
+         "offset": 133,
+         "length": 1
+        },
+        "confidence": 0.947,
+        "source": "D(1,3.1646,1.7202,3.2058,1.7202,3.2064,1.9272,3.1653,1.9272)"
+       },
+       {
+        "content": "-",
+        "span": {
+         "offset": 135,
+         "length": 1
+        },
+        "confidence": 0.876,
+        "source": "D(1,3.264,1.7202,3.3942,1.7202,3.3949,1.9274,3.2647,1.9273)"
+       },
+       {
+        "content": "though",
+        "span": {
+         "offset": 137,
+         "length": 6
+        },
+        "confidence": 0.99,
+        "source": "D(1,3.4525,1.7202,3.9973,1.7202,3.9979,1.9281,3.4531,1.9275)"
+       },
+       {
+        "content": "tired",
+        "span": {
+         "offset": 144,
+         "length": 5
+        },
+        "confidence": 0.961,
+        "source": "D(1,4.0522,1.7202,4.3949,1.7202,4.3953,1.9286,4.0527,1.9282)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 149,
+         "length": 1
+        },
+        "confidence": 0.975,
+        "source": "D(1,4.412,1.7202,4.4463,1.7202,4.4467,1.9287,4.4125,1.9286)"
+       },
+       {
+        "content": "The",
+        "span": {
+         "offset": 151,
+         "length": 3
+        },
+        "confidence": 0.955,
+        "source": "D(1,4.4977,1.7202,4.7855,1.7202,4.7859,1.9291,4.4981,1.9287)"
+       },
+       {
+        "content": "range",
+        "span": {
+         "offset": 155,
+         "length": 5
+        },
+        "confidence": 0.988,
+        "source": "D(1,4.8438,1.7202,5.2721,1.7202,5.2725,1.9296,4.8442,1.9291)"
+       },
+       {
+        "content": "was",
+        "span": {
+         "offset": 161,
+         "length": 3
+        },
+        "confidence": 0.973,
+        "source": "D(1,5.3235,1.7202,5.6216,1.7201,5.6219,1.9294,5.3238,1.9296)"
+       },
+       {
+        "content": "3-5",
+        "span": {
+         "offset": 165,
+         "length": 3
+        },
+        "confidence": 0.878,
+        "source": "D(1,5.6765,1.7201,5.9369,1.7201,5.9371,1.9292,5.6767,1.9294)"
+       },
+       {
+        "content": "cm",
+        "span": {
+         "offset": 169,
+         "length": 2
+        },
+        "confidence": 0.878,
+        "source": "D(1,5.9917,1.7201,6.2042,1.72,6.2044,1.9291,5.992,1.9292)"
+       },
+       {
+        "content": ";",
+        "span": {
+         "offset": 171,
+         "length": 1
+        },
+        "confidence": 0.995,
+        "source": "D(1,6.2282,1.72,6.2659,1.72,6.2661,1.929,6.2284,1.9291)"
+       },
+       {
+        "content": "follow",
+        "span": {
+         "offset": 173,
+         "length": 6
+        },
+        "confidence": 0.974,
+        "source": "D(1,6.3207,1.72,6.7696,1.7199,6.7697,1.9288,6.3209,1.929)"
+       },
+       {
+        "content": "-",
+        "span": {
+         "offset": 179,
+         "length": 1
+        },
+        "confidence": 0.998,
+        "source": "D(1,6.7765,1.7199,6.8279,1.7199,6.828,1.9287,6.7766,1.9287)"
+       },
+       {
+        "content": "up",
+        "span": {
+         "offset": 180,
+         "length": 2
+        },
+        "confidence": 0.976,
+        "source": "D(1,6.8347,1.7199,7.0198,1.7198,7.0198,1.9286,6.8348,1.9287)"
+       },
+       {
+        "content": "is",
+        "span": {
+         "offset": 183,
+         "length": 2
+        },
+        "confidence": 0.939,
+        "source": "D(1,7.0746,1.7198,7.1911,1.7198,7.1911,1.9285,7.0747,1.9286)"
+       },
+       {
+        "content": "in",
+        "span": {
+         "offset": 186,
+         "length": 2
+        },
+        "confidence": 0.94,
+        "source": "D(1,7.2459,1.7198,7.4001,1.7198,7.4001,1.9284,7.246,1.9285)"
+       },
+       {
+        "content": "6-8",
+        "span": {
+         "offset": 189,
+         "length": 3
+        },
+        "confidence": 0.939,
+        "source": "D(1,0.9904,1.942,1.2586,1.942,1.2596,2.1427,0.9914,2.1422)"
+       },
+       {
+        "content": "weeks",
+        "span": {
+         "offset": 193,
+         "length": 5
+        },
+        "confidence": 0.652,
+        "source": "D(1,1.3157,1.942,1.7851,1.942,1.786,2.1437,1.3166,2.1428)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 198,
+         "length": 1
+        },
+        "confidence": 0.946,
+        "source": "D(1,1.7952,1.942,1.8287,1.942,1.8296,2.1438,1.7961,2.1438)"
+       },
+       {
+        "content": "Her",
+        "span": {
+         "offset": 200,
+         "length": 3
+        },
+        "confidence": 0.922,
+        "source": "D(1,1.8991,1.9421,2.1707,1.9421,2.1716,2.1445,1.9,2.144)"
+       },
+       {
+        "content": "brother's",
+        "span": {
+         "offset": 204,
+         "length": 9
+        },
+        "confidence": 0.976,
+        "source": "D(1,2.221,1.9421,2.9017,1.9422,2.9025,2.1459,2.2219,2.1446)"
+       },
+       {
+        "content": "report",
+        "span": {
+         "offset": 214,
+         "length": 6
+        },
+        "confidence": 0.997,
+        "source": "D(1,2.9621,1.9422,3.4215,1.9421,3.4221,2.1462,2.9628,2.146)"
+       },
+       {
+        "content": "differs",
+        "span": {
+         "offset": 221,
+         "length": 7
+        },
+        "confidence": 0.994,
+        "source": "D(1,3.4718,1.9421,3.9513,1.942,3.9518,2.146,3.4724,2.1462)"
+       },
+       {
+        "content": "...",
+        "span": {
+         "offset": 228,
+         "length": 3
+        },
+        "confidence": 0.959,
+        "source": "D(1,3.9546,1.942,4.1022,1.942,4.1027,2.146,3.9552,2.146)"
+       },
+       {
+        "content": "he",
+        "span": {
+         "offset": 232,
+         "length": 2
+        },
+        "confidence": 0.994,
+        "source": "D(1,4.1558,1.942,4.3436,1.942,4.3441,2.1459,4.1564,2.146)"
+       },
+       {
+        "content": "recalls",
+        "span": {
+         "offset": 235,
+         "length": 7
+        },
+        "confidence": 0.994,
+        "source": "D(1,4.4006,1.942,4.8902,1.9419,4.8906,2.1457,4.4011,2.1459)"
+       },
+       {
+        "content": "an",
+        "span": {
+         "offset": 243,
+         "length": 2
+        },
+        "confidence": 0.998,
+        "source": "D(1,4.9371,1.9419,5.1249,1.9418,5.1253,2.1456,4.9375,2.1457)"
+       },
+       {
+        "content": "affliction",
+        "span": {
+         "offset": 246,
+         "length": 10
+        },
+        "confidence": 0.99,
+        "source": "D(1,5.1853,1.9418,5.8358,1.9415,5.8361,2.144,5.1856,2.1456)"
+       },
+       {
+        "content": "of",
+        "span": {
+         "offset": 257,
+         "length": 2
+        },
+        "confidence": 0.99,
+        "source": "D(1,5.8962,1.9415,6.0504,1.9415,6.0506,2.1434,5.8964,2.1438)"
+       },
+       {
+        "content": "the",
+        "span": {
+         "offset": 260,
+         "length": 3
+        },
+        "confidence": 0.984,
+        "source": "D(1,6.0839,1.9414,6.3287,1.9413,6.3289,2.1427,6.0842,2.1433)"
+       },
+       {
+        "content": "official",
+        "span": {
+         "offset": 264,
+         "length": 8
+        },
+        "confidence": 0.986,
+        "source": "D(1,6.379,1.9413,6.8854,1.9411,6.8854,2.1412,6.3792,2.1426)"
+       },
+       {
+        "content": "kind",
+        "span": {
+         "offset": 273,
+         "length": 4
+        },
+        "confidence": 0.996,
+        "source": "D(1,6.9424,1.9411,7.2542,1.9409,7.2542,2.1403,6.9424,2.1411)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 277,
+         "length": 1
+        },
+        "confidence": 0.995,
+        "source": "D(1,7.2676,1.9409,7.3213,1.9409,7.3213,2.1401,7.2676,2.1402)"
+       }
+      ],
+      "lines": [
+       {
+        "content": "Office note",
+        "source": "D(1,0.9883,1.0473,2.3849,1.0501,2.3844,1.2863,0.9878,1.2834)",
+        "span": {
+         "offset": 2,
+         "length": 11
+        }
+       },
+       {
+        "content": "The first finding was a flat, firm area on the left flank. She said, \"It does not hurt,\"",
+        "source": "D(1,0.98,1.4999,7.2756,1.5003,7.2756,1.7033,0.98,1.7028)",
+        "span": {
+         "offset": 15,
+         "length": 88
+        }
+       },
+       {
+        "content": "and added that she felt 'fine' - though tired. The range was 3-5 cm; follow-up is in",
+        "source": "D(1,0.9852,1.7198,7.4001,1.7198,7.4001,1.9296,0.9852,1.9297)",
+        "span": {
+         "offset": 104,
+         "length": 84
+        }
+       },
+       {
+        "content": "6-8 weeks. Her brother's report differs... he recalls an affliction of the official kind.",
+        "source": "D(1,0.9904,1.942,7.3213,1.9409,7.3213,2.1456,0.9904,2.1467)",
+        "span": {
+         "offset": 189,
+         "length": 89
+        }
+       }
+      ]
+     }
+    ],
+    "paragraphs": [
+     {
+      "role": "title",
+      "content": "Office note",
+      "source": "D(1,0.9883,1.0473,2.3849,1.0501,2.3844,1.2863,0.9878,1.2834)",
+      "span": {
+       "offset": 0,
+       "length": 13
+      }
+     },
+     {
+      "content": "The first finding was a flat, firm area on the left flank. She said, \"It does not hurt,\" and added that she felt 'fine' - though tired. The range was 3-5 cm; follow-up is in 6-8 weeks. Her brother's report differs... he recalls an affliction of the official kind.",
+      "source": "D(1,0.98,1.4999,7.4001,1.4998,7.4002,2.1466,0.98,2.1467)",
+      "span": {
+       "offset": 15,
+       "length": 263
+      }
+     }
+    ],
+    "sections": [
+     {
+      "span": {
+       "offset": 0,
+       "length": 278
+      },
+      "elements": [
+       "/paragraphs/0",
+       "/paragraphs/1"
+      ]
+     }
+    ],
+    "analyzerId": "prebuilt-layout",
+    "mimeType": "application/pdf"
+   }
+  ]
+ },
+ "usage": {
+  "documentPagesStandard": 1
+ }
+}

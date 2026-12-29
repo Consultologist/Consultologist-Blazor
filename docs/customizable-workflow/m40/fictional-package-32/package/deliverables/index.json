@@ -1,0 +1,14 @@
+{
+  "title": "Documents for the clinic",
+  "description": null,
+  "items": [
+    "clinic_note",
+    "term_sheet"
+  ],
+  "delivery": {
+    "kinds": [
+      "pdf"
+    ],
+    "bundle": null
+  }
+}

@@ -1,0 +1,45 @@
+{
+ "items": [
+  {
+   "conceptId": "9990000111",
+   "active": true,
+   "definitionStatus": "STAND_IN",
+   "moduleId": "9990000013",
+   "effectiveTime": "20260101",
+   "fsn": {
+    "term": "Invented condition beta (disorder)",
+    "lang": "en"
+   },
+   "pt": {
+    "term": "Invented condition beta",
+    "lang": "en"
+   },
+   "id": "9990000111",
+   "idAndFsnTerm": "9990000111 | Invented condition beta (disorder) |"
+  },
+  {
+   "conceptId": "9990000218",
+   "active": true,
+   "definitionStatus": "STAND_IN",
+   "moduleId": "9990000013",
+   "effectiveTime": "20260101",
+   "fsn": {
+    "term": "Invented condition gamma (disorder)",
+    "lang": "en"
+   },
+   "pt": {
+    "term": "Invented condition gamma",
+    "lang": "en"
+   },
+   "id": "9990000218",
+   "idAndFsnTerm": "9990000218 | Invented condition gamma (disorder) |"
+  }
+ ],
+ "total": 2,
+ "limit": 5,
+ "offset": 0,
+ "searchAfter": "STAND_IN",
+ "searchAfterArray": [
+  2
+ ]
+}

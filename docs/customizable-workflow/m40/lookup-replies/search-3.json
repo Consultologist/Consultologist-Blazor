@@ -1,0 +1,62 @@
+{
+ "items": [
+  {
+   "conceptId": "9990000273",
+   "active": true,
+   "definitionStatus": "STAND_IN",
+   "moduleId": "9990000013",
+   "effectiveTime": "20260101",
+   "fsn": {
+    "term": "Invented procedure delta (procedure)",
+    "lang": "en"
+   },
+   "pt": {
+    "term": "Invented procedure delta",
+    "lang": "en"
+   },
+   "id": "9990000273",
+   "idAndFsnTerm": "9990000273 | Invented procedure delta (procedure) |"
+  },
+  {
+   "conceptId": "9990000310",
+   "active": true,
+   "definitionStatus": "STAND_IN",
+   "moduleId": "9990000013",
+   "effectiveTime": "20260101",
+   "fsn": {
+    "term": "Invented procedure epsilon (procedure)",
+    "lang": "en"
+   },
+   "pt": {
+    "term": "Invented procedure epsilon",
+    "lang": "en"
+   },
+   "id": "9990000310",
+   "idAndFsnTerm": "9990000310 | Invented procedure epsilon (procedure) |"
+  },
+  {
+   "conceptId": "9990000362",
+   "active": false,
+   "definitionStatus": "STAND_IN",
+   "moduleId": "9990000013",
+   "effectiveTime": "20260101",
+   "fsn": {
+    "term": "Invented procedure zeta (procedure)",
+    "lang": "en"
+   },
+   "pt": {
+    "term": "Invented procedure zeta",
+    "lang": "en"
+   },
+   "id": "9990000362",
+   "idAndFsnTerm": "9990000362 | Invented procedure zeta (procedure) |"
+  }
+ ],
+ "total": 3,
+ "limit": 5,
+ "offset": 0,
+ "searchAfter": "STAND_IN",
+ "searchAfterArray": [
+  3
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "items": [
+  {
+   "conceptId": "9990000406",
+   "active": true,
+   "definitionStatus": "STAND_IN",
+   "moduleId": "9990000013",
+   "effectiveTime": "20260101",
+   "fsn": {
+    "term": "Invented sign eta (finding)",
+    "lang": "en"
+   },
+   "pt": {
+    "term": "Signe inventé êta",
+    "lang": "fr"
+   },
+   "id": "9990000406",
+   "idAndFsnTerm": "9990000406 | Invented sign eta (finding) |"
+  }
+ ],
+ "total": 1,
+ "limit": 5,
+ "offset": 0,
+ "searchAfter": "STAND_IN",
+ "searchAfterArray": [
+  1
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "urn:consultologist:spec:32:dialect",
+  "title": "Note section",
+  "type": "object",
+  "description": "What one section of the clinic note is called and how long it may be.",
+  "required": [
+    "heading",
+    "max_sentences"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "heading": {
+      "type": "string",
+      "title": "Heading"
+    },
+    "max_sentences": {
+      "type": "number",
+      "title": "Most sentences",
+      "x-patientData": false
+    }
+  }
+}

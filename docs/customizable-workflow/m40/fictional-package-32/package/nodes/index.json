@@ -1,0 +1,15 @@
+{
+  "title": "Nodes",
+  "description": null,
+  "items": [
+    "letter_findings",
+    "mentions_medication",
+    "key_points",
+    "term_lookups",
+    "coded_terms",
+    "sections",
+    "note_body",
+    "greeting",
+    "closing_route"
+  ]
+}

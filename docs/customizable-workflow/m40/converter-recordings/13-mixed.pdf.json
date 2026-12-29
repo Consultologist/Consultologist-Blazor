@@ -1,0 +1,1947 @@
+{
+ "id": "recorded",
+ "status": "Succeeded",
+ "result": {
+  "analyzerId": "prebuilt-layout",
+  "apiVersion": "2025-11-01",
+  "createdAt": "2026-12-25T21:45:18Z",
+  "stringEncoding": "codePoint",
+  "warnings": [],
+  "contents": [
+   {
+    "path": "input1",
+    "markdown": "# Referral summary\n\nPage one has a text layer. Ms Ilse Marrow, an invented patient, was referred for a second\nopinion on her knee.\n\nThe scanned page that follows is the referring letter.\n\n<!-- PageBreak -->\n\n\n## Rheumatology clinic letter\n\nMrs Odalys Venn, an invented patient aged 58, was seen on 3 March 2027 for review of joint pain in both hands. Morning stiffness lasts about forty minutes.\nShe takes methotrexate 15 mg once a week and folic acid 5 mg on the other six days. No new swelling was found today.\n\n\n<table>\n<tr>\n<th>Test</th>\n<th>Result</th>\n<th>Range</th>\n</tr>\n<tr>\n<td>CRP</td>\n<td>12 mg/L</td>\n<td>0 to 5</td>\n</tr>\n<tr>\n<td>ESR</td>\n<td>28 mm/h</td>\n<td>0 to 20</td>\n</tr>\n<tr>\n<td>Hb</td>\n<td>131 g/L</td>\n<td>120 to 160</td>\n</tr>\n</table>\n\n\n<!-- PageBreak -->\n\n\n# Assessment\n\nPage three has a text layer again. The knee is stable and no operation is advised.\n",
+    "kind": "document",
+    "startPageNumber": 1,
+    "endPageNumber": 3,
+    "unit": "inch",
+    "pages": [
+     {
+      "pageNumber": 1,
+      "angle": -0.0036,
+      "width": 8.25,
+      "height": 11.6806,
+      "spans": [
+       {
+        "offset": 0,
+        "length": 208
+       }
+      ],
+      "words": [
+       {
+        "content": "Referral",
+        "span": {
+         "offset": 2,
+         "length": 8
+        },
+        "confidence": 0.995,
+        "source": "D(1,0.9255,1.0676,1.8303,1.0747,1.8268,1.3385,0.9225,1.325)"
+       },
+       {
+        "content": "summary",
+        "span": {
+         "offset": 11,
+         "length": 7
+        },
+        "confidence": 0.996,
+        "source": "D(1,1.8949,1.0754,2.9246,1.0901,2.9205,1.3547,1.8914,1.3395)"
+       },
+       {
+        "content": "Page",
+        "span": {
+         "offset": 20,
+         "length": 4
+        },
+        "confidence": 0.994,
+        "source": "D(1,0.9285,1.5704,1.2558,1.5698,1.2567,1.7691,0.9295,1.7694)"
+       },
+       {
+        "content": "one",
+        "span": {
+         "offset": 25,
+         "length": 3
+        },
+        "confidence": 0.994,
+        "source": "D(1,1.3021,1.5697,1.5368,1.5692,1.5377,1.7688,1.303,1.7691)"
+       },
+       {
+        "content": "has",
+        "span": {
+         "offset": 29,
+         "length": 3
+        },
+        "confidence": 0.985,
+        "source": "D(1,1.5764,1.5691,1.7946,1.5687,1.7955,1.7686,1.5773,1.7688)"
+       },
+       {
+        "content": "a",
+        "span": {
+         "offset": 33,
+         "length": 1
+        },
+        "confidence": 0.986,
+        "source": "D(1,1.8442,1.5686,1.9136,1.5684,1.9144,1.7685,1.845,1.7686)"
+       },
+       {
+        "content": "text",
+        "span": {
+         "offset": 35,
+         "length": 4
+        },
+        "confidence": 0.946,
+        "source": "D(1,1.9566,1.5683,2.2111,1.5678,2.2119,1.7682,1.9574,1.7685)"
+       },
+       {
+        "content": "layer",
+        "span": {
+         "offset": 40,
+         "length": 5
+        },
+        "confidence": 0.716,
+        "source": "D(1,2.2574,1.5677,2.5879,1.567,2.5887,1.7678,2.2582,1.7682)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 45,
+         "length": 1
+        },
+        "confidence": 0.876,
+        "source": "D(1,2.5879,1.567,2.621,1.567,2.6217,1.7678,2.5887,1.7678)"
+       },
+       {
+        "content": "Ms",
+        "span": {
+         "offset": 47,
+         "length": 2
+        },
+        "confidence": 0.703,
+        "source": "D(1,2.6607,1.5669,2.8689,1.5665,2.8696,1.7676,2.6614,1.7678)"
+       },
+       {
+        "content": "Ilse",
+        "span": {
+         "offset": 50,
+         "length": 4
+        },
+        "confidence": 0.924,
+        "source": "D(1,2.9185,1.5664,3.1466,1.5662,3.1472,1.7672,2.9192,1.7675)"
+       },
+       {
+        "content": "Marrow",
+        "span": {
+         "offset": 55,
+         "length": 6
+        },
+        "confidence": 0.983,
+        "source": "D(1,3.1896,1.5662,3.735,1.5658,3.7355,1.7663,3.1902,1.7671)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 61,
+         "length": 1
+        },
+        "confidence": 0.996,
+        "source": "D(1,3.7251,1.5658,3.7614,1.5658,3.762,1.7662,3.7256,1.7663)"
+       },
+       {
+        "content": "an",
+        "span": {
+         "offset": 63,
+         "length": 2
+        },
+        "confidence": 0.996,
+        "source": "D(1,3.8077,1.5657,3.9664,1.5656,3.9669,1.7659,3.8082,1.7662)"
+       },
+       {
+        "content": "invented",
+        "span": {
+         "offset": 66,
+         "length": 8
+        },
+        "confidence": 0.993,
+        "source": "D(1,4.0094,1.5656,4.5746,1.5652,4.575,1.765,4.0098,1.7658)"
+       },
+       {
+        "content": "patient",
+        "span": {
+         "offset": 75,
+         "length": 7
+        },
+        "confidence": 0.995,
+        "source": "D(1,4.6143,1.5651,5.0738,1.565,5.0741,1.7641,4.6147,1.7649)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 82,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,5.0705,1.565,5.1035,1.565,5.1038,1.764,5.0708,1.7641)"
+       },
+       {
+        "content": "was",
+        "span": {
+         "offset": 84,
+         "length": 3
+        },
+        "confidence": 0.996,
+        "source": "D(1,5.1465,1.5651,5.4043,1.5652,5.4046,1.7634,5.1468,1.7639)"
+       },
+       {
+        "content": "referred",
+        "span": {
+         "offset": 88,
+         "length": 8
+        },
+        "confidence": 0.967,
+        "source": "D(1,5.4506,1.5652,5.9894,1.5655,5.9896,1.7621,5.4508,1.7633)"
+       },
+       {
+        "content": "for",
+        "span": {
+         "offset": 97,
+         "length": 3
+        },
+        "confidence": 0.942,
+        "source": "D(1,6.0258,1.5656,6.2208,1.5657,6.2209,1.7616,6.0259,1.7621)"
+       },
+       {
+        "content": "a",
+        "span": {
+         "offset": 101,
+         "length": 1
+        },
+        "confidence": 0.967,
+        "source": "D(1,6.2572,1.5657,6.3299,1.5657,6.33,1.7614,6.2573,1.7616)"
+       },
+       {
+        "content": "second",
+        "span": {
+         "offset": 103,
+         "length": 6
+        },
+        "confidence": 0.898,
+        "source": "D(1,6.3696,1.5657,6.8522,1.566,6.8522,1.7603,6.3696,1.7613)"
+       },
+       {
+        "content": "opinion",
+        "span": {
+         "offset": 110,
+         "length": 7
+        },
+        "confidence": 0.997,
+        "source": "D(1,0.9331,1.8045,1.4446,1.8007,1.4459,1.9899,0.9351,1.9955)"
+       },
+       {
+        "content": "on",
+        "span": {
+         "offset": 118,
+         "length": 2
+        },
+        "confidence": 0.995,
+        "source": "D(1,1.4862,1.8005,1.6492,1.7996,1.6502,1.9887,1.4874,1.9896)"
+       },
+       {
+        "content": "her",
+        "span": {
+         "offset": 121,
+         "length": 3
+        },
+        "confidence": 0.982,
+        "source": "D(1,1.6908,1.7994,1.9114,1.7983,1.912,1.9875,1.6917,1.9884)"
+       },
+       {
+        "content": "knee",
+        "span": {
+         "offset": 125,
+         "length": 4
+        },
+        "confidence": 0.985,
+        "source": "D(1,1.9466,1.7982,2.2567,1.7972,2.2568,1.9874,1.9471,1.9875)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 129,
+         "length": 1
+        },
+        "confidence": 0.998,
+        "source": "D(1,2.2663,1.7972,2.3143,1.7971,2.3143,1.9874,2.2664,1.9874)"
+       },
+       {
+        "content": "The",
+        "span": {
+         "offset": 132,
+         "length": 3
+        },
+        "confidence": 0.991,
+        "source": "D(1,0.93,2.2017,1.1949,2.2014,1.1953,2.404,0.9305,2.4038)"
+       },
+       {
+        "content": "scanned",
+        "span": {
+         "offset": 136,
+         "length": 7
+        },
+        "confidence": 0.957,
+        "source": "D(1,1.239,2.2013,1.7721,2.2005,1.7725,2.4044,1.2395,2.404)"
+       },
+       {
+        "content": "page",
+        "span": {
+         "offset": 144,
+         "length": 4
+        },
+        "confidence": 0.977,
+        "source": "D(1,1.8095,2.2004,2.1252,2.2,2.1256,2.4047,1.8098,2.4045)"
+       },
+       {
+        "content": "that",
+        "span": {
+         "offset": 149,
+         "length": 4
+        },
+        "confidence": 0.956,
+        "source": "D(1,2.166,2.2,2.424,2.2001,2.4243,2.4047,2.1663,2.4047)"
+       },
+       {
+        "content": "follows",
+        "span": {
+         "offset": 154,
+         "length": 7
+        },
+        "confidence": 0.932,
+        "source": "D(1,2.4614,2.2001,2.9571,2.2002,2.9573,2.4046,2.4617,2.4047)"
+       },
+       {
+        "content": "is",
+        "span": {
+         "offset": 162,
+         "length": 2
+        },
+        "confidence": 0.938,
+        "source": "D(1,3.0081,2.2002,3.1099,2.2002,3.1101,2.4046,3.0083,2.4046)"
+       },
+       {
+        "content": "the",
+        "span": {
+         "offset": 165,
+         "length": 3
+        },
+        "confidence": 0.841,
+        "source": "D(1,3.1541,2.2003,3.3578,2.2005,3.3579,2.4045,3.1542,2.4046)"
+       },
+       {
+        "content": "referring",
+        "span": {
+         "offset": 169,
+         "length": 9
+        },
+        "confidence": 0.88,
+        "source": "D(1,3.4019,2.2006,3.9826,2.2017,3.9826,2.404,3.4021,2.4045)"
+       },
+       {
+        "content": "letter",
+        "span": {
+         "offset": 179,
+         "length": 6
+        },
+        "confidence": 0.943,
+        "source": "D(1,4.0267,2.2018,4.3696,2.2025,4.3696,2.4036,4.0267,2.4039)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 185,
+         "length": 1
+        },
+        "confidence": 0.995,
+        "source": "D(1,4.3662,2.2025,4.407,2.2025,4.407,2.4036,4.3662,2.4036)"
+       }
+      ],
+      "lines": [
+       {
+        "content": "Referral summary",
+        "source": "D(1,0.9256,1.0665,2.9246,1.0894,2.9206,1.3548,0.9217,1.3251)",
+        "span": {
+         "offset": 2,
+         "length": 16
+        }
+       },
+       {
+        "content": "Page one has a text layer. Ms Ilse Marrow, an invented patient, was referred for a second",
+        "source": "D(1,0.9285,1.5683,6.8522,1.5627,6.8522,1.7638,0.9287,1.7694)",
+        "span": {
+         "offset": 20,
+         "length": 89
+        }
+       },
+       {
+        "content": "opinion on her knee.",
+        "source": "D(1,0.9331,1.8037,2.3143,1.7966,2.3154,1.9874,0.9342,1.9955)",
+        "span": {
+         "offset": 110,
+         "length": 20
+        }
+       },
+       {
+        "content": "The scanned page that follows is the referring letter.",
+        "source": "D(1,0.93,2.2001,4.407,2.1999,4.407,2.4045,0.9301,2.4048)",
+        "span": {
+         "offset": 132,
+         "length": 54
+        }
+       }
+      ]
+     },
+     {
+      "pageNumber": 2,
+      "angle": 0,
+      "width": 8.25,
+      "height": 11.6806,
+      "spans": [
+       {
+        "offset": 208,
+        "length": 577
+       }
+      ],
+      "words": [
+       {
+        "content": "Rheumatology",
+        "span": {
+         "offset": 212,
+         "length": 12
+        },
+        "confidence": 0.997,
+        "source": "D(2,1.3283,1.3131,2.1095,1.3139,2.1095,1.4479,1.3283,1.4491)"
+       },
+       {
+        "content": "clinic",
+        "span": {
+         "offset": 225,
+         "length": 6
+        },
+        "confidence": 0.995,
+        "source": "D(2,2.1367,1.3139,2.4197,1.3139,2.4197,1.4481,2.1367,1.4479)"
+       },
+       {
+        "content": "letter",
+        "span": {
+         "offset": 232,
+         "length": 6
+        },
+        "confidence": 0.995,
+        "source": "D(2,2.4492,1.3139,2.7413,1.3139,2.7413,1.4486,2.4492,1.4481)"
+       },
+       {
+        "content": "Mrs",
+        "span": {
+         "offset": 240,
+         "length": 3
+        },
+        "confidence": 0.995,
+        "source": "D(2,1.3304,1.5512,1.4693,1.5511,1.4702,1.6647,1.3314,1.6646)"
+       },
+       {
+        "content": "Odalys",
+        "span": {
+         "offset": 244,
+         "length": 6
+        },
+        "confidence": 0.995,
+        "source": "D(2,1.4864,1.5511,1.7242,1.5511,1.7251,1.6649,1.4874,1.6647)"
+       },
+       {
+        "content": "Venn",
+        "span": {
+         "offset": 251,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(2,1.7394,1.551,1.9107,1.551,1.9116,1.665,1.7404,1.6649)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 255,
+         "length": 1
+        },
+        "confidence": 0.994,
+        "source": "D(2,1.9145,1.551,1.9335,1.551,1.9344,1.665,1.9154,1.665)"
+       },
+       {
+        "content": "an",
+        "span": {
+         "offset": 257,
+         "length": 2
+        },
+        "confidence": 0.998,
+        "source": "D(2,1.9506,1.551,2.0286,1.5509,2.0295,1.6651,1.9515,1.665)"
+       },
+       {
+        "content": "invented",
+        "span": {
+         "offset": 260,
+         "length": 8
+        },
+        "confidence": 0.995,
+        "source": "D(2,2.0515,1.5509,2.3331,1.5508,2.3339,1.6653,2.0523,1.6651)"
+       },
+       {
+        "content": "patient",
+        "span": {
+         "offset": 269,
+         "length": 7
+        },
+        "confidence": 0.998,
+        "source": "D(2,2.3502,1.5508,2.5785,1.5508,2.5793,1.6655,2.351,1.6653)"
+       },
+       {
+        "content": "aged",
+        "span": {
+         "offset": 277,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(2,2.5976,1.5507,2.7536,1.5507,2.7543,1.6656,2.5983,1.6655)"
+       },
+       {
+        "content": "58",
+        "span": {
+         "offset": 282,
+         "length": 2
+        },
+        "confidence": 0.997,
+        "source": "D(2,2.7707,1.5507,2.8601,1.5507,2.8608,1.6657,2.7714,1.6656)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 284,
+         "length": 1
+        },
+        "confidence": 0.991,
+        "source": "D(2,2.8563,1.5507,2.8773,1.5507,2.878,1.6657,2.857,1.6657)"
+       },
+       {
+        "content": "was",
+        "span": {
+         "offset": 286,
+         "length": 3
+        },
+        "confidence": 0.998,
+        "source": "D(2,2.8944,1.5506,3.0257,1.5506,3.0263,1.6658,2.8951,1.6657)"
+       },
+       {
+        "content": "seen",
+        "span": {
+         "offset": 290,
+         "length": 4
+        },
+        "confidence": 0.996,
+        "source": "D(2,3.0428,1.5506,3.1931,1.5506,3.1938,1.6658,3.0435,1.6658)"
+       },
+       {
+        "content": "on",
+        "span": {
+         "offset": 295,
+         "length": 2
+        },
+        "confidence": 0.972,
+        "source": "D(2,3.214,1.5506,3.2978,1.5506,3.2984,1.6658,3.2147,1.6658)"
+       },
+       {
+        "content": "3",
+        "span": {
+         "offset": 298,
+         "length": 1
+        },
+        "confidence": 0.912,
+        "source": "D(2,3.3149,1.5506,3.3586,1.5506,3.3593,1.6658,3.3155,1.6658)"
+       },
+       {
+        "content": "March",
+        "span": {
+         "offset": 300,
+         "length": 5
+        },
+        "confidence": 0.861,
+        "source": "D(2,3.3796,1.5506,3.5965,1.5505,3.5971,1.6658,3.3802,1.6658)"
+       },
+       {
+        "content": "2027",
+        "span": {
+         "offset": 306,
+         "length": 4
+        },
+        "confidence": 0.953,
+        "source": "D(2,3.6098,1.5505,3.7772,1.5505,3.7778,1.6658,3.6104,1.6658)"
+       },
+       {
+        "content": "for",
+        "span": {
+         "offset": 311,
+         "length": 3
+        },
+        "confidence": 0.991,
+        "source": "D(2,3.8001,1.5505,3.8952,1.5505,3.8957,1.6658,3.8006,1.6658)"
+       },
+       {
+        "content": "review",
+        "span": {
+         "offset": 315,
+         "length": 6
+        },
+        "confidence": 0.996,
+        "source": "D(2,3.9123,1.5505,4.1369,1.5505,4.1373,1.6658,3.9128,1.6658)"
+       },
+       {
+        "content": "of",
+        "span": {
+         "offset": 322,
+         "length": 2
+        },
+        "confidence": 0.999,
+        "source": "D(2,4.1559,1.5505,4.232,1.5505,4.2324,1.6658,4.1563,1.6658)"
+       },
+       {
+        "content": "joint",
+        "span": {
+         "offset": 325,
+         "length": 5
+        },
+        "confidence": 0.998,
+        "source": "D(2,4.2358,1.5505,4.4013,1.5505,4.4017,1.6658,4.2362,1.6658)"
+       },
+       {
+        "content": "pain",
+        "span": {
+         "offset": 331,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(2,4.4147,1.5505,4.5574,1.5505,4.5577,1.6658,4.4151,1.6658)"
+       },
+       {
+        "content": "in",
+        "span": {
+         "offset": 336,
+         "length": 2
+        },
+        "confidence": 0.998,
+        "source": "D(2,4.584,1.5505,4.6449,1.5505,4.6452,1.6658,4.5844,1.6658)"
+       },
+       {
+        "content": "both",
+        "span": {
+         "offset": 339,
+         "length": 4
+        },
+        "confidence": 0.99,
+        "source": "D(2,4.662,1.5505,4.8142,1.5505,4.8146,1.6657,4.6624,1.6658)"
+       },
+       {
+        "content": "hands",
+        "span": {
+         "offset": 344,
+         "length": 5
+        },
+        "confidence": 0.206,
+        "source": "D(2,4.8352,1.5505,5.0292,1.5505,5.0295,1.6656,4.8355,1.6657)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 349,
+         "length": 1
+        },
+        "confidence": 0.743,
+        "source": "D(2,5.0235,1.5505,5.0425,1.5505,5.0428,1.6656,5.0238,1.6656)"
+       },
+       {
+        "content": "Morning",
+        "span": {
+         "offset": 351,
+         "length": 7
+        },
+        "confidence": 0.554,
+        "source": "D(2,5.0711,1.5505,5.3565,1.5506,5.3567,1.6653,5.0714,1.6655)"
+       },
+       {
+        "content": "stiffness",
+        "span": {
+         "offset": 359,
+         "length": 9
+        },
+        "confidence": 0.992,
+        "source": "D(2,5.3698,1.5506,5.6438,1.5506,5.644,1.6651,5.37,1.6653)"
+       },
+       {
+        "content": "lasts",
+        "span": {
+         "offset": 369,
+         "length": 5
+        },
+        "confidence": 0.999,
+        "source": "D(2,5.6647,1.5506,5.8151,1.5506,5.8152,1.665,5.6649,1.6651)"
+       },
+       {
+        "content": "about",
+        "span": {
+         "offset": 375,
+         "length": 5
+        },
+        "confidence": 0.999,
+        "source": "D(2,5.8303,1.5506,6.0186,1.5507,6.0187,1.6648,5.8304,1.665)"
+       },
+       {
+        "content": "forty",
+        "span": {
+         "offset": 381,
+         "length": 5
+        },
+        "confidence": 0.997,
+        "source": "D(2,6.0377,1.5507,6.2051,1.5507,6.2052,1.6647,6.0378,1.6648)"
+       },
+       {
+        "content": "minutes",
+        "span": {
+         "offset": 387,
+         "length": 7
+        },
+        "confidence": 0.949,
+        "source": "D(2,6.2127,1.5507,6.4791,1.5508,6.4791,1.6645,6.2128,1.6647)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 394,
+         "length": 1
+        },
+        "confidence": 0.986,
+        "source": "D(2,6.4791,1.5508,6.5057,1.5508,6.5057,1.6644,6.4791,1.6645)"
+       },
+       {
+        "content": "She",
+        "span": {
+         "offset": 396,
+         "length": 3
+        },
+        "confidence": 0.994,
+        "source": "D(2,1.3304,1.7429,1.4623,1.7428,1.4643,1.8583,1.3324,1.858)"
+       },
+       {
+        "content": "takes",
+        "span": {
+         "offset": 400,
+         "length": 5
+        },
+        "confidence": 0.997,
+        "source": "D(2,1.48,1.7428,1.6475,1.7428,1.6493,1.8586,1.482,1.8583)"
+       },
+       {
+        "content": "methotrexate",
+        "span": {
+         "offset": 406,
+         "length": 12
+        },
+        "confidence": 0.978,
+        "source": "D(2,1.6672,1.7428,2.1025,1.7427,2.1041,1.8595,1.669,1.8587)"
+       },
+       {
+        "content": "15",
+        "span": {
+         "offset": 419,
+         "length": 2
+        },
+        "confidence": 0.913,
+        "source": "D(2,2.1241,1.7427,2.2049,1.7427,2.2065,1.8597,2.1258,1.8595)"
+       },
+       {
+        "content": "mg",
+        "span": {
+         "offset": 422,
+         "length": 2
+        },
+        "confidence": 0.901,
+        "source": "D(2,2.2246,1.7427,2.329,1.7426,2.3305,1.8599,2.2262,1.8597)"
+       },
+       {
+        "content": "once",
+        "span": {
+         "offset": 425,
+         "length": 4
+        },
+        "confidence": 0.964,
+        "source": "D(2,2.3467,1.7426,2.5063,1.7426,2.5077,1.8603,2.3482,1.86)"
+       },
+       {
+        "content": "a",
+        "span": {
+         "offset": 430,
+         "length": 1
+        },
+        "confidence": 0.991,
+        "source": "D(2,2.524,1.7426,2.5634,1.7426,2.5648,1.8604,2.5254,1.8603)"
+       },
+       {
+        "content": "week",
+        "span": {
+         "offset": 432,
+         "length": 4
+        },
+        "confidence": 0.983,
+        "source": "D(2,2.5811,1.7426,2.7584,1.7426,2.7597,1.8606,2.5825,1.8604)"
+       },
+       {
+        "content": "and",
+        "span": {
+         "offset": 437,
+         "length": 3
+        },
+        "confidence": 0.996,
+        "source": "D(2,2.7741,1.7425,2.8943,1.7425,2.8955,1.8608,2.7754,1.8607)"
+       },
+       {
+        "content": "folic",
+        "span": {
+         "offset": 441,
+         "length": 5
+        },
+        "confidence": 0.985,
+        "source": "D(2,2.916,1.7425,3.0676,1.7425,3.0688,1.8609,2.9172,1.8608)"
+       },
+       {
+        "content": "acid",
+        "span": {
+         "offset": 447,
+         "length": 4
+        },
+        "confidence": 0.913,
+        "source": "D(2,3.0834,1.7425,3.2232,1.7425,3.2243,1.8611,3.0845,1.8609)"
+       },
+       {
+        "content": "5",
+        "span": {
+         "offset": 452,
+         "length": 1
+        },
+        "confidence": 0.831,
+        "source": "D(2,3.239,1.7425,3.2863,1.7425,3.2873,1.8611,3.24,1.8611)"
+       },
+       {
+        "content": "mg",
+        "span": {
+         "offset": 454,
+         "length": 2
+        },
+        "confidence": 0.716,
+        "source": "D(2,3.302,1.7425,3.4123,1.7425,3.4133,1.8612,3.303,1.8611)"
+       },
+       {
+        "content": "on",
+        "span": {
+         "offset": 457,
+         "length": 2
+        },
+        "confidence": 0.948,
+        "source": "D(2,3.4261,1.7425,3.5128,1.7425,3.5137,1.8613,3.4271,1.8612)"
+       },
+       {
+        "content": "the",
+        "span": {
+         "offset": 460,
+         "length": 3
+        },
+        "confidence": 0.958,
+        "source": "D(2,3.5325,1.7425,3.6329,1.7425,3.6338,1.8614,3.5334,1.8613)"
+       },
+       {
+        "content": "other",
+        "span": {
+         "offset": 464,
+         "length": 5
+        },
+        "confidence": 0.968,
+        "source": "D(2,3.6526,1.7425,3.8279,1.7425,3.8287,1.8616,3.6535,1.8614)"
+       },
+       {
+        "content": "six",
+        "span": {
+         "offset": 470,
+         "length": 3
+        },
+        "confidence": 0.983,
+        "source": "D(2,3.8437,1.7425,3.9441,1.7425,3.9448,1.8617,3.8444,1.8616)"
+       },
+       {
+        "content": "days",
+        "span": {
+         "offset": 474,
+         "length": 4
+        },
+        "confidence": 0.858,
+        "source": "D(2,3.9599,1.7425,4.1135,1.7425,4.1141,1.8617,3.9606,1.8617)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 478,
+         "length": 1
+        },
+        "confidence": 0.922,
+        "source": "D(2,4.1155,1.7425,4.1352,1.7425,4.1358,1.8617,4.1161,1.8617)"
+       },
+       {
+        "content": "No",
+        "span": {
+         "offset": 480,
+         "length": 2
+        },
+        "confidence": 0.901,
+        "source": "D(2,4.1529,1.7425,4.2554,1.7425,4.2559,1.8617,4.1535,1.8617)"
+       },
+       {
+        "content": "new",
+        "span": {
+         "offset": 483,
+         "length": 3
+        },
+        "confidence": 0.972,
+        "source": "D(2,4.2731,1.7425,4.4149,1.7425,4.4154,1.8617,4.2736,1.8617)"
+       },
+       {
+        "content": "swelling",
+        "span": {
+         "offset": 487,
+         "length": 8
+        },
+        "confidence": 0.97,
+        "source": "D(2,4.4287,1.7425,4.7143,1.7425,4.7146,1.8616,4.4291,1.8617)"
+       },
+       {
+        "content": "was",
+        "span": {
+         "offset": 496,
+         "length": 3
+        },
+        "confidence": 0.995,
+        "source": "D(2,4.7281,1.7425,4.862,1.7425,4.8622,1.8616,4.7284,1.8616)"
+       },
+       {
+        "content": "found",
+        "span": {
+         "offset": 500,
+         "length": 5
+        },
+        "confidence": 0.989,
+        "source": "D(2,4.8778,1.7425,5.0728,1.7426,5.0729,1.8616,4.878,1.8616)"
+       },
+       {
+        "content": "today",
+        "span": {
+         "offset": 506,
+         "length": 5
+        },
+        "confidence": 0.987,
+        "source": "D(2,5.0885,1.7426,5.2776,1.7426,5.2776,1.8616,5.0886,1.8616)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 511,
+         "length": 1
+        },
+        "confidence": 0.99,
+        "source": "D(2,5.2717,1.7426,5.3013,1.7426,5.3013,1.8616,5.2717,1.8616)"
+       },
+       {
+        "content": "Test",
+        "span": {
+         "offset": 532,
+         "length": 4
+        },
+        "confidence": 0.999,
+        "source": "D(2,1.3867,1.9838,1.5459,1.9835,1.5459,2.0676,1.3867,2.0674)"
+       },
+       {
+        "content": "Result",
+        "span": {
+         "offset": 546,
+         "length": 6
+        },
+        "confidence": 0.997,
+        "source": "D(2,1.6546,1.9817,1.8994,1.9818,1.8994,2.0703,1.6546,2.0703)"
+       },
+       {
+        "content": "Range",
+        "span": {
+         "offset": 562,
+         "length": 5
+        },
+        "confidence": 0.999,
+        "source": "D(2,2.0645,1.9835,2.3062,1.985,2.3062,2.0789,2.0645,2.0789)"
+       },
+       {
+        "content": "CRP",
+        "span": {
+         "offset": 588,
+         "length": 3
+        },
+        "confidence": 0.994,
+        "source": "D(2,1.3817,2.1386,1.5489,2.1373,1.5489,2.2224,1.3817,2.2216)"
+       },
+       {
+        "content": "12",
+        "span": {
+         "offset": 601,
+         "length": 2
+        },
+        "confidence": 0.975,
+        "source": "D(2,1.6274,2.1371,1.7118,2.1383,1.7118,2.2375,1.6274,2.2369)"
+       },
+       {
+        "content": "mg",
+        "span": {
+         "offset": 604,
+         "length": 2
+        },
+        "confidence": 0.963,
+        "source": "D(2,1.7283,2.1385,1.8375,2.1388,1.8375,2.2382,1.7283,2.2376)"
+       },
+       {
+        "content": "/",
+        "span": {
+         "offset": 606,
+         "length": 1
+        },
+        "confidence": 0.999,
+        "source": "D(2,1.8275,2.1389,1.8656,2.1386,1.8656,2.2384,1.8275,2.2382)"
+       },
+       {
+        "content": "L",
+        "span": {
+         "offset": 607,
+         "length": 1
+        },
+        "confidence": 0.996,
+        "source": "D(2,1.8556,2.1387,1.9185,2.1383,1.9185,2.2386,1.8556,2.2383)"
+       },
+       {
+        "content": "0",
+        "span": {
+         "offset": 618,
+         "length": 1
+        },
+        "confidence": 0.98,
+        "source": "D(2,2.0031,2.1388,2.0514,2.1392,2.0514,2.2266,2.0031,2.2272)"
+       },
+       {
+        "content": "to",
+        "span": {
+         "offset": 620,
+         "length": 2
+        },
+        "confidence": 0.99,
+        "source": "D(2,2.0655,2.1393,2.1394,2.1392,2.1394,2.2264,2.0655,2.2264)"
+       },
+       {
+        "content": "5",
+        "span": {
+         "offset": 623,
+         "length": 1
+        },
+        "confidence": 0.991,
+        "source": "D(2,2.155,2.139,2.2075,2.1384,2.2075,2.2276,2.155,2.2267)"
+       },
+       {
+        "content": "ESR",
+        "span": {
+         "offset": 645,
+         "length": 3
+        },
+        "confidence": 0.997,
+        "source": "D(2,1.3807,2.2952,1.5449,2.298,1.5449,2.3857,1.3807,2.3868)"
+       },
+       {
+        "content": "28",
+        "span": {
+         "offset": 658,
+         "length": 2
+        },
+        "confidence": 0.971,
+        "source": "D(2,1.6214,2.2983,1.7118,2.2958,1.7118,2.3849,1.6214,2.3859)"
+       },
+       {
+        "content": "mm",
+        "span": {
+         "offset": 661,
+         "length": 2
+        },
+        "confidence": 0.986,
+        "source": "D(2,1.7281,2.2954,1.8555,2.2961,1.8555,2.3855,1.7281,2.3848)"
+       },
+       {
+        "content": "/",
+        "span": {
+         "offset": 663,
+         "length": 1
+        },
+        "confidence": 0.999,
+        "source": "D(2,1.8496,2.296,1.891,2.2971,1.891,2.386,1.8496,2.3854)"
+       },
+       {
+        "content": "h",
+        "span": {
+         "offset": 664,
+         "length": 1
+        },
+        "confidence": 0.993,
+        "source": "D(2,1.8777,2.2967,1.9296,2.2981,1.9296,2.3866,1.8777,2.3858)"
+       },
+       {
+        "content": "0",
+        "span": {
+         "offset": 675,
+         "length": 1
+        },
+        "confidence": 0.952,
+        "source": "D(2,2.0061,2.2956,2.0529,2.2958,2.0529,2.387,2.0061,2.3869)"
+       },
+       {
+        "content": "to",
+        "span": {
+         "offset": 677,
+         "length": 2
+        },
+        "confidence": 0.995,
+        "source": "D(2,2.065,2.2958,2.1345,2.2959,2.1345,2.3872,2.065,2.387)"
+       },
+       {
+        "content": "20",
+        "span": {
+         "offset": 680,
+         "length": 2
+        },
+        "confidence": 0.994,
+        "source": "D(2,2.1481,2.296,2.2478,2.2961,2.2478,2.3873,2.1481,2.3872)"
+       },
+       {
+        "content": "Hb",
+        "span": {
+         "offset": 703,
+         "length": 2
+        },
+        "confidence": 0.979,
+        "source": "D(2,1.3807,2.4607,1.4935,2.4632,1.4935,2.5452,1.3807,2.5441)"
+       },
+       {
+        "content": "131",
+        "span": {
+         "offset": 715,
+         "length": 3
+        },
+        "confidence": 0.974,
+        "source": "D(2,1.6254,2.4614,1.7455,2.4618,1.7455,2.5583,1.6254,2.5561)"
+       },
+       {
+        "content": "g",
+        "span": {
+         "offset": 719,
+         "length": 1
+        },
+        "confidence": 0.956,
+        "source": "D(2,1.7655,2.4618,1.8139,2.4619,1.8139,2.5587,1.7655,2.5585)"
+       },
+       {
+        "content": "/",
+        "span": {
+         "offset": 720,
+         "length": 1
+        },
+        "confidence": 0.998,
+        "source": "D(2,1.8006,2.4619,1.8406,2.4619,1.8406,2.5586,1.8006,2.5588)"
+       },
+       {
+        "content": "L",
+        "span": {
+         "offset": 721,
+         "length": 1
+        },
+        "confidence": 0.992,
+        "source": "D(2,1.8306,2.4619,1.8923,2.462,1.8923,2.5584,1.8306,2.5587)"
+       },
+       {
+        "content": "120",
+        "span": {
+         "offset": 732,
+         "length": 3
+        },
+        "confidence": 0.991,
+        "source": "D(2,2.0081,2.4644,2.1335,2.4634,2.1335,2.5524,2.0081,2.5522)"
+       },
+       {
+        "content": "to",
+        "span": {
+         "offset": 736,
+         "length": 2
+        },
+        "confidence": 0.992,
+        "source": "D(2,2.1501,2.4634,2.2181,2.4632,2.2181,2.5523,2.1501,2.5523)"
+       },
+       {
+        "content": "160",
+        "span": {
+         "offset": 739,
+         "length": 3
+        },
+        "confidence": 0.995,
+        "source": "D(2,2.2392,2.4632,2.3707,2.4636,2.3707,2.5521,2.2392,2.5523)"
+       }
+      ],
+      "lines": [
+       {
+        "content": "Rheumatology clinic letter",
+        "source": "D(2,1.3283,1.3131,2.7413,1.3131,2.7413,1.4491,1.3283,1.4491)",
+        "span": {
+         "offset": 212,
+         "length": 26
+        }
+       },
+       {
+        "content": "Mrs Odalys Venn, an invented patient aged 58, was seen on 3 March 2027 for review of joint pain in both hands. Morning stiffness lasts about forty minutes.",
+        "source": "D(2,1.3304,1.5505,6.5057,1.5504,6.5057,1.6657,1.3304,1.6658)",
+        "span": {
+         "offset": 240,
+         "length": 155
+        }
+       },
+       {
+        "content": "She takes methotrexate 15 mg once a week and folic acid 5 mg on the other six days. No new swelling was found today.",
+        "source": "D(2,1.3304,1.7425,5.3013,1.7425,5.3013,1.8617,1.3304,1.8617)",
+        "span": {
+         "offset": 396,
+         "length": 116
+        }
+       },
+       {
+        "content": "Test",
+        "source": "D(2,1.3866,1.9837,1.5459,1.9835,1.546,2.0676,1.3867,2.0678)",
+        "span": {
+         "offset": 532,
+         "length": 4
+        }
+       },
+       {
+        "content": "Result",
+        "source": "D(2,1.6546,1.9813,1.8994,1.9813,1.8994,2.0703,1.6546,2.0703)",
+        "span": {
+         "offset": 546,
+         "length": 6
+        }
+       },
+       {
+        "content": "Range",
+        "source": "D(2,2.0645,1.9832,2.3062,1.9832,2.3062,2.0789,2.0645,2.0789)",
+        "span": {
+         "offset": 562,
+         "length": 5
+        }
+       },
+       {
+        "content": "CRP",
+        "source": "D(2,1.3811,2.1386,1.5489,2.1373,1.5496,2.2242,1.3817,2.2256)",
+        "span": {
+         "offset": 588,
+         "length": 3
+        }
+       },
+       {
+        "content": "12 mg/L",
+        "source": "D(2,1.6274,2.1371,1.9189,2.1383,1.9185,2.2386,1.627,2.2373)",
+        "span": {
+         "offset": 601,
+         "length": 7
+        }
+       },
+       {
+        "content": "0 to 5",
+        "source": "D(2,2.0031,2.1384,2.2075,2.1384,2.2075,2.2276,2.0031,2.2276)",
+        "span": {
+         "offset": 618,
+         "length": 6
+        }
+       },
+       {
+        "content": "ESR",
+        "source": "D(2,1.3807,2.2952,1.5451,2.2957,1.5449,2.3872,1.3807,2.3868)",
+        "span": {
+         "offset": 645,
+         "length": 3
+        }
+       },
+       {
+        "content": "28 mm/h",
+        "source": "D(2,1.6214,2.2949,1.9298,2.2956,1.9296,2.3866,1.6212,2.3859)",
+        "span": {
+         "offset": 658,
+         "length": 7
+        }
+       },
+       {
+        "content": "0 to 20",
+        "source": "D(2,2.0061,2.2956,2.2479,2.2961,2.2478,2.3874,2.0059,2.387)",
+        "span": {
+         "offset": 675,
+         "length": 7
+        }
+       },
+       {
+        "content": "Hb",
+        "source": "D(2,1.3807,2.4605,1.4935,2.4605,1.4935,2.5459,1.3807,2.5459)",
+        "span": {
+         "offset": 703,
+         "length": 2
+        }
+       },
+       {
+        "content": "131 g/L",
+        "source": "D(2,1.6254,2.4614,1.8925,2.462,1.8923,2.559,1.6252,2.5584)",
+        "span": {
+         "offset": 715,
+         "length": 7
+        }
+       },
+       {
+        "content": "120 to 160",
+        "source": "D(2,2.0081,2.4633,2.3707,2.4631,2.3707,2.5522,2.0081,2.5524)",
+        "span": {
+         "offset": 732,
+         "length": 10
+        }
+       }
+      ]
+     },
+     {
+      "pageNumber": 3,
+      "angle": 0.0629495,
+      "width": 8.25,
+      "height": 11.6806,
+      "spans": [
+       {
+        "offset": 785,
+        "length": 98
+       }
+      ],
+      "words": [
+       {
+        "content": "Assessment",
+        "span": {
+         "offset": 788,
+         "length": 10
+        },
+        "confidence": 0.998,
+        "source": "D(3,0.9336,1.0597,1.9094,1.0608,1.9094,1.2414,0.9341,1.2385)"
+       },
+       {
+        "content": "Page",
+        "span": {
+         "offset": 800,
+         "length": 4
+        },
+        "confidence": 0.991,
+        "source": "D(3,0.9285,1.4874,1.2522,1.4866,1.2532,1.6872,0.9295,1.6878)"
+       },
+       {
+        "content": "three",
+        "span": {
+         "offset": 805,
+         "length": 5
+        },
+        "confidence": 0.983,
+        "source": "D(3,1.2956,1.4865,1.6227,1.4858,1.6235,1.6866,1.2966,1.6872)"
+       },
+       {
+        "content": "has",
+        "span": {
+         "offset": 811,
+         "length": 3
+        },
+        "confidence": 0.985,
+        "source": "D(3,1.6661,1.4857,1.883,1.4852,1.8838,1.6862,1.6669,1.6865)"
+       },
+       {
+        "content": "a",
+        "span": {
+         "offset": 815,
+         "length": 1
+        },
+        "confidence": 0.989,
+        "source": "D(3,1.933,1.4851,2.0031,1.4849,2.0039,1.686,1.9338,1.6861)"
+       },
+       {
+        "content": "text",
+        "span": {
+         "offset": 817,
+         "length": 4
+        },
+        "confidence": 0.936,
+        "source": "D(3,2.0465,1.4848,2.3001,1.4843,2.3009,1.6855,2.0473,1.6859)"
+       },
+       {
+        "content": "layer",
+        "span": {
+         "offset": 822,
+         "length": 5
+        },
+        "confidence": 0.935,
+        "source": "D(3,2.3402,1.4842,2.6772,1.4834,2.6779,1.6849,2.3409,1.6854)"
+       },
+       {
+        "content": "again",
+        "span": {
+         "offset": 828,
+         "length": 5
+        },
+        "confidence": 0.5,
+        "source": "D(3,2.7139,1.4833,3.071,1.4828,3.0716,1.6842,2.7146,1.6848)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 833,
+         "length": 1
+        },
+        "confidence": 0.912,
+        "source": "D(3,3.0744,1.4828,3.1077,1.4827,3.1083,1.6842,3.075,1.6842)"
+       },
+       {
+        "content": "The",
+        "span": {
+         "offset": 835,
+         "length": 3
+        },
+        "confidence": 0.657,
+        "source": "D(3,3.1511,1.4826,3.4114,1.4822,3.412,1.6837,3.1517,1.6841)"
+       },
+       {
+        "content": "knee",
+        "span": {
+         "offset": 839,
+         "length": 4
+        },
+        "confidence": 0.93,
+        "source": "D(3,3.4481,1.4822,3.7652,1.4817,3.7656,1.6831,3.4487,1.6836)"
+       },
+       {
+        "content": "is",
+        "span": {
+         "offset": 844,
+         "length": 2
+        },
+        "confidence": 0.981,
+        "source": "D(3,3.8186,1.4816,3.922,1.4814,3.9224,1.6828,3.819,1.683)"
+       },
+       {
+        "content": "stable",
+        "span": {
+         "offset": 847,
+         "length": 6
+        },
+        "confidence": 0.967,
+        "source": "D(3,3.9721,1.4813,4.3659,1.4807,4.3662,1.6821,3.9725,1.6827)"
+       },
+       {
+        "content": "and",
+        "span": {
+         "offset": 854,
+         "length": 3
+        },
+        "confidence": 0.984,
+        "source": "D(3,4.4092,1.4807,4.6462,1.4804,4.6465,1.6816,4.4096,1.682)"
+       },
+       {
+        "content": "no",
+        "span": {
+         "offset": 858,
+         "length": 2
+        },
+        "confidence": 0.968,
+        "source": "D(3,4.6862,1.4804,4.8497,1.4802,4.85,1.6813,4.6865,1.6816)"
+       },
+       {
+        "content": "operation",
+        "span": {
+         "offset": 861,
+         "length": 9
+        },
+        "confidence": 0.885,
+        "source": "D(3,4.8965,1.4802,5.5239,1.4796,5.524,1.6802,4.8967,1.6812)"
+       },
+       {
+        "content": "is",
+        "span": {
+         "offset": 871,
+         "length": 2
+        },
+        "confidence": 0.972,
+        "source": "D(3,5.5639,1.4796,5.6707,1.4795,5.6708,1.6799,5.564,1.6801)"
+       },
+       {
+        "content": "advised",
+        "span": {
+         "offset": 874,
+         "length": 7
+        },
+        "confidence": 0.935,
+        "source": "D(3,5.7174,1.4795,6.2247,1.479,6.2247,1.679,5.7175,1.6798)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 881,
+         "length": 1
+        },
+        "confidence": 0.992,
+        "source": "D(3,6.2247,1.479,6.2681,1.479,6.2681,1.6789,6.2247,1.679)"
+       }
+      ],
+      "lines": [
+       {
+        "content": "Assessment",
+        "source": "D(3,0.9336,1.0596,1.9096,1.0607,1.9094,1.2419,0.9334,1.2408)",
+        "span": {
+         "offset": 788,
+         "length": 10
+        }
+       },
+       {
+        "content": "Page three has a text layer again. The knee is stable and no operation is advised.",
+        "source": "D(3,0.9285,1.4863,6.2681,1.4775,6.2684,1.679,0.9289,1.6878)",
+        "span": {
+         "offset": 800,
+         "length": 82
+        }
+       }
+      ]
+     }
+    ],
+    "paragraphs": [
+     {
+      "role": "title",
+      "content": "Referral summary",
+      "source": "D(1,0.9256,1.0598,2.9246,1.0894,2.9206,1.3548,0.9217,1.3251)",
+      "span": {
+       "offset": 0,
+       "length": 18
+      }
+     },
+     {
+      "content": "Page one has a text layer. Ms Ilse Marrow, an invented patient, was referred for a second opinion on her knee.",
+      "source": "D(1,0.9285,1.5683,6.8522,1.5627,6.8526,1.99,0.9289,1.9955)",
+      "span": {
+       "offset": 20,
+       "length": 110
+      }
+     },
+     {
+      "content": "The scanned page that follows is the referring letter.",
+      "source": "D(1,0.93,2.2001,4.407,2.1999,4.407,2.4045,0.9301,2.4048)",
+      "span": {
+       "offset": 132,
+       "length": 54
+      }
+     },
+     {
+      "role": "sectionHeading",
+      "content": "Rheumatology clinic letter",
+      "source": "D(2,1.3283,1.3131,2.7413,1.3131,2.7413,1.4491,1.3283,1.4491)",
+      "span": {
+       "offset": 209,
+       "length": 29
+      }
+     },
+     {
+      "content": "Mrs Odalys Venn, an invented patient aged 58, was seen on 3 March 2027 for review of joint pain in both hands. Morning stiffness lasts about forty minutes. She takes methotrexate 15 mg once a week and folic acid 5 mg on the other six days. No new swelling was found today.",
+      "source": "D(2,1.3303,1.5505,6.5057,1.5504,6.5057,1.8617,1.3304,1.8619)",
+      "span": {
+       "offset": 240,
+       "length": 272
+      }
+     },
+     {
+      "content": "Test",
+      "source": "D(2,1.3867,1.9836,1.5459,1.9835,1.5459,2.0676,1.3867,2.0677)",
+      "span": {
+       "offset": 532,
+       "length": 4
+      }
+     },
+     {
+      "content": "Result",
+      "source": "D(2,1.6546,1.9817,1.8994,1.9818,1.8994,2.0704,1.6546,2.0703)",
+      "span": {
+       "offset": 546,
+       "length": 6
+      }
+     },
+     {
+      "content": "Range",
+      "source": "D(2,2.0645,1.9835,2.3065,1.9843,2.3062,2.0796,2.0642,2.0789)",
+      "span": {
+       "offset": 562,
+       "length": 5
+      }
+     },
+     {
+      "content": "CRP",
+      "source": "D(2,1.3816,2.1376,1.5489,2.1373,1.549,2.2224,1.3817,2.2227)",
+      "span": {
+       "offset": 588,
+       "length": 3
+      }
+     },
+     {
+      "content": "12 mg/L",
+      "source": "D(2,1.6274,2.1371,1.9189,2.1383,1.9185,2.2386,1.627,2.2374)",
+      "span": {
+       "offset": 601,
+       "length": 7
+      }
+     },
+     {
+      "content": "0 to 5",
+      "source": "D(2,2.0031,2.1385,2.2075,2.1384,2.2075,2.2276,2.0031,2.2277)",
+      "span": {
+       "offset": 618,
+       "length": 6
+      }
+     },
+     {
+      "content": "ESR",
+      "source": "D(2,1.3807,2.2952,1.5453,2.2961,1.5449,2.3876,1.3802,2.3868)",
+      "span": {
+       "offset": 645,
+       "length": 3
+      }
+     },
+     {
+      "content": "28 mm/h",
+      "source": "D(2,1.6215,2.2912,1.9314,2.2977,1.9294,2.3924,1.6196,2.3859)",
+      "span": {
+       "offset": 658,
+       "length": 7
+      }
+     },
+     {
+      "content": "0 to 20",
+      "source": "D(2,2.0061,2.2956,2.248,2.2961,2.2478,2.3874,2.0059,2.3869)",
+      "span": {
+       "offset": 675,
+       "length": 7
+      }
+     },
+     {
+      "content": "Hb",
+      "source": "D(2,1.3807,2.4607,1.4948,2.4625,1.4935,2.5459,1.3794,2.5441)",
+      "span": {
+       "offset": 703,
+       "length": 2
+      }
+     },
+     {
+      "content": "131 g/L",
+      "source": "D(2,1.6254,2.4609,1.8927,2.462,1.8923,2.5591,1.6251,2.5581)",
+      "span": {
+       "offset": 715,
+       "length": 7
+      }
+     },
+     {
+      "content": "120 to 160",
+      "source": "D(2,2.008,2.4635,2.3707,2.463,2.3708,2.5521,2.0081,2.5526)",
+      "span": {
+       "offset": 732,
+       "length": 10
+      }
+     },
+     {
+      "role": "sectionHeading",
+      "content": "Assessment",
+      "source": "D(3,0.9336,1.0596,1.9096,1.0607,1.9094,1.2419,0.9334,1.2408)",
+      "span": {
+       "offset": 786,
+       "length": 12
+      }
+     },
+     {
+      "content": "Page three has a text layer again. The knee is stable and no operation is advised.",
+      "source": "D(3,0.9285,1.4863,6.2681,1.4775,6.2684,1.679,0.9289,1.6878)",
+      "span": {
+       "offset": 800,
+       "length": 82
+      }
+     }
+    ],
+    "sections": [
+     {
+      "span": {
+       "offset": 0,
+       "length": 882
+      },
+      "elements": [
+       "/sections/1",
+       "/sections/3"
+      ]
+     },
+     {
+      "span": {
+       "offset": 0,
+       "length": 762
+      },
+      "elements": [
+       "/paragraphs/0",
+       "/paragraphs/1",
+       "/paragraphs/2",
+       "/sections/2"
+      ]
+     },
+     {
+      "span": {
+       "offset": 209,
+       "length": 553
+      },
+      "elements": [
+       "/paragraphs/3",
+       "/paragraphs/4",
+       "/tables/0"
+      ]
+     },
+     {
+      "span": {
+       "offset": 786,
+       "length": 96
+      },
+      "elements": [
+       "/paragraphs/17",
+       "/paragraphs/18"
+      ]
+     }
+    ],
+    "tables": [
+     {
+      "rowCount": 4,
+      "columnCount": 3,
+      "cells": [
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Test",
+        "source": "D(2,1.3411,1.9441,1.5835,1.9439,1.5833,2.1048,1.3408,2.105)",
+        "span": {
+         "offset": 532,
+         "length": 4
+        },
+        "elements": [
+         "/paragraphs/5"
+        ]
+       },
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Result",
+        "source": "D(2,1.5835,1.9439,1.9686,1.944,1.9685,2.1049,1.5833,2.1048)",
+        "span": {
+         "offset": 546,
+         "length": 6
+        },
+        "elements": [
+         "/paragraphs/6"
+        ]
+       },
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Range",
+        "source": "D(2,1.9686,1.944,2.4067,1.9442,2.4064,2.1052,1.9685,2.1049)",
+        "span": {
+         "offset": 562,
+         "length": 5
+        },
+        "elements": [
+         "/paragraphs/7"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "CRP",
+        "source": "D(2,1.3408,2.105,1.5833,2.1048,1.5832,2.2646,1.3408,2.2648)",
+        "span": {
+         "offset": 588,
+         "length": 3
+        },
+        "elements": [
+         "/paragraphs/8"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "12 mg/L",
+        "source": "D(2,1.5833,2.1048,1.9685,2.1049,1.9684,2.2647,1.5832,2.2646)",
+        "span": {
+         "offset": 601,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/9"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "0 to 5",
+        "source": "D(2,1.9685,2.1049,2.4064,2.1052,2.4066,2.2649,1.9684,2.2647)",
+        "span": {
+         "offset": 618,
+         "length": 6
+        },
+        "elements": [
+         "/paragraphs/10"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "ESR",
+        "source": "D(2,1.3408,2.2648,1.5832,2.2646,1.5831,2.4281,1.3408,2.4284)",
+        "span": {
+         "offset": 645,
+         "length": 3
+        },
+        "elements": [
+         "/paragraphs/11"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "28 mm/h",
+        "source": "D(2,1.5832,2.2646,1.9684,2.2647,1.9684,2.4283,1.5831,2.4281)",
+        "span": {
+         "offset": 658,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/12"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "0 to 20",
+        "source": "D(2,1.9684,2.2647,2.4066,2.2649,2.4066,2.4284,1.9684,2.4283)",
+        "span": {
+         "offset": 675,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/13"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Hb",
+        "source": "D(2,1.3408,2.4284,1.5831,2.4281,1.5833,2.5878,1.3408,2.5879)",
+        "span": {
+         "offset": 703,
+         "length": 2
+        },
+        "elements": [
+         "/paragraphs/14"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "131 g/L",
+        "source": "D(2,1.5831,2.4281,1.9684,2.4283,1.9686,2.5878,1.5833,2.5878)",
+        "span": {
+         "offset": 715,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/15"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "120 to 160",
+        "source": "D(2,1.9684,2.4283,2.4066,2.4284,2.4067,2.588,1.9686,2.5878)",
+        "span": {
+         "offset": 732,
+         "length": 10
+        },
+        "elements": [
+         "/paragraphs/16"
+        ]
+       }
+      ],
+      "source": "D(2,1.3173,1.9249,2.3868,1.9163,2.3948,2.5879,1.3263,2.595)",
+      "span": {
+       "offset": 515,
+       "length": 247
+      }
+     }
+    ],
+    "analyzerId": "prebuilt-layout",
+    "mimeType": "application/pdf"
+   }
+  ]
+ },
+ "usage": {
+  "documentPagesStandard": 3
+ }
+}

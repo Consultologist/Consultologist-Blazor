@@ -1,0 +1,44 @@
+{
+  "kind": "case",
+  "producer": "computed",
+  "title": "Opening line by kind of visit",
+  "description": null,
+  "format": {
+    "$ref": "markdown",
+    "x-layout": "block"
+  },
+  "if": null,
+  "alwaysRun": null,
+  "expect": {
+    "reproducible": true,
+    "reads": {}
+  },
+  "dependsOn": {
+    "model": false,
+    "run": false,
+    "profile": false
+  },
+  "case": "input.visit_kind.value",
+  "branches": [
+    {
+      "values": [
+        "new_patient"
+      ],
+      "nodes": [
+        "intro_new"
+      ],
+      "returns": "node.greeting.intro_new"
+    },
+    {
+      "values": [
+        "follow_up",
+        "phone_review"
+      ],
+      "nodes": [
+        "intro_return"
+      ],
+      "returns": "node.greeting.intro_return"
+    }
+  ],
+  "else": null
+}

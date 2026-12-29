@@ -1,0 +1,65 @@
+[
+ {
+  "conceptId": "9990000084",
+  "active": true,
+  "definitionStatus": "STAND_IN",
+  "moduleId": "9990000013",
+  "effectiveTime": "20260101",
+  "released": true,
+  "releasedEffectiveTime": 20260101,
+  "fsn": {
+   "term": "Invented sign alpha (finding)",
+   "lang": "en"
+  },
+  "pt": {
+   "term": "Invented sign alpha",
+   "lang": "en"
+  },
+  "descriptions": [
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000097",
+    "term": "Invented sign alpha (finding)",
+    "conceptId": "9990000084",
+    "typeId": "9990000021",
+    "acceptabilityMap": {
+     "9990000055": "PREFERRED",
+     "9990000066": "PREFERRED"
+    },
+    "type": "FSN",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000107",
+    "term": "Invented sign alpha",
+    "conceptId": "9990000084",
+    "typeId": "9990000032",
+    "acceptabilityMap": {
+     "9990000055": "PREFERRED",
+     "9990000066": "PREFERRED"
+    },
+    "type": "SYNONYM",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   }
+  ],
+  "relationships": [],
+  "classAxioms": [],
+  "gciAxioms": [],
+  "alternateIdentifiers": [],
+  "annotations": [],
+  "validationResults": []
+ }
+]

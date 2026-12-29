@@ -1,0 +1,101 @@
+[
+ {
+  "conceptId": "9990000406",
+  "active": true,
+  "definitionStatus": "STAND_IN",
+  "moduleId": "9990000013",
+  "effectiveTime": "20260101",
+  "released": true,
+  "releasedEffectiveTime": 20260101,
+  "fsn": {
+   "term": "Invented sign eta (finding)",
+   "lang": "en"
+  },
+  "pt": {
+   "term": "Signe inventé êta",
+   "lang": "fr"
+  },
+  "descriptions": [
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000415",
+    "term": "Invented sign eta (finding)",
+    "conceptId": "9990000406",
+    "typeId": "9990000021",
+    "acceptabilityMap": {
+     "9990000055": "PREFERRED",
+     "9990000066": "PREFERRED"
+    },
+    "type": "FSN",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000423",
+    "term": "Signe inventé êta (constatation)",
+    "conceptId": "9990000406",
+    "typeId": "9990000021",
+    "acceptabilityMap": {
+     "9990000078": "PREFERRED"
+    },
+    "type": "FSN",
+    "lang": "fr",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000434",
+    "term": "Invented sign eta",
+    "conceptId": "9990000406",
+    "typeId": "9990000032",
+    "acceptabilityMap": {
+     "9990000055": "PREFERRED",
+     "9990000066": "PREFERRED"
+    },
+    "type": "SYNONYM",
+    "lang": "en",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   },
+   {
+    "active": true,
+    "moduleId": "9990000013",
+    "released": true,
+    "releasedEffectiveTime": 20260101,
+    "descriptionId": "9990000447",
+    "term": "Signe inventé êta",
+    "conceptId": "9990000406",
+    "typeId": "9990000032",
+    "acceptabilityMap": {
+     "9990000078": "PREFERRED"
+    },
+    "type": "SYNONYM",
+    "lang": "fr",
+    "caseSignificance": "STAND_IN",
+    "effectiveTime": "20260101",
+    "inactivationIndicator": "STAND_IN"
+   }
+  ],
+  "relationships": [],
+  "classAxioms": [],
+  "gciAxioms": [],
+  "alternateIdentifiers": [],
+  "annotations": [],
+  "validationResults": []
+ }
+]

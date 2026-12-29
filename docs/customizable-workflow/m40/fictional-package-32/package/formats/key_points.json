@@ -1,0 +1,36 @@
+{
+  "$schema": "urn:consultologist:spec:32:dialect",
+  "title": "Key points",
+  "type": "object",
+  "description": "A short summary of the letter, the terms it names, and the words that say so.",
+  "required": [
+    "summary",
+    "terms",
+    "evidence"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "summary": {
+      "$ref": "plaintext",
+      "title": "Summary"
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Terms to look up"
+    },
+    "evidence": {
+      "anyOf": [
+        {
+          "$ref": "evidence"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Quotes"
+    }
+  }
+}

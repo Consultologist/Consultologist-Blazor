@@ -52,6 +52,8 @@ What is already fixed, from Milestone 39 (read on `m39-build`):
   same versions is a fault, and under a new service version it is an expected change. A service
   read becomes `false` if the converter slice's check over days shows the service varies under
   one version.
+  **Amended:** an extraction is `true` by rule (round 11); if that check shows the service
+  varies, the owner is asked again (`package-questions.md`, P27).
 - **An agent node may be `true`,** when the author expects the same output every time. It is the
   author's claim, with nothing further required at publish; the record marks it as claimed, and a
   verifier that re-runs it treats a difference as a fault. This replaces 31's rule that an agent
@@ -241,6 +243,8 @@ written and no sampling), and a transformation after the reading is a `computed`
 - **`reproducible` is `true`,** as for extraction: the same text and model version are expected
   to give the same findings, and the row records the version. A hosted service becomes `false`
   if the measurement shows it varies under one version.
+  **Amended:** on a `detect` node the author writes `reproducible` (round 11;
+  `package-questions.md`, P27).
 
 ### The measuring half, step one: Text Analytics for health (2026-12-02)
 
@@ -533,6 +537,8 @@ node read. So #1441 adds no producer on the model's side and no `x-evidence` val
 - **`reproducible` is the author's to set on a `retrieve` node** (the owner, replacing the
   recommendation that it is never claimed): most services return the same reply for the same
   version and edition.
+  **Amended:** it is `true` by rule on a `retrieve` node (round 11; `package-questions.md`,
+  P27), and the edition is pinned by the service's catalogue entry (P24).
 - **An agent node that quotes a retrieved value is `grounded`,** and `source` may name a text
   member inside a value it read, for example `"node.guideline.value.passages[2].text"`. The
   promise is unchanged: the quote was found, not that it supports the claim.
@@ -715,8 +721,12 @@ Decided by the owner:
 - **A `detect` or `retrieve` row carries the same `binding` object as an agent row:** `detector`
   and `service` are `{ name, version, binding }`, with `binding` `{ format, producer, via }` and
   `via` always `"format"`. History shows the route the same way for all three.
+  **Amended:** round 10 removed `bindings.json` and dropped `via` from `resolve.json` and
+  `lock.json`. What the row's `binding` holds after that is not ruled; it is slice 5's, with
+  the record.
 - **The rename to `{ name, version }` is made only in the 32 folder.** `agents/v32/` gets its own
-  `bindings.json`, `agents.json`, `detectors.json` and `services.json`; `spec-versions.json`
+  `bindings.json`, `agents.json`, `detectors.json` and `services.json` (**amended:** no
+  `bindings.json`; round 10 removed it at 32); `spec-versions.json`
   gains `"32": "v32"`; the engine reads each folder with that version's reader, and the 31 folder
   and reader stay as built. Versions are integers in a row and written as a key in the
   definition files, as in `agents.json`.
@@ -874,7 +884,8 @@ Settled with the owner. #1416 stays open as the design's issue; its two measurem
 
 - **A classifier is a `generated` node whose format is a flat object** (its members are leaves,
   none an object or a list) **with at least one closed leaf** (boolean, enum, constant), any
-  other leaf being text. `judgement`, a package's `{ value: enum }` and "enum with a reason" are
+  other leaf being text. **Amended** (`package-questions.md`, P1): a `quoted` judgement is a
+  classifier too; the format has at most the one `evidence` member. `judgement`, a package's `{ value: enum }` and "enum with a reason" are
   classifiers. A drafting node and a hand-written combined node are not.
 - **`judgement`'s `answer` becomes `boolean | null` at 32.** `null` means the text does not
   settle the question, and the format's description says so. This replaces the `judgement`
@@ -914,6 +925,10 @@ nodes/suits_note_type.md
   refused: Node 'suits_note_type' places input.note_type in its question, and that input can be
   unset. Either make the input required, or add to the node's if: { "!==": [ ... , null ] }
 ```
+
+**Amended on 2026-12-18** (`names.md`, H32): the chosen choice's title is read after `.value`,
+so the example's placement is `{{ input.note_type.value.title }}` at 32. The example above is
+left as it was written.
 
 ### The switch: publish combines classifiers
 
@@ -978,6 +993,9 @@ node.standards.decisions:7        the call: status, tokens, retries, whole-outpu
 - **Migration to 32:** the building agent proposes each classifier's `question`, split out of its
   body, as a change in the packages repository for the owner to approve and merge. The migration
   tool moves nothing by guesswork. Two classifiers exist today.
+  **Amended** (`migration-round.md`, A2 and A10): the rewriter moves a hand-wired classifier
+  into its macro with the body unchanged, and the `question` is a hand edit the agent makes
+  and records.
 
 **Not checked:** how History keeps a closed input's value for life (it waits for #1448's round).
 
@@ -1013,7 +1031,8 @@ Settled with the owner. #1445 is closed as not planned; the work is #1601.
 - **No record of tool calls is built in the meantime,** and no condition is written down: all
   text today is test data (the owner).
 - **`test-json` loses its tool at 32,** as a new agent version.
-- **A node whose agent has a tool is refused `reproducible: true`** on any leaf.
+- **A node whose agent has a tool is refused `reproducible: true`** on any leaf. (Still in
+  force beside round 11: `package-questions.md`, P28.)
 - **Once the four nodes are replaced, the agents catalogue refuses any agent definition with
   tools.**
 
@@ -1143,7 +1162,7 @@ practice for every round (the owner, critique point 7).
 
 ### `using`: every node names what answers it (point 4)
 
-This replaces round 6's "a service is bound as a detector is" and the ruling of 2026-12-08 "one
+This replaces round 4's "a service is bound as a detector is" (first written here as round 6's) and the ruling of 2026-12-08 "one
 detector or service per format", and it reverses #1385 (a node cannot name an agent).
 
 - **`agent`, `detect` and `retrieve` nodes share one member, provisionally `using`,** which
@@ -1171,7 +1190,8 @@ detector or service per format", and it reverses #1385 (a node cannot name an ag
   the producers a model serves, in its new form). A node on a package's own format writes
   `"using": "custom-json"`, and so does the combined classifier call of round 8. The agent
   marked this the largest catalogue change of the round, to be looked at again before it is
-  planned.
+  planned. **Amended:** catalogue entry names follow the case rule, so `custom_json`,
+  `judgement_strict` and the like (`package-questions.md`, P33).
 - **`via` is dropped from `resolve.json` and `lock.json`.** It recorded which route found a
   binding, and there is one route now. The reserved value `"producer"` (#1479) goes with it.
 - **The migration from 31 writes `using` on every agent node** from the 31 bindings, with no
@@ -1217,6 +1237,148 @@ detector or service per format", and it reverses #1385 (a node cannot name an ag
   measured: whether matching on the hit's term gives the same matches as the measured run,
   which read every description of the top five concepts.
 
+## Round 11 (2026-12-17): models and reproducibility (#1602, #1466, #1478)
+
+Settled with the owner in two rounds of questions. It amends round 7 and #1596 where it says so.
+Posted on #1602, #1466, #1478 and #1596 on the owner's word (2026-12-17).
+
+### Facts found first
+
+- **No agent definition holds a decoding setting.** The five files hold a model name, a reasoning
+  effort, instructions and a schema; none has a temperature or a seed (the agents repository).
+- **The record does not keep the model.** An agent row names the agent and its version (31
+  part 08 § 4.1). The service reports the model on every reply, and that is not stored.
+- **A hosted model cannot promise the same output.** Microsoft's documentation says of `seed`
+  that "Determinism isn't guaranteed" and that variation is "not uncommon" even with the same
+  seed and backend fingerprint.
+- **A hosted model version does not last.** A deployment can opt out of automatic upgrades, but
+  when the version is retired "the deployment stops accepting requests". "Years apart" needs
+  weights that are kept.
+- **`bindings.json` is the only place that names an agent's version** (`test-json` at 48).
+  `agents.json` is keyed by name and then version and can list several.
+- **Up to 30 the rerun verdict was an enum written as text** (`pass`, `fail`,
+  `no-reproducible-stages`); at 31 it is `null` for every job (`ConsultGenerationState.cs`).
+- **Not checked:** which open-weight models will be used, how repeatable each is on fixed
+  software and hardware, and which inference servers report a digest of what they loaded.
+
+### The models catalogue (#1602)
+
+- **32 adds `models.json` to the agents catalogue.** Each agent entry and each detector entry
+  names an entry in it, closed-weight ones included. A `retrieve` service names none: it has no
+  model (round 10).
+- **A definition names the model's id only.** The entry's version is fixed for a package when it
+  is published, through `lock.json`. A published package version keeps the model it was
+  published with. The row records the model entry's name and version beside the agent's.
+- **The model entry holds** what identifies the model and how it is run: open or closed weight,
+  the weights' hash and source, the quantisation, the inference software and its version.
+- **The agent definition holds** how the agent uses it: instructions, schema, reasoning effort,
+  decoding settings, a seed.
+- **The health text service** gets an entry marked closed weight, with its pinned model version.
+- **A hosted model's identity is declared, not verified** (the owner: "yes for now"). The
+  entry's hash is the hash of the publisher's released files; the engine's configuration
+  declares which entry a deployment serves; the record says the identity was declared. Each row
+  also keeps what the service reported about the model. Checking by behaviour (known-answer
+  probes) and by the server's own report is #1613, Milestone 42.
+
+### One current version, and `bindings.json` stays removed
+
+- **Each catalogue release marks exactly one current version of each agent and detector.**
+  `using` names only the name. Older versions stay listed for packages already published, and
+  `lock.json` pins the version at publish.
+- **The second look at removing `bindings.json` (asked in round 10) is done.** The version was
+  the one gap; with it closed, the removal stands.
+
+### `reproducible` is an expectation (#1466)
+
+- **For now, `reproducible` is an expectation, not a claim** (the owner). The author expects the
+  same output on a rerun, and the comparison is the evidence.
+- **It is allowed on an agent or `detect` node whatever the model,** open or closed weight, and
+  publish requires nothing for it. The catalogue and the record track which the model is.
+- **Later it may be refused for closed weight** (the owner). That would be a change to what
+  publish accepts, so it would arrive with a spec version.
+- **Publish adds a note, without refusing,** when a node expects to repeat but its agent has no
+  fixed decoding settings or seed, or its model is closed weight.
+- **What the catalogue records, and what the note names:** open weights with a hash, the
+  inference software and version, the quantisation, fixed decoding settings, a fixed seed.
+  Hardware is not pinned; a difference caused by it cannot be told from a fault from outside.
+- This replaces the ruling of 2026-12-01 that the member is "the author's claim", in its wording
+  only: nothing further is required at publish, as then.
+
+### Written everywhere, owned by the formatter (#1466, widened)
+
+The owner's comment of 2026-12-09 widened #1466 to the five members a header writes and publish
+checks: `reproducible`, `producer`, `modelDerived`, `runDependent`, `profileCarrying`.
+
+- **All five stay written on every node,** in the source files and in `resolve.json`, as at 31
+  (the owner).
+- **The derived ones are not the author's to edit.** The formatter decided on 2026-12-06 (the
+  `cargo fmt` kind) works them out and writes them into each header. Publish refuses a header
+  whose derived member is wrong or missing and names the formatter as the fix. The Editor
+  (Milestone 41) shows them read-only and runs the formatter on save.
+- **The author writes only the two that are choices:** `producer` on an agent node (`generated`
+  or `quoted`), and `reproducible` on an `agent` or `detect` node.
+- **`reproducible` is derived everywhere else:** `computed`, `rendered`, flow nodes and `call`
+  from what they read; an extraction step and a `retrieve` node are `true` by rule, since each
+  records a pinned converter, service version or data edition.
+- **Round 7's rule stands:** `computed` and `rendered` nodes carry every leaf `true`, now written
+  by the formatter.
+- **The migration removes no member.**
+- **Why:** the files explain themselves, and an edit that makes a node model-derived shows as a
+  changed member in the package's history.
+
+The agent first recommended writing a member only where it is a choice and keeping the derived
+ones in `resolve.json` alone; the owner accepted that and then replaced it with this. The
+formatter as the mechanism is the agent's proposal.
+
+### Requiring what a read may carry (#1478)
+
+- **A deliverable, a check or a node may write one member that constrains what it reads,** for
+  example `"requires": { "modelDerived": false }`. Publish refuses when any read could carry the
+  flag.
+- **The flags it may name are `modelDerived` and `runDependent`.**
+  **Amended:** `expect.reads` may name `profile` too, the same three keys as `dependsOn`
+  (`names.md`, G7; `package-questions.md`, P35).
+- **It is the guard that refuses:** a member the formatter rewrites cannot stop a publish, and
+  this can. It covers the `expect` idea of 2026-12-09, since a `computed` node that requires no
+  model-derived read is itself not model-derived.
+- **The member's name is the names round's** (#1595): `requires` is already the name of the
+  manifest's version requirements.
+
+### The comparison (amends #1596)
+
+- **The engine compares whenever what the node read and the engine version are the same.** For
+  an agent that means the same sent text. It reports `matches` or `differs`, and shows beside it
+  whether the model is open or closed weight and what was pinned.
+- **This amends #1596,** which also gave "cannot be compared" for an agent whose definition does
+  not pin enough to repeat. Under that rule the mark would never be checked while the agents run
+  on the stand-in.
+- **One rule for every kind:** a node is compared only when what it read is the same, using the
+  run-neutral hash for values that depend on run facts. A profile that changed between the two
+  jobs gives `cannot_compare` for the nodes that read it.
+- **Only the value the node finally accepted is compared.** Retries are recorded on the row as
+  now and not compared, and the same seed is used on every attempt.
+- **The outcome is an enum:** `matches`, `differs` or `cannot_compare`, for each compared node
+  or leaf, with a `reason` enum beside `cannot_compare`. The reasons known so far: a different
+  engine version; different reads; the earlier value gone after seven days; a number or date
+  leaf with no hash of its own until #1448.
+  **Amended the same day** (`patient-data.md`, rulings 6 and 7): the whole-output hash stays
+  for life and a claimed number or date leaf gets its own hash, so the last two reasons fall
+  away.
+- **`null` is reserved for "not a rerun".** The job's overall verdict is derived from its nodes'
+  outcomes. The exact names can change in the names round.
+- **Why not `boolean | null`:** `null` already means "not computed", and "cannot be compared"
+  needs a reason.
+
+**Measured the same day, for #1465:** the stand-in gave the same 16 classifier answers on two
+runs of eight fictional notes (`quick-rulings.md`).
+
+### Left to the plan
+
+- The migration that writes `using`, and the formatter's writing of the derived members.
+- What `lock.json` and `resolve.json` show for a model (a `models` list beside `agents`).
+- The seed's value and who sets it; the stand-in's `models.json` entry.
+- The shape of the publish note, and History's line for the comparison's context.
+
 ## Still to do
 
 - **Nothing is left to grill in this group.** #1445 is closed as not planned (2026-12-13); the
@@ -1225,6 +1387,6 @@ detector or service per format", and it reverses #1385 (a node cannot name an ag
   `detected` is built. Unchecked for #1440: the
   health service's price and limits on a paid tier, and Canada Central.
 - **From round 10:** #1586 is in Milestone 40 and narrowing by deployment is #1603 (Milestone
-  42); the round is posted on #1586, #1595, #1601, #1466, #1439 and #1440 (2026-12-13). Still
-  to do: look again at removing `bindings.json` before it is planned, and grill #1602 with
-  #1466.
+  42); the round is posted on #1586, #1595, #1601, #1466, #1439 and #1440 (2026-12-13). Both
+  things left then are done in round 11: the second look at removing `bindings.json`, and the
+  grilling of #1602 with #1466.

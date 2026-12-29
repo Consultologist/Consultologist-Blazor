@@ -1,0 +1,1298 @@
+{
+ "id": "recorded",
+ "status": "Succeeded",
+ "result": {
+  "analyzerId": "prebuilt-layout",
+  "apiVersion": "2025-11-01",
+  "createdAt": "2026-12-25T21:45:33Z",
+  "stringEncoding": "codePoint",
+  "warnings": [],
+  "contents": [
+   {
+    "path": "input1",
+    "markdown": "# Rheumatology clinic letter\n\nMrs Odalys Venn, an invented patient aged 58, was seen on 3 March 2027 for review of joint pain in both hands. Morning stiffness lasts about forty minutes.\n\nShe takes methotrexate 15 mg once a week and folic acid 5 mg on the other six days. No new swelling was found today.\n\n\n<table>\n<tr>\n<th>Test</th>\n<th>Result</th>\n<th>Range</th>\n</tr>\n<tr>\n<td>CRP</td>\n<td>12 mg/L</td>\n<td>0 to 5</td>\n</tr>\n<tr>\n<td>ESR</td>\n<td>28 mm/h</td>\n<td>0 to 20</td>\n</tr>\n<tr>\n<td>Hb</td>\n<td>131 g/L</td>\n<td>120 to 160</td>\n</tr>\n</table>\n",
+    "kind": "document",
+    "startPageNumber": 1,
+    "endPageNumber": 1,
+    "unit": "inch",
+    "pages": [
+     {
+      "pageNumber": 1,
+      "angle": 0,
+      "width": 8.2639,
+      "height": 7.3194,
+      "spans": [
+       {
+        "offset": 0,
+        "length": 554
+       }
+      ],
+      "words": [
+       {
+        "content": "Rheumatology",
+        "span": {
+         "offset": 2,
+         "length": 12
+        },
+        "confidence": 0.997,
+        "source": "D(1,0.5049,0.5909,1.5189,0.5875,1.5188,0.7556,0.5046,0.7581)"
+       },
+       {
+        "content": "clinic",
+        "span": {
+         "offset": 15,
+         "length": 6
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.5523,0.5875,1.92,0.5868,1.92,0.7534,1.5522,0.7555)"
+       },
+       {
+        "content": "letter",
+        "span": {
+         "offset": 22,
+         "length": 6
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.959,0.5867,2.3323,0.5862,2.3323,0.7503,1.959,0.7531)"
+       },
+       {
+        "content": "Mrs",
+        "span": {
+         "offset": 30,
+         "length": 3
+        },
+        "confidence": 0.992,
+        "source": "D(1,0.5064,0.8955,0.6859,0.8952,0.6864,1.032,0.5069,1.0318)"
+       },
+       {
+        "content": "Odalys",
+        "span": {
+         "offset": 34,
+         "length": 6
+        },
+        "confidence": 0.994,
+        "source": "D(1,0.7092,0.8952,1.0168,0.8948,1.0173,1.0324,0.7097,1.032)"
+       },
+       {
+        "content": "Venn",
+        "span": {
+         "offset": 41,
+         "length": 4
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.0378,0.8948,1.2592,0.8945,1.2597,1.0326,1.0383,1.0324)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 45,
+         "length": 1
+        },
+        "confidence": 0.995,
+        "source": "D(1,1.2615,0.8945,1.2849,0.8945,1.2853,1.0326,1.262,1.0326)"
+       },
+       {
+        "content": "an",
+        "span": {
+         "offset": 47,
+         "length": 2
+        },
+        "confidence": 0.998,
+        "source": "D(1,1.3105,0.8945,1.413,0.8943,1.4135,1.0327,1.3109,1.0326)"
+       },
+       {
+        "content": "invented",
+        "span": {
+         "offset": 50,
+         "length": 8
+        },
+        "confidence": 0.996,
+        "source": "D(1,1.4387,0.8943,1.8069,0.8939,1.8073,1.0331,1.4391,1.0328)"
+       },
+       {
+        "content": "patient",
+        "span": {
+         "offset": 59,
+         "length": 7
+        },
+        "confidence": 0.995,
+        "source": "D(1,1.8326,0.8938,2.1286,0.8935,2.1289,1.0335,1.833,1.0332)"
+       },
+       {
+        "content": "aged",
+        "span": {
+         "offset": 67,
+         "length": 4
+        },
+        "confidence": 0.994,
+        "source": "D(1,2.1495,0.8934,2.35,0.8932,2.3503,1.0337,2.1499,1.0335)"
+       },
+       {
+        "content": "58",
+        "span": {
+         "offset": 72,
+         "length": 2
+        },
+        "confidence": 0.993,
+        "source": "D(1,2.3733,0.8932,2.4875,0.893,2.4878,1.0338,2.3737,1.0337)"
+       },
+       {
+        "content": ",",
+        "span": {
+         "offset": 74,
+         "length": 1
+        },
+        "confidence": 0.99,
+        "source": "D(1,2.4805,0.893,2.5085,0.893,2.5088,1.0338,2.4809,1.0338)"
+       },
+       {
+        "content": "was",
+        "span": {
+         "offset": 76,
+         "length": 3
+        },
+        "confidence": 0.996,
+        "source": "D(1,2.5341,0.893,2.7019,0.8928,2.7023,1.034,2.5345,1.0339)"
+       },
+       {
+        "content": "seen",
+        "span": {
+         "offset": 80,
+         "length": 4
+        },
+        "confidence": 0.992,
+        "source": "D(1,2.7276,0.8927,2.9163,0.8927,2.9167,1.0342,2.7279,1.0341)"
+       },
+       {
+        "content": "on",
+        "span": {
+         "offset": 85,
+         "length": 2
+        },
+        "confidence": 0.984,
+        "source": "D(1,2.942,0.8927,3.0562,0.8927,3.0565,1.0343,2.9423,1.0342)"
+       },
+       {
+        "content": "3",
+        "span": {
+         "offset": 88,
+         "length": 1
+        },
+        "confidence": 0.934,
+        "source": "D(1,3.0795,0.8927,3.1378,0.8927,3.1381,1.0343,3.0798,1.0343)"
+       },
+       {
+        "content": "March",
+        "span": {
+         "offset": 90,
+         "length": 5
+        },
+        "confidence": 0.863,
+        "source": "D(1,3.1587,0.8927,3.4477,0.8927,3.448,1.0345,3.159,1.0343)"
+       },
+       {
+        "content": "2027",
+        "span": {
+         "offset": 96,
+         "length": 4
+        },
+        "confidence": 0.925,
+        "source": "D(1,3.4641,0.8927,3.6901,0.8927,3.6904,1.0347,3.4643,1.0345)"
+       },
+       {
+        "content": "for",
+        "span": {
+         "offset": 101,
+         "length": 3
+        },
+        "confidence": 0.951,
+        "source": "D(1,3.7088,0.8927,3.8346,0.8927,3.8349,1.0347,3.709,1.0347)"
+       },
+       {
+        "content": "review",
+        "span": {
+         "offset": 105,
+         "length": 6
+        },
+        "confidence": 0.978,
+        "source": "D(1,3.8533,0.8927,4.1469,0.8928,4.1472,1.0349,3.8535,1.0348)"
+       },
+       {
+        "content": "of",
+        "span": {
+         "offset": 112,
+         "length": 2
+        },
+        "confidence": 0.997,
+        "source": "D(1,4.1656,0.8928,4.2751,0.8928,4.2754,1.035,4.1658,1.0349)"
+       },
+       {
+        "content": "joint",
+        "span": {
+         "offset": 115,
+         "length": 5
+        },
+        "confidence": 0.997,
+        "source": "D(1,4.2821,0.8928,4.4919,0.8928,4.4921,1.0351,4.2823,1.035)"
+       },
+       {
+        "content": "pain",
+        "span": {
+         "offset": 121,
+         "length": 4
+        },
+        "confidence": 0.998,
+        "source": "D(1,4.5105,0.8928,4.6923,0.8928,4.6925,1.0353,4.5107,1.0351)"
+       },
+       {
+        "content": "in",
+        "span": {
+         "offset": 126,
+         "length": 2
+        },
+        "confidence": 0.998,
+        "source": "D(1,4.7156,0.8928,4.8065,0.8928,4.8067,1.0353,4.7158,1.0353)"
+       },
+       {
+        "content": "both",
+        "span": {
+         "offset": 129,
+         "length": 4
+        },
+        "confidence": 0.978,
+        "source": "D(1,4.8298,0.8928,5.0233,0.8928,5.0234,1.0354,4.83,1.0353)"
+       },
+       {
+        "content": "hands",
+        "span": {
+         "offset": 134,
+         "length": 5
+        },
+        "confidence": 0.337,
+        "source": "D(1,5.0419,0.8929,5.2983,0.8932,5.2984,1.0355,5.0421,1.0354)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 139,
+         "length": 1
+        },
+        "confidence": 0.852,
+        "source": "D(1,5.3076,0.8932,5.3333,0.8932,5.3334,1.0355,5.3078,1.0355)"
+       },
+       {
+        "content": "Morning",
+        "span": {
+         "offset": 141,
+         "length": 7
+        },
+        "confidence": 0.4,
+        "source": "D(1,5.3542,0.8933,5.7248,0.8938,5.7249,1.0356,5.3544,1.0355)"
+       },
+       {
+        "content": "stiffness",
+        "span": {
+         "offset": 149,
+         "length": 9
+        },
+        "confidence": 0.99,
+        "source": "D(1,5.7458,0.8938,6.0954,0.8942,6.0955,1.0356,5.7459,1.0356)"
+       },
+       {
+        "content": "lasts",
+        "span": {
+         "offset": 159,
+         "length": 5
+        },
+        "confidence": 0.998,
+        "source": "D(1,6.128,0.8943,6.3191,0.8945,6.3192,1.0357,6.1281,1.0356)"
+       },
+       {
+        "content": "about",
+        "span": {
+         "offset": 165,
+         "length": 5
+        },
+        "confidence": 0.998,
+        "source": "D(1,6.3471,0.8946,6.5849,0.8949,6.5849,1.0357,6.3472,1.0357)"
+       },
+       {
+        "content": "forty",
+        "span": {
+         "offset": 171,
+         "length": 5
+        },
+        "confidence": 0.949,
+        "source": "D(1,6.6128,0.8949,6.8202,0.8952,6.8203,1.0358,6.6129,1.0357)"
+       },
+       {
+        "content": "minutes",
+        "span": {
+         "offset": 177,
+         "length": 7
+        },
+        "confidence": 0.821,
+        "source": "D(1,6.8296,0.8952,7.1815,0.8956,7.1815,1.0359,6.8296,1.0358)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 184,
+         "length": 1
+        },
+        "confidence": 0.989,
+        "source": "D(1,7.1792,0.8956,7.2188,0.8957,7.2188,1.0359,7.1792,1.0359)"
+       },
+       {
+        "content": "She",
+        "span": {
+         "offset": 187,
+         "length": 3
+        },
+        "confidence": 0.995,
+        "source": "D(1,0.5092,1.1479,0.6767,1.1478,0.6769,1.2821,0.5094,1.2817)"
+       },
+       {
+        "content": "takes",
+        "span": {
+         "offset": 191,
+         "length": 5
+        },
+        "confidence": 0.996,
+        "source": "D(1,0.7019,1.1477,0.9199,1.1476,0.9201,1.2826,0.7022,1.2821)"
+       },
+       {
+        "content": "methotrexate",
+        "span": {
+         "offset": 197,
+         "length": 12
+        },
+        "confidence": 0.982,
+        "source": "D(1,0.9475,1.1476,1.5096,1.1473,1.5098,1.2837,0.9477,1.2826)"
+       },
+       {
+        "content": "15",
+        "span": {
+         "offset": 210,
+         "length": 2
+        },
+        "confidence": 0.893,
+        "source": "D(1,1.5395,1.1473,1.6427,1.1472,1.6429,1.284,1.5397,1.2838)"
+       },
+       {
+        "content": "mg",
+        "span": {
+         "offset": 213,
+         "length": 2
+        },
+        "confidence": 0.903,
+        "source": "D(1,1.6703,1.1472,1.8079,1.1471,1.8081,1.2844,1.6705,1.2841)"
+       },
+       {
+        "content": "once",
+        "span": {
+         "offset": 216,
+         "length": 4
+        },
+        "confidence": 0.971,
+        "source": "D(1,1.8286,1.1471,2.0374,1.147,2.0376,1.2848,1.8288,1.2844)"
+       },
+       {
+        "content": "a",
+        "span": {
+         "offset": 221,
+         "length": 1
+        },
+        "confidence": 0.991,
+        "source": "D(1,2.0603,1.147,2.1108,1.1469,2.111,1.285,2.0605,1.2849)"
+       },
+       {
+        "content": "week",
+        "span": {
+         "offset": 223,
+         "length": 4
+        },
+        "confidence": 0.962,
+        "source": "D(1,2.1338,1.1469,2.3655,1.1469,2.3657,1.2853,2.1339,1.285)"
+       },
+       {
+        "content": "and",
+        "span": {
+         "offset": 228,
+         "length": 3
+        },
+        "confidence": 0.993,
+        "source": "D(1,2.3862,1.1469,2.5422,1.1469,2.5424,1.2855,2.3863,1.2854)"
+       },
+       {
+        "content": "folic",
+        "span": {
+         "offset": 232,
+         "length": 5
+        },
+        "confidence": 0.974,
+        "source": "D(1,2.5675,1.1469,2.7648,1.1469,2.7649,1.2857,2.5676,1.2855)"
+       },
+       {
+        "content": "acid",
+        "span": {
+         "offset": 238,
+         "length": 4
+        },
+        "confidence": 0.877,
+        "source": "D(1,2.7877,1.1469,2.9575,1.1469,2.9577,1.2859,2.7879,1.2858)"
+       },
+       {
+        "content": "5",
+        "span": {
+         "offset": 243,
+         "length": 1
+        },
+        "confidence": 0.716,
+        "source": "D(1,2.9805,1.1469,3.0379,1.147,3.038,1.286,2.9806,1.286)"
+       },
+       {
+        "content": "mg",
+        "span": {
+         "offset": 245,
+         "length": 2
+        },
+        "confidence": 0.716,
+        "source": "D(1,3.0585,1.147,3.1985,1.147,3.1986,1.2862,3.0586,1.286)"
+       },
+       {
+        "content": "on",
+        "span": {
+         "offset": 248,
+         "length": 2
+        },
+        "confidence": 0.878,
+        "source": "D(1,3.2214,1.147,3.3293,1.147,3.3294,1.2863,3.2215,1.2862)"
+       },
+       {
+        "content": "the",
+        "span": {
+         "offset": 251,
+         "length": 3
+        },
+        "confidence": 0.884,
+        "source": "D(1,3.3522,1.147,3.4876,1.147,3.4877,1.2865,3.3523,1.2863)"
+       },
+       {
+        "content": "other",
+        "span": {
+         "offset": 255,
+         "length": 5
+        },
+        "confidence": 0.943,
+        "source": "D(1,3.5128,1.147,3.7354,1.147,3.7355,1.2867,3.5129,1.2865)"
+       },
+       {
+        "content": "six",
+        "span": {
+         "offset": 261,
+         "length": 3
+        },
+        "confidence": 0.969,
+        "source": "D(1,3.7584,1.147,3.8869,1.147,3.887,1.2869,3.7585,1.2868)"
+       },
+       {
+        "content": "days",
+        "span": {
+         "offset": 265,
+         "length": 4
+        },
+        "confidence": 0.844,
+        "source": "D(1,3.9098,1.147,4.1072,1.1472,4.1072,1.2869,3.9099,1.2869)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 269,
+         "length": 1
+        },
+        "confidence": 0.926,
+        "source": "D(1,4.1117,1.1472,4.1347,1.1472,4.1348,1.2869,4.1118,1.2869)"
+       },
+       {
+        "content": "No",
+        "span": {
+         "offset": 271,
+         "length": 2
+        },
+        "confidence": 0.849,
+        "source": "D(1,4.1599,1.1472,4.2953,1.1473,4.2954,1.287,4.16,1.287)"
+       },
+       {
+        "content": "new",
+        "span": {
+         "offset": 274,
+         "length": 3
+        },
+        "confidence": 0.938,
+        "source": "D(1,4.3183,1.1473,4.5018,1.1475,4.5019,1.287,4.3183,1.287)"
+       },
+       {
+        "content": "swelling",
+        "span": {
+         "offset": 278,
+         "length": 8
+        },
+        "confidence": 0.907,
+        "source": "D(1,4.5225,1.1475,4.8919,1.1477,4.892,1.287,4.5225,1.287)"
+       },
+       {
+        "content": "was",
+        "span": {
+         "offset": 287,
+         "length": 3
+        },
+        "confidence": 0.981,
+        "source": "D(1,4.9126,1.1478,5.0847,1.1479,5.0847,1.287,4.9126,1.287)"
+       },
+       {
+        "content": "found",
+        "span": {
+         "offset": 291,
+         "length": 5
+        },
+        "confidence": 0.976,
+        "source": "D(1,5.1076,1.1479,5.3554,1.1481,5.3554,1.287,5.1076,1.287)"
+       },
+       {
+        "content": "today",
+        "span": {
+         "offset": 297,
+         "length": 5
+        },
+        "confidence": 0.981,
+        "source": "D(1,5.3807,1.1481,5.6216,1.1483,5.6216,1.287,5.3807,1.287)"
+       },
+       {
+        "content": ".",
+        "span": {
+         "offset": 302,
+         "length": 1
+        },
+        "confidence": 0.991,
+        "source": "D(1,5.617,1.1483,5.6491,1.1483,5.6491,1.287,5.617,1.287)"
+       },
+       {
+        "content": "Test",
+        "span": {
+         "offset": 323,
+         "length": 4
+        },
+        "confidence": 0.999,
+        "source": "D(1,0.5725,1.4555,0.7823,1.448,0.7823,1.5516,0.5725,1.5592)"
+       },
+       {
+        "content": "Result",
+        "span": {
+         "offset": 337,
+         "length": 6
+        },
+        "confidence": 0.998,
+        "source": "D(1,0.9291,1.4536,1.2418,1.4485,1.2418,1.5594,0.9291,1.5628)"
+       },
+       {
+        "content": "Range",
+        "span": {
+         "offset": 353,
+         "length": 5
+        },
+        "confidence": 0.999,
+        "source": "D(1,1.4597,1.4543,1.7684,1.4538,1.7684,1.5757,1.4597,1.5753)"
+       },
+       {
+        "content": "CRP",
+        "span": {
+         "offset": 379,
+         "length": 3
+        },
+        "confidence": 0.994,
+        "source": "D(1,0.5715,1.662,0.7838,1.6578,0.7838,1.7589,0.5715,1.7631)"
+       },
+       {
+        "content": "12",
+        "span": {
+         "offset": 392,
+         "length": 2
+        },
+        "confidence": 0.966,
+        "source": "D(1,0.8892,1.6572,1.0005,1.6572,1.0005,1.7784,0.8892,1.7789)"
+       },
+       {
+        "content": "mg",
+        "span": {
+         "offset": 395,
+         "length": 2
+        },
+        "confidence": 0.97,
+        "source": "D(1,1.02,1.6572,1.1586,1.6574,1.1586,1.7787,1.02,1.7783)"
+       },
+       {
+        "content": "/",
+        "span": {
+         "offset": 397,
+         "length": 1
+        },
+        "confidence": 0.999,
+        "source": "D(1,1.1469,1.6573,1.1976,1.6575,1.1976,1.7791,1.1469,1.7786)"
+       },
+       {
+        "content": "L",
+        "span": {
+         "offset": 398,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.1859,1.6574,1.264,1.6576,1.264,1.7796,1.1859,1.779)"
+       },
+       {
+        "content": "0",
+        "span": {
+         "offset": 409,
+         "length": 1
+        },
+        "confidence": 0.986,
+        "source": "D(1,1.38,1.66,1.4412,1.6591,1.4412,1.7638,1.38,1.7638)"
+       },
+       {
+        "content": "to",
+        "span": {
+         "offset": 411,
+         "length": 2
+        },
+        "confidence": 0.994,
+        "source": "D(1,1.4592,1.6589,1.5528,1.6586,1.5528,1.7645,1.4592,1.7638)"
+       },
+       {
+        "content": "5",
+        "span": {
+         "offset": 414,
+         "length": 1
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.5726,1.6588,1.6393,1.6596,1.6393,1.766,1.5727,1.7649)"
+       },
+       {
+        "content": "ESR",
+        "span": {
+         "offset": 436,
+         "length": 3
+        },
+        "confidence": 0.995,
+        "source": "D(1,0.5684,1.8657,0.7823,1.8641,0.7823,1.9677,0.5684,1.9693)"
+       },
+       {
+        "content": "28",
+        "span": {
+         "offset": 449,
+         "length": 2
+        },
+        "confidence": 0.983,
+        "source": "D(1,0.8817,1.8592,0.9979,1.8602,0.9979,1.9709,0.8817,1.9701)"
+       },
+       {
+        "content": "mm",
+        "span": {
+         "offset": 452,
+         "length": 2
+        },
+        "confidence": 0.991,
+        "source": "D(1,1.0193,1.8603,1.1838,1.8589,1.1838,1.9691,1.0193,1.971)"
+       },
+       {
+        "content": "/",
+        "span": {
+         "offset": 454,
+         "length": 1
+        },
+        "confidence": 0.999,
+        "source": "D(1,1.1785,1.859,1.2285,1.8581,1.2285,1.968,1.1785,1.9692)"
+       },
+       {
+        "content": "h",
+        "span": {
+         "offset": 455,
+         "length": 1
+        },
+        "confidence": 0.994,
+        "source": "D(1,1.2142,1.8583,1.2822,1.857,1.2822,1.9668,1.2142,1.9684)"
+       },
+       {
+        "content": "0",
+        "span": {
+         "offset": 466,
+         "length": 1
+        },
+        "confidence": 0.951,
+        "source": "D(1,1.38,1.8619,1.4414,1.8623,1.4414,1.9696,1.38,1.9691)"
+       },
+       {
+        "content": "to",
+        "span": {
+         "offset": 468,
+         "length": 2
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.4589,1.8625,1.5484,1.8631,1.5484,1.9703,1.4589,1.9697)"
+       },
+       {
+        "content": "20",
+        "span": {
+         "offset": 471,
+         "length": 2
+        },
+        "confidence": 0.997,
+        "source": "D(1,1.5677,1.8632,1.6887,1.864,1.6887,1.9712,1.5677,1.9704)"
+       },
+       {
+        "content": "Hb",
+        "span": {
+         "offset": 494,
+         "length": 2
+        },
+        "confidence": 0.948,
+        "source": "D(1,0.5695,2.0766,0.7132,2.0765,0.7132,2.1806,0.5695,2.1782)"
+       },
+       {
+        "content": "131",
+        "span": {
+         "offset": 506,
+         "length": 3
+        },
+        "confidence": 0.974,
+        "source": "D(1,0.8907,2.0765,1.0455,2.0765,1.0455,2.1991,0.8907,2.2)"
+       },
+       {
+        "content": "g",
+        "span": {
+         "offset": 510,
+         "length": 1
+        },
+        "confidence": 0.954,
+        "source": "D(1,1.0713,2.0765,1.1337,2.0765,1.1337,2.1993,1.0713,2.1991)"
+       },
+       {
+        "content": "/",
+        "span": {
+         "offset": 511,
+         "length": 1
+        },
+        "confidence": 0.999,
+        "source": "D(1,1.1165,2.0765,1.1681,2.0765,1.1681,2.1996,1.1165,2.1992)"
+       },
+       {
+        "content": "L",
+        "span": {
+         "offset": 512,
+         "length": 1
+        },
+        "confidence": 0.995,
+        "source": "D(1,1.1552,2.0765,1.2347,2.0765,1.2347,2.2002,1.1552,2.1995)"
+       },
+       {
+        "content": "120",
+        "span": {
+         "offset": 523,
+         "length": 3
+        },
+        "confidence": 0.991,
+        "source": "D(1,1.382,2.0768,1.5448,2.0751,1.5448,2.1829,1.382,2.184)"
+       },
+       {
+        "content": "to",
+        "span": {
+         "offset": 527,
+         "length": 2
+        },
+        "confidence": 0.994,
+        "source": "D(1,1.5649,2.0753,1.6527,2.076,1.6527,2.1838,1.5649,2.183)"
+       },
+       {
+        "content": "160",
+        "span": {
+         "offset": 530,
+         "length": 3
+        },
+        "confidence": 0.995,
+        "source": "D(1,1.6819,2.0762,1.8501,2.0805,1.8501,2.1881,1.6819,2.1841)"
+       }
+      ],
+      "lines": [
+       {
+        "content": "Rheumatology clinic letter",
+        "source": "D(1,0.5042,0.5901,2.3323,0.5861,2.3327,0.7542,0.5046,0.7589)",
+        "span": {
+         "offset": 2,
+         "length": 26
+        }
+       },
+       {
+        "content": "Mrs Odalys Venn, an invented patient aged 58, was seen on 3 March 2027 for review of joint pain in both hands. Morning stiffness lasts about forty minutes.",
+        "source": "D(1,0.5064,0.8919,7.2188,0.8932,7.2188,1.0359,0.5064,1.0346)",
+        "span": {
+         "offset": 30,
+         "length": 155
+        }
+       },
+       {
+        "content": "She takes methotrexate 15 mg once a week and folic acid 5 mg on the other six days. No new swelling was found today.",
+        "source": "D(1,0.5092,1.1467,5.6492,1.1472,5.6491,1.2871,0.5092,1.2866)",
+        "span": {
+         "offset": 187,
+         "length": 116
+        }
+       },
+       {
+        "content": "Test",
+        "source": "D(1,0.5719,1.4557,0.7823,1.448,0.7861,1.5536,0.5726,1.5612)",
+        "span": {
+         "offset": 323,
+         "length": 4
+        }
+       },
+       {
+        "content": "Result",
+        "source": "D(1,0.9278,1.4513,1.2418,1.4478,1.243,1.5594,0.9291,1.5628)",
+        "span": {
+         "offset": 337,
+         "length": 6
+        }
+       },
+       {
+        "content": "Range",
+        "source": "D(1,1.4597,1.4538,1.7684,1.4538,1.7684,1.5757,1.4597,1.5757)",
+        "span": {
+         "offset": 353,
+         "length": 5
+        }
+       },
+       {
+        "content": "CRP",
+        "source": "D(1,0.5695,1.6607,0.7838,1.6564,0.7858,1.7589,0.5715,1.7631)",
+        "span": {
+         "offset": 379,
+         "length": 3
+        }
+       },
+       {
+        "content": "12 mg/L",
+        "source": "D(1,0.8892,1.6568,1.2642,1.6576,1.264,1.7796,0.889,1.7789)",
+        "span": {
+         "offset": 392,
+         "length": 7
+        }
+       },
+       {
+        "content": "0 to 5",
+        "source": "D(1,1.38,1.6583,1.6394,1.6593,1.6393,1.766,1.3791,1.7638)",
+        "span": {
+         "offset": 409,
+         "length": 6
+        }
+       },
+       {
+        "content": "ESR",
+        "source": "D(1,0.5676,1.8647,0.7823,1.8632,0.7831,1.9677,0.5684,1.9693)",
+        "span": {
+         "offset": 436,
+         "length": 3
+        }
+       },
+       {
+        "content": "28 mm/h",
+        "source": "D(1,0.8811,1.8592,1.2822,1.857,1.2828,1.9696,0.8817,1.9718)",
+        "span": {
+         "offset": 449,
+         "length": 7
+        }
+       },
+       {
+        "content": "0 to 20",
+        "source": "D(1,1.38,1.8619,1.6894,1.864,1.6887,1.9712,1.3793,1.9692)",
+        "span": {
+         "offset": 466,
+         "length": 7
+        }
+       },
+       {
+        "content": "Hb",
+        "source": "D(1,0.5695,2.0765,0.7132,2.0765,0.7132,2.1814,0.5695,2.1814)",
+        "span": {
+         "offset": 494,
+         "length": 2
+        }
+       },
+       {
+        "content": "131 g/L",
+        "source": "D(1,0.8907,2.0765,1.2347,2.0765,1.2347,2.2002,0.8907,2.2002)",
+        "span": {
+         "offset": 506,
+         "length": 7
+        }
+       },
+       {
+        "content": "120 to 160",
+        "source": "D(1,1.3821,2.0736,1.8511,2.0777,1.8501,2.1881,1.3811,2.184)",
+        "span": {
+         "offset": 523,
+         "length": 10
+        }
+       }
+      ]
+     }
+    ],
+    "paragraphs": [
+     {
+      "role": "title",
+      "content": "Rheumatology clinic letter",
+      "source": "D(1,0.5042,0.5901,2.3323,0.5855,2.3327,0.7542,0.5046,0.7589)",
+      "span": {
+       "offset": 0,
+       "length": 28
+      }
+     },
+     {
+      "content": "Mrs Odalys Venn, an invented patient aged 58, was seen on 3 March 2027 for review of joint pain in both hands. Morning stiffness lasts about forty minutes.",
+      "source": "D(1,0.5064,0.8919,7.2188,0.8932,7.2188,1.0359,0.5064,1.0346)",
+      "span": {
+       "offset": 30,
+       "length": 155
+      }
+     },
+     {
+      "content": "She takes methotrexate 15 mg once a week and folic acid 5 mg on the other six days. No new swelling was found today.",
+      "source": "D(1,0.5092,1.1467,5.6492,1.1472,5.6491,1.2871,0.5092,1.2866)",
+      "span": {
+       "offset": 187,
+       "length": 116
+      }
+     },
+     {
+      "content": "Test",
+      "source": "D(1,0.5688,1.4557,0.7823,1.448,0.786,1.5515,0.5725,1.5592)",
+      "span": {
+       "offset": 323,
+       "length": 4
+      }
+     },
+     {
+      "content": "Result",
+      "source": "D(1,0.9276,1.4528,1.2418,1.4485,1.2433,1.5594,0.9291,1.5636)",
+      "span": {
+       "offset": 337,
+       "length": 6
+      }
+     },
+     {
+      "content": "Range",
+      "source": "D(1,1.4597,1.4539,1.7684,1.4538,1.7684,1.5757,1.4597,1.5758)",
+      "span": {
+       "offset": 353,
+       "length": 5
+      }
+     },
+     {
+      "content": "CRP",
+      "source": "D(1,0.5695,1.662,0.7838,1.6578,0.7858,1.7589,0.5715,1.7632)",
+      "span": {
+       "offset": 379,
+       "length": 3
+      }
+     },
+     {
+      "content": "12 mg/L",
+      "source": "D(1,0.8892,1.6556,1.2647,1.6576,1.264,1.7809,0.8886,1.7789)",
+      "span": {
+       "offset": 392,
+       "length": 7
+      }
+     },
+     {
+      "content": "0 to 5",
+      "source": "D(1,1.38,1.6582,1.6395,1.6588,1.6393,1.766,1.3798,1.7654)",
+      "span": {
+       "offset": 409,
+       "length": 6
+      }
+     },
+     {
+      "content": "ESR",
+      "source": "D(1,0.5677,1.8657,0.7823,1.8641,0.7831,1.9677,0.5684,1.9693)",
+      "span": {
+       "offset": 436,
+       "length": 3
+      }
+     },
+     {
+      "content": "28 mm/h",
+      "source": "D(1,0.8806,1.8592,1.2821,1.8552,1.2833,1.9684,0.8817,1.9724)",
+      "span": {
+       "offset": 449,
+       "length": 7
+      }
+     },
+     {
+      "content": "0 to 20",
+      "source": "D(1,1.38,1.8618,1.6894,1.864,1.6887,1.9713,1.3793,1.9691)",
+      "span": {
+       "offset": 466,
+       "length": 7
+      }
+     },
+     {
+      "content": "Hb",
+      "source": "D(1,0.5695,2.0753,0.7141,2.0765,0.7132,2.1806,0.5686,2.1794)",
+      "span": {
+       "offset": 494,
+       "length": 2
+      }
+     },
+     {
+      "content": "131 g/L",
+      "source": "D(1,0.8908,2.0751,1.2352,2.0765,1.2347,2.2014,0.8902,2.2)",
+      "span": {
+       "offset": 506,
+       "length": 7
+      }
+     },
+     {
+      "content": "120 to 160",
+      "source": "D(1,1.382,2.0737,1.851,2.0776,1.8501,2.1881,1.3811,2.1842)",
+      "span": {
+       "offset": 523,
+       "length": 10
+      }
+     }
+    ],
+    "sections": [
+     {
+      "span": {
+       "offset": 0,
+       "length": 553
+      },
+      "elements": [
+       "/paragraphs/0",
+       "/paragraphs/1",
+       "/paragraphs/2",
+       "/tables/0"
+      ]
+     }
+    ],
+    "tables": [
+     {
+      "rowCount": 4,
+      "columnCount": 3,
+      "cells": [
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Test",
+        "source": "D(1,0.52,1.4024,0.8325,1.402,0.832,1.6102,0.5198,1.6105)",
+        "span": {
+         "offset": 323,
+         "length": 4
+        },
+        "elements": [
+         "/paragraphs/3"
+        ]
+       },
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Result",
+        "source": "D(1,0.8325,1.402,1.333,1.402,1.3327,1.61,0.832,1.6102)",
+        "span": {
+         "offset": 337,
+         "length": 6
+        },
+        "elements": [
+         "/paragraphs/4"
+        ]
+       },
+       {
+        "kind": "columnHeader",
+        "rowIndex": 0,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Range",
+        "source": "D(1,1.333,1.402,1.9008,1.4024,1.9005,1.6106,1.3327,1.61)",
+        "span": {
+         "offset": 353,
+         "length": 5
+        },
+        "elements": [
+         "/paragraphs/5"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "CRP",
+        "source": "D(1,0.5198,1.6105,0.832,1.6102,0.832,1.8165,0.5197,1.8167)",
+        "span": {
+         "offset": 379,
+         "length": 3
+        },
+        "elements": [
+         "/paragraphs/6"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "12 mg/L",
+        "source": "D(1,0.832,1.6102,1.3327,1.61,1.3327,1.8165,0.832,1.8165)",
+        "span": {
+         "offset": 392,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/7"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 1,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "0 to 5",
+        "source": "D(1,1.3327,1.61,1.9005,1.6106,1.9006,1.817,1.3327,1.8165)",
+        "span": {
+         "offset": 409,
+         "length": 6
+        },
+        "elements": [
+         "/paragraphs/8"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "ESR",
+        "source": "D(1,0.5197,1.8167,0.832,1.8165,0.832,2.0291,0.5197,2.0293)",
+        "span": {
+         "offset": 436,
+         "length": 3
+        },
+        "elements": [
+         "/paragraphs/9"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "28 mm/h",
+        "source": "D(1,0.832,1.8165,1.3327,1.8165,1.3328,2.0291,0.832,2.0291)",
+        "span": {
+         "offset": 449,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/10"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 2,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "0 to 20",
+        "source": "D(1,1.3327,1.8165,1.9006,1.817,1.9008,2.0295,1.3328,2.0291)",
+        "span": {
+         "offset": 466,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/11"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 0,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "Hb",
+        "source": "D(1,0.5197,2.0293,0.832,2.0291,0.8319,2.2351,0.5195,2.2353)",
+        "span": {
+         "offset": 494,
+         "length": 2
+        },
+        "elements": [
+         "/paragraphs/12"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 1,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "131 g/L",
+        "source": "D(1,0.832,2.0291,1.3328,2.0291,1.3329,2.2351,0.8319,2.2351)",
+        "span": {
+         "offset": 506,
+         "length": 7
+        },
+        "elements": [
+         "/paragraphs/13"
+        ]
+       },
+       {
+        "kind": "content",
+        "rowIndex": 3,
+        "columnIndex": 2,
+        "rowSpan": 1,
+        "columnSpan": 1,
+        "content": "120 to 160",
+        "source": "D(1,1.3328,2.0291,1.9008,2.0295,1.9008,2.2354,1.3329,2.2351)",
+        "span": {
+         "offset": 523,
+         "length": 10
+        },
+        "elements": [
+         "/paragraphs/14"
+        ]
+       }
+      ],
+      "source": "D(1,0.4993,1.3983,1.8945,1.3947,1.8945,2.2284,0.4983,2.2319)",
+      "span": {
+       "offset": 306,
+       "length": 247
+      }
+     }
+    ],
+    "analyzerId": "prebuilt-layout",
+    "mimeType": "application/pdf"
+   }
+  ]
+ },
+ "usage": {
+  "documentPagesStandard": 1
+ }
+}
