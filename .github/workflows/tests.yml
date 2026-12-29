@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - m39-build # the Milestone 39 integration branch: area PRs merge here first
+      - m40-build # the Milestone 40 integration branch: area PRs merge here first
   pull_request:
     branches:
       - main
       - m39-build
+      - m40-build
   workflow_dispatch:
 
 jobs:
