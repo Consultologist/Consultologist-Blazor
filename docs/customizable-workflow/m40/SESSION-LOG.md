@@ -1885,6 +1885,16 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   with merging `m40-planning` into `main`. Checked at the end of the day: `main`'s two
   commits since the branch point (the advisory's fix and its merge) touch no file this
   branch changes, and `git merge-tree` merges the two cleanly.
+- **`m40-planning` merged into `main`** (2026-12-29, on the owner's word): plan 01's list,
+  step 1. `main`'s ruleset wants a pull request and the `test` check, so it went as #1622
+  (docs only, 213 files). Its checks passed: `test`, `e2e`, CodeQL's four analyses, and the
+  Web's deploy job, which built only the pull request's preview, removed at the close. Merged
+  with a merge commit, `126a97b7`; the branch's head is an ancestor of `origin/main`.
+  Nothing reached production: the Web ignores `docs/**` and `*.md`, and only a release
+  deploys the engine. GitHub deleted the remote `m40-planning` at the merge, as it does for
+  every merged pull request; the local branch is kept, and a later push of planning notes
+  would make it again, only on the owner's word. The plan paths in steps 5 to 7 now exist on
+  `main`.
 - **How the Web deploys is settled** (2026-12-28). **R984 to R986:** the workflows were
   asked of the other agent (`message-web-deploy.md`); steps 4 and 11 check Profile's two
   commits; a tab open since before step 4 keeps the old Web, and `plan-45`'s builder
@@ -1900,9 +1910,10 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   by one ordered list in plan 01's owner actions (merge into `main`, `tests.yml`, the install
   on factoryctl 0.4.0, the issues, three `add plan`); a pinned plan changes only on the
   owner's word; the config and the runbook brought to 0.4.0 (`claude_version` 2.1.330, the
-  runbook's step 2); effort `high`. Not done yet: any step of the list.
-- **Waiting on the owner:** plan 01's list, from its first step: merge `m40-planning` into
-  `main` (it touches only `docs/**` and `*.md`, so it deploys nothing); then the plans after
+  runbook's step 2); effort `high`. Done since: step 1 (the merge, above).
+- **Waiting on the owner:** plan 01's list, from its second step: `m40-build` added to
+  `tests.yml`; then the install on factoryctl 0.4.0 with `doctor` until every row passes,
+  the parent issue and the three area issues, and the three `add plan`; then the plans after
   03 in build order; the sentences sitting (R85, R760), where the refusal below 32 has two
   candidate wordings in one row (R839), held last, before plan 45's Task 2; to confirm
   R683's condition before R250's step is called done. Told to the owner, a protected path
