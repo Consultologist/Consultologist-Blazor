@@ -1895,6 +1895,14 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   every merged pull request; the local branch is kept, and a later push of planning notes
   would make it again, only on the owner's word. The plan paths in steps 5 to 7 now exist on
   `main`.
+- **The session log merged into `main` too** (2026-12-29, on the owner's word): the entry
+  above, committed as `b327f72d`, went as #1623, merged with a merge commit, `913d4da3`.
+  Its first `test` run failed on one client render test,
+  `TimeZoneProfileTests.WhileTheReadIsPending_TheSelectTheBrowserButtonAndSaveAreDisabled`,
+  whose wait gave up after its 3 seconds; every other test passed, and the change was this
+  one file. This session's token may not re-run a job (403), so the owner re-ran it, and it
+  passed. The test is flaky under load; an issue for it only if it fails again. GitHub again
+  deleted the remote `m40-planning` at the merge.
 - **How the Web deploys is settled** (2026-12-28). **R984 to R986:** the workflows were
   asked of the other agent (`message-web-deploy.md`); steps 4 and 11 check Profile's two
   commits; a tab open since before step 4 keeps the old Web, and `plan-45`'s builder
