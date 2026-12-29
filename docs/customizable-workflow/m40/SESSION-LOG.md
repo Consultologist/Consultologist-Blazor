@@ -1931,9 +1931,16 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   by one ordered list in plan 01's owner actions (merge into `main`, `tests.yml`, the install
   on factoryctl 0.4.0, the issues, three `add plan`); a pinned plan changes only on the
   owner's word; the config and the runbook brought to 0.4.0 (`claude_version` 2.1.330, the
-  runbook's step 2); effort `high`. Done since: step 1 (the merge, above).
-- **Waiting on the owner:** plan 01's list, from its second step: `m40-build` added to
-  `tests.yml`; then the install on factoryctl 0.4.0 with `doctor` until every row passes,
+  runbook's step 2); effort `high`. Done since: step 1 (the merge, above); step 2, below.
+- **Plan 01's step 2 done** (2026-12-29, by the owner's hand): `m40-build` added to
+  `tests.yml`'s `push` and `pull_request` branch lists, beside `m39-build`, as #1626 (2 lines
+  added, none removed; every check passed), merged at 20:08:20Z as `93cc30a9`. Asked to do
+  it, the agent kept the rule on `.github/` on the owner's choice and gave the lines from the
+  owner's screenshot of the file; it did not open the file or the pull request's diff. The
+  first "merged" was early (the pull request was still open, ready); the owner merged it
+  after. `m40-build` does not exist on GitHub yet (404); the trigger applies once it does.
+- **Waiting on the owner:** plan 01's list, from its third step: the install on factoryctl
+  0.4.0 with `doctor` until every row passes,
   the parent issue and the three area issues, and the three `add plan`; then the plans after
   03 in build order; the sentences sitting (R85, R760), where the refusal below 32 has two
   candidate wordings in one row (R839), held last, before plan 45's Task 2; to confirm
