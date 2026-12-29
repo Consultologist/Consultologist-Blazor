@@ -1903,6 +1903,19 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   one file. This session's token may not re-run a job (403), so the owner re-ran it, and it
   passed. The test is flaky under load; an issue for it only if it fails again. GitHub again
   deleted the remote `m40-planning` at the merge.
+- **And that entry merged as #1624** (2026-12-29, on the owner's word): `c0626b94`, merged
+  with a merge commit, `2b2bb62e`. Its first `test` run failed the same way on another
+  client render test, `LetterDetailsProfileTests.WhileAReadIsPending_TheInputsAndSaveAreDisabled(pendingRead: 3)`;
+  the owner re-ran it and it passed. `main`'s own push run of the same code had passed a
+  minute before. Read on `main`: both tests wait with bUnit's default, which is 1 second
+  (bUnit 2.8.6's documentation) and never changed in this repository; 196
+  `WaitForAssertion` calls share it, and six classes already pass their own `Settle` of 5
+  or 10 seconds. **Posted on the owner's word as #1625:** set
+  `BunitContext.DefaultWaitTimeout` once for the client render tests, to 10 seconds; tests
+  only; a check that no test relies on a JSInterop call with no result giving up after
+  1 second. The tests came from M39's #1509, which this agent does not post on; #1625 does
+  not name it. Who builds it is the owner's choice (code, so not the planning agent). Until
+  then a failed job is re-run by the owner, since this session's token may not.
 - **How the Web deploys is settled** (2026-12-28). **R984 to R986:** the workflows were
   asked of the other agent (`message-web-deploy.md`); steps 4 and 11 check Profile's two
   commits; a tab open since before step 4 keeps the old Web, and `plan-45`'s builder
@@ -1918,9 +1931,20 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   by one ordered list in plan 01's owner actions (merge into `main`, `tests.yml`, the install
   on factoryctl 0.4.0, the issues, three `add plan`); a pinned plan changes only on the
   owner's word; the config and the runbook brought to 0.4.0 (`claude_version` 2.1.330, the
-  runbook's step 2); effort `high`. Done since: step 1 (the merge, above).
-- **Waiting on the owner:** plan 01's list, from its second step: `m40-build` added to
-  `tests.yml`; then the install on factoryctl 0.4.0 with `doctor` until every row passes,
+  runbook's step 2); effort `high`. Done since: step 1 (the merge, above); step 2, below.
+- **Plan 01's step 2 done** (2026-12-29, by the owner's hand): `m40-build` added to
+  `tests.yml`'s `push` and `pull_request` branch lists, beside `m39-build`, as #1626 (2 lines
+  added, none removed; every check passed), merged at 20:08:20Z as `93cc30a9`. Asked to do
+  it, the agent kept the rule on `.github/` on the owner's choice and gave the lines from the
+  owner's screenshot of the file; it did not open the file or the pull request's diff. The
+  first "merged" was early (the pull request was still open, ready); the owner merged it
+  after. `m40-build` does not exist on GitHub yet (404); the trigger applies once it does.
+- **The two log commits since #1624 opened as #1627** (2026-12-29, on the owner's word to
+  merge): `5d3d28b1` and `890b37cc`, docs only. At this save its checks were still running;
+  it merges once `test` and `e2e` pass (a failed `test` on #1625's flaky wait is re-run by
+  the owner).
+- **Waiting on the owner:** plan 01's list, from its third step: the install on factoryctl
+  0.4.0 with `doctor` until every row passes,
   the parent issue and the three area issues, and the three `add plan`; then the plans after
   03 in build order; the sentences sitting (R85, R760), where the refusal below 32 has two
   candidate wordings in one row (R839), held last, before plan 45's Task 2; to confirm
