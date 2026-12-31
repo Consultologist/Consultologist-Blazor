@@ -1872,7 +1872,7 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R996. **All forty-seven
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R997. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1943,6 +1943,17 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   merge): `5d3d28b1` and `890b37cc`, docs only. At this save its checks were still running;
   it merges once `test` and `e2e` pass (a failed `test` on #1625's flaky wait is re-run by
   the owner).
+- **#1627 merged** (2026-12-29): with a third log commit, `546ecf7a`, pushed while it was
+  open; every check passed first time; merge commit `01f6258a`.
+- **Checked against the notes, on the owner's questions (2026-12-29 to 12-31):** the mailbox
+  (R121 to R123) and the SNOMED rule (R124 to R126) were done on 2026-12-23; the fictional
+  package at 32, the two model trials and the milestone's size (R256 to R258) on 2026-12-25.
+  The agent also set out what is left of plan 01's list (steps 3 to 7) and, from factoryctl's
+  `04-commands.md`, how `add area` (an id in `[areas] ids`) differs from `add plan` (the
+  area's pinned plan, read from `main`).
+- **R274's issue was owed and not written** (found 2026-12-31): no draft or issue existed.
+  Drafted, then posted on the owner's word as **#1628**, in Milestone 43 (the agent had
+  recommended none, as R274 said); **R997** records the change. No label.
 - **Waiting on the owner:** plan 01's list, from its third step: the install on factoryctl
   0.4.0 with `doctor` until every row passes,
   the parent issue and the three area issues, and the three `add plan`; then the plans after

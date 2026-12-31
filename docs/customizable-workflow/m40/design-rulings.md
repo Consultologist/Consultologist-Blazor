@@ -2831,7 +2831,8 @@ Each as recommended. Read first: 31's refusals for functions in `v31/sentences.j
 - **R273.** A whole snippet folder as a `call` argument is refused with: "Node '<n>' passes the whole folder snippet.<folder> to function '<f>'; at specVersion 32 a call takes one snippet: pass snippet.<folder>.<item>."
 - **R274. No milestone is named for lifting R256's refusals.** They are lifted when a real
   package needs one. The agent drafts one issue saying so; it is posted on the owner's word,
-  in no milestone. Not posted.
+  in no milestone. Not posted. (2026-12-31: posted as #1628, in Milestone 43 on the owner's
+  word, R997.)
 - **R275. Milestone 40 adds no bound on list operations** beyond the 1,000 expression nodes
   and the 32 levels. The operations' plan times a rule over a 200-item list, nested twice,
   on the engine's evaluator, and a bound returns to the owner only if that is slow. This
@@ -6872,3 +6873,14 @@ level, and a runbook drops "Make the worktree"; `tests.yml` does not run for `m4
   and no longer makes it; plan 01's list holds the upgrade's server steps. Basis: read.
 - **R996. The sessions' effort level is `high`.** Basis: the agent's judgement, not
   measured; Milestone 39 passed none. Raised for one area if it stalls.
+
+### R274's issue, posted, ruled 2026-12-31 (R997)
+
+Read for it: R256 and R271 to R274; milestones 42 to 44 as GitHub describes them (43:
+"measured in the beta, before XML", measurements and beta data; 44: only if the move to XML
+is approved). The agent recommended no milestone, as R274 ruled.
+
+- **R997. R274's issue goes in Milestone 43,** on the owner's word, changing R274's "in no
+  milestone". Posted as #1628 with the four groups of R256 (E52, E53, E54, E56), R271 to
+  R273's sentences, and the design's paths; no label. The refusals are still lifted only
+  when a real package needs one; the beta shows whether any does. Basis: the owner's choice.
