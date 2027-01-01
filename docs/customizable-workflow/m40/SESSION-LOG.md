@@ -1954,6 +1954,10 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
 - **R274's issue was owed and not written** (found 2026-12-31): no draft or issue existed.
   Drafted, then posted on the owner's word as **#1628**, in Milestone 43 (the agent had
   recommended none, as R274 said); **R997** records the change. No label.
+- **R997 merged into `main`** (2026-12-31, on the owner's word): the save above, `edc40f40`,
+  went as #1629 (five files under `m40/`); every check passed first time; merge commit
+  `b62eaef7`. GitHub deleted the remote `m40-planning` at the merge, as before. Next is still
+  the owner's step 3 of plan 01's list.
 - **Waiting on the owner:** plan 01's list, from its third step: the install on factoryctl
   0.4.0 with `doctor` until every row passes,
   the parent issue and the three area issues, and the three `add plan`; then the plans after
