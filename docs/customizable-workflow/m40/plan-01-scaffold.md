@@ -67,14 +67,18 @@ Before the area starts. **This one list approves areas 00, 01 and 02 together** 
 
 1. **Merge `m40-planning` into `main`** with a merge commit. It changes only `docs/`, so it deploys nothing (R987 to R992). `add plan` reads a plan from the base branch, `main`, and the runbook must be there before the first run.
 2. **Add `m40-build` to `.github/workflows/tests.yml` on `main`,** beside `m39-build` (the `push` and `pull_request` branch lists). A session cannot: `.github/` is protected. Without it an area's pull request into `m40-build` gets no `test` or `e2e`, and the gate never passes.
-3. **Install the build on factoryctl 0.4.0** (`/usr/share/doc/factoryctl/docs/08-distribution.md`, "Upgrading from 0.3.0 to 0.4.0", and `factoryctl setup m40` for the rest):
-   - the config, with its ntfy topic set: `sudo factoryctl init config file m40 docs/customizable-workflow/m40/factoryctl-m40.toml` (the server's copy holds the topic; it carries `claude_version` 2.1.330 and `effort` `high`, R995, R996);
-   - Claude Code 2.1.330 unpacked under `/opt/factoryctl/claude/`, as `factoryctl setup m40` prints in its step 7;
-   - the driver token given Environments: read;
-   - `sudo factoryctl init settings m40` and `sudo factoryctl init units m40`, then `sudo systemctl daemon-reload`;
+3. **Install the build on factoryctl 0.5.0,** in the order `factoryctl setup m40` prints (`/usr/share/doc/factoryctl/docs/08-distribution.md`, "Installing a build"; R998). The server accounts are `factory-build-1` and `factory-driver-1` (R999), a pair later builds reuse one after another:
+   - the config, with its ntfy topic set: `sudo factoryctl init config file m40 docs/customizable-workflow/m40/factoryctl-m40.toml` (the server's copy holds the topic; it carries `claude_version` 2.1.330 and `effort` `high`, R995, R996; 0.5.0 needs no change to it), then `sudo factoryctl init accounts m40`;
+   - the admin's steps `setup` prints as its steps 4 to 7: sudo, SSH, `safe.bareRepository`, and Claude Code 2.1.330 unpacked under `/opt/factoryctl/claude/`;
+   - `sudo factoryctl init credentials m40`, and the tokens and keys it lists. Both tokens are fine-grained, on the machine account `Consultologist-Factory` (R266), with **Only select repositories**: `Consultologist-Blazor`, `consultologist-package-format`, `consultologist-agents` and `consultologist-provenance`, and an expiry. The session token: Contents and Metadata read; Issues and Pull requests read and write. The driver token: Contents, Issues and Pull requests read and write; Metadata read; Administration, Secrets, Actions and Environments read. The organisation approves both;
+   - `sudo factoryctl init checkouts m40`, which clones the four repositories and gives the driver read access;
+   - `sudo factoryctl init settings m40`, `sudo factoryctl init units m40` (it reloads systemd), then `sudo systemctl enable --now factoryctl-session-m40.socket`; `init tool` and the journald socket only if `doctor` says they are missing (the test builds installed them);
+   - as `factory-driver-1`, `factoryctl stage config m40`, then `<name>`, `<email>`, `<signing key>` and `<model>` filled in the staged copy, then `factoryctl accept config m40`;
+   - as the owner, the `gh api -X POST repos/<repo>/rulesets` commands `setup` prints;
+   - `BUILD-RUNBOOK.md`'s step 2 on `main`, by the owner's hand: the worktree path `/home/m40-build/Projects/Consultologist-Blazor-worktrees/m40-area-{area}` becomes `/home/factory-build-1/Projects/Consultologist-Blazor-worktrees/m40-area-{area}` (R999);
    - `sudo factoryctl doctor m40` until every row passes; it also shows whether the three submodules pass the tamper check;
    - `factoryctl runbook m40`, compared with `BUILD-RUNBOOK.md`: a name that differs is corrected in the runbook before the first run.
-   The config's `[content_repositories]` names the three contract repositories, each with its own deploy key.
+   `factoryctl run` is not started in this step: steps 4 to 7 come first. The config's `[content_repositories]` names the three contract repositories, each with its own deploy key.
 4. **Create the parent issue and the three area issues** (`M40 build, area 00: the scaffold`, `… area 01: the renames and regroupings`, `… area 02: the line-ending switch`; label `m40-area`).
 5. **Approve this plan:** `sudo factoryctl add plan m40 00 docs/customizable-workflow/m40/plan-01-scaffold.md`.
 6. **Approve plan 02:** `sudo factoryctl add area m40 01`, then `sudo factoryctl add plan m40 01 docs/customizable-workflow/m40/plan-02-renames.md`.
@@ -312,3 +316,4 @@ At the production switch, not now: merge each contract repository's `m40-build` 
 | The renaming rule | rules 1 to 6 | rules 2a and 2b added | `design-rulings.md`, R172 |
 | What follows | the converter | the renames, the line-ending switch, then the converter | `migration-round.md`, A16 and A17 |
 | The owner's actions (2026-12-28) | three steps for area 00 | one ordered list approving areas 00 to 02: the merge into `main`, `tests.yml`, the install on factoryctl 0.4.0, the issues, three `add plan`; a pinned plan changes only on the owner's word | R993 to R996 |
+| The install (2027-01-01) | factoryctl 0.4.0's steps; accounts `m40-build` and `m40-driver` | factoryctl 0.5.0's order as `setup` prints it (accounts, credentials with the two tokens, checkouts, the session socket, the template, the rulesets); accounts `factory-build-1` and `factory-driver-1`; the runbook's worktree path by the owner's hand | R998, R999 |

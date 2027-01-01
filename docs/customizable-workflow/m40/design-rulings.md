@@ -2798,7 +2798,7 @@ Read first for R267 to R270: part 02 § 3.1 (the engine reads a Word file itself
 Open XML SDK), the pipeline's extensions (`input-kinds.md`), and `docx-measurement.md`.
 
 - **R266. The build's config values.** Accounts `m40-build` and `m40-driver`, each with its
-  own home. Deploy key aliases `blazor`, `package-format`, `agents`, `provenance`. Session
+  own home (2027-01-01: renamed `factory-build-1` and `factory-driver-1`, R999). Deploy key aliases `blazor`, `package-format`, `agents`, `provenance`. Session
   account `Consultologist-Factory`; not checked: that it can push to the four repositories.
   `max_sessions` 8, `wait_minutes` 30, `check_minutes` 60. Notifications by ntfy on the
   public server, `silent_hours` 6, with a topic the owner chooses and writes only in the
@@ -6884,3 +6884,29 @@ is approved). The agent recommended no milestone, as R274 ruled.
   milestone". Posted as #1628 with the four groups of R256 (E52, E53, E54, E56), R271 to
   R273's sentences, and the design's paths; no label. The refusals are still lifted only
   when a real package needs one; the beta shows whether any does. Basis: the owner's choice.
+
+### factoryctl 0.5.0 and the server accounts, ruled 2027-01-01 (R998, R999)
+
+Read for it: `factoryctl version` on the server, 0.5.0 (built 2027-01-01, tested with Claude
+Code 2.1.330); factoryctl's `08-distribution.md`, "Upgrading from 0.4.0 to 0.5.0" (config
+format 3 unchanged, no config, unit, settings or template change) and "Installing a build"
+(0.5.0's order: `init accounts`, `init credentials`, the new `init checkouts`, `init units`
+reloading systemd, the session socket, `stage config` seeding the template, the rulesets
+printed by `setup`); `07-build-server.md`, "Accounts", "A project's next build on the same
+pair" and "The two tokens' permissions". The m40 build was not yet installed.
+
+- **R998. Plan 01's step 3 follows factoryctl 0.5.0's install order,** as `factoryctl setup
+  m40` prints it, with the config unchanged: accounts, the admin's steps, credentials with
+  the two fine-grained tokens (on `Consultologist-Factory`, R266; Only select repositories,
+  the four of the build; the permissions of `07-build-server.md`; an expiry; the
+  organisation's approval), checkouts, settings and units, the session socket, the template,
+  the rulesets, `doctor` until every row passes, and `runbook` compared. `run` waits for
+  steps 4 to 7. The config's header and comments say 0.5.0. Plan 01 is changed before `add
+  plan` pins it (R994). Basis: read.
+- **R999. The server accounts are `factory-build-1` and `factory-driver-1`,** replacing
+  R266's `m40-build` and `m40-driver`, so that later builds (m41, m42 …) reuse the pair one
+  after another, each after the one before is removed as `07-build-server.md` says; two
+  installed builds never share it (`builds_clash`). The tokens and deploy keys stay for a
+  later build only if its repositories are the same. The config's seven paths follow; the
+  runbook's step 2 worktree path is changed by the owner's hand on `main`, before the first
+  run. The branch `m40-build` keeps its name. Basis: the owner's choice; the reuse rules read.
