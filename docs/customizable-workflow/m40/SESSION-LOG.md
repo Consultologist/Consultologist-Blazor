@@ -1872,7 +1872,7 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R999. **All forty-seven
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R1003. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1991,8 +1991,23 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   (aimed at Milestone 39's format; #1404 also drops `agents/bindings.json`, removed at 32),
   and #1450, #1473, #1423 and #1470 (a fact moved from 31 to 32). Left as they were: #1616,
   #1604, #1558, #1421, #1414, #1411 (history only, or already at 32).
+- **The rulesets made by the owner** (2027-01-01): `keep m40-planning` and `keep m41-planning`,
+  each active with only a `deletion` rule and no bypass (read by the agent). **#1633** merged
+  (`d01dad60`, from a copy opened before the agent saw the rulesets; merge commit `028457d4`);
+  `m40-planning` stayed. Later merges are opened from `m40-planning` itself.
+- **The fictional package in Milestone 41** (2027-01-01, on the owner's word): an "Example at
+  32" paragraph, pointing to `fictional-package-32/` on `main` with the files suited to each,
+  added at the end of 11 issues: #1410, #1411, #1413, #1414, #1418, #1421, #1423, #1470,
+  #1558, #1616, #1473. Not added to #1404, #1450, #1604.
+- **Milestone 41 reviewed for a 32 GUI** (2027-01-01). A helper read the 14 issues, the 32
+  design, the triage, the rulings and the plans; the agent spot-checked its main facts. The
+  gap: nothing covers editing a 32 package, and several issues describe 31's members.
+  **R1000 to R1003**, all as recommended: update the 14, create five (the 32 Editor with
+  publish's derived marks, formats, the catalogue and `using`, History at 32, Create at 32),
+  #1470's trigger, #1604's order. **Not posted yet:** the helper is drafting the 19 texts into
+  the scratch folder; the agent checks each against the current body, then posts.
 - **Waiting on the owner:** plan 01's list, from its third step: the runbook's worktree path
-  on `main`; the ruleset keeping `m40-planning`, if wanted; the install on factoryctl 0.5.0 in
+  on `main`; the install on factoryctl 0.5.0 in
   `setup`'s order with `doctor` until every row passes,
   the parent issue and the three area issues, and the three `add plan`; then the plans after
   03 in build order; the sentences sitting (R85, R760), where the refusal below 32 has two

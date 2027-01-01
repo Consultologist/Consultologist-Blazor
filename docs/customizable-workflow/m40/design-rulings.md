@@ -6910,3 +6910,31 @@ pair" and "The two tokens' permissions". The m40 build was not yet installed.
   later build only if its repositories are the same. The config's seven paths follow; the
   runbook's step 2 worktree path is changed by the owner's hand on `main`, before the first
   run. The branch `m40-build` keeps its name. Basis: the owner's choice; the reuse rules read.
+
+### Milestone 41 brought to the GUI for specVersion 32, ruled 2027-01-01 (R1000 to R1003)
+
+Read for it, by a helper the agent briefed and then spot-checked: Milestone 41's 14 open issues;
+`design-32/` parts 01 to 10; `triage.md`; every "Milestone 41" in this file and in the plans.
+Checked by the agent: a 32 package opens read-only and cannot be edited after Milestone 40
+(`V31PackageView.razor`: "editing returns in a later release"; plan 03, "The Editor is
+Milestone 41"); part 08 § 11's table "Waits for Milestone 41"; R250's note that #1450 still
+describes all three stages as Milestone 41's; #1402 is in Milestone 44; plan 25 places
+`GateDeriver` for the gate preview. Plans 35, 42, 43, 45 and 47 build none of the new issues.
+
+- **R1000. The 14 open issues of Milestone 41 are updated for 32,** each changing only the
+  points found out of date and ending with a short "Updated for specVersion 32" list of its
+  sources. None is closed. Basis: read.
+- **R1001. Five issues are created in Milestone 41:** the Editor opening, editing and saving a
+  32 package, with what publish derives shown read-only as a section; formats at 32; the
+  catalogue view and the `using` picker; History at 32 (part 08 § 11's list and the rest left
+  to the record); Create at 32 (file inputs, rerun, release). Basis: read; the grouping is
+  the agent's judgement.
+- **R1002. #1470's trigger is a plain `enum` shown on Create, with no titles,** since every
+  enum value is snake_case at 32 and "looks like codes" would match them all. Basis: the
+  agent's judgement; no ruling defined it.
+- **R1003. #1604's screens are removed before the 32 Editor's panes are built, in the same
+  release as the 32 Editor,** so authors are never without an editor. Basis: the agent's
+  judgement; no ruling covered the gap.
+
+Kept open inside the issues: whether 32 node rows carry a general `reads` member (#1414); no
+32 job has been tried in the Web yet.
