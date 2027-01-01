@@ -1872,7 +1872,7 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R997. **All forty-seven
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R999. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -1958,8 +1958,26 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   went as #1629 (five files under `m40/`); every check passed first time; merge commit
   `b62eaef7`. GitHub deleted the remote `m40-planning` at the merge, as before. Next is still
   the owner's step 3 of plan 01's list.
-- **Waiting on the owner:** plan 01's list, from its third step: the install on factoryctl
-  0.4.0 with `doctor` until every row passes,
+- **#1630 merged** (2027-01-01): the log entry above, `32493170`; every check passed first
+  time; merge commit `99e9bfd9`. Two watches raced to merge it: one merged, the other was
+  refused "Merge already in progress" (405); nothing else happened.
+- **factoryctl 0.5.0 and the server accounts** (2027-01-01). The server now has factoryctl
+  0.5.0 (seen by the owner's `factoryctl version`). Read in its `08-distribution.md`: no config
+  change; a new build installs in a new order (accounts, credentials, the new `init
+  checkouts`, the session socket, the template seeded by `stage config`, the rulesets printed
+  by `setup`). **R998:** plan 01's step 3 follows that order, with the two tokens spelled out.
+  The owner asked for new accounts rather than `fctest`'s (the config already named new ones,
+  R266) and, once it was clear from `07-build-server.md` that a pair may serve later builds
+  one after another, never two installed at once, chose generic names. **R999:**
+  `factory-build-1` and `factory-driver-1`; the config's seven paths follow; the branch
+  `m40-build` keeps its name. The agent folded its question on the tokens into R998, since
+  factoryctl prescribes them and R266 names the machine account. **The owner's by hand on
+  `main`, before the first run:** `BUILD-RUNBOOK.md` step 2's worktree path,
+  `/home/m40-build/…` to `/home/factory-build-1/…`. These changes reach `main` before `add
+  plan m40 00`, which pins plan 01 as `main` has it.
+- **Waiting on the owner:** plan 01's list, from its third step: this session's changes
+  merged into `main`; the runbook's worktree path; the install on factoryctl 0.5.0 in
+  `setup`'s order with `doctor` until every row passes,
   the parent issue and the three area issues, and the three `add plan`; then the plans after
   03 in build order; the sentences sitting (R85, R760), where the refusal below 32 has two
   candidate wordings in one row (R839), held last, before plan 45's Task 2; to confirm
