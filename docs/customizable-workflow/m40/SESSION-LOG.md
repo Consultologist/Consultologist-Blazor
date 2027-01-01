@@ -1975,8 +1975,24 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   `main`, before the first run:** `BUILD-RUNBOOK.md` step 2's worktree path,
   `/home/m40-build/…` to `/home/factory-build-1/…`. These changes reach `main` before `add
   plan m40 00`, which pins plan 01 as `main` has it.
-- **Waiting on the owner:** plan 01's list, from its third step: this session's changes
-  merged into `main`; the runbook's worktree path; the install on factoryctl 0.5.0 in
+- **Keeping `m40-planning`** (2027-01-01). The owner asked whether it and `m40-build` can be
+  kept despite the repository deleting a merged pull request's branch. Read in factoryctl's
+  `07-build-server.md`: a ruleset's `deletion` rule keeps a branch; `setup`'s rulesets give
+  `m40-build` one, which `run` and `doctor` require (without it step 4's merge into `main`
+  would delete it); area branches must not have one. For `m40-planning` the agent gave the
+  owner a ruleset with only a `deletion` rule to create (this session's token cannot); not
+  made yet (the repository's one ruleset is `protect main`). Meanwhile, on the owner's word
+  to merge and keep the branch, the save `e26f427f` went as **#1632** from a copy,
+  `m40-planning-merge`, at the same commit: every check passed first time, merge commit
+  `f5f6167e`; GitHub deleted only the copy, and `m40-planning` stayed at `e26f427f`.
+- **Milestone 41 brought to 32** (2027-01-01, on the owner's word). Its description now says
+  Milestone 40's package format, specVersion 32 (was Milestone 39's). Of its 14 open issues
+  the agent read, eight were changed as listed to the owner: #1410, #1413, #1418 and #1404
+  (aimed at Milestone 39's format; #1404 also drops `agents/bindings.json`, removed at 32),
+  and #1450, #1473, #1423 and #1470 (a fact moved from 31 to 32). Left as they were: #1616,
+  #1604, #1558, #1421, #1414, #1411 (history only, or already at 32).
+- **Waiting on the owner:** plan 01's list, from its third step: the runbook's worktree path
+  on `main`; the ruleset keeping `m40-planning`, if wanted; the install on factoryctl 0.5.0 in
   `setup`'s order with `doctor` until every row passes,
   the parent issue and the three area issues, and the three `add plan`; then the plans after
   03 in build order; the sentences sitting (R85, R760), where the refusal below 32 has two
