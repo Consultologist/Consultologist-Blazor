@@ -2014,8 +2014,12 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   trigger) and #1604 (the same release as #1634). Milestone 41 now has 19 open issues. Left
   to the owner: #1418's title ("if with classifier link"), and #1634's pointer to
   `AGENTS.md`'s traps, which is advice from there and not from the 32 design.
-- **Waiting on the owner:** plan 01's list, from its third step: the runbook's worktree path
-  on `main`; the install on factoryctl 0.5.0 in
+- **#1639 merged** (2027-01-01): straight from `m40-planning`, which the ruleset kept (merge
+  commit `71cf92f6`). **The runbook's worktree path changed by the agent, on the owner's
+  word** (the runbook on `main` is otherwise the owner's to change): `BUILD-RUNBOOK.md` step 2
+  now says `/home/factory-build-1/Projects/Consultologist-Blazor-worktrees/m40-area-{area}`
+  (R999); merged with this entry.
+- **Waiting on the owner:** plan 01's list, from its third step: the install on factoryctl 0.5.0 in
   `setup`'s order with `doctor` until every row passes,
   the parent issue and the three area issues, and the three `add plan`; then the plans after
   03 in build order; the sentences sitting (R85, R760), where the refusal below 32 has two
