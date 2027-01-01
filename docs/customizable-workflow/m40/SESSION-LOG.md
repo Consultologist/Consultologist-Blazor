@@ -2004,8 +2004,16 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   gap: nothing covers editing a 32 package, and several issues describe 31's members.
   **R1000 to R1003**, all as recommended: update the 14, create five (the 32 Editor with
   publish's derived marks, formats, the catalogue and `using`, History at 32, Create at 32),
-  #1470's trigger, #1604's order. **Not posted yet:** the helper is drafting the 19 texts into
-  the scratch folder; the agent checks each against the current body, then posts.
+  #1470's trigger, #1604's order. **Posted the same day:** the helper drafted the 19 texts;
+  the agent checked that each issue was unchanged since fetched, that each diff touched only
+  the named points, and that no account id, count or attribution appeared. New, in Milestone
+  41: **#1634** (the Editor at 32, with publish's derived marks as a section), **#1635**
+  (formats at 32), **#1636** (the catalogue view and `using`), **#1637** (History at 32),
+  **#1638** (Create at 32); no labels. The 14 updated, each with an "Updated for specVersion
+  32 (2027-01-01)" section; titles changed for #1450 (no longer a placeholder), #1470 (the new
+  trigger) and #1604 (the same release as #1634). Milestone 41 now has 19 open issues. Left
+  to the owner: #1418's title ("if with classifier link"), and #1634's pointer to
+  `AGENTS.md`'s traps, which is advice from there and not from the 32 design.
 - **Waiting on the owner:** plan 01's list, from its third step: the runbook's worktree path
   on `main`; the install on factoryctl 0.5.0 in
   `setup`'s order with `doctor` until every row passes,
