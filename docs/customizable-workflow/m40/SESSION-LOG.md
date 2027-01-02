@@ -2107,6 +2107,35 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   `m40-planning` stayed. Everything of the day is on `main`; the rulings run to R1062. Four
   merges were made that day after #1641: #1642 (the fifth read, R1011 to R1056), #1643 (R1057
   to R1061), #1644 (R1062) and the one that carries this entry.
+- **#1645 merged** (2027-01-02; merge commit `9a050c01`): the entry above. **Carried out the
+  same day by the other agent and the owner** (the other agent's three reports; the agent read
+  the rulesets, the environments' branch limits and the runs back from GitHub): "m40: tags, no
+  bypass" active on this repository and on the three content repositories (R1057, R1058);
+  each `registry` limited to `main` (R1011); the workflow pull request #1646 merged by the
+  owner (R1059, R1060), after which both Web deploys and the engine deploy succeeded, the
+  engine as release `v2027.01.1` with the tag ruleset off for about ten seconds;
+  `web-production` limited to `main`, `production` to `main` and `v*`, `sweep` to `main`,
+  `dev` to `main` and `m40-build` with the owner as required reviewer; the old repository
+  secrets deleted (the other agent's word: this session's token cannot list secrets or read
+  the interaction limit); plan 01's owner action 4 done as the parent #1647 and the areas
+  #1648 to #1650. **Answered:** both Static Web App workflows check out submodules, so plan 09
+  needs no change; `doctor`'s tag ruleset row reads the build's repository only, so the
+  content repositories' are checked by hand. **Noted:** the key the planning sessions sign
+  with expires on 2027-02-17; #163 and #164 in the other agent's words are the factoryctl
+  agent's issues, not this repository's.
+- **Every plan but plan 46 to be pinned before the first run (R1063 to R1066; 2027-01-02).**
+  The agent's checks: the 47 files on `main` equal `m40-planning`'s; each fits 131,072 bytes
+  as JSON (plan 38: 117,972); rows and ids agree; no owner action open before approval (plans
+  19, 23 and 40 had them, all answered); plan 46's R1058 edit agrees with the other agent's
+  report. Area `20c` is added after `20d` is merged (R1064). **The agent created the 44 area
+  issues, #1651 (area 03) to #1694 (area 20d), in the runbook's table order but `20c` (#1693)
+  before `20d` (#1694),** each labelled `m40-area`, in Milestone 40, a sub-issue of #1647
+  (R1065); the Slice line of each says "As its plan says". **The runbook gained a section for
+  the owner,** by the agent on the owner's word (R1066). Found by a search of the plans'
+  owner actions for set phrases, so perhaps not all: before area 07, the stand-in model's name
+  and version from the other agent (plan 13); before area 16b, Functions Core Tools 4 and
+  Azurite for `factory-build-1` (plan 34). `m40-build` did not exist in any of the four
+  repositories when read. The owner's `add area` and `add plan` loop is in the session's reply.
 - **Waiting on the owner:** forwarding `message-secrets-and-environments.md` (the third and
   fourth follow-ups) and `message-switch-questions.md`; the workflow pull request and the settings of
   R1057 to R1061 before `run`; plan 01's list, from its third step: the install on factoryctl 0.5.0 in

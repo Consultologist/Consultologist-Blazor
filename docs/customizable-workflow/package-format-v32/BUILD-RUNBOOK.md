@@ -175,6 +175,14 @@ Then move the matching submodule under `external/` in your worktree to the pushe
 
 The unattended build ends when the last approved area is merged into `m40-build`. What follows is Tauheed-Elahee's: reading one run of each migrated package on dev, the go or no-go, the production switch, and the step after it that ends 31 (`../m40/design-32/09-migration-and-switch.md`).
 
+## For Tauheed-Elahee, while the build runs
+
+These three lines are not a session's to act on (R1064 to R1066).
+
+- **A release during the build.** The tag ruleset "m40: tags, no bypass" refuses every tag, Tauheed-Elahee's included. A release is cut with the ruleset switched off just before it and on again straight after, unchanged, as for `v2027.01.1`.
+- **A dev deploy waits for review.** The `dev` environment deploys from `main` and `m40-build` only, and each deploy pauses at "Waiting for review" until Tauheed-Elahee approves it on the run's page.
+- **Area 20c is added last.** Every other area and plan is added before the first run, in the order of the table above; area 20c and its plan are added once area 20d is merged, after area 20e where the sentences sitting made one.
+
 ---
 
 Written for factoryctl 0.3.0, from the skeleton `factoryctl runbook` prints, and brought to 0.4.0 on 2026-12-28 (R995): step 2 no longer makes the worktree, since the update before each session does. The names and the worktrees folder above are the build's config values as planned (`../m40/factoryctl-m40.toml`); if `factoryctl runbook m40` prints different ones once the config is installed, the config is right and this file is corrected to it before the first run.
