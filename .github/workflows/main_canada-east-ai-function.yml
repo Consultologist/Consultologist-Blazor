@@ -62,7 +62,7 @@ jobs:
       # federated credential is what authenticates), so they are repository
       # variables, not secrets any branch's workflow could read.
       - name: Login to Azure
-        uses: azure/login@7ddb5af1ef8758cf1353cf3b42f940aee27ba21c # v3.0.2
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ vars.AZURE_PRODUCTION_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
