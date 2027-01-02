@@ -1872,7 +1872,7 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R1003. **All forty-seven
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R1010. **All forty-seven
 plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -2019,7 +2019,29 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   word** (the runbook on `main` is otherwise the owner's to change): `BUILD-RUNBOOK.md` step 2
   now says `/home/factory-build-1/Projects/Consultologist-Blazor-worktrees/m40-area-{area}`
   (R999); merged with this entry.
-- **Waiting on the owner:** plan 01's list, from its third step: the install on factoryctl 0.5.0 in
+- **Secrets, environments and interaction limits** (2027-01-02). The other agent, running
+  the install to factoryctl 0.5.0's step 8 with every credential passing, reported `doctor`'s ✗
+  on `Consultologist-Blazor`'s five repository-level secrets, environments trusted by federated
+  sign-in with no deployment rule, and interaction limits off (the owner forwarded it). **R1004
+  to R1007**, all as recommended: the two Static Web App tokens to an environment
+  `web-production` limited to `main`, previews into `main` stopped for the build; the three
+  Azure ids to repository variables; `production` limited to `main` and `v*`, each `registry`
+  to `*-v*`; interaction limits `collaborators_only` for six months, and the gap sent to the
+  factoryctl agent. The reply is `message-secrets-and-environments.md`, for the owner to
+  forward; the changes are the owner's by hand or the other agent's. #1640 merged (merge
+  commit `e4e083c3`). The ntfy topic explained: set only in the server's copy of the config.
+- **The rulesets** (2027-01-02). The other agent found `setup`'s "main and integration branch"
+  ruleset requires `test` and `e2e` on the content repositories, which report only `validate`
+  and `publish` (read by the agent), and the agent found its pull-request rule would also refuse
+  the sessions' direct pushes to their `m40-build`. **R1008 to R1010**, all as recommended: the
+  content repositories keep "protect main branch" with `validate` required, get a
+  deletion-and-no-force-push ruleset on `m40-build` and the tag ruleset; the mismatch goes to the
+  factoryctl agent as a probable `setup` bug; on `Consultologist-Blazor` the other agent makes
+  the two printed rulesets, squash merging and the interaction limits. The follow-up is appended
+  to `message-secrets-and-environments.md`. The other agent's first pull came before
+  `5a92d601` was pushed; #1641's first merge call was refused while `test` ran, and was retried.
+- **Waiting on the owner:** forwarding `message-secrets-and-environments.md` (both parts), and
+  the changes of R1004 to R1010 before `run`; plan 01's list, from its third step: the install on factoryctl 0.5.0 in
   `setup`'s order with `doctor` until every row passes,
   the parent issue and the three area issues, and the three `add plan`; then the plans after
   03 in build order; the sentences sitting (R85, R760), where the refusal below 32 has two

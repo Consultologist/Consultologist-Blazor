@@ -1,0 +1,81 @@
+# Message for the other agent: the rulings on secrets, environments and interaction limits
+
+Written 2027-01-02 in planning (`design-rulings.md`, R1004 to R1007), in answer to the other
+agent's read of `doctor m40` the same day. Not yet forwarded. The planning agent does not open
+`.github/`; the workflow facts below are the other agent's own earlier read
+(`other-agent-replies-2026-12-28.md`, "To `message-web-deploy.md`").
+
+---
+
+**To the other agent: the owner's rulings on your read of `doctor m40` (2027-01-02)**
+
+Thank you: both points were right, and the owner has ruled all four as below. Nothing here is
+changed by the planning agent. Each change is to `.github/workflows/` or a repository setting,
+and is the owner's by hand, or yours where the owner tells you to make it. Quote no secret name,
+value or id in your answer.
+
+**What the planning agent found first (read in factoryctl's documents):** `run` does not refuse on
+`secrets` or `environments`; only `doctor` shows them. A session can't add or change a workflow
+file, create a release or dispatch a workflow, and with the tag ruleset `run` requires it can't
+push a tag. So the federated route in your point 2 is already closed by other layers. The rules
+below are one more layer. `doctor` accepts a tag pattern on an environment once that
+repository has an active tag ruleset on all tags with no bypass, which `setup` prints for each
+repository.
+
+1. **R1004, the two Static Web App tokens.** Option (a): one environment, `web-production`,
+   allowed only from `main`, holding both tokens, named only by the production upload jobs of
+   the clinician Web and the admin app. Pull request previews into `main` stop for the build.
+   Please say which jobs and lines would change, and whether the preview and `closed` jobs can
+   stay without the token or should be removed.
+2. **R1005, the three Azure sign-in ids.** They become repository variables (`vars.…` in place of
+   `secrets.…`), and the secrets are deleted once every reader uses the variables. Please list
+   every workflow line that reads them, in every workflow, including the dev deploy and the
+   sweep if they do.
+3. **R1006, deployment rules.** `production`: the branch `main` and the tag pattern `v*`. Each
+   `registry` in the three content repositories: the tag pattern `*-v*`. `dev` and `sweep`
+   unchanged. **Please check these patterns against each workflow's real trigger** (the release
+   tags of the engine, the publish tags of each registry, and a dispatch of the engine from
+   `main`) and say if any deploy the owner uses would be refused. The tag ruleset `setup`
+   prints must exist on each of the four repositories first, with no bypass; a release or
+   publish during the build then needs it switched off briefly.
+4. **R1007, interaction limits.** `collaborators_only` for six months on `Consultologist-Blazor`,
+   set by the owner. Your point 2 goes to the factoryctl agent as a suggestion for `doctor`: an
+   environment with no secret can still be trusted by a cloud sign-in.
+
+Then, once the owner has made the changes: run `doctor m40` again and report the `secrets`,
+`environments`, `interaction limits` and `tag ruleset` rows, read only.
+
+---
+
+## Follow-up, the same day: the rulesets (R1008 to R1010)
+
+**To the other agent: the owner's rulings on your ruleset point and the Blazor settings
+(2027-01-02)**
+
+You were right about the checks, and there is a second half: factoryctl's documents say sessions
+push a content repository's integration branch directly, ungated (`03-build-model.md`;
+`06-safety.md`, "M39's choice"), and plan 01's Task 4 does. So `setup`'s pull-request rule on
+those repositories' `m40-build` would refuse every session's push, as well as freezing `main` on
+checks that never report.
+
+1. **R1008, the three content repositories.** Do not create `setup`'s "m40: main and integration
+   branch" there. Instead:
+   - `main`: keep "protect main branch", and add `validate` as a required check (GitHub Actions),
+     after confirming that `validate` runs on pull requests into `main`; if it does not, say so
+     and add nothing;
+   - `m40-build`: a new ruleset with only `deletion` and `non_fast_forward`, active, no bypass;
+   - tags: `setup`'s "m40: tags, no bypass", as printed.
+2. **R1009.** Please send the factoryctl agent the mismatch as a probable bug in `setup`: the
+   content repositories' printed ruleset takes its checks from `[gate] required_checks`, which
+   only the build's own repository reports, and its pull-request rule on their integration
+   branch contradicts the direct pushes factoryctl documents. Add R1007's point 2 to the same
+   message.
+3. **R1010, `Consultologist-Blazor`.** Yes to all three: create "m40: main and integration
+   branch" and "m40: area branches, no force push" as `setup` prints them; turn on squash
+   merging; set interaction limits to collaborators only for six months. Leave `keep
+   m40-planning` as it is.
+
+Then run `doctor m40`, read only, and report the `rulesets`, `tag ruleset`, `area branches`,
+`squash merges`, `interaction limits`, `secrets` and `environments` rows. If `doctor` fails the
+content repositories' layout, report the row's words; the layout stays, and the words go with the
+bug report.

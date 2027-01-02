@@ -6938,3 +6938,77 @@ describes all three stages as Milestone 41's; #1402 is in Milestone 44; plan 25 
 
 Kept open inside the issues: whether 32 node rows carry a general `reads` member (#1414); no
 32 job has been tried in the Web yet.
+
+### Secrets, environments and interaction limits before `run`, ruled 2027-01-02 (R1004 to R1007)
+
+Asked by the other agent's read of `doctor m40` and of the repository's settings (2027-01-02,
+read only; forwarded by the owner): `Consultologist-Blazor` has five repository-level secrets
+(the two Static Web Apps' deployment tokens and the engine deploy identity's three Azure
+sign-in ids); its six environments have no deployment rule and hold no secret, but the engine's
+production deploy and the three registries' publishes sign in to Azure through federated
+credentials trusting the environments `production` and `registry`; interaction limits are off.
+Read by the agent: factoryctl's `06-safety.md` § 2 and § 8, `07-build-server.md` (the GitHub
+settings table), `04-commands.md` (`doctor`'s `secrets` and `environments` rows; `run`'s
+checks, which hold neither), and the other agent's read of the workflows in
+`other-agent-replies-2026-12-28.md`. The agent did not open `.github/`. Found: `run` does not
+refuse on either row; the Web's workflow runs only for `main` and pull requests into `main`, so a
+session reaches its token only by opening a pull request into `main`; a session cannot add or
+change a workflow file, create a release, dispatch a workflow, or (with the tag ruleset `run`
+requires) push a tag, so the federated route is already closed by other layers; an environment's
+tag-pattern rule passes `doctor` once its repository has the tag ruleset on all tags with no
+bypass, which `setup` prints for every repository.
+
+- **R1004. The two Static Web App deployment tokens move to one environment, `web-production`,
+  allowed only from `main`,** named only by the production upload jobs. Pull request previews
+  into `main` stop for the build; area pull requests never had them, and planning's are docs
+  only. Bringing previews back is a question for after Milestone 40. Basis: the agent's
+  judgement; that Azure offers no preview-only token is the agent's understanding, not checked.
+- **R1005. The three Azure sign-in ids become repository variables** (`vars.…` in place of
+  `secrets.…`), so no repository-level secret is left. They sign in to nothing on their own, and
+  the repository is public, so they become readable there; the guard is R1006's rule on each
+  federated credential's environment. Basis: the agent's judgement.
+- **R1006. Deployment rules on the environments trusted by sign-in:** `production` allows `main`
+  (a dispatch) and the tag pattern `v*` (a release); each content repository's `registry` allows
+  the tag pattern `*-v*`. `dev` and `sweep` stay as they are (they reach only dev and preview
+  resources, and the dev deploy for 32 is dispatched from `m40-build`). The other agent checks
+  the patterns against the triggers before the owner applies them. A release or publish during
+  the build needs the tag ruleset switched off briefly by the owner, and on again. Basis: read
+  for what `doctor` accepts; the patterns the agent's judgement from the other agent's read.
+- **R1007. Interaction limits on `Consultologist-Blazor` are set to `collaborators_only` for six
+  months** (factoryctl's A8; `doctor` warns a month before they end), and the other agent's
+  point 2 goes to the factoryctl agent as a suggestion for `doctor`: an environment with no
+  secret can still be the key to a cloud sign-in. Not urgent: sessions cannot reach it today.
+  Basis: read for A8; passing it on the agent's judgement.
+
+The changes are to `.github/workflows/` and to the repositories' settings: the owner's by hand,
+or the other agent's on the owner's word. The planning agent makes none of them
+(`message-secrets-and-environments.md`).
+
+### The content repositories' rulesets, and the Blazor settings, ruled 2027-01-02 (R1008 to R1010)
+
+Asked by the other agent (2027-01-02): `setup`'s "m40: main and integration branch" ruleset,
+printed for every repository, requires the checks `test` and `e2e` from `[gate]
+required_checks`. Read by the agent: the three content repositories report `validate` (and
+CodeQL) on pull requests and `publish` on pushes to `main`, never `test` or `e2e`; each has one
+ruleset, "protect main branch" (pull request, deletion, no force push; no required check);
+factoryctl's `03-build-model.md` and `06-safety.md` say sessions push a content repository's
+integration branch directly, ungated (M39's choice), and plan 01's Task 4 does so. So the printed
+ruleset would freeze those `main` branches and refuse every session's push to their `m40-build`.
+
+- **R1008. The three content repositories do not get `setup`'s "m40: main and integration
+  branch" ruleset.** `main` keeps "protect main branch", with `validate` added as a required
+  check (the other agent first confirms it runs on pull requests into `main`); `m40-build` gets
+  a ruleset of only `deletion` and `non_fast_forward`, active, no bypass; the tags get `setup`'s
+  "m40: tags, no bypass" as printed. The other agent then runs `doctor m40`, read only, and
+  reports the `rulesets` rows; a failure there on this layout belongs to R1009's bug. Basis: read;
+  requiring `validate` the agent's judgement.
+- **R1009. The mismatch goes to the factoryctl agent as a probable bug in `setup`:** the content
+  repositories' printed ruleset takes its checks from `[gate] required_checks`, which only the
+  build's own repository reports, and its pull-request rule on their integration branch
+  contradicts the direct pushes factoryctl documents. Basis: read.
+- **R1010. On `Consultologist-Blazor`, the other agent makes, on the owner's word:** `setup`'s
+  "m40: main and integration branch" (required `test` and `e2e`, which already report on pull
+  requests into `main`) and "m40: area branches, no force push" as printed; squash merging
+  turned on (factoryctl #100: the gate squashes a pull request whose own commits change and put
+  back a protected path); and R1007's interaction limits. `keep m40-planning` is untouched.
+  Basis: read; R1007.
