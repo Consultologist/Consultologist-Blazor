@@ -2136,6 +2136,29 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   and version from the other agent (plan 13); before area 16b, Functions Core Tools 4 and
   Azurite for `factory-build-1` (plan 34). `m40-build` did not exist in any of the four
   repositories when read. The owner's `add area` and `add plan` loop is in the session's reply.
+- **#1695 merged** (2027-01-02; merge commit `c71df140`), with R1063 to R1066. The loop of
+  `add area` and `add plan` and the steps after it were written as a message for the other
+  agent, in the session's reply.
+- **The first sentences sitting (R1067 to R1099; 2027-01-02).** The owner asked to settle the
+  sentences ahead of the build. Read by the agent: `plan-45`'s Task 2 takes rulings only from
+  the `Ruling` and `Ruled wording` columns of `sentence-review.md`, which area 18c builds, so
+  the sitting the build acts on waits for 18c; rulings made now are kept in
+  `design-rulings.md` and `clinician-sentences.md` and copied there then. **Ten independent
+  readers** (eight over plans 01 to 47, two over R165 to R1066) read against
+  `clinician-sentences.md`; their reports are outside the repository, in
+  `/home/factory/Projects/M40/scratch-sentences/`. The agent searched each of the 49 wordings
+  they quoted in its plan and found every one, and checked ten cited rulings. Found: most new
+  sentences have no wording (the builder's, about 60 cases); about 50 wordings in plans and
+  rulings had no row; about 35 rows were stale. `clinician-sentences.md` gained the sections
+  "Checked against the plans and the rulings" and "Ruled at the first sitting"; its 63 and 49
+  rows were left in place, since `plan-41` joins to them by count and place. No plan was
+  changed. **Four rounds:** the points across rows (R1067 to R1075); 31's 63 sentences (R1076
+  to R1082); the sentences new at 32 (R1083 to R1091); the file rows and the Not sure points
+  (R1092 to R1099). **Left for a second pass after area 18c:** the builder's sentences, the
+  "wrong kind of file" sentence, a reply that does not fit, Create's words for a file input,
+  and any row built in other words than ruled. Checked afterwards on the owner's word (the note after R1099): every place can
+  show a number, but the two sentences about a past deletion would state today's setting, which
+  may not be the one that applied; put to the owner.
 - **Waiting on the owner:** forwarding `message-secrets-and-environments.md` (the third and
   fourth follow-ups) and `message-switch-questions.md`; the workflow pull request and the settings of
   R1057 to R1061 before `run`; plan 01's list, from its third step: the install on factoryctl 0.5.0 in
