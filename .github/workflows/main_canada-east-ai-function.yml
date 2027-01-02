@@ -58,12 +58,15 @@ jobs:
           dotnet build --configuration Release --output ./output -p:SourceRevisionId=${{ github.sha }} -p:EngineRelease="$ENGINE_RELEASE" -p:ContinuousIntegrationBuild=true
           popd
 
+      # R1005/R1060: the three ids are identifiers, not credentials (the OIDC
+      # federated credential is what authenticates), so they are repository
+      # variables, not secrets any branch's workflow could read.
       - name: Login to Azure
         uses: azure/login@7ddb5af1ef8758cf1353cf3b42f940aee27ba21c # v3.0.2
         with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_BD48734B3BF54596889E52B40C8DB9BC }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_3A6E0C076D014F97B72013A8FAF73817 }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_446D6ACA8E9B4280AB0466590D8DEE0A }}
+          client-id: ${{ vars.AZURE_PRODUCTION_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: "Run Azure Functions Action"
         uses: Azure/functions-action@c5060b3b8bb1ebbcb531abd00c822ecbaa8ea656 # v1
