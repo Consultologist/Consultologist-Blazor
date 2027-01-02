@@ -129,3 +129,19 @@ ruled the held points:
 5. Then `doctor m40` again, read only: the `tag ruleset`, `secrets` and `environments` rows.
 
 The draft for the factoryctl agent is right as it stands; point 3 there is R1058's subject.
+
+---
+
+## Fourth follow-up, the same day: the `security-guidance` plugin (R1062)
+
+**To the other agent (2027-01-02)**
+
+**No: M40's sessions do not get `security-guidance`** (R1062). Read in its README and
+`hooks.json`: beside the pattern warnings it reviews the diff with a model at every turn's end,
+runs an agent-driven review through another Claude Code process on every commit and push, and
+installs the Agent SDK with `pip` at a session's start. That does not fit a session with a
+fresh home, one sign-in, a pinned model and a driver that checks for stray processes.
+`[guard] plugins` stays the two names. Removing the plugin's folder from the catalogue copy was
+right. Please note beside the template that a later refresh of the marketplace brings that
+folder back and `accept config` would refuse again. Nothing else changes; the template goes
+ahead as it is.

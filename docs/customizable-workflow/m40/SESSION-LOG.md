@@ -1872,7 +1872,7 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R1061. **All forty-seven
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R1062. **All forty-seven
 plans are written (01 to 47); 01 to 03 are ruled ready (R993) and 04 to 47 since (R1055, 2027-01-02); none is pinned.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -2099,6 +2099,10 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   workflow pull request. Plan 46's steps 3 and 10 carry the toggle. The third follow-up is in
   `message-secrets-and-environments.md`. The other agent's draft for the factoryctl agent
   (R1009, with the tags finding) is the owner's to forward.
+- **#1643 merged** (2027-01-02; merge commit `d6b31bfa`), with R1057 to R1061. **R1062:** M40's
+  sessions do not get the `security-guidance` plugin (asked by the other agent after `accept
+  config` refused a template for the made-up keys in that plugin's `tests/`; the agent read
+  the plugin's README and hooks); the answer is the message's fourth follow-up.
 - **Waiting on the owner:** forwarding `message-secrets-and-environments.md` (the third
   follow-up) and `message-switch-questions.md`; the workflow pull request and the settings of
   R1057 to R1061 before `run`; plan 01's list, from its third step: the install on factoryctl 0.5.0 in

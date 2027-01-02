@@ -7328,3 +7328,27 @@ branch").
   and sets `production` to `main` and `v*`; each `registry` is limited to `main` (R1011). The
   planning agent opens no `.github/` folder and makes none of it. Basis: the owner's standing
   rule.
+
+### The `security-guidance` plugin, ruled 2027-01-02 (R1062)
+
+Asked by the other agent after `accept config m40` refused a template: the official
+marketplace's catalogue copy holds the plugin `security-guidance`, whose `tests/` folder holds
+made-up keys, and factoryctl refuses a template holding anything shaped like a secret. It
+removed that folder from the catalogue copy only; the two plugins installed are unchanged.
+Read by the agent in the plugin's README and `hooks.json` (versions 2.0.25 and 2.0.27, in the
+planning machine's plugin cache): pattern warnings on each edit with no model; a model review
+of the diff at every turn's end, on the newest Opus by default; an agent-driven review on every
+commit and push, through another Claude Code process that wakes the session; a search of each
+commit for live keys; and a `pip` install of the Agent SDK at a session's start.
+
+- **R1062. M40's sessions do not get `security-guidance`.** A session's home is fresh each
+  time, so the install would be tried again at every start; the reviews would use the
+  session's sign-in on a model the build's config does not choose; a second process and a
+  background wake-up do not fit a driver that checks for stray processes and waits for one
+  receipt; and the installed copy holds the same `tests/`. The cover stays CodeQL on every pull
+  request, the required checks, factoryctl's guard and the owner's review of `m40-build`. The
+  pattern warnings and the key search alone could be added between areas, once the factoryctl
+  agent has said whether a session's settings may carry the plugin's environment variables and
+  how the `tests/` refusal is passed. A later refresh of the marketplace brings the catalogue's
+  folder back, and `accept config` would refuse again. Basis: read; how it would behave in a
+  session is the agent's judgement, not tried.
