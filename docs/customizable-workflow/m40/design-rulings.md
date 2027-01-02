@@ -7352,3 +7352,36 @@ commit for live keys; and a `pip` install of the Agent SDK at a session's start.
   how the `tests/` refusal is passed. A later refresh of the marketplace brings the catalogue's
   folder back, and `accept config` would refuse again. Basis: read; how it would behave in a
   session is the agent's judgement, not tried.
+
+### Pinning every plan before the first run, ruled 2027-01-02 (R1063 to R1066)
+
+The owner asked to approve all 47 plans at once. Read by the agent: the 47 plan files on `main`
+are the ones on `m40-planning`, byte for byte; each fits factoryctl's limit of 131,072 bytes as
+JSON (the largest is plan 38 at 117,972, then plan 34 at 110,295); each has its runbook row and
+its id; no plan has an owner action still open before approval; and factoryctl 0.5.0's
+`03-build-model.md`, `04-commands.md` and `05-configuration.md`: areas are built in the order
+of `[areas] ids`, `add area` only appends, `add` is refused while the driver runs, the runbook
+and every approved plan are protected on the base branch, and an area starts only when the
+owner created its issue.
+
+- **R1063. Every plan but plan 46 is approved before the first run,** with `add area` and
+  `add plan` in the order of the runbook's table. It changes R1055's "a few areas ahead". What
+  is given up: a correction to a pinned plan now costs a stop, the plan's change merged into
+  `main` and brought into `m40-build`, and `add plan` again (R994 stands: only on the owner's
+  word). Basis: read; that corrections will be few after five reads is the agent's judgement.
+- **R1064. Area `20c` and plan 46 are added once area `20d` is merged,** after area `20e`
+  where the sentences sitting made one (R1048). `add area` only appends and the driver builds
+  in that order, so a `20c` listed now would be started straight after `20d`, with or without
+  `20e`, and it is built last (R945). Every step of its release is the owner's, so the owner is
+  at the server then. Basis: read (the runbook, plan 45's Owner action 2); the agent's
+  judgement.
+- **R1065. The agent creates the 44 area issues for areas `03` to `20d`,** `20c` included,
+  under the owner's account, which this session posts as: the title each plan and the runbook
+  give, the label `m40-area`, Milestone 40, the body of #1648, each a sub-issue of #1647.
+  Basis: read (`issues_by = "owner"`; #1648).
+- **R1066. The build runbook gains a section for the owner,** changed by the agent on the
+  owner's word before the plans are pinned, since a change to it after the run starts stops
+  the run: a release during the build takes the tag ruleset off and on again; a dev deploy
+  waits for the owner's review (the `dev` environment, limited to `main` and `m40-build`, with
+  the owner as required reviewer, set by the other agent on 2027-01-02); area `20c` is added
+  last (R1064). Basis: the other agent's report and the agent's read of the environment.
