@@ -7385,3 +7385,202 @@ owner created its issue.
   waits for the owner's review (the `dev` environment, limited to `main` and `m40-build`, with
   the owner as required reviewer, set by the other agent on 2027-01-02); area `20c` is added
   last (R1064). Basis: the other agent's report and the agent's read of the environment.
+
+### The first sentences sitting, round one, ruled 2027-01-02 (R1067 to R1075)
+
+The owner asked to settle the sentences ahead of the build. The sitting the build acts on can
+be held only after area 18c, since `plan-45`'s Task 2 takes the rulings from the two columns of
+`sentence-review.md`, which area 18c builds. Rulings made now are kept here and in
+`clinician-sentences.md`, and copied into those columns then; a row the build words otherwise
+comes back to the owner in a second, short pass. Before the round, ten independent readers
+read plans 01 to 47 and R165 to R1066 against `clinician-sentences.md`; the agent searched
+each of the 49 wordings they quoted in its plan and found every one; what they found is that
+file's section "Checked against the plans and the rulings". Round one took the points that
+each decide many rows.
+
+- **R1067. A sentence that named "7 days" names the account's own number,** as a placeholder:
+  "The text was deleted \<n\> days after the job finished. Its hash is kept." It settles
+  R723's four sentences (A12-002, the reason field's second line, the blocked document in a
+  failed job, the release after the days). Not checked: that each place showing one can read
+  the setting; the builder reports where one cannot. Basis: read (R723).
+- **R1068. A file's refusal, and a sentence to a sender, names an input by its id,** never by
+  its title. The drafts that say "\<input title\>" for a file or to a sender are changed to
+  match. Basis: read (R411; plans 04, 08, 11); the agent's judgement that the id is the word a
+  sender can act on.
+- **R1069. Where 31 already refuses a file, 32 says 31's sentence:** a locked PDF, a damaged
+  PDF, too many pages, an empty file, a busy or slow reader, a recording where transcription
+  is off. The agent's drafts for those cases are withdrawn. Basis: read (plans 05, 06, 10).
+- **R1070. "Publish a new version of the workflow to run it on this engine." stays** on
+  S07-003, S07-004 and S07-005, and the seven start refusals of plans 24 to 30 for a package
+  published before a switch (R877, R963) are one sentence with that ending. Basis: rule 6;
+  `plan-41` asks for them as one group.
+- **R1071. The model-version refusal names the model and ends with what a clinician can do:**
+  "This workflow (\<package\>@\<version\>) was published for another version of \<model
+  title\> than this engine runs. Run it again; if it is refused again, tell the operator." The
+  edition refusal ends the same way, in place of R224's "Publish a new version…". Basis: read
+  (R1045; R941, R942: the same sentence is a failed job's after an update); the ending is the
+  agent's judgement.
+- **R1072. The refusal below specVersion 32 is a third wording:** "This workflow is in an
+  older format that no longer runs. Ask the operator to migrate it." It replaces both
+  candidates of R839: the first names the package (R973), the second says "specVersion" to a
+  clinician. It is applied only by a sitting's columns written after `plan-47` has merged
+  (`plan-45`), or built directly where `sentence-review.md` already holds it (`plan-47`).
+  Basis: read; the wording is the agent's judgement.
+- **R1073. The sentences no screen shows in Milestone 40 are not ruled now:** the rerun
+  verdict and its reasons, History's "not needed" line, and "the default was used". They go
+  to Milestone 41's own review. Basis: read (R796, R25; plans 25, 32).
+- **R1074. The release box and the log take `plan-35`'s drafts:** "Releasing sends it to: … The
+  log below shows what was sent.", with no "now"; the log's lines with a capital and a full
+  stop, and "the check could not run". The box keeps the drafts' first sentence for the kind
+  of block ("This document was blocked because a check failed." and "This document was blocked
+  because its check could not run, so nothing has checked it.") before that line and "A
+  release can't be undone." after it. Basis: read (`plan-35` D3, D10; R706, R722).
+- **R1075. The engine's sentence for an empty value is "A value this step needed came out
+  empty. Check the inputs and run the workflow again."** It adds the instruction to R595's
+  draft and replaces the draft that named the step. Basis: read (R595; rule 4); that the
+  inputs are the usual cause is the agent's judgement.
+
+### The first sentences sitting, round two: 31's 63 sentences, ruled 2027-01-02 (R1076 to R1082)
+
+- **R1076. The 49 rows proposed unchanged are clear,** each keeping 31's words at 32 but for
+  R1067's number of days in A12-002, and but for S04-005 (R1079). Basis: the ten readers found
+  no plan or ruling that rewords one.
+- **R1077. S06-032, A12-006 and S06-037 are clear as drafted:** "title" for "label" in the
+  placeholder, the words unchanged. Basis: read (R173, R329; `plan-02`).
+- **R1078. S09-015 is "The job reached \<limit\> calls, the most this engine runs for one
+  job."** It replaces the draft's "calls to models and services". Basis: read (`plan-15` D4;
+  R409).
+- **R1079. S04-005 is "stopped after \<n\> passes, the most allowed; its condition still
+  held".** Basis: R194 for what happens; the wording is the agent's judgement (rule 3).
+- **R1080. Five rewordings stand as proposed:** S07-017 "The workflow
+  \<package\>@\<version\> doesn't match what was published for it, so it can't be run. Tell
+  the operator."; S04-002 and S08-002 "not run: the loop stops after \<n\> items"; S04-077
+  "0 items: \<reference\> has no value"; S06-006 "released: check '\<id\>' didn't apply to
+  this job". Each changes 32's copy only, when the rulings are applied. Basis: rules 4 and 7;
+  the wordings are the agent's judgement.
+- **R1081. The five migration notices have no 32 wording** (S10-005, A11-015, A11-018,
+  A11-019, A11-020): they are 31's only. Whether they are taken out of 32's sentence list is
+  the builder's to report in area 18c. Basis: read (`plan-01` D1).
+- **R1082. `plan-42`'s notes and Verify lines stand as drafted,** "specVersion" included: the
+  three notes in their forms for 31 and 32 and for 32 alone, "This page cannot check a record
+  of specVersion \<n\>.", "This page cannot check a record that does not say its
+  specVersion.", and the heading "Verify: not checked". Basis: read (R800, R801, R911); that
+  the word is kept there and not in R1072's refusal is the agent's judgement.
+
+### The first sentences sitting, round three: sentences new at 32, ruled 2027-01-02 (R1083 to R1091)
+
+- **R1083. Eight rows that a plan holds letter for letter are clear:** "Why are you releasing
+  it?"; "Write a reason before you release the document."; "This document has already been
+  released."; "This document is blocked, so it can't be copied. Release it first."; "The text
+  was copied, but the copy couldn't be recorded. This page will keep trying."; "To check a
+  file you received, compare its SHA-256 with the one shown here."; "\<Deliverable title\>
+  came out empty, so it was not sent."; "\<Deliverable title\> came out empty, so the job
+  stopped. Check the inputs and run the workflow again." Basis: searched in plans 33 to 37.
+- **R1084. The six failure sentences of a `detect` or `retrieve` step are clear as drafted,**
+  each naming the detector or the service by its entry's `title`; "text too long" is said of
+  a detector only. Basis: read (plans 15, 16).
+- **R1085. A redirect: "\<Detector or service title\> answered this step's request with a
+  redirect, which this engine does not follow. Tell the operator."** Basis: read (R513); the
+  wording is the agent's judgement.
+- **R1086. The draft for a reply that does not fit is withdrawn.** No plan builds a clinician
+  sentence for it; what a clinician sees on such a failed step is ruled after area 18c, from
+  what is built. Basis: read (plans 15, 16, 19).
+- **R1087. The answers to an email:** "\<n\> of your \<total\> attachments don't match
+  anything this workflow takes (\<kinds\>), so nothing was run. Name each file after what it
+  is for (\<input ids\>) and send the message again."; "\<n\> of your attachments are for
+  \<input id\>, which takes one file, so nothing was run. Send one of them and send the
+  message again."; "This workflow needs \<input id\>, and the message didn't include it. Add
+  it and send the message again."; and for R1015's case "Your message has too many
+  attachments, so nothing was run. Send fewer and send the message again." Basis: read (R96,
+  R411, R1015; `plan-08`); the fourth wording is the agent's judgement.
+- **R1088. `plan-37`'s two lines for a delivery email are clear:** "\<title\> was not sent: it
+  is blocked. Open it in History." and "\<title\> was not sent: it is held. Open it in
+  History." Basis: read (R190, R738).
+- **R1089. The release and copy doors' answers are clear as plans 33 to 35 draft them,** with
+  two changes: "The job has no row with that key." becomes "This document couldn't be found in
+  the job."; and the release after the days keeps its number, "This document can no longer be
+  released: its text was deleted \<n\> days after the job finished." (R1067). Clear as
+  drafted: "The record isn't sealed yet." (with "This page will keep trying." at the copy
+  door); "This document has no text to copy."; "This job's log is full, so the copy wasn't
+  recorded."; "The copy couldn't be recorded just now. This page will keep trying."; "This copy
+  wasn't recorded: it wasn't all from one note."; "The service is being updated. Try again in
+  a few minutes."; "The reason is too long. Use at most 2,000 characters."; "This document is
+  not blocked."; "This document can't be released: its workflow can't be read. Tell the
+  operator."; "The release couldn't be made just now. Try again."; "Your account can't release
+  documents yet."; "This document can't be released because the job failed." Basis: searched
+  in the plans; rule 7.
+- **R1090. The log's other lines are clear as plans 35 and 37 draft them:** "Could not be sent
+  to \<destination\>: the release did not start after three tries. Copy the note instead.";
+  "Could not be sent to \<destination\> on \<date\>: its text had been deleted."; "The log
+  does not show whether this was sent to \<destination\>."; "The job failed. A message saying
+  so was sent to \<destination\> on \<date and time\>." Basis: read (R964, R1044, R749).
+- **R1091. Clear as drafted:** the picker's "This run's log could not be read, so a deliverable
+  released by hand is not listed." and "This run could not be read."; History's "detected by a
+  model"; "A quote in the reply was not found in the text it names."; and the locale refusal
+  "Set your language and region in your account settings before running this workflow.",
+  which keeps "account settings" to match S06-008. **Changed:** the locale card's note is "Used
+  by workflows that leave their language open. It sets how dates are written." Basis:
+  searched in plans 09, 16, 17, 42; rule 7.
+
+### The first sentences sitting, round four: the file rows and the open points, ruled 2027-01-02 (R1092 to R1099)
+
+- **R1092. Five file drafts stand, with the input's id:** "The file for \<input id\> couldn't
+  be read. Check that it opens, then send it again."; "\<input id\> takes text, and this file
+  is a transcript. Send it under \<transcript input id\> instead."; "The file for \<input
+  id\> is larger than \<limit\>. Send a smaller file."; "\<input id\> was given \<n\>
+  files; the most is \<limit\>."; and the image limit as a count, "The image for \<input
+  id\> has \<n\> pixels; the most is \<limit\>." The builder drafts each case in its own
+  words; these replace them when the rulings are applied. Basis: read (R183, R463; plans 04,
+  06, 10, 12).
+- **R1093. The three drafts for a kind of file are withdrawn** (an old Word file or one with
+  macros, a DICOM file, an archive). `plan-04` builds one sentence, "a file of the wrong
+  kind", and it is ruled after area 18c. Basis: read (`plan-04` D12, D16).
+- **R1094. The spreadsheet answers:** "The file for \<input id\> has no '\<column title\>'
+  column. Add it and send the file again."; "The file for \<input id\> has a column this
+  workflow doesn't use (column \<letter or number\>). Remove it and send the file again.";
+  "The file for \<input id\> has more than one sheet, counting hidden ones. Keep one sheet
+  and send it again."; "The file for \<input id\> has a value in row \<n\>, column
+  '\<column title\>', that doesn't fit. Correct it and send the file again."; and
+  `plan-11`'s "This input takes one spreadsheet. Send one CSV or XLSX file." An unknown
+  column's header is never quoted. Basis: read (`plan-11` D2, D14; R453, R1028).
+- **R1095. A release where nothing can be sent is clear as drafted:** "If you release it,
+  nothing is sent, and you can copy it. A release can't be undone." Basis: `plan-35` says the
+  same in meaning and gives no wording.
+- **R1096. A check is named by its id in Milestone 40,** as at 31, in History's banner and on
+  a document's row. Its title is taken up with Milestone 41's History. It closes Not sure 7.
+  Basis: no plan of 40 draws a check's title; R25.
+- **R1097. "isn't set up for this account" keeps 31's words** for `emr` and `zip`. It closes
+  Not sure 11. Basis: read (plans 34, 35); rule 6.
+- **R1098. "stopped early at \<position name\>" uses the name History shows for that item's
+  row,** whatever the loop gives it. It closes Not sure 4. Basis: `plan-02`'s tests; the
+  agent's judgement.
+- **R1099. The other Not sure points are closed:** 1 is moot (every clinician row of the
+  built list is ruled, whatever the count); 3 by R1081; 6 as three sentences (R1075, R1083),
+  with "held: empty" beside an author's sentence left to Milestone 41; 8, the three limit
+  sentences keep no instruction, as at 31; 9 by R1070 and R1071; 10 waits for area 18c, since
+  each start check's sentence is the builder's; 15 needs no ruling. Basis: read.
+
+**What the first sitting leaves for the second pass, after area 18c:** the cases whose words
+are the builder's (`clinician-sentences.md`, "Checked against the plans and the rulings",
+section 4); the one "wrong kind of file" sentence; what a clinician sees after a reply that
+does not fit; what Create says for a file input it cannot fill, where today's sentence ends
+"Tell the operator." for something that is by design; and any row the build words otherwise
+than ruled. The rulings R1067 to R1099 are copied into `sentence-review.md`'s two columns once
+that document exists, and R1072's refusal is applied only by a sitting's columns written after
+`plan-47` has merged (`plan-45`).
+
+**R1067 checked against the code, 2027-01-02, after the sitting, on the owner's word.** Read:
+the setting is `retention.outputDays`, 1 to 30, and the deployment's `TextRetention__Days`
+governs where an account has not chosen (`Auth/RetentionSettings.cs`,
+`Jobs/TextRetentionSweep.cs`). The Api reads both. The Web reads the account's value through
+the settings route, as Profile does, and for "not chosen" holds a constant of its own, 7
+(`RetentionPreference.DefaultDays`), which is right only while the deployment's setting is 7
+or unset. So every place can show a number. **Two of the four sentences speak of the past**
+("The text was deleted \<n\> days after the job finished.", and the release after the
+days): the account may have changed its setting since the text was deleted, and the sweep
+deletes some time after the day is reached, so the setting read now is not a fact about that
+deletion. The other two speak of what will happen (the reason field's line; "You can read it
+here for \<n\> days after the job.") and the setting read now is the right number, until the
+account changes it. Not ruled: whether the two past sentences drop the number, as `plan-34`'s
+own draft does.
+

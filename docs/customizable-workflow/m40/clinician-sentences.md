@@ -5,10 +5,23 @@ The wording, at specVersion 32, of the sentences a clinician reads: each of 31's
 of 2026-12-22 (`design-rulings.md`, R87); the owner rules on each in one sitting (`names.md`,
 ruling 19). A sentence that a later slice changes is redrafted then (R87). Nothing here is built.
 
-**State: drafts by the agent, none ruled by the owner.** Read through on 2026-12-23 against
+**State: drafts by the agent; the owner ruled them at a first sitting on 2027-01-02 (R1067 to R1099, the section "Ruled at the first sitting"), ahead of the build. Where a row's cell and that section differ, that section holds.** Read through on 2026-12-23 against
 `design-rulings.md` R1 to R164: no draft contradicts a ruling; three rows were added for
 rulings made after the drafts (R111, and R155 to R159), and two stale statements about counts
-were corrected.
+were corrected. **Checked again on 2027-01-02 against plans 01 to 47 and rulings R165 to
+R1066, by ten independent readers; what they found is the section "Checked against the plans
+and the rulings" below, before "Not sure".** The 63 rows and the 49 rows under "New at 32"
+are left as they were, since `plan-41-sentence-list.md` joins its document to those rows by
+their count and place: where a row is stale, that section says so, and a sentence with no row
+is listed there and not added to a table.
+
+**How a ruling reaches the build** (`plan-41`, `plan-45` D6 and Task 2). Nothing is read from
+this file by a build session. Area 18c builds `package-format-v32/sentence-review.md` from the
+code, with two empty columns, `Ruling` (`clear` or `change`) and `Ruled wording`. Whoever holds
+the sitting with the owner writes the owner's rulings there; area 20b's Task 2 (or area 20e,
+R1048) applies each `change` row that has a file. So a ruling made on this file before area
+18c is kept here, in a section "Ruled at the first sitting", and in `design-rulings.md`, and
+is copied into that document once it exists. A wording only 31's frozen code says is not changed (`plan-45`).
 
 ## How the 63 were identified
 
@@ -279,9 +292,256 @@ passage that makes the sentence necessary; none of the wordings is in the design
 | new (added 2026-12-23) | the same, beside a step that could not be compared: the reason | *"not compared: the workflow's version is not the same"*; *"not compared: the inputs are not the same"*; *"not compared: the engine's version is not the same"*; *"not compared: this step read something different"*; *"not compared: your profile changed between the two jobs"*; *"not compared: the service that reads documents changed version"* | one for each value of the `reason` enum, in its order: `package_version`, `input_hash`, `engine_version`, `reads`, `profile`, `service_version` (`design-rulings.md`, R155 and R232, which dropped `edition` and its sentence on 2026-12-25). A step expected to differ still shows its outcome and does not count in the verdict (R158); no sentence is drafted for saying so |
 | new | the record, on an input that an email left out and that took its default | *"the default was used: the message didn't include it"* | the record says the door applied the default (`design-32/02-formats-and-inputs.md` § 6.3). Not ruled: that History shows this in Milestone 40 |
 
+## Checked against the plans and the rulings (2027-01-02)
+
+Ten readers, none of whom wrote a plan, read plans 01 to 47 and `design-rulings.md` R165 to
+R1066 against this file. Each wording quoted here was then searched for in its plan, letter for
+letter, by the agent: 49 of 49 were found. A plan is cited by its decision, task or section.
+"The builder's" means the plan names the case and leaves the words to the builder as a draft
+for this review; such a sentence has no wording anywhere yet.
+
+### 1. Points that cut across many rows
+
+1. **A number of days.** R723: "Sentences that say "7 days" go to slice 6's review; every rule
+   in the plan uses the account's own setting." Four rows name 7: A12-002, the reason field's
+   second line, the blocked document in a failed job, and the release after seven days.
+   `plan-34`'s own draft for the last drops the number: "This document can no longer be
+   released: its text was deleted."
+2. **Who a file's refusal names.** The file rows say "The file for \<input title\> …".
+   `plan-04` (Review Focus 2, `FileIntake.Take` "is given no title"), `plan-08` (Global
+   Constraints: a sentence to a sender "holds a count, a file's kind from a closed list of
+   words, and input ids") and `plan-11` ("names the input's id, a row number and a column")
+   give no title to a file's sentence. The shared loop names an input by its id and a file by
+   its position among several.
+3. **31's file sentences are kept for what 31 already refuses.** For a locked PDF, a damaged
+   PDF, too many pages, an empty file, `busy` and `timed-out`, plans 05, 06, 10, 11 and 12 say
+   "31's sentence" (`DocumentExtractionCopy.cs`), for example "This PDF is password-protected.
+   Remove the password and try again, or paste the text instead." The drafts in "Inputs and
+   files" are other words for the same cases.
+4. **"Publish a new version of the workflow", said to a clinician** (Not sure 9). It ends
+   S07-003, S07-004, S07-005, S09-008 and three new rows. Plans 24 to 30 add seven start
+   refusals of one meaning, "publish the package again", with no wording (R877, R963; dev only
+   while 32 is a preview), which `plan-41` puts before the owner as one group.
+5. **The start check also ends a job as failed.** R921, R941, R942 (`plan-40`, `plan-47`): a 32
+   job re-checks its models, services and detectors after a drain wait, and one that fails ends
+   failed with the same sentence. So the model-version and edition rows are also a failed
+   job's sentence, where "Publish a new version…" is not the remedy: the clinician starts the
+   job again.
+6. **A refused model is named** by its catalogue entry's `title` (R1045; `plan-13` D9). The
+   model-version row names no model, and the refused model may be a detector's (`plan-16`).
+7. **"specVersion" on a clinician's page** (rule 7). `plan-47`'s refusal, `plan-42`'s two
+   Verify lines and its six notes on Help and Profile all say it.
+8. **Not shown in Milestone 40** (R25, with the exceptions ruled): the rerun verdict and its
+   reasons (R796; `plan-32`, "What the Web shows"); History's words for a skipped flow node, for
+   `not_needed` and for a generated classifier (plans 24, 25, 26); a deliverable's empty
+   sentence in History (`plan-36`: in the downloaded record only); the reason's text (R709);
+   "the default was used" (History prints the stored origin word `default`, plans 07 and 08).
+   The rows stay for Milestone 41 and are not built as lines by any plan of 40.
+9. **Only 32's copy changes.** A ruled change to one of the 63 is applied to V32's sentence;
+   a 31 job keeps 31's words until 31 ends (`plan-45`, Global Constraints). `plan-01` copies
+   every 31 sentence unchanged and `plan-02` D12 changes a renamed member's word "and nothing
+   else", so the nine "proposed changed" rows are built by no plan before Task 2.
+
+### 2. What the plans and rulings say of a row
+
+| Row | Finding | Source |
+|---|---|---|
+| S09-015 | The limit is `jobCalls`; the sentences "say "calls", not "agent calls"". The draft's "calls to models and services" is wider than the plan's word | R206, R409; `plan-15` D3, D4 |
+| S08-005 and its copies | Also said of a `for`, `while`, `if` and `case` node, and where the rule gave `null`. A `nothing_to_run` row has no false condition to print. A loop skipped whole opens no item rows, so S04-003's per-item reason is not seen there | `plan-24`; `plan-25`; R175, R640 |
+| S04-008 | Its example's wrapper is unwrapped at 32; the words stand, on the child's row | `plan-24`, step 54 |
+| A12-006 | Also what Create shows for a `document` or `image` input, which is not fillable by design, on an optional input too; "Tell the operator." is then said for nothing wrong. Not stated by the plan that it is this sentence | `plan-04` Task 7 ("the page's existing words"); R369 |
+| A09-002 | May now be met through a long note on a `detect` step | `plan-16` D21; R1020 |
+| A12-002 | Reused as the copy door's answer once the text is gone; see 1.1 | `plan-33`, copy table row 6 |
+| S06-034, S09-017 | Gain a place: the log's line for a `not_sent` and a `failed` delivery entry | `plan-35`, the log's table |
+| The five migration notices | The 30 to 31 migration and its report are not copied to V32 (`plan-01` D1); 31's frozen code still holds them for 31 packages. `v32/sentences.json` is made from `v31/` and no plan takes them out | `plan-01` D1, Task 4 |
+| New: locale | Refused only where `needs.locale` is true (the manifest leaves the locale open and the package uses it). The setting is a card on the Profile page, not "account settings" | R427, R439; `plan-09` D6, D10 |
+| New: model version | See 1.5 and 1.6. No row for a model with no setting or a malformed one, where nothing was "published for another version" and the operator sets the setting | `plan-13` D9, D14; R488 |
+| New: edition | Also refused where the edition setting is absent. Also said at a rerun (R231). Its wording is R224's, letter for letter | `plan-15`; R224 |
+| New: refusal below 32 | The second candidate is `plan-47`'s, letter for letter. The first names the package and cannot go to an email sender (R973); a ruled wording that names the package is a block in `plan-47`. Also said to an email sender, at the form door, at a rerun (R824), at a reschedule, and as the failure of a parked job Resume ends (R837). Since R977 the account's own package reaches 32 when its owner imports and publishes it | `plan-47`; `plan-45` |
+| New: file rows, "Create, or the answer to an email" | For a `document` input neither place holds in Milestone 40: Create shows it not fillable (R369) and it starts by the API, and by email after area 05. A transcript or rows input is filled on Create (R460, R475) | plans 04, 42 |
+| New: unreadable file | Split in three by the plans: a damaged PDF takes 31's sentence; a Word file gets one builder's draft for each of `corrupt`, `expands_too_large`, `nested_too_deep`, `sub_documents`; a file the service refuses gets its own | `plan-05` D10; `plan-06` D18; R393, R396 |
+| New: password | A locked PDF takes 31's sentence. An encrypted Word file is "a file of the wrong kind". For a workbook, encryption and the old `.xls` kind share one sentence | plans 05, 06; `plan-11`; R453 |
+| New: old Word, DICOM, archive | `plan-04` names one sentence, "a file of the wrong kind", for a `document` input. No plan names a DICOM sentence | `plan-04` D12, D16 |
+| New: recording not set up | 31's sentence is reused: "This is a recording, and audio transcription is not enabled here. Upload the transcript as text, .vtt or .srt instead." | `plan-10` D5 |
+| New: file over a limit | The numbers are ruled: 10 MB a file, 20 MB a job, 256 files an input, 100 pages, 256 KiB of text, 50 million pixels, 256 rows and 4,096 values. The image limit is a count of pixels, not a width and height. No draft for the job's total, the text, the OCR pages, or rows and values. A PDF over the pages takes 31's sentence | R183, R206, R463, R471; plans 04, 07, 11, 12 |
+| New: spreadsheet rows | The input is named by its id; an unknown column by its letter or number, never its header; a known column by the property's `title`, or its id where the title is empty; the row number counts from 1 below the header; hidden sheets are counted; a missing column refuses only for a property that is not nullable. What fits a cell is ruled (R452, R469) | `plan-11` D2 |
+| New: email, unmatched attachment | "never a name, never a position". Ignored kinds (a signature file, a calendar invite, a contact card) are not counted. The kind words are the closed five: "a PDF", "a Word file", "an image", "a text file", "a file of another kind" | `plan-08` D8, D11; R96, R417 |
+| New: email, two files for one input | The sender is told "how many files named it and the input's id": a count, not "Two", and the id, not the title | R411; `plan-08` |
+| New: redirect | Every redirect is refused, "even to an allowed host", and there is no list of allowed hosts. "an address this engine doesn't allow" is not what happens | R512, R513; `plan-15` D9 |
+| New: reply that does not fit | No plan drafts a clinician sentence for it. An invalid reply fails the node at once and the row's `invalid.reason` names a member and a rule; it also covers a detector reporting another model version, a category outside its list, and a concept the map refuses | plans 15, 16, 19; R525, R1023 |
+| New: text too long | A detector only, found before sending: more than 125,000 code points. It does not apply to a `retrieve` | `plan-15`; `plan-16`; R509, R524 |
+| New: a step came out empty | R595's draft is other words: "A value this step needed came out empty.", with no subject and no instruction, for a `computed` and a `call` node. It is said where the author wrote `"sentence": true` with `fail`, not "wrote no sentence". `retrieve` and `detect` have a builder's draft (`plan-15` D12) | `plan-20` D13; R595, R518 |
+| New: "not needed" | `plan-25` stores a reason in Milestone 40 in other words, and the readers are keys in `notNeededBy`, not one title. See section 3 | `plan-25`, D7; R175 |
+| New: the two deliverable "came out empty" rows | Taken by `plan-36` D9 as written. Used "when the header says `true`". In Milestone 40 only in the downloaded record | `plan-36` |
+| New: release screen, check failed and could not run | `plan-35` D3, D10: the box does not say "now" and promises no arrival. Its draft: "Releasing sends it to: *PDF by email*. The log below shows what was sent." A release goes to the address read when the job started, or to the sender of an emailed job, or nowhere (R706, R722) | `plan-35`; `plan-34` |
+| New: reason field | Built as written (`plan-35`). No screen shows the reason's text in Milestone 40 (R709). The bound is 2,000 code points (R708) | plans 34, 35 |
+| New: reason empty; second release | Both are `plan-34`'s wording, letter for letter. The page treats `already_released` as success and shows no sentence (`plan-35` D4) | plans 34, 35 |
+| New: blocked document in a failed job | The door's draft is shorter: "This document can't be released because the job failed." A cancelled job is told the same. A document released by its checks in a failed job can be copied (R721) | `plan-34`, check 6 |
+| New: release after seven days | `plan-34`: "This document can no longer be released: its text was deleted." | `plan-34`, check 9; R723 |
+| New: Copy prevented | `plan-33`'s wording, letter for letter. "Release it first." cannot be done in a failed or cancelled job, where there is no Release box | `plan-33`, copy table row 5; `plan-35` |
+| New: copy not recorded | `plan-35`'s wording, letter for letter. The page stops trying on `seal_failed`, `log_broken` and `log_full` | `plan-35`; R710, R908, R935 |
+| New: the log, a release | `plan-35`: "Released by *account* on *date*: the check had failed." and "…: the check could not run." A capital, a full stop, and "could not run" for "had not run" | `plan-35`, D7 |
+| New: the log, a delivery | `plan-35`: "Sent to *destination* on *date*." What an entry holds is ruled (R284, R926, R964). Six more cases have lines of their own; see section 3 | `plan-35`; `plan-33` |
+| New: the log, a copy | `plan-35`: "Copied by *account* on *date*." and "Part copied by *account* on *date*." Every hand selection is a partial copy, the whole note included (R301) | `plan-35` |
+| New: beside the hashes | `plan-37`'s wording, letter for letter. It holds for an attachment; a message body and a file inside a bundle cannot be checked so (R734, R735) | `plan-37` |
+| New: rerun verdict and reasons | Not shown in Milestone 40 (R796). The plan's order of the reasons differs, and some rows that cannot be compared get no reason (R680) | `plan-32` |
+| The two withdrawn rows | Stay withdrawn (R714) | `plan-33` D10 |
+
+### 3. Worded in a plan or a ruling, and no row here
+
+Each is a draft unless marked. "Match" rows are not repeated.
+
+| Wording | Where the clinician sees it | Source |
+|---|---|---|
+| "A value this step needed came out empty." | a failed step, `onEmpty` `fail` with the engine's sentence | R595; `plan-20` D13 |
+| "Nothing that reads this step needed it on this job." | a row's reason, `not_needed` | `plan-25` D7 |
+| "The choice made here left no step to run." | a row's reason, `nothing_to_run` | `plan-25` D7; R175 |
+| "A quote in the reply was not found in the text it names." | a failed `quoted` step | `plan-17` D10 |
+| "not placed" (ruled) | History, a part or snippet never placed, in place of "substituted, not sent" | R662; `plan-28` |
+| "detected by a model" | History, a `detect` row's label | `plan-16` D16 |
+| "Used by packages that leave their language open. It sets how dates are written." | Profile, the locale card's note | `plan-09` D17 |
+| "This input takes one spreadsheet. Send one CSV or XLSX file." | two files on one rows input | `plan-11` D14; R1028 |
+| "The record isn't sealed yet. This page will keep trying." | the copy door, before the seal | `plan-33` |
+| "The record isn't sealed yet." | the release door, before the seal | `plan-34`, check 5 |
+| "This document has no text to copy." | Copy on a held, failed or skipped document | `plan-33` |
+| "This job's log is full, so the copy wasn't recorded." | Copy at the log's bound of 1,000 | `plan-33`; `plan-35`; R710 |
+| "The copy couldn't be recorded just now. This page will keep trying." | the copy door, busy | `plan-33` |
+| "This copy wasn't recorded: it wasn't all from one note." | a hand selection not wholly inside one released note | `plan-35`; R725 |
+| "The job has no row with that key." | the copy and release doors | plans 33, 34 |
+| "The service is being updated. Try again in a few minutes." | the release door during a drain | `plan-34`, check 2; R718 |
+| "The reason is too long. Use at most 2,000 characters." | the release screen (Not sure 14) | `plan-34`, check 4; R708 |
+| "This document is not blocked." | the release door | `plan-34`, check 8 |
+| "This document can't be released: its workflow can't be read. Tell the operator." | the release door | `plan-34`, check 9a; R933 |
+| "The release couldn't be made just now. Try again." | the release screen, busy or unreachable | plans 34, 35 |
+| "Your account can't release documents yet." | the release screen, an account not yet verified | R726; `plan-35` |
+| "Releasing sends it to: *PDF by email*. The log below shows what was sent." | the Release box | `plan-35` D3 |
+| "Could not be sent to *destination*: the release did not start after three tries. Copy the note instead." | the log | `plan-35`; R964 |
+| "Could not be sent to *destination* on *date*: its text had been deleted." | the log | `plan-35` |
+| "The log does not show whether this was sent to *destination*." | the log, a destination with no entry | R1044; `plan-35` |
+| "\<title\> was not sent: it is blocked. Open it in History." and "\<title\> was not sent: it is held. Open it in History." | every delivery email of a 32 job (Not sure 13) | `plan-37` D6; R190, R738 |
+| "sent as a link only: nothing released goes by mail" | History, a delivery row's reason | `plan-37` D14; R860, R892 |
+| "Consultologist job \<the full job id\>" (ruled) | every page of a PDF, bottom left | R189; `plan-37` D10 |
+| "Message body: \<bodyHash\>" and "\<name\>: \<hash\>" | History and the log, the hashes | `plan-37`; R742 |
+| "The job failed. A message saying so was sent to \<destination\> on \<date and time\>." and "…could not be sent." | the log, a failed job's message | `plan-37`; R749 |
+| "Not started: this version no longer runs" | the history line of a job Resume ended below 32 | `plan-47`; R970 |
+| "This run's log could not be read, so a deliverable released by hand is not listed." | Create, the previous-run picker | `plan-42` § 2; R789 |
+| "This run could not be read." | the same picker, a run of any version | `plan-42` § 2; R805 |
+| "This page cannot check a record of specVersion \<n\>." and "This page cannot check a record that does not say its specVersion." | History, Verify | `plan-42` § 3; R801 |
+| "Verify: not checked" | History, Verify's heading | `plan-42` D9b; R911 |
+| "This section applies only to consults run with a specVersion 31 or 32 workflow." and "… a specVersion 32 workflow." | Help | `plan-42` § 4; R800 |
+| "Only specVersion 31 and 32 workflows use your time zone." and "Only specVersion 32 workflows use your time zone." | Profile, the time-zone card | `plan-42` § 4 |
+| "Only specVersion 31 and 32 workflows use these details." and "Only specVersion 32 workflows use these details." | Profile, the letter-details card | `plan-42` § 4 |
+
+Kept from 31 and in none of the 63, since 31's list does not mark them `clinician`: the file
+sentences of `DocumentExtractionCopy.cs`; "The record isn't available yet. Try again."
+(reused where a log's chain is broken, where trying again cannot help); "No document could be
+sent: … was not released."; the failed job's message "Your consult could not be completed. …";
+"This run lists no deliverables."; "Workflow package registry is unavailable."; S07-006,
+S03-040 and S03-041, which can fail a node in a clinician's job.
+
+### 4. Cases that get a sentence whose words are the builder's
+
+None has a wording to rule on yet. They come to the owner in `sentence-review.md`.
+
+- **Starting a job:** a model with no setting or a malformed one; a service's address missing,
+  address not allowed, key missing, and no code for the entry; a detector's address; a quoting
+  workflow on a host that cannot compose characters; a package that pins `text_writer@48`; the
+  seven "publish the package again" refusals (plans 24 to 30).
+- **Files:** a typed value on a file input; a file of the wrong kind; a document on an input
+  with `extract: null`; a scan on `ocr: false`; a zip that expands past the bounds; the four
+  Word reasons; an HTML file on a Markdown extraction; the converter not set up, and not
+  answering; a text-layer word in no region; under the OCR minimum; the four image refusals
+  (`not_an_image`, `more_than_one_frame`, `too_many_pixels`, `damaged`); an audio file on a
+  text input.
+- **Spreadsheets:** merged cells, a filter or hidden rows, an error cell, a formula with no
+  stored value, a date-styled cell under a number column, a `sep=` line, a quote fault, rows
+  of unequal length, an empty or repeated header, over 256 rows or 4,096 values, "format the
+  column as Text", "save the file as CSV UTF-8", "the separator must be a comma", "not a
+  workbook", a macro workbook or a template.
+- **Email:** more attachments than the reader could list ("too many", with no number, R1015).
+- **Reruns:** a file is gone (R410); the four refusals of a named source (`plan-32`).
+- **During the run:** the two sets of failure sentences for a `retrieve` and a `detect` step,
+  naming the service or the detector by its entry's `title` (the rows here are the drafts
+  beside them); Help's entry for `redirected`.
+- **Release:** the Release box's sentence for each kind of block and for a kind with no
+  channel (the rows here are the drafts beside them); the link-only message's body.
+
+## Ruled at the first sitting
+
+Ruled by the owner ahead of the build (`design-rulings.md`, from R1067). Each is copied into
+`sentence-review.md`'s `Ruling` and `Ruled wording` columns once area 18c has built it.
+
+### Round one, 2027-01-02 (R1067 to R1075)
+
+| Ruling | What is ruled |
+|---|---|
+| R1067 | A sentence that said "7 days" says "\<n\> days", the account's own number: A12-002 *"The text was deleted \<n\> days after the job finished. Its hash is kept."*; the reason field *"Your reason is kept until \<n\> days after the job finished. After that only its hash is kept."*; the blocked document in a failed job; the release after the days |
+| R1068 | A file's refusal and a sentence to a sender name an input by its id, not its title |
+| R1069 | 31's own sentence is said for a locked PDF, a damaged PDF, too many pages, an empty file, a busy or slow reader, and a recording where transcription is off; the drafts here for those cases are withdrawn |
+| R1070 | S07-003, S07-004, S07-005 keep "Publish a new version of the workflow to run it on this engine."; the seven "published before a switch" refusals are one sentence with that ending |
+| R1071 | *"This workflow (\<package\>@\<version\>) was published for another version of \<model title\> than this engine runs. Run it again; if it is refused again, tell the operator."* The edition refusal: *"This workflow (\<package\>@\<version\>) was published for another edition of \<service title\> than this engine uses. Run it again; if it is refused again, tell the operator."* |
+| R1072 | The refusal below specVersion 32: *"This workflow is in an older format that no longer runs. Ask the operator to migrate it."* |
+| R1073 | Not ruled now, for Milestone 41: the rerun verdict and reasons, History's "not needed" line, "the default was used" |
+| R1074 | The Release box: the block's sentence (*"This document was blocked because a check failed."* or *"This document was blocked because its check could not run, so nothing has checked it."*), then `plan-35`'s *"Releasing sends it to: … The log below shows what was sent."*, then *"A release can't be undone."* The log: *"Released by \<account\> on \<date\>: the check had failed."*, *"…: the check could not run."*, *"Sent to \<destination\> on \<date\>."*, *"Copied by \<account\> on \<date\>."*, *"Part copied by \<account\> on \<date\>."* |
+| R1075 | A step that came out empty: *"A value this step needed came out empty. Check the inputs and run the workflow again."* |
+
+### Round two, 2027-01-02: the 63 (R1076 to R1082)
+
+| Ruling | What is ruled |
+|---|---|
+| R1076 | The 49 rows proposed unchanged: clear (A12-002 with R1067's number; S04-005 by R1079) |
+| R1077 | S06-032, A12-006, S06-037: clear as drafted |
+| R1078 | S09-015: *"The job reached \<limit\> calls, the most this engine runs for one job."* |
+| R1079 | S04-005: *"stopped after \<n\> passes, the most allowed; its condition still held"* |
+| R1080 | S07-017, S04-002, S08-002, S04-077, S06-006: changed as proposed in their rows |
+| R1081 | S10-005, A11-015, A11-018, A11-019, A11-020: no 32 wording |
+| R1082 | `plan-42`'s three notes, two Verify lines and the heading "Verify: not checked": as the plan drafts them |
+
+### Round three, 2027-01-02: new at 32 (R1083 to R1091)
+
+The wordings are in `design-rulings.md` under each number.
+
+| Ruling | What is ruled |
+|---|---|
+| R1083 | Eight rows a plan holds letter for letter: clear |
+| R1084 | The six failure sentences of a detector or a service: clear as drafted; "text too long" for a detector only |
+| R1085 | The redirect: *"\<Detector or service title\> answered this step's request with a redirect, which this engine does not follow. Tell the operator."* |
+| R1086 | "a reply that does not fit": the draft is withdrawn, and the case is ruled after area 18c |
+| R1087 | The four answers to an email, with input ids, no position, and a new one for too many attachments |
+| R1088 | `plan-37`'s two lines for a blocked or held document in a delivery email: clear |
+| R1089 | The release and copy doors' answers: clear as plans 33 to 35 draft them, but *"This document couldn't be found in the job."* and the release after the days with *"\<n\> days"* |
+| R1090 | The log's four other lines: clear as plans 35 and 37 draft them |
+| R1091 | The picker's two lines, "detected by a model", the quote sentence and the locale refusal: clear. The locale card's note: *"Used by workflows that leave their language open. It sets how dates are written."* |
+
+### Round four, 2027-01-02: the file rows and the open points (R1092 to R1099)
+
+| Ruling | What is ruled |
+|---|---|
+| R1092 | Five file drafts stand with the input's id; the image limit is a count of pixels |
+| R1093 | The drafts for an old Word file or one with macros, a DICOM file and an archive: withdrawn; the one "wrong kind" sentence is ruled after area 18c |
+| R1094 | The four spreadsheet answers with the input's id, the unknown column by its letter or number, "counting hidden ones"; and `plan-11`'s "This input takes one spreadsheet. Send one CSV or XLSX file." |
+| R1095 | *"If you release it, nothing is sent, and you can copy it. A release can't be undone."*: clear |
+| R1096 | A check is named by its id in Milestone 40 (Not sure 7) |
+| R1097 | "isn't set up for this account" keeps 31's words (Not sure 11) |
+| R1098 | "stopped early at \<position name\>" uses the name History shows for the item's row (Not sure 4) |
+| R1099 | Not sure 1, 3, 6, 8, 9, 10 and 15 are closed |
+
+**For the second pass, after area 18c:** section 4 above; the "wrong kind of file" sentence;
+a reply that does not fit; Create's words for a file input it cannot fill; and any row built
+in other words than ruled.
+
 ## Not sure
 
 Each point names what the right wording depends on.
+
+**As of 2027-01-02:** point 2 is settled (R194); point 5 is settled against a position
+(`plan-08`: "never a name, never a position"); point 8's name is settled, `jobCalls` (R206,
+R409), and what a clinician should do at a limit is not; point 12 is settled, Copy copies the
+composed text, the Markdown source (R188); point 13 is drafted by `plan-37` (section 3 above);
+point 14 is settled at 2,000 code points, with a draft (R708; `plan-34`); point 16 is settled
+in effect, since a `detect` step names the detector and a `retrieve` step the service, and no
+case has both (plans 15, 16). Points 1, 3, 4, 6, 7, 9, 10, 11 and 15 are open; sections 1 and 2
+above say what bears on each.
 
 1. **The count's basis.** 63 is right only when the 14 area sentences are counted with the 49 of
    the counted list. If the owner's 63 meant rows of `sentences.json`, the number is 49, and the
