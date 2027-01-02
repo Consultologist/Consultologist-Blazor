@@ -7286,3 +7286,45 @@ a second pass.
   the same session as the area's branch; Task 1's branches from the pinned commit once the
   switch's step 3 is done), written by the agent on the owner's word. A new row's slice is
   left to its plan. Basis: plan 46's reviser and verifier.
+
+### After the other agent's reads of the rulesets and the workflows, ruled 2027-01-02 (R1057 to R1061)
+
+The other agent's reply (forwarded by the owner; its read of the workflows, not the planning
+agent's). Done by it as ruled: on `Consultologist-Blazor`, `setup`'s two rulesets (main and
+integration branch; area branches), squash merging, interaction limits `collaborators_only`
+until 2027-07-01 (R1010); on each content repository, `validate` required on `main` and a
+ruleset of `deletion` and `non_fast_forward` on `m40-build` (R1008). `doctor m40` then shows
+`rulesets`, `approving reviews`, `squash merges` and `environments` passing; `area branches`
+and `interaction limits` as "check by hand", checked by hand and right; `tag ruleset` and
+`secrets` failing. Read by it: each content repository's `publish.yml` runs on a push to `main`
+and on a dispatch, in the environment `registry`, and after publishing makes a tag itself with
+`gh release create` under the workflow's own token; each Web workflow reads its deployment
+token in two jobs (the build and deploy job, on push, dispatch and pull request; the close job,
+on a closed pull request); the three Azure ids are read as secrets by the engine's production
+workflow only, and the repository already holds variables for the tenant and the subscription.
+The content repositories' existing ruleset is named "protect main" (R1008 wrote "protect main
+branch").
+
+- **R1057. The tag ruleset on `Consultologist-Blazor` is created now,** as `setup` prints it,
+  by the other agent on the owner's word. Basis: read (`run` requires it; R1006).
+- **R1058. Each content repository gets the tag ruleset as printed, with no bypass, and content
+  publishes are held for the length of the build.** Their `main` changes only by the owner's
+  merges, at the switch's steps 3 and 10; there the owner switches the ruleset off before the
+  merge and on again after the publish job has ended, since that job makes a tag itself. No
+  bypass is given to GitHub Actions: factoryctl forbids any, a write deploy key counting as
+  the admin role. Plan 46's two steps say so. Not checked: whether `run` itself requires the
+  tag ruleset on a content repository. Basis: the other agent's read; the agent's judgement.
+- **R1059. R1004 is carried out by splitting each Web workflow's deploy job:** a production job
+  (push to `main` and dispatch, in the environment `web-production`) and a pull-request job
+  that builds with no token and skips the upload; the two close jobs are removed for the
+  build. Basis: the other agent's read.
+- **R1060. R1005 is carried out with one new repository variable, for the production deploy's
+  client id,** the existing tenant and subscription variables reused once the owner has
+  confirmed they hold the secrets' values, and the production workflow's three lines reading
+  variables; the three secrets are deleted after a deploy has worked from them. Basis: the
+  other agent's read.
+- **R1061. The other agent prepares R1059 and R1060 as one pull request into `main`, which the
+  owner reviews and merges,** and on the owner's word creates `web-production` limited to `main`
+  and sets `production` to `main` and `v*`; each `registry` is limited to `main` (R1011). The
+  planning agent opens no `.github/` folder and makes none of it. Basis: the owner's standing
+  rule.

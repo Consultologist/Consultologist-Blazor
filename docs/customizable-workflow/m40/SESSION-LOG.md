@@ -1872,7 +1872,7 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R1056. **All forty-seven
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R1061. **All forty-seven
 plans are written (01 to 47); 01 to 03 are ruled ready (R993) and 04 to 47 since (R1055, 2027-01-02); none is pinned.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
@@ -2090,8 +2090,18 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   owner on the server, before area 16b:** Azure Functions Core Tools 4 and Azurite for
   `factory-build-1` (R1033). **For the sitting:** R839's first candidate names the package,
   against R973; plan 35's line shows after every release until the next read.
-- **Waiting on the owner:** forwarding `message-secrets-and-environments.md` (both parts), and
-  the changes of R1004 to R1010 before `run`; plan 01's list, from its third step: the install on factoryctl 0.5.0 in
+- **#1642 merged** (2027-01-02; merge commit `ad6bfd75`): the fifth read and R1011 to R1056,
+  from `f0a384c0`; `m40-planning` stayed. **The other agent's reply** (the same day) reports
+  R1008 and R1010 carried out, `doctor`'s rows, and that each content repository's publish job
+  makes a tag itself; **R1057 to R1061** rule the tag rulesets (all four repositories; content
+  publishes held for the build, the ruleset off around the switch's two merges), the split of
+  the Web workflows' jobs, the Azure ids as variables, and that the other agent prepares the
+  workflow pull request. Plan 46's steps 3 and 10 carry the toggle. The third follow-up is in
+  `message-secrets-and-environments.md`. The other agent's draft for the factoryctl agent
+  (R1009, with the tags finding) is the owner's to forward.
+- **Waiting on the owner:** forwarding `message-secrets-and-environments.md` (the third
+  follow-up) and `message-switch-questions.md`; the workflow pull request and the settings of
+  R1057 to R1061 before `run`; plan 01's list, from its third step: the install on factoryctl 0.5.0 in
   `setup`'s order with `doctor` until every row passes,
   the parent issue and the three area issues, and the three `add plan`; then the plans after
   03 in build order; the sentences sitting (R85, R760), where the refusal below 32 has two
