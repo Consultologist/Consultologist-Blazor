@@ -7584,3 +7584,64 @@ here for \<n\> days after the job.") and the setting read now is the right numbe
 account changes it. Not ruled: whether the two past sentences drop the number, as `plan-34`'s
 own draft does.
 
+### After the first sitting, ruled 2027-01-02 (R1100, R1101)
+
+- **R1100. The two sentences about a past deletion name no number of days.** A12-002 at 32 is
+  "The text was deleted after the job finished. Its hash is kept.", and the release after the
+  days is `plan-34`'s "This document can no longer be released: its text was deleted." The
+  two sentences about what will happen keep "\<n\> days": "Your reason is kept until \<n\>
+  days after the job finished. After that only its hash is kept." and "This document can't be
+  released or copied because the job failed. You can read it here for \<n\> days after the
+  job." It amends R1067 and R1089's second change. Basis: the note after R1099 (read in the
+  code): the setting read today is not a fact about a deletion already made.
+- **R1101. The ruled wordings are written into the plans as their drafts, before the build,**
+  so that the builder builds them from the start: plans 04, 05, 06, 08, 09, 10, 11, 12, 13,
+  15, 16, 20, 33, 34, 35 and 47 (sixteen; the agent said "about eleven" when asking). Each
+  change is of wording only, with whatever in the plan rested on the old wording, and a row
+  in the plan's Revisions. A plan already pinned is pinned again with `add plan`. Not
+  changed: plans 24 to 30, since R1070 rules one sentence for their seven refusals and gives
+  it no full wording; and no sentence of 31's own (R1076 to R1080), which `plan-01` copies
+  unchanged and area 20b or 20e rewrites. With this the refusal below 32 (R1072) is built by
+  `plan-47` itself and no longer waits for a sitting after area 20d. Basis: the plans say the
+  builder builds each plan's own draft (read, plans 41, 45, 47); the agent's judgement.
+
+### The ruled wordings written into the plans, and what the check of them found, ruled 2027-01-02 (R1102 to R1106)
+
+Four revisers wrote the ruled wordings into fifteen plans (R1101; plan 12 was not changed),
+and an independent reader checked every change against the rulings: no ruled sentence was
+miswritten, and no change altered a refusal, a status, a signature or a task's order. The
+agent wrote the placeholders plain (`<n>`), as the plans do, where the revisers had escaped
+them; moved the new failure-sentence tests of plans 15 and 16 from Task 4, which writes no
+failure sentence, to Task 6; and corrected one stale line in plan 34 and two statements in
+plan 35's own account of its change. Accepted with no ruling: plan 15's edition refusal has
+the ruled words where the setting differs and the builder's where it is absent, as plan 13
+splits its model refusal; and "couldn't be read" is also a damaged Word file's sentence
+(plan 05), which R1092 did not name.
+
+- **R1102. Plan 04's count refusal names the input's id,** and the plan's constraint that a
+  sentence holds a file's size, media type and hash at most says so: the id is the package's
+  word and no part of a file. Basis: the checker's read; `TakeAll`'s signature.
+- **R1103. The file-size and the image-pixels sentences stay the builder's own words,** and
+  are taken out of R1092: the component that writes them (`FileIntake.Take`, and
+  `ImageIntake.Clean` behind it) is given no input's id, and for an image no count of pixels.
+  Handing it either is a change of design, not of wording. Both come to the second pass.
+  Basis: two revisers and the checker.
+- **R1104. At Resume the gate passes 30 for a parked job on the 5 to 30 orchestrator and 31
+  for one on 31's;** the number is used only for the comparison with 32, since R1072's
+  sentence names no version. Basis: the checker's read of plan 47; the two numbers are the
+  agent's judgement.
+- **R1105. A `retrieve` or `detect` node that fails on its first failure says a short form:**
+  "\<Detector or service title\> is busy. Run the workflow again later." for `capacity`, and
+  "\<Detector or service title\> \<timed out \| returned an error \| couldn't be reached\>.
+  Run the workflow again later." for the three retried kinds. Basis: read (plans 15, 16:
+  `onFailure` `fail` waits for nothing and tries nothing again); the wordings are the agent's
+  judgement.
+- **R1106. The unmatched-attachment answer puts the kinds after "attachments":** "\<n\> of
+  your \<total\> attachments (\<kinds\>) don't match anything this workflow takes, so nothing
+  was run. Name each file after what it is for (\<input ids\>) and send the message again."
+  It amends R1087's first wording. Basis: the reviser's read of plan 08; R96.
+
+**To pin again, where already pinned** (`add plan`, each with its area id): plans 04 (03), 05
+(04), 06 (04b), 08 (05b), 09 (06), 10 (06b), 11 (06c), 13 (07), 15 (08), 16 (08b), 20 (11), 33
+(16), 34 (16b), 35 (16c) and 47 (20d).
+

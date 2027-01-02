@@ -30,7 +30,7 @@ The build is run by factoryctl into `m40-build`, as area `16c` on branch `m40-ar
 
 **Tech Stack:** Blazor WebAssembly, Fluent UI, bUnit, the browser's `crypto.subtle.digest`. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/review-delivery.md`, rulings 9 and 16; `design-32/07-checks-deliverables-delivery.md` §§ 6 and 8; `clinician-sentences.md`, "Release and copy" and "History and the record"; `design-rulings.md`, R25, R36, R41 to R43, R107, R287 to R289, R295, R301, R662, R671, R692, R701 to R728, R907, R908, R926, R935; `plan-33-events-log-and-copy.md`, `plan-34-release.md`, `plan-30-record-names.md`, `plan-28-numbered-placements.md`. Also `design-rulings.md`, R933, R964, R1012, R1044; `plan-34-release.md`, D26.
+**Spec:** `docs/customizable-workflow/m40/review-delivery.md`, rulings 9 and 16; `design-32/07-checks-deliverables-delivery.md` §§ 6 and 8; `clinician-sentences.md`, "Release and copy" and "History and the record"; `design-rulings.md`, R25, R36, R41 to R43, R107, R287 to R289, R295, R301, R662, R671, R692, R701 to R728, R907, R908, R926, R935; `plan-33-events-log-and-copy.md`, `plan-34-release.md`, `plan-30-record-names.md`, `plan-28-numbered-placements.md`. Also `design-rulings.md`, R933, R964, R1012, R1044, R1067, R1074, R1083, R1090, R1095, R1100, R1101; `plan-34-release.md`, D26.
 
 ## Read for this plan (2026-12-26)
 
@@ -62,7 +62,7 @@ The build is run by factoryctl into `m40-build`, as area `16c` on branch `m40-ar
 - **The reason's text is never shown back** (R709): not in the log, not in the box after a release.
 - **The page shows the Api's sentence for a refusal, by its `code`.** It never builds a sentence from an entry's hash, and never shows a hash as a sentence.
 - **What the page may say about another account:** nothing. A 404 draws as "not found", as the record's 404 does today.
-- **Sentences are drafts for slice 6.** A sentence that says "7 days" is flagged, not fixed, here (R723).
+- **Sentences are drafts for slice 6.** The wordings ruled on 2027-01-02 (R1074, R1095, R1100) are built as this plan states them, and a second pass reads them after the build. No sentence here says "7 days": the two that speak of what will happen name the account's own number, "\<n\> days" (R723, R1067, R1100).
 - **Traps in `AGENTS.md`:** a button inside a `<label>` is wrapped in a `<span>` with `preventDefault` and `stopPropagation`; a pick-to-act select uses `OneShotSelect`; JSON is read by `error` and `code` in that casing.
 - **Fictional inputs only.**
 - Every task ends with `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` green. Commits are signed by the build user's key and their subjects follow the runbook's; nothing is merged, tagged, released or deployed by the session.
@@ -75,9 +75,10 @@ All of it is for a job of spec version 32 or more.
 
 Placed below a blocked deliverable's text in History, **only when the job's status is `completed`** and the log shows no release for the deliverable. **It is a sibling of the refused text's section, drawn after it by the deliverable's row, and never inside it:** that section blocks selection, copy and cut for everything in it (the facts table), and a clinician must be able to select, cut and paste in the reason field.
 
-- **What it holds:** the sentence for the block's kind (a check that failed; a check that could not run), read from the check's row as `plan-34` reads it; where a release would send, from the package's kinds; **"A release can't be undone."** (R42); the field "Why are you releasing it?"; beneath the field, the draft of `clinician-sentences.md`, *"Your reason is kept until 7 days after the job finished. After that only its hash is kept."* (R107), flagged for slice 6 because it names a number of days (R723); a Release button.
-- **What it may promise about the send:** only where the package sends. A draft: "Releasing sends it to: *PDF by email*. The log below shows what was sent." It does not say "now" and does not promise an arrival: the page cannot know whether the job started with an address (the facts table). Where the kinds have no channel (`emr`, `zip`), the draft says nothing is sent and the document becomes copyable.
-- **In a job that failed or was cancelled:** the R43 sentence, and no box.
+- **What it holds, the first three in the order R1074 rules** (ruled 2027-01-02): first the sentence for the block's kind, read from the check's row as `plan-34` reads it: "This document was blocked because a check failed." or "This document was blocked because its check could not run, so nothing has checked it."; then where a release would send, from the package's kinds (the next bullet); then **"A release can't be undone."** (R42); the field "Why are you releasing it?"; beneath the field, "Your reason is kept until \<n\> days after the job finished. After that only its hash is kept." (R107; ruled 2027-01-02, R1100, which keeps R1067's number in a sentence about what will happen); a Release button.
+- **What it may promise about the send:** only where the package sends: "Releasing sends it to: *PDF by email*. The log below shows what was sent." (ruled 2027-01-02, R1074, as this plan drafted it). It does not say "now" and does not promise an arrival: the page cannot know whether the job started with an address (the facts table). Where the kinds have no channel (`emr`, `zip`), the box says, in place of that line and of the "A release can't be undone." after it: "If you release it, nothing is sent, and you can copy it. A release can't be undone." (ruled 2027-01-02, R1095).
+- **In a job that failed or was cancelled:** the R43 sentence, and no box. The sentence is "This document can't be released or copied because the job failed. You can read it here for \<n\> days after the job." (ruled 2027-01-02, R1100).
+- **The number \<n\>** in the reason's line and in the R43 sentence is the account's own retention setting, the one the sweep's clock reads (R723; `plan-34`, Global Constraints). This plan names no place the page reads it from, so the builder says in the pull request where each of the two sentences gets it, and reports where the page cannot read it (R1067). Read in the code for the rulings and not by this plan (`design-rulings.md`, the note after R1099): the Web reads the account's value through the settings route, as Profile does, and holds a constant of its own for an account that has not chosen.
 - **In a job still running or delivering:** no box.
 - **When the log could not be read:** no box; see *The log*.
 - **After a release:** the box is gone, the row is drawn as released, and the reason is not shown.
@@ -153,7 +154,7 @@ For a 32 job the button asks `RecordArchive` and saves `record-<jobId>.zip` with
 | D7a | A released deliverable's destination with no `delivery` entry draws one fixed line, whatever the cause and however long since the release | R1044 |
 | D8 | The reason's text is not asked for by the page | R709 |
 | D9 | The Release box is a sibling of the refused text's section, never inside it | the second read's finding 10; `RefusedText31.razor:11` (read) |
-| D10 | The box says a release cannot be undone and how long the reason is kept; it still does not say "now" or promise an arrival (D3), so `clinician-sentences.md`'s "it is sent to … now" is not used as drafted and goes to slice 6 with this note | R42, R107; D3 |
+| D10 | The box says a release cannot be undone and how long the reason is kept; it still does not say "now" or promise an arrival (D3), so `clinician-sentences.md`'s "it is sent to … now" is not used. The box's sentences and their order are ruled (2027-01-02): the block's kind, the send line, "A release can't be undone." (R1074); the one sentence where nothing can be sent (R1095); the reason's line with "\<n\> days" (R1100) | R42, R107; D3; R1074, R1095, R1100 |
 
 ## Owner actions (not tasks)
 
@@ -212,7 +213,7 @@ For a 32 job the button asks `RecordArchive` and saves `record-<jobId>.zip` with
 - Create: `src/Consultologist.Web/Shared/History32/ReleaseBox32.razor`, `EventLog32.razor`, with scoped CSS
 - Test: `tests/Consultologist.Web.Tests/V32/ReleaseBox32Tests.cs`, `EventLog32Tests.cs`
 
-- [ ] **Step 1:** bUnit tests: `ACheckThatFailed_ShowsItsSentence`; `ACheckThatDidNotRun_SaysNothingCheckedIt`; `TheBox_SaysAReleaseCannotBeUndone` (R42); `TheBox_SaysHowLongTheReasonIsKept` (R107); *Review Focus* 5; `AnEmptyReason_ShowsTheApisSentence_AndKeepsTheField`; `Release_CallsTheApiOnce`; one test for each row of the box's answer table (`AlreadyReleased_IsDrawnAsSuccess`; `ADrainAnswer_KeepsTheReason_AndDoesNotRetry`; `A403_SaysTheAccountCannotRelease`; `AnAnswerWithNoRowOfItsOwn_KeepsTheReason_AndDoesNotRetry`; `PackageUnavailable_ShowsTheApisSentence_AndKeepsTheReason`, R933; `A201_IsDrawnAsReleased_AndNothingMoreIsAsked`, D26); *Review Focus* 2; `TheLog_DrawsOneLineForEachEntry_InOrder`; `AnEmptyLog_DrawsNothing`; `ABrokenLog_ShowsTheNotAvailableSentence`; *Review Focus* 7, with `EventLog32` given each released deliverable's kinds. The Release button is wrapped as `AGENTS.md` says if it sits in a label. Run: fail.
+- [ ] **Step 1:** bUnit tests: `ACheckThatFailed_ShowsItsSentence`; `ACheckThatDidNotRun_SaysNothingCheckedIt`; `TheBox_SaysAReleaseCannotBeUndone` (R42); `TheBox_SaysHowLongTheReasonIsKept` (R107; with the account's number in the place of \<n\>, R1100); *Review Focus* 5; `AnEmptyReason_ShowsTheApisSentence_AndKeepsTheField`; `Release_CallsTheApiOnce`; one test for each row of the box's answer table (`AlreadyReleased_IsDrawnAsSuccess`; `ADrainAnswer_KeepsTheReason_AndDoesNotRetry`; `A403_SaysTheAccountCannotRelease`; `AnAnswerWithNoRowOfItsOwn_KeepsTheReason_AndDoesNotRetry`; `PackageUnavailable_ShowsTheApisSentence_AndKeepsTheReason`, R933; `A201_IsDrawnAsReleased_AndNothingMoreIsAsked`, D26); *Review Focus* 2; `TheLog_DrawsOneLineForEachEntry_InOrder`; `AnEmptyLog_DrawsNothing`; `ABrokenLog_ShowsTheNotAvailableSentence`; *Review Focus* 7, with `EventLog32` given each released deliverable's kinds. The Release button is wrapped as `AGENTS.md` says if it sits in a label. Run: fail.
 - [ ] **Step 2:** Implement.
 - [ ] **Step 3:** The Web tests and the full suite. Commit.
 
@@ -241,7 +242,7 @@ For a 32 job the button asks `RecordArchive` and saves `record-<jobId>.zip` with
 
 - **Area 17:** the hashes of what was sent shown in History; what an email sender is told while a deliverable is blocked (R190); R715's three rulings.
 - **Area 19:** the previous-run picker listing a deliverable released by an entry (R713); Create and History at 32.
-- **Slice 6:** every sentence here is a draft: the box's lines ("A release can't be undone." and the reason's kept-until line among them), the 403's line, the log's lines (the `tries_spent` line among them, R964, and the line for a destination with no entry, R1044), the two warnings, the line for a selection that was not recorded, "Your account can't release documents yet."; sentences that say "7 days" (R723); R714's two withdrawn sentences.
+- **Slice 6:** every sentence here is a draft: the box's lines ("A release can't be undone." and the reason's kept-until line among them), the 403's line, the log's lines (the `tries_spent` line among them, R964, and the line for a destination with no entry, R1044), the two warnings, the line for a selection that was not recorded, "Your account can't release documents yet."; the two sentences that name "\<n\> days" (R723, R1100); R714's two withdrawn sentences. The box's sentences, the R43 sentence and the log's lines are ruled as this plan now states them (R1074, R1090, R1095, R1100), and slice 6's second pass reads them after the build.
 - **Milestone 41:** the reason's text on a screen (R709); a Release button on Create; in-app editing.
 
 ## Verification (end to end)
@@ -256,6 +257,7 @@ For a 32 job the button asks `RecordArchive` and saves `record-<jobId>.zip` with
 - What the clipboard's `copy` event gives the page in Firefox and Safari (Owner action 4).
 - Whether `crypto.subtle` is available where the app is served (it needs a secure context); if not, **block** and report.
 - Whether a bUnit fixture for `RefusedText31` and `RecordView31` exists to extend.
+- Where the page reads the account's retention setting for "\<n\> days" in the reason's line and the R43 sentence, and what it shows for an account that has not chosen one (R1067, R1100). The builder reports it, and reports where a page cannot read it.
 - Where the signed-in account's id is held in the Web, for D4; the plan needs none, since `already_released` is drawn as success whoever released.
 - Anything on 32's shape in the Web after `plan-30`'s reader.
 
@@ -332,3 +334,9 @@ A fifth reader, who wrote none of the plans, read them as revised. Each finding 
 | R1044 (`report-31-34`, outside its group) | A released deliverable's destination with no `delivery` entry draws one fixed line: a row of the log's table, a bullet, D7a, two functions in Task 1's interface, *Review Focus* 7, a facts row, the slice 6 list |
 | `plan-34`, D26 | A 201 is drawn as released whether or not the send was scheduled, and the next read heals it; a 500 from the log means a broken chain or a route that could not be reached only; a facts row, the box's 201 row, D4, the log's bullet, a test |
 
+
+## Revisions (2027-01-02, the first sentences sitting)
+
+| Source | Change |
+|---|---|
+| The first sentences sitting, 2027-01-02 (R1101) | **R1074:** the Release box holds, in order, the sentence for the kind of block ("This document was blocked because a check failed." or "This document was blocked because its check could not run, so nothing has checked it."), this plan's own "Releasing sends it to: … The log below shows what was sent.", then "A release can't be undone."; the log's lines stay as drafted. **R1095:** where the kinds have no channel the box says "If you release it, nothing is sent, and you can copy it. A release can't be undone." **R1100** (which amends R1067): the reason's line is "Your reason is kept until \<n\> days after the job finished. After that only its hash is kept.", and the R43 sentence is "This document can't be released or copied because the job failed. You can read it here for \<n\> days after the job."; \<n\> is the account's retention setting, and a bullet and a *Not verified* line say that the builder reports where the page reads it. **R1083, R1090:** clear as drafted; nothing changed. The Global Constraint on "7 days", D10, the Slice 6 list, one test's note and the Spec line follow. Wording, and one read the page did not need before: the account's retention setting, for the two sentences that name "\<n\> days"; where the page reads it is the builder's to report |

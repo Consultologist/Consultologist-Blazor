@@ -2159,6 +2159,17 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   and any row built in other words than ruled. Checked afterwards on the owner's word (the note after R1099): every place can
   show a number, but the two sentences about a past deletion would state today's setting, which
   may not be the one that applied; put to the owner.
+- **#1696 merged** (2027-01-02; merge commit `68e38a8f`), with R1067 to R1099. **The ruled
+  wordings written into the plans (R1100 to R1106).** R1100 takes the number of days out of
+  the two sentences about a past deletion, after the agent read the retention setting in the
+  code. R1101: four revisers wrote the ruled wordings into fifteen plans as their drafts
+  (04, 05, 06, 08, 09, 10, 11, 13, 15, 16, 20, 33, 34, 35, 47; plan 12 unchanged), and one
+  independent reader checked every change: no sentence miswritten, no behaviour changed,
+  eight findings, applied or ruled (R1102 to R1106). Plans 24 to 30 were not changed (R1070
+  gives their one sentence no full wording), nor any sentence of 31's own. The refusal below
+  32 is now built by `plan-47` itself. **The fifteen plans must be pinned again where already
+  pinned;** the list with area ids is after R1106. The briefs and reports are in
+  `/home/factory/Projects/M40/scratch-sentences/`.
 - **Waiting on the owner:** forwarding `message-secrets-and-environments.md` (the third and
   fourth follow-ups) and `message-switch-questions.md`; the workflow pull request and the settings of
   R1057 to R1061 before `run`; plan 01's list, from its third step: the install on factoryctl 0.5.0 in

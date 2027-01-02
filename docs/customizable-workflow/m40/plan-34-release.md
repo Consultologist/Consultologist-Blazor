@@ -22,7 +22,7 @@ The build is run by factoryctl into `m40-build`, as area `16b` on branch `m40-ar
 
 **Tech Stack:** .NET 10, Azure Functions isolated worker, Durable Functions, Azure Tables and Blobs, xUnit, NSubstitute. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/review-delivery.md`; `design-32/07-checks-deliverables-delivery.md` §§ 5 to 10; `08-record-and-patient-data.md` §§ 7, 9 and 11; `clinician-sentences.md`, "Release and copy"; `design-rulings.md`, R23, R26, R35, R41 to R45, R107, R166, R201, R237, R284 to R286, R331, R332, R683, R701 to R728, R743, R744, R746, R747, R749, R855, R856, R879 to R881, R891, R908, R917, R926, R930, R932 to R936; `package-questions.md`, P37 to P41; `plan-33-events-log-and-copy.md`, `plan-30-record-names.md`, `plan-03-line-endings.md`, `plan-01-scaffold.md`. Also `design-rulings.md`, R964, R1012, R1033, R1034.
+**Spec:** `docs/customizable-workflow/m40/review-delivery.md`; `design-32/07-checks-deliverables-delivery.md` §§ 5 to 10; `08-record-and-patient-data.md` §§ 7, 9 and 11; `clinician-sentences.md`, "Release and copy"; `design-rulings.md`, R23, R26, R35, R41 to R45, R107, R166, R201, R237, R284 to R286, R331, R332, R683, R701 to R728, R743, R744, R746, R747, R749, R855, R856, R879 to R881, R891, R908, R917, R926, R930, R932 to R936; `package-questions.md`, P37 to P41; `plan-33-events-log-and-copy.md`, `plan-30-record-names.md`, `plan-03-line-endings.md`, `plan-01-scaffold.md`. Also `design-rulings.md`, R964, R1012, R1033, R1034, R1089, R1100, R1101.
 
 ## Counted and read for this plan (2026-12-26)
 
@@ -101,9 +101,9 @@ Counts are on 31's shape. Nothing of 32 exists.
 | 4 | the reason, after its line endings are made `\r\n` by `plan-03`'s `LineEndings` and white space is trimmed from both ends, is not empty and is at most 2,000 code points (R707, R708) | 400, `reason_empty`: "Write a reason before you release the document."; `reason_too_long`: a draft, "The reason is too long. Use at most 2,000 characters." |
 | 5 | the job is terminal | 409, `not_sealed`: "The record isn't sealed yet." |
 | 6 | the job's status is `completed` (R43; a cancelled job is refused as a failed one is) | 409, `job_failed`: "This document can't be released because the job failed." |
-| 7 | the deliverable has a row | 404, `no_row`: "The job has no row with that key." (`plan-33`, D8) |
+| 7 | the deliverable has a row | 404, `no_row`: "This document couldn't be found in the job." (ruled 2027-01-02, R1089; `plan-33`, D8) |
 | 8 | the row's state is `blocked` | 409, `not_blocked`: "This document is not blocked." |
-| 9 | the job's text exists, and the stored text hashes to the row's `composedHash` | 409, `text_deleted`: "This document can no longer be released: its text was deleted." (R723: no number of days) |
+| 9 | the job's text exists, and the stored text hashes to the row's `composedHash` | 409, `text_deleted`: "This document can no longer be released: its text was deleted." (R723: no number of days; ruled so 2027-01-02, R1100) |
 | 9a | the deliverable's kinds can be read from the compiled package (`Releases.KindsOfAsync`; R933) | 409, `package_unavailable`: a draft, "This document can't be released: its workflow can't be read. Tell the operator." Nothing is written |
 | 10 | the log holds no `release` entry for the deliverable (R42), decided inside the writer | 409, `already_released`: "This document has already been released." |
 | 11 | the writer answers `Busy` (five conflicts, `plan-33`) | 503, `busy`, with `plan-33`'s code and a draft sentence, "The release couldn't be made just now. Try again." |
@@ -443,7 +443,7 @@ The design rests on six facts of the Durable backend that no stub can show. They
 - **`plan-35-release-and-log-screens.md`:** the Release box, the log in History, the lost success shown as success, what the box may promise about a send.
 - **Area 17:** `bodyHash` and `attachments` on the delivery row and in a `delivery` entry (R188); R189; Sent Items; R190 (what an email sender is told while a deliverable is blocked); R191; R715's three rulings, R106 with R237 first.
 - **Area 19:** the previous-run picker listing a deliverable released by an entry (R713).
-- **Slice 6:** every sentence here is a draft; sentences that say "7 days" (R723); R201's run is Owner action 5.
+- **Slice 6:** every sentence here is a draft; check 9's sentence names no number of days (R1100); R201's run is Owner action 5.
 - **Milestone 41:** the reason's text on a screen (R709); the `edit` kind.
 
 ## Verification (end to end)
@@ -590,3 +590,9 @@ A fifth reader, who wrote none of the plans, walked the eighteen states against 
 | 8, 9 | "No job below 32 can start"; `schemas/event.schema.json` |
 | Verified | `IRunRecorder`'s five members; the host reads the dedupe policy. The reader's "cheap hardening" (a timer after the mark) is not applied |
 | Other reports | `report-35-38`'s `package_unavailable` and `report-39-42`'s one release function with `options` are as this plan already had them; nothing changed here |
+
+## Revisions (2027-01-02, the first sentences sitting)
+
+| Source | Change |
+|---|---|
+| The first sentences sitting, 2027-01-02 (R1101) | **R1089:** check 7's sentence is "This document couldn't be found in the job.", in place of "The job has no row with that key."; the door's other answers that R1089 lists are clear as drafted. **R1100:** check 9's sentence stays as drafted, with no number of days. Wording only |
