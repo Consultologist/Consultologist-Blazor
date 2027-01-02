@@ -33,7 +33,7 @@ The build is run by factoryctl as area `06c` of build `m40`, on branch `m40-area
 
 CsvHelper 34 is a new major version with a new interface, released in November 2026 (`csv-measurement.md`). The interface of earlier versions does not exist in it. The builder reads the package's own documentation file, not memory.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/02-formats-and-inputs.md` §§ 2.6 and 5; `08-record-and-patient-data.md` §§ 3 and 4; `input-kinds.md`, §§ The spreadsheet door, Arrays and limits; `csv-measurement.md`; `design-rulings.md`, R112, R113, R181, R206, R275, R296, R445, R450 to R455, R460, R462, R468 to R473, R475; `open-decisions-proposals.md`, E15; `package-questions.md`, P15.
+**Spec:** `docs/customizable-workflow/m40/design-32/02-formats-and-inputs.md` §§ 2.6 and 5; `08-record-and-patient-data.md` §§ 3 and 4; `input-kinds.md`, §§ The spreadsheet door, Arrays and limits; `csv-measurement.md`; `design-rulings.md`, R112, R113, R181, R206, R275, R296, R445, R450 to R455, R460, R462, R468 to R473, R475, R1028, R1068 and R1094; `open-decisions-proposals.md`, E15; `package-questions.md`, P15.
 
 ## Global Constraints
 
@@ -83,7 +83,7 @@ A CSV cell is always text. An XLSX cell has a kind of its own. The column's decl
 | XLSX formula with no stored value; an error cell | refused (R453) | | | | | |
 
 - **The declared type is read through a `$ref` and through `null`:** a property that names a scalar or text format by `$ref`, and the nullable form of any type, are judged as the type they come to. A plain `enum` with no titles is judged as its own type (text, number or integer) and the value is then validated as a typed value is, so a cell outside the list does not fit.
-- **"Does not fit"** refuses the whole file; the sentence names the row and the column and never quotes the cell (R113).
+- **"Does not fit"** refuses the whole file; the sentence names the input's id, the row and the column and never quotes the cell (R113); its wording is in the refusal table below (R1094).
 - **A number is checked as a typed number is:** the text or the stored value goes through the same validation a typed row's number does, so whole numbers past 2^53 and `-0` behave as they do for typed rows.
 - **Rich text** is its plain text. Phonetic runs are left out. An `_x000D_` escape is decoded.
 - **A property that is not nullable** refuses a `null` cell, as it does a typed `null`.
@@ -92,13 +92,13 @@ A CSV cell is always text. An XLSX cell has a kind of its own. The column's decl
 
 | Refusal | Kind | How it is found | Ruling |
 |---|---|---|---|
-| More than one file on the input | both | the V32 starter's count of the input's files, before any of them is read or measured (D14). Its own sentence; neither file reaches `FileIntake.TakeRows` or the reader | R1028 |
+| More than one file on the input | both | the V32 starter's count of the input's files, before any of them is read or measured (D14). Its own sentence, D14's, ruled clear as it stands (R1094); neither file reaches `FileIntake.TakeRows` or the reader | R1028, R1094 |
 | Over `fileBytes` | both | the byte count, before reading. It is `FileIntake`'s check with area 03's sentence, and has no `Reason` of the reader | R206 |
 | Over the zip bounds | XLSX | inside `Read`: area 03's bounds on entries and expanded size, before any part is read; each part within `MaxXmlCharactersPerPart` | `plan-04-file-inputs.md`, D12 |
 | The old `.xls` kind, or an encrypted workbook | XLSX | the file starts with the OLE header (`D0 CF 11 E0`), found by `RowsReader.KindOf` (D2, D6), since such a file is no zip and never reaches `Read`. One sentence for both, since the two cannot be told apart from the bytes | R453; finding 18 |
 | A macro workbook or a template | XLSX | the workbook part's content type is not the plain workbook's | R453 |
 | A zip that is not a workbook (a DOCX) | XLSX | no workbook part | part 02 § 5 |
-| More than one sheet, hidden ones counted | XLSX | the count of `sheet` entries in the workbook part | part 02 § 5; R453 |
+| More than one sheet, hidden ones counted | XLSX | the count of `sheet` entries in the workbook part. "The file for <input id> has more than one sheet, counting hidden ones. Keep one sheet and send it again." (a draft for slice 6, ruled 2027-01-02 (R1094)) | part 02 § 5; R453; R1094 |
 | Merged cells | XLSX | a `mergeCells` element in the sheet | R453 |
 | An active filter | XLSX | an `autoFilter` element in the sheet | R472 |
 | Hidden rows | XLSX | a `row` with `hidden` set | R472 |
@@ -112,9 +112,9 @@ A CSV cell is always text. An XLSX cell has a kind of its own. The column's decl
 | A quote never closed; a quote inside an unquoted field; text after a closing quote | CSV | CsvHelper with `MalformedData = Throw` (measured: each is refused) | R462 |
 | Rows of unequal length | CSV | CsvHelper with `FieldCountMismatch = Throw` and `SkipEmptyLines = false` (measured). A blank line between records is such a row, where the format has more than one property (D3) | R454 |
 | An empty header; a repeated header | both | the reader's own check on the first row | R454 |
-| An unknown column | both | a header that matches no property | part 02 § 5 |
-| A missing column of a property that is not nullable | both | a property no header matches | part 02 § 5 |
-| A cell that does not fit | both | the table above | R113 |
+| An unknown column | both | a header that matches no property. "The file for <input id> has a column this workflow doesn't use (column <letter or number>). Remove it and send the file again." (a draft for slice 6, ruled 2027-01-02 (R1094)). <letter or number> is D2's: the column's letter (XLSX) or number (CSV). The header itself is never quoted | part 02 § 5; R1094 |
+| A missing column of a property that is not nullable | both | a property no header matches. "The file for <input id> has no '<column title>' column. Add it and send the file again." (a draft for slice 6, ruled 2027-01-02 (R1094)). <column title> is the header that property is matched by: its `title`, or its id where the `title` is `""` | part 02 § 5; R1094 |
+| A cell that does not fit | both | the table above. "The file for <input id> has a value in row <n>, column '<column title>', that doesn't fit. Correct it and send the file again." (a draft for slice 6, ruled 2027-01-02 (R1094)). <n> is D2's `Row` and <column title> the header's text | R113; R1094 |
 | Over 256 rows, or over 4,096 values | both | counted while reading, as D9 counts; the reader stops at the first row past a cap | R471 |
 | A row format of more than 64 properties; a cell's text over 256 KB | both | the typed door's own bounds, `MaxObjectFields` and `MaxInputLength` (D9) | R471 |
 
@@ -135,9 +135,9 @@ A hidden column is read as any other. Empty rows after the last filled row are d
 | D9 | The caps are those of typed rows, read from the same constants (`ConsultGenerationTransport.cs:53-57`), so they cannot differ. A file's values are counted as `ValidateValue` counts a typed structure: one for the list, one for each row, one for each cell, against `MaxStructureNodes` (4,096). So 256 rows of 15 columns are 4,097 and are refused, and 255 rows of 15 columns are 4,081 and pass. A row format with more than `MaxObjectFields` (64) properties, and a cell's text over `MaxInputLength` (256 KB), are refused as a typed row's are. The constants are `internal` and are read, not copied; the shared file is not edited. | R471; read (`ValidateValue`) |
 | D10 | **Publish.** For a list-of-objects input that sets `extract`: `format` names the element's format; `ocr` is `false`; no property of the element format is an object, a list or an `anyOf`; no two properties match one header. | R112, R473 (an object, a list); plan (an `anyOf`, which R473 does not name); E15; P15 |
 | D11 | **Create.** The first plan's `FileDrop32` is placed beside a 32 rows input's data widget. A dropped file is sent as the file itself, with no call to the shared preview, which refuses XLSX and reads CSV as text (`Consults.razor:3703`). A 31 rows input is drawn as before. | R475; finding 26 |
-| D12 | New refusal sentences are drafts until slice 6's review, each listed in the pull request: one for each `Reason` of D2. | K44; plan |
+| D12 | New refusal sentences are drafts until slice 6's review, each listed in the pull request: one for each `Reason` of D2. **Five are ruled ahead of the build, 2027-01-02 (R1094, R1101),** and the builder builds them as worded: a missing column, an unknown column, more than one sheet and a cell that does not fit (each in its row of the refusal table), and D14's sentence. Each names the input by its id (R1068), but D14's, which names none. They stay drafts for slice 6: a second pass follows the build. Every other `Reason`'s sentence is the builder's own draft. | K44; plan; R1068, R1094, R1101 |
 | D13 | The switch is one task (Task 4). | R331, R332 |
-| D14 | **Two files on one rows input are refused.** A rows input takes one file. Where a start holds more than one file for a rows input, the V32 starter refuses the start before it calls `FileIntake.TakeRows` for any of them: no file of the input is read, counted against `fileBytes` or handed to the shared loop, and no rows are joined. The `Reason` is `more_than_one_file`, and the refusal travels as every other rows refusal does, with the input's id and no row or column. Its sentence is its own, a draft under D12: "This input takes one spreadsheet. Send one CSV or XLSX file." It names no file. | R1028 |
+| D14 | **Two files on one rows input are refused.** A rows input takes one file. Where a start holds more than one file for a rows input, the V32 starter refuses the start before it calls `FileIntake.TakeRows` for any of them: no file of the input is read, counted against `fileBytes` or handed to the shared loop, and no rows are joined. The `Reason` is `more_than_one_file`, and the refusal travels as every other rows refusal does, with the input's id and no row or column. Its sentence is its own, a draft under D12, ruled clear as it stands on 2027-01-02 (R1094): "This input takes one spreadsheet. Send one CSV or XLSX file." It names no file. | R1028, R1094 |
 
 ## Owner actions (not tasks)
 
@@ -260,3 +260,4 @@ A hidden column is read as any other. Empty rows after the last filled row are d
 | Create | the first plan's drop beside the rows widget (R475; finding 26) |
 | The fifth read (2027-01-02) | findings 11.1 to 11.7 of the group's report, and 10.10 to 10.12 where they name this plan: the count of values and the typed door's two other bounds (D9); who finds the kind, the byte limit and the zip bounds (D2, D6); blank lines in a CSV file (D3); a number under a text column as canonical JSON writes it; types behind a `$ref`, `null` and a plain `enum`; the conformance export (Task 5); the gate through plan 05's `RunGatedAsync`; the Goal's sentence on zeros; `anyOf` marked as the plan's. From the report on plans 04 to 08: `FileIntake.KindOf` cited, with no word added (D6); the rows file's place before plan 04's seam (D19 there); plan 04's test named. Area id `06c` (R1012) |
 | The rulings after the fifth read (2027-01-02) | R1028: two files on one rows input are refused with a sentence of their own, by the starter, before either is read (D14; the refusal table; D2's `Reason`; Task 4's Files and its test) |
+| The first sentences sitting, 2027-01-02 (R1101) | R1094: four refusals' wordings are written in as the drafts the builder builds (a missing column, an unknown column named by its letter or number, more than one sheet, a cell that does not fit: the refusal table and D12), each naming the input by its id (R1068); D14's sentence is ruled clear as it stands. Every other refusal's wording stays the builder's. Each stays a draft for slice 6 |

@@ -530,6 +530,18 @@ The wordings are in `design-rulings.md` under each number.
 a reply that does not fit; Create's words for a file input it cannot fill; and any row built
 in other words than ruled.
 
+### After the sitting, 2027-01-02 (R1100 to R1106)
+
+| Ruling | What is ruled |
+|---|---|
+| R1100 | The two sentences about a past deletion name no number: A12-002 at 32 is *"The text was deleted after the job finished. Its hash is kept."*, and the release after the days is *"This document can no longer be released: its text was deleted."* The reason field's line and the blocked document in a failed job keep "\<n\> days". It amends R1067 and R1089 |
+| R1101 | The ruled wordings are written into plans 04, 05, 06, 08, 09, 10, 11, 13, 15, 16, 20, 33, 34, 35 and 47 as their drafts, so the builder builds them from the start |
+| R1102 | Plan 04's count refusal names the input's id |
+| R1103 | The file-size and image-pixels sentences stay the builder's words; they are taken out of R1092 and come to the second pass |
+| R1104 | At Resume the gate passes 30 or 31 for a parked job; the refusal names no version |
+| R1105 | A step that fails on its first failure: *"\<Detector or service title\> is busy. Run the workflow again later."* and *"\<Detector or service title\> \<timed out \| returned an error \| couldn't be reached\>. Run the workflow again later."* |
+| R1106 | The unmatched-attachment answer: *"\<n\> of your \<total\> attachments (\<kinds\>) don't match anything this workflow takes, so nothing was run. Name each file after what it is for (\<input ids\>) and send the message again."* It amends R1087 |
+
 ## Not sure
 
 Each point names what the right wording depends on.

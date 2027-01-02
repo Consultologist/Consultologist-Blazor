@@ -26,7 +26,7 @@ The build is run by factoryctl as area 16 of build `m40`, into `m40-build`. This
 
 **Tech Stack:** .NET 10, Azure Functions isolated worker, Durable Functions, Azure Tables, xUnit, NSubstitute. `System.IO.Compression` for the zip, from the framework. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/review-delivery.md`; `design-32/07-checks-deliverables-delivery.md` §§ 5 to 10 and 13; `08-record-and-patient-data.md` §§ 7, 9, 11 and 13; `clinician-sentences.md`, "Release and copy"; `design-rulings.md`, R25, R36, R37, R107, R166, R168, R217, R284 to R289, R295, R301, R331, R332, R683, R701 to R728, R749, R854, R908, R926, R935, R1012, R1035; `package-questions.md`, P38; `plan-01-scaffold.md`, `plan-03-line-endings.md`, `plan-07-extraction-rows.md`, `plan-30-record-names.md`, `plan-32-rerun-comparison.md`. Also `design-rulings.md`, R964.
+**Spec:** `docs/customizable-workflow/m40/review-delivery.md`; `design-32/07-checks-deliverables-delivery.md` §§ 5 to 10 and 13; `08-record-and-patient-data.md` §§ 7, 9, 11 and 13; `clinician-sentences.md`, "Release and copy"; `design-rulings.md`, R25, R36, R37, R107, R166, R168, R217, R284 to R289, R295, R301, R331, R332, R683, R701 to R728, R749, R854, R908, R926, R935, R1012, R1035; `package-questions.md`, P38; `plan-01-scaffold.md`, `plan-03-line-endings.md`, `plan-07-extraction-rows.md`, `plan-30-record-names.md`, `plan-32-rerun-comparison.md`. Also `design-rulings.md`, R964, R1089, R1100, R1101.
 
 ## Carried here by earlier plans
 
@@ -138,9 +138,9 @@ Body `{ "kind": "copy", "deliverable": "…" }` or `{ "kind": "copy_partial", "d
 | 2 | an unknown `kind`, a `textHash` on a `copy`, none on a `copy_partial`, a `textHash` that is not `sha256:` and 64 lower-case hex digits, any member not named here | 400, code `bad_request`, with the member's name, never its value |
 | 3 | the job is not terminal (`delivering` among them) | 409, `not_sealed`: "The record isn't sealed yet. This page will keep trying." (R289) |
 | 3a | the record cannot be sealed (R935) | 500, `seal_failed`: the record's "not available" sentence. The seal on demand (below) failed; it fails the same way at every try and logs an error each time, so `plan-35`'s page stops on this code |
-| 4 | the key names no deliverable row | 404, code `no_row`: "The job has no row with that key." |
+| 4 | the key names no deliverable row | 404, code `no_row`: "This document couldn't be found in the job." (ruled 2027-01-02, R1089) |
 | 5 | the deliverable is `blocked` and not released, `held`, `failed` or `skipped` | 409, `not_copyable`: "This document is blocked, so it can't be copied. Release it first." for a blocked one; "This document has no text to copy." otherwise |
-| 6 | the job's text is deleted | 409, `text_deleted`: the A12-002 sentence (R723: its "7 days" goes to slice 6) |
+| 6 | the job's text is deleted | 409, `text_deleted`: the A12-002 sentence, read from 32's sentence list as it stands. At 32 that sentence is "The text was deleted after the job finished. Its hash is kept." (ruled 2027-01-02, R1100, which amends R1067: a sentence about a past deletion names no number of days). This plan does not rewrite the list's copy of one of 31's sentences: area 20b or 20e does (R1101) |
 | 7 | the log is at its bound | 409, `log_full`: a draft, "This job's log is full, so the copy wasn't recorded." |
 | 7a | the chain does not hold (`Broken`) | 500, `log_broken`: the record's "not available" sentence (R908). **It is answered wherever the log is first read:** for a `blocked` deliverable that is at row 5, where the log is read for a `release` entry, before rows 6 and 7; otherwise by the writer at the append |
 | 8 | a `copy` of a deliverable whose row is `released`, or `blocked` with a `release` entry | 201; `copy.textHash` is the row's `composedHash`, written by the Api |
@@ -178,7 +178,7 @@ For a job whose index row has `RecordStorage >= 13`, closure also deletes the pa
 | D5 | One writer, with the rule passed in and asked again after a conflict; five tries, then `Busy` | R286 |
 | D6 | The route is `RecordEvents`; the zip is `RecordArchive`; `Record` is unchanged | R702, R705 |
 | D7 | A copy is recorded for a deliverable the page could copy: a released row, or a blocked row with a `release` entry, while the text exists, in a job of any terminal state | R721; `DeliverableRow31.razor:172-175` (read) |
-| D8 | No such deliverable is 404 with a code, after the owner test, on the copy door and on `plan-34`'s release door alike | the review's finding 20; judgement |
+| D8 | No such deliverable is 404 with a code, after the owner test, on the copy door and on `plan-34`'s release door alike, with one sentence at both: "This document couldn't be found in the job." (ruled 2027-01-02, R1089) | the review's finding 20; judgement |
 | D9 | One refusal body, `{ "error", "code" }`; `Busy` is 503; `Broken` is 500 with the code `log_broken` | the review's finding 10; judgement for the status; R908 |
 | D10 | Another account's request answers 404 on every route, and the two drafted "Only the account that ran this job…" sentences are withdrawn | R166, R714 |
 | D11 | Every job route refuses an id that is not a job id, and the orchestration fallback answers only for a job's orchestrator whose input names the caller's account | the review's finding 1; the second read's finding 3; R714 |
@@ -339,7 +339,7 @@ This task changes live routes. It is safe ahead of the rest: today every orchest
 - **`plan-35-release-and-log-screens.md`:** every screen; the retry rule of a copy (R712).
 - **Area 17:** `bodyHash` and `attachments` on the delivery row and in a `delivery` entry, with the entry's schema (R188); R189; Sent Items; R190; R191; R715's three rulings, R106 with R237 first.
 - **Area 19:** the previous-run picker (R713); Create and History at 32.
-- **Slice 6:** every sentence here is a draft; A12-002's "7 days" (R723); R714's two withdrawn sentences stay withdrawn.
+- **Slice 6:** every sentence here is a draft, the two wordings ruled on 2027-01-02 among them (R1089, R1100), which a second pass reads after the build; A12-002's "7 days" (R723) is ruled away at 32, where the sentence names no number (R1100); R714's two withdrawn sentences stay withdrawn.
 - **Milestone 41:** the reason's text on a screen; the `edit` kind. **Milestone 44:** the log after the move to XML (#1615).
 
 ## Verification (end to end)
@@ -442,3 +442,9 @@ A fourth reader, who wrote none of the plans, read them as revised. Each finding
 | 3 | `RecordArchive.Build`'s `completedAtUtc` is the timestamp of both zip entries; a test |
 | 4; R1035 | D3 is ruled: `atUtc` is in the record's clock form |
 | Commits | Subjects as the runbook gives them; signed by the build user's key, as `plan-03`'s Global Constraints say |
+
+## Revisions (2027-01-02, the first sentences sitting)
+
+| Source | Change |
+|---|---|
+| The first sentences sitting, 2027-01-02 (R1101) | **R1089:** the copy door's `no_row` sentence is "This document couldn't be found in the job.", in the copy table's row 4 and in D8, in place of "The job has no row with that key."; every other answer of the copy door that R1089 lists is clear as drafted and is not changed. **R1100** (which amends R1067): row 6 says what the A12-002 sentence is at 32, "The text was deleted after the job finished. Its hash is kept.", with no number of days, and that this plan does not rewrite the list's copy (R1101). The Slice 6 line and the Spec line follow. Wording only: no code, status or order changes |
