@@ -1,8 +1,8 @@
-# specVersion 32 the screens for release, the recorded copy and the log Implementation Plan (Milestone 40, area 16, third pull request)
+# specVersion 32 the screens for release, the recorded copy and the log Implementation Plan (Milestone 40, area 16c: the third pull request of area 16)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 16 in one plan. The owner ruled its sixteen open points (R701 to R716), and R701 cut the area into three pull requests; this is the third. An independent reviewer, who did not write the draft, then read it against the rulings, the design and the code; its findings are applied here and the owner ruled the seven points they raised (R717 to R723). Nothing was run by the reviewer. A second independent reader read it on 2026-12-27; its findings are applied, and the owner ruled the points it raised for this area (R855, R856, both in `plan-34`). A third independent reader read it on 2026-12-27 as revised; its findings are applied, and R908 makes the page stop on a broken chain. A fourth independent reader read it on 2026-12-28; its findings are applied, and R935 rules two points for this plan. The section *Revisions* at the end lists what changed.
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 16 in one plan. The owner ruled its sixteen open points (R701 to R716), and R701 cut the area into three pull requests; this is the third. An independent reviewer, who did not write the draft, then read it against the rulings, the design and the code; its findings are applied here and the owner ruled the seven points they raised (R717 to R723). Nothing was run by the reviewer. A second independent reader read it on 2026-12-27; its findings are applied, and the owner ruled the points it raised for this area (R855, R856, both in `plan-34`). A third independent reader read it on 2026-12-27 as revised; its findings are applied, and R908 makes the page stop on a broken chain. A fourth independent reader read it on 2026-12-28; its findings are applied, and R935 rules two points for this plan. A fifth independent reader read it on 2027-01-02; its findings are applied, with R1012 and R1044. The section *Revisions* at the end lists what changed.
 
 ## Context
 
@@ -22,7 +22,7 @@ Area 16 is "Review, release, the recorded copy and the log" (`milestone-size.md`
 
 **Not this plan's:** the previous-run picker (area 19, R713); Create and History at 32 beyond the changes here (area 19); every sentence's wording (slice 6).
 
-The branch is written as `m40-area-16c`; the name is not checked against factoryctl. The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
+The build is run by factoryctl into `m40-build`, as area `16c` on branch `m40-area-16c` (R1012: the third plan of an area takes the area's id with a `c`). The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
 
 **Goal:** on a 32 job, a clinician can release a blocked note from History with a reason, every copy is recorded or the page says it could not be, History shows the log, and "Download record" gives the zip.
 
@@ -30,7 +30,7 @@ The branch is written as `m40-area-16c`; the name is not checked against factory
 
 **Tech Stack:** Blazor WebAssembly, Fluent UI, bUnit, the browser's `crypto.subtle.digest`. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/review-delivery.md`, rulings 9 and 16; `design-32/07-checks-deliverables-delivery.md` §§ 6 and 8; `clinician-sentences.md`, "Release and copy" and "History and the record"; `design-rulings.md`, R25, R36, R41 to R43, R107, R287 to R289, R295, R301, R662, R671, R692, R701 to R728, R907, R908, R926, R935; `plan-33-events-log-and-copy.md`, `plan-34-release.md`, `plan-30-record-names.md`, `plan-28-numbered-placements.md`. Also `design-rulings.md`, R964.
+**Spec:** `docs/customizable-workflow/m40/review-delivery.md`, rulings 9 and 16; `design-32/07-checks-deliverables-delivery.md` §§ 6 and 8; `clinician-sentences.md`, "Release and copy" and "History and the record"; `design-rulings.md`, R25, R36, R41 to R43, R107, R287 to R289, R295, R301, R662, R671, R692, R701 to R728, R907, R908, R926, R935; `plan-33-events-log-and-copy.md`, `plan-34-release.md`, `plan-30-record-names.md`, `plan-28-numbered-placements.md`. Also `design-rulings.md`, R933, R964, R1012, R1044; `plan-34-release.md`, D26.
 
 ## Read for this plan (2026-12-26)
 
@@ -49,6 +49,8 @@ The branch is written as `m40-area-16c`; the name is not checked against factory
 | The browser tests' mock aborts every Api route it does not name, and its pattern `**/ConsultGenerationJobs/*` does not reach a route one segment deeper | read, `tests/Consultologist.Web.E2E.Tests/ApiMock.cs:35-38, 84-93` |
 | The Web references the format library, so it can use `plan-33`'s `RecordEvent` and its `Parse` | read, `Consultologist.Web.csproj:24` |
 | The Api's refusals are `{ "error", "code" }`; 401, 403 and 404 have no `code` | `plan-33` |
+| A fault in scheduling a release's send never fails the release door or the log's read: it is caught and logged inside `Releases.EnsureScheduledAsync`, the door still answers 201 and the read still answers its entries, and the next read of the log tries the scheduling again. So a 500 from the log's route means a broken chain (`log_broken`) or a route that could not be reached, and nothing else | read, `plan-34-release.md`, D26 and its section on `EnsureScheduledAsync` |
+| A `delivery` entry is written once for each destination, which is one kind of the deliverable, a kind with no channel included (`not_sent`); its `delivery` struct holds that `kind`. A try that started a send and then met a fault, or whose entry's write failed for good, leaves a kind with no `delivery` entry for the life of the record; only the operator's alert records it | read, `plan-34-release.md`, the section on the send and its states table (R879, R932); `plan-33-events-log-and-copy.md`, the entry's members |
 | R301 measured the clipboard's `copy` event in Chromium only | read |
 
 ## Global Constraints
@@ -63,7 +65,7 @@ The branch is written as `m40-area-16c`; the name is not checked against factory
 - **Sentences are drafts for slice 6.** A sentence that says "7 days" is flagged, not fixed, here (R723).
 - **Traps in `AGENTS.md`:** a button inside a `<label>` is wrapped in a `<span>` with `preventDefault` and `stopPropagation`; a pick-to-act select uses `OneShotSelect`; JSON is read by `error` and `code` in that casing.
 - **Fictional inputs only.**
-- Every task ends with `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` green. Commit subjects: `Web|Tests|Docs (M40 area 16): …`.
+- Every task ends with `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` green. Commits are signed by the build user's key and their subjects follow the runbook's; nothing is merged, tagged, released or deployed by the session.
 
 ## What is built
 
@@ -82,14 +84,14 @@ Placed below a blocked deliverable's text in History, **only when the job's stat
 
 | The door's answer | What the page does |
 |---|---|
-| 201 | re-reads the log; draws the row as released |
+| 201 | re-reads the log; draws the row as released. **A 201 does not say the send was scheduled:** the door answers 201 also when scheduling threw (`plan-34`, D26), and the page's read of the log, this one or the next, schedules it. The page does nothing more for that case and shows no sentence for it |
 | `already_released` | **treated as success:** re-reads the log and draws the row as released, with no error sentence. A lost 201 followed by a retry gives this answer to the person who just released |
 | `reason_empty`, `reason_too_long` | the Api's sentence under the field; the reason stays in the field |
 | `draining`, 503 `busy`, a network failure | the Api's sentence, or a draft "The release couldn't be made just now. Try again.", with the reason kept in the field. **The page does not retry a release by itself** |
 | `text_deleted`, `job_failed`, `not_blocked`, `not_sealed` | the Api's sentence; the box is removed |
 | 403 | a draft: "Your account can't release documents yet." (R717: an unverified account) |
 | 401, 404 | as the page draws them today |
-| any other answer (`no_row`, `bad_request`, 500 with `log_broken` or with no code) | the Api's sentence where it gives one, else the draft "The release couldn't be made just now. Try again."; the reason stays in the field; the page does not retry |
+| any other answer (`no_row`, `bad_request`, 409 `package_unavailable` (R933), 500 with `log_broken` or with no code) | the Api's sentence where it gives one, else the draft "The release couldn't be made just now. Try again."; the reason stays in the field; the page does not retry |
 
 ### Copy (`DeliverableRow31.razor`, `RunView31.razor`, `Consults.razor`)
 
@@ -102,7 +104,7 @@ Placed below a blocked deliverable's text in History, **only when the job's stat
 | The copy door's answer | What the page does |
 |---|---|
 | 201 | stops trying, and **reads the log again**, so the new line is drawn without a reload |
-| `not_sealed` (R289), 503 `busy`, a network failure, any 5xx without the code `log_broken` | shows "The text was copied, but the copy couldn't be recorded. This page will keep trying." and tries again: every 5 seconds for the first 12 tries, then every 30 seconds, until the page is closed. Nothing is kept across pages |
+| `not_sealed` (R289), 503 `busy`, a network failure, any 5xx without the code `log_broken` or `seal_failed` | shows "The text was copied, but the copy couldn't be recorded. This page will keep trying." and tries again: every 5 seconds for the first 12 tries, then every 30 seconds, until the page is closed. Nothing is kept across pages |
 | `log_full` (R710) | **stops,** and shows "This job's log is full, so the copy wasn't recorded." |
 | 500 `log_broken` (R908) | **stops,** and shows the record's "not available" sentence. A broken chain answers the same on every try, so trying again would only log a fault each time |
 | 500 `seal_failed` (R935) | **stops,** and shows the record's "not available" sentence. A record that cannot be sealed fails the same way at every try, and each try logs an error (`plan-33`, the copy table, row 3a) |
@@ -123,13 +125,15 @@ Below the deliverables in History: one line for each entry, in number order.
 | `delivery`, result `failed` | S09-017, "Couldn't send to *destination*. Copy the note instead." (R41; no new sentence) |
 | `delivery`, result `failed`, reason `tries_spent` (R964) | a line of its own, a draft for the sitting: "Could not be sent to *destination*: the release did not start after three tries. Copy the note instead." It is the entry `plan-34` writes when every try of a release failed before any send; S09-017 alone would not say that nothing was tried |
 | `delivery`, result `failed`, reason `text_deleted` | a line of its own, a draft: "Could not be sent to *destination* on *date*: its text had been deleted." S09-017 is not used here, since "Copy the note instead" is false once the text is gone |
+| a `release` entry one of whose destinations has no `delivery` entry (R1044) | one fixed line for each such destination, a draft for the sitting: "The log does not show whether this was sent to *destination*." It is no entry's line and has no detail; see the bullet below |
 | `copy` | "Copied by *account* on *date*." |
 | `copy_partial` | "Part copied by *account* on *date*." |
 
 - *account* is the entry's email, or its id where the email is `null` (R36).
 - **Each line's detail** shows the entry's `hash`, and its `textHash` or `reasonHash`, as hashes. The reason's text is not asked for and not shown.
+- **A destination with no `delivery` entry (R1044).** For each deliverable whose key has a `release` entry, the page takes the deliverable's kinds from the package (`View.Resolve`, as the Release box does) and, for each kind that no `delivery` entry of that deliverable names in its `delivery.kind`, draws the fixed line once. The lines come after the entries' lines, in the deliverables' order and then the kinds' order. A deliverable with no kinds draws none. The line is also drawn between a release and its send's entry, since the page cannot tell a send still to come from one that will never be recorded; it goes at the next read that finds the entry. `plan-34` leaves such a destination without an entry for the life of the record when a try that started a send met a fault (R932) or the entry's write failed for good (R879).
 - **An empty log draws nothing.**
-- **When the log's route answers 500** (a broken chain), the log's place shows the record's "not available" sentence. The deliverables are drawn from the rows alone: a blocked row is drawn blocked, **with no Release box**, since the page cannot know whether it was released.
+- **When the log's route answers 500,** the log's place shows the record's "not available" sentence. The deliverables are drawn from the rows alone: a blocked row is drawn blocked, **with no Release box**, since the page cannot know whether it was released. A 500 here means a broken chain (`log_broken`) or a route that could not be reached, and nothing else: a fault in scheduling a release's send is caught in the Api and never fails the read (`plan-34`, D26), so the page needs no case for it.
 
 ### "Download record"
 
@@ -142,18 +146,21 @@ For a 32 job the button asks `RecordArchive` and saves `record-<jobId>.zip` with
 | D1 | The five screens of the Context table, and no other | R25; `review-delivery.md`, ruling 9; R287 to R289, R295, R301 |
 | D2 | The Release box is drawn only for a completed job with a readable log and no release | R43; `plan-34`, D5; the review's findings 12 and 27 |
 | D3 | The box promises where the package sends, not that a send is made | the review's finding 23; judgement |
-| D4 | `already_released` after the caller's own release is drawn as success | the review's finding 24 |
+| D4 | `already_released` after the caller's own release is drawn as success. A 201 is success whether or not the send was scheduled; the next read of the log heals it | the review's finding 24; `plan-34`, D26 |
 | D5 | A release is never retried by the page | judgement: a release is an act by a person |
 | D6 | A copy is retried as R712 says; the answers that cannot succeed stop it, a broken chain and a record that cannot be sealed among them | R712, R710, R908, R935; the review's finding 11 |
 | D7 | The log's lines for a send, by its result: `failed` draws S09-017, `not_sent` the row's reason, `sent` with a reason the row's reason (R935), and `failed` with `text_deleted` or with `tries_spent` a line of its own each (R964) | R41; `clinician-sentences.md`; the review's finding 13 |
+| D7a | A released deliverable's destination with no `delivery` entry draws one fixed line, whatever the cause and however long since the release | R1044 |
 | D8 | The reason's text is not asked for by the page | R709 |
 | D9 | The Release box is a sibling of the refused text's section, never inside it | the second read's finding 10; `RefusedText31.razor:11` (read) |
 | D10 | The box says a release cannot be undone and how long the reason is kept; it still does not say "now" or promise an arrival (D3), so `clinician-sentences.md`'s "it is sent to … now" is not used as drafted and goes to slice 6 with this note | R42, R107; D3 |
 
 ## Owner actions (not tasks)
 
-1. After the merge: deploy dev. Press Release and Copy in the browser on a job of the example package `release`; in the reason field, select, cut and paste a word; copy a paragraph by hand, and copy a selection that runs past the note's end and read the line that says it was not recorded; read the log's lines, download the zip, and check `record.json` against `recordHash` with any SHA-256 tool.
-2. Try the hand copy in Firefox and Safari, and say what is recorded (R301 measured Chromium only).
+1. Approve the plan once it is on `main`: `sudo factoryctl add area m40 16c`, then `sudo factoryctl add plan m40 16c <this file's path>`. The id is `16c` (R1012); `add plan` on `16` or `16b` would replace `plan-33`'s or `plan-34`'s pin.
+2. Create the area's issue (`M40 build, area 16c: the screens for release, the recorded copy and the log`, label `m40-area`).
+3. After the merge: deploy dev. Press Release and Copy in the browser on a job of the example package `release`; in the reason field, select, cut and paste a word; copy a paragraph by hand, and copy a selection that runs past the note's end and read the line that says it was not recorded; read the log's lines, download the zip, and check `record.json` against `recordHash` with any SHA-256 tool.
+4. Try the hand copy in Firefox and Safari, and say what is recorded (R301 measured Chromium only).
 
 ## Review Focus
 
@@ -161,8 +168,9 @@ For a 32 job the button asks `RecordArchive` and saves `record-<jobId>.zip` with
 2. **The reason is never shown back.** → `AfterARelease_TheReasonIsNowhereOnThePage`, with a marker word; `TheLog_NeverAsksForTheReason`.
 3. **A copy that cannot be recorded is never silent, and never retried for ever.** → `ACopyThatCannotBeRecorded_ShowsTheWarning_AndTriesAgain`; `ALogFullAnswer_StopsTrying_AndSaysSo`; `ATextDeletedAnswer_StopsTrying`; `ACopyOnA31Job_PostsNothing`.
 4. **A selection's text never leaves the page, and only one note's selection is recorded.** → `AHandCopy_PostsOnlyAHash`, asserting the request body on a stub handler; `ASelectionAcrossTwoNotes_PostsNothing_AndSaysSo`; `ASelectionThatLeavesTheNote_PostsNothing_AndSaysSo` (R725).
-6. **The reason field can be used.** → `TheReleaseBox_IsNotInsideTheRefusedSection`, on the rendered markup of a blocked row of a completed 32 job: the box's element has no ancestor with the refused section's class. bUnit cannot show selection; Owner action 1 presses cut and paste in the field in the browser.
 5. **The box does not promise a send.** → `TheBox_NamesWhereThePackageSends_AndPromisesNothing`; `NoChannel_SaysNothingIsSent`.
+6. **The reason field can be used.** → `TheReleaseBox_IsNotInsideTheRefusedSection`, on the rendered markup of a blocked row of a completed 32 job: the box's element has no ancestor with the refused section's class. bUnit cannot show selection; Owner action 3 presses cut and paste in the field in the browser.
+7. **A destination the log does not account for is said, once and in fixed words.** → `AReleasedDestinationWithNoDeliveryEntry_ShowsTheFixedLine_Once`; `ADestinationWithItsEntry_ShowsNoSuchLine`; `ADeliverableWithNoRelease_ShowsNoSuchLine` (R1044).
 
 ---
 
@@ -188,11 +196,13 @@ For a 32 job the button asks `RecordArchive` and saves `record-<jobId>.zip` with
   {
       public static bool IsReleased(IReadOnlyList<RecordEvent> log, string deliverableKey);   // the row's key, deliverable.<id>
       public static string Line(RecordEvent entry, …);   // the log's table
+      public static IReadOnlyList<string> UnrecordedDestinations(IReadOnlyList<RecordEvent> log, string deliverableKey, IReadOnlyList<string> kinds);   // R1044: empty where the key has no release entry; else the kinds, in the given order, that no delivery entry of the key names
+      public static string UnrecordedLine(string destination);   // R1044's fixed line
   }
   ```
   A read that gave entries never returns the reason's text to a caller here: `text` is dropped when the answer is read (D8).
 
-- [ ] **Step 1:** Tests: each line of the log's table from its entry; `ASentDeliveryWithAReason_ShowsTheReason_NotSentTo` (R935); `AFailedEntryWithTriesSpent_ShowsItsOwnLine` (R964); `ANotSentEntry_IsMatchedWithItsUnderscore`; `AnAccountWithNoEmail_ShowsItsId` (R36); `ADeliveryNotSent_ShowsTheRowsReason`; `ADeliveryFailed_ShowsS09017`; `ADeliveryFailedBecauseTheTextWasDeleted_HasItsOwnLine_AndNotS09017`; `IsReleased_ReadsTheLog`; the four client methods against a stub handler, with `error` and `code` read in that casing; `ASelectionInsideOneNote_IsRecorded`, and *Review Focus* 4's two R725 tests, on the recorder with the selection's bounds given; one test for each row of the retry table, on the injected clock (`TwelveTriesAtFiveSeconds_ThenThirty`; `ABrokenChain_StopsTrying_AndShowsTheNotAvailableSentence`, R908; `A201_ReadsTheLogAgain`); *Review Focus* 3. Run: fail.
+- [ ] **Step 1:** Tests: each line of the log's table from its entry; `ASentDeliveryWithAReason_ShowsTheReason_NotSentTo` (R935); `AFailedEntryWithTriesSpent_ShowsItsOwnLine` (R964); `ANotSentEntry_IsMatchedWithItsUnderscore`; `AnAccountWithNoEmail_ShowsItsId` (R36); `ADeliveryNotSent_ShowsTheRowsReason`; `ADeliveryFailed_ShowsS09017`; `ADeliveryFailedBecauseTheTextWasDeleted_HasItsOwnLine_AndNotS09017`; `IsReleased_ReadsTheLog`; `UnrecordedDestinations_GivesTheKindsWithNoDeliveryEntry_InOrder`, `UnrecordedDestinations_IsEmpty_WithoutARelease` and `UnrecordedDestinations_CountsANotSentEntryAsRecorded` (R1044); the four client methods against a stub handler, with `error` and `code` read in that casing; `ASelectionInsideOneNote_IsRecorded`, and *Review Focus* 4's two R725 tests, on the recorder with the selection's bounds given; one test for each row of the retry table, on the injected clock (`TwelveTriesAtFiveSeconds_ThenThirty`; `ABrokenChain_StopsTrying_AndShowsTheNotAvailableSentence`, R908; `ACopyThatMeetsSealFailed_StopsTrying_AndShowsNotAvailable`, R935; `A5xxWithNoCode_IsTriedAgain`; `A201_ReadsTheLogAgain`); *Review Focus* 3. Run: fail.
 - [ ] **Step 2:** Implement.
 - [ ] **Step 3:** `dotnet test tests/Consultologist.Web.Tests`, then the full suite. Commit.
 
@@ -202,22 +212,22 @@ For a 32 job the button asks `RecordArchive` and saves `record-<jobId>.zip` with
 - Create: `src/Consultologist.Web/Shared/History32/ReleaseBox32.razor`, `EventLog32.razor`, with scoped CSS
 - Test: `tests/Consultologist.Web.Tests/V32/ReleaseBox32Tests.cs`, `EventLog32Tests.cs`
 
-- [ ] **Step 1:** bUnit tests: `ACheckThatFailed_ShowsItsSentence`; `ACheckThatDidNotRun_SaysNothingCheckedIt`; `TheBox_SaysAReleaseCannotBeUndone` (R42); `TheBox_SaysHowLongTheReasonIsKept` (R107); *Review Focus* 5; `AnEmptyReason_ShowsTheApisSentence_AndKeepsTheField`; `Release_CallsTheApiOnce`; one test for each row of the box's answer table (`AlreadyReleased_IsDrawnAsSuccess`; `ADrainAnswer_KeepsTheReason_AndDoesNotRetry`; `A403_SaysTheAccountCannotRelease`; `AnAnswerWithNoRowOfItsOwn_KeepsTheReason_AndDoesNotRetry`); *Review Focus* 2; `TheLog_DrawsOneLineForEachEntry_InOrder`; `AnEmptyLog_DrawsNothing`; `ABrokenLog_ShowsTheNotAvailableSentence`. The Release button is wrapped as `AGENTS.md` says if it sits in a label. Run: fail.
+- [ ] **Step 1:** bUnit tests: `ACheckThatFailed_ShowsItsSentence`; `ACheckThatDidNotRun_SaysNothingCheckedIt`; `TheBox_SaysAReleaseCannotBeUndone` (R42); `TheBox_SaysHowLongTheReasonIsKept` (R107); *Review Focus* 5; `AnEmptyReason_ShowsTheApisSentence_AndKeepsTheField`; `Release_CallsTheApiOnce`; one test for each row of the box's answer table (`AlreadyReleased_IsDrawnAsSuccess`; `ADrainAnswer_KeepsTheReason_AndDoesNotRetry`; `A403_SaysTheAccountCannotRelease`; `AnAnswerWithNoRowOfItsOwn_KeepsTheReason_AndDoesNotRetry`; `PackageUnavailable_ShowsTheApisSentence_AndKeepsTheReason`, R933; `A201_IsDrawnAsReleased_AndNothingMoreIsAsked`, D26); *Review Focus* 2; `TheLog_DrawsOneLineForEachEntry_InOrder`; `AnEmptyLog_DrawsNothing`; `ABrokenLog_ShowsTheNotAvailableSentence`; *Review Focus* 7, with `EventLog32` given each released deliverable's kinds. The Release button is wrapped as `AGENTS.md` says if it sits in a label. Run: fail.
 - [ ] **Step 2:** Implement.
 - [ ] **Step 3:** The Web tests and the full suite. Commit.
 
 ### Task 3: The switch
 
 **Files:**
-- Modify: `src/Consultologist.Web/Shared/History31/DeliverableRow31.razor` (a 32 job: a blocked row with a release is drawn as released; Copy posts; the released text reports a hand copy), `RefusedText31.razor` (a 32 job: the R43 sentence, inside the section; no box here), `DeliverableRow31.razor` again (a 32 job: `ReleaseBox32` drawn after the refused text's section, as its sibling, by D2), `RecordView31.razor` (a 32 job: `EventLog32`, and the zip), `src/Consultologist.Web/Shared/Create31/RunView31.razor` and `Pages/Consults.razor` (Copy note and a hand copy post through `CopyRecorder32`), `wwwroot/index.html` (the script)
+- Modify: `src/Consultologist.Web/Shared/History31/DeliverableRow31.razor` (a 32 job: a blocked row with a release is drawn as released; Copy posts; the released text reports a hand copy), `RefusedText31.razor` (a 32 job: the R43 sentence, inside the section; no box here), `DeliverableRow31.razor` again (a 32 job: `ReleaseBox32` drawn after the refused text's section, as its sibling, by D2), `RecordView31.razor` (a 32 job: `EventLog32`, handed the package's kinds for each deliverable so it can draw R1044's line, and the zip), `src/Consultologist.Web/Shared/Create31/RunView31.razor` and `Pages/Consults.razor` (Copy note and a hand copy post through `CopyRecorder32`), `wwwroot/index.html` (the script)
 - Modify, tests: `tests/Consultologist.Web.E2E.Tests/ApiMock.cs` (it answers `…/RecordEvents` for GET, stores a POST's entry and serves it back in the next GET, and answers `…/RecordArchive`; without this every History page of a 32 job meets an aborted request, the facts table) and `Fixtures32.cs` (a 32 job's empty log; and one named run, `Fixtures32.ReleaseRun`, a completed job of `plan-34`'s example package `release` with a blocked row, which this task's browser test and `plan-42`'s Task 2 both use)
 - Test: the bUnit tests beside each; `tests/Consultologist.Web.E2E.Tests/` (one test)
 
 **Earlier plans' tests this task turns:** `plan-01`'s `History32E2ETests` and every later plan's additions to it, which now meet the log's read on each History page of a 32 job and pass once `ApiMock` answers it; any render test of `DeliverableRow31`, `RefusedText31` or `RecordView31` that builds a 32 job must give the page a log, empty where the test has none: `plan-22-leaves.md`'s `ARowWithLeaves_OpensInHistory`, `plan-28-numbered-placements.md`'s two R662 tests, `plan-30-record-names.md`'s reader tests and its five views' tests (R692, and R907 for `RecordView31`'s line, which this task changes). The builder lists each it changed.
 
-- [ ] **Step 1:** Tests: *Review Focus* 1, 4 and 6; `ACopyThatMeetsSealFailed_StopsTrying_AndShowsNotAvailable` (R935); `ABlockedDeliverableOfACompleted32Job_ShowsTheReleaseBox`; `InAFailedJob_ItShowsTheSentence_AndNoBox`; `WhileDelivering_ThereIsNoBox`; `WhenTheLogCannotBeRead_ThereIsNoBox`; `AfterARelease_TheRowIsDrawnAsReleased_WithCopy`; `Copy_WritesTheClipboard_ThenPosts`; `WhileDelivering_TheCopyIsRetriedUntilTheSeal` (R289); `ACopyInAFailedJob_IsPosted` (R721); `DownloadRecord_OfA32Job_AsksTheArchive_AndSavesAsZip`; `Verify_OfA32Job_StillAsksTheRecordRoute`; `AfterACopys201_TheLogShowsTheNewLine_WithNoReload`; the browser test: copy a paragraph by hand on History and read a `copy_partial` line in the log. Run: fail.
+- [ ] **Step 1:** Tests: *Review Focus* 1, 4 and 6; `ABlockedDeliverableOfACompleted32Job_ShowsTheReleaseBox`; `InAFailedJob_ItShowsTheSentence_AndNoBox`; `WhileDelivering_ThereIsNoBox`; `WhenTheLogCannotBeRead_ThereIsNoBox`; `AfterARelease_TheRowIsDrawnAsReleased_WithCopy`; `Copy_WritesTheClipboard_ThenPosts`; `WhileDelivering_TheCopyIsRetriedUntilTheSeal` (R289); `ACopyInAFailedJob_IsPosted` (R721); `DownloadRecord_OfA32Job_AsksTheArchive_AndSavesAsZip`; `Verify_OfA32Job_StillAsksTheRecordRoute`; `AfterACopys201_TheLogShowsTheNewLine_WithNoReload`; the browser test: copy a paragraph by hand on History and read a `copy_partial` line in the log. Run: fail.
 - [ ] **Step 2:** Wire.
-- [ ] **Step 3:** Full build and suite; `.github/scripts/run-e2e.sh`. Open the pull request into `m40-build`, with Owner actions 1 and 2 and every draft sentence listed for slice 6.
+- [ ] **Step 3:** Full build and suite; `.github/scripts/run-e2e.sh`. Open the pull request into `m40-build`, with Owner actions 3 and 4 and every draft sentence listed for slice 6.
 
 ---
 
@@ -231,19 +241,19 @@ For a 32 job the button asks `RecordArchive` and saves `record-<jobId>.zip` with
 
 - **Area 17:** the hashes of what was sent shown in History; what an email sender is told while a deliverable is blocked (R190); R715's three rulings.
 - **Area 19:** the previous-run picker listing a deliverable released by an entry (R713); Create and History at 32.
-- **Slice 6:** every sentence here is a draft: the box's lines ("A release can't be undone." and the reason's kept-until line among them), the 403's line, the log's lines (the `tries_spent` line among them, R964), the two warnings, the line for a selection that was not recorded, "Your account can't release documents yet."; sentences that say "7 days" (R723); R714's two withdrawn sentences.
+- **Slice 6:** every sentence here is a draft: the box's lines ("A release can't be undone." and the reason's kept-until line among them), the 403's line, the log's lines (the `tries_spent` line among them, R964, and the line for a destination with no entry, R1044), the two warnings, the line for a selection that was not recorded, "Your account can't release documents yet."; sentences that say "7 days" (R723); R714's two withdrawn sentences.
 - **Milestone 41:** the reason's text on a screen (R709); a Release button on Create; in-app editing.
 
 ## Verification (end to end)
 
 1. The build and the suite are green after every task; `.github/scripts/run-e2e.sh` after the switch.
-2. On dev, Owner actions 1 and 2.
+2. On dev, Owner actions 3 and 4.
 
 ## Not verified while planning (the builder reports, and stops where noted)
 
 - Which render tests build a 32 job.
 - Whether `ApiMock` can store a POST and serve it back without a change that touches the 31 browser tests (`plan-01` lists the same doubt for its fixtures).
-- What the clipboard's `copy` event gives the page in Firefox and Safari (Owner action 2).
+- What the clipboard's `copy` event gives the page in Firefox and Safari (Owner action 4).
 - Whether `crypto.subtle` is available where the app is served (it needs a secure context); if not, **block** and report.
 - Whether a bUnit fixture for `RefusedText31` and `RecordView31` exists to extend.
 - Where the signed-in account's id is held in the Web, for D4; the plan needs none, since `already_released` is drawn as success whoever released.
@@ -308,3 +318,17 @@ A fourth reader, who wrote none of the plans, read them as revised. Each finding
 | Findings 1, 3 to 8, 12, 13 | In `plan-34-release.md` |
 | Finding 14 | In `plan-33-events-log-and-copy.md` |
 | R964 | The log's table gains a line of its own for a `failed` entry whose reason is `tries_spent`, a draft for the sitting; D7 and one test |
+
+## Revisions (2027-01-02, after the fifth independent read)
+
+A fifth reader, who wrote none of the plans, read them as revised. Each finding was checked against the cited source before it was applied; all three held.
+
+| Finding or ruling | Change |
+|---|---|
+| 35-1 | The retry table's second row leaves out `seal_failed` as well as `log_broken`, so it no longer retries what the fifth row stops; a test for a 5xx with no code |
+| 35-2, R933 | `package_unavailable` is named in the box's last row; a test; the Spec line |
+| 35-3 | `ACopyThatMeetsSealFailed_StopsTrying_AndShowsNotAvailable` moved from Task 3 to Task 1, which builds `CopyRecorder32`; *Review Focus* renumbered in order |
+| R1012 | Area `16c`: the title, the branch, the two commands and the issue in Owner actions (the old actions 1 and 2 are now 3 and 4); commits as `plan-03` words them |
+| R1044 (`report-31-34`, outside its group) | A released deliverable's destination with no `delivery` entry draws one fixed line: a row of the log's table, a bullet, D7a, two functions in Task 1's interface, *Review Focus* 7, a facts row, the slice 6 list |
+| `plan-34`, D26 | A 201 is drawn as released whether or not the send was scheduled, and the next read heals it; a 500 from the log means a broken chain or a route that could not be reached only; a facts row, the box's 201 row, D4, the log's bullet, a test |
+

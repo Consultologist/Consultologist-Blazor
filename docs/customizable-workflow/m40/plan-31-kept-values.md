@@ -1,4 +1,4 @@
-# specVersion 32 what is kept of a value, the author's mark, and telemetry Implementation Plan (Milestone 40, area 15, second pull request)
+# specVersion 32 what is kept of a value, the author's mark, and telemetry Implementation Plan (Milestone 40, area 15b: the second pull request of area 15)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -12,7 +12,7 @@ Area 15 is three pull requests (R669). This plan is built on `plan-30-record-nam
 
 **Not this plan's:** the rerun comparison (`plan-32`); the `events` log and release (area 16); the seed (Milestone 43).
 
-The build is run by factoryctl as area 15 of build `m40`, into `m40-build`. This plan's branch is written as `m40-area-15b`; the name is not checked against factoryctl. The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
+The build is run by factoryctl into `m40-build`, as area `15b` on branch `m40-area-15b` (R1012: the second plan of an area takes the area's id with a `b`). The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
 
 **Goal:** a 32 job's record keeps for life exactly the values that cannot hold free text or that the author claimed, on inputs as on outputs, and nothing that could give a value back reaches telemetry from a 32 job.
 
@@ -20,7 +20,7 @@ The build is run by factoryctl as area 15 of build `m40`, into `m40-build`. This
 
 **Tech Stack:** .NET 10, xUnit, NSubstitute. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/08-record-and-patient-data.md` §§ 3, 7, 8, 12.2 and 13; `02-formats-and-inputs.md` § 1.7; `01-files-and-members.md` §§ 14.1 and 17; `patient-data.md`; `design-rulings.md`, R27, R31 to R34, R38, R106, R108, R109, R119, R164, R179, R180, R215, R261, R331, R332, R407, R579, R605 to R608, R622, R673 to R676, R683, R688, R689, R694, R698, R699, R852 to R854, R902; `plan-07-extraction-rows.md`, `plan-08-entry-and-doors.md`, `plan-13-catalogues-and-using.md`, `plan-21-formatter.md`, `plan-22-leaves.md`, `plan-23-classifiers-and-null.md`, `plan-30-record-names.md`.
+**Spec:** `docs/customizable-workflow/m40/design-32/08-record-and-patient-data.md` §§ 3, 7, 8, 12.2 and 13; `02-formats-and-inputs.md` § 1.7; `01-files-and-members.md` §§ 14.1 and 17; `patient-data.md`; `design-rulings.md`, R27, R31 to R34, R38, R106, R108, R109, R119, R164, R179, R180, R215, R261, R331, R332, R407, R579, R605 to R608, R622, R673 to R676, R683, R688, R689, R694, R698, R699, R852 to R854, R902, R1012; `plan-07-extraction-rows.md`, `plan-08-entry-and-doors.md`, `plan-13-catalogues-and-using.md`, `plan-21-formatter.md`, `plan-22-leaves.md`, `plan-23-classifiers-and-null.md`, `plan-30-record-names.md`.
 
 ## Counted and read for this plan
 
@@ -157,13 +157,14 @@ A node whose whole format is a boolean, an enum, a constant, a marked number or 
 | D5 | The shared line's two changes are made in `PromptDiagnostics.Describe`, by a parameter that says whether to write the hash. | ruling 14; R108, R676 |
 | D6 | The 32 engine's three log lines lose their hash fields in Task 4, with no parameter and no switch. The message templates keep every other field. | R683 |
 | D7 | New sentences are drafts until slice 6's review. | K44 |
-| D8 | **The parameter is passed, not set, piece by piece** (as `plan-32`'s D10). Each of these takes `bool marks`, and its one production call site passes `KeptMarks.On`: `FormatLeaves.Of` and `Single` (D2); the publish check of the mark's four refusals, which with `marks: false` is not run; the note `PublishNotes.PatientDataClaim`, written only with `marks: true`; the compiler's `keptBecause`, which reads `FormatLeaves` and so writes `author_claim` only with `marks: true`; the format hasher, which with `marks: true` keeps the keyword in `formatHash` and drops it from `typeHash`. Task 2's tests pass `true` and read the `_contracts` copy. **Before the switch a package that writes the keyword is treated as the pinned `keywords.json` has it,** which does not hold the keyword yet; what publish then says is the copied code's own answer for a keyword it does not know, and is not changed here. No test sets the constant. | the third read, finding 10 |
+| D8 | **The parameter is passed, not set, piece by piece** (as `plan-32`'s D10). Each of these takes `bool marks`, and its one production call site passes `KeptMarks.On`: `FormatLeaves.Of` and `Single` (D2); the publish check of the mark's four refusals, which with `marks: false` is not run; the note `PublishNotes.PatientDataClaim`, written only with `marks: true`; the compiler's `keptBecause`, which reads `FormatLeaves` and so writes `author_claim` only with `marks: true`; the format hasher, which with `marks: true` keeps the keyword in `formatHash` and drops it from `typeHash`; the row writer, `RecordRows.Node` in `V32/Run/RecordRows.cs`, which writes the member `whole` on a node row only with `marks: true`, straight after `leaves` (R1045), and with `false` writes no such member, so no row golden moves before Task 5; and the V32 starter, which passes `InputKept` on the origin only where `KeptMarks.On`. **A boolean's `whole` depends on no mark,** so reading `FormatLeaves` with `marks: false` does not switch it off: the row writer's own parameter does. Task 2's tests pass `true` and read the `_contracts` copy. **Before the switch a package that writes the keyword is treated as the pinned `keywords.json` has it,** which does not hold the keyword yet; what publish then says is the copied code's own answer for a keyword it does not know, and is not changed here. No test sets the constant. | the third read, finding 10; the fifth read, finding 1 |
 
 ## Owner actions (not tasks)
 
 1. `AGENTS.md` says "telemetry has their lengths and SHA-256s". It is a protected path; after this plan it is true of a 31 job and false of a 32 job. Correcting the sentence is the owner's.
 2. **Before R250's step is called done, confirm that no real patient data has been processed while a job below 32 could start** (R683, R250): 31's three lines, and the node lines of 30 and below named in *Global Constraints*.
 3. After the switch: delete the dev 32 records written before it, and publish the dev packages again (as `plan-30`). **Dev is drained before the switch's deploy,** as `plan-30`'s Owner action 1 says of its own: a 32 job in flight would get input entries and rows of two shapes.
+4. **Before the build, and so first in time:** approve the plan once it is on `main`: `sudo factoryctl add area m40 15b`, then `sudo factoryctl add plan m40 15b <this file's path>`. The id is `15b` (R1012); `add plan` on `15` would replace the first plan's pin. Create its issue (`M40 build, area 15b: what is kept of a value, the author's mark and telemetry`, label `m40-area`).
 
 ## Review Focus
 
@@ -187,20 +188,21 @@ A node whose whole format is a boolean, an enum, a constant, a marked number or 
 ### Task 2: The mark and what is kept, behind a parameter
 
 **Files:**
-- Modify: `V32/FormatLeaves.cs`, `V32/Run/RowLeaves.cs`, `V32/FormatTypes.cs` (the mark is read, and is not part of the type), the format hasher (in `formatHash`, not `typeHash`), `V32/Publish/` (the refusals and the note), `V32/ResolveCompiler.Entries.cs` (`author_claim`)
+- Create: `src/Consultologist.PackageFormat/V32/KeptMarks.cs`
+- Modify: `V32/FormatLeaves.cs`, `V32/Run/RowLeaves.cs`, `V32/Run/RecordRows.cs` (`Node` takes `bool marks`, and each call site passes `KeptMarks.On`; only with `true` does it write `whole`, D8), `V32/FormatTypes.cs` (the mark is read, and is not part of the type), the format hasher (in `formatHash`, not `typeHash`), `V32/Publish/` (the refusals and the note), `V32/ResolveCompiler.Entries.cs` (`author_claim`)
 - Test: `tests/V32Types/PatientDataMarkTests.cs`, `tests/V32Run/KeptValuesTests.cs`
 - Test data: a test-only copy of the pushed contracts in `tests/Fixtures/V32Kept/_contracts/`, deleted in Task 5
 
 **Interfaces:**
-- Produces (each new piece takes `bool marks`, D8): `FormatLeaves.Of(JsonNode? format, FormatSet formats, bool marks)`, and the two-argument overload, which passes `KeptMarks.On` (D2); `internal static class KeptMarks { public const bool On = false; }`, set to `true` in Task 5; `FormatLeaves.Single(JsonNode? format, FormatSet formats, bool marks) : FormatLeaf?` (the one leaf of a format that is not an object, or `null`; the two-argument `Single` is `plan-23`'s, D1 there, and this plan adds only the `marks` argument, with the two-argument form passing `KeptMarks.On`); `RowLeaves.Single(JsonNode? value, FormatLeaf? leaf) : JsonObject?` (the `whole` member, or `null`); `PublishNotes.PatientDataClaim(string where, string leafPath) : JsonObject`.
+- Produces (each new piece takes `bool marks`, D8): `FormatLeaves.Of(JsonNode? format, FormatSet formats, bool marks)`, and the two-argument overload, which passes `KeptMarks.On` (D2); `internal static class KeptMarks { public const bool On = false; }`, in `src/Consultologist.PackageFormat/V32/KeptMarks.cs` (the Api's starter reads it through the library's `InternalsVisibleTo` for `Consultologist.Api`), set to `true` in Task 5; `FormatLeaves.Single(JsonNode? format, FormatSet formats, bool marks) : FormatLeaf?` (the one leaf of a format that is not an object, or `null`; the two-argument `Single` is `plan-23`'s, D1 there, and this plan adds only the `marks` argument, with the two-argument form passing `KeptMarks.On`); `RowLeaves.Single(JsonNode? value, FormatLeaf? leaf) : JsonObject?` (the `whole` member, or `null`); `PublishNotes.PatientDataClaim(string where, string leafPath) : JsonObject`; `RecordRows.Node` with `bool marks` (D8).
 
-- [ ] **Step 1:** Tests: *Review Focus* 1 and 2; `AMarkedNumber_IsKept_BecauseOfTheAuthorsClaim`, and the same for an integer and a date; `TheMark_InANarrowing_IsRead` (R38); `AListOfMarkedNumbers_IsKept_AsTheAuthorsClaim` (R688); `TheMark_MovesFormatHash_AndNotTypeHash` (R31); `AMarkedNumber_FitsWhereANumberIsExpected_AndTheReverse` (R164); `AFormatWithAMarkedNumber_IsStillNoClassifier` (a boolean and a marked number, with `marks: true`); `ACheck_KeepsPassedAndTotal`, and `ANodeTypedCheckResult_KeepsNeither` (R689); `PublishListsEveryClaim`, and `AClaimOnAWholeNumber_HasTheEmptyPath`; `AQuestion_MayPlaceAMarkedNumber` (P9); `ASingleBoolean_HasAWhole`, `…Enum…`, `…ListOfEnums…`; `AKeptNull_IsWholeWithValueNull_AndNotWholeNull`; `Whole_NeverHoldsAHash`; `ASingleUnmarkedNumber_ADate_AndAText_HaveWholeNull`; `AListOfObjects_IsNeverAValue` (R34).
+- [ ] **Step 1:** Tests: *Review Focus* 1 and 2; `AMarkedNumber_IsKept_BecauseOfTheAuthorsClaim`, and the same for an integer and a date; `TheMark_InANarrowing_IsRead` (R38); `AListOfMarkedNumbers_IsKept_AsTheAuthorsClaim` (R688); `TheMark_MovesFormatHash_AndNotTypeHash` (R31); `AMarkedNumber_FitsWhereANumberIsExpected_AndTheReverse` (R164); `AFormatWithAMarkedNumber_IsStillNoClassifier` (a boolean and a marked number, with `marks: true`); `ACheck_KeepsPassedAndTotal`, and `ANodeTypedCheckResult_KeepsNeither` (R689); `PublishListsEveryClaim`, and `AClaimOnAWholeNumber_HasTheEmptyPath`; `AQuestion_MayPlaceAMarkedNumber` (P9); `ASingleBoolean_HasAWhole`, `…Enum…`, `…ListOfEnums…`; `AKeptNull_IsWholeWithValueNull_AndNotWholeNull`; `Whole_NeverHoldsAHash`; `ASingleUnmarkedNumber_ADate_AndAText_HaveWholeNull`; `AListOfObjects_IsNeverAValue` (R34); `ANodeRow_HasTheMemberWhole_OnlyWithMarksOn` (a single boolean node: with `marks: false` the row has no member `whole`, with `true` it has `{ "value": … }`; `plan-30`'s `ANodeRow_HasExactlyTheseMembers_InThisOrder` stays green until Task 5).
 - [ ] **Step 2:** Implement. Suite. Commit.
 
 ### Task 3: The input entries and the shared telemetry line
 
 **Files:**
-- Modify: `src/Consultologist.Api/V32/V32JobStarter.cs` (computes each input's `leaves`, `whole` and `equalsDefault` from the validated value, and passes none of them until Task 5); `Jobs/ConsultGenerationJobStarter.cs` (the record `ConsultGenerationJobOrigin`); `Jobs/ConsultGenerationState.cs` (the 32 arm copies the three members); `Agents/PromptDiagnostics.cs` (`Describe(tag, stage, text, includeText, includeHash)`), `Agents/AgentSectionGenerator.cs` (the reply's line passes `false`; the prompt's passes what its caller says), `Agents/AgentAttempt.cs` (the overload), `src/Consultologist.Api/V32/RunAgentNodeV32Activity.cs` (calls the overload)
+- Modify: `src/Consultologist.Api/V32/V32JobStarter.cs` (computes each input's `leaves`, `whole` and `equalsDefault` from the validated value, and passes them as `InputKept` on the origin only where `KeptMarks.On`, D8: so none of them until Task 5); `Jobs/ConsultGenerationJobStarter.cs` (the record `ConsultGenerationJobOrigin`); `Jobs/ConsultGenerationState.cs` (the 32 arm copies the three members); `Agents/PromptDiagnostics.cs` (`Describe(tag, stage, text, includeText, includeHash)`), `Agents/AgentSectionGenerator.cs` (the reply's line passes `false`; the prompt's passes what its caller says), `Agents/AgentAttempt.cs` (the overload), `src/Consultologist.Api/V32/RunAgentNodeV32Activity.cs` (calls the overload)
 - Documents: `docs/CONFIGURATION.md`, `docs/DOCUMENT_INPUT.md:975`, `docs/model-service-errors.md:145`
 - Test: `tests/V32Engine/InputEntryTests.cs`, `tests/TelemetryLineTests.cs`, `tests/PromptDiagnosticsTests.cs`, `tests/V32Engine/KeptAcrossTheSweepTests.cs`
 
@@ -221,15 +223,15 @@ A node whose whole format is a boolean, an enum, a constant, a marked number or 
 
 ### Task 5: The switch
 
-**Files:** the parameter on (`KeptMarks.On` set to `true`; the starter passes `InputKept`; `whole` written on every node row); the pins; `SourceShapes.cs` and `StoredOrder.cs` where a format file's leaf gains a member; `tests/Fixtures/V32Kept/_contracts/` deleted; an example package `tests/Fixtures/V32/kept/` (a marked number and a marked date, in a format file and in a narrowing, on an input and on a node; a list of marked numbers; a single boolean node; a list of enums; an object input with a text member and a default); goldens.
+**Files:** the parameter on: `KeptMarks.On` set to `true`, the one edit, and by D8 the starter then passes `InputKept` and `whole` is written on every node row; the pins; `SourceShapes.cs` and `StoredOrder.cs` where a format file's leaf gains a member; `tests/Fixtures/V32Kept/_contracts/` deleted; an example package `tests/Fixtures/V32/kept/` (a marked number and a marked date, in a format file and in a narrowing, on an input and on a node; a list of marked numbers; a single boolean node; a list of enums; an object input with a text member and a default); goldens.
 
 **The conformance families that move:** `refusal-packages` (four new cases); `compiled-documents` (`keptBecause: "author_claim"` in the example); `schemas`; `stored-form` (`plan-21`'s family, for a marked leaf's order). Exported with `CONFORMANCE_EXPORT_V32`, pushed and re-pinned.
 
-**Earlier plans' tests this task turns, each named:** `plan-22`'s `FormatLeavesTests.TheTable` (one more row) and its `resolve.json` goldens for the example package only; `plan-07`'s and `plan-08`'s header goldens (three members on every input entry); `plan-30`'s `ANodeRow_HasExactlyTheseMembers_InThisOrder` (one more member, `whole`); every 32 row golden; `plan-21`'s `StoredOrderTests.TheOrders_MatchTheSchemas`. `plan-13`'s `SentBytesTests` is expected **unchanged**; a change is a **block**. `EveryHandEditFolder_IsValidAtTheCurrent32` stays green with no edit.
+**Earlier plans' tests this task turns, each named:** `plan-22`'s `FormatLeavesTests.TheTable` (one more row) and its `resolve.json` goldens for the example package only; `plan-07`'s and `plan-08`'s header goldens (three members on every input entry); `plan-30`'s `ANodeRow_HasExactlyTheseMembers_InThisOrder` (one more member, `whole`, after `leaves`); every 32 row golden; `plan-21`'s `StoredOrderTests.TheOrders_MatchTheSchemas`. `plan-13`'s `SentBytesTests` is expected **unchanged**; a change is a **block**. `EveryHandEditFolder_IsValidAtTheCurrent32` stays green with no edit.
 
 - [ ] **Step 1:** Failing tests: `EveryFixtureInput_HasItsThreeMembers`; `NoFixture_AndNoHandEditFolder_HoldsAMark`; `TheExamplePackage_PublishesWithItsClaimsListed`; `EveryNodeRow_HasWhole`.
 - [ ] **Step 2:** Switch; regenerate; export conformance; read the diff. **What moves:** every 32 header golden (the three members on each input entry); `whole` on every node row; every `recordHash`. **What must not move:** `formatHash`, `typeHash` or `resolveHash` of any fixture (no fixture holds a mark, and `check_result.json` is unchanged), and `lockHash` beyond what a pin's own move changes (`plan-30` lists as not verified whether `lock.json` holds a reference that moves at every pin; if it does, that move alone is expected); any prompt; any `inputHash` or `outputHash`; a source file of a fixture; any 31 golden. Anything else is a **block**.
-- [ ] **Step 3:** Documents: `package-format-v32/index.md`, `engine-v32.md` (what a 32 job's log lines hold, and R683's condition for 31). Full suite; `.github/scripts/run-e2e.sh`. Open the pull request, listing each refusal sentence, the shared line's change (which reaches 31 jobs too), the three 32 log lines, and the three owner actions.
+- [ ] **Step 3:** Documents: `package-format-v32/index.md`, `engine-v32.md` (what a 32 job's log lines hold, and R683's condition for 31). Full suite; `.github/scripts/run-e2e.sh`. Open the pull request, listing each refusal sentence, the shared line's change (which reaches 31 jobs too), the three 32 log lines, and Owner actions 1 to 3.
 
 ---
 
@@ -307,4 +309,11 @@ A node whose whole format is a boolean, an enum, a constant, a marked number or 
 | 9 | `PromptDiagnostics.StartupLine(false)` is named as changed, with its new sentence and a fact row for today's |
 | 10 | `plan-23` is cited by its `Classifiers.IsClassifier` bullet, not by line; the conditional and the *Not verified* line about how `plan-23` tells "kept by its type" are removed, since `plan-23` now states the rule; the test stays |
 | 13 (the reader's guess for plans 30 and 31) | Not decided here: this plan's switch changes only what the starter passes and what a row writes, and Owner action 3 says dev is drained before the switch's deploy, as `plan-30`'s Owner action 1 |
+
+## Revisions (2027-01-02, the fifth read)
+
+| Finding or ruling | Handled |
+|---|---|
+| R1012 | Area `15b`, its branch, its issue title and its two commands (Owner action 4) |
+| 1 | D8 names the two pieces it left out: the row writer, which writes `whole` only with `marks: true`, and the V32 starter, which passes `InputKept` only where `KeptMarks.On`; `KeptMarks` has its file in the format library; `V32/Run/RecordRows.cs` is in Task 2's files with a test; Tasks 3 and 5 say the same |
 

@@ -7012,3 +7012,277 @@ ruleset would freeze those `main` branches and refuse every session's push to th
   turned on (factoryctl #100: the gate squashes a pull request whose own commits change and put
   back a protected path); and R1007's interaction limits. `keep m40-planning` is untouched.
   Basis: read; R1007.
+
+### The fifth read of plans 04 to 47, first round: plans 04 to 12, ruled 2027-01-02 (R1011 to R1017)
+
+On the owner's word, eleven readers read plans 04 to 47 against the writing-plans skill's
+self-review, the design, the rulings (R931 to R972's passages above all) and 31's code, read
+only; their reports are outside the repository (`/home/factory/Projects/M40/scratch-fifth-read/`).
+Verdicts: plan 25 ready; 33 plans ready with corrections; plans 06, 08, 09, 16, 17, 30, 34, 38,
+43 and 46 not ready. Checked by the agent against the source: the 23 relation kinds in the six
+recordings (plan 16 says 21); `GraphMailClient`'s twenty pages; `AdminDrain.QueryOf`'s comment
+on the custom status; `Shared/Create31/RunView31.razor` printing the stored status; `NodeCall`'s
+`if`; plan 46's step 35 naming `test-json`, the deployed name of 32's `text_writer`; the two
+"rebase" passages; the runbook's row 03; the contract repositories' READMEs ("merging to `main`
+publishes — there is no tag"). The other findings are the readers' own. The rulings come in
+rounds, in build order.
+
+- **R1011. R1006 is corrected: each content repository's `registry` environment allows the
+  branch `main`,** not the tag pattern `*-v*`: the three publish on a merge to `main`, with no
+  tag. `production` keeps `main` and `v*`. The agent took "the registries publish on tags" from
+  the other agent's message without reading the READMEs. Basis: read.
+- **R1012. The second plan of an area takes the area's id with a `b`** (`04b`, `05b`, `10b` …):
+  its own `add area` and `add plan`, its branch `m40-area-<id>`, its issue titled for that id.
+  `add plan` on the first plan's id would replace that plan's pin. It settles the "area id not
+  chosen" notes of the seventeen second-pull-request plans. Basis: read (factoryctl's
+  `04-commands.md` and `05-configuration.md`: the id's pattern; "adds or replaces").
+- **R1013. The runbook's row and section for area 03 say file inputs, not the converter,**
+  changed by the agent on the owner's word, with the config's comment and the 32 index.
+  Basis: read (plan 04: "This plan is not the converter").
+- **R1014. On a page with a text layer, a region of the service's answer that holds no
+  text-layer word is written with the service's own words** (a stamp, a scanned signature, a
+  picture with words). The page stays `text_layer`; the confidence gate still does not apply
+  (R381). Files 11 and 12 get goldens through the text-layer arm. Basis: the reader's read of
+  part 02 § 3.2 ("the text detected inside it"); the agent's judgement.
+- **R1015. R418 is restated: a 32 message is refused when the reader could not list every
+  attachment,** and the sender is told there are too many, with no number. Today's bound is
+  twenty pages of Graph's listing, not twenty attachments. Plan 08's D3 (a bare read of an
+  optional boolean refused) is deleted: R65 and part 03 § 7 refuse it on a `judgement`'s
+  `answer` only. Basis: read.
+- **R1016. At 32 `date.to_string` prints a date-time that carries an offset at its own clock
+  time,** never moved to the machine's zone; 31's result is named in the pull request as a
+  difference. Basis: the reader's measurement (`%H` gives 23 under UTC and 18 under Toronto for
+  `…T15:04:05-08:00`); R441's aim.
+- **R1017. An audio file's extraction row records the service as the name `speech` and the
+  client library's version** (the shared result's extractor id), in plans 07 and 10. 31
+  records no more. Basis: the readers' read of `ExtractionSteps.cs` and `AzureSpeechToText.cs`.
+
+### The fifth read, second round: plans 13 to 22, ruled 2027-01-02 (R1018 to R1026)
+
+- **R1018. The detector's closed lists are written by the planning agent into the planning
+  folder** (categories, relation kinds, roles, assertion values), from Microsoft's public
+  reference for model version `2023-12-01`, checked against the six recordings. The count of
+  relation kinds is what that gives, changing R234's 21 (the recordings hold 23); a role is a
+  closed list too. Plan 16 copies the file. Basis: measured; R234's rule that the lists are
+  fixed for the pinned model version.
+- **R1019. A text of white space only is not sent to the detector:** the engine gives empty
+  findings and relations, which `onEmpty` handles, found before sending as `too_long` is. It
+  changes plan 16's D11. Basis: the reader's read; the agent's judgement.
+- **R1020. Plan 16's builder measures the stored row of a 60,000-character fictional text and
+  blocks if the job fails;** `maxCharacters` is not lowered on a guess. Basis: the reader's
+  measurement (about 31 bytes of mapped value for each character on one recording; R888's note).
+- **R1021. Plan 14's D3 stands,** with the notice and the test the reader names for two inline
+  formats of one type and different descriptions. Basis: the reader's judgement.
+- **R1022. The catalogue's keyword check runs on each agent's `current` version only** (as R930
+  for the contract test). `judgement` version 1 stays listed as it is (R71), deployed for 31;
+  a 32 package pinned to it is published again. Plan 23 has the same rule for versions 1 and
+  2; plan 13's D8 says so. Applied with it and needing no ruling: the `quote` description is
+  R252's, word for word, and `plaintext`'s line is not sent for it; version 2 is deployed once
+  area 09's pull request is merged into `m40-build`, and the owner compares the reported
+  hash with the catalogue's. Basis: read.
+- **R1023. A concept the map refuses (R519, R982) makes a lookup by ids invalid, and the node
+  fails,** for now: said in plan 19, tested, and read for on dev; ruled again when item 6 of
+  `message-synonym-words.md` is answered. Basis: read.
+- **R1024. 32's agent definitions (`judgement@2`, `judgement@3`, `text_writer@49`) reach the
+  public `agent-definitions` registry at the contracts' release,** published by the other agent
+  through a script change made in plan 46; no build session publishes them. Basis: the reader's
+  read of `publish-agent-definition.sh`.
+- **R1025. A decision's reads at 32 hold `missing` and `missing_some` paths,** recorded as a 31
+  fault fixed in V32 (plan 20, D19). Basis: the reader's read of 31's contract.
+- **R1026. Plan 21's two choices stand:** an untyped list operand's undecided path is not
+  reported (R844), and without `--write` a stale `dag.mmd` counts as "would change" (R247,
+  R594); a package whose drawing cannot be compiled is listed as not compared, exit code 2.
+  Basis: read.
+
+### The fifth read, what the first two rounds left, ruled 2027-01-02 (R1027 to R1031)
+
+Found by the agent while carrying out R1018: Microsoft's public reference (read 2027-01-02)
+lists 36 categories and the four assertions' values, which agree with the recordings, and 37
+relation kinds, which do not: the recordings hold `BodySiteOfExamination`, which it lacks. It
+publishes no list of roles. The other four points are the revisers' of plans 04 to 12.
+
+- **R1027. In `health_findings`, a relation's `kind` and a member's `role` are open:** the
+  service's word in snake_case, held to the id pattern and nothing more. `category` and the
+  four assertions stay closed lists. It changes R234 for the two members and replaces R1018's
+  closed lists for them; `detector-lists.md` holds the closed lists and, for information, the
+  38 kinds and 17 roles known. Basis: measured; the choice is the agent's judgement.
+- **R1028. Two files on one rows input are refused,** with a sentence of their own (plan 11).
+  Basis: the reviser's recommendation; the agent's judgement.
+- **R1029. An uploaded image's hash is recorded once for each element** of a list of images,
+  beside that element's stored hash (plan 12), reading R456 onto lists. Basis: the reviser's
+  reading (two uploads that differ only in metadata clean to the same bytes).
+- **R1030. At the email door a start refused as `converter-unavailable` is recorded as
+  rejected attachments,** as one refused for `ocr-unavailable` is today (plan 06). Basis: the
+  reviser's read.
+- **R1031. A file Content Understanding read records the PDF extractor's id for a PDF and a new
+  `layout/<library version>` id for an image file; the service's recorded name is one constant,
+  `Azure AI Content Understanding`,** in the layout client (plans 06 and 07). Basis: the
+  revisers' recommendations.
+
+### The fifth read, third round: plans 23 to 34, ruled 2027-01-02 (R1032 to R1036)
+
+Plans 23 to 29, 31 and 32 needed no ruling.
+
+- **R1032. R959 covers the Create page's run rail:** for a 32 job it shows today's words,
+  through the Web's values map, and `Shared/Create31/RunView31.razor` reads `title` and then
+  `label` for its heading; one function and one line of one view, as R671, R692 and R907 allow
+  for History (plan 30). Basis: the reader's read of the view; the agent's judgement.
+- **R1033. Plan 34's four proofs of the Durable backend are its first task,** with two more
+  cases for the mark read back (`getInputsAndOutputs: true`; an instance ended by hand and one
+  failed in a later episode), and it **blocks** there where no Functions host and storage
+  emulator can be run. The owner installs Azure Functions Core Tools 4 and Azurite for
+  `factory-build-1` before that area starts. Basis: the reader's measurement on the planning
+  machine (neither tool for this user); the build user's tools not checked.
+- **R1034. Where a release's kinds cannot be read and the job's text has been dropped, nothing
+  is scheduled, appended or alerted** (plan 34), narrowing R933: nothing can be sent any more.
+  Basis: the reader's read; the agent's judgement.
+- **R1035. An event's `atUtc` is in the record's clock form** (plan 33, D3); part 08 § 9.3's
+  example is corrected to it. Basis: the reader's recommendation.
+- **R1036. A marker sentence that is blank once its snippets are filled is refused at
+  publish,** as the written empty string is (plan 29). Basis: the reader's read of part 06
+  § 6.2 and R953.
+
+### The fifth read, fourth round: plans 35 to 47, ruled 2027-01-02 (R1037 to R1045)
+
+Plans 39 to 42, 44 and 47 needed no ruling. Plans 04 to 34 were revised before this round:
+every finding was checked against the source by its reviser first, and none was refused.
+
+- **R1037. Plan 38's guard holds the second condition of R931 to a wider pattern:** a `+`
+  followed by `-`, `=` or `:`, where the `+` is the line's first character or comes straight
+  after white space or `>` (`(?:^|[\s>])\+[-=:]`). A document whose prose outside a table holds
+  such a run loses its grid tables and no text. Basis: the reader's measurement (eight
+  documents that pass the narrower pattern with a repeat and a loss that cancel); the wider
+  pattern was checked on those eight only.
+- **R1038. A row, or a cell, whose whole text is a thematic break, a code fence or a footer
+  mark is accepted as drawn** (a line or an empty block; no word is lost), and plan 38 names it
+  under what the guard does not see. Basis: measured by the reader.
+- **R1039. At the switch's step 35 the other agent deletes the agent `concept-extraction` and,
+  of `test-json`, only the versions that carry the tool: never version 49 (32's `text_writer`)
+  and never the agent.** If a single version cannot be deleted, nothing of `test-json` is
+  deleted, and the stopped MCP app and the setting are relied on. The other agent is asked
+  first whether one version can be deleted. It changes the words of R250 and R978. Basis: read
+  (plan 13's `deployedName`; plan 19; the reply of 2026-12-28).
+- **R1040. A later `m40-build` reaches plan 46's branch by a merge, not a rebase** (the switch's
+  step 6, its check reworded), since the area branches' ruleset refuses a force push (R1010);
+  the runbook's "Area 20c" says so, changed by the agent on the owner's word. Basis: read.
+- **R1041. R961 stands for the provenance contract's number** (R946's point), and
+  `TheProvenanceVersion_Is32s` stops holding a literal after the switch. Basis: the reader's
+  recommendation.
+- **R1042. Plan 43's fictional job state is written only by the entity's own operations:** the
+  test writes their inputs, with fixed fictional values and the starter's own hash function,
+  and never a state by hand (R969). Basis: the reader's read.
+- **R1043. R986 stands, and the switch's step 13 has the owner ask the clinicians to reload
+  after step 4,** since the report cannot show what an old tab draws for real 32 shapes.
+  Basis: the reader's judgement.
+- **R1044. For a release one of whose destinations has no `delivery` entry, plan 35's page
+  shows one fixed line,** drafted "The log does not show whether this was sent to
+  *destination*.", for the sentences sitting. Basis: plan 34's reviser.
+- **R1045. Nine choices the revisers made in plans 13 to 33 stand:** a refused model is named
+  by its entry's `title` (plan 13); the detector's `identity.name` is
+  `text_analytics_for_health` (plan 16); a text that begins with blank lines has its first
+  words as sentence 1 (plan 16); the id pattern on a relation's `kind` and `role` is the
+  mapper's check (plan 16); the runner checks a too-long text before it counts a call (plan
+  16); the events schema's `$id` is `urn:consultologist:provenance:13:schema:event` (plan 33);
+  `whole` sits after `leaves` in a node row (plan 31); a rerun's source id is not read while
+  its parameter is off (plan 32); "blank" in R1036 is empty or white space only (plan 29).
+  Basis: each reviser's recommendation; not checked one by one by the agent.
+
+### The fifth read, what the fourth round left, ruled 2027-01-02 (R1046 to R1048)
+
+Measured by plan 38's reviser after R1037: the wider pattern trips all eight of the reader's
+documents, and of 64 new hand documents three kinds still pass with a repeat and a loss that
+cancel (a footnote or a footer opener with no space before `+-`; a `+-` as the first line of a
+grid table's own cell; a stray full rule with a crafted cell). The 60,000 generated tables say
+nothing of the pattern, since the generator writes no `+-` outside a table.
+
+- **R1046. Plan 38 is held as not ready, and its pattern is patched no further.** Five reads
+  have each found documents that pass it. Before the next ruling the agent makes one study:
+  plan 38 and its measurements read whole; a generator that draws every kind of block opener;
+  a check of another kind tried (the order of the rendering's words against the source's, not
+  only their counts); and the same documents under the newer Markdig. One proposal then comes
+  to the owner with its numbers. The plan keeps R1037 and R1038 as written meanwhile, with the
+  three kinds recorded as not ruled. Basis: the agent's judgement; neither alternative is
+  verified.
+- **R1047. One exception to R1042: after the entity's operations have run, plan 43's test sets
+  the clock members they stamp from the wall clock** (`createdAtUtc`, `completedAtUtc` and each
+  History event's time) **to fixed values, and nothing else.** The shared entity gets no clock.
+  Basis: the reviser's read of `ConsultGenerationState.cs` (`Create`, `FinalizeJob`).
+- **R1048. If the sentences sitting is held after plan 45's pull request is merged, its Task 2
+  is built as area `20e`, under a plan file of its own** that the planning agent writes then;
+  factoryctl takes one plan file for one area. Held before area `20b` is built, Task 2 is
+  built there. Basis: the reviser's read of factoryctl's `05-configuration.md`.
+
+### Found by the verification of the corrections, ruled 2027-01-02 (R1049)
+
+Six verifiers read the day's changes to plans 04 to 47 (but plan 38) against the findings, the
+rulings, the code and the neighbouring plans. Found in plan 28: its Task 5 keys the composer's
+`Placed` map by position in the numbered list and keeps no map by site, while plan 23's
+`ComposeQuestion` renders a question's snippets with a request keyed by site, and plan 28 never
+mentions a question.
+
+- **R1049. A question's snippets are not entries of the numbered list and have no number.**
+  After plan 28 the question's composer takes no `Placed` map: every snippet a question may
+  place has `"if": null` (R614), so each is placed. Plans 23, 28 and 29 say so, with one test.
+  Basis: read (plan 23, what a question may place; part 06 § 13.3); the choice is the agent's
+  judgement.
+
+- **R1050. R1047 is extended by one member: plan 43's helper also sets `DecidedAtUtc`, to the
+  same fixed value as `createdAtUtc`.** `Initialize` copies it from `CreatedAtUtc` for a job
+  that does not start deciding (`Seed`), and the job's answer carries it. Any other member
+  that differs between two runs stays a block. Basis: the verifier's read of
+  `ConsultGenerationState.cs`; the V32 starter's model never sets `Deciding` (searched).
+
+### Plan 38's guard after the study, ruled 2027-01-02 (R1051 to R1053)
+
+The study R1046 asked for (notes and every script in
+`/home/factory/Projects/M40/scratch-fifth-read/study-38/`, outside the repository; read only;
+fictional text). Run: 150,000 generated documents, 147,515 distinct, from 84 kinds of block
+opener, under Markdig 0.41.3 and again under 1.8.0, with a twin of each document as the ground
+truth, and 98 hand documents (101 with three written later by the reviser). Of 106,511 documents that carry words, 92,739 are faulty, 19,841
+with a repeat and a loss of the same words. The plan's guard (R1037's pattern) passes 2,323 of
+them and refuses all 23,059 sound tables that stand beside a line such as "K +: raised". A
+check on the order of the words passes none of the 92,739 and refuses none of the sound
+documents tried. Under 1.8.0 no document has a repeat, but the rendering with grid tables off
+differs from 0.41.3 in 4.2% of the documents, so 31's output would move. Found besides, and
+passed by the plan's guard on both versions: two paragraphs in a cell of a table inside a cell
+printed run together. Not run: real text, the PDF writer, the browser, `\r\n` line endings,
+openers inside cells beyond six kinds. Nothing in it shows a guard safe.
+
+- **R1051. Plan 38's guard compares the words of the two renderings in order,** grid tables on
+  and off, and no longer holds a pattern on the source: the words inside one table need only be
+  its cells' words, each cell in its own order, and every line of a table region has the same
+  indent and length (the study's "Q3", defined in its notes). R931's empty-block rule is kept.
+  It replaces R1037's pattern and R931's second condition. Basis: measured.
+- **R1052. A table row with a lone `+` at a column of the rule, after an empty cell, turns grid
+  tables off for the document:** the `+` is otherwise not shown, under either guard (6,796
+  generated documents). Basis: measured; the choice is the agent's judgement.
+- **R1053. A mark drawn as a line in one place and printed as characters in another, which
+  cancel in the order of the words, is accepted,** named in the plan beside R1038's kind (143
+  generated documents; no word differs). Basis: measured.
+
+### The end of the fifth read: plan 38's three points, the plans ruled ready, the runbook (R1054 to R1056)
+
+After R1051 to R1053 plan 38's guard was rewritten, and a reader who saw none of the study's
+code built it from the plan's text alone: its answers equal the recorded ones on the 150,000
+stored documents and the 101 hand files, and the stated ones on the 45 documents the plan
+writes out. Five sentences that left it a choice were made exact. Nothing shows the guard
+safe. Every plan from 04 to 47 has had the fifth read, a reviser who checked each finding
+against the source before applying it, and a verifier of the changes; the last hand edits had
+a second pass.
+
+- **R1054. Plan 38's three points:** R1052's "a column of the rule" is any column point 3
+  remembers, from any rule segment (it catches a lone `+` in a table inside a cell, and costs
+  33 of 642 generated nested tables); a mark as a later line of a cell (six generated
+  documents) is accepted with R1038's kind; the writer's bound of 2 in 100 stands unchanged.
+  Basis: the reviser's measurements.
+- **R1055. Plans 04 to 47 are ruled ready to approve,** as R993 ruled plans 01 to 03. Each is
+  approved by the owner's `add area` and `add plan` with its area id (R1012), a few areas ahead
+  of the build, so that what an earlier area shows can still be written into a later plan
+  before it is pinned (R994). Ready does not mean proved: nothing of 32 is built, every plan
+  lists what only a build can show, and each blocks where it says. Basis: the day's reads; the
+  agent's judgement.
+- **R1056. The build runbook's table gains a row for each area from 04 to 20d, and its "Area
+  20c" three points** (the `needs-decision` label once built; the contract branches merged in
+  the same session as the area's branch; Task 1's branches from the pinned commit once the
+  switch's step 3 is done), written by the agent on the owner's word. A new row's slice is
+  left to its plan. Basis: plan 46's reviser and verifier.

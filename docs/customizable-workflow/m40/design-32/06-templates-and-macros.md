@@ -806,6 +806,11 @@ point give these numbers.
   the sentence of a `classifier` struct is listed in each generated classifier's
   `placements`, though a classifier never sends the sentence. **Ruled 2026-12-28** (R953, completing R928): a folder's item qualifies when its body holds no tag; the `if` and `plaintext` conditions of M20 are for a single snippet, since a folder's item has no `if` and its content is block Markdown (§ 6.2). **Corrected the same day** (the fourth read; `../plan-29-marker-sentences.md`): the block form `{{~ … }}` is allowed only as the whole string, since § 2.5 refuses it inside a line and a sentence is one line.
 
+- **Ruled 2027-01-02** (R1036): a sentence that is blank once its snippets are filled, empty
+  or white space only, is refused at publish, as the written empty string is; an item's body
+  may be empty (§ 6.2), so R953 alone would let a blank sentence through. A question's snippets
+  are no entries of the numbered list (R1049).
+
 ### 11.4 Example
 
 `snippets/marker_rule.md`, a snippet that may be placed in a sentence. Its header:

@@ -1,8 +1,8 @@
-# specVersion 32 the publish rules on a check and on a delivery folder, and a deliverable's `onEmpty` Implementation Plan (Milestone 40, area 17, first pull request)
+# specVersion 32 the publish rules on a check and on a delivery folder, and a deliverable's `onEmpty` Implementation Plan (Milestone 40, area 17: the first pull request of area 17)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 17 in one plan. The owner ruled its fifteen open points (R729 to R743), and R729 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources and made its own measurements; its findings are applied, and the owner ruled the nine points it raised (R744 to R752). A second independent reader, who wrote none of it and saw no earlier review, read it on 2026-12-27; its findings are applied, and the owner ruled the area's points (R857 to R860, none of them this plan's). A third independent reader read it on 2026-12-27 as revised; its findings are applied, each checked against the code first, and none of the owner's rulings on that read (R889 to R916) is this plan's. The section *Revisions* at the end lists what changed.
+> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 17 in one plan. The owner ruled its fifteen open points (R729 to R743), and R729 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources and made its own measurements; its findings are applied, and the owner ruled the nine points it raised (R744 to R752). A second independent reader, who wrote none of it and saw no earlier review, read it on 2026-12-27; its findings are applied, and the owner ruled the area's points (R857 to R860, none of them this plan's). A third independent reader read it on 2026-12-27 as revised; its findings are applied, each checked against the code first, and none of the owner's rulings on that read (R889 to R916) is this plan's. A fifth independent reader read it on 2027-01-02; its one finding is applied, with R1012. The section *Revisions* at the end lists what changed.
 
 ## Context
 
@@ -14,7 +14,7 @@ Area 17 is "Delivery: email, PDF, the `form` origin" (`milestone-size.md`), the 
 | Second | `plan-37-delivery-row-and-messages.md` | `bodyHash` and `attachments`; what a message names; a failed job's message; Sent Items off; the PDF's footer; the hashes in History |
 | Third | `plan-38-grid-tables.md` | `Pipeline32` with grid tables for a 32 job's documents |
 
-It is built on area 16 (`plan-33-events-log-and-copy.md`, `plan-34-release.md`, `plan-35-release-and-log-screens.md`) and area 15 (`plan-30-record-names.md`, `plan-31-kept-values.md`). Its branch is written as `m40-area-17`, into `m40-build`; the name is not checked against factoryctl. The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
+It is built on area 16 (`plan-33-events-log-and-copy.md`, `plan-34-release.md`, `plan-35-release-and-log-screens.md`) and area 15 (`plan-30-record-names.md`, `plan-31-kept-values.md`). The build is run by factoryctl as area `17` of build `m40`, on branch `m40-area-17`, into `m40-build` (R1012: this is the area's first plan and keeps the area's own id; `plan-37` is `17b` and `plan-38` is `17c`, each with its own branch, `add area` and `add plan`). The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
 
 **Not this plan's:** everything in the other two plans. **Slice 6:** the migration's last steps, step 62 and the bulk publish door (area 18); Create and History at 32 (area 19); turning 32 on (area 20); the wording of every sentence (#1483). **Milestone 41:** History's line for a deliverable's `empty` (R46, R25).
 
@@ -24,7 +24,7 @@ It is built on area 16 (`plan-33-events-log-and-copy.md`, `plan-34-release.md`, 
 
 **Tech Stack:** .NET 10, xUnit. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/review-delivery.md`; `design-32/07-checks-deliverables-delivery.md` §§ 1.3, 2.5, 2.7, 3; `08-record-and-patient-data.md` §§ 7 and 13; `design-rulings.md`, R24, R32, R46, R67, R106, R120, R177, R191, R237, R331, R332, R585, R623, R683, R689, R698, R715, R729 to R758; `plan-30-record-names.md`, `plan-31-kept-values.md`, `plan-34-release.md`, `plan-20-list-operations.md`, `plan-15-retrieve.md`, `plan-23-classifiers-and-null.md`, `plan-02-renames.md`, `plan-01-scaffold.md`. Also `design-rulings.md`, R925 (ruled after the third read's revisions) and R956 (after the fourth read).
+**Spec:** `docs/customizable-workflow/m40/review-delivery.md`; `design-32/07-checks-deliverables-delivery.md` §§ 1.3, 2.5, 2.7, 3; `08-record-and-patient-data.md` §§ 7 and 13; `design-rulings.md`, R24, R32, R46, R67, R106, R120, R177, R191, R237, R331, R332, R585, R623, R683, R689, R698, R715, R729 to R758; `plan-30-record-names.md`, `plan-31-kept-values.md`, `plan-34-release.md`, `plan-20-list-operations.md`, `plan-15-retrieve.md`, `plan-23-classifiers-and-null.md`, `plan-02-renames.md`, `plan-01-scaffold.md`. Also `design-rulings.md`, R925 (ruled after the third read's revisions) and R956 (after the fourth read). Also R1012.
 
 ## Counted and read for this plan (2026-12-27)
 
@@ -68,7 +68,7 @@ Counts are on 31's shape (the planning script, and the reviewer's own script, wh
 - **Every task ends green:** `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` pass on the task's last commit, which is pushed. A task that cannot be brought green is a **block**.
 - **Contracts are pushed and not pinned until the switch.** `SourceShapes.cs`, `StoredOrder.cs` and any constant tied to a pinned file change only in the switch task. This plan adds no header member, so neither table changes at all.
 - **The Web is not changed.** A deliverable's `empty` is in the downloaded record; History shows it from Milestone 41 (R25).
-- **Fictional inputs only.**
+- **Fictional inputs only.** Commits are signed by the build user's key and their subjects follow the runbook's; nothing is merged, tagged, released or deployed by the session.
 
 ## A check built with `object` (R106, R237, R730, R746 to R748)
 
@@ -89,7 +89,7 @@ A check is a `computed` leaf under `checks/`, or a body leaf of a check loop. Pu
 - **It judges the members that are there.** An `object` with a member missing, or with a seventh, is not this rule's to refuse: `check_result` requires the six and allows no other (read), so typing refuses it. `CheckMessages` refuses only a `message`, or one of the four, that is present and not as the table says.
 - **What `<source>` prints in sentence 3:** the path, for a rule that is a read; the operation's name (`first`, `last`, `merge`, `cat`, …) for any other operation; and the words "a literal" for a literal. This is the plan's choice and a draft, as the sentence is.
 - **Ruled (R925):** a body leaf of a check loop over `check.<loop>.items` whose rule is `{"var":"item.value"}` is refused, with sentence 3. It is an `.items` element, which the last row refuses; R748 stands for a read of a check's whole result. Task 2 pins it in one test.
-- **Whether a path names a check, and how the first run puts a read off.** `SourceChecks.Check` runs twice at 31, first with no tree and again with the resolver's (`V31/SourceCheck.cs`, the two calls of `SourceChecks.Check`, read), and V32's copy does the same. `isCheckPath` therefore has three answers, `bool?`: `true`, `false`, and `null` for "this run cannot tell". In the first run it answers from the path's root alone: `check.` is `true`, `node.`, `input.` and the other roots are `false`, and a path that begins `item.` is `null`, since only the tree says what the loop is over. In the second run it answers from the tree and never `null`. `Check` takes `bool placedReadsOnly`: `false` in the first run, where it says sentences 1 and 2, and sentence 3 for every rule but a read that answered `null`, which it passes over; `true` in the second, where it judges only the reads the first run would have passed over and says sentence 3 for those. So no sentence is said twice and none is lost. A refusal package's `expect.json` for a check loop's body leaf is therefore pinned at the second run.
+- **Whether a path names a check, and how the first run puts a read off.** `SourceChecks.Check` runs twice at 31, first with no tree and again with the resolver's (`V31/SourceCheck.cs`, the two calls of `SourceChecks.Check`, read), and V32's copy does the same. `isCheckPath` therefore has three answers, `bool?`: `true`, `false`, and `null` for "this run cannot tell". In the first run it answers from the path's root alone: `check.` is `true`, `node.`, `input.` and the other roots are `false`, and a path that begins `item.` is `null`, since only the tree says what the loop is over. In the second run it answers from the tree and never `null`: **a path that begins `item.` is `false` there, whatever the loop is over.** Over a list that is no check's, the element is no check (R730); over a check's `.items`, it is an `.items` element, which R925 refuses. A check's whole value is read by its own `check.` path and no other way (R748), so no `item.` read is accepted. `Check` takes `bool placedReadsOnly`: `false` in the first run, where it says sentences 1 and 2, and sentence 3 for every rule but a read that answered `null`, which it passes over; `true` in the second, where it judges only the reads the first run would have passed over and says sentence 3 for those. So no sentence is said twice and none is lost. A refusal package's `expect.json` for a check loop's body leaf is therefore pinned at the second run.
 - **It does not run on a `computed` node outside `checks/`.** Such a node keeps neither `passed`, `total` nor a sentence (R689; `plan-31-kept-values.md`).
 - **Draft sentences, for slice 6:**
   1. "Check '<id>' builds its message from data. A check's message is one fixed sentence, or null."
@@ -161,7 +161,9 @@ The deliverable's row gains one member, always written:
 
 ## Owner actions (not tasks)
 
-1. After the switch on dev: delete the dev 32 records written before it and publish the dev packages again (`plan-07-extraction-rows.md`, P37; as plans 30 to 34).
+1. Approve the plan once it is on `main`: `sudo factoryctl add area m40 17`, then `sudo factoryctl add plan m40 17 <this file's path>`. The second and third plans are added on their own, as areas `17b` and `17c` (R1012).
+2. Create the area's issue (`M40 build, area 17: the publish rules on a check and on a delivery folder, and a deliverable's onEmpty`, label `m40-area`).
+3. After the switch on dev: delete the dev 32 records written before it and publish the dev packages again (`plan-07-extraction-rows.md`, P37; as plans 30 to 34).
 
 ## Review Focus
 
@@ -192,7 +194,7 @@ The deliverable's row gains one member, always written:
 **Interfaces:**
 - Produces: `public static class CheckMessages { public static IReadOnlyList<SourceRefusal> Check(string checkId, JsonNode expression, string path, Func<string, bool?> isCheckPath, bool placedReadsOnly); public static string? Literal(JsonNode expression); }`. `Literal` gives the `message` literal of an `object`-built check, and is what Task 3's row writer calls.
 
-- [ ] **Step 1:** Tests, one for each row of the table: `AnOperation_IsAccepted`; `AnObject_WithALiteralMessage_AndFourNulls_IsAccepted`; `AnObject_WithMessageNull_IsAccepted`; `AMessageBuiltWithCat_IsRefused`; `AMessageThatIsARead_IsRefused`; `AMessageThatIsAnIf_IsRefused` (D4); `AnObjectCheck_WithPassedFromARead_IsRefused`, and the same for `total`, `uncovered`, `untested`; `ACheckThatReadsAnotherCheck_IsAccepted`; `AnIfBetweenTwoChecks_IsAccepted_WhateverItsConditionReads`; `ACheckThatReadsANodesWholeValue_IsRefused`; `…AnItemsElement_IsRefused`; `…FirstOfAList_IsRefused`; `ACheckInACheckLoopsBody_IsJudgedTheSame`; `ACheckLoopsBodyLeaf_ThatIsItemValueOverAnotherChecksItems_IsRefused` (R925); `AnIfBetweenTwoObjectChecks_IsRefused`, `AnIfWithOneBranchThatIsNoReadOfACheck_IsRefused` (R956); `AReadTheFirstRunCannotPlace_IsPassedOverThere_AndJudgedOnceInTheSecond`; `NoSentence_IsSaidInBothRuns`; `AnObject_WithAMemberMissing_IsNotRefusedHere` (typing's); `SentenceThree_NamesThePath_TheOperation_OrALiteral`; `AComputedNodeOutsideChecks_IsNotJudged`; `Literal_OfAnObject_IsItsMessage`, `Literal_OfARead_IsNull`; `AFolderWithEmailAndPdf_IsRefused_WhenTheRuleIsOn`, `…_IsAccepted_WhenItIsOff`. Run: fail.
+- [ ] **Step 1:** Tests, one for each row of the table: `AnOperation_IsAccepted`; `AnObject_WithALiteralMessage_AndFourNulls_IsAccepted`; `AnObject_WithMessageNull_IsAccepted`; `AMessageBuiltWithCat_IsRefused`; `AMessageThatIsARead_IsRefused`; `AMessageThatIsAnIf_IsRefused` (D4); `AnObjectCheck_WithPassedFromARead_IsRefused`, and the same for `total`, `uncovered`, `untested`; `ACheckThatReadsAnotherCheck_IsAccepted`; `AnIfBetweenTwoChecks_IsAccepted_WhateverItsConditionReads`; `ACheckThatReadsANodesWholeValue_IsRefused`; `…AnItemsElement_IsRefused`; `…FirstOfAList_IsRefused`; `ACheckInACheckLoopsBody_IsJudgedTheSame`; `ACheckLoopsBodyLeaf_ThatIsItemValueOverAnotherChecksItems_IsRefused` (R925); `AnIfBetweenTwoObjectChecks_IsRefused`, `AnIfWithOneBranchThatIsNoReadOfACheck_IsRefused` (R956); `AReadTheFirstRunCannotPlace_IsPassedOverThere_AndJudgedOnceInTheSecond`; `AnItemPath_IsNeverACheck_InTheSecondRun_WhateverTheLoopIsOver` (a loop over a node's `.items` and one over a check's; both refused with sentence 3); `NoSentence_IsSaidInBothRuns`; `AnObject_WithAMemberMissing_IsNotRefusedHere` (typing's); `SentenceThree_NamesThePath_TheOperation_OrALiteral`; `AComputedNodeOutsideChecks_IsNotJudged`; `Literal_OfAnObject_IsItsMessage`, `Literal_OfARead_IsNull`; `AFolderWithEmailAndPdf_IsRefused_WhenTheRuleIsOn`, `…_IsAccepted_WhenItIsOff`. Run: fail.
 - [ ] **Step 2:** Implement. Run the classes, then the full suite. Commit.
 
 ### Task 3: The row's literal, the empty object deliverable, the row's `empty` and the rewriter step, written and not wired
@@ -303,4 +305,13 @@ Each finding's source was opened before the change.
 | Finding 14 | The test `…_IsRefused_UntilRuled` is renamed: R925 ruled it |
 | Findings 1 to 8, 11 to 13, 15 | `plan-37`'s and `plan-38`'s |
 | Part 09's "all 63 fixture deliverables" against this plan's 64 | Not this plan's and not recounted here: reported to the planning agent |
+
+## Revisions (2027-01-02, after the fifth independent read)
+
+The finding's sources were opened before the change (R730, R748, R925; this plan's table).
+
+| Finding or ruling | Change |
+|---|---|
+| 36-1 | The second run answers `false` for every path that begins `item.`, with the reason for each kind of loop; one test. No `item.` read is accepted |
+| R1012 | This plan is area `17`; `plan-37` and `plan-38` are `17b` and `17c`. The "not checked" note on the branch name is gone; Owner actions 1 and 2 give the two commands and the issue; commits as `plan-03` words them |
 

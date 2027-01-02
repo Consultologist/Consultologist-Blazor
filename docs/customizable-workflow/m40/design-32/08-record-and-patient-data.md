@@ -1009,8 +1009,11 @@ days (`design-rulings.md`, R107). Entries 1 to 3 stay, with the reason's hash in
   has `account` `null`, since the engine sent it. `copy` and `copy_partial` share
   `copy: { "textHash": … }` (R284).
 
+`atUtc` is in the record's clock form, as every row's clock is (`RecordRows.Clock`, seven fraction
+digits; R1035).
+
 ```json
-{ "number": 1, "kind": "release", "atUtc": "2027-02-03T14:05:11Z",
+{ "number": 1, "kind": "release", "atUtc": "2027-02-03T14:05:11.0000000Z",
   "account": { "id": "a1b2", "email": "clinician@example.org" },
   "deliverable": "deliverable.note",
   "previousHash": "sha256:0f3a", "hash": "sha256:91c2",
@@ -1019,11 +1022,11 @@ days (`design-rulings.md`, R107). Entries 1 to 3 stay, with the reason's hash in
 ```
 
 ```json
-{ "number": 2, "kind": "delivery", "atUtc": "2027-02-03T14:05:13Z", "account": null,
+{ "number": 2, "kind": "delivery", "atUtc": "2027-02-03T14:05:13.0000000Z", "account": null,
   "deliverable": "deliverable.note", "previousHash": "sha256:91c2", "hash": "sha256:c44e",
   "release": null,
   "delivery": { "kind": "email", "result": "sent", "reason": null,
-                "attempts": [ { "atUtc": "2027-02-03T14:05:13Z", "outcome": "sent", "error": null } ],
+                "attempts": [ { "atUtc": "2027-02-03T14:05:13.0000000Z", "outcome": "sent", "error": null } ],
                 "bodyHash": "sha256:5be1", "attachments": [ { "name": "note.pdf", "hash": "sha256:a902" } ] },
   "copy": null }
 ```
@@ -1201,6 +1204,10 @@ pinned; a difference caused by it cannot be told from a fault (`producers.md`, r
 
 ## 11. What History shows in Milestone 40
 
+**Ruled 2027-01-02 (R1032):** R959 covers the Create page's run rail too. For a 32 job it
+shows today's words through the Web's values map, and `Shared/Create31/RunView31.razor` reads
+`title` and then `label` for its heading (`../plan-30-record-names.md`).
+
 **The History work in Milestone 40 is the smallest:** the Release button, Copy, the log and the
 hashes (`design-rulings.md`, R25; `review-delivery.md`, ruling 9).
 
@@ -1362,7 +1369,8 @@ A `for` node's entry, the same way:
   edition it was published with (`package-questions.md`, P24).
 - **The registry file of keywords that may sit beside a `$ref`** (`input-kinds.md`, § Text
   formats).
-- **ICU data for the supported locales** (`input-kinds.md`, § The locale).
+- **The locales' data files in the contract** (`input-kinds.md`, § The locale; R424: the engine
+  builds its culture from them, not from the machine's ICU).
 - **The version of `transcript_text`,** `1.0.0`. It is a custom operation, so it has a version
   and is pinned as 31's custom operations are (`open-decisions-proposals.md`, E10; 31 part 03 § 5.2).
 - **A job is refused at its start when the deployment serves another model version than the

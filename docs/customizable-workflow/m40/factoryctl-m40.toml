@@ -35,7 +35,7 @@ stop_on_base_change = true
 runbook = "docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md"
 
 [areas]
-# 00 the scaffold; 01 the renames; 02 the line-ending switch; 03 the converter.
+# 00 the scaffold; 01 the renames; 02 the line-ending switch; 03 file inputs (the converter is 04 and 04b).
 # Only 00 has a plan. Later areas are added with `sudo factoryctl add area m40 <id>`.
 ids = ["00"]
 issue_title_prefix = "M40 build, area {area}:"

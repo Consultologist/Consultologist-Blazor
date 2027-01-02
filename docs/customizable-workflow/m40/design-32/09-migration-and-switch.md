@@ -535,7 +535,8 @@ renames line (`design-rulings.md`, R143).
   classifier stays a node with a notice and gets its `question` by step 47, as in steps 53
   and 53a (`migration-round.md`, A12). Counted in the review of 2026-12-22
   (`design-review/3-delivery-record-migration.md`, F3): all 11 reads of a `judgement`'s
-  answer in the fixtures are `=== true`. Not counted: reads inside an `or`.
+  answer in the fixtures are `=== true` (counted again 2027-01-02 in the fifth read: 9, all
+  in a macro's `if`). Not counted: reads inside an `or`.
 - **Step 51 moves a classifier only when the node's own `if` is `null` and it sits beside the
   one node that places the macro** (`design-rulings.md`, R118). The struct has no `if`, and
   the macro's own `if` gates its classifier (part 01 § 12.1), so a node's `if` would have
@@ -794,7 +795,7 @@ each package's reading list (`design-rulings.md`, R201; § 7).
   4, 6 to 24, 26, 28, 43; 37a;
   31, 32, 32a, 32b, 33d; 34; 33a, 33b, 33c; 5, 60a; 25;
   35, 35a, 35b; 36; 39; 37, 41; 42; 38 (both halves); 40;
-  47, 57, 57a to 57f; 51, 51a, 47b, 50, 53, 53a; 44, 48, 45, 49; 63;
+  57, 57a to 57f; 51, 51a, 47b, 50, 53, 53a; 44, 48, 45, 49; 63;
   the derived members; 59a; 59b; 46; 56, 58, 58a, 59; the write.
   ```
 
@@ -805,7 +806,12 @@ each package's reading list (`design-rulings.md`, R201; § 7).
   before 39; 37 and 41 after 39; 42 after 34; 40 after 39; 57 onward after 40; 51 onward
   after 57f (R920); 44, 48, 45, 49 after 53a; 63 before the derived members; the tail.
   **By number only, not ruled:** 5 and 60a against 25 and the 35s; 25 against 35 and 36; 37
-  and 41 against 42; 42 and 38 against 40; 47 against 57; 63 against 49. **Step 52 has no
+  and 41 against 42; 42 and 38 against 40; 44 and 48 against 45 and 49; 63 against 49. **Corrected 2027-01-02
+  (the fifth read):** the block printed "47" before 57 and this list "47 against 57"; step 47
+  is a hand edit with no class, as step 52 is, so it has no place in the step list, and the
+  order of 44 and 48 against 45 and 49 is stated by no plan and stands as the block gives it.
+  Two steps carry the number 47b after `plan-26` (its own and `plan-23`'s), and two carry 38
+  (`plan-24`'s half and `plan-25`'s), each pair side by side in one place. **Step 52 has no
   stated place:** `../plan-26-generated-classifier.md` lists 51, 51a, 47b, 50, 53, 53a.
   `../plan-39-last-steps-and-proof.md` now takes its pairs from every plan from 01 to 39.
   Not checked: whether 59a must see what a later step writes; no step was found that
@@ -2111,7 +2117,10 @@ at 32. An account pinned to a public package moves to the 32 version in that ste
   R979): the one account's own package is `acct-<root>/test/general/general`, and it
   reaches 32 by its owner's import and publish; until it has, the step is not taken.
   Thirteen agents' latest versions carry the tool, not two: the step deletes only the two
-  the engine uses (`test-json` and `concept-extraction`), and the other agent lists the
+  the engine uses (`test-json` and `concept-extraction`; **changed 2027-01-02, R1039:** of
+  `test-json` only the versions that carry the tool are deleted, never version 49, which is
+  32's `text_writer`, and never the agent; if one version cannot be deleted, nothing of
+  `test-json` is, and the stopped MCP app and the setting are relied on), and the other agent lists the
   other eleven for the owner to decide before the MCP app is stopped, since stopping it
   breaks every one. The dev app calls through the same two agents, so dev refuses jobs
   below 32, and has waited out its own, before production's step. On the deployed build

@@ -718,7 +718,7 @@ out yet. What a detector's value holds
   the example below is the proposal's own spelling. Whether relations carry the same members
   (`open-decisions-proposals.md`, E31).
   **Read 2026-12-25:** the service's lists were read from one fictional call and Microsoft's
-  reference: 36 categories, 21 relation types, and 5, 3, 2 and 3 assertion values. Relations
+  reference: 36 categories, 21 relation types, and 5, 3, 2 and 3 assertion values. (Read again 2027-01-02: the reference lists 37 relation kinds and the recordings hold 23, one of them not in it; R1027.) Relations
   do not carry the same members (`design-rulings.md`, the facts table before R234, F1; R234).
 - **Not ruled:** the rest of the file. No note gives the members of a relation, which members
   may be `null`, which text format `span.text` names, or the `title` of the format and of each
@@ -727,8 +727,13 @@ out yet. What a detector's value holds
   `sentence_number`, none `null` and `codes` possibly `[]`; `span.text` is `plaintext`. A
   relation has `kind` and `members`, each `{ finding, role }`, with `finding` the 1-based
   position in `findings`, and `role` the service's word in snake_case. The enums are the service's known values in snake_case (36 categories,
-  21 relation kinds, and 5, 3, 2 and 3 values for the four assertions), fixed for the detector's
-  pinned model version; a value outside them is an invalid reply. The service's `name` and
+  and 5, 3, 2 and 3 values for the four assertions), fixed for the detector's
+  pinned model version; a value outside them is an invalid reply. **Changed 2027-01-02
+  (R1027):** a relation's `kind` and a member's `role` are open, the service's word in
+  snake_case held to the id pattern only: Microsoft's reference lists 37 kinds and lacks one
+  the recordings hold, and publishes no list of roles ("21 relation kinds" as first written;
+  `detector-lists.md` holds the lists). A text of white space only is not sent to the
+  detector and gives empty findings and relations (R1019). The service's `name` and
   `confidenceScore` are not carried; the titles
   are written with the file in slice 2 (`design-rulings.md`, R234).
 
