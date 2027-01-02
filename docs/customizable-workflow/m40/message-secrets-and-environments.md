@@ -44,3 +44,38 @@ repository.
 
 Then, once the owner has made the changes: run `doctor m40` again and report the `secrets`,
 `environments`, `interaction limits` and `tag ruleset` rows, read only.
+
+---
+
+## Follow-up, the same day: the rulesets (R1008 to R1010)
+
+**To the other agent: the owner's rulings on your ruleset point and the Blazor settings
+(2027-01-02)**
+
+You were right about the checks, and there is a second half: factoryctl's documents say sessions
+push a content repository's integration branch directly, ungated (`03-build-model.md`;
+`06-safety.md`, "M39's choice"), and plan 01's Task 4 does. So `setup`'s pull-request rule on
+those repositories' `m40-build` would refuse every session's push, as well as freezing `main` on
+checks that never report.
+
+1. **R1008, the three content repositories.** Do not create `setup`'s "m40: main and integration
+   branch" there. Instead:
+   - `main`: keep "protect main branch", and add `validate` as a required check (GitHub Actions),
+     after confirming that `validate` runs on pull requests into `main`; if it does not, say so
+     and add nothing;
+   - `m40-build`: a new ruleset with only `deletion` and `non_fast_forward`, active, no bypass;
+   - tags: `setup`'s "m40: tags, no bypass", as printed.
+2. **R1009.** Please send the factoryctl agent the mismatch as a probable bug in `setup`: the
+   content repositories' printed ruleset takes its checks from `[gate] required_checks`, which
+   only the build's own repository reports, and its pull-request rule on their integration
+   branch contradicts the direct pushes factoryctl documents. Add R1007's point 2 to the same
+   message.
+3. **R1010, `Consultologist-Blazor`.** Yes to all three: create "m40: main and integration
+   branch" and "m40: area branches, no force push" as `setup` prints them; turn on squash
+   merging; set interaction limits to collaborators only for six months. Leave `keep
+   m40-planning` as it is.
+
+Then run `doctor m40`, read only, and report the `rulesets`, `tag ruleset`, `area branches`,
+`squash merges`, `interaction limits`, `secrets` and `environments` rows. If `doctor` fails the
+content repositories' layout, report the row's words; the layout stays, and the words go with the
+bug report.

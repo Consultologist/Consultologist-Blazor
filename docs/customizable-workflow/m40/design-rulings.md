@@ -6983,3 +6983,32 @@ bypass, which `setup` prints for every repository.
 The changes are to `.github/workflows/` and to the repositories' settings: the owner's by hand,
 or the other agent's on the owner's word. The planning agent makes none of them
 (`message-secrets-and-environments.md`).
+
+### The content repositories' rulesets, and the Blazor settings, ruled 2027-01-02 (R1008 to R1010)
+
+Asked by the other agent (2027-01-02): `setup`'s "m40: main and integration branch" ruleset,
+printed for every repository, requires the checks `test` and `e2e` from `[gate]
+required_checks`. Read by the agent: the three content repositories report `validate` (and
+CodeQL) on pull requests and `publish` on pushes to `main`, never `test` or `e2e`; each has one
+ruleset, "protect main branch" (pull request, deletion, no force push; no required check);
+factoryctl's `03-build-model.md` and `06-safety.md` say sessions push a content repository's
+integration branch directly, ungated (M39's choice), and plan 01's Task 4 does so. So the printed
+ruleset would freeze those `main` branches and refuse every session's push to their `m40-build`.
+
+- **R1008. The three content repositories do not get `setup`'s "m40: main and integration
+  branch" ruleset.** `main` keeps "protect main branch", with `validate` added as a required
+  check (the other agent first confirms it runs on pull requests into `main`); `m40-build` gets
+  a ruleset of only `deletion` and `non_fast_forward`, active, no bypass; the tags get `setup`'s
+  "m40: tags, no bypass" as printed. The other agent then runs `doctor m40`, read only, and
+  reports the `rulesets` rows; a failure there on this layout belongs to R1009's bug. Basis: read;
+  requiring `validate` the agent's judgement.
+- **R1009. The mismatch goes to the factoryctl agent as a probable bug in `setup`:** the content
+  repositories' printed ruleset takes its checks from `[gate] required_checks`, which only the
+  build's own repository reports, and its pull-request rule on their integration branch
+  contradicts the direct pushes factoryctl documents. Basis: read.
+- **R1010. On `Consultologist-Blazor`, the other agent makes, on the owner's word:** `setup`'s
+  "m40: main and integration branch" (required `test` and `e2e`, which already report on pull
+  requests into `main`) and "m40: area branches, no force push" as printed; squash merging
+  turned on (factoryctl #100: the gate squashes a pull request whose own commits change and put
+  back a protected path); and R1007's interaction limits. `keep m40-planning` is untouched.
+  Basis: read; R1007.
