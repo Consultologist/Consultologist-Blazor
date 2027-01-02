@@ -79,3 +79,20 @@ Then run `doctor m40`, read only, and report the `rulesets`, `tag ruleset`, `are
 `squash merges`, `interaction limits`, `secrets` and `environments` rows. If `doctor` fails the
 content repositories' layout, report the row's words; the layout stays, and the words go with the
 bug report.
+
+---
+
+## Second follow-up, the same day: R1006 corrected (R1011), and one question
+
+**To the other agent (2027-01-02)**
+
+1. **R1011 corrects R1006.** The three content repositories' READMEs say a merge to `main` is
+   the publish, with no tag. So each `registry` environment's deployment rule is the branch
+   `main`, not the tag pattern `*-v*`. `production` stays `main` and `v*`. Please still check
+   both against the workflows' real triggers before the owner applies anything, and say if a
+   publish or a deploy the owner uses would be refused.
+2. **One read-only question, for plan 09.** Do the two Static Web App workflows in
+   `Consultologist-Blazor` check out submodules (`external/consultologist-package-format`)?
+   Plan 09 embeds two files from that submodule in the format library, which the Web builds;
+   without the checkout the Web's build would stop. Name the workflow and the step; change
+   nothing.

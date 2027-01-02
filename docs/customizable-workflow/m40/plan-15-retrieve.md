@@ -13,7 +13,7 @@ Area 07 gave every agent node a `using` and built `agents.json` and `models.json
 | 1 | this plan | everything the two kinds share, and `retrieve` |
 | 2 | `plan-16-detect.md` | `detect`, built on this plan alone |
 
-**This is the first of the two.** The second's area id is not chosen (R384's note on factoryctl ids applies).
+**This is the first of the two.** It keeps the area's id, `08`. The second is area `08b`, with its own branch, issue and owner commands (R1012).
 
 - **`retrieve`:** the engine itself asks a service for stored data and records exactly what came back (`producers.md`, round 4; part 04 § 5). The first service is the SNOMED CT server, entry `snomed_search`.
 - **Shared, built here so the goldens move once:** the generic catalogue reader for both new entry kinds; `requires.detectors` and `requires.services`; `detector` and `service` on every row; the job's calls limit renamed `jobCalls`; counting at publish and at the run; the failure kind `redirected`; the `on…` handling for the new kinds; the stubs of the offline harness; the publish checks that do not depend on the kind.
@@ -28,7 +28,7 @@ The build is run by factoryctl as area 08 of build `m40`, on branch `m40-area-08
 
 **Tech Stack:** .NET 10, xUnit, NSubstitute, bUnit, Playwright. `System.Net.Http` (in the SDK; MIT) for a service. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/04-nodes-and-producers.md` §§ 2.5, 3.1, 3.3 to 3.5, 5, 6, 10, 11 and 12; `01-files-and-members.md` §§ 1.2, 7.7 and 17.3; `05-loops-functions-gates.md` § 2.1; `08-record-and-patient-data.md` §§ 5.2, 5.3, 7.3, 7.5, 8, 11 and 12.2; `producers.md`, rounds 4, 5, 6, 10 and 11 and the decisions of 2026-12-06; `design-rulings.md`, R4, R11, R39, R52, R74 to R76, R104, R114, R124 to R126, R130, R137 to R140, R154, R176 to R178, R196, R206, R221, R223, R224, R226, R227, R229 to R232, R235, R256, R321, R409, R483, R490, R503, R504, R506, R511 to R515, R517 to R520, R976, R980 to R982; `lookup-replies/reply-members.md` and `other-agent-replies-2026-12-28.md`; `package-questions.md`, P24, P27 and P32.
+**Spec:** `docs/customizable-workflow/m40/design-32/04-nodes-and-producers.md` §§ 2.5, 3.1, 3.3 to 3.5, 5, 6, 10, 11 and 12; `01-files-and-members.md` §§ 1.2, 7.7 and 17.3; `05-loops-functions-gates.md` § 2.1; `08-record-and-patient-data.md` §§ 5.2, 5.3, 7.3, 7.5, 8, 11 and 12.2; `producers.md`, rounds 4, 5, 6, 10 and 11 and the decisions of 2026-12-06; `design-rulings.md`, R4, R11, R39, R52, R74 to R76, R104, R114, R124 to R126, R130, R137 to R140, R154, R176 to R178, R196, R206, R221, R223, R224, R226, R227, R229 to R232, R235, R256, R321, R409, R483, R490, R336, R503, R504, R506, R511 to R515, R517 to R520, R976, R980 to R982, R1012, R1023; `lookup-replies/reply-members.md` and `other-agent-replies-2026-12-28.md`; `package-questions.md`, P24, P27 and P32.
 
 ## Global Constraints
 
@@ -75,7 +75,8 @@ Both kinds have the shared members of part 01 § 6 and no body (R4). The right-h
 
 | Member | Type | Null | The `snomed_search` entry, version 1 |
 |---|---|---|---|
-| `title`, `description` | string | no | written by the builder, listed in the pull request (as R322) |
+| `title` | string, never `""` | no | written by the builder, listed in the pull request (as R322) |
+| `description` | array of lines | yes | `null` |
 | `requests` | array, at least one, of `{ method, path, contentType, body }` | no | two, both `POST` (below) |
 | `inputs` | object keyed by argument, each `{ title, description, format }` | no | one argument, `term`, format `string` |
 | `format` | a format, written as a node writes it | no | `concept_candidates` |
@@ -114,6 +115,7 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 - **The order of reply 2 is not the order asked for** (measured by the other agent: fifty ids came back in another order). The map never relied on it: the candidates are written in the order of reply 1's ids, each found in reply 2 by its `conceptId`.
 - **A reply 2 that is an empty list** (the server's answer to a malformed id, with status 200) omits every id sent, so by the next rule it is an invalid reply for `snomed_search`.
 - **An id of reply 1 that reply 2 omits is an invalid reply.** The `invalid.reason` names the member and the rule, never the id.
+- **One concept the map refuses makes the whole reply invalid** (R1023). Where any one concept of reply 2 breaks R519's rule (no closing bracket) or R982's (the preferred term), `Map` answers `Invalid` for the reply; it never gives a value with that concept left out. A `retrieve` node has no `onInvalid`, so the node fails. This holds for every entry that uses the map, `plan-19`'s lookup by ids among them. Test: `OneRefusedConceptAmongThree_MakesTheWholeReplyInvalid` (Task 3).
 - **A search that finds nothing gives `{ "candidates": [] }`** and makes no second request. It is empty for `onEmpty` (D7).
 - `id` and `is_active` are copied and never worked out (part 04 § 6). `type` is the one member worked out, by R519's stated rule.
 
@@ -130,37 +132,39 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 | the row | `kind`, `producer`, `service { name, version, edition }`, `detector: null`, `arguments [{ param, hash }]`, the value's hash, `retries`, `failure`, `invalid`. One row for the node, whatever its requests | R176, R177, R178 |
 | kept | every hash, name, version and the edition, for life; the argument's text and the value, seven days | part 08 § 7.5 |
 
-**The edition.** The entry pins it, the path carries it, and the row records it from the entry. A host whose `Services__<name>__Edition` is not the pinned one refuses the job at its start. A server that no longer serves the dated path answers 404, which is `not_found`, final. The engine never asks the server which edition it holds.
+**The edition.** The entry pins it, the path carries it, and the row records it from the entry. A host whose `Services__<name>__Edition` is not the pinned one refuses the job at its start. A server that no longer serves the dated path answers 404, which is `not-found`, final. The engine never asks the server which edition it holds.
 
 ### Failures (part 04 §§ 5.4, 11.1)
 
 `ModelFailure`'s one closed set gains `redirected` (`V31/Run/ModelFailure.cs:46-50`: `All` and `IsFinal`). There is no second failure type.
 
+**The kinds are written here as the code has them at this plan's build.** 31's ten words are hyphenated (`ModelFailureKinds`: `server-error`, `not-found`, `too-long`, `cut-off`), and V32's copy and every row hold them so until `plan-30` respells the set in snake_case (R195). This plan adds the one word `redirected` and respells none. A builder who does not find `server_error` in the code must not add it: the word there is `server-error`.
+
 | Kind | Cause on a `retrieve` | Tried again under `retry` |
 |---|---|---|
 | `capacity` | a 429 | yes, for the wait in force |
-| `server_error` | a 5xx; a 200 of the wrong content type; a reply over the size cap; a reply that cannot be read as the service's | yes, up to the attempts in force |
+| `server-error` | a 5xx; a 200 of the wrong content type; a reply over the size cap; a reply that cannot be read as the service's | yes, up to the attempts in force |
 | `timeout` | no reply in 30 seconds; a 408 | yes |
 | `connection` | no connection | yes |
 | `access` | 401 or 403 | no |
-| `not_found` | 404 | no |
+| `not-found` | 404 | no |
 | `rejected` | any other 4xx | no |
 | `redirected` | any 3xx, whatever host it names; the row keeps the status and never the address | no (R513) |
 
-`filtered`, `cut_off` and `too_long` do not apply to a `retrieve`. A retry repeats the request that failed; the requests before it are not repeated. Each request is one call whatever its retries.
+`filtered`, `cut-off` and `too-long` do not apply to a `retrieve`. A retry repeats the request that failed; the requests before it are not repeated. Each request is one call whatever its retries.
 
 ## Decisions this plan takes
 
 | # | Decision | Source |
 |---|---|---|
 | D1 | `services.json` is built here and `detectors.json` in the second plan, both in `external/consultologist-agents/agents/v32/`, with their schemas in `external/consultologist-package-format/v32/schemas/`. The catalogue reader takes both files from this plan on. **A file that is absent reads as an empty map**, so the live loader of area 07 keeps starting on the pinned folder before each switch. | R483; plan-13 |
-| D2 | `AgentCatalogue` of plan-13 gains `DetectorEntry`, `ServiceEntry` and their lookups, with every member of part 01 §§ 17.2 and 17.3: `Description`, `Retry`, `LogsQueries` and `MaxCharacters` among them. Its own checks refuse: `logsQueries` not `false`; a key of a request's `body` that is a key of `inputs` (R231); a `requests` entry whose method is not `POST`; an entry whose `format` is not a catalogue format; a retry number (R490, R514); a detector whose `inputs` is not the one argument `text`, whose `limits` is empty, or whose `model` is not in `models.json`; and the three files' `version` members not equal (as 31 checks at `AgentBindings.cs:48-51`). | R73, R74, R104, R231, R490, R514 |
+| D2 | `AgentCatalogue` of plan-13 gains `DetectorEntry`, `ServiceEntry` and their lookups, with every member of part 01 §§ 17.2 and 17.3: `Description`, `Retry`, `LogsQueries` and `MaxCharacters` among them. Its own checks refuse: `logsQueries` not `false`; a key of a request's `body` that is a key of `inputs` (R231); a `requests` entry whose method is not `POST`; an entry whose `format` is not a catalogue format; a retry number (R490, R514); a detector whose `inputs` is not the one argument `text`, whose `limits` is empty, or whose `model` is not in `models.json`; and a catalogue file whose `version` member is not the one `version` every catalogue file present carries: four files once `detectors.json` is there (as 31 checks at `AgentBindings.cs:48-51`). | R73, R74, R104, R231, R490, R514 |
 | D3 | The job's calls limit is `jobCalls` at 32. V32's `RunLimits` renames its member and its header key. The Api's setting keeps its name, `ConsultGeneration__JobAgentCalls`, since 31 reads it too. The Web's list of limit keys gains `jobCalls` (`Shared/History31/Header31.razor:120`). | R52, R206, R409 |
-| D4 | **Counting.** At the run, a call is counted when a request is about to be sent, in the orchestrator, where 31 counts an agent call (`V31/Run/PlanRunner.cs:523-531`). Publish's calls estimate and minutes estimate count one for each request of a `retrieve` and one for a `detect`. The at-once estimate counts a node of either kind as one, as it counts an agent (`V31/PublishNotes.cs:203, 237`). The sentences S04-072, S04-073, S04-080 and S09-015 say "calls", not "agent calls" (`V31/ResolveSentences.cs:211, 215, 223`). A node of either kind is one instance. | R138, R139, R140, R511 |
-| D5 | **One host call for each request.** The run host gains `RetrieveAsync(RetrieveCall) : RetrieveOutcome`. `RetrieveCall(RowKey, ServiceName, ServiceVersion, RequestIndex, Arguments, Carried)`: `Carried` is what the earlier replies gave (for `snomed_search`, the ids). `RetrieveOutcome` is `Reply(Carried, Value?)`, or `Failed(ModelFailure, Status)`; `Value` is set by the last request, or by an earlier one that ends the node (an empty search). One attempt of one request is one activity, as one attempt of an agent call is (`Api/V31/DurableRunHost.cs:22-26`). The activity is `run-retrieve-node-v32`, a deployed contract, added to `FunctionRegistrationTests`. The member that carries the ids in request 2 is **waiting** for the other agent's list. The number of requests is the entry's code's to decide and is not fixed: area 10's lookup by ids sends one request for each cap's worth of ids (R574), so `RequestIndex` has no upper limit written in the host. | R139; the scaffold's D3; R504; R574 |
+| D4 | **Counting.** At the run, a call is counted when a request is about to be sent, in the orchestrator, where 31 counts an agent call (`V31/Run/PlanRunner.cs:523-531`). Publish's calls estimate and minutes estimate count one for each request of a `retrieve` and one for a `detect`. The at-once estimate counts a node of either kind as one, as it counts an agent (`V31/PublishNotes.cs:203, 237`). The three sentences S04-072, S04-080 and S09-015 say "calls", not "agent calls" (`V31/ResolveSentences.cs:211, 223`). S04-073, at line 215, left 32 in `plan-02` (its D12; R336): it is not reworded and its id is not used. A node of either kind is one instance. | R138, R139, R140, R511 |
+| D5 | **One host call for each request.** The run host gains `RetrieveAsync(RetrieveCall) : RetrieveOutcome`. `RetrieveCall(RowKey, ServiceName, ServiceVersion, RequestIndex, Arguments, Carried)`: `Carried` is what the earlier replies gave (for `snomed_search`, the ids). `RetrieveOutcome` is `Reply(Carried, Value?)`, or `Failed(ModelFailure)`: `ModelFailure(string Kind, int? Status)` already holds the status; `Value` is set by the last request, or by an earlier one that ends the node (an empty search). One attempt of one request is one activity, as one attempt of an agent call is (`Api/V31/DurableRunHost.cs:22-26`). The activity is `run-retrieve-node-v32`, a deployed contract, added to `FunctionRegistrationTests`. The ids go in request 2 under `conceptIds` (confirmed 2026-12-28, `lookup-replies/reply-members.md`). The number of requests is the entry's code's to decide and is not fixed: area 10's lookup by ids sends one request for each cap's worth of ids (R574), so `RequestIndex` has no upper limit written in the host. | R139; the scaffold's D3; R504; R574 |
 | D6 | `ServiceClient` is one class for every `services.json` entry: it builds the address, adds the key header, sends one request with redirects off, and checks the status, the content type, the time and the size. How an argument enters a body, and how one reply feeds the next request, is code for each entry, in `SnomedSearch` (R74). An entry the engine has no code for is refused at startup. | R74; part 04 § 5.2 |
 | D7 | **An empty answer, for the two new kinds.** P32's rule is built here: an object is empty when every member is `null`, blank text or an empty list. So `{ "candidates": [] }` is empty. `onEmpty` `accept` keeps the value; `fail` fails the node with the author's sentence, or with the engine's draft sentence where `sentence` is `true` (D12). `onFailure` `fail` fails on the first failure; `retry` is 31's behaviour. At 31 an object is never empty (`V31/Run/PlanRunner.Agents.cs:247-253`), and an agent node is left so. | P32; R518 |
-| D8 | Each request has 30 seconds (R520), an engine constant with no setting. The reply's size is capped at 1 MiB (1,048,576 bytes), read as a stream and stopped at the cap; a larger reply is `server_error`. **The number of the cap is the plan's.** | R520; plan |
+| D8 | Each request has 30 seconds (R520), an engine constant with no setting. The reply's size is capped at 1 MiB (1,048,576 bytes), read as a stream and stopped at the cap; a larger reply is `server-error`. **The number of the cap is the plan's.** | R520; plan |
 | D9 | **No redirect.** The handler `ServiceClient` is registered with has `AllowAutoRedirect` off. The test runs the registered handler against a listener the test starts on the loopback address, which answers 302 to a second listener: the second must receive no request, no key header and no body. A stub transport cannot prove this, since it returns the 302 itself. | R513 |
 | D10 | **The address.** `Services__<name>__Address` must parse as an absolute `https` address with no user part, whose host is `consultologist.ai` or ends in `.consultologist.ai`. Anything else refuses the job at its start, with a sentence that never shows the value. The request's address is the setting, a `/` where the setting does not end in one, and the entry's path without its leading `/`, with `{edition}` replaced: so a setting of `…/snowstorm/snomed-ct` keeps its path. | R512; `scratch-concepts/measure.py:8` |
 | D11 | A row's `arguments[].hash` is 32's text hash of the argument's value as stored. The row's value hash is the hash of the value's canonical JSON. No leaf of the format is kept for life: it is a list of objects (R34). Every row of every kind gains `detector` and `service`, `null` where not used. The row's `limits` and `empty` are area 15's (R514). | R176 to R178; part 08 § 7.3 |
@@ -168,12 +172,12 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 | D13 | **Stubs.** An in-package test stubs a `retrieve` node under its row key in `outputs`, with the value; with no stub the test fails with S07-008's sentence. The offline harness has no address, key or edition setting and checks none. | R196 |
 | D14 | The Web draws a `retrieve` row with the node row it has, among the other leaf rows in run order (R515), and shows the service with its version and edition where it shows an agent's. `NodeRow31.razor:73` must not label a `retrieve` row as computed from model text unless its `dependsOn.model` says so. Nothing else is built for History (R25). | R25, R515 |
 | D15 | The hand-written replies live in the planning folder `docs/customizable-workflow/m40/lookup-replies/`: one search reply and one bulk-load reply for each of three invented terms, an empty search, and a bulk-load that omits an id. Every id is invented: it is `999` followed by digits, with a last digit that fails SNOMED's check digit (Verhoeff); every term is invented text. **Written by the planning agent on 2026-12-28**, after the words of `type` came back (R980): `search-1`, `-2`, `-3` and `bulk-load-1`, `-2`, `-3` for three invented searches of one, two and three concepts; `search-empty`; `bulk-load-omits-an-id` (for `search-3`); and `search-` and `bulk-load-french-preferred-term` (R982). Between them they hold descriptions in both languages, a description that is not active, a `TEXT_DEFINITION`, acceptable synonyms, a concept that is not active, and bulk-load replies in an order other than the search's. A member whose words the other agent did not give, and that the engine never reads, holds the stand-in `STAND_IN`; every date is `20260101`. `FixtureRepliesTests.EveryId_IsInvented` holds the id rule. Plan-16 uses the same rule for its recordings. Task 1 copies them, byte for byte. | R504, R523 |
-| D16 | The example package of this pull request is `tests/Fixtures/Packages32/lookup-only/`, with one `retrieve` node. The second plan adds its own package, `findings-only/`, and one that holds both, `lookup-and-findings/`. | plan |
+| D16 | The example package of this pull request is `tests/Fixtures/Packages32/lookup-only/`, with one `retrieve` node and no agent node. The second plan adds its own package, `findings-only/`, and one that holds both, `lookup-and-findings/`. | plan |
 
 ## Owner actions (not tasks)
 
-1. **Before approval: R125's gate** (R506). **Passed 2026-12-28:** with the key both `POST` routes answered 200 on the dated path, and without it both answered 401 (`other-agent-replies-2026-12-28.md`). The member names and types are in `lookup-replies/reply-members.md`. **Still before approval:** forward `message-synonym-words.md` (R980); the planning agent then writes the hand-written replies of D15.
-2. Approve the plan once it is on `main`: `sudo factoryctl add area m40 08`, then `sudo factoryctl add plan m40 08 <this file's path>`.
+1. **Before approval: R125's gate** (R506). **Passed 2026-12-28:** with the key both `POST` routes answered 200 on the dated path, and without it both answered 401 (`other-agent-replies-2026-12-28.md`). The member names and types are in `lookup-replies/reply-members.md`. The words of a description came back and the replies of D15 are written (2026-12-28; R980 to R982). Nothing is still owed before approval.
+2. Approve the plan once it is on `main`: `sudo factoryctl add area m40 08`, then `sudo factoryctl add plan m40 08 <this file's path>`. The id `08` is this plan's alone: `plan-16-detect.md` is added as area `08b` (R1012), since `add plan` on `08` would replace this plan's pin.
 3. After the merge, on dev: set `Services__snomed_search__Address`, `Services__snomed_search__Key` (a secret) and `Services__snomed_search__Edition` to `2025-11-30`; deploy; delete dev's 32 records; publish `lookup-only` and read one run.
 4. **The live check,** on dev, by the owner or the other agent, never in CI: `scripts/check-services-v32.cs` sends one fictional term through both requests and compares the reply's member names with `reply-members.md`. A difference means the hand-written replies no longer have the real shape.
 5. When the server moves from the held edition (R227, about 2027-01-24): a new version of `snomed_search` is released, the setting is moved, and the bulk publish door is run (R224). Not part of this plan.
@@ -192,8 +196,8 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 
 **Files (submodules, on their `m40-build`):**
 - `external/consultologist-agents/agents/v32/`: `services.json`, `formats/concept_candidates.json`, `formats/index.json`, `scripts/check-v32.py`
-- `external/consultologist-package-format/v32/`: `schemas/services.schema.json`, `detectors.schema.json` (the shape only; the file itself is the second plan's), `node-retrieve.schema.json`, `resolve.schema.json` (`requires.kinds`, `requires.detectors`, `requires.services`, the entry of a call node), `test.schema.json` (a stub for a call node), `constants.json` (the kind `retrieve`, the producer `retrieved`, the failure kind `redirected`, `jobCalls`), `sentences.json` (D4's four reworded; D12), `scripts/check-v32.py`
-- `external/consultologist-provenance/`: `provenance-record.md` (the row's `service` and `detector`; `jobCalls`), `hash-definitions.md` (an argument's hash)
+- `external/consultologist-package-format/v32/`: `schemas/services.schema.json`, `detectors.schema.json` (the shape only; the file itself is the second plan's), `node-retrieve.schema.json`, `resolve.schema.json` (`requires.kinds`, `requires.detectors`, `requires.services`, the entry of a call node), `test.schema.json` (a stub for a call node), `constants.json` (the kind `retrieve` in `kinds`, the producer `retrieved` in `producers`, and nothing else: the file has no list of failure kinds and no name of a run limit, at 31 or at 32, and this plan adds neither), `sentences.json` (D4's three reworded; D12), `scripts/check-v32.py`
+- `external/consultologist-provenance/`: `provenance-record.md` (the row's `service` and `detector`; `jobCalls`; the failure kind `redirected`, beside the ten as the record spells them), `hash-definitions.md` (an argument's hash)
 - Create: `tests/Fixtures/Catalogue32/lookup/` — the replies of D15 and `reply-members.md`, with `.gitattributes` (`* -text`); `tests/V32Scaffold/FixtureRepliesTests.cs`, `ReplyMembersTests.cs`
 
 - [ ] **Step 1:** Write the files. Run each repository's check script. Push; do not move a pin.
@@ -219,7 +223,7 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 **Interfaces:**
 - Produces: `ConceptCandidatesMap.Ids(JsonNode searchReply) : IReadOnlyList<string>`; `Map(IReadOnlyList<string> ids, JsonNode loadReply) : MapResult` (a value, or `Invalid(member, rule)`); `ConceptCandidatesMap.TypeOf(string fullName) : string?` (R519); `EmptyValue.IsEmpty(JsonNode? value) : bool` (P32); `CallNodeExpect.Read(JsonNode? reproducible, FormatReference format) : ExpectResult` (the per-leaf form, R517).
 
-- [ ] **Step 1:** Tests, on the replies of Task 1: `Candidates_KeepTheSearchsOrder`; `EachMember_ComesFromItsSource`, one row for each row of the member table; `TypeOf_IsTheLastBracketedTag` (`Chest pain (finding)`; a name with brackets inside it; a name with none, which is invalid); `Synonyms_LeaveOutThePreferredTerm_AndInactiveOnes`; `AnIdTheSecondReplyOmits_IsInvalid_NamingTheMemberNotTheId`; `AnEmptySearch_GivesAnEmptyList`; `TheMappedValue_FitsConceptCandidates`; `IsEmpty` on `{ "candidates": [] }`, on a value with one candidate, on `null`, on a boolean; `ABareBoolean_IsRefused`, `ALeafNotNamed_IsRefused`, `ARetrievesLeaf_MustBeTrue`. Run: fail.
+- [ ] **Step 1:** Tests, on the replies of Task 1: `Candidates_KeepTheSearchsOrder`; `EachMember_ComesFromItsSource`, one row for each row of the member table; `TypeOf_IsTheLastBracketedTag` (`Chest pain (finding)`; a name with brackets inside it; a name with none, which is invalid); `Synonyms_LeaveOutThePreferredTerm_AndInactiveOnes`; `AnIdTheSecondReplyOmits_IsInvalid_NamingTheMemberNotTheId`; `APreferredTermThatIsNoEnglishSynonym_IsAnInvalidReply` (R982); `OneRefusedConceptAmongThree_MakesTheWholeReplyInvalid` (R1023: on `search-3` and `bulk-load-3`, with the closing bracket taken off one concept's `fsn.term` in the test, and then with one concept's `pt.term` changed; each gives `Invalid` and no value); `AnEmptySearch_GivesAnEmptyList`; `TheMappedValue_FitsConceptCandidates`; `IsEmpty` on `{ "candidates": [] }`, on a value with one candidate, on `null`, on a boolean; `ABareBoolean_IsRefused`, `ALeafNotNamed_IsRefused`, `ARetrievesLeaf_MustBeTrue`. Run: fail.
 - [ ] **Step 2:** Implement. Full suite. Commit.
 
 ### Task 4: The client and the start's checks, not called by a job
@@ -229,7 +233,8 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 - Modify: `src/Consultologist.PackageFormat/V32/Run/ModelFailure.cs` (`redirected` in `All` and `IsFinal`); `src/Consultologist.Api/ApiServices.cs` (the named client's registration, redirects off; used by nothing yet)
 
 **Interfaces:**
-- Produces: `ServiceClient.SendAsync(ServiceEntry entry, int requestIndex, JsonObject body, CancellationToken ct) : CallResult` (`Reply(JsonNode)`, or `Failed(ModelFailure, int? Status)`); `SnomedSearch.BodyOf(ServiceEntry entry, int requestIndex, JsonObject arguments, JsonNode? carried) : JsonObject` and `SnomedSearch.After(int requestIndex, JsonNode reply, JsonNode? carried) : StepResult` (carry on with what is carried, or end with a value); `ServiceAddress.Check(string? setting) : AddressCheck` and `ServiceAddress.Of(string setting, string path, string? edition) : Uri` (D10); `ServedServices.Check(RunPlan plan) : IReadOnlyList<StartRefusal>`.
+- Produces: `ServiceClient.SendAsync(ServiceEntry entry, int requestIndex, JsonObject body, CancellationToken ct) : CallResult` (`Reply(JsonNode)`, or `Failed(ModelFailure)`, whose `Status` is the failure's own); `SnomedSearch.BodyOf(ServiceEntry entry, int requestIndex, JsonObject arguments, JsonNode? carried) : JsonObject` and `SnomedSearch.After(int requestIndex, JsonNode reply, JsonNode? carried) : StepResult` (carry on with what is carried, or end with a value); `ServiceAddress.Check(string? setting) : AddressCheck` and `ServiceAddress.Of(string setting, string path, string? edition) : Uri` (D10); `ServedServices.Check(RunPlan plan) : IReadOnlyList<StartRefusal>`.
+- Consumes: `StartRefusal`, the record `plan-13` defines with its own start check (its Task 3, in `Api/V32/V32StartChecks.cs`). This plan does not define it again. If the V32 code holds no `StartRefusal` at this plan's build, that is a **block**.
 
 - [ ] **Step 1:** Tests. Against a stub transport: *Review Focus* 1 and 2; `TheKey_TravelsInTheEntrysHeader_AndNowhereElse`; `TheSearchBody_IsTheFixedMembersPlusTermFilter`; `TheLoadBody_CarriesTheIds_UnderTheListedMember`; `TheEdition_ReplacesItsPlaceInThePath`; one test for each row of the failures table; `AReplyOverTheCap_IsAServerError_AndIsNotReadPastIt`; `NoReplyIn30Seconds_IsATimeout`; `A200_OfAnotherContentType_IsAServerError`. Against the registered handler and two loopback listeners: *Review Focus* 3. `ServiceAddress`: `ASettingWithAPath_KeepsIt`; one row for each refused form (not `https`, a user part, another host, a host that only contains the name, not absolute). `ServedServices`: one test for each of the five refusals, and `ARefusal_NeverShowsASettingsValue`. Run: fail.
 - [ ] **Step 2:** Implement. Full suite. Commit.
@@ -240,7 +245,7 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 - Create: `src/Consultologist.PackageFormat/V32/CallNodes.cs`, `V32/CallEstimates.cs`; `tests/V32Types/CallNodesTests.cs`, `CallEstimatesTests.cs`
 
 **Interfaces:**
-- Produces: `CallNodes.Check(SourceLeaf node, CallKind kind, AgentCatalogue catalogue, FormatSet formats, ScopeView scope) : IEnumerable<Refusal>`, where `CallKind` is `Retrieve` now and gains `Detect` in the second plan; `CallEstimates.CallsOf(PlanEntry entry, AgentCatalogue catalogue) : int` (the count of the entry's `requests`; 1 for a detector).
+- Produces: `CallNodes.Check(SourceLeaf node, CallKind kind, AgentCatalogue catalogue, FormatSet formats, ResolvedScope scope) : IEnumerable<SourceRefusal>` (`ResolvedScope` and `SourceRefusal` are the V32 copies of 31's types of those names), where `CallKind` is `Retrieve` now and gains `Detect` in the second plan; `CallEstimates.CallsOf(PlanEntry entry, AgentCatalogue catalogue) : int` (the count of the entry's `requests`; 1 for a detector).
 
 - [ ] **Step 1:** Tests, one for each row of the node table that refuses: no `using`; a `using` not in the kind's file; a format that is not the entry's; a package's own format; a `with` that lacks or adds an argument; an argument that can be `null` with no guard, and with one; an `onInvalid`; `onEmpty` with `retry`; `onEmpty` `accept` with a sentence; `onFailure` with a string; the three of Task 3's `expect` reader as publish refusals; the kind inside a function. `ARetrieve_OfTwoRequests_IsTwoCalls`. Run: fail.
 - [ ] **Step 2:** Implement. Full suite. Commit.
@@ -248,7 +253,7 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 ### Task 6: The switch
 
 **Files:**
-- Modify, reader and publish: `V32/SourceParser.Nodes.cs` (`LeafKinds`, 31 line 11; the producer, 31 line 118), `SourceParser.Flow.cs` (31 line 121), `SourceShapes.cs`, `SourceTypes.Nodes.cs`, `SourceDerived.Flags.cs` and `SourceDerived.Graph.cs` (31 lines 228, 318: `StartsModel`, R11), `ResolveCompiler.Entries.cs`, `ResolveCompiler.Requires.cs` (`KindOrder`, 31 line 18; `detectors`, `services`), `RequiresCheck.cs`, `PublishNotes.cs` (31 lines 203, 237; D4), `ResolveSentences.cs` (31 lines 211, 215, 223), `Diagram/DiagramModel.Production.cs`, `Templates/SourceTemplates.cs` (31 line 188), `SourceTemplates.FolderRoutes.cs` (31 line 48), `SourceTemplates.RunSpots.cs` (31 line 113), `Publish/PackageTests.cs`
+- Modify, reader and publish: `V32/SourceParser.Nodes.cs` (`LeafKinds`, 31 line 11; the producer, 31 line 118), `SourceParser.Flow.cs` (31 line 121), `SourceShapes.cs`, `SourceTypes.Nodes.cs`, `SourceDerived.Flags.cs` and `SourceDerived.Graph.cs` (31 lines 228, 318: `StartsModel`, R11), `ResolveCompiler.Entries.cs`, `ResolveCompiler.Requires.cs` (`KindOrder`, 31 line 18; `detectors`, `services`), `RequiresCheck.cs`, `PublishNotes.cs` (31 lines 203, 237; D4), `ResolveSentences.cs` (31 lines 211, 223; not line 215's S04-073, D4), `Diagram/DiagramModel.Production.cs`, `Templates/SourceTemplates.cs` (31 line 188), `SourceTemplates.FolderRoutes.cs` (31 line 48), `SourceTemplates.RunSpots.cs` (31 line 113), `Publish/PackageTests.cs`
 - Modify, the run: `V32/Run/PlanEntry.cs`, `RunPlan.cs` (31 lines 275-278, 549), `IRunHost.cs`, `PlanRunner.cs` (31 lines 350, 512, 523-531, 666, 891-898: dispatch by kind, the count and its sentence, the row), `PlanRunner.Calls.cs` (the path of a call node, written by `CallKind`; the file is not new: 31 has a `PlanRunner.Calls.cs`, so the copy has it too and this plan changes it), `RunLimits.cs` (D3), `RecordRows.cs` (D11); `Harness/OfflineHost.cs`, `OfflineStubs.cs` (D13)
 - Modify, the Api: `V32/EngineCapabilitiesFactory.cs` (`Kinds`), `V32JobStarter.cs` and `V32StartChecks.cs` (`ServedServices.Check`), `DurableRunHost.cs`, `EngineLimitSettings.cs`, the catalogue's registration; create `V32/RunRetrieveNodeV32Activity.cs`; `Jobs/ConsultGenerationState.cs` (the activity name only, beside 31 lines 3165-3207); `ApiServices.cs`
 - Modify, tests: `tests/V32Run/FakeRunHost.cs`, `ComposingRunHost.cs`, `tests/V32Engine/AgentTurnActivityTests.cs` (each implements the host's new call); `tests/FunctionRegistrationTests.cs`; `tests/V32ContractsTests.cs`; the three pins; every V32 golden that holds a header, a row or a `requires`
@@ -262,11 +267,12 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 ### Task 7: The Web, the documents, the live check and the pull request
 
 **Files:**
-- Modify: `src/Consultologist.Web/Shared/History31/Header31.razor` (D3), `NodeRow31.razor` (lines 59, 73; D14), `RunFacts31.razor` (line 180: "calls"), `Services/Provenance/V31/ModelFailure31.cs` (`redirected`), `Pages/Help.razor` (lines 245-257: the limit's name); `tests/Consultologist.Web.E2E.Tests/Fixtures32.cs`, `History32E2ETests.cs`; `tests/Consultologist.Web.Tests/`
+- Modify: `src/Consultologist.Web/Shared/History31/Header31.razor` (D3), `NodeRow31.razor` (lines 59, 73; D14), `Services/Provenance/V31/ModelFailure31.cs` (`redirected` is known for a 32 job, in a list of the Web's own: its `Kinds` is `ModelFailureKinds.All` of the frozen V31 namespace, which cannot gain a word), `Pages/Help.razor` (the failure kinds' entries, near lines 225 to 260: one more, for `redirected`; no line of the page names the limit, so nothing else changes there); `tests/Consultologist.Web.E2E.Tests/Fixtures32.cs`, `History32E2ETests.cs`; `tests/Consultologist.Web.Tests/`
+- Not changed: `RunFacts31.razor`. Its line 180 is a switch on a row's kind that picks a hash member, and the file says nothing of calls; a `retrieve` row falls to the switch's last arm, as a `computed` row does.
 - Create: `scripts/check-services-v32.cs` (*Owner actions* 4)
 - Modify: `docs/customizable-workflow/engine-v32.md`, `package-format-v32/index.md`, `docs/CONFIGURATION.md` (the three settings, the key marked a secret)
 
-- [ ] **Step 1:** Add to `Fixtures32` a job with a `retrieve` row, a `redirected` failure and a `jobCalls` header. Browser tests `ARetrieveRow_ShowsItsServiceVersionAndEdition`, `ARedirectedFailure_HasItsWords`, `TheHeader_ShowsJobCalls`, with render tests of each; `ARetrieveRow_IsNotCalledModelText_UnlessItDependsOnAModel`; `A31Record_IsDrawnAsBefore`. Run: fail, then make the changes.
+- [ ] **Step 1:** Add to `Fixtures32` a job with a `retrieve` row, a `redirected` failure and a `jobCalls` header; any other failure kind in the fixture is spelled as the engine writes it at this build (`not-found`, not `not_found`). Browser tests `ARetrieveRow_ShowsItsServiceVersionAndEdition`, `ARedirectedFailure_HasItsWords`, `TheHeader_ShowsJobCalls`, with render tests of each; `ARetrieveRow_IsNotCalledModelText_UnlessItDependsOnAModel`; `A31Record_IsDrawnAsBefore`. Run: fail, then make the changes.
 - [ ] **Step 2:** Write the documents: the kind, the file, each setting with whether it is a secret, what is sent to which host, the held edition (R227), and that no fixture uses the kind until area 10.
 - [ ] **Step 3:** Full build and suite; `.github/scripts/run-e2e.sh`; each check script. Open the pull request with the runbook's body. Under *Decisions made during build*: every title and sentence written, the size cap, and each golden kind with its count.
 
@@ -274,12 +280,12 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 
 ## Not in this plan
 
-- **The second pull request (`plan-16-detect.md`):** `detectors.json`, the detector's model entry, `span`, `health_findings`, its mapper and client, `DetectAsync`, `too_long`.
+- **The second pull request (`plan-16-detect.md`):** `detectors.json`, the detector's model entry, `span`, `health_findings`, its mapper and client, `DetectAsync`, and the failure kind 31 spells `too-long` on a detector.
 - **Area 09:** `quoted`, `x-evidence`, the evidence list and its check, `expect.reads` and step 41 (R480, R481).
 - **Slice 3:** per-leaf `expect.reproducible` on the other kinds, step 40, and the row's `leaves` (R169, R517).
 - **Area 10:** the four concept nodes rewritten with these kinds, `concept_list`'s two renames (R317), the refusal of agents with tools (R249).
 - **Area 11:** the list operations a rule needs over candidates, and the formatter (step 46; R481).
-- **Area 15:** the row's `limits` and `empty` (R514); the record's other names.
+- **Area 15:** the row's `limits` and `empty` (R514); the record's other names, and the failure kinds respelled in snake_case (`plan-30`, R195).
 - **Slice 6:** the two 31 agents with the tool deleted and the MCP app stopped (R250).
 - **A later milestone:** either kind inside a function (R256).
 
@@ -314,7 +320,7 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 | `fail` on a failure or an empty answer | built for the two kinds only (finding 7; R518) |
 | An empty object | P32's rule built for the two kinds (finding 8) |
 | The header | no shared arm; the rename is V32's `RunLimits` (finding 9) |
-| Sentences and the at-once estimate | four sentences reworded; the estimate counts the new kinds (finding 10) |
+| Sentences and the at-once estimate | three sentences reworded (S04-073 left 32 in plan-02, R336); the estimate counts the new kinds (finding 10) |
 | Closed sets of node kinds | about twenty places added to Task 6, four Web files to Task 7 (finding 11) |
 | A service's time and size | 30 seconds (R520); 1 MiB, the plan's (finding 12) |
 | The address | the join keeps the setting's path; R512's check in exact words (finding 13) |
@@ -339,3 +345,19 @@ A service entry has no time limit of its own: the limit is the engine's (D8).
 | R981 | A synonym is an active English `SYNONYM` description, other than the preferred term's |
 | R982 | A preferred term that is no active English synonym is an invalid reply, with a test |
 | D15 | The hand-written replies are written, in the planning folder, with what each holds |
+
+## Revisions (2027-01-02, the fifth read)
+
+| Source | Change |
+|---|---|
+| Finding 1 of the report on plans 13 to 16; R336 | Three sentences are reworded, not four: S04-073 left 32 in plan-02 (D4, Task 1, Task 6) |
+| Findings 2 and 3 | The ids' member is `conceptIds` (D5); nothing is still owed before approval (Owner action 1) |
+| Finding 4 | The failure kinds are written as the code has them at this build, hyphenated; `plan-30` respells them (R195); this plan adds `redirected` alone |
+| Finding 5 | `title` and `description` are two rows of the entry table, each with its type |
+| Finding 6 | Task 7: `Help.razor` gains a failure entry and names no limit; `ModelFailure31` takes `redirected` in a list of the Web's own; `RunFacts31.razor` is not changed |
+| Finding 7 | `ResolvedScope` and `SourceRefusal` in Task 5; `StartRefusal` is plan-13's; `Failed(ModelFailure)` carries the status once |
+| Finding 8 | `constants.json` gains the kind and the producer only; `redirected` goes in `provenance-record.md` |
+| Finding 9 | D2: every catalogue file present carries the one `version` |
+| R1023; finding 19-3 of the report on plans 17 to 19 | One concept the map refuses makes the whole reply invalid, said plainly and tested in Task 3 |
+| R1012 | This plan keeps area `08`; the second is `08b` |
+| Finding 27.3 of the report on plans 27 to 30 | `lookup-only` holds no agent node (D16) |

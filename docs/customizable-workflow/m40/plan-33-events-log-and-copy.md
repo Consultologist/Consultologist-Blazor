@@ -18,7 +18,7 @@ Area 16 is "Review, release, the recorded copy and the log" (`milestone-size.md`
 
 **Not this plan's:** the release (plan 34); every screen (plan 35); a delivery row's `bodyHash` and `attachments`, the PDF footer, Sent Items, R190, R191 and R715's three rulings (area 17); the wording of every sentence (slice 6); the reason's text on a screen, the `edit` kind (Milestone 41).
 
-The build is run by factoryctl as area 16 of build `m40`, into `m40-build`. This plan's branch is written as `m40-area-16`; the name is not checked against factoryctl. The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
+The build is run by factoryctl as area 16 of build `m40`, into `m40-build`. This plan is area `16`, and its branch is `m40-area-16`. The second and third plans are areas of their own, `16b` and `16c`, each with its own branch, `add area` and `add plan` (R1012). The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
 
 **Goal:** after a 32 job's record is sealed, the job's own account can read a chained log beside it, have a copy of a note recorded in it, and download record and log as one zip; and no route of a job answers for an id that is not a job's.
 
@@ -26,7 +26,7 @@ The build is run by factoryctl as area 16 of build `m40`, into `m40-build`. This
 
 **Tech Stack:** .NET 10, Azure Functions isolated worker, Durable Functions, Azure Tables, xUnit, NSubstitute. `System.IO.Compression` for the zip, from the framework. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/review-delivery.md`; `design-32/07-checks-deliverables-delivery.md` §§ 5 to 10 and 13; `08-record-and-patient-data.md` §§ 7, 9, 11 and 13; `clinician-sentences.md`, "Release and copy"; `design-rulings.md`, R25, R36, R37, R107, R166, R168, R217, R284 to R289, R295, R301, R331, R332, R683, R701 to R728, R749, R854, R908, R926, R935; `package-questions.md`, P38; `plan-01-scaffold.md`, `plan-03-line-endings.md`, `plan-07-extraction-rows.md`, `plan-30-record-names.md`, `plan-32-rerun-comparison.md`. Also `design-rulings.md`, R964.
+**Spec:** `docs/customizable-workflow/m40/review-delivery.md`; `design-32/07-checks-deliverables-delivery.md` §§ 5 to 10 and 13; `08-record-and-patient-data.md` §§ 7, 9, 11 and 13; `clinician-sentences.md`, "Release and copy"; `design-rulings.md`, R25, R36, R37, R107, R166, R168, R217, R284 to R289, R295, R301, R331, R332, R683, R701 to R728, R749, R854, R908, R926, R935, R1012, R1035; `package-questions.md`, P38; `plan-01-scaffold.md`, `plan-03-line-endings.md`, `plan-07-extraction-rows.md`, `plan-30-record-names.md`, `plan-32-rerun-comparison.md`. Also `design-rulings.md`, R964.
 
 ## Carried here by earlier plans
 
@@ -62,7 +62,7 @@ Counts are on 31's shape. Nothing of 32 exists. The reviewer re-made the counts 
 
 - **Protected paths, never edited:** `.github/`, `.claude/`, `scripts/m39-build/`, `AGENTS.md`, `CLAUDE.md`, the whole `docs/customizable-workflow/package-format-v31/` folder.
 - **The freeze:** nothing under `src/Consultologist.PackageFormat/V31/` or `src/Consultologist.Api/V31/` changes. `V31FrozenTests` holds it.
-- **R683's condition stands:** real patient data is not processed until R250's step is done and no 31 job can start.
+- **R683's condition stands:** real patient data is not processed until R250's step is done and no job below 32 can start.
 - **32 jobs only** (P38). A 31 job's Copy stays unrecorded, and every new route answers 404 for it. **Every new route's door tests `SchemaVersion >= 13`,** which is the same set as spec version 32 or more by `plan-07`, D1. That is not the V32 record routes' own test, which is `>= 12` (the facts table): `JobDoor.OpenAsync` takes the least storage as an argument, 12 from the two record routes and 13 from every route of this plan and of `plan-34`, so a 31 job (storage 12) never passes a new route and its copy is never recorded. Closure, which has only the index row, tests `RecordStorage >= 13`.
 - **What is kept, from part 08, word for word:**
   - "The record as a whole is handled as patient data for its life." (§ 7.1)
@@ -77,7 +77,7 @@ Counts are on 31's shape. Nothing of 32 exists. The reviewer re-made the counts 
 - **Storage stays 13** (R217). The log has no storage version of its own.
 - **Explicit over default.** Every member of an entry is always written; `null` only where it cannot apply.
 - **Fictional inputs only,** in every test, fixture and run on dev.
-- Every task ends with `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` green. Commit subjects: `Api|PackageFormat|Tests|Docs (M40 area 16): …`.
+- Every task ends with `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` green. Commit subjects as the runbook gives them. Commits are signed by the build user's key; nothing is merged, tagged, released or deployed by the session.
 
 ## What is built
 
@@ -89,7 +89,7 @@ Seven common members (R703, which corrects R284's "eight"), then one struct for 
 |---|---|---|
 | `number` | a whole number from 1 | no |
 | `kind` | `release`, `delivery`, `copy` or `copy_partial` | no |
-| `atUtc` | the server's clock when the entry was written, in the record's clock form (`RecordRows.Clock`; D3) | no |
+| `atUtc` | the server's clock when the entry was written, in the record's clock form (`RecordRows.Clock`; D3, R1035) | no |
 | `account` | `{ "id", "email" }` of who acted; `email` is `null` for an account with none (R36); the whole member is `null` on a `delivery` entry, which the engine made | no. The email is the clinician's own data |
 | `deliverable` | the deliverable's row key. `null` only on a `delivery` entry that belongs to the job and no deliverable: the failed job's message of `plan-37` (R749). Never `null` on a `release`, `copy` or `copy_partial` | no: an author's id |
 | `previousHash` | the `hash` of the entry before; for entry 1, the record's `recordHash` | no |
@@ -173,7 +173,7 @@ For a job whose index row has `RecordStorage >= 13`, closure also deletes the pa
 |---|---|---|
 | D1 | The entry's members and order are the table above; seven common members | R284, R703, R168 |
 | D2 | The log is rows in the record's table, partition `<jobId>|events`, row key the number as six digits, section `event` | R286, R704; the sealer's restore (read) |
-| D3 | `atUtc` is in the record's clock form, as every row's clock, not the seconds form of part 08 § 9.3's example. **This is the plan's own choice, not a ruling** | `RecordRows.Clock` (read); judgement |
+| D3 | `atUtc` is in the record's clock form, as every row's clock (`2027-02-03T14:05:11.0000000Z`). It is ruled (R1035), and part 08 § 9.3's example is written in that form. It is in the entry's hash, so it does not change after the first dev record | R1035; `RecordRows.Clock` (read) |
 | D4 | An entry's hash is `CanonicalJson.Hash` of the entry without `hash`; the first `previousHash` is `recordHash`; `Parse` keeps the stored hash and the chain compares it | R285; `review-delivery.md`, ruling 7; the review's finding 9 |
 | D5 | One writer, with the rule passed in and asked again after a conflict; five tries, then `Busy` | R286 |
 | D6 | The route is `RecordEvents`; the zip is `RecordArchive`; `Record` is unchanged | R702, R705 |
@@ -184,11 +184,14 @@ For a job whose index row has `RecordStorage >= 13`, closure also deletes the pa
 | D11 | Every job route refuses an id that is not a job id, and the orchestration fallback answers only for a job's orchestrator whose input names the caller's account | the review's finding 1; the second read's finding 3; R714 |
 | D12 | Shared code changed: `Jobs/ConsultGenerationTransport.cs` (D11, at each job route and at the fallback); `Auth/AccountClosure.cs` (the log); `Api/V32/RecordRoutes.cs` (its account check lifted into `JobDoor`, called with least storage 12, behaviour unchanged); the shared function shells for the three routes; two new shared files, `Jobs/JobIds.cs` (`IsJobId`) and `Jobs/JobOrchestrators.cs` (`Names`), which Task 4 creates | read |
 | D13 | The sentences this plan adds take the next free ids in `v32/sentences.json`, by that file's own numbering; the pull request lists them | the review's finding 28 |
+| D14 | `event.schema.json` is in the provenance repository, in a new folder `schemas/`, since an entry is part of the record and not of a package. Its `$id` is `urn:consultologist:provenance:13:schema:event`, after the package-format schemas' `urn:consultologist:spec:31:schema:<name>`, with 13 the record's storage version. It refers to no other schema file. **The `$id` is ruled (R1045);** it is in no hash | measured by the fifth reader and read again: the provenance repository holds no `schemas/` folder and no `*.schema.json`, and every schema is in the package-format repository's `v31/schemas/`; judgement |
 
 ## Owner actions (not tasks)
 
 1. After the merge: deploy dev, and delete the dev 32 records written before it (P37). **On dev, record one copy on a 32 job:** that proves the table service takes `|` in a partition key, which no test here can (Task 3's test runs on the in-memory table), and download the zip once, which proves the response on the real host (Verification 3).
 2. Confirm R683's condition before R250's step, as `plan-31-kept-values.md` says.
+3. Nothing waits on the `$id` of `event.schema.json`: R1045 rules `urn:consultologist:provenance:13:schema:event`.
+4. **Before the build, and so first in time:** approve this plan once it is on `main`: `sudo factoryctl add area m40 16`, then `sudo factoryctl add plan m40 16 <this file's path>`. The second and third plans are added on their own, as areas `16b` and `16c` (R1012).
 
 ## Review Focus
 
@@ -203,7 +206,7 @@ For a job whose index row has `RecordStorage >= 13`, closure also deletes the pa
 ### Task 1: The contract, pushed and not pinned
 
 **Files (in the submodules, on their `m40-build` branches):**
-- `external/consultologist-provenance`: `provenance-record.md`, storage 13's section: the log, an entry's members, the chain, **what a chain cannot detect**, and that the zip holds no text; `hash-definitions.md`: the entry hash, and a selection's `textHash` (SHA-256 over the selection's UTF-8 bytes as the browser gives them, written `sha256:` and 64 lower-case hex digits; not checked by the Api); `schemas/`: `event.schema.json`, closed, with `release`, `delivery` and `copy`. The `delivery` struct's result words and the reason code `text_deleted` are added to this schema in one place, `plan-34`'s Task 1; this task writes the struct's four members and no list of words.
+- `external/consultologist-provenance`: `provenance-record.md`, storage 13's section: the log, an entry's members, the chain, **what a chain cannot detect**, and that the zip holds no text; `hash-definitions.md`: the entry hash, and a selection's `textHash` (SHA-256 over the selection's UTF-8 bytes as the browser gives them, written `sha256:` and 64 lower-case hex digits; not checked by the Api); **a new folder `schemas/`** in this repository, which has none today, holding `event.schema.json`, closed, with `release`, `delivery` and `copy`, and with the `$id` of D14; the repository's own check script, `scripts/check-v32.py`, is widened to parse the file and to hold its `$id`. The file is not put in the package-format repository's `v32/schemas/`. The `delivery` struct's result words and the reason codes `text_deleted` and `tries_spent` are added to this schema in one place, `plan-34`'s Task 2 (its Task 1 until the fifth read); this task writes the struct's four members and no list of words.
 - `external/consultologist-package-format/v32`: `sentences.json`: the copy table's sentences and `busy`, as drafts for slice 6, with ids by D13.
 - Create: `tests/Fixtures/V32Events/_contracts/` (a test-only copy of the files above; Task 6 deletes it).
 
@@ -236,7 +239,7 @@ For a job whose index row has `RecordStorage >= 13`, closure also deletes the pa
   }
   ```
 
-- [ ] **Step 1:** Tests: `ToJson_WritesEveryMember_InOrder_WithTwoStructsNull`; `Hash_CoversEveryMemberButItself`; `Parse_RefusesAnExtraMember`, `…_TwoStructs`, `…_AStructThatIsNotItsKinds`; `Parse_KeepsTheStoredHash`; `Parse_ReadsAnEntryStoredInCanonicalOrder` (members sorted by name, as a row holds them); `ADeliveryEntry_HasAccountNull`; `ADeliveryEntry_MayHaveDeliverableNull_AndNoOtherKindMay` (R749); `AnAccountWithNoEmail_WritesNull` (R36); *Review Focus* 3's first two; `ADeletedTail_IsNotAFault` (pinning what the chain cannot detect); `EveryEntry_FitsItsSchema`, against the test copy. Run: fail.
+- [ ] **Step 1:** Tests: `ToJson_WritesEveryMember_InOrder_WithTwoStructsNull`; `Hash_CoversEveryMemberButItself`; `Parse_RefusesAnExtraMember`, `…_TwoStructs`, `…_AStructThatIsNotItsKinds`; `Parse_KeepsTheStoredHash`; `Parse_ReadsAnEntryStoredInCanonicalOrder` (members sorted by name, as a row holds them); `ADeliveryEntry_HasAccountNull`; `ADeliveryEntry_MayHaveDeliverableNull_AndNoOtherKindMay` (R749); `AnAccountWithNoEmail_WritesNull` (R36); *Review Focus* 3's first two; `ADeletedTail_IsNotAFault` (pinning what the chain cannot detect); `EveryEntry_FitsItsSchema`, against the test copy until Task 6 and against the pinned `external/consultologist-provenance/schemas/event.schema.json` from it. Run: fail.
 - [ ] **Step 2:** Implement.
 - [ ] **Step 3:** The class and the full suite. Commit.
 
@@ -307,9 +310,9 @@ This task changes live routes. It is safe ahead of the rest: today every orchest
       public static byte[] Build(string recordJson, IReadOnlyList<RecordEvent> entries, DateTime completedAtUtc);   // in memory; the route writes the bytes with WriteAsync
   }
   ```
-  `standing` is `AccountAuthorizer.CanUseApp` for every route of this plan; `plan-34` passes `AccountAuthorizer.CanStartConsults` (R717). Both take an `AppAccount` today (`Auth/AccountAuthorizer.cs:93, 103`). The signature is the copied record routes' own check (`RecordRoutes.cs:212-250`) with the standing passed in: the same authorizer and account store, the same preflight, the same three refusals, the job read through `DurableRecordJobs`, and the storage test with its least value passed in: the two record routes pass 12 and so answer every job they answer today, byte for byte; every new route passes 13. A route's `Broken` answer is the 500 of *The routes*.
+  `completedAtUtc` is the job's, and it is the timestamp of both entries of the zip, so a zip does not carry the time of the download. `standing` is `AccountAuthorizer.CanUseApp` for every route of this plan; `plan-34` passes `AccountAuthorizer.CanStartConsults` (R717). Both take an `AppAccount` today (`Auth/AccountAuthorizer.cs:93, 103`). The signature is the copied record routes' own check (`RecordRoutes.cs:212-250`) with the standing passed in: the same authorizer and account store, the same preflight, the same three refusals, the job read through `DurableRecordJobs`, and the storage test with its least value passed in: the two record routes pass 12 and so answer every job they answer today, byte for byte; every new route passes 13. A route's `Broken` answer is the 500 of *The routes*.
 
-- [ ] **Step 1:** Tests: *Review Focus* 1, 4 and 5; one test for each row of the copy table, in the table's order (`TheOwnerTest_ComesBeforeTheBodyIsRead`); `ARecordThatCannotBeSealed_AnswersSealFailed_AndWritesNothing` (R935); `ABrokenChain_OnABlockedDeliverable_IsAnsweredBeforeTextDeletedAndLogFull`; `ACopy_WritesTheRowsComposedHash`; `APartialCopy_KeepsTheBodysHash`; `ACopyInAFailedJob_OfAReleasedDeliverable_IsRecorded` (R721); `ATerminalJob_IsSealedOnDemand_BeforeItsFirstEntry`; `Busy_Answers503_WithItsCode`; `EveryRefusal_HasErrorAndCode_InThatCasing`; `TheArchive_HoldsTheSealedBytesUnchanged_AndEventsJson_AndNoText`; `AnEmptyLog_StillGivesEventsJson`; `TheArchive_ExposesXRecordHash`; `TheArchive_OfAJobNotTerminal_Answers409_AsTheRecordRoute`; `TheRead_OfAJobNotTerminal_Answers200_WithNoEntries_AndSealsNothing`; `TheDoor_WithLeastStorage13_RefusesAStorage12Job_AndWith12_AdmitsIt`; `ABrokenChain_AtTheCopyDoor_Answers500_WithTheCodeLogBroken` (R908); `Closure_DeletesA32JobsLog`; `Closure_OfAJobBelowStorage13_ReadsNoEventStore`. Run: fail.
+- [ ] **Step 1:** Tests: *Review Focus* 1, 4 and 5; one test for each row of the copy table, in the table's order (`TheOwnerTest_ComesBeforeTheBodyIsRead`); `ARecordThatCannotBeSealed_AnswersSealFailed_AndWritesNothing` (R935); `ABrokenChain_OnABlockedDeliverable_IsAnsweredBeforeTextDeletedAndLogFull`; `ACopy_WritesTheRowsComposedHash`; `APartialCopy_KeepsTheBodysHash`; `ACopyInAFailedJob_OfAReleasedDeliverable_IsRecorded` (R721); `ATerminalJob_IsSealedOnDemand_BeforeItsFirstEntry`; `Busy_Answers503_WithItsCode`; `EveryRefusal_HasErrorAndCode_InThatCasing`; `TheArchive_HoldsTheSealedBytesUnchanged_AndEventsJson_AndNoText`; `AnEmptyLog_StillGivesEventsJson`; `BothEntriesOfTheArchive_CarryTheJobsCompletedTime_AndNotTheClocks`; `TheArchive_ExposesXRecordHash`; `TheArchive_OfAJobNotTerminal_Answers409_AsTheRecordRoute`; `TheRead_OfAJobNotTerminal_Answers200_WithNoEntries_AndSealsNothing`; `TheDoor_WithLeastStorage13_RefusesAStorage12Job_AndWith12_AdmitsIt`; `ABrokenChain_AtTheCopyDoor_Answers500_WithTheCodeLogBroken` (R908); `Closure_DeletesA32JobsLog`; `Closure_OfAJobBelowStorage13_ReadsNoEventStore`. Run: fail.
 - [ ] **Step 2:** Implement.
 - [ ] **Step 3:** The classes, the copied `RecordRoutesTests`, `SharedRecordTests`, and the full suite. Commit.
 
@@ -322,9 +325,9 @@ This task changes live routes. It is safe ahead of the rest: today every orchest
 
 **What moves:** nothing recorded. No golden, snapshot or hash changes: the log is written only after a seal and no fixture run writes one. The pins of the provenance and package-format repositories move.
 
-**Earlier plans' tests this task turns:** the V32 copies of `V31ContractsTests.EveryFileKind_HasItsSchema` and `TheRecordContract_NamesEveryMemberTheEngineWrites` (`tests/V31ContractsTests.cs:155, 370`), if they read the pinned folders: they gain `event.schema.json` and the log's members. The builder says which turned.
+**Earlier plans' tests this task turns:** none. The V32 copy of `V31ContractsTests.EveryFileKind_HasItsSchema` reads `v32/schemas/` of the package-format repository, and `event.schema.json` is in the provenance repository (D14), so it does not turn and its list of schema names gains none. The V32 copy of `TheRecordContract_NamesEveryMemberTheEngineWrites` collects its names from the run's record goldens and one header, as 31's does (`tests/V31ContractsTests.cs`, that test), and those hold no entry, so it does not turn either. Two tests of this task stand for them, in `tests/V32Events/EventContractTests.cs`: `TheEventSchema_IsThePinnedOne_WithItsId` (the pinned `schemas/event.schema.json` of the provenance repository parses and holds D14's `$id`), and `TheRecordContract_NamesEveryMemberOfAnEntry` (one entry of each kind through `ToJson`; every member name, the structs' included, is named in backticks in storage 13's section of the pinned `provenance-record.md`). If either V32 copy does turn, the builder says why.
 
-- [ ] **Step 1:** Tests: the registrations; `TheLogsRoute_DoesNotCollideWithTheProgressStream` (two routes, two functions, both answer); *Review Focus* 2, now over the three new routes too; `TheLogsRead_CarriesNoStore_OnA200_AndOnEachRefusal` (R935; on the shell, with the header read after the handler returns). Run: fail.
+- [ ] **Step 1:** Tests: the registrations; the two contract tests above; `TheLogsRoute_DoesNotCollideWithTheProgressStream` (two routes, two functions, both answer); *Review Focus* 2, now over the three new routes too; `TheLogsRead_CarriesNoStore_OnA200_AndOnEachRefusal` (R935; on the shell, with the header read after the handler returns). Run: fail.
 - [ ] **Step 2:** Wire. Full build and suite; `.github/scripts/run-e2e.sh`.
 - [ ] **Step 3:** Open the pull request into `m40-build`: What this builds, Spec coverage, Decisions made during build, Other repos, Verification. It lists the sentence ids taken (D13) and Owner action 1.
 
@@ -353,7 +356,8 @@ This task changes live routes. It is safe ahead of the rest: today every orchest
 - Whether `|` is accepted in a table partition key by the table service. From memory the service forbids `/`, `\`, `#`, `?` and control characters, and not `|`; the client has no key rule of its own, so no test here shows it. Owner action 1 proves it on dev; if it is refused, **block** and report before `plan-34` is built.
 - Whether the host refuses a synchronous write to the response body. The plan does not rest on it: the zip is built in memory and written with `WriteAsync`.
 - What the Functions host does when two functions on one route both carry `options`; the plan avoids the case.
-- Whether the V32 copies of the two contract tests read the pinned folders.
+- What the V32 copies of the two contract tests read, after plans 01 to 32; on 31's shape neither reads the provenance repository's schemas or an entry (Task 6).
+- Whether `scripts/publish-provenance.sh` publishes a folder `schemas/`. Publishing is the contract's release and not this plan's; the builder says what the script would do with the folder.
 - Whether a rerun sealed at its finish (R700) changes when "sealed on demand" is needed.
 
 ## Revisions (2026-12-26, after the owner's rulings and the independent review)
@@ -427,3 +431,14 @@ A fourth reader, who wrote none of the plans, read them as revised. Each finding
 | Cross-plan pass after the fourth read (2026-12-28) | An entry's `delivery` struct is `plan-30`'s `DeliveryRow.DeliveryStruct(RecordNames.As32)`; the schema's result words are added in one place, `plan-34`'s Task 1 |
 | Cross-plan pass after the fourth read (2026-12-28) | Citations of other plans by line number are replaced by the decision, task or section they name |
 | R964 | An entry's `reason` may also be `plan-34`'s code `tries_spent`, and is never `null` on a `failed` entry |
+
+## Revisions (2027-01-02, the fifth read)
+
+| Finding or ruling | Change |
+|---|---|
+| R1012 | This plan is area `16`; the second and third plans are areas `16b` and `16c`. The "not checked" note on the branch name is gone; Owner action 4 gives the two commands |
+| 1 | `event.schema.json` is in a new folder `schemas/` of the provenance repository, with its `$id` (D14; ruled since, R1045) and the check script widened; Task 6 says that neither contract test of an earlier plan turns and adds two tests of its own |
+| 2 | R683's condition reads "no job below 32 can start" |
+| 3 | `RecordArchive.Build`'s `completedAtUtc` is the timestamp of both zip entries; a test |
+| 4; R1035 | D3 is ruled: `atUtc` is in the record's clock form |
+| Commits | Subjects as the runbook gives them; signed by the build user's key, as `plan-03`'s Global Constraints say |

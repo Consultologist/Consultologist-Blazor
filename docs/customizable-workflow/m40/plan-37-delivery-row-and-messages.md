@@ -1,14 +1,14 @@
-# specVersion 32 what a delivery records and says: hashes, messages, Sent Items and the PDF's footer Implementation Plan (Milestone 40, area 17, second pull request)
+# specVersion 32 what a delivery records and says: hashes, messages, Sent Items and the PDF's footer Implementation Plan (Milestone 40, area 17b: the second pull request of area 17)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 17 in one plan. The owner ruled its fifteen open points (R729 to R743), and R729 cut the area into three pull requests; this is the second. An independent reviewer, who did not write the draft, then read it against the sources and made its own measurements; its findings are applied, and the owner ruled the nine points it raised (R744 to R752). A second independent reader, who wrote none of it and saw no earlier review, read it on 2026-12-27; its findings are applied, and the owner ruled its points (R859 and R860 for this plan). A third independent reader read it on 2026-12-27 as revised; its findings are applied, each checked against the code first, and the owner ruled its points (R891 and R892 for this plan). The section *Revisions* at the end lists what changed.
+> **Written 2026-12-27 in planning. It is not approved.** A first draft held all of area 17 in one plan. The owner ruled its fifteen open points (R729 to R743), and R729 cut the area into three pull requests; this is the second. An independent reviewer, who did not write the draft, then read it against the sources and made its own measurements; its findings are applied, and the owner ruled the nine points it raised (R744 to R752). A second independent reader, who wrote none of it and saw no earlier review, read it on 2026-12-27; its findings are applied, and the owner ruled its points (R859 and R860 for this plan). A third independent reader read it on 2026-12-27 as revised; its findings are applied, each checked against the code first, and the owner ruled its points (R891 and R892 for this plan). A fourth read followed on 2026-12-28 (R926, R936, R968). A fifth independent reader read it on 2027-01-02; its findings are applied, with R1012. The section *Revisions* at the end lists what changed.
 
 ## Context
 
 Area 17 is the last area of slice 5 (#1609); it is three pull requests (R729). This plan follows `plan-36-publish-rules-and-empty.md` and is followed by `plan-38-grid-tables.md`. It is built on area 16: the log and its `delivery` entry (`plan-33-events-log-and-copy.md`), the release's send and the runner's `TextDeleted` outcome (`plan-34-release.md`), and the log's lines in History (`plan-35-release-and-log-screens.md`); and on `plan-30-record-names.md`, which already respelled the delivery values (R670), so nothing is respelled here.
 
-Its branch is written as `m40-area-17b`, into `m40-build`; the name is not checked against factoryctl. The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
+The build is run by factoryctl into `m40-build`, as area `17b` on branch `m40-area-17b` (R1012: the second plan of an area takes the area's id with a `b`). The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
 
 **What it holds:** `bodyHash` and `attachments` on a delivery row, on each attempt and in a `delivery` log entry (R188, R733 to R735; #1443); what a message names while a deliverable is blocked or held (R190, R738); a failed 32 job's message, sent after the job is final and recorded in the log (R739, R749); sent messages no longer saved to Sent Items (`review-delivery.md`, ruling 5; R736); the job id in every PDF's footer (R189, R737); the hashes shown in History (ruling 15; R742).
 
@@ -22,7 +22,7 @@ Its branch is written as `m40-area-17b`, into `m40-build`; the name is not check
 
 **Tech Stack:** .NET 10, Azure Functions isolated worker, Durable Functions, PDFsharp-MigraDoc 6.2.4, PdfPig 0.1.15 (tests), xUnit, NSubstitute, bUnit. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/review-delivery.md`; `design-32/07-checks-deliverables-delivery.md` §§ 5, 6.3, 9 to 13; `08-record-and-patient-data.md` §§ 7, 8, 9 and 13; `design-rulings.md`, R41, R43, R44, R128, R166, R168, R188 to R190, R331, R332, R670, R683, R706, R719, R720, R722, R728, R729 to R758, R859, R860, R891, R892, R908, R926, R936; `clinician-sentences.md`; `plan-30-record-names.md`, `plan-33-events-log-and-copy.md`, `plan-34-release.md`, `plan-35-release-and-log-screens.md`, `plan-09-locale.md` (the dev rule for jobs in flight), `plan-03-line-endings.md`, `plan-01-scaffold.md`. Also `design-rulings.md`, R968.
+**Spec:** `docs/customizable-workflow/m40/review-delivery.md`; `design-32/07-checks-deliverables-delivery.md` §§ 5, 6.3, 9 to 13; `08-record-and-patient-data.md` §§ 7, 8, 9 and 13; `design-rulings.md`, R41, R43, R44, R128, R166, R168, R188 to R190, R331, R332, R670, R683, R706, R719, R720, R722, R728, R729 to R758, R859, R860, R891, R892, R908, R926, R936; `clinician-sentences.md`; `plan-30-record-names.md`, `plan-33-events-log-and-copy.md`, `plan-34-release.md`, `plan-35-release-and-log-screens.md`, `plan-09-locale.md` (the dev rule for jobs in flight), `plan-03-line-endings.md`, `plan-01-scaffold.md`. Also `design-rulings.md`, R968, R1012.
 
 ## Counted and read for this plan (2026-12-27)
 
@@ -79,7 +79,7 @@ Nothing of 32 exists; every code fact is 31's or shared.
 - **Every task ends green:** `dotnet build Consultologist.sln` and `dotnet test Consultologist.sln --filter "FullyQualifiedName!~Consultologist.Web.E2E.Tests"` pass on the task's last commit, which is pushed. A task that cannot be brought green is a **block**.
 - **Contracts are pushed and not pinned until the switch.** No `[Function]` attribute is added before Task 6; the one activity this plan adds takes its attribute there.
 - **The Web changes only what a ruling allows:** the hashes shown in History (`review-delivery.md`, ruling 15; part 07 § 10; R742), and the log's line for a failed job's message (R749, in `plan-35`'s `EventLog32`).
-- **Fictional inputs only.** No Graph call, no mailbox read, no production read in any test.
+- **Fictional inputs only.** No Graph call, no mailbox read, no production read in any test. Commits are signed by the build user's key and their subjects follow the runbook's; nothing is merged, tagged, released or deployed by the session.
 
 ## The hashes (R188, R733 to R735)
 
@@ -204,6 +204,8 @@ A send's outcome carries what the engine handed to the mail service at that atte
 3. After the switch on dev: delete the dev 32 records written before it and publish the dev packages again (`plan-07-extraction-rows.md`, P37).
 4. After the deploy, on dev: run one fictional 32 job with a document password; check that the PDF's footer holds the job id, that History shows the body's and the attachment's hash, that the SHA-256 of the received file equals the attachment's hash, and that Sent Items is empty. Then make one fictional 32 job fail, and read the message and the log's line.
 5. `AGENTS.md` is a protected path. If its text on telemetry or mail no longer fits after this plan, correcting it is the owner's.
+6. **Before the build, and so first in time:** approve the plan once it is on `main`: `sudo factoryctl add area m40 17b`, then `sudo factoryctl add plan m40 17b <this file's path>`. The id is `17b` (R1012); `add plan` on `17` would replace `plan-36`'s pin.
+7. Create the area's issue (`M40 build, area 17b: what a delivery records and says`, label `m40-area`).
 
 ## Review Focus
 
@@ -212,7 +214,7 @@ A send's outcome carries what the engine handed to the mail service at that atte
 3. **Hashes lost in the case they were ruled for** → `AnAttemptThatTimedOut_StillCarriesItsHashes`; `AnAttemptWhoseActivityNeverAnswered_HasNull`.
 4. **31 and 5 to 30 changed beyond the two things ruled** → `Pdf30GoldenTests`; `V31FrozenTests`; `A31JobsPdf_HasTheFooter_AndNoFrozenFileChanged`; `A31JobsMessageBody_IsByteEqualToTodays`.
 5. **A failed job left not final while mail is down** → `AFailedJob_IsFinal_BeforeItsMessageIsTried`.
-6. **A failed job's message sent twice, or after its documents** → `WhenTheEntrysWriteThrows_TheCatchSendsNothingMore`; `WhenASecondFinalizeThrows_OneMessageWasSent`; `AFaultAfterASendWasAccepted_SendsNoFailedJobMessage_AndWritesNoEntry` (R859); `WhenTheRecordCannotBeSealed_TheEntryIsNotWritten_AndNothingIsSentAgain`; `AFaultAfterOneSendWasAccepted_LeavesThatRowAndItsHashes` (R891: two destinations, the first accepted, the host faults on the second; the first's row is in the recorder with its hashes).
+6. **A failed job's message sent twice, or after its documents** → `WhenTheEntrysWriteThrows_TheCatchSendsNothingMore`; `WhenASecondFinalizeThrows_OneMessageWasSent`; `AFaultAfterASendWasAccepted_SendsNoFailedJobMessage_AndWritesNoEntry` (R859); `WhenTheRecordCannotBeSealed_TheEntryIsNotWritten_AndNothingIsSentAgain`; `AFaultAfterOneSendWasAccepted_LeavesThatRowAndItsHashes` (R891: two destinations, the first accepted, the host faults on the second; the first's row is in the recorder with its hashes). The first four are Task 6's, the fifth Task 3's.
 7. **An email sender who hears nothing** → `ReleasedOnlyToTheEmr_WithABlockedMailDeliverable_SendsTheLinkOnlyMessage` (R860); `ReleasedOnlyToTheEmr_WithNothingWithheld_SendsNothing`; `TheLinkOnlySendAfterARelease_SaysNeitherEveryDeliverableBlocked_NorNoDocumentCouldBeSent` (R892).
 
 ---
@@ -238,10 +240,10 @@ A send's outcome carries what the engine handed to the mail service at that atte
 ### Task 3: The outcome, the row and the entry carry the hashes, behind a parameter
 
 **Files:**
-- Modify: `src/Consultologist.PackageFormat/V32/Run/Delivery.cs` (`DeliverySendOutcome` gains trailing optional `BodyHash`, `Attachments`; `DeliveryAttempt` and `DeliveryRow` gain the same; `ToJson` writes them when `deliveryHashes` is on), `V32/Run/DeliveryRunner.cs` (`Land` copies the accepted attempt's; a destination's rows are written when its result is final, behind `bool rowsAsFinal`, `false` until Task 6), `src/Consultologist.Api/V32/DeliveryChannels.cs` (composes, hashes, then sends inside a `try` that returns `Failed`/`timeout` with the hashes when the bound fired and the host's token did not), `src/Consultologist.Api/V32/DeliverV32Activity.cs` (passes them on, and passes both tokens), `src/Consultologist.Api/V32/DurableDeliveryHost.cs` (`AnySendAccepted`), `plan-34`'s release writer (the entry's two members)
+- Modify: `src/Consultologist.PackageFormat/V32/Run/Delivery.cs` (`DeliverySendOutcome` gains trailing optional `BodyHash`, `Attachments`; `DeliveryAttempt` and `DeliveryRow` gain the same; `ToJson` writes them when `deliveryHashes` is on), `V32/Run/DeliveryRunner.cs` (`Land` copies the accepted attempt's; a destination's rows are written when its result is final, behind `bool rowsAsFinal`, `false` until Task 6), `src/Consultologist.Api/V32/DeliveryChannels.cs` (composes, hashes, then sends inside a `try` that returns `Failed`/`timeout` with the hashes when the bound fired and the host's token did not), `src/Consultologist.Api/V32/DeliverV32Activity.cs` (passes them on, and passes both tokens), `plan-34`'s release writer (the entry's two members). `DurableDeliveryHost.AnySendAccepted` is not built here: Task 4 builds it once, by R936's rule
 - Test: `tests/V32Run/DeliveryRunnerTests.cs`, `tests/V32Engine/DeliveryChannelsTests.cs`, `plan-34`'s release tests (tests added)
 
-- [ ] **Step 1:** Tests: `ASentAttempt_CarriesItsHashes_AndTheRowCopiesThem`; `AFailedAttemptThatComposed_CarriesItsOwn`; `AnAttemptThatTimedOut_StillCarriesItsHashes`; `AStopOfTheHost_IsNotRecordedAsATimeout`; `EachAttemptsAttachmentHash_IsOfTheBytesThatAttemptGaveGraph` (in `DeliveryChannelsTests`: two attempts of one send through the channel on a stub handler; each attempt's hash is the SHA-256 of the attachment bytes in its own request, so the two differ because the bytes do, and neither is of the unencrypted PDF); `WithRowsAsFinalOn_ARowIsWritten_WhenItsDestinationIsFinal_BeforeTheOthersEnd`; `AFaultAfterOneSendWasAccepted_LeavesThatRowAndItsHashes`; `…_WithRowsAsFinalOff_LeavesNone_AsAt31`; `TheHost_SaysASendWasAccepted_OnlyAfterOneWas`; `AnAttemptWhoseActivityNeverAnswered_HasNull`; `AnAttemptWithNoMessage_HasNull`; `AKindWithNoChannel_HasNullOnTheRow`; `ABundle_HasOneAttachment_TheZip`; `NoPassword_IsLinkOnly_WithAnEmptyList`; `TheSendsOutcome_HoldsHashesAndNoText` (the activity's output is serialised and searched for a marker word of the fictional note); `NoLogLine_HoldsAHash` (a capturing logger); `AnOutcomeWrittenBeforeThis_ReadsNull` (replay); `AReleasesDeliveryEntry_CarriesTheSameTwoMembers`; `WithTheParameterOff_TheRowIsAsPlan30LeftIt`. Run: fail.
+- [ ] **Step 1:** Tests: `ASentAttempt_CarriesItsHashes_AndTheRowCopiesThem`; `AFailedAttemptThatComposed_CarriesItsOwn`; `AnAttemptThatTimedOut_StillCarriesItsHashes`; `AStopOfTheHost_IsNotRecordedAsATimeout`; `EachAttemptsAttachmentHash_IsOfTheBytesThatAttemptGaveGraph` (in `DeliveryChannelsTests`: two attempts of one send through the channel on a stub handler; each attempt's hash is the SHA-256 of the attachment bytes in its own request, so the two differ because the bytes do, and neither is of the unencrypted PDF); `WithRowsAsFinalOn_ARowIsWritten_WhenItsDestinationIsFinal_BeforeTheOthersEnd`; `AFaultAfterOneSendWasAccepted_LeavesThatRowAndItsHashes`; `…_WithRowsAsFinalOff_LeavesNone_AsAt31`; `AnAttemptWhoseActivityNeverAnswered_HasNull`; `AnAttemptWithNoMessage_HasNull`; `AKindWithNoChannel_HasNullOnTheRow`; `ABundle_HasOneAttachment_TheZip`; `NoPassword_IsLinkOnly_WithAnEmptyList`; `TheSendsOutcome_HoldsHashesAndNoText` (the activity's output is serialised and searched for a marker word of the fictional note); `NoLogLine_HoldsAHash` (a capturing logger); `AnOutcomeWrittenBeforeThis_ReadsNull` (replay); `AReleasesDeliveryEntry_CarriesTheSameTwoMembers`; `WithTheParameterOff_TheRowIsAsPlan30LeftIt`. Run: fail.
 - [ ] **Step 2:** Implement. Full suite. Commit.
 
 ### Task 4: What a message names, and the failed job's send, written and not wired
@@ -294,7 +296,7 @@ A send's outcome carries what the engine handed to the mail service at that atte
 
 **Earlier plans' tests this task turns:** `plan-30`'s member-list test for a delivery row; `plan-33`'s `event.schema.json` tests (`plan-33` makes no chain golden: "No golden, snapshot or hash changes", its *What moves*); `plan-34`'s `write-release-delivery-v32` tests; `plan-35`'s log-line tests where they pin a `delivery` entry's JSON; the V32 copies of the two contract tests `plan-33` names, if they read the pinned folders.
 
-- [ ] **Step 1:** Write the failing tests: `SendMail_AsksNotToSaveToSentItems` (the request body, on a stub handler); `APdfRenderedWithAJobId_HasTheFooter`, `…WithNoContext_HasNone`; `A31JobsPdf_HasTheFooter_AndNoFrozenFileChanged`; `A31JobsMessageBody_IsByteEqualToTodays`; `AFailedJob_IsFinal_BeforeItsMessageIsTried`, once for each of the four endings; `AFaultAfterAPossibleDelivery_SendsNoFailedMessage_AndWritesNoEntry`; `AFaultAfterASendThatFailedBeforeItComposed_SendsTheMessage`; `TheNewActivity_IsRegisteredOnce`.
+- [ ] **Step 1:** Write the failing tests: `SendMail_AsksNotToSaveToSentItems` (the request body, on a stub handler); `APdfRenderedWithAJobId_HasTheFooter`, `…WithNoContext_HasNone`; `A31JobsPdf_HasTheFooter_AndNoFrozenFileChanged`; `A31JobsMessageBody_IsByteEqualToTodays`; `AFailedJob_IsFinal_BeforeItsMessageIsTried`, once for each of the four endings; `AFaultAfterAPossibleDelivery_SendsNoFailedMessage_AndWritesNoEntry`; `AFaultAfterASendThatFailedBeforeItComposed_SendsTheMessage`; *Review Focus* 6's first four tests (`WhenTheEntrysWriteThrows_TheCatchSendsNothingMore`, `WhenASecondFinalizeThrows_OneMessageWasSent`, `AFaultAfterASendWasAccepted_SendsNoFailedJobMessage_AndWritesNoEntry`, `WhenTheRecordCannotBeSealed_TheEntryIsNotWritten_AndNothingIsSentAgain`), on the orchestrator with its two flags and the write activity's seal; `TheNewActivity_IsRegisteredOnce`.
 - [ ] **Step 2:** Wire, move the pins, regenerate. Read the diff against the list; anything else is a **block**.
 - [ ] **Step 3:** Full build and suite; `.github/scripts/run-e2e.sh`. Open the pull request into `m40-build`. **Its first paragraph says that two changes reach every spec version on deploy: no copy in Sent Items, and a footer on every PDF.**
 
@@ -323,7 +325,6 @@ A send's outcome carries what the engine handed to the mail service at that atte
 - Whether the orchestrator's `catch` can always reach the address in its own input. **Block** if not.
 - What the mailboxes' copy settings are; whether a non-delivery report, the tenant's message trace or a transport rule keeps a copy. These are the owner's.
 - Whether the failed-job wording suits a job stopped by its time limit.
-- Whether 32's alert text can be made with no row key (D15). **Block** if not.
 - Whether any V32 golden holds the order of a recorder's calls, which `rowsAsFinal` changes.
 - How `plan-34`'s release recorder meets a runner that writes rows as each result is final: it is that plan's, and the same runner serves both.
 - `docs/ASYNC_DELIVERY.md` in full; parts 01 and 10 beyond searches.
@@ -384,3 +385,15 @@ Each finding's source was opened before the change.
 | Findings 1 to 5, 7, 12, 13 | `plan-38`'s. Findings 9, 10, 14: `plan-36`'s |
 | Cross-plan pass after the fourth read (2026-12-28) | A fifth failed ending, the model check's, is added by `plan-47` (R941) and named in the table; a release uses its own mark, `plan-34`'s `sendsStarted`; the entry's `delivery` struct is `plan-30`'s `DeliveryRow.DeliveryStruct(RecordNames.As32)` |
 | R968 | R936's cost is ruled to stand: no failed-job message where the one send's activity died before composing anything and the job then faults |
+
+## Revisions (2027-01-02, after the fifth independent read)
+
+Each finding's source was opened before the change; all three held.
+
+| Finding or ruling | Change |
+|---|---|
+| 37-1 | *Review Focus* 6's first four tests are in Task 6's Step 1, by name; the fifth is Task 3's, and *Review Focus* 6 says which task holds each |
+| 37-2 | `AnySendAccepted` is built once, in Task 4, by R936's rule: the host's file and `TheHost_SaysASendWasAccepted_OnlyAfterOneWas` leave Task 3 |
+| 37-3 | The *Not verified* line on an alert with no key is struck: 31's alert is already made without one (D15's alert bullet; read, `Api/V31/OperatorAlerts.cs`) |
+| R1012 | Area `17b`: the title, the branch, the two commands and the issue (Owner actions 6 and 7); commits as `plan-03` words them |
+

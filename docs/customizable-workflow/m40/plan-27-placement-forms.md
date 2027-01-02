@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 14 in one plan. The owner ruled its twelve open points (R650 to R661), and R650 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources and counted the fixtures with its own scripts; its findings are applied, and the three points it left for the owner are ruled (R662 to R664). **A second independent reader, who wrote no plan and saw no earlier review, read it on 2026-12-27; its findings are applied and the owner ruled its points (R850, R851).** **A third independent reader read the plans as revised, on 2026-12-27; its findings for this plan are applied, each after its source was opened.** The section *Revisions* at the end lists what changed.
+> **Written 2026-12-26 in planning. It is not approved.** A first draft held all of area 14 in one plan. The owner ruled its twelve open points (R650 to R661), and R650 cut the area into three pull requests; this is the first. An independent reviewer, who did not write the draft, then read it against the sources and counted the fixtures with its own scripts; its findings are applied, and the three points it left for the owner are ruled (R662 to R664). **A second independent reader, who wrote no plan and saw no earlier review, read it on 2026-12-27; its findings are applied and the owner ruled its points (R850, R851).** **A third independent reader read the plans as revised, on 2026-12-27; its findings for this plan are applied, each after its source was opened.** **It was read again in the fifth read (2027-01-02); that read's findings and R1012 are applied.** The section *Revisions* at the end lists what changed.
 
 ## Context
 
@@ -16,7 +16,7 @@ Area 14 opens slice 5 (#1609). By `milestone-size.md` it is "Placements: parts, 
 
 **Not this area's:** the record's other members at storage 13, an input's `leaves` and the rerun comparison (area 15); review, release, the copy and the log (area 16); delivery (area 17); the two example packages' instructions and deliverables (step 62, slice 6); History's words beyond R662's two lines (Milestone 41, R25).
 
-The build is run by factoryctl as area 14 of build `m40`, into `m40-build`. This plan's branch is written as `m40-area-14`; the name is not checked against factoryctl. The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
+The build is run by factoryctl as area `14` of build `m40`, on branch `m40-area-14`, into `m40-build` (R1012: this is area 14's first plan and keeps the area's id; `plan-28` is area `14b` and `plan-29` area `14c`). The runbook is `docs/customizable-workflow/package-format-v32/BUILD-RUNBOOK.md`; where this plan and its standing rules differ, the runbook wins.
 
 **Goal:** a part and a macro's instruction are each placed by naming the member placed, every agent prompt says its format, and nothing a model is sent changes.
 
@@ -24,7 +24,7 @@ The build is run by factoryctl as area 14 of build `m40`, into `m40-build`. This
 
 **Tech Stack:** .NET 10, xUnit, NSubstitute. No new package.
 
-**Spec:** `docs/customizable-workflow/m40/design-32/06-templates-and-macros.md` §§ 2.5, 4 to 8 and 16.3; `01-files-and-members.md` §§ 7.2 and 12.1; `09-migration-and-switch.md` §§ 4.5, 4.6, 5 and 9.3 (steps 44, 48); `macros-round.md`, M2, M8, M9; `formats.md`, #1546; `design-rulings.md`, R19, R148, R153, R168, R331, R332, R432, R482, R561, R579, R596, R634 as corrected by R651, R650, R661, R877; `plan-26-generated-classifier.md`, `plan-21-formatter.md`, `plan-13-catalogues-and-using.md`, `plan-02-renames.md`.
+**Spec:** `docs/customizable-workflow/m40/design-32/06-templates-and-macros.md` §§ 2.5, 4 to 8 and 16.3; `01-files-and-members.md` §§ 7.2 and 12.1; `09-migration-and-switch.md` §§ 4.5, 4.6, 5 and 9.3 (steps 44, 48); `macros-round.md`, M2, M8, M9; `formats.md`, #1546; `design-rulings.md`, R19, R148, R153, R168, R331, R332, R432, R482, R561, R579, R596, R634 as corrected by R651, R650, R661, R877, R1012; `plan-26-generated-classifier.md`, `plan-21-formatter.md`, `plan-13-catalogues-and-using.md`, `plan-02-renames.md`.
 
 ## Counted and computed for this plan
 
@@ -83,7 +83,8 @@ Counted by the planning scripts (`/home/factory/Projects/M40/scratch-area14/`) a
 | 44 | `"format": "plaintext"` in every agent node's `prompt` and in every `classifier` struct's | 120 nodes |
 | 48 | Each bare `{{ macro.<id> }}` becomes `{{ macro.<id>.instruction }}` and each bare `{{ part.<id> }}` becomes `{{ part.<id>.text }}`, the `~` kept, wherever a template may hold one: a node's body, a part's text, a snippet's body, **and a `classifier` struct's body and its parts' text** | 29 and 14; none in a struct |
 
-- **Where they run:** after `plan-26`'s last step, 53a (its steps run 51, 51a, 47b, 50, 53, 53a; R920), so a struct exists when step 44 looks for it, and before `DerivedStep`.
+- **Where they run (D9):** step 44 directly after `plan-26`'s last step, 53a (its steps run 51, 51a, 47b, 50, 53, 53a; R920), so a struct exists when step 44 looks for it; step 48 directly after 44; and both before `DerivedStep`. When this plan is built nothing of a later plan stands between 48 and `DerivedStep`.
+- **The one order with `plan-29`'s steps is 53a, 44, 48, 45, 49, then 63** (part 09 § 5's block). It is not the order of the numbers: 48 runs before 45. So step 44's neighbours are 53a and 48, and step 48's are 44 and, once `plan-29` is built, 45; `plan-29` places 45 directly after 48 and 49 directly after 45, and step 63 (`plan-36`'s `EmailAndPdfStep`) stands after 49 in that block. No plan stated 44 and 48 against 45 and 49 before the fifth read; this line and `plan-29`'s own are the statement `plan-39`'s order file cites.
 - **A struct is a site because step 51 moves a classifier's body and its parts into it unchanged** (part 09, step 51a; part 06 § 13.2; `plan-26`'s `APart_MayBePlacedInTheBody`), and steps 44 and 48 run after it. No fixture classifier has parts, so the fixtures show nothing there; a production package with one would otherwise be refused for a bare form the rewriter should have named.
 - **Neither writes a notice** (R661). They change nothing a model is sent, and 163 notices on the fixtures would hide the others.
 - **Step 48 does not touch** `macro.<id>.content`, nor a read that is neither form, such as `macro.<id>.fixed_text`: publish refuses that as it does today.
@@ -102,10 +103,11 @@ Counted by the planning scripts (`/home/factory/Projects/M40/scratch-area14/`) a
 | D6 | A macro folder's site stays `macro-folder.<id>` in everything this plan writes. Area 15 renames it with the record's other values. | R195; `plan-07`, *Not here* |
 | D7 | The switch is one task. | R331, R332 |
 | D8 | A stored plan whose agent entry has no `prompt.format` is refused at a job's start, with a draft sentence that says to publish again. | R877; `plan-28`'s rule for `number`; `plan-29` D10 |
+| D9 | Step 44 runs directly after step 53a and step 48 directly after 44, before `DerivedStep`. `plan-29`'s 45 and 49 follow 48: the one order is 53a, 44, 48, 45, 49, 63. | part 09 § 5, the one order; R920; the fifth read (`report-39-42`, finding 39-2) |
 
 ## Owner actions (not tasks)
 
-1. Approve the plan: `sudo factoryctl add plan …` under area 14.
+1. Approve the plan once it is on `main`: `sudo factoryctl add area m40 14`, then `sudo factoryctl add plan m40 14 <this file's path>`. `plan-28` and `plan-29` are areas `14b` and `14c`, each added with its own plan (R1012): `add plan` on `14` for either would replace this plan's pin.
 2. Nothing is needed from the other agent: no agent's version or instructions change.
 3. **After this plan's merge, publish again every 32 package on dev.** A package published before it has no `prompt.format` in its stored `resolve.json` and bare tags in its stored templates, and its next job is refused at the start with a sentence that says so (R877). **Dev is drained before the deploy:** the refusal is made when the plan is read for a run, so a 32 job in flight across the deploy would fail part-way, and not at its start.
 
@@ -131,7 +133,7 @@ Draft sentences (D4): "Node '<id>' places macro '<m>' as `{{ macro.<m> }}`. Writ
 ### Task 2: The reader and the checks, behind a parameter
 
 **Files:**
-- Modify: `src/Consultologist.PackageFormat/V32/SourceParser.Nodes.cs`, `SourceParser.cs` (a macro's struct), `SourceModel.cs`, `Templates/TemplateSyntax.cs`, `Templates/TagRoles.cs`, `Templates/SourceTemplates.Parts.cs`, `SourceTemplates.Macros.cs`, `SourceTemplates.Snippets.cs`, `SourceTemplates.LineEndings.cs`, `Templates/MarkdownLineEndings.cs`, `Templates/BodyComposer.Units.cs`; behind `placementForms`, `false` until Task 4. **Not** `SourceShapes.cs`, `Format/StoredOrder.cs` or `Toolchain.cs`.
+- Modify: `src/Consultologist.PackageFormat/V32/SourceParser.Nodes.cs`, `SourceParser.cs` (a macro's struct), `SourceModel.cs`, `SourcePrompt.cs` (`plan-26`'s record, created in its Task 2; it gains the member `Format`), `Templates/TemplateSyntax.cs`, `Templates/TagRoles.cs`, `Templates/SourceTemplates.Parts.cs`, `SourceTemplates.Macros.cs`, `SourceTemplates.Snippets.cs`, `SourceTemplates.LineEndings.cs`, `Templates/MarkdownLineEndings.cs`, `Templates/BodyComposer.Units.cs`; behind `placementForms`, `false` until Task 4. **Not** `SourceShapes.cs`, `Format/StoredOrder.cs` or `Toolchain.cs`.
 - Create: `src/Consultologist.PackageFormat/V32/Templates/PlacementForms.cs`; `tests/V32Templates/PlacementFormTests.cs`, `PromptFormatTests.cs`
 
 **Interfaces:**
@@ -154,7 +156,7 @@ Draft sentences (D4): "Node '<id>' places macro '<m>' as `{{ macro.<m> }}`. Writ
 
 **Files:** `V32/SourceShapes.cs` and `V32/Format/StoredOrder.cs` (`prompt.format`, first in `prompt`, on a node and in a struct); `V32/Toolchain.cs` (the dialect constant); `ResolveCompiler.Entries.cs` (the entry's `prompt` mirrors the header; a generated classifier's entry takes its struct's); `LockCompiler.cs`; `Run/RunPlan.cs` (D8: an agent entry with no `prompt.format` is refused when the plan is read for a run); `WorkflowPackageMigration31To32.cs` (the two steps wired); `placementForms` on; the pin; goldens, snapshots and conformance; the files of `_forms/` moved into their folders; `tests/Fixtures/V32Placements/_contracts/` deleted.
 
-**The hand-written 32 packages this task edits by hand** (each needs `prompt.format` on every agent node and struct, and each bare form named): `tests/Fixtures/V32/quoted-judgement/` (`plan-17`), `per-leaf/` (`plan-22`), `classifier/` (`plan-23`), `gates/` (`plan-25`), `macro-classifier/` (`plan-26`, which also holds bare macro placements); `plan-25`'s `tests/Fixtures/V32Gates/edge-gated-leaf-unraised/`, a hand-made copy of a fixture on 32's names, where the test that reads it goes through the source reader (not read; listed under *Not verified*); the E2E `Fixtures32.cs`; and every `tests/V32*` test that builds a package with an agent node in code, which the builder converts and lists.
+**The hand-written 32 packages this task edits by hand** (each needs `prompt.format` on every agent node and struct, and each bare form named): `tests/Fixtures/V32/quoted-judgement/` (`plan-17`), `per-leaf/` (`plan-22`), `classifier/` (`plan-23`), `gates/` (`plan-25`), `macro-classifier/` (`plan-26`, which also holds bare macro placements); `plan-25`'s `tests/Fixtures/V32Gates/edge-gated-leaf-unraised/`, a hand-made copy of a fixture on 32's names, which its test reads through V32's source reader as any package is read (`plan-25`, the task that creates it, which names this plan for the edit), so it is edited here; the E2E `Fixtures32.cs`; and every `tests/V32*` test that builds a package with an agent node in code, which the builder converts and lists. **Not edited:** the three packages under `tests/Fixtures/Packages32/` (`lookup-only/`, `findings-only/`, `lookup-and-findings/`), which hold no agent node (`plan-15` D16; `plan-16` D17). If the builder finds an agent node in one, it edits that package and lists it.
 
 **The conformance families that move:** `schemas` (the instances of Task 1); `refusal-packages` (every case with an agent header gains `prompt.format`; the cases that place a part or a macro take the named form; two new cases for the bare forms and one for `inline`); `dialect-goldens` (`part`, `macro-block` and `macro-inline` take the named forms; their expected prompts do not change); `compiled-documents` (`macros` and every document with an agent entry); `stored-form`; `migration-vectors`.
 
@@ -164,7 +166,7 @@ Draft sentences (D4): "Node '<id>' places macro '<m>' as `{{ macro.<m> }}`. Writ
 - The copied 31 tests in `tests/V32Templates/` that write a bare form in a package built in code: the builder converts each and lists them.
 - `plan-13`: `SentBytesTests` **must pass unchanged**. A difference is a **block**.
 
-- [ ] **Step 1:** Failing tests: *Review Focus* 1, 4 and 6 (the stored plan is a `resolve.json` written in the test without `prompt.format`, with a bare tag in a stored template; the run fails at its start with the draft sentence and writes no row); `EveryFixture_PublishesWithTheNamedForms`; `TheDialect_IsVersion2`; `TheLock_NamesDialect2`.
+- [ ] **Step 1:** Failing tests: *Review Focus* 1, 4 and 6 (the stored plan is a `resolve.json` written in the test without `prompt.format`, with a bare tag in a stored template; the run fails at its start with the draft sentence and writes no row); `EveryFixture_PublishesWithTheNamedForms`; `TheDialect_IsVersion2`; `TheLock_NamesDialect2`; `TheStepList_Runs44Then48_DirectlyAfter53a_AndBeforeTheDerivedStep` (D9), beside the earlier plans' step-list tests, each of which stays green.
 - [ ] **Step 2:** Move the pin; edit the two static tables and the constant; turn the parameter on; wire the steps; move the hand edits; edit the hand-written packages. Regenerate, and read the diff. **What moves:** `prompt.format` on every agent node header and entry and in every struct; the text of every file step 48 changed; `toolchain` in every `lock.json`; `sourceHash`, `resolveHash` and `lockHash` of every package. **What must not move:** any `inputHash`, `sentFormatHash`, render, output or deliverable hash; any row; any stub reply. A moved `at` in `escapes` or `runSpots` is listed, not a block. Anything else is a **block**. Export conformance with `CONFORMANCE_EXPORT_V32`, push, re-pin.
 - [ ] **Step 3:** Documents: `package-format-v32/index.md`, `engine-v32.md`. Full suite; `.github/scripts/run-e2e.sh`. Open the pull request into `m40-build`, listing the draft sentences, every converted test, and Owner action 3.
 
@@ -194,7 +196,8 @@ Draft sentences (D4): "Node '<id>' places macro '<m>' as `{{ macro.<m> }}`. Writ
 - **Production packages** were not read: how many hold a bare form in a place the three kinds of template do not cover.
 - **How the V32 composer would treat a bare tag in a stored plan** was not read: no V32 code exists. D8 makes the question moot, since such a plan never reaches the composer.
 - **Whether any 32 package is published on dev** when this plan merges. If none is, Owner action 3 is empty.
-- **Whether `plan-25`'s test of `tests/Fixtures/V32Gates/edge-gated-leaf-unraised/` reads that folder through a reader that refuses a header without `prompt.format`.** If it does, the folder is edited in Task 4 with the others; the builder says which.
+- **Read in the fifth read:** `plan-25`'s test reads `tests/Fixtures/V32Gates/edge-gated-leaf-unraised/` through V32's source reader, so Task 4 edits the folder; the three `Packages32` packages hold no agent node (`plan-15` D16; `plan-16` D17).
+- **The words of D8's start refusal** are the builder's draft (D4). `plan-24` to `plan-30` each draft a sentence that says to publish the package again; whether they become one sentence is for slice 6's review, and nothing here rests on it.
 - Not read in full: parts 02, 03, 05 and 07 of the design; `plan-13`, `plan-17`, `plan-21` and `plan-23`, read by search.
 
 ## Revisions (2026-12-26, after the owner's rulings and the independent review)
@@ -238,3 +241,15 @@ Draft sentences (D4): "Node '<id>' places macro '<m>' as `{{ macro.<m> }}`. Writ
 | Finding 10 | Steps 44 and 48 run after `plan-26`'s last step, 53a, with its order as R920 leaves it |
 | Finding 12 | Owner action 3 says dev is drained before the deploy |
 | Cross-plan pass after the fourth read (2026-12-28) | Citations of other plans by line number are replaced by the decision, task or section they name |
+
+## Revisions (2027-01-02, after the fifth read)
+
+| Source | Change |
+|---|---|
+| R1012 | The area id is `14`, with its branch and the owner's two commands; `plan-28` is `14b` and `plan-29` `14c`. The "not checked against factoryctl" note is gone |
+| Finding 27.1 | `V32/SourcePrompt.cs` is in Task 2's files. Opened: `plan-26`, Task 2 |
+| Finding 27.2 | `edge-gated-leaf-unraised` is edited in Task 4, as `plan-25` says; the *Not verified* line is replaced by the fact |
+| Finding 27.3 | The three `Packages32` packages hold no agent node and are not edited. Opened: `plan-15` D16; `plan-16` D17 |
+| Finding 27.4 | Not applied as a change to the build: D8's sentence stays the builder's draft; the seven drafts of one meaning are noted for slice 6's review |
+| `report-39-42`, finding 39-2 | D9: each step's neighbours in part 09 § 5's one order, 53a, 44, 48, 45, 49, 63, with a step-list test in Task 4. Opened: part 09 § 5's block |
+| `report-04-08`, on a letter or Roman numeral read as a list | Checked, no change: this plan writes no text that it reads back under a Markdig pipeline. Steps 44 and 48 write a member and a tag; the Markdown warning only parses what an author wrote, and has no guard of its own |

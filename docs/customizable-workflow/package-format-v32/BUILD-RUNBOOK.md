@@ -13,7 +13,49 @@ An area is one plan that Tauheed-Elahee approved. Your prompt hands you the plan
 | 00 | the scaffold: 32 exists, and a 31 package raised to 32 behaves exactly as at 31 | 1 (#1605) | It makes the one last edit of 31's code and then freezes it (below). It adds no feature |
 | 01 | the renames and regroupings | 6 (#1610) | Two stages, each with its own proof. Both end before area 02 |
 | 02 | the line-ending switch | 1 (#1605) | It changes every stored hash, on purpose. The snapshot tests are regenerated here for the first time |
-| 03 | the converter | 1 (#1605) | The first plan that sends a file to an outside service. Fictional files only |
+| 03 | file inputs: `mediaTypes`, narrowing and the file value | 1 (#1605) | No outside service is called. The converter is areas 04 and 04b. Fictional files only |
+| 04 | converter, the Word route (`../m40/plan-05-converter-word.md`) | as its plan says | None beyond its plan |
+| 04b | converter, the service route (`../m40/plan-06-converter-service.md`) | as its plan says | The first plan that sends a file to an outside service. Fictional files only, and the checks of the services come first |
+| 05 | extraction rows and the start of storage 13 (`../m40/plan-07-extraction-rows.md`) | as its plan says | None beyond its plan |
+| 05b | `entry.default`, the email door and forms (`../m40/plan-08-entry-and-doors.md`) | as its plan says | None beyond its plan |
+| 06 | locale (`../m40/plan-09-locale.md`) | as its plan says | It adds an account setting and embeds two data files of the package-format contract |
+| 06b | transcripts (`../m40/plan-10-transcripts.md`) | as its plan says | None beyond its plan |
+| 06c | spreadsheet door (`../m40/plan-11-spreadsheets.md`) | as its plan says | None beyond its plan |
+| 06d | image inputs (`../m40/plan-12-images.md`) | as its plan says | None beyond its plan |
+| 07 | catalogues, `using` and one `markdown` (`../m40/plan-13-catalogues-and-using.md`) | as its plan says | None beyond its plan |
+| 07b | "a format is always named" (`../m40/plan-14-formats-always-named.md`) | as its plan says | None beyond its plan |
+| 08 | `retrieve`, and what the two new node kinds share (`../m40/plan-15-retrieve.md`) | as its plan says | None beyond its plan |
+| 08b | `detect` (`../m40/plan-16-detect.md`) | as its plan says | None beyond its plan |
+| 09 | `quoted`, the evidence list and `expect.reads` (`../m40/plan-17-quoted-and-evidence.md`) | as its plan says | None beyond its plan |
+| 10 | the concept fields renamed (step 25) (`../m40/plan-18-concept-fields.md`) | as its plan says | None beyond its plan |
+| 10b | the concept nodes replaced, and no agent with a tool (`../m40/plan-19-concept-nodes-replaced.md`) | as its plan says | None beyond its plan |
+| 11 | the rule language's list operations, and `onEmpty` on a computed value (`../m40/plan-20-list-operations.md`) | as its plan says | None beyond its plan |
+| 11b | the formatter and the one stored form (`../m40/plan-21-formatter.md`) | as its plan says | None beyond its plan |
+| 12 | the record of each leaf (`../m40/plan-22-leaves.md`) | as its plan says | None beyond its plan |
+| 12b | classifiers with a `question`, and a `judgement` that may answer `null` (`../m40/plan-23-classifiers-and-null.md`) | as its plan says | None beyond its plan |
+| 13 | every flow node's own `if`, and the unwrap of a one-child wrapper (`../m40/plan-24-flow-node-if.md`) | as its plan says | None beyond its plan |
+| 13b | the gate publish derives, `alwaysRun`, and why a node was skipped (`../m40/plan-25-derived-gates.md`) | as its plan says | None beyond its plan |
+| 13c | a macro's `classifier` and the classifier publish generates (`../m40/plan-26-generated-classifier.md`) | as its plan says | None beyond its plan |
+| 14 | the named placement forms and the prompt's format (`../m40/plan-27-placement-forms.md`) | as its plan says | None beyond its plan |
+| 14b | placements repeated, nested and numbered (`../m40/plan-28-numbered-placements.md`) | as its plan says | None beyond its plan |
+| 14c | the marker sentences (`../m40/plan-29-marker-sentences.md`) | as its plan says | None beyond its plan |
+| 15 | the record's names and values (`../m40/plan-30-record-names.md`) | as its plan says | None beyond its plan |
+| 15b | what is kept of a value, the author's mark, and telemetry (`../m40/plan-31-kept-values.md`) | as its plan says | None beyond its plan |
+| 15c | the rerun comparison (`../m40/plan-32-rerun-comparison.md`) | as its plan says | None beyond its plan |
+| 16 | the log of events, the recorded copy and the record as a zip (`../m40/plan-33-events-log-and-copy.md`) | as its plan says | None beyond its plan |
+| 16b | the release of a blocked deliverable (`../m40/plan-34-release.md`) | as its plan says | Its first task proves the Durable backend on a throwaway host and **blocks** where no Functions host and storage emulator can be run (Azure Functions Core Tools 4 and Azurite for the build user) |
+| 16c | the screens for release, the recorded copy and the log (`../m40/plan-35-release-and-log-screens.md`) | as its plan says | None beyond its plan |
+| 17 | the publish rules on a check and on a delivery folder, and a deliverable's `onEmpty` (`../m40/plan-36-publish-rules-and-empty.md`) | as its plan says | None beyond its plan |
+| 17b | what a delivery records and says: hashes, messages, Sent Items and the PDF's footer (`../m40/plan-37-delivery-row-and-messages.md`) | as its plan says | None beyond its plan |
+| 17c | documents on `Pipeline32`, with grid tables that never drop or repeat a line (`../m40/plan-38-grid-tables.md`) | as its plan says | Its guard is measured, not proved: a generated document it passes outside the kinds the plan accepts is a **block** |
+| 18 | the migration's last steps and the proof over the fixtures (`../m40/plan-39-last-steps-and-proof.md`) | as its plan says | None beyond its plan |
+| 18b | the bulk publish door (`../m40/plan-40-republish-door.md`) | as its plan says | None beyond its plan |
+| 18c | the list for the sentence review (`../m40/plan-41-sentence-list.md`) | as its plan says | None beyond its plan |
+| 19 | the picker, the record check and the notes (`../m40/plan-42-picker-check-and-notes.md`) | as its plan says | None beyond its plan |
+| 19b | the Web's corpus and proof (`../m40/plan-43-web-corpus-and-proof.md`) | as its plan says | Test-only: it changes no source |
+| 20 | the public pins and the public packages (`../m40/plan-44-public-pins-and-packages.md`) | as its plan says | None beyond its plan |
+| 20b | the wordings and the Profile preview (`../m40/plan-45-wordings-and-profile-preview.md`) | as its plan says | Its Task 2 waits on the sentences sitting; held later, that task is area 20e under a plan of its own |
+| 20d | the refusal below 32 (`../m40/plan-47-refusal-below-32.md`) | as its plan says | Built before area 20c and merged as any area is |
 | 20c | 32 in the compiled-in lists, the contracts and the release document | 6 (#1610) | Built last. Its pull request is a draft and is never merged by the driver. Its contract commits go on a branch of their own, never on `m40-build`. The rules below for this area replace steps 5 and *Other repositories* of this runbook |
 
 ### Area 00
@@ -30,7 +72,7 @@ The renames and regroupings of the names rounds, with the rewriter steps that ma
 
 ### Area 03
 
-The converter that turns an uploaded document into block Markdown. Its plan names the checks of the outside services that come first. Every file a test or a check sends anywhere is a fictional one made for the purpose.
+File inputs: a `document` input, `mediaTypes`, narrowing and the value a file has. It is not the converter and calls no outside service; the converter that turns an uploaded document into block Markdown is areas 04 and 04b, whose plans name the checks of the outside services that come first. Every file a test uses is a fictional one made for the purpose.
 
 ## Names
 
@@ -113,7 +155,9 @@ The plan that turns 32 on. It is written into this table before its plan is appr
 - **The pull request is opened as a draft and stays one.** The driver never merges it. Tauheed-Elahee merges it by hand during the production switch.
 - **The contract commits go on a new branch of each content repository,** made from that repository's `m40-build`, and are opened there as draft pull requests. Nothing of this area is pushed to a content repository's `m40-build`. The engine's pins move to those commits on this area's branch only, so the driver's pin rule refuses the merge; that refusal is meant.
 - **No other area waits for it.** Area 20d is built before it and merged as any area is. The unattended build has ended when every other approved area is merged, with this one open.
-- **A rebase of this area's branch** on a later `m40-build` is made by a build session Tauheed-Elahee starts, which runs the three verifications again. It is never made by hand at the switch.
+- **Once built, the session labels the area's issue `needs-decision`,** which here means "built, waiting for the switch" and not a block.
+- **Where the switch's step 3 is already done, Task 1's contract branches start from the commit the engine pins on each contract's `main`,** not from its `m40-build`.
+- **A later `m40-build` is brought into this area's branch by a merge,** never a rebase: a rebase needs a force push, which the area branches' ruleset refuses. The same session merges each contract's `m40-build` (or its `main`, after step 3) into Task 1's contract branches and moves the pins in the merge commit. The merge is made by a build session Tauheed-Elahee starts, which runs the three verifications again. It is never made by hand at the switch.
 
 Where this section and the plan differ from the rest of this runbook, this section and the plan rule.
 

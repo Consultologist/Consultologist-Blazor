@@ -89,8 +89,13 @@ agent's format is never inline" (`formats.md`, #1426).
   `sentence_number`, none `null` and `codes` possibly `[]`; `span.text` is `plaintext`. A
   relation has `kind` and `members`, each `{ finding, role }`, with `finding` the 1-based
   position in `findings`, and `role` the service's word in snake_case. The enums are the service's known values in snake_case (36 categories,
-  21 relation kinds, and 5, 3, 2 and 3 values for the four assertions), fixed for the detector's
-  pinned model version; a value outside them is an invalid reply. The service's `name` and
+  and 5, 3, 2 and 3 values for the four assertions), fixed for the detector's
+  pinned model version; a value outside them is an invalid reply. **Changed 2027-01-02
+  (R1027):** a relation's `kind` and a member's `role` are open, the service's word in
+  snake_case held to the id pattern only: Microsoft's reference lists 37 kinds and lacks one
+  the recordings hold, and publishes no list of roles ("21 relation kinds" as first written;
+  `detector-lists.md` holds the lists). A text of white space only is not sent to the
+  detector and gives empty findings and relations (R1019). The service's `name` and
   `confidenceScore` are not carried; the titles
   are written with the file in slice 2 (`design-rulings.md`, R234).
 
@@ -248,6 +253,11 @@ and `mailto`, and a single line ending not a break (`input-kinds.md`, § Text fo
   cell pipes, and also outside a cell's leading list marker and a trailing hard-break
   backslash (R872; `../plan-38-grid-tables.md` holds the definition). A dropped cell that
   held only a list marker is not seen. Words missed text made only of symbols, such as a cell holding "↑↑" (measured).
+  **Replaced 2027-01-02** (R1051 to R1053, after five reads each found documents the
+  pattern passed): the guard no longer holds a pattern on the source. It compares the words of
+  the two renderings, grid tables on and off, in order; a row with a lone `+` at a column of the
+  rule after an empty cell turns grid tables off; `../plan-38-grid-tables.md` holds the
+  definition and what was measured. What follows is the history of the pattern.
   **Changed 2026-12-27** (R889): the guard takes a lone `+` at a remembered column out only
   on a line that also holds a rule segment. Under R857's first wording it took such a `+`
   out of both sides, so a row `| K   + Mg  |` lost its `+` and the guard said "safe"; the
@@ -967,8 +977,10 @@ list it; whether anyone uses the extra kinds still needs the production store
   (`input-kinds.md`, § The locale). The member is `locale`: one of the supported locales as a
   string, or `null`. `null` means the package fixes none, and the account's locale applies
   (`open-decisions-proposals.md`, E2; part 01 § 4).
-- **The supported locales are a closed list,** `en-CA` and `fr-CA` at first, with pinned ICU data
-  in `lock.json` and golden outputs for each locale (`input-kinds.md`, § The locale).
+- **The supported locales are a closed list,** `en-CA` and `fr-CA` at first, with golden
+  outputs for each locale (`input-kinds.md`, § The locale). Each locale's names and patterns are
+  two data files in the contract, from which the engine builds its culture; the output does not
+  depend on the machine's ICU, and `lock.json` gains no member for the locale (R424, R431).
 - **A job from email has no locale of its own:** the locale is an account setting
   (`package-questions.md`, "Not questions after all").
 - **The migration writes `"locale": "en-CA"`** in a migrated package's manifest

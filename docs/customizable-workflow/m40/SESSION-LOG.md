@@ -1872,8 +1872,8 @@ with fictional text or files: 256 to the stand-in model (32, 144, 80), 30 for th
 extraction check, 25 to the detector. Nothing was created in Azure. No third independent
 read has been made of the plans as revised after the second read. Scratch folders added
 outside the repository: `scratch-second-read`, `scratch-detector-recordings` (it holds the
-detector's unchanged answers, which never enter the repository). The rulings run from R1 to R1010. **All forty-seven
-plans are written (01 to 47), none approved.** Drafts and reviewers' scripts are in scratch
+detector's unchanged answers, which never enter the repository). The rulings run from R1 to R1056. **All forty-seven
+plans are written (01 to 47); 01 to 03 are ruled ready (R993) and 04 to 47 since (R1055, 2027-01-02); none is pinned.** Drafts and reviewers' scripts are in scratch
 folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and the
 `scratch-area…` folders).
 
@@ -2040,6 +2040,56 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   the two printed rulesets, squash merging and the interaction limits. The follow-up is appended
   to `message-secrets-and-environments.md`. The other agent's first pull came before
   `5a92d601` was pushed; #1641's first merge call was refused while `test` ran, and was retried.
+- **The fifth read of plans 04 to 47** (2027-01-02, on the owner's word, with the
+  writing-plans skill as its measure). Eleven readers, read only; reports in
+  `/home/factory/Projects/M40/scratch-fifth-read/` (most readers could not write their own
+  file, and the agent saved each from the reader's output). Verdicts: plan 25 ready; 33 ready
+  with corrections; 06, 08, 09, 16, 17, 30, 34, 38, 43 and 46 not ready. The fourth read's
+  corrections hold in plans 20, 39 and 47; plan 38's guard fails again (eight new documents);
+  plan 34's table holds but its mark is not read back by default; plan 46's step 35 would
+  delete 32's text writer and its step 6 needs a force push. The agent checked nine findings
+  against the source (listed above R1011). **R1011 to R1017** rule the first round (plans 04
+  to 12, and R1006 corrected: the contract repositories publish on a merge to `main`);
+  **R1018 to R1026** the second (plans 13 to 22). Done on them so far: the runbook's area 03,
+  the config's comment and the 32 index say file inputs (R1013); four revisers applied every
+  finding of plans 04 to 12, each checked against the code first, none refused; the agent made
+  the names agree across the nine plans and corrected two design passages on ICU data (R424,
+  R431). Area ids now: 04b (plan 06), 05b (08), 06b, 06c, 06d (10, 11, 12). **Found while
+  carrying out R1018:** Microsoft's reference lists 37 relation kinds and not
+  `BodySiteOfExamination`, which the recordings hold, and publishes no list of roles; put to
+  the owner (kinds and roles open, categories and assertions closed) and not yet answered.
+  **R1027 to R1048** followed in three more rounds (the detector's open kinds and roles;
+  plans 23 to 34; plans 35 to 47; plan 38 held; the clock exception; area `20e`). Twenty-one
+  revisers in all applied every finding of plans 04 to 47 but plan 38's guard, each checked
+  against the source first, none refused. Area ids (R1012): 04b, 05b, 06, 06b to 06d, 07, 07b,
+  08, 08b, 09, 10, 10b, 11, 11b, 12, 12b, 13, 13b, 13c, 14, 14b, 14c, 15, 15b, 15c, 16, 16b,
+  16c, 17, 17b, 17c, 18, 18b, 18c, 19, 19b, 20, 20b, 20c, 20d for plans 06 to 47 in order
+  (plans 04 and 05 are 03 and 04; 20e if the sitting is late, R1048). Written by the agent:
+  `detector-lists.md`; `message-switch-questions.md` (three questions for the other agent, not
+  forwarded); the runbook's area 03 and "Area 20c" (merge, not rebase), on the owner's word;
+  design corrections in parts 02, 04, 08 and 09 (ICU data; relation kinds; the events' clock
+  form; the one order without step 47; step 35). `message-judgement-version-2.md` brought to
+  R1022. **The corrections were then verified** (six verifiers over the day's diffs, then one
+  second pass over the last hand edits): 30 plans held as corrected; small fixes were made in
+  plans 04, 06, 10, 16, 22, 23, 24, 29, 31, 33, 39, 43, 45 and 46 (mostly a ruling made after
+  the plan was revised, and two sentences the agent's own hand edits had broken); **R1049**
+  (a question's snippets are not in the numbered list) and **R1050** (`DecidedAtUtc` fixed
+  with the created time) came from it. **Plan 38** (R1046): the study ran 150,000 generated
+  documents under Markdig 0.41.3 and 1.8.0; **R1051 to R1053** replace the pattern with a
+  check on the order of the words, refuse a lone `+` after an empty cell, and accept the
+  mark-only cancels. The plan's guard section was rewritten, and a reader who saw none of the
+  study's code built the guard from the plan's text alone: 0 differences on the 150,000 stored
+  documents and the 101 hand files; five sentences that left it a choice were made exact.
+  Nothing shows the guard safe; not run: real text, the PDF writer, the browser, `\r\n`
+  beyond a few documents. Every scratch folder of the day is under
+  `/home/factory/Projects/M40/scratch-fifth-read/`. **R1054 to R1056** end it: plan 38's three points; **plans 04 to 47
+  ruled ready to approve** (none is pinned; each is pinned by the owner a few areas ahead of the
+  build); the build runbook's rows for areas 04 to 20d and three points in "Area 20c", written
+  by the agent on the owner's word. The titles of plans 11, 12, 23, 28, 29, 40 and 41 now carry
+  their area ids. **Still open:** part 02 § 1.4's "pinned in `lock.json`" is unchecked against R277. **For the
+  owner on the server, before area 16b:** Azure Functions Core Tools 4 and Azurite for
+  `factory-build-1` (R1033). **For the sitting:** R839's first candidate names the package,
+  against R973; plan 35's line shows after every release until the next read.
 - **Waiting on the owner:** forwarding `message-secrets-and-environments.md` (both parts), and
   the changes of R1004 to R1010 before `run`; plan 01's list, from its third step: the install on factoryctl 0.5.0 in
   `setup`'s order with `doctor` until every row passes,
@@ -2052,8 +2102,9 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   too).
 - **Messages still to go:** `message-synonym-words.md` item 6 (in which language the
   description matching `pt.term` is; asked, not answered; blocks nothing);
-  `message-judgement-version-2.md`, sent only once plan 17 is approved and its contracts
-  task has pushed the file; `message-judgement-version-3.md` item 3, only on the owner's
+  `message-judgement-version-2.md`, sent only once plan 17 is approved and area 09's pull
+  request is merged into `m40-build` (R1022; it was "once its contracts task has pushed the
+  file"); `message-judgement-version-3.md` item 3, only on the owner's
   word once area 12's contracts are merged.
 - **Ruled after a reply from the other agent:** who republishes the third package in use
   (R780); how the one account's own 31 package reaches 32 (R820). Plan 44's first task

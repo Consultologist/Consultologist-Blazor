@@ -11,7 +11,7 @@ Area 10 closes slice 2's content work (#1606). It is two pull requests (R552), b
 | Pull request | Plan | Holds |
 |---|---|---|
 | **first** | **this plan** | rewriter step 25: `concept_list`'s two fields renamed; the id pattern held on every format; `terms_subset` version 2.0.0 |
-| second | `plan-19-concept-nodes-replaced.md` | the 22 concept nodes replaced by hand; the lookup by ids; `text_writer` without its tool; `concept_extraction` dropped; no agent with a tool at 32 |
+| second, area `10b` (R1012) | `plan-19-concept-nodes-replaced.md` | the 22 concept nodes replaced by hand; the lookup by ids; `text_writer` without its tool; `concept_extraction` dropped; no agent with a tool at 32 |
 
 This plan changes names only. Every concept node is still an agent node answered by `concept_extraction`, with its tool, when this plan is done.
 
@@ -41,8 +41,8 @@ The build is run by factoryctl as area 10 of build `m40`, on branch `m40-area-10
 | Thing | After area 11 | After this plan | Ruling |
 |---|---|---|---|
 | `concept_list`'s fields `isSnomedConcept`, `isActive` | camelCase, in `agents/v32/formats/concept_list.json` | `is_snomed_concept`, `is_active`; the other five members unchanged; `type` stays a string that is never `null` | `names.md`, ruling 23; R235, R317 |
-| A read of either field in a package | none in the 25 fixtures' own files (counted twice) | rewritten by step 25, with one notice for each package it changed | `names.md`, ruling 18 |
-| The two names inside a stored test's values | two snapshots hold them: `general` and `example-two-documents` (counted) | rewritten by step 25 | D2 |
+| A read of either field in a package | none in the 25 fixtures' own files (counted twice) | rewritten by step 25, with one notice for each package in which it renamed a read | `names.md`, ruling 18 |
+| The two names inside a stored test's values | two snapshots hold them: `general` and `example-two-documents` (counted) | rewritten by step 25, with no notice | D2 |
 | The built-in renderers `concept_bullets`, `concept_context` | read `c.isSnomedConcept`, `c.isActive` | read the new names; their hashes move | R317 |
 | The operation `terms_subset` | version `1.0.0`; reads both fields in code (the copy of `V31/JsonLogicFunctions.cs:474`) | reads the new names; version `2.0.0` | R317, R559 |
 | The id pattern on a registry or catalogue format's fields | exempt (the copy of `V31/FormatDialect.cs:309`) | held; the exemption is gone | `names.md`, ruling 23; #1523 |
@@ -60,7 +60,7 @@ A hash outside these two classes that moves is a **block**.
 | A, by the rename | `concept_list`'s `typeHash`, `sentFormatHash` and `formatHash`; the two renderers' hashes; the `outputHash` of every concept row and of every row whose text a concept renderer wrote; `resolveHash` and `lockHash` of every package that names `concept_list` or places a concept renderer | the five packages with concept nodes, and any other that places a renderer |
 | B, by the catalogue's version | the agents catalogue has one version, a format's `$id` carries it (as `check-v31.py:62` checks at 31), and every `lock.json` pins `agents@<version>`. The version moves with this push, as with every push of the agents repository since plan-13. So what plan-13's and plan-15's switches moved for the version alone moves again: at least every package's `lockHash` | all 22 published fixtures |
 
-**`sent-before.json` (plan-13, D13) holds some of class A.** It records, for all 120 fixture agent nodes, every prompt's `inputHash`, every `sentFormatHash` and every render, output and deliverable hash. Here the 22 concept nodes' `sentFormatHash` and `outputHash` move (their stub values take the new names), and so does the output hash of any row downstream whose value holds a concept. Task 3 replaces those entries and the pull request lists them. No prompt's `inputHash` and no render hash is expected to move, since the renderers print a concept's values and never a field's name: one that moves is a **block**. `SentBytesTests` must pass with every other entry untouched.
+**`sent-before.json` (plan-13, D13) holds some of class A.** It records, for every agent node of the 22 fixtures that publish, every prompt's `inputHash`, every `sentFormatHash` and every render, output and deliverable hash. Here the 22 concept nodes' `sentFormatHash` and `outputHash` move (their stub values take the new names), and so does the output hash of any row downstream whose value holds a concept. Task 3 replaces those entries and the pull request lists them. No prompt's `inputHash` and no render hash is expected to move, since the renderers print a concept's values and never a field's name: one that moves is a **block**. `SentBytesTests` must pass with every other entry untouched.
 
 `Step25HashesTests` pins class A by name. For class B the builder reads the diff of the last switch that moved only the version, lists the same members in the pull request, and the test holds that nothing outside A and B moved.
 
@@ -73,7 +73,7 @@ A hash outside these two classes that moves is a **block**.
 | # | Decision | Source |
 |---|---|---|
 | D1 | One switch (Task 3). Contracts are pushed and not pinned first (Task 1); step 25 is written and not wired (Task 2). | R331, R332 |
-| D2 | Step 25 rewrites a read of `isSnomedConcept` or `isActive` on a value whose format is `concept_list`, in rules and templates, and the two names as keys inside a stored test's `outputs` under a row whose format is `concept_list`. It writes one notice for each package it changed, and none otherwise. It is mechanical. It runs by number, before step 39. On the 25 fixtures it changes no package file and two snapshots. | `names.md`, rulings 18 and 23; R317 |
+| D2 | Step 25 rewrites a read of `isSnomedConcept` or `isActive` on a value whose format is `concept_list`, in rules and templates, and the two names as keys inside a stored test's `outputs` under a row whose format is `concept_list`. It writes one notice for each package in which it renamed a read in a rule or a template, and none for a package in which only a stored test's values changed; so it writes none on the fixtures. It is mechanical. It runs after step 60a and before step 35, its place in the one order of part 09 § 5 (25 before 39 is fixed there; its place against 5, 60a and the 35s is by number, R962), held by a test. On the 25 fixtures it changes no package file and two snapshots. | `names.md`, rulings 18 and 23; R317 |
 | D3 | The hashes that move are the two classes above, and no other. | R317; finding 7 |
 | D4 | The exemption goes in `V32/FormatDialect.cs`. Every built-in and catalogue format must then pass the id pattern. One that does not is a **block**, since no ruling renames it; planning found none. | `names.md`, ruling 23 |
 | D5 | `terms_subset` is `2.0.0` in `v32/constants.json`. A package lists the operation in `requires.operations` with that version, as it lists `1.0.0` today. The operation treats a concept that has the old names as invalid for its format, as any value that does not fit. | R559 |
@@ -99,7 +99,7 @@ A hash outside these two classes that moves is a **block**.
 ### Task 1: The contracts, pushed and not pinned
 
 **Files (submodules, on their `m40-build`):**
-- `external/consultologist-agents/agents/v32/formats/concept_list.json` (the two renames in `required` and `properties`); the catalogue's version, in the three catalogue files and every format's `$id`, as the repository's own release step writes it
+- `external/consultologist-agents/agents/v32/formats/concept_list.json` (the two renames in `required` and `properties`); the catalogue's version, in every catalogue file of `agents/v32/` (four after area 08: `agents.json`, `models.json`, `services.json`, `detectors.json`) and every format's `$id`, as the repository's own release step writes it
 - `external/consultologist-package-format/v32/renderers/concept_bullets.md`, `concept_context.md`
 - `v32/constants.json` (`terms_subset` `2.0.0`); `v32/sentences.json` (D7's notice)
 - `v32/conformance/`: the 31 files that hold either name: `renderer-goldens` 24, `compiled-documents` 4, `dialect-goldens` 1, `null-vectors` 1, `operation-goldens` 1
@@ -117,14 +117,14 @@ A hash outside these two classes that moves is a **block**.
 **Interfaces:**
 - Produces: `ConceptFieldsStep : IRewriterStep`, number `"25"`, not in the rewriter's list of steps.
 
-- [ ] **Step 1:** Tests, on packages written inline: `Step25_RewritesARead_InARule_AndInATemplate`; `Step25_RewritesARead_InsideAListOperation` (`item.value.isActive` over `node.x.value.concepts`); `Step25_LeavesAFieldOfThatName_OnAnotherFormat`; `Step25_RewritesAStoredTestsValues_UnderAConceptRowOnly`; `Step25_WritesOneNotice_ForAPackageItChanged_AndNoneOtherwise`; `Step25_RunTwice_ChangesNothingTheSecondTime`. Run: fail.
+- [ ] **Step 1:** Tests, on packages written inline: `Step25_RewritesARead_InARule_AndInATemplate`; `Step25_RewritesARead_InsideAListOperation` (`item.value.isActive` over `node.x.value.concepts`); `Step25_LeavesAFieldOfThatName_OnAnotherFormat`; `Step25_RewritesAStoredTestsValues_UnderAConceptRowOnly`; `Step25_WritesOneNotice_ForAPackageWhoseReadsItRenamed_AndNoneForAStoredTestAlone`; `Step25_RunTwice_ChangesNothingTheSecondTime`. Run: fail.
 - [ ] **Step 2:** Implement. Full suite. Commit and push.
 
 ### Task 3: The switch
 
 **Files:**
-- Modify: `V32/JsonLogicFunctions.cs` (`terms_subset` reads `is_snomed_concept` and `is_active`), `V32/JsonLogicOperations.cs` (`terms_subset`'s `Version` becomes `2.0.0`: since `plan-20-list-operations.md`, D11, which is built before this plan, each operation holds its own version there and the four places that write a version read it), `V32/ExpressionChecker.Operations.cs` (only if it names a field), `V32/FormatDialect.cs` (D4), `WorkflowPackageMigration31To32.cs` (step 25 in its place by number); the two pins
-- Modify, tests: the copies of the test files that hold a concept value inline, about twelve, found by `grep -rln "isSnomedConcept\|isActive" tests/V32*` (`tests/V32Logic/JsonLogicFunctionsTests.cs` among them); the 24 files of `tests/V32Templates/Golden/renderer-goldens/`; `tests/V32BuiltInRenderersTests.cs`; every V32 golden and the 22 snapshots, regenerated; `tests/V32Catalogue/sent-before.json` (the concept nodes' entries)
+- Modify: `V32/JsonLogicFunctions.cs` (`terms_subset` reads `is_snomed_concept` and `is_active`), `V32/JsonLogicOperations.cs` (`terms_subset`'s `Version` becomes `2.0.0`: since `plan-20-list-operations.md`, D11, which is built before this plan, each operation holds its own version there and the four places that write a version read it), `V32/ExpressionChecker.Operations.cs` (only if it names a field), `V32/FormatDialect.cs` (D4), `WorkflowPackageMigration31To32.cs` (step 25 after 60a and before 35, D2); the two pins
+- Modify, tests: the copies of the test files that hold a concept value inline, about twelve, found by `grep -rln "isSnomedConcept\|isActive" tests/V32*` (`tests/V32Logic/JsonLogicFunctionsTests.cs` among them); the 24 files of `tests/V32Templates/Golden/renderer-goldens/`; the one file under `tests/V32Templates/Golden/dialect-goldens/pipe-renderer/` (`scope.json`), which holds the old names as a test's input and is edited by hand, not regenerated; `tests/V32BuiltInRenderersTests.cs`; every V32 golden and the 22 snapshots, regenerated; `tests/V32Catalogue/sent-before.json` (the concept nodes' entries)
 - Create: `tests/V32Types/Step25HashesTests.cs`
 
 **Earlier plans' tests this task turns, each changed here:**
@@ -132,9 +132,9 @@ A hash outside these two classes that moves is a **block**.
 - `tests/V32ContractsTests.cs`: the operations' versions (`terms_subset`), and the catalogue's version.
 - Any V32 golden test that pins a `lock.json` or a concept row, by regeneration.
 - Plan-13's `SentBytesTests`: the entries of `tests/V32Catalogue/sent-before.json` named under *What moves at the switch* are replaced; every other entry is untouched.
-- `tests/V32Migration` tests that count the rewriter's steps or its report lines (plans 02 to 17 add one each): one more step, and no report line on the fixtures.
+- `tests/V32Migration` tests that count the rewriter's steps or its report lines (plans 02 to 17, 20 and 21 add theirs, area 11 being built before this plan): one more step, and no report line and no notice on the fixtures (D2).
 
-- [ ] **Step 1:** Write the failing tests: `TermsSubset_ReadsTheNewNames`; `TermsSubset_GivenAConceptWithTheOldNames_FailsAsAnInvalidValue`; `TermsSubset_IsVersion2_InRequires`; `ARegistryOrCatalogueFormatsField_IsHeldToTheIdPattern`; `NoV32ContractFile_HoldsAnOldConceptFieldName` (the definitions folder left out, with the reason in the test; the second plan removes the exemption); `SentBytesTests_OnlyTheConceptNodesEntries_Moved`; `TheSharedConceptRenderers_KeepTheOldNames`; `Step25_OnTheFixtures_ChangesNoPackageFile_AndTwoSnapshots`; `Step25HashesTests.ClassA_Moves`, `…NothingOutsideTheTwoClasses_Moves`; `NoFileThisPlanAdds_HoldsAnIdThatPassesTheCheckDigit`.
+- [ ] **Step 1:** Write the failing tests: `TermsSubset_ReadsTheNewNames`; `TermsSubset_GivenAConceptWithTheOldNames_FailsAsAnInvalidValue`; `TermsSubset_IsVersion2_InRequires`; `ARegistryOrCatalogueFormatsField_IsHeldToTheIdPattern`; `NoV32ContractFile_HoldsAnOldConceptFieldName` (the definitions folder left out, with the reason in the test; the second plan removes the exemption); `SentBytesTests_OnlyTheConceptNodesEntries_Moved`; `TheSharedConceptRenderers_KeepTheOldNames`; `Step25_OnTheFixtures_ChangesNoPackageFile_AndTwoSnapshots_AndWritesNoNotice`; `TheStepList_Runs25_After60a_AndBefore35`, in `tests/V32Renames/RewriterTests.ConceptFields.cs`; `Step25HashesTests.ClassA_Moves`, `…NothingOutsideTheTwoClasses_Moves`; `NoFileThisPlanAdds_HoldsAnIdThatPassesTheCheckDigit`.
 - [ ] **Step 2:** Move the pins. Make the three engine changes; wire the step; convert the inline packages (D6). Build.
 - [ ] **Step 3:** Regenerate goldens with `GOLDEN_UPDATE_V32=1` and the snapshots with the snapshot script; export conformance with `CONFORMANCE_EXPORT_V32`, push, re-pin. Read the diff against D3's two classes. A hash outside them is a **block**. Replace the concept nodes' entries in `sent-before.json` from the regenerated run; a prompt's `inputHash` or a render hash that differs is a **block**.
 - [ ] **Step 4:** Full suite. Commit and push.
@@ -194,3 +194,12 @@ The second reviewer read `plan-19-concept-nodes-replaced.md` with this plan besi
 | Source | Change |
 |---|---|
 | The fourth read of area 11 (names that cross plans) | Task 3's files gain `V32/JsonLogicOperations.cs`, where `plan-20` D11 puts each operation's version; `constants.json` alone would leave the engine giving `1.0.0` |
+
+## Revisions (2027-01-02, the fifth read)
+
+| Source | Change |
+|---|---|
+| The fifth read, finding 18-1 | D2: a notice only for a package whose reads were renamed, none for a stored test alone, so none on the fixtures; the test renamed |
+| Findings 18-2 to 18-5 | Four catalogue files; plans 20 and 21 among the earlier step tests; the `pipe-renderer` input named; `sent-before.json` holds the 22 fixtures that publish |
+| Finding 18-6; the fifth read of plan 39, outside its group | Step 25's place is after 60a and before 35, with a test of the step list |
+| R1012 | This plan stays area `10`; the second pull request is area `10b` |

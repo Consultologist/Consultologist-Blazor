@@ -28,7 +28,7 @@ area builds, and the difference is recorded in the area's pull request.
 1. **The scaffold:** 32 exists, and a 31 package raised to 32 behaves exactly as at 31.
 2. **The renames and regroupings,** in two stages, each with its own proof.
 3. **The line-ending switch.**
-4. **The converter,** then the locale, then the rest of the six slices.
+4. **File inputs** (area 03), then the converter (areas 04 and 04b), then the locale, then the rest of the six slices.
 
 The order is the owner's (`../m40/migration-round.md`, A16 and A17). An area is added to the
 build when its plan is approved.
