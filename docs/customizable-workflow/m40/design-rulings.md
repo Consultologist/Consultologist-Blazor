@@ -6938,3 +6938,48 @@ describes all three stages as Milestone 41's; #1402 is in Milestone 44; plan 25 
 
 Kept open inside the issues: whether 32 node rows carry a general `reads` member (#1414); no
 32 job has been tried in the Web yet.
+
+### Secrets, environments and interaction limits before `run`, ruled 2027-01-02 (R1004 to R1007)
+
+Asked by the other agent's read of `doctor m40` and of the repository's settings (2027-01-02,
+read only; forwarded by the owner): `Consultologist-Blazor` has five repository-level secrets
+(the two Static Web Apps' deployment tokens and the engine deploy identity's three Azure
+sign-in ids); its six environments have no deployment rule and hold no secret, but the engine's
+production deploy and the three registries' publishes sign in to Azure through federated
+credentials trusting the environments `production` and `registry`; interaction limits are off.
+Read by the agent: factoryctl's `06-safety.md` § 2 and § 8, `07-build-server.md` (the GitHub
+settings table), `04-commands.md` (`doctor`'s `secrets` and `environments` rows; `run`'s
+checks, which hold neither), and the other agent's read of the workflows in
+`other-agent-replies-2026-12-28.md`. The agent did not open `.github/`. Found: `run` does not
+refuse on either row; the Web's workflow runs only for `main` and pull requests into `main`, so a
+session reaches its token only by opening a pull request into `main`; a session cannot add or
+change a workflow file, create a release, dispatch a workflow, or (with the tag ruleset `run`
+requires) push a tag, so the federated route is already closed by other layers; an environment's
+tag-pattern rule passes `doctor` once its repository has the tag ruleset on all tags with no
+bypass, which `setup` prints for every repository.
+
+- **R1004. The two Static Web App deployment tokens move to one environment, `web-production`,
+  allowed only from `main`,** named only by the production upload jobs. Pull request previews
+  into `main` stop for the build; area pull requests never had them, and planning's are docs
+  only. Bringing previews back is a question for after Milestone 40. Basis: the agent's
+  judgement; that Azure offers no preview-only token is the agent's understanding, not checked.
+- **R1005. The three Azure sign-in ids become repository variables** (`vars.…` in place of
+  `secrets.…`), so no repository-level secret is left. They sign in to nothing on their own, and
+  the repository is public, so they become readable there; the guard is R1006's rule on each
+  federated credential's environment. Basis: the agent's judgement.
+- **R1006. Deployment rules on the environments trusted by sign-in:** `production` allows `main`
+  (a dispatch) and the tag pattern `v*` (a release); each content repository's `registry` allows
+  the tag pattern `*-v*`. `dev` and `sweep` stay as they are (they reach only dev and preview
+  resources, and the dev deploy for 32 is dispatched from `m40-build`). The other agent checks
+  the patterns against the triggers before the owner applies them. A release or publish during
+  the build needs the tag ruleset switched off briefly by the owner, and on again. Basis: read
+  for what `doctor` accepts; the patterns the agent's judgement from the other agent's read.
+- **R1007. Interaction limits on `Consultologist-Blazor` are set to `collaborators_only` for six
+  months** (factoryctl's A8; `doctor` warns a month before they end), and the other agent's
+  point 2 goes to the factoryctl agent as a suggestion for `doctor`: an environment with no
+  secret can still be the key to a cloud sign-in. Not urgent: sessions cannot reach it today.
+  Basis: read for A8; passing it on the agent's judgement.
+
+The changes are to `.github/workflows/` and to the repositories' settings: the owner's by hand,
+or the other agent's on the owner's word. The planning agent makes none of them
+(`message-secrets-and-environments.md`).
