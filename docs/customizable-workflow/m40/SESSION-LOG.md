@@ -2103,8 +2103,12 @@ folders outside the repository (`/home/factory/Projects/M40/scratch-plans` and t
   sessions do not get the `security-guidance` plugin (asked by the other agent after `accept
   config` refused a template for the made-up keys in that plugin's `tests/`; the agent read
   the plugin's README and hooks); the answer is the message's fourth follow-up.
-- **Waiting on the owner:** forwarding `message-secrets-and-environments.md` (the third
-  follow-up) and `message-switch-questions.md`; the workflow pull request and the settings of
+- **#1644 merged** (2027-01-02; merge commit `0cc496ab`), with R1062, from `debf0b94`;
+  `m40-planning` stayed. Everything of the day is on `main`; the rulings run to R1062. Four
+  merges were made that day after #1641: #1642 (the fifth read, R1011 to R1056), #1643 (R1057
+  to R1061), #1644 (R1062) and the one that carries this entry.
+- **Waiting on the owner:** forwarding `message-secrets-and-environments.md` (the third and
+  fourth follow-ups) and `message-switch-questions.md`; the workflow pull request and the settings of
   R1057 to R1061 before `run`; plan 01's list, from its third step: the install on factoryctl 0.5.0 in
   `setup`'s order with `doctor` until every row passes,
   the parent issue and the three area issues, and the three `add plan`; then the plans after
