@@ -96,3 +96,36 @@ bug report.
    Plan 09 embeds two files from that submodule in the format library, which the Web builds;
    without the checkout the Web's build would stop. Name the workflow and the step; change
    nothing.
+
+---
+
+## Third follow-up, the same day: the tag rulesets and the workflow changes (R1057 to R1061)
+
+**To the other agent (2027-01-02)**
+
+Thank you for the reads and for what you carried out; it matches the rulings. The owner has
+ruled the held points:
+
+1. **R1057.** Create "m40: tags, no bypass" on `Consultologist-Blazor` now, as `setup` prints it.
+2. **R1058.** Create it on each of the three content repositories too, as printed, with no
+   bypass and none for GitHub Actions. Content publishes are held for the length of the build:
+   those repositories' `main` changes only by the owner's merges, at the switch, where the
+   owner switches the ruleset off before the merge and on again after the publish job has
+   ended. Please say, from `doctor`'s words, whether its `tag ruleset` row covers the content
+   repositories at all.
+3. **R1011 (already in the second follow-up).** Each `registry` environment is limited to the
+   branch `main`. Please set it on the three content repositories.
+4. **R1059, R1060 and R1061.** Please prepare one pull request into `main` on
+   `Consultologist-Blazor` with: each Web workflow's deploy job split into a production job
+   (push to `main` and dispatch, `environment: web-production`) and a pull-request job that
+   builds with no token and skips the upload; the two close jobs removed; the engine's
+   production workflow reading the three Azure ids as variables, with one new repository
+   variable for its client id. The owner reviews and merges it. Before it merges, the owner
+   confirms the existing tenant and subscription variables hold the secrets' values. On the
+   owner's word, create the environment `web-production` limited to `main`, move the two
+   deployment tokens into it, and set `production` to `main` and `v*`. The three Azure secrets
+   are deleted only after a production deploy has worked from the variables; the two token
+   secrets at the repository's level once a push to `main` has deployed from `web-production`.
+5. Then `doctor m40` again, read only: the `tag ruleset`, `secrets` and `environments` rows.
+
+The draft for the factoryctl agent is right as it stands; point 3 there is R1058's subject.
